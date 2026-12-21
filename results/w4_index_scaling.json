@@ -1,0 +1,59 @@
+{
+ "note": "index-size sweep, d=128 L=2 m=64 prior=1 tokens=2e7 grad_from=0.8; fits are least-squares lines in log10(index tokens); the 3.9-bit index size is a naive EXTRAPOLATION, not a measurement",
+ "rows": [
+  {
+   "name": "w4_idx_0p1",
+   "index_frac": 0.1,
+   "seed": 0,
+   "m": 64,
+   "index_tokens": 13470578,
+   "index_bytes": 276719344,
+   "threads": 3,
+   "test_bits_per_token": 5.921354561300452,
+   "valid_bits_per_token": 5.908972017010932,
+   "top1_exact": 0.2997928261756897,
+   "top1_head_only": 0.29944443702697754,
+   "true_in_shortlist": 0.706179678440094,
+   "mean_p_escape": 0.28488150238990784,
+   "greedy_needs_tail": 0.48557573556900024,
+   "kn4": 6.5369415402978515,
+   "kn5": 6.507803805542028,
+   "minus_kn4": -0.6155869789973991,
+   "minus_kn5": -0.5864492442415754,
+   "prior_scale_a": 0.8095078468322754,
+   "train_seconds": 2254.185732603073
+  },
+  {
+   "name": "esc64_prior",
+   "index_frac": 0.8,
+   "seed": 0,
+   "m": 64,
+   "index_tokens": 107764627,
+   "index_bytes": 1490844696,
+   "threads": 3,
+   "test_bits_per_token": 5.4766216967498105,
+   "valid_bits_per_token": 5.47602116194727,
+   "top1_exact": 0.34246528148651123,
+   "top1_head_only": 0.3423252999782562,
+   "true_in_shortlist": 0.764909565448761,
+   "mean_p_escape": 0.22869716584682465,
+   "greedy_needs_tail": 0.3786550760269165,
+   "kn4": 5.72273195966756,
+   "kn5": 5.605821608809126,
+   "minus_kn4": -0.24611026291774962,
+   "minus_kn5": -0.1291999120593159,
+   "prior_scale_a": 0.9374582767486572,
+   "train_seconds": 2237.102664709091
+  }
+ ],
+ "fits": {},
+ "seed_noise_at_index_frac_0.8_m64": {
+  "n_seeds": 1,
+  "bits": [
+   5.4766216967498105
+  ],
+  "mean": 5.4766216967498105,
+  "max_minus_min": 0.0,
+  "sample_std": null
+ }
+}
