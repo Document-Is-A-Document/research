@@ -254,6 +254,9 @@ def generate_escape(prompt, n_new, m, tail_mode, emb, pos, n1w, n1b, qkv, ow, n2
                  candidate's probability, i.e. only when a tail token could win.
     tail_mode 1: tail computed at every token (same output as mode 0; the cost without the shortcut).
     tail_mode 2: tail never computed (head-only greedy: an approximation, differs when a tail token would win).
+    tail_mode 4 + q (q = 0..4): TEST HOOK for timing with untrained weights: the tail is evaluated at the fixed
+                 fraction q/4 of the positions whatever the escape test says, and nowhere else (at those
+                 positions the emitted token follows the exact rule; elsewhere it is the best head candidate).
     Returns (tokens, number of tail evaluations)."""
     L, d, T = qkv.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
@@ -277,7 +280,7 @@ def generate_escape(prompt, n_new, m, tail_mode, emb, pos, n1w, n1b, qkv, ow, n2
             if v > bv:
                 bv, best = v, cand[i]
         e = np.dot(esc_w, h) + esc_b
-        if (e > bv and tail_mode == 0) or tail_mode == 1:
+        if (e > bv and tail_mode == 0) or tail_mode == 1 or (tail_mode >= 4 and (t * (tail_mode - 4)) % 4 < tail_mode - 4):
             tails += 1
             z = np.dot(emb, h)
             for i in range(m):
