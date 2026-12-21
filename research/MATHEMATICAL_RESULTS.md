@@ -197,3 +197,35 @@ Tokens emitted per weight pass (= lossless speed ratio if verifying extra positi
 - **The real loop is exact [MEASURED]:** on 100 test prompts (9,607 tokens) the speculative loop reproduced the plain greedy output token for token for every prompt (0 of 100 differ), with 2.064 tokens/pass, equal to the replay.
 - **Wall-clock, cloud CPU only (4 threads, Xeon 2.1 GHz; not the laptop):** plain greedy 28.3 tok/s; own answers + context, k = 16: 28.7 tok/s (1.02×); context only: 34.6 tok/s (1.22×). The marginal cost of a verified position was α ≈ 0.04–0.14 of a one-token pass, so on a CPU long drafts cost as much as they save; with the measured counts the best policy at α = 0.1 is k = 2 (1.42× predicted), at α = 0.05 k = 4 (1.58×). This is M2 in practice: a CPU is compute-bound, so extra positions are not free. The GPU value of α on the GTX 1650 Ti is still unmeasured (laptop task).
 - **Level earned:** none claimed. The measured token-count ratio (2.06) is an upper bound on the lossless speed-up; the only wall-clock number so far is 1.0–1.2× on a cloud CPU.
+
+## M16. Tiny core ± hashed n-gram memory, and a 10,000 tok/s CPU data point [MEASURED, small scale]
+
+Sources: `experiments/04e_core_memory.py` → `results/exp04e_*.json`; `experiments/05_cpu_inference.py` → `results/exp05_cpu_inference_d128L2_min18.json`. WikiText-103, 8,192-token byte-level BPE (4.00 bytes/token), pre-norm transformer d = 128, context 128, tied embeddings, **20 M training tokens each (15% of one epoch), trained on a cloud CPU**. Memory = 4 tables (n = 2…5) of 2¹⁸ rows × 128 floats, addressed by a hash of the last n tokens. Same seed, same optimiser, same token budget for every row. One seed each: differences below ~0.03 bit are not resolved.
+
+| Model | Core params | Memory params | Core FLOP/token | Test bits/token | bits/byte | After interpolation with the count tier (2nd half of test) |
+|---|---|---|---|---|---|---|
+| Count tier alone (Kneser–Ney 5-gram, 135 M tokens) | 0 | 6 GB index | ~10 reads | 5.53 | 1.38 | 5.75 on that half |
+| Dense, 2 layers | 0.40 M | 0 | 0.79 M | 6.46 | 1.61 | 5.49 |
+| Dense, 4 layers | 0.79 M | 0 | 1.57 M | 6.39 | 1.60 | 5.46 |
+| 2 layers + input memory | 0.40 M | 134 M | 0.79 M | 6.22 | 1.55 | 5.48 |
+| 2 layers + output memory | 0.40 M | 134 M | 0.79 M | 6.15 | 1.54 | 5.45 |
+| 2 layers + input and output memory | 0.40 M | 268 M | 0.79 M | 6.20 | 1.55 | not computed (out of memory) |
+
+- **Node C1 passes its falsifier at this scale:** at equal core FLOPs and equal training tokens, hashed memory lowers the loss by 0.24 (input) to 0.31 (output) bits/token; doubling the core's depth and FLOPs buys 0.07. Using both memories is not additive.
+- **But the count tier absorbs the gain (node G3):** once each model is interpolated with the count tier (weight chosen on the first half of the test set, reported on the second half), all four land within 0.04 bit of each other (5.45–5.49). At this scale the hashed tables learn what counts already know. The count tier alone (5.53–5.75) beats every neural model here, and the mixture beats the count tier by only 0.26–0.30 bit.
+- **These models are weak and under-trained.** 1.54–1.61 bits/byte against 0.98 for SmolLM2-135M (M14). Nothing here says how the comparison goes for well-trained cores; that needs the GPU (NEXT_ACTIONS section 3).
+- **Shortlist recall in-domain (node E3):** for these cores the order-4 successor shortlist contains the model's argmax 91.8–94.5% of the time at m = 64 and 97.0–98.0% at m = 256 (vocabulary 8,192), higher than for the pretrained models of M14.
+
+**Measured single-thread CPU decoding (EXP-05; cloud Xeon 2.1 GHz, one thread, a training job on the other cores; NOT the laptop).** Model: 2 layers + input memory (6.22 bits/token). Greedy, KV cache, 112 new tokens after a 16-token prompt, 200 prompts, numba engine checked against PyTorch.
+
+| Output layer | new tokens/s | Next-token top-1 accuracy (teacher-forced, 20,092 positions) | Same choice as full softmax |
+|---|---|---|---|
+| Full softmax over 8,192 | 3,688 | 29.5% | 100% |
+| Shortlist, m = 16 | 13,124 | 30.4% | 84.7% |
+| Shortlist, m = 64 | 12,670 | 29.9% | 93.5% |
+| Shortlist, m = 256 | 10,146 | 29.7% | 97.4% |
+| Shortlist, m = 1,024 | 5,890 | 29.6% | 99.0% |
+
+- **First measured crossing of 10,000 tok/s in this project:** one CPU thread, 12,670 tok/s at m = 64, 3.4× the full-softmax speed of the same model on the same machine, as M9 predicted (replacing the 8,192 × 128 output product removed 71% of the per-token time). The shortlist index is 1.3 GB in RAM and costs 3 binary searches per token.
+- **Quality caveats, all of them:** the outputs are not the same as with the full softmax (6.5% of teacher-forced choices differ at m = 64; free-running sequences diverge after 28 tokens on average). Top-1 accuracy is not lower (29.9% vs 29.5%; the +0.4 point is about 2 standard errors), but that is partly because the count tier is the better predictor here: its own first candidate is right 34.4% of the time. Top-1 accuracy is also not a full quality measure. The model is a 0.4 M-parameter core at 1.55 bits/byte; this is a speed point for a weak model, not a fast strong model.
+- **Level:** 3.4× tokens/s at equal top-1 accuracy on this model = Level 1 on the metric "single-stream CPU tokens/s of a tiny in-domain LM", provisional until re-timed on the laptop. It says nothing about models of useful quality.

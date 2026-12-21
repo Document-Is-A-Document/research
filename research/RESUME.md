@@ -1,46 +1,48 @@
 # RESUME — read this first
 
-Last checkpoint: 2026-12-22, early in session 1 (user is shutting the PC down; any job that was running is dead on restart).
+Last checkpoint: 2026-12-21 UTC, cloud session 2 (ran overnight in a cloud container while the laptop was off). The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint).
 
 ## How to continue in one minute
 
-1. Read `research/OBJECTIVE.md` (mandate + binding metric definitions), `research/MATHEMATICAL_RESULTS.md` (bounds M0–M11), `research/HYPOTHESES.md` (40 nodes; generated from `RESEARCH_GRAPH.json`).
-2. Check which result files exist in `results/` (list below) — re-run anything missing.
-3. Continue at "Next actions" below, in order.
+1. On the laptop: `git fetch origin main-io9rgj && git merge origin/main-io9rgj`.
+2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md` section 1: the laptop-only measurements are the most valuable next step.
+3. Bounds and all measured results with their sources: `research/MATHEMATICAL_RESULTS.md` (M0–M17). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Every number is also a row in `research/BENCHMARKS.csv`.
 
-## Environment (already built, do not rebuild)
+## Two environments — do not mix their timings
 
-- Python env: `.venv/` (Python 3.12.10; torch 2.6.0+cu124, numpy 2.5.5, numba, scipy, transformers, tokenizers, huggingface_hub, pyarrow, zstandard, psutil). Run everything as `.venv/Scripts/python.exe <script>` from the project root.
-- No C compiler on the machine; use numba for compiled CPU kernels.
-- Hardware = the target laptop itself: i5-10300H 4C/8T, GTX 1650 Ti 4 GB (≈1.1 GB used by the desktop), 23.8 GB RAM, NVMe SSD.
-- Downloaded (logged in `results/downloads.json`): `models/SmolLM2-135M-Instruct`, `models/SmolLM2-360M-Instruct`, `data/wikitext` (wikitext-103-raw-v1 parquet), `data/dolly` (databricks-dolly-15k.jsonl).
+| | Laptop (target) | Cloud container (session 2) |
+|---|---|---|
+| Hardware | i5-10300H 4C/8T, GTX 1650 Ti 4 GB, 23.8 GB RAM, NVMe | 4 vCPU Xeon 2.1 GHz, 15 GB RAM, no GPU |
+| Python | `.venv/Scripts/python.exe` (3.12, torch 2.6.0+cu124) | `.venv/bin/python` (3.13, torch 2.16.0 CPU path, transformers 5.x) |
+| Timings | the only ones that count for the objectives | always labelled "cloud CPU, not target hardware" |
 
-## Completed
+`.venv/`, `models/`, `data/`, `logs/` are not in git. Rebuild data with `experiments/00_download_assets.py`, `04a_tokenize.py gpt2`, `04a_tokenize.py smol`, `04d_bpe8k.py`. Checkpoints (`data/ckpt/*.pt`) are not in git either; the hashed-memory ones are ~0.5 GB each. In the cloud the environment named `research` allows huggingface.co; the Default environment does not.
+
+Cloud lessons: never run two index-building jobs at once (each needs 5–6 GB; three out-of-memory kills happened); keep total threads ≤ 4 or PyTorch slows 5–8×.
+
+## What exists
 
 | Item | Where | Status |
 |---|---|---|
-| Mandate + metric definitions | `research/OBJECTIVE.md` | done |
-| EXP-01 hardware calibration | `benchmarks/hardware_calibration.py` → `results/hardware_calibration.json` | done, measured |
-| First-principles bounds M0–M11 | `research/MATHEMATICAL_RESULTS.md` | done |
-| Research graph, 40 hypotheses, 28 edges | `research/RESEARCH_GRAPH.json`, `implementations/graph_tool.py` | done (results fields mostly empty) |
-| Suffix-match draft stores | `implementations/suffix_store.py` | written, NOT yet tested |
-| EXP-02 weight redundancy script | `experiments/02_weight_redundancy.py` | done on the 135M model (result M12); 360M model not run |
-| Prior-art survey | `research/PRIOR_ART.md` | done (293 lines, written by a sub-agent that checked arXiv IDs; not yet re-read by the main session) |
+| Mandate, metric definitions | `research/OBJECTIVE.md` | done |
+| EXP-01 hardware calibration (laptop) | `benchmarks/hardware_calibration.py` → `results/hardware_calibration.json` | done |
+| Bounds M0–M11 | `research/MATHEMATICAL_RESULTS.md` | done |
+| EXP-02 weight redundancy, 135M and 360M | `experiments/02_weight_redundancy.py` → `results/exp02_*.json` | done (M12) |
+| Prior-art survey | `research/PRIOR_ART.md` | written in session 1 by a sub-agent; re-read in session 2; could not be re-verified from the cloud (arXiv unreachable) |
+| Suffix-match draft stores | `implementations/suffix_store.py`, `tests/test_suffix_store.py` | tested |
+| EXP-03 lossless speculation (135M) | `experiments/03a_generate.py`, `03b_replay.py`, `03c_speculative_loop.py` → `results/exp03*` | done (M15); GPU timing missing |
+| Count n-gram tier | `implementations/ngram.py`, `tests/test_ngram.py`, `experiments/04b_ngram_scaling.py` | done (M13) |
+| EXP-04c shortlist recall vs pretrained models | `experiments/04c_shortlist.py` → `results/exp04c_*` | done (M14) |
+| EXP-04e tiny core ± hashed memory | `experiments/04e_core_memory.py`, `implementations/tiny_lm.py` → `results/exp04e_*` | done at 20 M training tokens (M16) |
+| EXP-05 single-thread CPU inference | `implementations/tiny_infer.py`, `tests/test_tiny_infer.py`, `experiments/05_cpu_inference.py` | done on cloud CPU (M16) |
+| EXP-04g two-level shortlist output layer | `implementations/escape_lm.py`, `experiments/04g_escape_softmax.py`, `05b_cpu_inference_escape.py` | see CURRENT_STATE for which runs finished (M17) |
 
-## Key findings so far (all in MATHEMATICAL_RESULTS.md)
+All 21 unit tests pass (`python -m pytest tests -q`).
 
-- Measured: GPU 1.78 TFLOP/s fp32 (fp16 is 4.4× slower), 179 GB/s VRAM read, 83 µs per GPU round trip; CPU 315 GFLOP/s large matmul, 27 GFLOP/s for one in-cache matvec stream; DRAM 23 GB/s, 3.2×10⁷ random reads/s; SSD 1.33 GB/s sequential, 8.6k IOPS at QD1, ≥49k at QD8+.
-- M3: at 10,000 tok/s no dense model above ~9×10⁷ parameters can be evaluated per token on this GPU by any batching scheme; on the CPU the single-stream limit is ~1.35×10⁶ parameters. Exact acceleration of large models cannot meet the 10k target.
-- M4: a dense 2 TB model costs 1,504 s/token here; TB-scale parameters are usable only if each token touches ≤10⁻⁵ of them (≈5 SSD pages per token at 10k tok/s).
-- M9: for cores small enough for the CPU budget, the 50k-vocabulary softmax (12.9 M multiply-adds) is the dominant cost and must be replaced by a shortlist.
-- M12 (EXP-02): SmolLM2-135M weights have almost no redundancy beyond their marginal distribution; post-hoc re-encoding is worth ~1.2-1.3x.
-- Prior art (sub-agent report): self-generated draft stores exist (SuffixDecoding 2411.04975, SSSD 2411.05894); hashed n-gram tables + neural core is crowded; using n-gram successor lists as the softmax shortlist was not found.
-- The project is a git repo; remote `https://github.com/Document-Is-A-Document/research`. `.venv/`, `models/`, `data/` are not in git: a cloud session has no GPU and must re-download or stick to CPU-only work.
-- No efficiency "level" has been claimed. Nothing experimental about model quality has been measured yet.
+## Key findings so far
 
-## Next actions (detail in NEXT_ACTIONS.md)
+See `research/CURRENT_STATE.md` for the table and `research/DISCOVERIES.md` for D1–D11. In one paragraph: exact acceleration of real models tops out near 2× on chat text (2.06 tokens per pass, logarithmic in store size); post-hoc weight compression is worth ~1.2×; count tables are cheap to read but need ~500× more bytes than a neural model of equal quality; the one place a large factor showed up is the output layer of a tiny in-domain core, where an n-gram successor shortlist removes about 70% of the per-token time on a CPU thread without hurting top-1 accuracy. No result has been timed on the laptop yet, so no breakthrough level is final.
 
-1. EXP-02: read/re-run results; run also on the 360M model; fill nodes B1, B2, B3, A4.
-2. EXP-03 (nodes H1, A1, A2, D3, E1): lossless speculative decoding of SmolLM2-360M-Instruct with free suffix-store drafts; self-generated vs human-text store; acceptance vs store size; wall-clock and exactness.
-3. EXP-04 (nodes C1, E3, F3, G3, H4): tiny core + hashed n-gram memory vs dense model at equal bytes touched per token, trained on WikiText-103; shortlist softmax recall; measured CPU tokens/s with numba.
-4. Fill `DISCOVERIES.md`, `FAILED_APPROACHES.md`, `BENCHMARKS.csv`, update the graph via `graph_tool.py set ...`.
+## Rules that still bind
+
+Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together.

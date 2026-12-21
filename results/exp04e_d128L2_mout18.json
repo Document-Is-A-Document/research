@@ -53,6 +53,84 @@
    "tokens": 12296192,
    "train_bits": 6.441655326453044,
    "seconds": 984.0533335208893
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.249882900319891,
+   "seconds": 1301.8522062301636
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 6.195747280346738,
+   "seconds": 1558.9952037334442,
+   "valid_bits": 6.01335677083661
   }
- ]
+ ],
+ "train_seconds": 1564.6733565330505,
+ "train_tokens_per_s_this_machine": 12780.093632007602,
+ "machine": "cloud CPU Xeon 2.1GHz, not target hardware",
+ "valid": {
+  "bits_per_token": 6.127036156104713,
+  "perplexity": 69.89106648087866,
+  "tokens_scored": 281216,
+  "bits_per_byte": 1.5061103132361906
+ },
+ "test": {
+  "bits_per_token": 6.150862509565533,
+  "perplexity": 71.05491341764476,
+  "tokens_scored": 321472,
+  "bits_per_byte": 1.535828795278398
+ },
+ "kn5_test_bits_per_token": 5.527366231421019,
+ "model_test_bits_same_positions": 6.150834995424515,
+ "interp": {
+  "kn_weight": 0.65,
+  "second_half_bits_model": 6.236293014961065,
+  "second_half_bits_kn": 5.748824619913623,
+  "second_half_bits_mix": 5.451900011040145
+ },
+ "shortlist_in_domain": {
+  "positions": 19900,
+  "index_order": 4,
+  "by_m": [
+   {
+    "m": 1,
+    "recall_argmax": 0.4331155778894472,
+    "recall_true": 0.3436683417085427,
+    "mean_model_mass": 0.20915902381776066
+   },
+   {
+    "m": 4,
+    "recall_argmax": 0.685427135678392,
+    "recall_true": 0.5268341708542713,
+    "mean_model_mass": 0.3448323634948362
+   },
+   {
+    "m": 16,
+    "recall_argmax": 0.8554773869346733,
+    "recall_true": 0.6796482412060302,
+    "mean_model_mass": 0.47819414844183805
+   },
+   {
+    "m": 64,
+    "recall_argmax": 0.944572864321608,
+    "recall_true": 0.8033668341708543,
+    "mean_model_mass": 0.6093144311594503
+   },
+   {
+    "m": 256,
+    "recall_argmax": 0.9802010050251256,
+    "recall_true": 0.8876381909547739,
+    "mean_model_mass": 0.7368009648777293
+   },
+   {
+    "m": 1024,
+    "recall_argmax": 0.9938190954773869,
+    "recall_true": 0.9508542713567839,
+    "mean_model_mass": 0.8545223923158172
+   }
+  ]
+ }
 }

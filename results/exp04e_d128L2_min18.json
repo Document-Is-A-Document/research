@@ -13,6 +13,7 @@
   "tok": "bpe8k",
   "kn": 1,
   "sl": 1,
+  "eval_only": 1,
   "eval_tokens": 0,
   "machine": "cloud CPU Xeon 2.1GHz, not target hardware"
  },
@@ -22,7 +23,7 @@
  "memory_params": 134217728,
  "steps": 2441,
  "torch": "2.16.0+cu132",
- "threads": 3,
+ "threads": 4,
  "flops_per_token_core": 786432,
  "flops_per_token_full_softmax": 2097152,
  "memory_rows_read_per_token": 4,
@@ -66,5 +67,72 @@
    "seconds": 1577.5488438606262,
    "valid_bits": 6.110444174804534
   }
- ]
+ ],
+ "train_seconds_original_run": 1577.5488438606262,
+ "note": "final metrics recomputed from the saved checkpoint with eval_only=1",
+ "train_seconds": 4.172325134277344e-05,
+ "train_tokens_per_s_this_machine": 0.0,
+ "machine": "cloud CPU Xeon 2.1GHz, not target hardware",
+ "valid": {
+  "bits_per_token": 6.203383333197096,
+  "perplexity": 73.68930455827017,
+  "tokens_scored": 281216,
+  "bits_per_byte": 1.5248775063578992
+ },
+ "test": {
+  "bits_per_token": 6.2247680744543885,
+  "perplexity": 74.78971985543664,
+  "tokens_scored": 321472,
+  "bits_per_byte": 1.5542825153072721
+ },
+ "kn5_test_bits_per_token": 5.527366231421019,
+ "model_test_bits_same_positions": 6.22471942310211,
+ "interp": {
+  "kn_weight": 0.65,
+  "second_half_bits_model": 6.3235867526072855,
+  "second_half_bits_kn": 5.748824619913623,
+  "second_half_bits_mix": 5.481663683625594
+ },
+ "shortlist_in_domain": {
+  "positions": 19900,
+  "index_order": 4,
+  "by_m": [
+   {
+    "m": 1,
+    "recall_argmax": 0.42321608040201003,
+    "recall_true": 0.3436683417085427,
+    "mean_model_mass": 0.21007947603227103
+   },
+   {
+    "m": 4,
+    "recall_argmax": 0.6790452261306532,
+    "recall_true": 0.5268341708542713,
+    "mean_model_mass": 0.3451937647378506
+   },
+   {
+    "m": 16,
+    "recall_argmax": 0.8467839195979899,
+    "recall_true": 0.6796482412060302,
+    "mean_model_mass": 0.4759364395829034
+   },
+   {
+    "m": 64,
+    "recall_argmax": 0.935678391959799,
+    "recall_true": 0.8033668341708543,
+    "mean_model_mass": 0.6061011075023229
+   },
+   {
+    "m": 256,
+    "recall_argmax": 0.9753768844221106,
+    "recall_true": 0.8876381909547739,
+    "mean_model_mass": 0.7327735485373893
+   },
+   {
+    "m": 1024,
+    "recall_argmax": 0.9900502512562814,
+    "recall_true": 0.9508542713567839,
+    "mean_model_mass": 0.8508229292628576
+   }
+  ]
+ }
 }
