@@ -15,7 +15,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 import tiny_infer as ti  # noqa: E402
-from escape_lm import build_index  # noqa: E402
+from escape_lm import build_index, build_index_kn  # noqa: E402
 
 NAME = sys.argv[1]
 machine = sys.argv[2] if len(sys.argv) > 2 else "unlabelled"
@@ -24,7 +24,7 @@ m = int(meta["args"]["m"])
 W, heads, ew, eb, a, off = ti.load_escape(torch.load(os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"), map_location="cpu"))
 train = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_train.npy"))
 test = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_test.npy")).astype(np.int64)
-IDX = build_index(train[:meta["index_tokens"]], W[0].shape[0])      # the same index the model was trained with
+IDX = (build_index_kn if int(meta["args"]["prior"]) == 2 else build_index)(train[:meta["index_tokens"]], W[0].shape[0])      # the same index the model was trained with
 PROMPT, NEW, NSEQ = 16, 112, 200
 starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
 ti.generate_escape(test[:PROMPT], 4, m, 0, *W, heads, ew, eb, a, off, *IDX)

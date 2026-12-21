@@ -28,6 +28,27 @@ def build_index(train, V):
     return IDX
 
 
+
+def build_index_kn(train, V, chunk=5_000_000):
+    """Same candidate lists as build_index, but the per-candidate feature is the log of the interpolated
+    Kneser-Ney probability of the candidate at the order of the context it was found under (smoothed with all
+    shorter contexts), instead of the raw log share within that context. Costs nothing extra at decoding time:
+    the value is stored next to each successor."""
+    train = np.ascontiguousarray(train)
+    kn = KneserNey(train, 4, V, keep_successors=True, keep_positions=True)
+    IDX = []
+    for n in (2, 3, 4):
+        ck, nt, cn = kn.succ[n]
+        pos = kn.succ_pos[n]
+        lp = np.empty(len(pos), dtype=np.float32)
+        for i in range(0, len(pos), chunk):
+            lp[i:i + chunk] = kn.logprob(train, pos[i:i + chunk], order=n)[0]
+        IDX += [ck, nt, lp]
+        del kn.succ_pos[n]
+    order_u = np.asarray(kn.top_unigrams, dtype=np.int32)
+    IDX += [order_u, kn.logprob(train, kn.top_unigram_pos, order=1)[0].astype(np.float32)]
+    return IDX
+
 @njit(cache=True)
 def _one(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, sid, cand, feat, lev):
     c = 0

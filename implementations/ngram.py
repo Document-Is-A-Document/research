@@ -41,11 +41,12 @@ def keys_all(tok, n):
 
 
 class KneserNey:
-    def __init__(self, tok, order, vocab, keep_successors=False):
+    def __init__(self, tok, order, vocab, keep_successors=False, keep_positions=False):
         self.N, self.V = order, vocab
         self.G, self.Cnt, self.D = {}, {}, {}                 # per level: sorted gram keys, counts, discount
         self.C, self.T, self.U = {}, {}, {}                   # per level: sorted context keys, totals, distinct
         self.succ = {}                                        # per level: (sorted ctx keys per gram, next token, count)
+        self.succ_pos = {}
         tok = np.ascontiguousarray(tok)
         K = keys_all(tok, order)
         uniq, first, cnt = np.unique(K, return_index=True, return_counts=True)
@@ -66,6 +67,8 @@ class KneserNey:
                 if keep_successors:
                     o = np.lexsort((-cnt, ck))                # by context, most frequent successor first
                     self.succ[n] = (ck[o], tok[rep[o]].astype(np.int32), cnt[o].astype(np.uint32))
+                    if keep_positions:
+                        self.succ_pos[n] = rep[o]             # an end position of each listed n-gram in `tok`
                 del ck, inv
                 sk = keys_at(tok, rep, n - 1)                 # suffix (n-1)-gram of each unique n-gram
                 uniq, first, cnt = np.unique(sk, return_index=True, return_counts=True)
@@ -76,6 +79,8 @@ class KneserNey:
                 if keep_successors:
                     o = np.argsort(-cnt, kind="stable")
                     self.top_unigrams = tok[rep[o]].astype(np.int32)
+                    if keep_positions:
+                        self.top_unigram_pos = rep[o]
 
     def nbytes(self):
         b = 0

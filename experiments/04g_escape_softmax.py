@@ -22,7 +22,7 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
-from escape_lm import Head, build_index  # noqa: E402
+from escape_lm import Head, build_index, build_index_kn  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled")
@@ -44,7 +44,7 @@ train, valid, test = ld("train"), ld("validation"), ld("test")
 # gradient training only on the rest.
 n_index = int(len(train) * float(A["index_frac"]))
 t0 = time.time()
-IDX = build_index(train[:n_index], V)
+IDX = (build_index_kn if int(A["prior"]) == 2 else build_index)(train[:n_index], V)   # prior=2: Kneser-Ney smoothed feature
 n_grad = int(len(train) * (float(A["grad_from"]) if float(A["grad_from"]) >= 0 else float(A["index_frac"])))
 assert n_grad >= n_index, "gradient data must not overlap the index"
 train = train[n_grad:]

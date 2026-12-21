@@ -67,3 +67,27 @@ def test_successors_shortlist():
     assert 6 in kn.successors([9, 2], 4)[0]             # backs off to the bigram context "2"
     s, order, _ = kn.successors([7, 7], 2)              # unseen context -> frequent unigrams
     assert order == 0 and len(s) == 2
+
+
+def test_kn_feature_index_matches_logprob():
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "implementations"))
+    from escape_lm import build_index, build_index_kn
+    rng = np.random.default_rng(3)
+    V = 9
+    train = rng.integers(0, V, size=5000).astype(np.uint16)
+    A, B = build_index(train, V), build_index_kn(train, V)
+    kn = KneserNey(train, 4, V)
+    for lvl, n in enumerate((2, 3, 4)):
+        ck, nt, lp = B[3 * lvl], B[3 * lvl + 1], B[3 * lvl + 2]
+        assert (ck == A[3 * lvl]).all() and (nt == A[3 * lvl + 1]).all()      # same candidates, same order
+        # check a sample of entries against a direct evaluation: find an occurrence of (context, token)
+        for i in rng.integers(0, len(ck), 40):
+            # brute force: locate a position whose n-gram has this context key and successor
+            from ngram import keys_at
+            pos = np.arange(n - 1, len(train))
+            hit = pos[(keys_at(train, pos - 1, n - 1) == ck[i]) & (train[pos] == nt[i])]
+            assert len(hit)
+            ref = kn.logprob(train, hit[:1], order=n)[0][0]
+            assert lp[i] == pytest.approx(ref, rel=1e-5, abs=1e-6)
+    assert (B[9] == A[9]).all() and np.all(B[10] < 0)
