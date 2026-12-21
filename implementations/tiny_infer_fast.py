@@ -12,13 +12,17 @@ other than at a numerical tie):
     instead of np.searchsorted over the whole key array: 2 cache misses instead of ~20, same result;
   * candidate scores are plain loops (no np.dot call per candidate);
   * the tail of the two-level model computes log-sum-exp with the vectorised exp in float64 and falls back to
-    the reference float32 formula only inside a proven error band (see _tail_wins).
+    the reference float32 formula only inside a proven error band (see _tail_wins);
+  * optionally (prepare_screen) the full-vocabulary product is screened with an int8 copy of the embedding
+    that carries a proven error bound; rows the bound cannot exclude are evaluated exactly, so the argmax is
+    the exact one and the tail decision falls back to the float32 product when the bound cannot decide.
 
 Use:  FW = prepare(W)            # W, heads = tiny_infer.load(state)
       S  = prepare_index(ck2, nt2, ck3, nt3, ck4, nt4, uni)          # for generate_fast
       E  = prepare_index_escape(*IDX)                                # for generate_escape_fast
-      generate_fast(prompt, n_new, m, *FW, heads, *S)
-      generate_escape_fast(prompt, n_new, m, tail_mode, *FW, heads, esc_w, esc_b, a, off, *E)
+      SC = prepare_screen(FW[0])   # optional int8 screening of the full-vocabulary product; else SC = NO_SCREEN
+      generate_fast(prompt, n_new, m, *FW, heads, *S, *SC)
+      generate_escape_fast(prompt, n_new, m, tail_mode, *FW, heads, esc_w, esc_b, a, off, *E, *SC)
 """
 import math
 import numpy as np
@@ -389,6 +393,156 @@ def _full_logits(embT, h, z):
     _mv_acc(embT, h, z)
 
 
+# ------------------------------------------------------------------------- screened full-vocabulary product
+# The V x d product E h reads 4 MB at V = 8,192, d = 128: more than the per-token weights of the whole core, and it
+# pushes them out of the L2 cache. Screening replaces it by a product with an int8 copy of E (1 MB) that carries a
+# PROVEN error bound, followed by exact dot products for the few rows the bound cannot exclude.
+#   E_w = s_w Q_w + R_w,  Q_w int8,  s_w = max|E_w| / 127,  r_w = ||R_w||_2          (prepare_screen)
+#   zs_w := s_w (Q_w . h)   =>   |E_w . h - zs_w| <= r_w ||h||_2                      (Cauchy-Schwarz)
+# and, with float32 rounding of both zs_w and of the exact logit z_w = fl(_dot8(E_w, h)) included (prepare_screen),
+#   | z_w - zs_w | <= ep_w := cw_w * ||h||_2 .
+# _dot8 evaluates one row with the expression _mv_acc uses, so z_w is the very number _full_logits produces and the
+# screened path returns the same tokens as the unscreened one, ties included.
+@njit(cache=True, fastmath=_CT)
+def _mv_acc_i8(Qt, x, y):
+    """y += Q x with Qt = Q.T int8 [n_in, n_out] (as _mv_acc)."""
+    n_in, n_out = Qt.shape
+    j = 0
+    while j + 8 <= n_in:
+        x0, x1, x2, x3 = x[j], x[j + 1], x[j + 2], x[j + 3]
+        x4, x5, x6, x7 = x[j + 4], x[j + 5], x[j + 6], x[j + 7]
+        for i in range(n_out):
+            y[i] += (np.float32(Qt[j, i]) * x0 + np.float32(Qt[j + 1, i]) * x1 + np.float32(Qt[j + 2, i]) * x2
+                     + np.float32(Qt[j + 3, i]) * x3 + np.float32(Qt[j + 4, i]) * x4 + np.float32(Qt[j + 5, i]) * x5
+                     + np.float32(Qt[j + 6, i]) * x6 + np.float32(Qt[j + 7, i]) * x7)
+        j += 8
+    while j < n_in:
+        x0 = x[j]
+        for i in range(n_out):
+            y[i] += np.float32(Qt[j, i]) * x0
+        j += 1
+
+
+@njit(cache=True, fastmath=_CT)
+def _dot8(r, x):
+    """one element of _mv_acc's result (y = 0 on entry): the same expression in the same order, so that a row
+    evaluated here is bit-identical to the corresponding entry of _full_logits (checked in the tests)."""
+    n = r.shape[0]
+    s = np.float32(0.0)
+    j = 0
+    while j + 8 <= n:
+        s += (r[j] * x[j] + r[j + 1] * x[j + 1] + r[j + 2] * x[j + 2] + r[j + 3] * x[j + 3]
+              + r[j + 4] * x[j + 4] + r[j + 5] * x[j + 5] + r[j + 6] * x[j + 6] + r[j + 7] * x[j + 7])
+        j += 8
+    while j < n:
+        s += r[j] * x[j]
+        j += 1
+    return s
+
+
+@njit(cache=True, fastmath=_RE)
+def _norm2(h):
+    s = 0.0
+    for i in range(h.shape[0]):
+        s += np.float64(h[i]) * np.float64(h[i])
+    return np.sqrt(s)
+
+
+@njit(cache=True, fastmath=_CT)
+def _screen(Qt, sw, cw, h, zs, ep):
+    """zs[w] = s_w (Q_w . h),  ep[w] = cw_w ||h||_2  (bound on |fl(_dot8(E_w, h)) - zs[w]|)."""
+    for i in range(zs.shape[0]):
+        zs[i] = np.float32(0.0)
+    _mv_acc_i8(Qt, h, zs)
+    hn = np.float32(_norm2(h) * 1.00001)
+    for i in range(zs.shape[0]):
+        zs[i] *= sw[i]
+        ep[i] = cw[i] * hn
+
+
+@njit(cache=True, fastmath=_MM)
+def _max_lower(zs, ep):
+    m = zs[0] - ep[0]
+    for i in range(1, zs.shape[0]):
+        v = zs[i] - ep[i]
+        if v > m:
+            m = v
+    return m
+
+
+@njit(cache=True)
+def _argmax_screened(emb, h, zs, ep, stats):
+    """(argmax_w z_w, its value) for z_w = fl(_dot8(E_w, h)), the logits of _full_logits; ties -> lowest index,
+    exactly as _argmax(_full_logits(...)).
+    Proof: let LB = max_w (zs_w - ep_w) <= max_w z_w. A row with zs_w + ep_w < LB has z_w <= zs_w + ep_w < LB,
+    so it is not a maximiser; every other row is evaluated exactly, in increasing w with a strict comparison.
+    Rows masked with zs = -1e30 are excluded the same way (their upper bound is below any real lower bound)."""
+    LB = _max_lower(zs, ep)
+    best, bz = -1, np.float32(-np.inf)
+    for w in range(zs.shape[0]):
+        if zs[w] + ep[w] >= LB:
+            z = _dot8(emb[w], h)
+            stats[2] += 1
+            if z > bz:
+                bz, best = z, w
+    return best, bz
+
+
+@njit(cache=True)
+def _argmax_rows(emb, h):
+    """reference for _argmax_screened: exact dot product of every row."""
+    best, bz = -1, np.float32(-np.inf)
+    for w in range(emb.shape[0]):
+        z = _dot8(emb[w], h)
+        if z > bz:
+            bz, best = z, w
+    return best, bz
+
+
+@njit(cache=True, fastmath=_MM)
+def _max_masked_eps(zs, ep):
+    """largest ep over the rows that are not masked."""
+    m = np.float32(0.0)
+    for i in range(zs.shape[0]):
+        v = ep[i] if zs[i] > np.float32(-1e29) else np.float32(0.0)
+        if v > m:
+            m = v
+    return m
+
+
+@njit(cache=True)
+def _tail_screened(emb, embT, h, zs, ep, cand, m, e, bv, z, w64, stats, force):
+    """Tail of the two-level model without the full float32 product when the int8 bounds decide.
+    zs, ep from _screen; the m shortlist candidates are masked here. Returns (tail wins, best tail token).
+
+    tb, zmax: exact (see _argmax_screened). With S = sum_tail exp(z_w - zmax) and S_mid the same sum over zs,
+    |z_w - zs_w| <= ep_w <= epmax gives  S_mid e^-epmax <= S <= S_mid e^+epmax,  hence for
+    g = e - bv - log S:   g_mid - epmax <= g <= g_mid + epmax   with g_mid = e - bv - log S_mid.
+    If g_mid - epmax > band the tail wins, if g_mid + epmax < -band it loses (band: the float32 rounding
+    allowance of _tail_wins). Otherwise the full float32 product is computed and _tail_wins decides, so the
+    result is always the one the unscreened path gives (up to the float32 rounding of the logits themselves)."""
+    for i in range(m):
+        zs[cand[i]] = np.float32(-1e30)
+    tb, zmax = _argmax_screened(emb, h, zs, ep, stats)
+    if not (e > bv or force):
+        return False, tb
+    _exp_shift64(zs, np.float64(zmax), w64)
+    gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
+    if not e > bv:
+        return False, tb
+    epmax = np.float64(_max_masked_eps(zs, ep))
+    band = 1e-3 * max(1.0, zs.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
+    if gm - epmax > band:
+        return True, tb
+    if gm + epmax < -band:
+        return False, tb
+    stats[1] += 1
+    _full_logits(embT, h, z)
+    for i in range(m):
+        z[cand[i]] = np.float32(-1e30)
+    return _tail_wins(z, e, bv, z[tb], w64, stats, False), tb
+
+
 # ---------------------------------------------------------------------------------------------- lookups
 @njit(cache=True)
 def _lower(ck, dr, shift, q):
@@ -497,8 +651,9 @@ def _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck
 # ------------------------------------------------------------------------------------------- generation
 @njit(cache=True)
 def generate_fast(prompt, n_new, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb,
-                  mem_in, mem_out, heads, ck2, nt2, dr2, sh2, ck3, nt3, dr3, sh3, ck4, nt4, dr4, sh4, uni):
-    """same output as tiny_infer.generate (greedy; m = 0 -> full vocabulary, else shortlist of m candidates)."""
+                  mem_in, mem_out, heads, ck2, nt2, dr2, sh2, ck3, nt3, dr3, sh3, ck4, nt4, dr4, sh4, uni, Qt, sw, cw):
+    """same output as tiny_infer.generate (greedy; m = 0 -> full vocabulary, else shortlist of m candidates).
+    Qt, sw, cw: prepare_screen(emb) to screen the full-vocabulary product with the int8 copy, or *NO_SCREEN."""
     L, d, T = qkvT.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
     dh = d // heads
@@ -511,15 +666,21 @@ def generate_fast(prompt, n_new, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2
     hf = np.zeros(d, dtype=np.float32)
     stamp = np.zeros(V, dtype=np.int64)
     cand = np.zeros(max(m, 1), dtype=np.int64)
-    z = np.zeros(V if m == 0 else 1, dtype=np.float32)
+    z = np.zeros(V if m == 0 else 1, dtype=np.float32); ep = np.zeros(V if m == 0 else 1, dtype=np.float32)
+    stats = np.zeros(3, dtype=np.int64)
+    screen = Qt.shape[1] == V
     for t in range(P + n_new - 1):
         step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
                   Kt, Vc, heads, h, x, y, a, u, sc, hf)
         if t < P - 1:
             continue
         if m == 0:
-            _full_logits(embT, hf, z)
-            toks[t + 1] = _argmax(z)
+            if screen:
+                _screen(Qt, sw, cw, hf, z, ep)
+                toks[t + 1] = _argmax_screened(emb, hf, z, ep, stats)[0]
+            else:
+                _full_logits(embT, hf, z)
+                toks[t + 1] = _argmax(z)
         else:
             c = shortlist_fast(toks, t, m, ck2, nt2, dr2, sh2, ck3, nt3, dr3, sh3, ck4, nt4, dr4, sh4, uni, stamp, t + 1, cand)
             best, bv = cand[0], np.float32(-1e30)
@@ -576,11 +737,12 @@ def _tail_wins(z, e, bv, zmax, w64, stats, force):
 @njit(cache=True)
 def generate_escape_fast(prompt, n_new, m, tail_mode, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b,
                          nfw, nfb, mem_in, mem_out, heads, esc_w, esc_b, a_, off,
-                         ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls):
-    """same output as tiny_infer.generate_escape. tail_mode 0 exact greedy (tail on demand), 1 tail at every
+                         ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
+    """same output as tiny_infer.generate_escape. Qt, sw, cw: prepare_screen(emb) or *NO_SCREEN. tail_mode 0 exact greedy (tail on demand), 1 tail at every
     token, 2 never, 4 + q (q = 0..4): TEST HOOK, the tail is evaluated at a fixed fraction q/4 of the positions
     regardless of the escape test (same hook as tiny_infer.generate_escape; for timing with untrained weights).
-    Returns (tokens, number of tail evaluations, number of reference-formula fallbacks in _tail_wins)."""
+    Returns (tokens, number of tail evaluations, stats) with stats = [reference-formula fallbacks in _tail_wins,
+    screened tails that needed the full float32 product, rows evaluated exactly after screening]."""
     L, d, T = qkvT.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
     dh = d // heads
@@ -594,7 +756,9 @@ def generate_escape_fast(prompt, n_new, m, tail_mode, emb, embT, pos, n1w, n1b, 
     stamp = np.full(V, -1, dtype=np.int64)
     cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
     z = np.zeros(V, dtype=np.float32); w64 = np.zeros(V, dtype=np.float64)
-    stats = np.zeros(1, dtype=np.int64)
+    ep = np.zeros(V, dtype=np.float32)
+    stats = np.zeros(3, dtype=np.int64)
+    screen = Qt.shape[1] == V
     tails = 0
     q = tail_mode - 4
     for t in range(P + n_new - 1):
@@ -613,14 +777,20 @@ def generate_escape_fast(prompt, n_new, m, tail_mode, emb, embT, pos, n1w, n1b, 
         forced = tail_mode >= 4 and (t * q) % 4 < q
         if (e > bv and tail_mode == 0) or tail_mode == 1 or forced:
             tails += 1
-            _full_logits(embT, hf, z)
-            for i in range(m):
-                z[cand[i]] = np.float32(-1e30)
-            tb = _argmax(z)
-            if _tail_wins(z, e, bv, z[tb], w64, stats, forced):
-                best = tb
+            if screen:
+                _screen(Qt, sw, cw, hf, z, ep)
+                win, tb = _tail_screened(emb, embT, hf, z, ep, cand, m, e, bv, z, w64, stats, forced)
+                if win:
+                    best = tb
+            else:
+                _full_logits(embT, hf, z)
+                for i in range(m):
+                    z[cand[i]] = np.float32(-1e30)
+                tb = _argmax(z)
+                if _tail_wins(z, e, bv, z[tb], w64, stats, forced):
+                    best = tb
         toks[t + 1] = best
-    return toks, tails, stats[0]
+    return toks, tails, stats
 
 
 @njit(cache=True)
@@ -671,8 +841,9 @@ def pack(arrays, huge=True):
     """Copy the numpy arrays of a tuple into ONE contiguous block (64-byte aligned each), 2 MiB-aligned so that
     it can be backed by transparent huge pages where the kernel grants them; other items are passed through.
     Values unchanged.
-    Why: with 4 KiB pages scattered over physical memory the ~1.5 MB of weights collide in the L2 cache by
-    chance (run-to-run timing differences of 20-30% were measured) and need hundreds of TLB entries."""
+    Why: with 4 KiB pages scattered over physical memory the ~1.5 MB of weights can collide in the L2 cache by
+    chance and need hundreds of TLB entries. Measured (d=128, 2 layers, 5 processes, both layouts alternated in
+    each): best step time 28.5 us packed against 32.8 us unpacked on average, packed faster in all 5."""
     idx = [i for i, a in enumerate(arrays) if isinstance(a, np.ndarray) and a.ndim > 0]
     offs, n = [], 0
     for i in idx:
@@ -692,14 +863,46 @@ def pack(arrays, huge=True):
     return tuple(out)
 
 
-def prepare(W, packed=False, huge=True):
+def prepare(W, packed=True, huge=True):
     """weights tuple from tiny_infer.load -> tuple for the *_fast functions (transposed matrices, packed into one
-    2 MiB-aligned block if packed=True; no measurable gain was found)."""
+    2 MiB-aligned block unless packed=False: see pack)."""
     emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out = W
     tr = lambda a: np.ascontiguousarray(np.transpose(a, (0, 2, 1)))
     FW = (emb, np.ascontiguousarray(emb.T), pos, n1w, n1b, tr(qkv), tr(ow), n2w, n2b, tr(f1w), f1b, tr(f2w), f2b,
           nfw, nfb, mem_in, mem_out)
     return pack(FW, huge) if packed else FW
+
+
+NO_SCREEN = (np.zeros((1, 1), dtype=np.int8), np.zeros(1, dtype=np.float32), np.zeros(1, dtype=np.float32))
+
+
+def prepare_screen(emb):
+    """int8 copy of the output embedding with a proven per-row error constant: (Qt int8 [d, V], sw [V], cw [V]).
+
+    For every row w and every h (float32 vectors, d entries):
+        | fl(_dot8(E_w, h)) - fl(s_w * fl(Q_w . h)) |  <=  cw_w * ||h||_2
+    because, with u = 2^-24 and ||.|| the Euclidean norm,
+      |E_w.h - s_w Q_w.h|            <= r_w ||h||                      r_w = ||E_w - s_w Q_w||   (Cauchy-Schwarz)
+      |fl(_dot8(E_w, h)) - E_w.h|    <= d u sum_k|E_wk h_k| / (1 - d u) <= 1.01 d u ||E_w|| ||h||
+      |fl(Q_w . h) - Q_w.h|          <= 1.01 d u sum_k|Q_wk h_k|       <= 1.01 d u ||Q_w|| ||h||
+      |fl(s_w x) - s_w x|            <= u s_w |x|,  |x| <= 1.01 ||Q_w|| ||h||
+    (any summation order: the standard bound n u / (1 - n u) for a sum of n terms covers every association,
+    with or without fused multiply-add; d u < 1e-4 for d <= 1024). cw_w is the sum of the four constants
+    evaluated in float64, inflated by 1e-4 and rounded up to float32; the caller multiplies by ||h|| * 1.00001."""
+    E = emb.astype(np.float64)
+    V, d = E.shape
+    assert d <= 1024
+    amax = np.abs(E).max(1)
+    s = np.where(amax > 0, amax / 127.0, 1.0).astype(np.float32)          # the float32 scale actually used
+    s64 = s.astype(np.float64)
+    Q = np.clip(np.rint(E / s64[:, None]), -127, 127)
+    r = np.sqrt(((E - s64[:, None] * Q) ** 2).sum(1))
+    u = 2.0 ** -24
+    nE = np.sqrt((E ** 2).sum(1)); nQ = np.sqrt((Q ** 2).sum(1))
+    c = r + 1.01 * d * u * nE + 1.01 * d * u * s64 * nQ + 1.01 * u * s64 * nQ
+    c += 4.0 * u * (s64 * nQ + c)        # float32 rounding of zs_w - ep_w and zs_w + ep_w in the comparisons
+    cw = np.nextafter((c * 1.0001 + 1e-30).astype(np.float32), np.float32(np.inf))
+    return pack((np.ascontiguousarray(Q.T.astype(np.int8)), s, cw))
 
 
 def build_dir(ck, bits=None):

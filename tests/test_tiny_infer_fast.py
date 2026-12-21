@@ -65,7 +65,10 @@ def test_fast_matches_reference_and_pytorch(d, L, mem_in, mem_out):
     e = np.zeros(1, dtype=np.uint64); z = np.zeros(1, dtype=np.int32)
     P = 6
     old = ti.generate(toks[:P], T - P, 0, *W, heads, e, z, e, z, e, z, np.zeros(1, dtype=np.int32))
-    new = tf.generate_fast(toks[:P], T - P, 0, *FW, heads, *tf.prepare_index(e, z, e, z, e, z, np.zeros(1, dtype=np.int32)))
+    S0 = tf.prepare_index(e, z, e, z, e, z, np.zeros(1, dtype=np.int32))
+    new = tf.generate_fast(toks[:P], T - P, 0, *FW, heads, *S0, *tf.NO_SCREEN)
+    SC = tf.prepare_screen(FW[0])
+    assert list(tf.generate_fast(toks[:P], T - P, 0, *FW, heads, *S0, *SC)) == list(old)      # int8-screened product
     assert list(new) == list(old)
     ref = list(toks[:P])
     with torch.no_grad():
@@ -80,7 +83,7 @@ def test_fast_matches_reference_and_pytorch(d, L, mem_in, mem_out):
         for msize in (4, 16, 64):
             for s in (0, 5):
                 prompt = train[s * 100:s * 100 + P].astype(np.int64)
-                assert list(tf.generate_fast(prompt, T - P, msize, *FW, heads, *S_new)) == \
+                assert list(tf.generate_fast(prompt, T - P, msize, *FW, heads, *S_new, *tf.NO_SCREEN)) == \
                     list(ti.generate(prompt, T - P, msize, *W, heads, *S_old))
     seq = train[1000:1000 + T + 1].astype(np.int64)
     MS = np.array([2, 8, 32], dtype=np.int64)
@@ -107,9 +110,10 @@ def test_escape_fast_matches_reference(d, L, mem_in):
         prompt = train[trial * 500:trial * 500 + P].astype(np.int64)
         for mode in (0, 1, 2, 4, 5, 6, 7, 8):
             out, tails = ti.generate_escape(prompt, T - P, m, mode, *W, heads, ew, eb, a, off, *IDX)
-            outf, tailsf, _ = tf.generate_escape_fast(prompt, T - P, m, mode, *FW, heads, ew, eb, a, off, *E)
-            assert list(outf) == list(out), (trial, mode)
-            assert tailsf == tails
+            for SC in (tf.NO_SCREEN, tf.prepare_screen(FW[0])):
+                outf, tailsf, _ = tf.generate_escape_fast(prompt, T - P, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)
+                assert list(outf) == list(out), (trial, mode)
+                assert tailsf == tails
             if mode == 0:
                 n_tail += tails
                 exact = list(out)
@@ -254,15 +258,111 @@ def test_real_sized_models_token_for_token():
     W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
     FW = tf.prepare(W)
     P = 6
-    n_tail = 0
+    n_tail = n_full = n_scr = 0
+    SCR = tf.prepare_screen(FW[0])
     for s in range(4):
         prompt = train[s * 1000:s * 1000 + P].astype(np.int64)
-        for msize in (0, 64):
-            assert list(tf.generate_fast(prompt, T - P, msize, *FW, heads, *S_new)) == list(ti.generate(prompt, T - P, msize, *W, heads, *S_old))
-        for mode in (0, 1, 2, 5, 6):
-            out, tails = ti.generate_escape(prompt, T - P, m, mode, *W, heads, ew, eb, a, off, *IDX)
-            outf, tailsf, _ = tf.generate_escape_fast(prompt, T - P, m, mode, *FW, heads, ew, eb, a, off, *E)
-            assert list(outf) == list(out) and tails == tailsf
-            n_tail += tails if mode == 0 else 0
+        for SC in (tf.NO_SCREEN, SCR):
+            for msize in (0, 64):
+                assert list(tf.generate_fast(prompt, T - P, msize, *FW, heads, *S_new, *SC)) == list(ti.generate(prompt, T - P, msize, *W, heads, *S_old))
+            for mode in (0, 1, 2, 5, 6):
+                out, tails = ti.generate_escape(prompt, T - P, m, mode, *W, heads, ew, eb, a, off, *IDX)
+                outf, tailsf, st = tf.generate_escape_fast(prompt, T - P, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)
+                assert list(outf) == list(out) and tails == tailsf
+                n_tail += tails if mode == 0 else 0
+                if mode == 1 and SC is SCR:
+                    n_full += st[1]; n_scr += tails
     toks = train[5000:5000 + T].astype(np.int64)
     assert np.abs(tf.hidden_states_fast(toks, *FW, heads) - _ref_hidden(W, heads, toks, T)).max() < 1e-3
+    assert n_full < n_scr                 # the int8 bounds decide at least some tails without the float32 product
+
+
+def test_screen_bound_and_argmax_are_exact():
+    """prepare_screen's bound must hold for every row, and the screened argmax must be bit-identical to the
+    exhaustive loop of exact dot products (ties -> lowest index), also with near-ties and duplicated rows."""
+    rng = np.random.default_rng(9)
+    for d, V, kind in ((128, 8192, "normal"), (64, 3000, "normal"), (256, 2000, "heavy"), (128, 4000, "dups"), (32, 500, "tiny")):
+        if kind == "heavy":
+            emb = (rng.standard_t(2, size=(V, d)) * rng.lognormal(0, 2, size=(V, 1))).astype(np.float32)
+        elif kind == "tiny":
+            emb = (rng.standard_normal((V, d)) * 1e-12).astype(np.float32)
+        else:
+            emb = (rng.standard_normal((V, d)) * 0.02).astype(np.float32)
+        if kind == "dups":
+            emb[100:200] = emb[0:100]                                   # exact ties
+            emb[200:300] = np.nextafter(emb[0:100], np.float32(1))      # near ties
+            emb[300] = 0.0                                              # zero row
+        Qt, sw, cw = tf.prepare_screen(emb)
+        embT = np.ascontiguousarray(emb.T)
+        assert Qt.dtype == np.int8 and Qt.shape == (d, V)
+        zs = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); stats = np.zeros(3, dtype=np.int64)
+        n_eval = 0
+        for trial in range(12):
+            h = (rng.standard_normal(d) * [1.0, 30.0, 1e-3][trial % 3]).astype(np.float32)
+            if trial % 4 == 3:
+                h = emb[rng.integers(0, V)] * np.float32(50)             # aligned with one row
+            if trial == 11:
+                h[:] = 0
+            tf._screen(Qt, sw, cw, h, zs, ep)
+            exact = np.array([tf._dot8(emb[w], h) for w in range(0, V, 7)], dtype=np.float64)
+            assert (np.abs(exact - zs[::7].astype(np.float64)) <= ep[::7].astype(np.float64)).all()
+            # and against the float64 product (the bound is on the real-number value too)
+            assert (np.abs(emb[::7].astype(np.float64) @ h.astype(np.float64) - zs[::7]) <= ep[::7].astype(np.float64)).all()
+            stats[:] = 0
+            got = tf._argmax_screened(emb, h, zs, ep, stats)
+            ref = tf._argmax_rows(emb, h)
+            assert got[0] == ref[0] and got[1] == ref[1]
+            # the rows evaluated exactly are bit-identical to the unscreened logits, so both paths agree, ties included
+            zfull = np.zeros(V, dtype=np.float32); tf._full_logits(embT, h, zfull)
+            assert (zfull[::7] == exact.astype(np.float32)).all()
+            assert got[0] == tf._argmax(zfull) and got[1] == zfull[got[0]]
+            n_eval += stats[2] if trial != 11 else 0                    # h = 0: every row ties, all are evaluated
+            # masked rows (as the tail does)
+            mask = rng.integers(0, V, 64); mask[0] = ref[0]
+            zs[mask] = np.float32(-1e30)
+            got = tf._argmax_screened(emb, h, zs, ep, stats)
+            e2 = emb.copy(); keep = np.ones(V, dtype=bool); keep[mask] = False
+            idx = np.flatnonzero(keep)
+            ref2 = tf._argmax_rows(np.ascontiguousarray(emb[idx]), h)
+            assert got[0] == idx[ref2[0]] and got[1] == ref2[1]
+        if kind == "normal" and d == 128:
+            assert n_eval < 12 * V // 20                                 # screening removes > 95% of the exact rows
+
+
+def test_tail_screened_equals_unscreened():
+    """_tail_screened must return the decision and the token of the unscreened path, near ties included."""
+    rng = np.random.default_rng(13)
+    V, d, m = 8192, 128, 64
+    emb = (rng.standard_normal((V, d)) * 0.05).astype(np.float32)
+    embT = np.ascontiguousarray(emb.T)
+    Qt, sw, cw = tf.prepare_screen(emb)
+    zs = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); z = np.zeros(V, dtype=np.float32)
+    w64 = np.zeros(V); stats = np.zeros(3, dtype=np.int64); st2 = np.zeros(3, dtype=np.int64)
+    n_true = 0
+    N = 300
+    for trial in range(N):
+        h = (rng.standard_normal(d) * [1.0, 4.0, 12.0][trial % 3]).astype(np.float32)
+        cand = rng.integers(0, V, m).astype(np.int64)
+        tf._full_logits(embT, h, z)
+        z[cand] = np.float32(-1e30)
+        tb = tf._argmax(z)
+        logS = float(np.log(np.exp(z.astype(np.float64) - float(z[tb])).sum()))
+        bv = np.float32(rng.uniform(-5, 5))
+        kind = trial % 4
+        if kind == 0:
+            e = np.float32(bv + logS + rng.uniform(-2, 2))
+        elif kind == 1:
+            e = np.float32(bv + logS + rng.uniform(-0.05, 0.05))         # inside the int8 bound: full product needed
+        elif kind == 2:
+            e = np.float32(bv + logS + rng.uniform(-2e-3, 2e-3))         # inside the float32 band
+        else:
+            e = np.float32(bv - 0.1)
+        for force in (False, True):
+            ref = tf._tail_wins(z, e, bv, z[tb], w64, st2, force)
+            tf._screen(Qt, sw, cw, h, zs, ep)
+            got, tbs = tf._tail_screened(emb, embT, h, zs, ep, cand, m, e, bv, zs, w64, stats, force)
+            assert tbs == tb
+            assert bool(got) == bool(ref), (trial, kind, force)
+        n_true += int(ref)
+    assert 30 < n_true < N - 30
+    assert 0 < stats[1] < 2 * N * 0.8                                    # some, not all, needed the full product
