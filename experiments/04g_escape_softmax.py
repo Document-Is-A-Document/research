@@ -10,7 +10,9 @@ count prior: a * log(successor share) + offset[context order]  (a, offsets learn
 Greedy decoding is exact for this model with the head alone whenever the best candidate's probability is at
 least P(ESC); the tail (V*d multiply-adds) is needed only otherwise.
 
-  python experiments/04g_escape_softmax.py NAME d=128 L=2 m=64 prior=1 mem_in=0 tokens=2e7 [seed=0 lr=3e-3]
+  python experiments/04g_escape_softmax.py NAME d=128 L=2 m=64 prior=1 mem_in=0 tokens=2e7 [seed=0 lr=3e-3 index_frac=0.8 grad_from=0.8]
+     index_frac: the index is built from the first index_frac of the corpus; grad_from: gradient training uses the
+     corpus from that fraction on (default = index_frac). They must not overlap (see M17).
 Out: results/exp04g_<NAME>.json, data/ckpt/<NAME>.pt
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
@@ -23,7 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from escape_lm import Head, build_index  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, machine="unlabelled")
+A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -43,7 +45,9 @@ train, valid, test = ld("train"), ld("validation"), ld("test")
 n_index = int(len(train) * float(A["index_frac"]))
 t0 = time.time()
 IDX = build_index(train[:n_index], V)
-train = train[n_index:]
+n_grad = int(len(train) * (float(A["grad_from"]) if float(A["grad_from"]) >= 0 else float(A["index_frac"])))
+assert n_grad >= n_index, "gradient data must not overlap the index"
+train = train[n_grad:]
 index_bytes = sum(a.nbytes for a in IDX)
 print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB", flush=True)
 
