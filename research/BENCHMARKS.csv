@@ -1,0 +1,15 @@
+date,experiment,metric,value,unit,system,baseline,quality,notes,source
+2026-12-21,EXP-01,gpu_fp32_matmul_rate,1784,GFLOP/s,GTX 1650 Ti,,,4096x4096 sgemm torch 2.6.0+cu124,results/hardware_calibration.json
+2026-12-21,EXP-01,gpu_fp16_matmul_rate,407,GFLOP/s,GTX 1650 Ti,,,fp16 is 4.4x slower than fp32,results/hardware_calibration.json
+2026-12-21,EXP-01,gpu_read_bandwidth,179,GB/s,GTX 1650 Ti,,,sum over 512 MiB float32,results/hardware_calibration.json
+2026-12-21,EXP-01,gpu_call_roundtrip,83,us,GTX 1650 Ti,,,tiny matvec + argmax + item(),results/hardware_calibration.json
+2026-12-21,EXP-01,cpu_large_matmul_rate,315,GFLOP/s,i5-10300H 4C,,,2048x2048 sgemm numpy,results/hardware_calibration.json
+2026-12-21,EXP-01,cpu_incache_matvec_rate,27.4,GFLOP/s,i5-10300H,,,1024x256 sgemv one stream,results/hardware_calibration.json
+2026-12-21,EXP-01,dram_read_bandwidth,23.3,GB/s,DDR4 8 threads,,,,results/hardware_calibration.json
+2026-12-21,EXP-01,dram_random_reads,31.8,M reads/s,1 thread,,,8-byte reads from 1 GiB table,results/hardware_calibration.json
+2026-12-21,EXP-01,ssd_seq_read,1.33,GB/s,NVMe unbuffered,,,,results/hardware_calibration.json
+2026-12-21,EXP-01,ssd_rand4k_qd1,8590,IOPS,NVMe unbuffered,,,116 us per read,results/hardware_calibration.json
+2026-12-21,EXP-01,ssd_rand4k_qd32,49256,IOPS,NVMe unbuffered,,,lower bound: Python harness saturates,results/hardware_calibration.json
+2026-12-22,EXP-02,entropy_4bit_quantised_weights,3.26,bits/weight,SmolLM2-135M,4.00 stored,rel MSE 0.023,entropy coding saves 19%,results/exp02_weight_redundancy_SmolLM2-135M-Instruct.json
+2026-12-22,EXP-02,lossless_fp16_zstd,12.3,bits/weight,SmolLM2-135M,16 stored,exact,1.30x,results/exp02_weight_redundancy_SmolLM2-135M-Instruct.json
+2026-12-22,EXP-02,rank_fraction_for_99pct_energy,0.881,fraction,SmolLM2-135M,,,not low-rank,results/exp02_weight_redundancy_SmolLM2-135M-Instruct.json

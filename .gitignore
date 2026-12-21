@@ -1,0 +1,7 @@
+.venv/
+models/
+data/
+__pycache__/
+*.pyc
+results/_ssd_test.bin
+results/pip_torch.log

@@ -1,0 +1,154 @@
+[
+ {
+  "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "type": "model",
+  "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+  "seconds": 19.6,
+  "total_bytes": 272496399,
+  "files": [
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\all_results.json",
+    "bytes": 783
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\config.json",
+    "bytes": 861
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\eval_results.json",
+    "bytes": 586
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\generation_config.json",
+    "bytes": 132
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\merges.txt",
+    "bytes": 466391
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\model.safetensors",
+    "bytes": 269060552
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\special_tokens_map.json",
+    "bytes": 655
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\tokenizer.json",
+    "bytes": 2104556
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\tokenizer_config.json",
+    "bytes": 3764
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\trainer_state.json",
+    "bytes": 57225
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\train_results.json",
+    "bytes": 232
+   },
+   {
+    "file": "models\\SmolLM2-135M-Instruct\\vocab.json",
+    "bytes": 800662
+   }
+  ]
+ },
+ {
+  "repo": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "type": "model",
+  "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct",
+  "seconds": 26.2,
+  "total_bytes": 727111146,
+  "files": [
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\all_results.json",
+    "bytes": 786
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\config.json",
+    "bytes": 846
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\eval_results.json",
+    "bytes": 589
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\generation_config.json",
+    "bytes": 132
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\merges.txt",
+    "bytes": 466391
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\model.safetensors",
+    "bytes": 723674912
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\special_tokens_map.json",
+    "bytes": 655
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\tokenizer.json",
+    "bytes": 2104556
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\tokenizer_config.json",
+    "bytes": 3764
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\trainer_state.json",
+    "bytes": 57621
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\train_results.json",
+    "bytes": 232
+   },
+   {
+    "file": "models\\SmolLM2-360M-Instruct\\vocab.json",
+    "bytes": 800662
+   }
+  ]
+ },
+ {
+  "repo": "Salesforce/wikitext",
+  "type": "dataset",
+  "url": "https://huggingface.co/datasets/Salesforce/wikitext",
+  "seconds": 15.5,
+  "total_bytes": 315466397,
+  "files": [
+   {
+    "file": "data\\wikitext\\wikitext-103-raw-v1\\test-00000-of-00001.parquet",
+    "bytes": 732610
+   },
+   {
+    "file": "data\\wikitext\\wikitext-103-raw-v1\\train-00000-of-00002.parquet",
+    "bytes": 156987808
+   },
+   {
+    "file": "data\\wikitext\\wikitext-103-raw-v1\\train-00001-of-00002.parquet",
+    "bytes": 157088770
+   },
+   {
+    "file": "data\\wikitext\\wikitext-103-raw-v1\\validation-00000-of-00001.parquet",
+    "bytes": 657209
+   }
+  ]
+ },
+ {
+  "repo": "databricks/databricks-dolly-15k",
+  "type": "dataset",
+  "url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+  "seconds": 3.6,
+  "total_bytes": 13085339,
+  "files": [
+   {
+    "file": "data\\dolly\\databricks-dolly-15k.jsonl",
+    "bytes": 13085339
+   }
+  ]
+ }
+]
