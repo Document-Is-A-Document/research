@@ -1,0 +1,81 @@
+{
+ "name": "w3_d256L2_dense",
+ "machine": "cloud CPU child container, 1 thread, idle machine, not target hardware",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "model_test_bits_per_token": 5.681979535710997,
+ "model_test_bits_per_byte": 1.4187518858625783,
+ "core_params": 1577984,
+ "memory_params": 0,
+ "vocab": 8192,
+ "d": 256,
+ "shortlist_index_bytes": 1327516128,
+ "shortlist_index_order": 4,
+ "configs": {
+  "full_softmax": {
+   "seconds_best_of_3": 17.33488088500053,
+   "new_tokens_per_s": 1292.192323016318,
+   "positions_per_s": 1476.7912263043634
+  },
+  "shortlist_16": {
+   "seconds_best_of_3": 7.914119785000366,
+   "new_tokens_per_s": 2830.384251000942,
+   "positions_per_s": 3234.724858286791,
+   "sequences_identical_to_full_softmax": 0.015,
+   "mean_tokens_before_first_divergence": 7.08,
+   "teacher_forced_recall_of_model_argmax": 0.8271356783919598
+  },
+  "shortlist_64": {
+   "seconds_best_of_3": 7.804699488000551,
+   "new_tokens_per_s": 2870.065661649011,
+   "positions_per_s": 3280.075041884584,
+   "sequences_identical_to_full_softmax": 0.07,
+   "mean_tokens_before_first_divergence": 20.065,
+   "teacher_forced_recall_of_model_argmax": 0.9248241206030151
+  },
+  "shortlist_256": {
+   "seconds_best_of_3": 8.07632997499968,
+   "new_tokens_per_s": 2773.536998777825,
+   "positions_per_s": 3169.7565700318,
+   "sequences_identical_to_full_softmax": 0.28,
+   "mean_tokens_before_first_divergence": 48.25,
+   "teacher_forced_recall_of_model_argmax": 0.9727638190954774
+  },
+  "shortlist_1024": {
+   "seconds_best_of_3": 9.942002370999944,
+   "new_tokens_per_s": 2253.067255881881,
+   "positions_per_s": 2574.9340067221497,
+   "sequences_identical_to_full_softmax": 0.81,
+   "mean_tokens_before_first_divergence": 98.905,
+   "teacher_forced_recall_of_model_argmax": 0.9923115577889448
+  }
+ },
+ "teacher_forced": {
+  "positions": 20092,
+  "full_softmax_top1_acc": 0.32241688234123034,
+  "by_m": [
+   {
+    "m": 16,
+    "restricted_top1_acc": 0.3235616165638065,
+    "restricted_equals_full_argmax": 0.8283894087198885
+   },
+   {
+    "m": 64,
+    "restricted_top1_acc": 0.3222177981286084,
+    "restricted_equals_full_argmax": 0.9225562412900657
+   },
+   {
+    "m": 256,
+    "restricted_top1_acc": 0.32341230340434,
+    "restricted_equals_full_argmax": 0.9696894286283098
+   },
+   {
+    "m": 1024,
+    "restricted_top1_acc": 0.32271550866016324,
+    "restricted_equals_full_argmax": 0.9907425841130798
+   }
+  ]
+ }
+}
