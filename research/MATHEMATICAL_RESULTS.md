@@ -229,3 +229,37 @@ Sources: `experiments/04e_core_memory.py` → `results/exp04e_*.json`; `experime
 - **First measured crossing of 10,000 tok/s in this project:** one CPU thread, 12,670 tok/s at m = 64, 3.4× the full-softmax speed of the same model on the same machine, as M9 predicted (replacing the 8,192 × 128 output product removed 71% of the per-token time). The shortlist index is 1.3 GB in RAM and costs 3 binary searches per token.
 - **Quality caveats, all of them:** the outputs are not the same as with the full softmax (6.5% of teacher-forced choices differ at m = 64; free-running sequences diverge after 28 tokens on average). Top-1 accuracy is not lower (29.9% vs 29.5%; the +0.4 point is about 2 standard errors), but that is partly because the count tier is the better predictor here: its own first candidate is right 34.4% of the time. Top-1 accuracy is also not a full quality measure. The model is a 0.4 M-parameter core at 1.55 bits/byte; this is a speed point for a weak model, not a fast strong model.
 - **Level:** 3.4× tokens/s at equal top-1 accuracy on this model = Level 1 on the metric "single-stream CPU tokens/s of a tiny in-domain LM", provisional until re-timed on the laptop. It says nothing about models of useful quality.
+
+## M17. A two-level output layer whose head is the n-gram successor shortlist [MEASURED, small scale]
+
+Sources: `implementations/escape_lm.py`, `experiments/04g_escape_softmax.py` → `results/exp04g_*.json`; `experiments/05b_cpu_inference_escape.py` → `results/exp05b_*.json`; count baseline `results/exp04g_count_baseline.json`. Engine `implementations/tiny_infer.py::generate_escape`, checked against PyTorch in `tests/test_tiny_infer.py`.
+
+**Definition.** For context c let S(c) be the m successor candidates from the count index (order-4 successor lists, longest context first, as in M14). With hidden state h and tied embeddings E:
+
+  P(w | c) = softmax over S(c) ∪ {ESC} of [ E_w·h + a·log share(w | c) + b_order(w) ]   for w ∈ S(c),
+  P(w | c) = P(ESC | c) · softmax over V \ S(c) of [ E_w·h ]                         for w ∉ S(c).
+
+This is a proper distribution over the vocabulary (an adaptive softmax whose head cluster depends on the context), so its bits/token are directly comparable with a full softmax. a and the four b are 5 learned scalars. **Exact greedy decoding [PROVEN]:** every tail token has probability ≤ P(ESC), so if the best candidate's probability is ≥ P(ESC) it is the argmax and the V·d tail product is not needed. The head costs (m+1)·d multiply-adds (8,320 at m = 64, d = 128) against 1,048,576 for the full product.
+
+**Training-set leak, found and fixed.** If the index contains the positions the network is trained on, each training position's count features include its own target; training loss fell to 3.0 bits while held-out stayed at 6.6. All results below use an index built from the first 80% of the corpus (107.8 M tokens) and gradient training only on the remaining 20% (26.9 M tokens).
+
+**Results** (same 0.4 M-parameter core, d = 128, 2 layers, 20 M training tokens, one seed; WikiText-103 test, 321 k tokens; timings on one cloud CPU thread, NOT the laptop):
+
+| Model | Test bits/token | bits/byte | Top-1 accuracy | Decoding, new tokens/s |
+|---|---|---|---|---|
+| Full softmax, same core (M16) | 6.46 | 1.61 | 29.5% (measured on the input-memory variant) | 3,688 (input-memory variant) |
+| Count tier only, order 4, same 80% index | 5.72 | 1.43 | — | not timed |
+| Count tier only, order 5, same 80% index | 5.61 | 1.40 | — | not timed |
+| Full softmax core interpolated with a 5-gram tier on the whole corpus (M16) | 5.49 (second half of test) | 1.37 | — | — |
+| Two-level head, m = 64, no count prior | 5.99 | 1.49 | 26.3% | 4,744 exact; 10,663 head-only |
+| **Two-level head, m = 64, with count prior** | **5.48** | **1.37** | **34.2%** | **5,089 exact; 11,308 head-only** |
+
+- **Against the same core with a full softmax:** 0.98 bit/token better, +4.7 points of top-1 accuracy, and 1.38× (exact greedy) to 3.07× (head-only) faster on the same machine and engine. Better and faster at once, because the index supplies information and removes the largest matrix product.
+- **Against the count tier alone on the same index:** 0.25 bit better than order 4, 0.13 better than order 5. So most of the gain over the plain network is the index; the 0.4 M-parameter core contributes the last 0.13–0.25 bit. One model reaches what the interpolated mixture of M16 reaches.
+- **Without the count prior** the structure alone is worth 0.47 bit over the full softmax (the model learns which tokens are plausible from set membership), but top-1 accuracy drops to 26.3%: the prior is what ranks the candidates.
+- **Exact decoding cost:** the escape test fires on 42% of tokens (m = 64, with prior), so exact greedy saves 58% of the tail products: 5,089 vs 3,100 tok/s for the same model computing the tail every time (1.64×), identical outputs on 200 prompts. Head-only decoding (never computing the tail) reaches 11,308 tok/s; its teacher-forced top-1 accuracy is 34.23% vs 34.25% exact, and 73% of free-running 112-token continuations are identical to exact greedy.
+- **Memory cost:** the index is 1.8 GB of RAM (successor lists with shares for 107.8 M tokens) and 3 binary searches per token.
+- **What this is not:** a strong model. 1.37 bits/byte is far from SmolLM2-135M's 0.98 on the same text, the core is tiny and trained for 20 M tokens on a CPU, one seed, one corpus. Whether the two-level head keeps its advantage as the core grows is the open question (NEXT_ACTIONS section 2).
+- **Level:** Level 1 on "single-stream CPU tokens/s of a tiny in-domain LM at equal or better quality" (3.07× head-only with better loss and accuracy than the full-softmax baseline; 1.38× exact), provisional until timed on the laptop.
+
+Variants (input memory, m = 16, m = 256) are appended below when their runs finish.

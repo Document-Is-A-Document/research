@@ -200,9 +200,9 @@
    "prior_art": "RNNME (Mikolov 2011), SCONE (2025), BLT hash n-gram embeddings, N-Grammer, Memory Layers at Scale.",
    "failure_conditions": "Gain saturates with table size; gain vanishes as the core grows; no help on reasoning-type tokens.",
    "experiment": "EXP-04: train matched dense vs core+memory models on the same data; sweep table size; report bits/token vs bytes touched.",
-   "results": "",
-   "confidence": "medium that it helps perplexity; low that it yields general intelligence",
-   "status": "selected"
+   "results": "EXP-04e (M16), d=128, 20M training tokens, CPU: hashed input memory -0.24 bit/token, output memory -0.31, both -0.26, against -0.07 for doubling core depth, at equal core FLOPs. Falsifier (gain < 0.1 bit) not triggered. The gain disappears after interpolation with a count tier (5.45-5.49 for all). EXP-04g (M17): supplying the memory as an n-gram successor index through a two-level output layer gives 5.48 bits/token against 6.46, and is faster.",
+   "confidence": "medium at 0.4M-parameter cores; unknown at useful scale",
+   "status": "partially_supported"
   },
   {
    "id": "C2",
@@ -380,9 +380,9 @@
    "prior_art": "NMT candidate lists (Jean 2015), adaptive softmax, kNN-LM.",
    "failure_conditions": "Rare/novel tokens missed; recall drops out of domain.",
    "experiment": "EXP-04: shortlist recall and resulting greedy-agreement.",
-   "results": "EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64.",
-   "confidence": "high for pretrained general models; in-domain core pending (EXP-04e)",
-   "status": "refuted"
+   "results": "EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64. In-domain tiny cores (EXP-04e/05, M16): shortlist at m=64 keeps top-1 accuracy (29.9% vs 29.5%) and gives 3.4x tokens/s on one cloud CPU thread. Trained-in two-level form (EXP-04g, M17): head = 64 successors + escape, tail only after escape: 5.48 vs 6.46 bits/token for the same core, 1.38x (exact greedy) to 3.07x (head-only) faster; exact greedy needs the tail on 42% of tokens.",
+   "confidence": "high that it fails for pretrained models; medium that the trained-in form scales",
+   "status": "partially_supported"
   },
   {
    "id": "E4",
@@ -455,7 +455,7 @@
    "prior_art": "RAG, Memory Layers at Scale, retrieval-pretrained LMs.",
    "failure_conditions": "Reasoning quality tracks core size regardless of memory (expected by many).",
    "experiment": "EXP-04: core-size x memory-size grid, interaction term.",
-   "results": "",
+   "results": "Not tested directly. EXP-04e: hashed memory and count tier are substitutes at the 0.4M-core scale (gain of one vanishes when the other is present), which is evidence that at this scale both store the same local statistics rather than separating facts from skills.",
    "confidence": "low",
    "status": "selected"
   },
@@ -470,7 +470,7 @@
    "prior_art": "DiskANN, SCONE offloaded embeddings, infini-gram on disk.",
    "failure_conditions": "QD1 latency (about 50-100 us) caps serial dependent lookups at ~1 per token at 10k tok/s.",
    "experiment": "EXP-01 measures IOPS; table-on-disk prototype if C1 is supported.",
-   "results": "",
+   "results": "Not run. M13 gives the read cost of a count tier (about 10 random reads per token); a disk-resident version would need ~10 SSD reads per token, i.e. ~5,000 tok/s at the measured 49k IOPS (estimate from M0, not measured).",
    "confidence": "medium",
    "status": "selected"
   },
@@ -500,9 +500,9 @@
    "prior_art": "infini-gram, kNN-LM, neural cache.",
    "failure_conditions": "Domain shift; sparse counts at long orders.",
    "experiment": "EXP-04 baseline row (n-gram alone and interpolated).",
-   "results": "",
-   "confidence": "high for perplexity",
-   "status": "selected"
+   "results": "M13: KN-5 alone 6.25 bits/token (GPT-2 BPE, 118M tokens), 1.24 bits per decade of corpus. M16: on the 8k BPE the count tier alone (5.53) beats every tiny neural model (6.15-6.46); interpolation gives 5.45-5.49, i.e. the tier adds ~0.7-1.0 bit to a 0.4-0.8M core and the core adds ~0.3 bit to the tier. M17: the same combination as one model with a shortlist head: 5.48.",
+   "confidence": "high at small scale",
+   "status": "supported"
   },
   {
    "id": "G4",

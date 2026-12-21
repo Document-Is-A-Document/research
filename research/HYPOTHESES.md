@@ -19,7 +19,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | B3 | refuted | high for post-hoc sharing | Can one shared block plus small per-layer deltas replace L distinct layers? |
 | B4 | supported | medium | What is the minimum storage for the knowledge in a multi-TB model? |
 | B5 | proposed | medium | Do tensor-train/Kronecker factorisations of embeddings keep quality? |
-| C1 | selected | medium that it helps perplexity; low that it yields general intelligence | Can a tiny in-cache dense core plus a very large sparsely-read hashed n-gram memory beat a dense model at equal bytes touched per token? |
+| C1 | partially_supported | medium at 0.4M-parameter cores; unknown at useful scale | Can a tiny in-cache dense core plus a very large sparsely-read hashed n-gram memory beat a dense model at equal bytes touched per token? |
 | C2 | proposed | low-medium | Can product-quantised lookup replace matrix multiplication in the core? |
 | C3 | proposed | low | Can tree-routed feed-forward layers cut MLP cost to log time? |
 | C4 | proposed | medium | Is a constant-state recurrent core better than attention at the 1-5M parameter scale? |
@@ -31,7 +31,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | D4 | proposed | medium | Can a plan be expanded in parallel segments? |
 | E1 | partially_supported | medium | Can compute be spent in proportion to surprisal? |
 | E2 | proposed | medium | Can MLP rows that will be inactive be skipped before they are read? |
-| E3 | refuted | high for pretrained general models; in-domain core pending (EXP-04e) | Can the vocabulary softmax be restricted to candidates proposed by memory? |
+| E3 | partially_supported | high that it fails for pretrained models; medium that the trained-in form scales | Can the vocabulary softmax be restricted to candidates proposed by memory? |
 | E4 | proposed | medium | How often is the final greedy token already decided at an intermediate layer? |
 | E5 | proposed | medium | Can attention over very long contexts be replaced by index lookups? |
 | F1 | proposed | low-medium | Can a large model's behaviour be distilled into core + memory rather than into a small dense net? |
@@ -39,7 +39,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | F3 | selected | low | Do facts and skills separate, so that a small core holds skills and memory holds facts? |
 | G1 | selected | medium | Can TB-scale parameters live on SSD and be paged sparsely at interactive rates? |
 | G2 | supported | high (arithmetic from measured constants; count-tier cost estimated) | How large a RAM-resident memory can be consulted at 10k tok/s? |
-| G3 | selected | high for perplexity | How much does a count-based infinity-gram tier add to a neural core? |
+| G3 | supported | high at small scale | How much does a count-based infinity-gram tier add to a neural core? |
 | G4 | proposed | medium | Can learning be done by writing to memory instead of gradient descent? |
 | G5 | proposed | medium | Can the context itself be indexed so that 1M-token contexts cost O(log T) per token? |
 | H1 | refuted | medium (one small model, 0.9M-token store) | Is generated text 'decision-sparse'? |
@@ -219,9 +219,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** RNNME (Mikolov 2011), SCONE (2025), BLT hash n-gram embeddings, N-Grammer, Memory Layers at Scale.
 - **Predicted failure conditions:** Gain saturates with table size; gain vanishes as the core grows; no help on reasoning-type tokens.
 - **Experiment:** EXP-04: train matched dense vs core+memory models on the same data; sweep table size; report bits/token vs bytes touched.
-- **Results:** (none yet)
-- **Confidence:** medium that it helps perplexity; low that it yields general intelligence
-- **Status:** selected
+- **Results:** EXP-04e (M16), d=128, 20M training tokens, CPU: hashed input memory -0.24 bit/token, output memory -0.31, both -0.26, against -0.07 for doubling core depth, at equal core FLOPs. Falsifier (gain < 0.1 bit) not triggered. The gain disappears after interpolation with a count tier (5.45-5.49 for all). EXP-04g (M17): supplying the memory as an n-gram successor index through a two-level output layer gives 5.48 bits/token against 6.46, and is faster.
+- **Confidence:** medium at 0.4M-parameter cores; unknown at useful scale
+- **Status:** partially_supported
 - **Edges:** C1 depends_on G2; C1 combines_with E3; C1 shares_structure_with G3; C1 depends_on F3; F1 depends_on C1; G1 combines_with C1; C4 combines_with C1
 
 ### C2 — Can product-quantised lookup replace matrix multiplication in the core?
@@ -391,9 +391,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** NMT candidate lists (Jean 2015), adaptive softmax, kNN-LM.
 - **Predicted failure conditions:** Rare/novel tokens missed; recall drops out of domain.
 - **Experiment:** EXP-04: shortlist recall and resulting greedy-agreement.
-- **Results:** EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64.
-- **Confidence:** high for pretrained general models; in-domain core pending (EXP-04e)
-- **Status:** refuted
+- **Results:** EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64. In-domain tiny cores (EXP-04e/05, M16): shortlist at m=64 keeps top-1 accuracy (29.9% vs 29.5%) and gives 3.4x tokens/s on one cloud CPU thread. Trained-in two-level form (EXP-04g, M17): head = 64 successors + escape, tail only after escape: 5.48 vs 6.46 bits/token for the same core, 1.38x (exact greedy) to 3.07x (head-only) faster; exact greedy needs the tail on 42% of tokens.
+- **Confidence:** high that it fails for pretrained models; medium that the trained-in form scales
+- **Status:** partially_supported
 - **Edges:** C1 combines_with E3; E3 alternative_to A5
 
 ### E4 — How often is the final greedy token already decided at an intermediate layer?
@@ -463,7 +463,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** RAG, Memory Layers at Scale, retrieval-pretrained LMs.
 - **Predicted failure conditions:** Reasoning quality tracks core size regardless of memory (expected by many).
 - **Experiment:** EXP-04: core-size x memory-size grid, interaction term.
-- **Results:** (none yet)
+- **Results:** Not tested directly. EXP-04e: hashed memory and count tier are substitutes at the 0.4M-core scale (gain of one vanishes when the other is present), which is evidence that at this scale both store the same local statistics rather than separating facts from skills.
 - **Confidence:** low
 - **Status:** selected
 - **Edges:** C1 depends_on F3
@@ -480,7 +480,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** DiskANN, SCONE offloaded embeddings, infini-gram on disk.
 - **Predicted failure conditions:** QD1 latency (about 50-100 us) caps serial dependent lookups at ~1 per token at 10k tok/s.
 - **Experiment:** EXP-01 measures IOPS; table-on-disk prototype if C1 is supported.
-- **Results:** (none yet)
+- **Results:** Not run. M13 gives the read cost of a count tier (about 10 random reads per token); a disk-resident version would need ~10 SSD reads per token, i.e. ~5,000 tok/s at the measured 49k IOPS (estimate from M0, not measured).
 - **Confidence:** medium
 - **Status:** selected
 - **Edges:** B4 supports G1; G1 combines_with C1
@@ -508,9 +508,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** infini-gram, kNN-LM, neural cache.
 - **Predicted failure conditions:** Domain shift; sparse counts at long orders.
 - **Experiment:** EXP-04 baseline row (n-gram alone and interpolated).
-- **Results:** (none yet)
-- **Confidence:** high for perplexity
-- **Status:** selected
+- **Results:** M13: KN-5 alone 6.25 bits/token (GPT-2 BPE, 118M tokens), 1.24 bits per decade of corpus. M16: on the 8k BPE the count tier alone (5.53) beats every tiny neural model (6.15-6.46); interpolation gives 5.45-5.49, i.e. the tier adds ~0.7-1.0 bit to a 0.4-0.8M core and the core adds ~0.3 bit to the tier. M17: the same combination as one model with a shortlist head: 5.48.
+- **Confidence:** high at small scale
+- **Status:** supported
 - **Edges:** C1 shares_structure_with G3; G4 depends_on G3
 
 ### G4 — Can learning be done by writing to memory instead of gradient descent?
