@@ -47,3 +47,33 @@ def test_shortlist_matches_python_reference():
                          kn.top_unigrams, stamp, t + 1, out)
         ref, _, _ = kn.successors(ctx[:t + 1], 5)
         assert list(out[:c]) == ref
+
+
+def test_escape_engine_matches_pytorch_exact_greedy():
+    from escape_lm import Head, build_index
+    torch.manual_seed(1)
+    rng = np.random.default_rng(1)
+    V, d, L, T, m = 40, 64, 2, 32, 6
+    train = rng.integers(0, V, size=6000).astype(np.uint16)
+    IDX = build_index(train, V)
+    model = Head(V, d, L, T, m, IDX, mem_in=8, prior=True).eval()
+    for n, p in model.named_parameters():
+        torch.nn.init.normal_(p, std=0.4)
+    n_tail = 0
+    for trial in range(5):
+        with torch.no_grad():
+            model.esc.bias.fill_(9.0 if trial % 2 else -9.0)   # escape fires on (almost) all / none of the positions
+        W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+        prompt = rng.integers(0, V, size=5).astype(np.int64)
+        out, tails = ti.generate_escape(prompt, T - 5, m, False, *W, heads, ew, eb, a, off, *IDX)
+        n_tail += tails
+        # reference: feed the growing sequence through the PyTorch model and take its exact greedy token
+        ref = list(prompt)
+        with torch.no_grad():
+            for _ in range(T - 5):
+                x = torch.tensor([ref]); y = torch.zeros_like(x)
+                ref.append(int(model.logp(x, y)[4][0, -1]))
+        assert list(out) == ref
+        out2, tails2 = ti.generate_escape(prompt, T - 5, m, True, *W, heads, ew, eb, a, off, *IDX)
+        assert list(out2) == ref and tails2 == T - 5
+    assert 0 < n_tail < 5 * (T - 5)          # both branches exercised

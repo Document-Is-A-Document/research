@@ -206,3 +206,88 @@ def teacher_forced(seq, ms, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w
             out[t, 2 + 2 * j] = 1 if best == full else 0
             j += 1
     return out
+
+
+@njit(cache=True)
+def _cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, sid, cand, feat, lev):
+    """shortlist with per-candidate log share and context order (same as escape_lm._one)."""
+    c = 0
+    for n in (3, 2, 1):
+        if t - n + 1 < 0:
+            continue
+        if n == 3:
+            ck, nt, ls = ck4, nt4, ls4
+        elif n == 2:
+            ck, nt, ls = ck3, nt3, ls3
+        else:
+            ck, nt, ls = ck2, nt2, ls2
+        q = _key(toks, t, n)
+        i = np.searchsorted(ck, q)
+        lo = i
+        while i < ck.shape[0] and ck[i] == q and i < lo + m:
+            w = nt[i]
+            if stamp[w] != sid:
+                stamp[w] = sid
+                cand[c] = w; feat[c] = ls[i]; lev[c] = n
+                c += 1
+                if c >= m:
+                    return
+            i += 1
+    for i in range(uni.shape[0]):
+        w = uni[i]
+        if stamp[w] != sid:
+            stamp[w] = sid
+            cand[c] = w; feat[c] = uls[i]; lev[c] = 0
+            c += 1
+            if c >= m:
+                return
+
+
+@njit(cache=True)
+def generate_escape(prompt, n_new, m, force_tail, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb,
+                    mem_in, mem_out, heads, esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls):
+    """Exact greedy decoding of the two-level (shortlist head + escape + tail) model.
+    The tail (full vocabulary product) is computed only when P(ESC) exceeds the best candidate's probability,
+    or always if force_tail (for timing the worst case). Returns (tokens, number of tail evaluations)."""
+    L, d, T = qkv.shape[0], emb.shape[1], pos.shape[0]
+    V = emb.shape[0]
+    toks = np.zeros(len(prompt) + n_new, dtype=np.int64)
+    toks[:len(prompt)] = prompt
+    Kc = np.zeros((L, heads, T, d // heads), dtype=np.float32)
+    Vc = np.zeros((L, heads, T, d // heads), dtype=np.float32)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    h = np.zeros(d, dtype=np.float32)
+    tails = 0
+    for t in range(len(prompt)):
+        h = step(toks, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
+    for t in range(len(prompt) - 1, len(prompt) + n_new - 1):
+        if t >= len(prompt):
+            h = step(toks, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
+        _cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, t, cand, feat, lev)
+        best, bv = cand[0], np.float32(-1e30)
+        for i in range(m):
+            v = np.dot(emb[cand[i]], h) + a * feat[i] + off[lev[i]]
+            if v > bv:
+                bv, best = v, cand[i]
+        e = np.dot(esc_w, h) + esc_b
+        if e > bv or force_tail:
+            tails += 1
+            z = np.dot(emb, h)
+            for i in range(m):
+                z[cand[i]] = np.float32(-1e30)
+            tb = np.argmax(z)
+            zmax = z[tb]
+            lse = zmax + np.log(np.exp(z - zmax).sum())
+            if e > bv and e + zmax - lse > bv:
+                best = tb
+        toks[t + 1] = best
+    return toks, tails
+
+
+def load_escape(state):
+    """state_dict of escape_lm.Head -> (core arrays, heads, esc_w, esc_b, a, off)."""
+    core = {k[3:]: v for k, v in state.items() if k.startswith("lm.")}
+    W, heads = load(core)
+    g = lambda k: state[k].detach().cpu().numpy().astype(np.float32)
+    return W, heads, np.ascontiguousarray(g("esc.weight")[0]), np.float32(g("esc.bias")[0]), np.float32(g("a")[0]), g("off")

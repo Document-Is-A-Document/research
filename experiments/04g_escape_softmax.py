@@ -17,15 +17,10 @@ SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training spe
 import json, math, os, sys, time
 import numpy as np
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from numba import njit, prange
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
-from tiny_lm import LM  # noqa: E402
-from ngram import KneserNey  # noqa: E402
-from tiny_infer import _key  # noqa: E402
+from escape_lm import Head, build_index  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", machine="unlabelled")
@@ -41,111 +36,12 @@ train, valid, test = ld("train"), ld("validation"), ld("test")
 
 # ---- successor index with per-candidate log share --------------------------------------------------------------
 t0 = time.time()
-kn = KneserNey(train, 4, V, keep_successors=True)
-IDX = []
-for n in (2, 3, 4):
-    ck, nt, cn = kn.succ[n]
-    starts = np.flatnonzero(np.r_[True, ck[1:] != ck[:-1]])
-    tot = np.add.reduceat(cn.astype(np.float64), starts)
-    grp = np.cumsum(np.r_[True, ck[1:] != ck[:-1]]) - 1
-    IDX += [ck, nt, np.log(cn / tot[grp]).astype(np.float32)]
-uc = kn.Cnt[1].astype(np.float64)
-# unigram fill list: tokens by descending (continuation) count, with their log share
-order_u = np.asarray(kn.top_unigrams, dtype=np.int32)
-cnt_by_tok = np.zeros(V);
-for n_, (ck, nt, cn) in ((2, kn.succ[2]),):
-    np.add.at(cnt_by_tok, nt, cn)
-uni_ls = np.log(np.maximum(cnt_by_tok[order_u], 0.5) / cnt_by_tok.sum()).astype(np.float32)
-IDX += [order_u, uni_ls]
+IDX = build_index(train, V)
 index_bytes = sum(a.nbytes for a in IDX)
-del kn
 print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB", flush=True)
 
 
-@njit(cache=True)
-def _one(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, sid, cand, feat, lev):
-    c = 0
-    for n in (3, 2, 1):
-        if t - n + 1 < 0:
-            continue
-        if n == 3:
-            ck, nt, ls = ck4, nt4, ls4
-        elif n == 2:
-            ck, nt, ls = ck3, nt3, ls3
-        else:
-            ck, nt, ls = ck2, nt2, ls2
-        q = _key(toks, t, n)
-        i = np.searchsorted(ck, q)
-        lo = i
-        while i < ck.shape[0] and ck[i] == q and i < lo + m:
-            w = nt[i]
-            if stamp[w] != sid:
-                stamp[w] = sid
-                cand[c] = w; feat[c] = ls[i]; lev[c] = n
-                c += 1
-                if c >= m:
-                    return
-            i += 1
-    for i in range(uni.shape[0]):
-        w = uni[i]
-        if stamp[w] != sid:
-            stamp[w] = sid
-            cand[c] = w; feat[c] = uls[i]; lev[c] = 0
-            c += 1
-            if c >= m:
-                return
-
-
-@njit(parallel=True, cache=True)
-def batch_shortlists(x, m, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls):
-    B, T_ = x.shape
-    cand = np.zeros((B, T_, m), dtype=np.int64); feat = np.zeros((B, T_, m), dtype=np.float32)
-    lev = np.zeros((B, T_, m), dtype=np.int64)
-    for b in prange(B):
-        stamp = np.full(V, -1, dtype=np.int64)
-        for t in range(T_):
-            _one(x[b], t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, t, cand[b, t], feat[b, t], lev[b, t])
-    return cand, feat, lev
-
-
-class Head(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.lm = LM(V, d, L, T, int(A["mem_in"]), 0)
-        nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
-        if self.lm.min is not None:
-            for e in self.lm.min:
-                nn.init.zeros_(e.weight)
-        self.esc = nn.Linear(d, 1)
-        self.a = nn.Parameter(torch.ones(1) if int(A["prior"]) else torch.zeros(1), requires_grad=bool(int(A["prior"])))
-        self.off = nn.Parameter(torch.zeros(4), requires_grad=bool(int(A["prior"])))
-
-    def logp(self, x, y):
-        """returns log P(y), plus diagnostics (in_shortlist mask, P(esc), head-greedy token, exact-greedy token, tail needed)."""
-        cand, feat, lev = batch_shortlists(x.numpy(), M_, V, *IDX)
-        cand, feat, lev = torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
-        h = self.lm.hidden(x)
-        z = h @ self.lm.emb.weight.t()                                   # [B,T,V]
-        zc = z.gather(2, cand) + self.a * feat + self.off[lev]           # [B,T,m]
-        e = self.esc(h)                                                  # [B,T,1]
-        head = torch.log_softmax(torch.cat([zc, e], -1), -1)             # [B,T,m+1]
-        hit = cand == y[..., None]
-        in_sl = hit.any(-1)
-        lp_in = (head[..., :M_] * hit).sum(-1)
-        zt = z.scatter(2, cand, float("-inf"))
-        lt = torch.log_softmax(zt, -1)
-        lp_tail = head[..., M_] + lt.gather(2, y[..., None])[..., 0]
-        lp = torch.where(in_sl, lp_in, lp_tail)
-        with torch.no_grad():
-            bh, bi = head[..., :M_].max(-1)
-            head_tok = cand.gather(2, bi[..., None])[..., 0]
-            need_tail = head[..., M_] > bh                               # a tail token could beat the best candidate
-            tail_best_lp, tail_tok = lt.max(-1)
-            exact_tok = torch.where(need_tail & (head[..., M_] + tail_best_lp > bh), tail_tok, head_tok)
-        return lp, in_sl, head[..., M_].exp(), head_tok, exact_tok, need_tail
-
-
-model = Head()
+model = Head(V, d, L, T, M_, IDX, int(A["mem_in"]), bool(int(A["prior"])))
 sparse = [p for n, p in model.named_parameters() if ".min." in n]
 dense = [p for n, p in model.named_parameters() if ".min." not in n and p.requires_grad]
 opt = torch.optim.AdamW(dense, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
