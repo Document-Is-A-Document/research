@@ -1,0 +1,24 @@
+{
+ "source": "roneneldan/TinyStories (original): TinyStories-train.txt / TinyStories-valid.txt",
+ "train_file_bytes": 1924281556,
+ "valid_file_bytes": 19447282,
+ "vocab": 8192,
+ "eval": {
+  "stories": 1891,
+  "utf8_bytes_story_text": 1500706,
+  "definition": "first whole stories of TinyStories-valid.txt (split on <|endoftext|>, each stripped of surrounding whitespace) until the story text reaches 1.5e6 UTF-8 bytes; separators and the whitespace around them are not counted as bytes",
+  "tokens_incl_separators": 357268,
+  "content_tokens": 355376,
+  "bytes_per_content_token": 4.222868173427581
+ },
+ "tokenizer_sample_stories": 367744,
+ "tokenizer_sample_mb": 300,
+ "sep_id": 0,
+ "train": {
+  "stories": 2119489,
+  "utf8_bytes_story_text": 1891120842,
+  "tokens_incl_separators": 458320100,
+  "bytes_per_content_token": 4.145371129281544
+ },
+ "seconds": 296.73165369033813
+}
