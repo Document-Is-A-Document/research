@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-8M",
+ "mode": "time",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 256,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 1024,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   4
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 19702528,
+ "params_token_embedding": 12865792,
+ "params_position_embedding": 524288,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 6312448,
+ "madds_per_token_core": 6291456,
+ "madds_per_token_output_layer": 12865792,
+ "madds_per_token_total": 19157248,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "loops": {
+  "hf_generate": {
+   "seconds_best_of_3": 47.511595056999795,
+   "new_tokens_per_s": 105.23746874844942,
+   "generated_utf8_bytes": 19171,
+   "generated_bytes_per_s": 403.5015026753048
+  },
+  "manual_kv_loop": {
+   "seconds_best_of_3": 32.240023547999954,
+   "new_tokens_per_s": 155.08673536034624,
+   "generated_utf8_bytes": 19191,
+   "generated_bytes_per_s": 595.2539076600809
+  }
+ },
+ "loops_identical_output": 0.96,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your ||  car is so shiny! Can I play with it?\" Kitty said, \"Yes, Spot, but be careful. It's very special to me.\"\n\nSpot played with the car all day. He drove it around the yard and made it go fast. He was very happy. But then, the car hit a big rock and broke. Spot was sad. He knew he should have been more careful with the shiny car.\n\nSpot's mom saw him and said, \"Spot, you"
+}

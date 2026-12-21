@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-3M",
+ "mode": "time",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 128,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 512,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   4
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 8278400,
+ "params_token_embedding": 6432896,
+ "params_position_embedding": 262144,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 1583360,
+ "madds_per_token_core": 1572864,
+ "madds_per_token_output_layer": 6432896,
+ "madds_per_token_total": 8005760,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "loops": {
+  "hf_generate": {
+   "seconds_best_of_3": 20.020711052000024,
+   "new_tokens_per_s": 249.74137966496005,
+   "generated_utf8_bytes": 18662,
+   "generated_bytes_per_s": 932.1347254614969
+  },
+  "manual_kv_loop": {
+   "seconds_best_of_3": 15.122502679000036,
+   "new_tokens_per_s": 330.6331039334702,
+   "generated_utf8_bytes": 18661,
+   "generated_bytes_per_s": 1233.9888705004973
+  }
+ },
+ "loops_identical_output": 0.98,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your ||  car is so cool! Can I play with it?\" Spot barked and wagged his tail. He said, \"Yes, Spot, you can play with it. But be careful, it's not a toy.\"\n\nSpot played with the car for a while, but then he saw a big dog. The dog was barking and running towards Spot. Spot was scared and ran away. He ran as fast as he could, but the dog was faster. Spot was safe and happy.\n"
+}

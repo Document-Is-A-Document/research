@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-33M",
+ "mode": "time",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 768,
+ "layers": 4,
+ "heads": 16,
+ "d_ff": 3072,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   2
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 68514048,
+ "params_token_embedding": 38597376,
+ "params_position_embedding": 1572864,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 28343808,
+ "madds_per_token_core": 28311552,
+ "madds_per_token_output_layer": 38597376,
+ "madds_per_token_total": 66908928,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "loops": {
+  "hf_generate": {
+   "seconds_best_of_3": 118.12562859699983,
+   "new_tokens_per_s": 42.32781708242263,
+   "generated_utf8_bytes": 19235,
+   "generated_bytes_per_s": 162.83511231607983
+  },
+  "manual_kv_loop": {
+   "seconds_best_of_3": 101.47359183399976,
+   "new_tokens_per_s": 49.2739037776398,
+   "generated_utf8_bytes": 19256,
+   "generated_bytes_per_s": 189.7636582284464
+  }
+ },
+ "loops_identical_output": 0.96,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your ||  car is so pretty!\" Kitty smiled and said, \"Thank you, Spot! I love my new car.\"\n\nSpot and Kitty played with the shiny car all day. They had so much fun. When it was time to go home, Spot said, \"Bye, Kitty! I will miss you.\" Kitty said, \"Bye, Spot! I will miss you too!\" And they both went home, happy to have a new friend.\n<|endoftext|>\nOnce upon a time, there"
+}

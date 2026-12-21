@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-1M",
+ "mode": "time",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 64,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 256,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   4
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 3745984,
+ "params_token_embedding": 3216448,
+ "params_position_embedding": 131072,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 398464,
+ "madds_per_token_core": 393216,
+ "madds_per_token_output_layer": 3216448,
+ "madds_per_token_total": 3609664,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "loops": {
+  "hf_generate": {
+   "seconds_best_of_3": 15.649045436999813,
+   "new_tokens_per_s": 319.5083061218707,
+   "generated_utf8_bytes": 18219,
+   "generated_bytes_per_s": 1164.2243658468724
+  },
+  "manual_kv_loop": {
+   "seconds_best_of_3": 12.981684921999886,
+   "new_tokens_per_s": 385.15801531483544,
+   "generated_utf8_bytes": 18228,
+   "generated_bytes_per_s": 1404.132060631764
+  }
+ },
+ "loops_identical_output": 0.96,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your ||  car is so pretty!\" Spot wagged his tail and licked his face.\n\nSpot was happy to have a new friend. He played with his new car and had a lot of fun. Spot was happy to have a new friend.\n<|endoftext|>\nOnce upon a time, there was a little girl named Lily. She loved to play with her toys and run around in the park. One day, she saw a big, shiny thing on the ground. It was a big, shiny thing"
+}

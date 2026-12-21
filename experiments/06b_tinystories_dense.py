@@ -65,7 +65,7 @@ if MODE == "eval":
     assert max(len(x) for x in ids) + 1 <= cfg.max_position_embeddings, "a story exceeds the model context"
     order = np.argsort([len(x) for x in ids])
     bits_2on = 0.0; n_2on = correct = 0                     # main pass: no leading token, tokens 2.. of each story
-    chk = dict(stories=0, tokens_2_onward=0, bits_2on_with_bos=0.0, bits_2on_without=0.0, bits_first=0.0, bits_end=0.0)
+    chk = dict(stories=0, tokens_2_onward=0, bits_2on_with_bos=0.0, bits_2on_without=0.0, bits_first=0.0, bits_end=0.0, raw_first=0.0, raw_2on=0.0, raw_end=0.0)
     t0 = time.time()
     with torch.no_grad():
         batches, cur = [], []                               # length-sorted batches of <= 2,048 padded positions
@@ -99,6 +99,17 @@ if MODE == "eval":
                     chk["stories"] += 1; chk["tokens_2_onward"] += n - 1
                     chk["bits_2on_with_bos"] += float(l[1:n].sum()); chk["bits_2on_without"] += per[i]
                     chk["bits_first"] += float(l[0]); chk["bits_end"] += float(l[n])
+                # third convention, the raw file layout "<|endoftext|>\nstory\n<|endoftext|>" (id 198 is "\n")
+                xc = torch.full((len(rows), x.shape[1] + 4), BOS, dtype=torch.long)
+                for q, r in enumerate(rows):
+                    sq = [BOS, 198] + ids[bi[r]] + [198, BOS]
+                    xc[q, :len(sq)] = torch.tensor(sq)
+                lpc = torch.log_softmax(model(input_ids=xc).logits, -1)
+                for q, r in enumerate(rows):
+                    i = bi[r]; n = len(ids[i])
+                    sq = torch.tensor([BOS, 198] + ids[i] + [198, BOS])
+                    l = lpc[q, :n + 3].gather(1, sq[1:, None])[:, 0].double() / -math.log(2)   # l[j] = bits of sq[j+1]
+                    chk["raw_first"] += float(l[1]); chk["raw_2on"] += float(l[2:n + 1].sum()); chk["raw_end"] += float(l[n + 1] + l[n + 2])
             if b % 50 == 0:
                 print(b, len(batches), round(time.time() - t0), "s", flush=True)
     n_content = sum(len(x) for x in ids)
@@ -112,7 +123,16 @@ if MODE == "eval":
                  "bits_per_token_2on_with_leading_endoftext": chk["bits_2on_with_bos"] / max(chk["tokens_2_onward"], 1),
                  "bits_per_token_2on_without": chk["bits_2on_without"] / max(chk["tokens_2_onward"], 1),
                  "mean_bits_first_token_given_endoftext": chk["bits_first"] / max(chk["stories"], 1),
-                 "mean_bits_endoftext_after_story": chk["bits_end"] / max(chk["stories"], 1)},
+                 "mean_bits_endoftext_after_story": chk["bits_end"] / max(chk["stories"], 1),
+                 "raw_layout": "<|endoftext|>\\n story \\n<|endoftext|> (the layout of the training text file)",
+                 "raw_layout_bits_per_token_2on": chk["raw_2on"] / max(chk["tokens_2_onward"], 1),
+                 "raw_layout_mean_bits_first_token": chk["raw_first"] / max(chk["stories"], 1),
+                 "raw_layout_mean_bits_newline_plus_endoftext_after_story": chk["raw_end"] / max(chk["stories"], 1),
+                 "utf8_bytes_these_stories": sum(len(stories[i].encode("utf-8")) for i in range(min(300, len(stories)))),
+                 "raw_layout_bits_per_byte_everything_charged": (chk["raw_first"] + chk["raw_2on"] + chk["raw_end"])
+                 / sum(len(stories[i].encode("utf-8")) for i in range(min(300, len(stories)))),
+                 "bits_per_byte_excl_first_token_these_stories": chk["bits_2on_without"]
+                 / sum(len(stories[i].encode("utf-8")) for i in range(min(300, len(stories))))},
              eval_seconds=time.time() - t0)
 else:
     PROMPT, NEW, NSEQ = 16, 100, 50
