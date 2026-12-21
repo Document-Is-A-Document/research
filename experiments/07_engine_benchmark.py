@@ -91,13 +91,14 @@ def prof_old(seqs, stage, m, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2
     """reference engine, cumulative stages. 0: transformer steps only; 1: + shortlist lookup (ti.shortlist);
     2: + candidate scores (= shortlist mode); 3: steps + full product + argmax (= full softmax mode);
     4: steps + _cands + two-level head scores + escape logit (= head-only); 5: stage 4 + tail (product, mask,
-    argmax, log-sum-exp) at every position. -1: lookup only (no transformer)."""
+    argmax, log-sum-exp) at every position. -1: lookup only (no transformer). -2: lookup + candidate scores only
+    (no transformer; the hidden state is a constant vector)."""
     L, d, T_ = qkv.shape[0], emb.shape[1], pos.shape[0]
     Vn = emb.shape[0]
     acc = 0.0
     stamp = np.full(Vn, -1, dtype=np.int64)
     cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
-    h = np.zeros(d, dtype=np.float32)
+    h = np.ones(d, dtype=np.float32) * np.float32(0.1)
     for s in range(seqs.shape[0]):
         toks = seqs[s]
         Kc = np.zeros((L, heads, T_, d // heads), dtype=np.float32)
@@ -107,10 +108,10 @@ def prof_old(seqs, stage, m, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2
             if stage >= 0:
                 h = ti.step(toks, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
                 acc += h[0]
-            if stage == 1 or stage == 2 or stage == -1:
+            if stage == 1 or stage == 2 or stage == -1 or stage == -2:
                 c = ti.shortlist(toks, t, m, ck2, nt2, ck3, nt3, ck4, nt4, uni, stamp, t, cand)
                 acc += c
-                if stage == 2:
+                if stage == 2 or stage == -2:
                     best, bv = cand[0], np.float32(-1e30)
                     for i in range(c):
                         v = np.dot(emb[cand[i]], h)
@@ -153,7 +154,7 @@ def prof_new(seqs, stage, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T,
     Kt = np.zeros((L, heads, dh, T_), dtype=np.float32); Vc = np.zeros((L, heads, T_, dh), dtype=np.float32)
     h = np.zeros(d, dtype=np.float32); x = np.zeros(d, dtype=np.float32); a = np.zeros(d, dtype=np.float32)
     y = np.zeros(3 * d, dtype=np.float32); u = np.zeros(4 * d, dtype=np.float32); sc = np.zeros(T_, dtype=np.float32)
-    hf = np.zeros(d, dtype=np.float32)
+    hf = np.ones(d, dtype=np.float32) * np.float32(0.1)
     z = np.zeros(Vn, dtype=np.float32); w64 = np.zeros(Vn, dtype=np.float64); stats = np.zeros(3, dtype=np.int64)
     ep = np.zeros(Vn, dtype=np.float32)
     cwmax = cw.max()
@@ -165,10 +166,10 @@ def prof_new(seqs, stage, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T,
                 tf.step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
                              Kt, Vc, heads, h, x, y, a, u, sc, hf)
                 acc += hf[0]
-            if stage == 1 or stage == 2 or stage == -1:
+            if stage == 1 or stage == 2 or stage == -1 or stage == -2:
                 c = tf.shortlist_fast(toks, t, m, ck2, nt2, dr2, sh2, ck3, nt3, dr3, sh3, ck4, nt4, dr4, sh4, uni, stamp, t, cand)
                 acc += c
-                if stage == 2:
+                if stage == 2 or stage == -2:
                     best, bv = cand[0], np.float32(-1e30)
                     for i in range(c):
                         v = tf._dot(emb[cand[i]], hf)
@@ -379,7 +380,7 @@ def bench_model(name, W, heads, esc, mem, real):
         ew, eb, a, off = np.zeros(d, dtype=np.float32), np.float32(0), np.float32(0), np.zeros(4, dtype=np.float32)
     args_old = (*W, heads, ew, eb, a, off, *IDX)
     args_new = (*FW, heads, ew, eb, a, off, *E_NEW, *SC)
-    for st, sname, st_scr in ((0, "steps_only", None), (-1, "lookup_only", None), (1, "steps+lookup", None), (2, "steps+lookup+scores", None),
+    for st, sname, st_scr in ((0, "steps_only", None), (-1, "lookup_only", None), (-2, "lookup+scores_only", None), (1, "steps+lookup", None), (2, "steps+lookup+scores", None),
                               (3, "steps+full_product+argmax", 6), (4, "steps+two_level_head", None), (5, "steps+two_level_head+tail", 7)):
         if (mem or esc is None) and st in (4, 5):
             continue
