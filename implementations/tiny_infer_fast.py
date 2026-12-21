@@ -897,14 +897,15 @@ def teacher_forced_fast(seq, ms, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, 
 _HUGE = 2 << 20
 
 
-def pack(arrays, huge=True):
+def pack(arrays, huge=True, max_bytes=64 << 20):
     """Copy the numpy arrays of a tuple into ONE contiguous block (64-byte aligned each), 2 MiB-aligned so that
-    it can be backed by transparent huge pages where the kernel grants them; other items are passed through.
+    it can be backed by transparent huge pages where the kernel grants them; other items, and arrays above
+    max_bytes (the hashed memory tables), are passed through.
     Values unchanged.
     Why: with 4 KiB pages scattered over physical memory the ~1.5 MB of weights can collide in the L2 cache by
     chance and need hundreds of TLB entries. Measured (d=128, 2 layers, 5 processes, both layouts alternated in
     each): best step time 28.5 us packed against 32.8 us unpacked on average, packed faster in all 5."""
-    idx = [i for i, a in enumerate(arrays) if isinstance(a, np.ndarray) and a.ndim > 0]
+    idx = [i for i, a in enumerate(arrays) if isinstance(a, np.ndarray) and a.ndim > 0 and a.nbytes <= max_bytes]
     offs, n = [], 0
     for i in idx:
         offs.append(n)
