@@ -262,4 +262,15 @@ This is a proper distribution over the vocabulary (an adaptive softmax whose hea
 - **What this is not:** a strong model. 1.37 bits/byte is far from SmolLM2-135M's 0.98 on the same text, the core is tiny and trained for 20 M tokens on a CPU, one seed, one corpus. Whether the two-level head keeps its advantage as the core grows is the open question (NEXT_ACTIONS section 2).
 - **Level:** Level 1 on "single-stream CPU tokens/s of a tiny in-domain LM at equal or better quality" (3.07× head-only with better loss and accuracy than the full-softmax baseline; 1.38× exact), provisional until timed on the laptop.
 
-Variants (input memory, m = 16, m = 256) are appended below when their runs finish.
+**Variants** (same core, same split, 20 M tokens, one seed; timings on one cloud CPU thread with the machine otherwise idle, NOT the laptop):
+
+| Variant | Test bits/token | Top-1 | True token in head | Exact greedy needs tail (test positions) | tok/s exact | tok/s head-only |
+|---|---|---|---|---|---|---|
+| m = 64, prior (main result) | 5.477 | 34.2% | 76.5% | 37.9% | 5,089 | 11,308 |
+| m = 256, prior | 5.421 | 34.3% | 86.4% | 25.3% | 4,102 | 6,324 |
+| m = 64, prior, + hashed input memory (4 × 2¹⁸ rows) | 5.605 | 33.4% | 76.5% | 37.5% | 7,163 | 11,819 |
+| m = 64, no prior | 5.987 | 26.3% | 76.5% | 47.6% | 4,744 | 10,663 |
+
+- A larger head (m = 256) buys 0.06 bit and fewer tail evaluations, but its head costs 4× more and the candidate loop is slower: fewer tokens/s than m = 64 in both modes.
+- Hashed input memory on top of the index makes the model worse (5.605 vs 5.477; training loss was lower, 5.33 vs 5.56 at 16 M tokens): with only 27 M gradient tokens the tables overfit, and the index already supplies what they would learn (consistent with M16).
+- Further variants (m = 16, core sizes L = 0, 1, 4, d = 64) and the worker runs (longer training, d = 256, index-size scaling, context cache) are in the next section when finished.

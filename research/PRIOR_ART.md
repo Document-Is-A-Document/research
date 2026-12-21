@@ -291,3 +291,22 @@ All "x speedup" figures are the authors' own, on their own baselines and hardwar
 - GTX 1650 tokens/s for sub-2B models (estimates only); llamaperf rows; any i5-10300H measurement.
 - Groq 600–840 tok/s; Cerebras gpt-oss-120B figure; Pearl-Chat ~3,922 tok/s attribution.
 - AirLLM tokens/s (community anecdotes only); Qwen3.8-Flash-Next table size (thread is inconsistent); Kimi K3 details (not read from the primary model card).
+
+---
+
+## 10. Addendum, session 2 (2026-12-21): prior art for the two-level shortlist output layer (M17, D11)
+
+Searches run from the cloud session with the web-search tool only; arXiv and publisher pages could not be opened from the container, so every entry below is **[S-snippet]**: title/ID/claims as returned by the search engine, not read in full. Treat as leads to verify.
+
+- **Generalizing and Hybridizing Count-based and Neural Language Models** — Neubig & Dyer, EMNLP 2016, arXiv:1606.00499 (ACL D16-1124). One framework (mixtures of distributions over the vocabulary with context-dependent weights) covering n-gram and neural LMs; hybrids that add count-based distributions to a neural softmax; "block dropout" of the easy-to-learn count distributions during training. **Closest work for the count-prior half of D11.** Difference: mixes full-vocabulary distributions; no candidate-restricted head, no escape/tail split, no decoding-cost argument.
+- **Lightweight Adaptive Mixture of Neural and N-gram Language Models** — Bakhtin et al., 2018, arXiv:1804.07705. Gating network weighting a neural and an n-gram expert per position. Full-vocabulary mixture.
+- **N-gram Is Back** — Li et al., 2022, arXiv:2210.14431. Neural LM fits the residual of an n-gram LM over the full vocabulary.
+- **Learning to Screen (L2S)** — Chen, Si, Hsieh, 2018/2019, arXiv:1810.12406. A learned screening model picks a candidate cluster per context; exact softmax inside the set (approximate logits outside); top-k search an order of magnitude faster. **Closest for the shortlist half.** Difference: candidates learned from context vectors, applied post hoc to a trained model, approximation rather than a retrained proper two-level distribution; no count index.
+- **CSV-Decode: Certifiable Sub-Vocabulary Decoding** — arXiv:2511.21702. Per-step sub-vocabulary for LLM decoding with an exact top-k certificate and fallback to the full vocabulary when certification fails; candidates from geometric bounds and vocabulary clustering. **Closest for the "exact greedy with tail only on demand" element** (our certificate is the trivial bound P(tail token) ≤ P(ESC), available because the model is trained as a two-level distribution).
+- **Adaptive softmax** — Grave et al., arXiv:1609.04309: head/tail clusters fixed by frequency. **Unsupervised vocabulary expansion for RNNLMs in ASR** — arXiv:1806.10306: shortlist softmax with the out-of-shortlist mass redistributed. Schwenk-style shortlists (section 2).
+- **Attention-based vocabulary selection for NMT** — arXiv:1706.03824; phrase-table and alignment candidates (section 2).
+- Recent, not read: **"Count what repeats, spell what is rare: memories filled by counting mostly recall seen text"** arXiv:2612.08392; **"What's in a Tree? Hierarchical n-gram models as controlled approximators of language"** arXiv:2611.23093. Both look relevant to M13/M16 (what count memories can and cannot do).
+
+**Verdict for D11 (provisional).** Every ingredient is published: count/neural hybrids (2016), context-dependent candidate sets for the softmax (2014–2019), two-level head/tail softmax (2016), certified sub-vocabulary decoding with fallback (2025). No source found that trains a language model whose head cluster is the n-gram successor list of the current context with an escape to an exact tail. That is absence of evidence from about ten queries. Classification: a combination of known parts, incremental-to-architectural; do not call it a new invention without a proper search by someone who can open the papers.
+
+**The leak found in M17 has a precedent:** hybrid count/neural training is known to over-trust count distributions computed on the training text (the motivation for Neubig & Dyer's block dropout, per the abstract snippet). Our fix (disjoint index and gradient data) is the standard held-out remedy, not a contribution.

@@ -77,3 +77,17 @@ def test_escape_engine_matches_pytorch_exact_greedy():
         out2, tails2 = ti.generate_escape(prompt, T - 5, m, 1, *W, heads, ew, eb, a, off, *IDX)
         assert list(out2) == ref and tails2 == T - 5
     assert 0 < n_tail < 5 * (T - 5)          # both branches exercised
+
+
+def test_engine_with_zero_layers():
+    torch.manual_seed(0)
+    V, d, T = 30, 32, 16
+    m = LM(V, d, 0, T).eval()
+    x = torch.randint(0, V, (1, T))
+    with torch.no_grad():
+        H = m.hidden(x)[0].numpy()
+    W, heads = ti.load(m.state_dict())
+    Kc = np.zeros((0, heads, T, d // heads), dtype=np.float32); Vc = np.zeros_like(Kc)
+    toks = x[0].numpy().astype(np.int64)
+    for t in range(T):
+        assert np.allclose(ti.step(toks, t, *W, Kc, Vc, heads), H[t], rtol=1e-4, atol=1e-4)

@@ -161,10 +161,13 @@ def generate(prompt, n_new, m, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, 
 def load(state, heads=None):
     """PyTorch state_dict of 04e's LM -> tuple of contiguous float32 arrays in the order used by step()."""
     g = lambda k: np.ascontiguousarray(state[k].detach().cpu().numpy().astype(np.float32))
-    L = 1 + max(int(k.split(".")[1]) for k in state if k.startswith("blocks."))
-    st = lambda f: np.ascontiguousarray(np.stack([g(f"blocks.{l}.{f}") for l in range(L)]))
+    L = 1 + max([int(k.split(".")[1]) for k in state if k.startswith("blocks.")] + [-1])
     emb = g("emb.weight")
     d = emb.shape[1]
+    shapes = {"n1.weight": (d,), "n1.bias": (d,), "qkv.weight": (3 * d, d), "o.weight": (d, d), "n2.weight": (d,),
+              "n2.bias": (d,), "f1.weight": (4 * d, d), "f1.bias": (4 * d,), "f2.weight": (d, 4 * d), "f2.bias": (d,)}
+    st = lambda f: (np.ascontiguousarray(np.stack([g(f"blocks.{l}.{f}") for l in range(L)])) if L
+                    else np.zeros((0,) + shapes[f], dtype=np.float32))       # L = 0: embeddings-only "core"
     mem = lambda p: (np.ascontiguousarray(np.stack([g(f"{p}.{i}.weight") for i in range(len(ORDERS))]))
                      if f"{p}.0.weight" in state else np.zeros((1, 1, d), dtype=np.float32))
     return (emb, g("pos.weight"), st("n1.weight"), st("n1.bias"), st("qkv.weight"), st("o.weight"), st("n2.weight"),
