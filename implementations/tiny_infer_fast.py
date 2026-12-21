@@ -31,7 +31,6 @@ from tiny_infer import _hash_row, _key
 
 _CT = {"contract"}                       # allow fused multiply-add only (no reordering)
 _RE = {"reassoc", "contract"}            # allow reordering of sums (used for reductions only)
-_MM = True                              # used ONLY for max-reductions over finite values (order-independent)
 
 DIR_BITS = 22                            # default size (log2) of the bucket directory per key array (16 MB each)
 
@@ -244,13 +243,39 @@ def _exp_shift64(z, mx, out):
         out[i] = p
 
 
-@njit(cache=True, fastmath=_MM)
+@njit(cache=True)
 def _max(a, n):
+    """max(a[:n]) for finite a (n >= 1). 32 independent running maxima, so that the loop over a block is an
+    element-wise operation the compiler vectorises (a plain running maximum is compiled as a scalar chain)."""
     m = a[0]
-    for i in range(1, n):
+    i = 0
+    if n >= 64:
+        lanes = np.empty(32, dtype=np.float32)
+        for k in range(32):
+            lanes[k] = a[k]
+        i = 32
+        while i + 32 <= n:
+            for k in range(32):
+                v = a[i + k]
+                l = lanes[k]
+                lanes[k] = v if v > l else l
+            i += 32
+        for k in range(32):
+            if lanes[k] > m:
+                m = lanes[k]
+    while i < n:
         if a[i] > m:
             m = a[i]
+        i += 1
     return m
+
+
+@njit(cache=True)
+def _count_ge(a, lo, hi, x):
+    c = 0
+    for i in range(lo, hi):
+        c += 1 if a[i] >= x else 0
+    return c
 
 
 @njit(cache=True, fastmath=_RE)
@@ -272,10 +297,16 @@ def _sum64(a):
 @njit(cache=True)
 def _argmax(z):
     """first index of the maximum (as np.argmax for finite input)."""
-    m = _max(z, z.shape[0])
-    for i in range(z.shape[0]):
-        if z[i] == m:
-            return i
+    n = z.shape[0]
+    m = _max(z, n)
+    lo = 0
+    while lo < n:                                   # find the first block of 256 that contains the maximum
+        hi = min(lo + 256, n)
+        if _count_ge(z, lo, hi, m) > 0:
+            for i in range(lo, hi):
+                if z[i] == m:
+                    return i
+        lo = hi
     return 0
 
 
@@ -448,43 +479,68 @@ def _norm2(h):
     return np.sqrt(s)
 
 
-@njit(cache=True, fastmath=_CT)
-def _screen(Qt, sw, cw, h, zs, ep):
-    """zs[w] = s_w (Q_w . h),  ep[w] = cw_w ||h||_2  (bound on |fl(_dot8(E_w, h)) - zs[w]|)."""
+@njit(cache=True)
+def _screen_raw(Qt, h, zs):
+    """zs[w] = Q_w . h (not yet scaled)."""
     for i in range(zs.shape[0]):
         zs[i] = np.float32(0.0)
     _mv_acc_i8(Qt, h, zs)
-    hn = np.float32(_norm2(h) * 1.00001)
-    for i in range(zs.shape[0]):
-        zs[i] *= sw[i]
-        ep[i] = cw[i] * hn
 
 
-@njit(cache=True, fastmath=_MM)
-def _max_lower(zs, ep):
-    m = zs[0] - ep[0]
-    for i in range(1, zs.shape[0]):
-        v = zs[i] - ep[i]
-        if v > m:
-            m = v
-    return m
+@njit(cache=True, fastmath=_CT)
+def _screen_bounds(zs, sw, cw, hn, hi):
+    """in place zs[w] <- s_w zs[w]; hi[w] = zs[w] + ep_w with ep_w = cw_w hn; returns LB = max_w (zs[w] - ep_w).
+    Rows masked beforehand with zs = -inf stay -inf in zs, hi and the lower bound. (32 running maxima: see _max.)"""
+    n = zs.shape[0]
+    lanes = np.empty(32, dtype=np.float32)
+    for k in range(32):
+        lanes[k] = np.float32(-np.inf)
+    i = 0
+    while i + 32 <= n:
+        for k in range(32):
+            v = zs[i + k] * sw[i + k]
+            e = cw[i + k] * hn
+            zs[i + k] = v
+            hi[i + k] = v + e
+            lo = v - e
+            l = lanes[k]
+            lanes[k] = lo if lo > l else l
+        i += 32
+    LB = np.float32(-np.inf)
+    for k in range(32):
+        if lanes[k] > LB:
+            LB = lanes[k]
+    while i < n:
+        v = zs[i] * sw[i]
+        e = cw[i] * hn
+        zs[i] = v
+        hi[i] = v + e
+        if v - e > LB:
+            LB = v - e
+        i += 1
+    return LB
 
 
 @njit(cache=True)
-def _argmax_screened(emb, h, zs, ep, stats):
+def _argmax_screened(emb, h, hi, LB, stats):
     """(argmax_w z_w, its value) for z_w = fl(_dot8(E_w, h)), the logits of _full_logits; ties -> lowest index,
     exactly as _argmax(_full_logits(...)).
-    Proof: let LB = max_w (zs_w - ep_w) <= max_w z_w. A row with zs_w + ep_w < LB has z_w <= zs_w + ep_w < LB,
-    so it is not a maximiser; every other row is evaluated exactly, in increasing w with a strict comparison.
-    Rows masked with zs = -1e30 are excluded the same way (their upper bound is below any real lower bound)."""
-    LB = _max_lower(zs, ep)
+    hi, LB from _screen_bounds: hi_w = zs_w + ep_w >= z_w and LB = max_w (zs_w - ep_w) <= max_w z_w.
+    Proof: a row with hi_w < LB has z_w <= hi_w < LB <= max z, so it is not a maximiser; every other row is
+    evaluated exactly, in increasing w with a strict comparison. Masked rows (hi = -inf) are never evaluated."""
+    n = hi.shape[0]
     best, bz = -1, np.float32(-np.inf)
-    for w in range(zs.shape[0]):
-        if zs[w] + ep[w] >= LB:
-            z = _dot8(emb[w], h)
-            stats[2] += 1
-            if z > bz:
-                bz, best = z, w
+    lo = 0
+    while lo < n:
+        up = min(lo + 256, n)
+        if _count_ge(hi, lo, up, LB) > 0:
+            for w in range(lo, up):
+                if hi[w] >= LB:
+                    z = _dot8(emb[w], h)
+                    stats[2] += 1
+                    if z > bz:
+                        bz, best = z, w
+        lo = up
     return best, bz
 
 
@@ -499,48 +555,50 @@ def _argmax_rows(emb, h):
     return best, bz
 
 
-@njit(cache=True, fastmath=_MM)
-def _max_masked_eps(zs, ep):
-    """largest ep over the rows that are not masked."""
-    m = np.float32(0.0)
-    for i in range(zs.shape[0]):
-        v = ep[i] if zs[i] > np.float32(-1e29) else np.float32(0.0)
-        if v > m:
-            m = v
-    return m
+@njit(cache=True)
+def _full_argmax_screened(emb, Qt, sw, cw, h, zs, hi, stats):
+    """argmax of the full-vocabulary logits through the int8 screen (same token as _argmax(_full_logits))."""
+    _screen_raw(Qt, h, zs)
+    hn = np.float32(_norm2(h) * 1.00001)
+    LB = _screen_bounds(zs, sw, cw, hn, hi)
+    return _argmax_screened(emb, h, hi, LB, stats)[0]
 
 
 @njit(cache=True)
-def _tail_screened(emb, embT, h, zs, ep, cand, m, e, bv, z, w64, stats, force):
+def _tail_screened(emb, embT, Qt, sw, cw, cwmax, h, zs, hi, cand, m, e, bv, w64, stats, force):
     """Tail of the two-level model without the full float32 product when the int8 bounds decide.
-    zs, ep from _screen; the m shortlist candidates are masked here. Returns (tail wins, best tail token).
+    Returns (tail wins, best tail token); zs, hi are work arrays (V,).
 
-    tb, zmax: exact (see _argmax_screened). With S = sum_tail exp(z_w - zmax) and S_mid the same sum over zs,
-    |z_w - zs_w| <= ep_w <= epmax gives  S_mid e^-epmax <= S <= S_mid e^+epmax,  hence for
+    tb, zmax: exact (see _argmax_screened; the m shortlist candidates are masked). With
+    S = sum_tail exp(z_w - zmax) and S_mid the same sum over the screened values zs_w,
+    |z_w - zs_w| <= ep_w <= epmax := cwmax * hn gives  S_mid e^-epmax <= S <= S_mid e^+epmax,  hence for
     g = e - bv - log S:   g_mid - epmax <= g <= g_mid + epmax   with g_mid = e - bv - log S_mid.
     If g_mid - epmax > band the tail wins, if g_mid + epmax < -band it loses (band: the float32 rounding
     allowance of _tail_wins). Otherwise the full float32 product is computed and _tail_wins decides, so the
-    result is always the one the unscreened path gives (up to the float32 rounding of the logits themselves)."""
+    result is always the one the unscreened path gives."""
+    _screen_raw(Qt, h, zs)
     for i in range(m):
-        zs[cand[i]] = np.float32(-1e30)
-    tb, zmax = _argmax_screened(emb, h, zs, ep, stats)
+        zs[cand[i]] = np.float32(-np.inf)
+    hn = np.float32(_norm2(h) * 1.00001)
+    LB = _screen_bounds(zs, sw, cw, hn, hi)
+    tb, zmax = _argmax_screened(emb, h, hi, LB, stats)
     if not (e > bv or force):
         return False, tb
     _exp_shift64(zs, np.float64(zmax), w64)
     gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
     if not e > bv:
         return False, tb
-    epmax = np.float64(_max_masked_eps(zs, ep))
+    epmax = np.float64(cwmax) * np.float64(hn)
     band = 1e-3 * max(1.0, zs.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
     if gm - epmax > band:
         return True, tb
     if gm + epmax < -band:
         return False, tb
     stats[1] += 1
-    _full_logits(embT, h, z)
+    _full_logits(embT, h, zs)
     for i in range(m):
-        z[cand[i]] = np.float32(-1e30)
-    return _tail_wins(z, e, bv, z[tb], w64, stats, False), tb
+        zs[cand[i]] = np.float32(-1e30)
+    return _tail_wins(zs, e, bv, zs[tb], w64, stats, False), tb
 
 
 # ---------------------------------------------------------------------------------------------- lookups
@@ -676,8 +734,7 @@ def generate_fast(prompt, n_new, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2
             continue
         if m == 0:
             if screen:
-                _screen(Qt, sw, cw, hf, z, ep)
-                toks[t + 1] = _argmax_screened(emb, hf, z, ep, stats)[0]
+                toks[t + 1] = _full_argmax_screened(emb, Qt, sw, cw, hf, z, ep, stats)
             else:
                 _full_logits(embT, hf, z)
                 toks[t + 1] = _argmax(z)
@@ -759,6 +816,10 @@ def generate_escape_fast(prompt, n_new, m, tail_mode, emb, embT, pos, n1w, n1b, 
     ep = np.zeros(V, dtype=np.float32)
     stats = np.zeros(3, dtype=np.int64)
     screen = Qt.shape[1] == V
+    cwmax = np.float32(0.0)
+    for i in range(cw.shape[0]):
+        if cw[i] > cwmax:
+            cwmax = cw[i]
     tails = 0
     q = tail_mode - 4
     for t in range(P + n_new - 1):
@@ -778,8 +839,7 @@ def generate_escape_fast(prompt, n_new, m, tail_mode, emb, embT, pos, n1w, n1b, 
         if (e > bv and tail_mode == 0) or tail_mode == 1 or forced:
             tails += 1
             if screen:
-                _screen(Qt, sw, cw, hf, z, ep)
-                win, tb = _tail_screened(emb, embT, hf, z, ep, cand, m, e, bv, z, w64, stats, forced)
+                win, tb = _tail_screened(emb, embT, Qt, sw, cw, cwmax, hf, z, ep, cand, m, e, bv, w64, stats, forced)
                 if win:
                     best = tb
             else:

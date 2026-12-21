@@ -156,6 +156,7 @@ def prof_new(seqs, stage, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T,
     hf = np.zeros(d, dtype=np.float32)
     z = np.zeros(Vn, dtype=np.float32); w64 = np.zeros(Vn, dtype=np.float64); stats = np.zeros(3, dtype=np.int64)
     ep = np.zeros(Vn, dtype=np.float32)
+    cwmax = cw.max()
     for s in range(seqs.shape[0]):
         toks = seqs[s]
         stamp[:] = -1
@@ -178,8 +179,7 @@ def prof_new(seqs, stage, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T,
                 tf._full_logits(embT, hf, z)
                 acc += tf._argmax(z)
             elif stage == 6:
-                tf._screen(Qt, sw, cw, hf, z, ep)
-                acc += tf._argmax_screened(emb, hf, z, ep, stats)[0]
+                acc += tf._full_argmax_screened(emb, Qt, sw, cw, hf, z, ep, stats)
             elif stage >= 4:
                 tf._cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                                stamp, t, cand, feat, lev)
@@ -197,8 +197,7 @@ def prof_new(seqs, stage, m, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T,
                     if tf._tail_wins(z, e, bv, z[tb], w64, stats, True):
                         best = tb
                 elif stage == 7:
-                    tf._screen(Qt, sw, cw, hf, z, ep)
-                    win, tb = tf._tail_screened(emb, embT, hf, z, ep, cand, m, e, bv, z, w64, stats, True)
+                    win, tb = tf._tail_screened(emb, embT, Qt, sw, cw, cwmax, hf, z, ep, cand, m, e, bv, w64, stats, True)
                     if win:
                         best = tb
                 acc += best + e

@@ -295,7 +295,7 @@ def test_screen_bound_and_argmax_are_exact():
         Qt, sw, cw = tf.prepare_screen(emb)
         embT = np.ascontiguousarray(emb.T)
         assert Qt.dtype == np.int8 and Qt.shape == (d, V)
-        zs = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); stats = np.zeros(3, dtype=np.int64)
+        zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); stats = np.zeros(3, dtype=np.int64)
         n_eval = 0
         for trial in range(12):
             h = (rng.standard_normal(d) * [1.0, 30.0, 1e-3][trial % 3]).astype(np.float32)
@@ -303,25 +303,33 @@ def test_screen_bound_and_argmax_are_exact():
                 h = emb[rng.integers(0, V)] * np.float32(50)             # aligned with one row
             if trial == 11:
                 h[:] = 0
-            tf._screen(Qt, sw, cw, h, zs, ep)
+            tf._screen_raw(Qt, h, zs)
+            hn = np.float32(tf._norm2(h) * 1.00001)
+            LB = tf._screen_bounds(zs, sw, cw, hn, hi)
+            ep = (hi.astype(np.float64) - zs.astype(np.float64))[::7]
+            assert LB == (zs - cw * hn).max()                            # the vectorised running maximum
             exact = np.array([tf._dot8(emb[w], h) for w in range(0, V, 7)], dtype=np.float64)
-            assert (np.abs(exact - zs[::7].astype(np.float64)) <= ep[::7].astype(np.float64)).all()
+            assert (np.abs(exact - zs[::7].astype(np.float64)) <= ep).all()
             # and against the float64 product (the bound is on the real-number value too)
-            assert (np.abs(emb[::7].astype(np.float64) @ h.astype(np.float64) - zs[::7]) <= ep[::7].astype(np.float64)).all()
+            assert (np.abs(emb[::7].astype(np.float64) @ h.astype(np.float64) - zs[::7]) <= ep).all()
             stats[:] = 0
-            got = tf._argmax_screened(emb, h, zs, ep, stats)
+            got = tf._argmax_screened(emb, h, hi, LB, stats)
             ref = tf._argmax_rows(emb, h)
             assert got[0] == ref[0] and got[1] == ref[1]
             # the rows evaluated exactly are bit-identical to the unscreened logits, so both paths agree, ties included
             zfull = np.zeros(V, dtype=np.float32); tf._full_logits(embT, h, zfull)
             assert (zfull[::7] == exact.astype(np.float32)).all()
             assert got[0] == tf._argmax(zfull) and got[1] == zfull[got[0]]
-            n_eval += stats[2] if trial != 11 else 0                    # h = 0: every row ties, all are evaluated
+            assert tf._argmax(zfull) == int(np.argmax(zfull))
+            assert tf._full_argmax_screened(emb, Qt, sw, cw, h, zs, hi, stats) == got[0]
+            n_eval += stats[2] // 2 if trial != 11 else 0               # h = 0: every row ties, all are evaluated
             # masked rows (as the tail does)
             mask = rng.integers(0, V, 64); mask[0] = ref[0]
-            zs[mask] = np.float32(-1e30)
-            got = tf._argmax_screened(emb, h, zs, ep, stats)
-            e2 = emb.copy(); keep = np.ones(V, dtype=bool); keep[mask] = False
+            tf._screen_raw(Qt, h, zs)
+            zs[mask] = np.float32(-np.inf)
+            LB = tf._screen_bounds(zs, sw, cw, hn, hi)
+            got = tf._argmax_screened(emb, h, hi, LB, stats)
+            keep = np.ones(V, dtype=bool); keep[mask] = False
             idx = np.flatnonzero(keep)
             ref2 = tf._argmax_rows(np.ascontiguousarray(emb[idx]), h)
             assert got[0] == idx[ref2[0]] and got[1] == ref2[1]
@@ -338,6 +346,7 @@ def test_tail_screened_equals_unscreened():
     Qt, sw, cw = tf.prepare_screen(emb)
     zs = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); z = np.zeros(V, dtype=np.float32)
     w64 = np.zeros(V); stats = np.zeros(3, dtype=np.int64); st2 = np.zeros(3, dtype=np.int64)
+    cwmax = cw.max()
     n_true = 0
     N = 300
     for trial in range(N):
@@ -359,10 +368,28 @@ def test_tail_screened_equals_unscreened():
             e = np.float32(bv - 0.1)
         for force in (False, True):
             ref = tf._tail_wins(z, e, bv, z[tb], w64, st2, force)
-            tf._screen(Qt, sw, cw, h, zs, ep)
-            got, tbs = tf._tail_screened(emb, embT, h, zs, ep, cand, m, e, bv, zs, w64, stats, force)
+            got, tbs = tf._tail_screened(emb, embT, Qt, sw, cw, cwmax, h, zs, ep, cand, m, e, bv, w64, stats, force)
             assert tbs == tb
             assert bool(got) == bool(ref), (trial, kind, force)
         n_true += int(ref)
     assert 30 < n_true < N - 30
     assert 0 < stats[1] < 2 * N * 0.8                                    # some, not all, needed the full product
+
+
+def test_vector_max_and_argmax():
+    rng = np.random.default_rng(21)
+    for n in (1, 2, 31, 32, 63, 64, 65, 127, 128, 300, 8192, 8200):
+        for trial in range(6):
+            a = rng.standard_normal(n).astype(np.float32)
+            if trial == 1:
+                a[:] = np.float32(-1e30)
+            if trial == 2 and n > 2:
+                a[rng.integers(0, n, 3)] = a.max()                       # repeated maximum: first index wins
+            if trial == 3:
+                a[n - 1] = np.float32(1e30)
+            if trial == 4:
+                a = -np.abs(a) - np.float32(5)
+            assert tf._max(a, n) == a.max()
+            assert tf._argmax(a) == int(np.argmax(a))
+            if n > 3:
+                assert tf._max(a, n - 3) == a[:n - 3].max()
