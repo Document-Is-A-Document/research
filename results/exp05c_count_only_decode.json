@@ -1,0 +1,10 @@
+{
+ "machine": "cloud CPU Xeon 2.1GHz, 1 thread, a training job on the other cores; not target hardware",
+ "threads": 1,
+ "index_tokens": 107764627,
+ "index_bytes": 1490844696,
+ "new_tokens_per_s": 2823222.772958735,
+ "top1_acc_test": 0.3152574529959722,
+ "positions": 321515,
+ "note": "greedy free-running generation from counts loops quickly; speed is for the lookup path, top-1 is teacher-forced"
+}
