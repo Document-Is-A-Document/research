@@ -170,6 +170,8 @@ for s in range(steps):
         print(row, f"{(s + 1) * BS * T / max(el, 1e-9):.0f} tok/s", flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
 R["train_seconds"] = time.time() - t0
+os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
+torch.save(model.state_dict(), os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))   # data/ is git-ignored
 R["train_tokens_per_s_this_machine"] = steps * BS * T / R["train_seconds"]
 R["machine"] = A["machine"]
 bpt = info["splits"]["test"]["bytes_per_token"]
