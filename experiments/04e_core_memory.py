@@ -22,7 +22,7 @@ import torch.nn.functional as F
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
-A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, sl=1, eval_tokens=0,
+A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, sl=1, eval_only=0, eval_tokens=0,
          machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -142,8 +142,18 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "embedding
      "curve": []}
 out_path = os.path.join(ROOT, "results", f"exp04e_{NAME}.json")
 print(NAME, "core", n_core, "mem", n_mem, "steps", steps, flush=True)
+if int(A["eval_only"]):                 # re-evaluate a saved checkpoint (e.g. after an interrupted run); keeps the old curve
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"), map_location="cpu"))
+    if os.path.exists(out_path):
+        old_r = json.load(open(out_path))
+        R["curve"] = old_r.get("curve", [])
+        R["train_seconds_original_run"] = R["curve"][-1]["seconds"] if R["curve"] else None
+    R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
+    steps_run = 0
+else:
+    steps_run = steps
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+for s in range(steps_run):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     if opt_s:
@@ -172,7 +182,7 @@ for s in range(steps):
 R["train_seconds"] = time.time() - t0
 os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
 torch.save(model.state_dict(), os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))   # data/ is git-ignored
-R["train_tokens_per_s_this_machine"] = steps * BS * T / R["train_seconds"]
+R["train_tokens_per_s_this_machine"] = steps_run * BS * T / max(R["train_seconds"], 1e-9)
 R["machine"] = A["machine"]
 bpt = info["splits"]["test"]["bytes_per_token"]
 for sname, arr in (("valid", valid), ("test", test)):
@@ -183,6 +193,7 @@ for sname, arr in (("valid", valid), ("test", test)):
     if sname == "test":
         lp_test = lp
 print("test", R["test"], flush=True)
+json.dump(R, open(out_path, "w"), indent=1)
 if int(A["kn"]):
     from ngram import KneserNey
     kn = KneserNey(train, 5, V)
@@ -199,6 +210,7 @@ if int(A["kn"]):
                    "second_half_bits_kn": float(-lk[hlf:].mean() / math.log(2)),
                    "second_half_bits_mix": float(-mix.mean() / math.log(2))}
     print(R["interp"], flush=True)
+    json.dump(R, open(out_path, "w"), indent=1)
     del kn, lk
     import gc; gc.collect()
 if int(A["sl"]):

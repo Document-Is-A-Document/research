@@ -170,3 +170,39 @@ def load(state, heads=None):
     return (emb, g("pos.weight"), st("n1.weight"), st("n1.bias"), st("qkv.weight"), st("o.weight"), st("n2.weight"),
             st("n2.bias"), st("f1.weight"), st("f1.bias"), st("f2.weight"), st("f2.bias"), g("nf.weight"), g("nf.bias"),
             mem("min"), mem("mout")), (heads or max(1, d // 32))
+
+
+@njit(cache=True)
+def teacher_forced(seq, ms, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, heads,
+                   ck2, nt2, ck3, nt3, ck4, nt4, uni):
+    """Teacher-forced pass over seq (length <= T+1). For every position t >= 3 returns, per shortlist size in ms,
+    whether the shortlist-restricted argmax equals the true next token / the full-softmax argmax, and the
+    full-softmax correctness. out[t] = [full_correct, (restricted_correct, restricted_equals_full) per m ...]."""
+    L, d, T = qkv.shape[0], emb.shape[1], pos.shape[0]
+    n = len(seq) - 1
+    Kc = np.zeros((L, heads, T, d // heads), dtype=np.float32)
+    Vc = np.zeros((L, heads, T, d // heads), dtype=np.float32)
+    stamp = np.zeros(emb.shape[0], dtype=np.int64)
+    mmax = ms.max()
+    cand = np.zeros(mmax, dtype=np.int64)
+    out = np.zeros((n, 1 + 2 * len(ms)), dtype=np.int64)
+    for t in range(n):
+        h = step(seq, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
+        logits = np.dot(emb, h)
+        full = np.argmax(logits)
+        out[t, 0] = 1 if full == seq[t + 1] else 0
+        c = shortlist(seq, t, mmax, ck2, nt2, ck3, nt3, ck4, nt4, uni, stamp, t + 1, cand)
+        best, bv = cand[0], np.float32(-1e30)
+        j = 0
+        for i in range(c):
+            if logits[cand[i]] > bv:
+                bv, best = logits[cand[i]], cand[i]
+            while j < len(ms) and i + 1 == ms[j]:
+                out[t, 1 + 2 * j] = 1 if best == seq[t + 1] else 0
+                out[t, 2 + 2 * j] = 1 if best == full else 0
+                j += 1
+        while j < len(ms):
+            out[t, 1 + 2 * j] = 1 if best == seq[t + 1] else 0
+            out[t, 2 + 2 * j] = 1 if best == full else 0
+            j += 1
+    return out

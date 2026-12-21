@@ -1,0 +1,45 @@
+{
+ "name": "d128L4_dense",
+ "args": {
+  "d": 128,
+  "L": 4,
+  "mem_in": 0,
+  "mem_out": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "kn": 1,
+  "sl": 1,
+  "eval_tokens": 0,
+  "machine": "cloud CPU Xeon 2.1GHz, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 791296,
+ "embedding_params": 1064960,
+ "memory_params": 0,
+ "steps": 2441,
+ "torch": "2.16.0+cu132",
+ "threads": 3,
+ "flops_per_token_core": 1572864,
+ "flops_per_token_full_softmax": 2097152,
+ "memory_rows_read_per_token": 0,
+ "memory_bytes_read_per_token": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.032845282383638,
+   "seconds": 0.9881818294525146,
+   "valid_bits": 13.03721903526037
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 8.053209773228307,
+   "seconds": 365.26881861686707
+  }
+ ]
+}

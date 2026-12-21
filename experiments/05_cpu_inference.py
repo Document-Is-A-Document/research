@@ -34,7 +34,7 @@ PROMPT, NEW, NSEQ = 16, 112, 200
 starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
 ti.generate(test[:PROMPT], 4, 0, *W, heads, *S); ti.generate(test[:PROMPT], 4, 8, *W, heads, *S)     # compile
 R = {"name": NAME, "machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
-     "model_test_bits_per_token": meta["test"]["bits_per_token"], "model_test_bits_per_byte": meta["test"]["bits_per_byte"],
+     "model_test_bits_per_token": meta.get("test", {}).get("bits_per_token"), "model_test_bits_per_byte": meta.get("test", {}).get("bits_per_byte"),
      "core_params": meta["core_params"], "memory_params": meta["memory_params"], "vocab": int(V), "d": int(d),
      "shortlist_index_bytes": int(index_bytes), "shortlist_index_order": 4, "configs": {}}
 full = None
@@ -59,4 +59,16 @@ for m in (0, 16, 64, 256, 1024):
             row["teacher_forced_recall_of_model_argmax"] = sl[0]["recall_argmax"]
     R["configs"]["full_softmax" if m == 0 else f"shortlist_{m}"] = row
     print(m, row, flush=True)
+# teacher-forced next-token accuracy: full softmax vs shortlist-restricted argmax (hardware-independent)
+MS = np.array([16, 64, 256, 1024], dtype=np.int64)
+T = W[1].shape[0]
+acc = []
+for s0 in range(0, 40000, T):
+    o = ti.teacher_forced(test[s0:s0 + T + 1], MS, *W, heads, *S)
+    acc.append(o[T // 2:] if s0 else o[4:])            # score positions with >= T/2 tokens of context
+acc = np.concatenate(acc)
+R["teacher_forced"] = {"positions": int(len(acc)), "full_softmax_top1_acc": float(acc[:, 0].mean()),
+                       "by_m": [{"m": int(m), "restricted_top1_acc": float(acc[:, 1 + 2 * j].mean()),
+                                 "restricted_equals_full_argmax": float(acc[:, 2 + 2 * j].mean())} for j, m in enumerate(MS)]}
+print(R["teacher_forced"], flush=True)
 json.dump(R, open(os.path.join(ROOT, "results", f"exp05_cpu_inference_{NAME}.json"), "w"), indent=1)
