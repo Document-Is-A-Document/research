@@ -1,0 +1,129 @@
+{
+ "note": "interpolated Kneser-Ney built on the first index_frac of WikiText-103 train (bpe8k), exactly the slice EXP-04g uses for its successor index; test bits/token on positions 5..end of the test split",
+ "machine": "cloud CPU child container, not target hardware (seconds only; bits are hardware-independent)",
+ "vocab": 8192,
+ "train_tokens_total": 134705784,
+ "test_positions_scored": 321514,
+ "rows": [
+  {
+   "index_frac": 0.8,
+   "index_tokens": 107764627,
+   "order": 4,
+   "test_bits_per_token": 5.72273195966756,
+   "frac_test_ngrams_seen_at_full_order": 0.5205340980486075,
+   "table_bytes": 1907397756,
+   "build_seconds": 81.8,
+   "score_seconds": 0.4
+  },
+  {
+   "index_frac": 0.8,
+   "index_tokens": 107764627,
+   "order": 5,
+   "test_bits_per_token": 5.605821608809126,
+   "frac_test_ngrams_seen_at_full_order": 0.30541438319948744,
+   "table_bytes": 4333779828,
+   "build_seconds": 139.2,
+   "score_seconds": 0.6
+  },
+  {
+   "index_frac": 0.4,
+   "index_tokens": 53882313,
+   "order": 4,
+   "test_bits_per_token": 5.993960319057372,
+   "frac_test_ngrams_seen_at_full_order": 0.4387336165765721,
+   "table_bytes": 1138810788,
+   "build_seconds": 45.4,
+   "score_seconds": 0.4
+  },
+  {
+   "index_frac": 0.4,
+   "index_tokens": 53882313,
+   "order": 5,
+   "test_bits_per_token": 5.9245983158381375,
+   "frac_test_ngrams_seen_at_full_order": 0.2324719918883781,
+   "table_bytes": 2462883252,
+   "build_seconds": 76.9,
+   "score_seconds": 0.5
+  },
+  {
+   "index_frac": 0.2,
+   "index_tokens": 26941156,
+   "order": 4,
+   "test_bits_per_token": 6.253885634591828,
+   "frac_test_ngrams_seen_at_full_order": 0.36760452110950065,
+   "table_bytes": 667577436,
+   "build_seconds": 22.5,
+   "score_seconds": 0.3
+  },
+  {
+   "index_frac": 0.2,
+   "index_tokens": 26941156,
+   "order": 5,
+   "test_bits_per_token": 6.203578578107716,
+   "frac_test_ngrams_seen_at_full_order": 0.1820729423913111,
+   "table_bytes": 1377457836,
+   "build_seconds": 35.4,
+   "score_seconds": 0.5
+  },
+  {
+   "index_frac": 0.1,
+   "index_tokens": 13470578,
+   "order": 4,
+   "test_bits_per_token": 6.5369415402978515,
+   "frac_test_ngrams_seen_at_full_order": 0.2936606182001406,
+   "table_bytes": 386896128,
+   "build_seconds": 10.6,
+   "score_seconds": 0.3
+  },
+  {
+   "index_frac": 0.1,
+   "index_tokens": 13470578,
+   "order": 5,
+   "test_bits_per_token": 6.507803805542028,
+   "frac_test_ngrams_seen_at_full_order": 0.1309865200271217,
+   "table_bytes": 763076628,
+   "build_seconds": 17.0,
+   "score_seconds": 0.4
+  },
+  {
+   "index_frac": 0.05,
+   "index_tokens": 6735289,
+   "order": 4,
+   "test_bits_per_token": 6.817439953037664,
+   "frac_test_ngrams_seen_at_full_order": 0.23338952580603023,
+   "table_bytes": 221220312,
+   "build_seconds": 4.9,
+   "score_seconds": 0.2
+  },
+  {
+   "index_frac": 0.05,
+   "index_tokens": 6735289,
+   "order": 5,
+   "test_bits_per_token": 6.795909214506739,
+   "frac_test_ngrams_seen_at_full_order": 0.09664586923119989,
+   "table_bytes": 418135884,
+   "build_seconds": 7.9,
+   "score_seconds": 0.3
+  },
+  {
+   "index_frac": 0.025,
+   "index_tokens": 3367644,
+   "order": 4,
+   "test_bits_per_token": 7.164916905467006,
+   "frac_test_ngrams_seen_at_full_order": 0.1761820636115379,
+   "table_bytes": 125380404,
+   "build_seconds": 2.2,
+   "score_seconds": 0.2
+  },
+  {
+   "index_frac": 0.025,
+   "index_tokens": 3367644,
+   "order": 5,
+   "test_bits_per_token": 7.149636899363617,
+   "frac_test_ngrams_seen_at_full_order": 0.06781353222565736,
+   "table_bytes": 227617248,
+   "build_seconds": 3.5,
+   "score_seconds": 0.3
+  }
+ ]
+}
