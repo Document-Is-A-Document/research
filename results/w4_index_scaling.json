@@ -24,6 +24,28 @@
    "train_seconds": 2254.185732603073
   },
   {
+   "name": "w4_idx_0p4",
+   "index_frac": 0.4,
+   "seed": 0,
+   "m": 64,
+   "index_tokens": 53882313,
+   "index_bytes": 863789792,
+   "threads": 3,
+   "test_bits_per_token": 5.641173024566929,
+   "valid_bits_per_token": 5.6197648586979625,
+   "top1_exact": 0.326059490442276,
+   "top1_head_only": 0.32583552598953247,
+   "true_in_shortlist": 0.744615375995636,
+   "mean_p_escape": 0.24738332629203796,
+   "greedy_needs_tail": 0.4141107201576233,
+   "kn4": 5.993960319057372,
+   "kn5": 5.9245983158381375,
+   "minus_kn4": -0.3527872944904429,
+   "minus_kn5": -0.2834252912712083,
+   "prior_scale_a": 0.8973366618156433,
+   "train_seconds": 2176.37375998497
+  },
+  {
    "name": "esc64_prior",
    "index_frac": 0.8,
    "seed": 0,
@@ -46,7 +68,164 @@
    "train_seconds": 2237.102664709091
   }
  ],
- "fits": {},
+ "fits": {
+  "two_level_m64_seed0": {
+   "slope_bits_per_decade": -0.4885875154894683,
+   "intercept": 9.4081780324924,
+   "residuals_bits": [
+    -0.0034943656357597774,
+    0.010483096907300649,
+    -0.0069887312715275485
+   ],
+   "rms_residual_bits": 0.0075486925302744165,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    5.921354561300452,
+    5.641173024566929,
+    5.4766216967498105
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 187792136299.31296,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.4653714530417593,
+    -0.5466276716087491
+   ]
+  },
+  "kn4": {
+   "slope_bits_per_decade": -0.9016233663526796,
+   "intercept": 12.964925289435161,
+   "residuals_bits": [
+    3.746446149754945e-05,
+    -0.00011239338446422664,
+    7.49289229826644e-05
+   ],
+   "rms_residual_bits": 8.09324867733736e-05,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    6.5369415402978515,
+    5.993960319057372,
+    5.72273195966756
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 11324118273.392157,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.9018722748437166,
+    -0.901001095125104
+   ]
+  },
+  "kn5": {
+   "slope_bits_per_decade": -0.994474751186562,
+   "intercept": 13.601680398299056,
+   "residuals_bits": [
+    -0.0038819945967141223,
+    0.011645983790177894,
+    -0.007763989193442455
+   ],
+   "rms_residual_bits": 0.008386066791329038,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    6.507803805542028,
+    5.9245983158381375,
+    5.605821608809126
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 5696163131.295743,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.968683337701734,
+    -1.0589532848986516
+   ]
+  },
+  "two_level_m64_seed0_frac>=0.1": {
+   "slope_bits_per_decade": -0.4885875154894683,
+   "intercept": 9.4081780324924,
+   "residuals_bits": [
+    -0.0034943656357597774,
+    0.010483096907300649,
+    -0.0069887312715275485
+   ],
+   "rms_residual_bits": 0.0075486925302744165,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    5.921354561300452,
+    5.641173024566929,
+    5.4766216967498105
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 187792136299.31296,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.4653714530417593,
+    -0.5466276716087491
+   ]
+  },
+  "kn4_frac>=0.1": {
+   "slope_bits_per_decade": -0.9016233663526796,
+   "intercept": 12.964925289435161,
+   "residuals_bits": [
+    3.746446149754945e-05,
+    -0.00011239338446422664,
+    7.49289229826644e-05
+   ],
+   "rms_residual_bits": 8.09324867733736e-05,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    6.5369415402978515,
+    5.993960319057372,
+    5.72273195966756
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 11324118273.392157,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.9018722748437166,
+    -0.901001095125104
+   ]
+  },
+  "kn5_frac>=0.1": {
+   "slope_bits_per_decade": -0.994474751186562,
+   "intercept": 13.601680398299056,
+   "residuals_bits": [
+    -0.0038819945967141223,
+    0.011645983790177894,
+    -0.007763989193442455
+   ],
+   "rms_residual_bits": 0.008386066791329038,
+   "n_points": 3,
+   "index_tokens": [
+    13470578,
+    53882313,
+    107764627
+   ],
+   "bits": [
+    6.507803805542028,
+    5.9245983158381375,
+    5.605821608809126
+   ],
+   "EXTRAPOLATED_index_tokens_for_3.9_bits": 5696163131.295743,
+   "local_slopes_bits_per_decade_between_neighbours": [
+    -0.968683337701734,
+    -1.0589532848986516
+   ]
+  }
+ },
  "seed_noise_at_index_frac_0.8_m64": {
   "n_seeds": 1,
   "bits": [
