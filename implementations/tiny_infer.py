@@ -244,11 +244,14 @@ def _cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, st
 
 
 @njit(cache=True)
-def generate_escape(prompt, n_new, m, force_tail, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb,
+def generate_escape(prompt, n_new, m, tail_mode, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb,
                     mem_in, mem_out, heads, esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls):
     """Exact greedy decoding of the two-level (shortlist head + escape + tail) model.
-    The tail (full vocabulary product) is computed only when P(ESC) exceeds the best candidate's probability,
-    or always if force_tail (for timing the worst case). Returns (tokens, number of tail evaluations)."""
+    tail_mode 0: exact greedy; the tail (full vocabulary product) is computed only when P(ESC) exceeds the best
+                 candidate's probability, i.e. only when a tail token could win.
+    tail_mode 1: tail computed at every token (same output as mode 0; the cost without the shortcut).
+    tail_mode 2: tail never computed (head-only greedy: an approximation, differs when a tail token would win).
+    Returns (tokens, number of tail evaluations)."""
     L, d, T = qkv.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
     toks = np.zeros(len(prompt) + n_new, dtype=np.int64)
@@ -271,7 +274,7 @@ def generate_escape(prompt, n_new, m, force_tail, emb, pos, n1w, n1b, qkv, ow, n
             if v > bv:
                 bv, best = v, cand[i]
         e = np.dot(esc_w, h) + esc_b
-        if e > bv or force_tail:
+        if (e > bv and tail_mode == 0) or tail_mode == 1:
             tails += 1
             z = np.dot(emb, h)
             for i in range(m):

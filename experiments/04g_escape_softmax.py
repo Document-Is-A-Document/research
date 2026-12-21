@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from escape_lm import Head, build_index  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", machine="unlabelled")
+A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -35,8 +35,15 @@ ld = lambda s: np.load(os.path.join(ROOT, "data", "tok", f"wt103_{A['tok']}_{s}.
 train, valid, test = ld("train"), ld("validation"), ld("test")
 
 # ---- successor index with per-candidate log share --------------------------------------------------------------
+# The successor index must not contain the positions the network is trained on: otherwise the count features
+# of a training position include its own target (for a rare context the target is the only successor, share 1.0)
+# and the network learns to trust counts far more than it can at test time. (Seen in the first attempt: training
+# loss 3.0 bits after 4 M tokens against 6.6 held out.) So: index from the first index_frac of the corpus,
+# gradient training only on the rest.
+n_index = int(len(train) * float(A["index_frac"]))
 t0 = time.time()
-IDX = build_index(train, V)
+IDX = build_index(train[:n_index], V)
+train = train[n_index:]
 index_bytes = sum(a.nbytes for a in IDX)
 print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB", flush=True)
 
@@ -80,7 +87,7 @@ def evaluate(arr, limit=0):
 
 n_core = sum(p.numel() for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n)
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "memory_params": int(sum(p.numel() for p in sparse)),
-     "shortlist_index_bytes": int(index_bytes), "steps": steps, "threads": torch.get_num_threads(),
+     "shortlist_index_bytes": int(index_bytes), "index_tokens": int(n_index), "gradient_train_tokens_available": int(len(train)), "steps": steps, "threads": torch.get_num_threads(),
      "flops_per_token_core": int(2 * L * 12 * d * d), "flops_per_token_full_softmax": int(2 * V * d),
      "flops_per_token_head": int(2 * (M_ + 1) * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"exp04g_{NAME}.json")

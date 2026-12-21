@@ -65,7 +65,7 @@ def test_escape_engine_matches_pytorch_exact_greedy():
             model.esc.bias.fill_(9.0 if trial % 2 else -9.0)   # escape fires on (almost) all / none of the positions
         W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
         prompt = rng.integers(0, V, size=5).astype(np.int64)
-        out, tails = ti.generate_escape(prompt, T - 5, m, False, *W, heads, ew, eb, a, off, *IDX)
+        out, tails = ti.generate_escape(prompt, T - 5, m, 0, *W, heads, ew, eb, a, off, *IDX)
         n_tail += tails
         # reference: feed the growing sequence through the PyTorch model and take its exact greedy token
         ref = list(prompt)
@@ -74,6 +74,6 @@ def test_escape_engine_matches_pytorch_exact_greedy():
                 x = torch.tensor([ref]); y = torch.zeros_like(x)
                 ref.append(int(model.logp(x, y)[4][0, -1]))
         assert list(out) == ref
-        out2, tails2 = ti.generate_escape(prompt, T - 5, m, True, *W, heads, ew, eb, a, off, *IDX)
+        out2, tails2 = ti.generate_escape(prompt, T - 5, m, 1, *W, heads, ew, eb, a, off, *IDX)
         assert list(out2) == ref and tails2 == T - 5
     assert 0 < n_tail < 5 * (T - 5)          # both branches exercised

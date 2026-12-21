@@ -1,0 +1,6 @@
+{
+ "kn4_first80pct_test_bits_per_token": 5.72273195966756,
+ "kn5_first80pct_test_bits_per_token": 5.605821608809126,
+ "train_tokens": 107764627,
+ "note": "count tier built on exactly the index portion used by EXP-04g (first 80% of WikiText-103 train, bpe8k); test positions 5..end"
+}
