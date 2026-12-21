@@ -1,0 +1,23 @@
+{
+ "what": "validation, m=64 index shortlist (80% index), windows of 128, stride 64, second half scored; all fractions are of scored positions",
+ "tokens_scored": 281152,
+ "index_shortlist_miss": 0.23558075347143181,
+ "true_token_occurred_in_window": 0.39212596744821304,
+ "miss_and_true_token_occurred_in_window": 0.04977734463919872,
+ "miss_and_followed_current_token_before": 0.01264440587297974,
+ "miss_and_followed_current_2gram_before": 0.0036919531072160255,
+ "miss_and_in_window_by_count_in_window": {
+  "1": 0.03386424425221944,
+  "2": 0.010097740723878899,
+  "3": 0.003599476439790576,
+  ">=4": 0.0022158832233098113
+ },
+ "miss_and_in_window_by_distance": {
+  "<=4": 0.00161122809014341,
+  "<=8": 0.004673628499886183,
+  "<=16": 0.011100756885954929,
+  "<=32": 0.02301246300933303,
+  "<=64": 0.03988234122467562,
+  "<=127": 0.04977734463919872
+ }
+}
