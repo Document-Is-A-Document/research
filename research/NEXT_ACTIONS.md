@@ -1,40 +1,31 @@
 # NEXT ACTIONS (ordered by information gain per hour)
 
-## 1. EXP-02 — weight redundancy (minutes)
+State after cloud session 2 (2026-12-21 UTC). Everything that needs the target laptop is in section 1; everything else can run anywhere.
 
-`.venv/Scripts/python.exe experiments/02_weight_redundancy.py` (135M) and again with `models/SmolLM2-360M-Instruct` as argument.
-Read the `summary` block. Decision rule:
-- quantised entropy within ~0.3 bit of the Gaussian rate-distortion bound, zstd finds nothing beyond order-0, ≥50% of rank needed for 99% energy, adjacent-layer correlation ≈ 0 → null hypothesis B1 holds: mark B2/B3 refuted post-hoc, A4 gain = b/H (small). Record in FAILED_APPROACHES.md.
-- otherwise: exploit whatever structure appears.
+## 1. On the laptop (i5-10300H, GTX 1650 Ti) — the measurements the cloud could not make
 
-## 2. EXP-03 — decision sparsity and lossless speculation (1–2 h, GPU)
+Get the results first: `git fetch origin main-io9rgj && git merge origin/main-io9rgj` in `Documents/Invention/research`. Run from the project root with `.venv/Scripts/python.exe`. Tests: `.venv/Scripts/python.exe -m pytest tests -q` (20 tests).
 
-Model: SmolLM2-360M-Instruct, fp32, chat template, greedy, max 128 new tokens. Prompts: dolly-15k (instruction + context, context truncated). Split: 200 held-out test prompts, up to 8,000 store prompts.
+1. **EXP-03c on the GPU (decides whether D5 is a Level-1 result).** `experiments/03c_speculative_loop.py models/SmolLM2-135M-Instruct 100 16 "laptop GTX 1650 Ti"`, then k = 4 and 8. It uses the stored greedy outputs in `results/exp03_gen_SmolLM2-135M-Instruct.json.gz`, so nothing needs regenerating. Record: tokens/s greedy vs speculative, `alpha_by_k`, and that `prompts_differing_from_reference` is 0. Prediction from M15: tokens/pass 2.06; if GPU α ≤ 0.02 the wall-clock gain is ~1.75×, if α ≈ 0.1 it is ~1.4× with k = 2. Note: the reference outputs were produced on a cloud CPU; a few prompts may differ on the GPU through floating-point ties. If so, regenerate with `03a_generate.py` on the laptop and re-run `03b_replay.py`.
+2. **EXP-05 on the laptop CPU.** Needs a checkpoint: `experiments/04e_core_memory.py d128L2_min18 d=128 L=2 mem_in=18 tokens=2e7` (about 30 minutes on CPU; it also needs `experiments/04d_bpe8k.py` first, a few minutes), then `experiments/05_cpu_inference.py d128L2_min18 "laptop i5-10300H 1 thread"`. Cloud result to compare with: 3,510 tok/s full softmax, 13,017 tok/s with a 64-candidate shortlist (one 2.1 GHz Xeon thread).
+3. **Tuned baseline.** llama.cpp (prebuilt `llama-cpp-python` wheel) with GGUF builds of SmolLM2-135M/360M: the honest "strong baseline" tok/s on this machine.
+4. **Energy.** `nvidia-smi --query-gpu=power.draw` during 03c, CPU package power as an estimate (labelled).
 
-- 03a: (i) single-stream KV-cache greedy baseline on test prompts, timed → baseline tok/s; (ii) batched greedy generation on store prompts → self-distilled token store (record tok/s and total time = preprocessing cost). Human store = dolly human `response` to the same store prompts. Store documents = last 16 prompt tokens + answer, separated by a sentinel id.
-- 03b (CPU only): replay speculative decoding on the known greedy outputs. For each configuration (store source ∈ {context only, human, self, self+context}; store size 10⁴…10⁶ tokens; k ∈ {4,8,16,32}) compute passes, mean accepted length E[L], speed ratio T/passes at α=0, decision fraction f_d = passes/T, per Dolly category. Fit E[L] vs log10(store size). Also precision of "emit without verifying" when match order ≥ n₀ and successors unanimous (nodes D3/E1).
-- 03c (GPU): real speculative loop (feed [x_t, d_1..d_k], accept the matching prefix, crop the KV cache), compare to baseline token-for-token, wall-clock tok/s; measure α = marginal cost per extra position for k = 0…64.
-- Outcome to record: lossless speed-up level (expected Level 1, 2–3×), the slope of E[L] per decade of store, and the store size a 10× lossless gain would need.
+## 2. Most valuable open research direction (any machine)
 
-## 3. EXP-04 — tiny core + hashed n-gram memory (several hours, GPU training)
+**Train the shortlist into the model (node E3, in-domain form).** D9 shows that a 64-candidate output layer costs a tiny in-domain core nothing in top-1 accuracy while D8 shows it breaks a pretrained model. The open question is whether a core trained *with* the shortlist (loss computed over shortlist ∪ target, or residual to the count tier as in "N-gram Is Back", arXiv 2210.14431) keeps its quality as it grows. Experiment: 04e with a shortlist-restricted loss at d = 128/256, compare bits/token against the full-softmax model at equal training tokens; then re-time with EXP-05. Falsifier: > 0.1 bit/token worse than full softmax at d = 256.
 
-Data: WikiText-103 raw, GPT-2 BPE (`tokenizers`), standard train/valid/test. Report bits/token and bits/byte.
-Models, all trained with the same token budget:
-- dense transformer baselines at ~1M, ~4M, ~16M non-embedding parameters;
-- the same ~1M and ~4M cores with input memory (hashed 2…6-gram rows added to the token embedding) and output memory (hashed rows added to the final hidden state); table sizes 2¹⁶…2²⁴ rows;
-- count-based n-gram tier alone and interpolated (node G3).
-Measurements: held-out loss vs (FLOP/token, bytes touched/token); table-size sweep (does gain saturate?); core-size × memory-size interaction (node F3); shortlist recall of the full-softmax argmax for m = 16…256 (node E3); gating the core by count-tier confidence (node H4); numba single-thread CPU inference tok/s for the best configuration, with quality stated beside it.
-Falsifier for C1: gain from memory < 0.1 bit/token at the 4M core, or flat beyond 2²⁰ rows.
+## 3. Core + memory at a meaningful scale (needs the GPU)
 
-## 4. Baselines still missing
+EXP-04e was run only at 0.4–0.8 M core parameters and 20–60 M training tokens on a CPU. On the laptop GPU: d = 256–512, L = 4–8, one or more full epochs of WikiText-103, table sizes 2¹⁶…2²², with and without the count tier. Questions still open: does the memory gain survive longer training (F3), does it survive interpolation with the count tier at larger cores (at 20 M tokens it did not: D10), and what does a 2²⁴-row table on SSD cost per token (G1).
 
-- A tuned runtime baseline (llama.cpp via a prebuilt `llama-cpp-python` wheel, GGUF of the same SmolLM2 models) for honest "strong baseline" tok/s on this laptop.
-- Energy (no wattmeter: use `nvidia-smi --query-gpu=power.draw` plus an estimate for CPU, labelled as estimate).
+## 4. Smaller follow-ups
 
-## 5. Prior art
+- EXP-03 on a repetitive workload (code edits or SQL), where prior art reports the largest speculation gains; our measured 3.2–3.7 tokens/pass on extraction/closed-QA prompts points the same way.
+- KN order 6 on the full corpus and the bpe8k size sweep at full size were not completed (15 GB memory limit); the laptop's 24 GB is enough.
+- Speed of `implementations/tiny_infer.py`: about 64 µs per position, of which ~34 µs is matrix arithmetic; the rest is allocation overhead that a buffer-reusing version would remove (estimate: ~40 µs, 25 k tok/s per thread).
+- Re-verify the 2026 citations in PRIOR_ART.md from a machine that can reach arXiv; the cloud session could not.
 
-`research/PRIOR_ART.md` — nine topics: retrieval/n-gram speculative decoding; memory-augmented LMs; lookup-table inference; hierarchical/patch generation; parallel generation and its theory; compression limits; computation elimination; consumer-hardware throughput baselines; SSD-backed inference. Two specific novelty questions: (A) self-generated draft stores and their scaling; (B) hashed n-gram memory + n-gram-successor shortlist softmax.
+## 5. Later, if section 2 succeeds
 
-## 6. Later, if C1 is supported
-
-Disk-resident table prototype (node G1), teacher distillation into core+memory (F1), recurrent core ablation (C4), write-to-memory continual learning (G4).
+Disk-resident tables (G1), distillation of a large teacher into core + memory (F1), recurrent core ablation (C4), write-to-memory learning (G4).
