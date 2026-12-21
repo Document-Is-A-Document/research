@@ -27,9 +27,9 @@ from tiny_infer import _hash_row, _key
 
 _CT = {"contract"}                       # allow fused multiply-add only (no reordering)
 _RE = {"reassoc", "contract"}            # allow reordering of sums (used for reductions only)
-_MM = {"nnan", "nsz"}                    # max-reduction over finite values
+_MM = True                              # used ONLY for max-reductions over finite values (order-independent)
 
-DIR_BITS = 24                            # default size (log2) of the bucket directory per key array
+DIR_BITS = 22                            # default size (log2) of the bucket directory per key array (16 MB each)
 
 
 # ----------------------------------------------------------------------------------------------- kernels
@@ -664,12 +664,42 @@ def teacher_forced_fast(seq, ms, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, 
 
 
 # ------------------------------------------------------------------------------------------ preparation
-def prepare(W):
-    """weights tuple from tiny_infer.load -> tuple for the *_fast functions (transposed matrices)."""
+_HUGE = 2 << 20
+
+
+def pack(arrays, huge=True):
+    """Copy the numpy arrays of a tuple into ONE contiguous block (64-byte aligned each), 2 MiB-aligned so that
+    it can be backed by transparent huge pages where the kernel grants them; other items are passed through.
+    Values unchanged.
+    Why: with 4 KiB pages scattered over physical memory the ~1.5 MB of weights collide in the L2 cache by
+    chance (run-to-run timing differences of 20-30% were measured) and need hundreds of TLB entries."""
+    idx = [i for i, a in enumerate(arrays) if isinstance(a, np.ndarray) and a.ndim > 0]
+    offs, n = [], 0
+    for i in idx:
+        offs.append(n)
+        n += (arrays[i].nbytes + 63) & ~63
+    size = max(2 * _HUGE, (n + _HUGE - 1) & ~(_HUGE - 1))
+    # numpy asks the kernel for transparent huge pages (madvise) for allocations of 4 MiB and more on Linux
+    raw = np.zeros(size + (_HUGE if huge else 64), dtype=np.uint8)
+    off = (-raw.ctypes.data) % (_HUGE if huge else 64)
+    buf = raw[off:off + size]
+    out = list(arrays)
+    for i, o in zip(idx, offs):
+        a = arrays[i]
+        v = buf[o:o + a.nbytes].view(a.dtype).reshape(a.shape)
+        v[...] = a
+        out[i] = v
+    return tuple(out)
+
+
+def prepare(W, packed=False, huge=True):
+    """weights tuple from tiny_infer.load -> tuple for the *_fast functions (transposed matrices, packed into one
+    2 MiB-aligned block if packed=True; no measurable gain was found)."""
     emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out = W
     tr = lambda a: np.ascontiguousarray(np.transpose(a, (0, 2, 1)))
-    return (emb, np.ascontiguousarray(emb.T), pos, n1w, n1b, tr(qkv), tr(ow), n2w, n2b, tr(f1w), f1b, tr(f2w), f2b,
-            nfw, nfb, mem_in, mem_out)
+    FW = (emb, np.ascontiguousarray(emb.T), pos, n1w, n1b, tr(qkv), tr(ow), n2w, n2b, tr(f1w), f1b, tr(f2w), f2b,
+          nfw, nfb, mem_in, mem_out)
+    return pack(FW, huge) if packed else FW
 
 
 def build_dir(ck, bits=None):
