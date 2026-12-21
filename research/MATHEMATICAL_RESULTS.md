@@ -135,3 +135,65 @@ Source: `experiments/02_weight_redundancy.py` → `results/exp02_weight_redundan
 - Excess kurtosis 2.4 (heavy tails), which is why the simple uniform quantiser sits ~0.5 bit above the Gaussian bound; that half bit is the most a better quantiser could recover on this evidence.
 
 **Consequence [ESTIMATE]:** post-hoc compression of weights as numbers (Track B: entropy coding, seeds, low-rank, sharing) is worth roughly 1.2–1.3× on memory traffic for this model, not orders of magnitude. Large gains must come from changing what is computed, not from re-encoding the same weights. Limits: one 135 M model; the 360 M model and the PRNG-basis fit (node B2) were not run.
+
+## M13. Count-based n-gram tier: quality vs corpus size [MEASURED, hardware-independent]
+
+Source: `experiments/04b_ngram_scaling.py` → `results/exp04b_ngram_scaling_gpt2.json` (interpolated Kneser–Ney, WikiText-103 raw, GPT-2 BPE, 117.9 M training tokens, test = 283 k tokens, 4.55 bytes/token). Implementation `implementations/ngram.py`, checked against a dictionary reference in `tests/test_ngram.py`. Run in the cloud session; these are counts and probabilities, not timings.
+
+| Training tokens | order 2 | order 3 | order 4 | order 5 | order 6 | table bytes (order 5) |
+|---|---|---|---|---|---|---|
+| 1 M | 9.05 | 8.86 | 8.83 | 8.82 | 8.81 | 81 MB |
+| 3 M | 8.52 | 8.23 | 8.20 | 8.17 | 8.17 | 222 MB |
+| 10 M | 8.05 | 7.61 | 7.54 | 7.50 | 7.49 | 651 MB |
+| 30 M | 7.76 | 7.14 | 7.00 | 6.93 | 6.92 | 1.7 GB |
+| 117.9 M | 7.53 | 6.66 | 6.39 | 6.25 | not run (out of memory at 15 GB) | 5.5 GB |
+
+(test bits/token; order-5 perplexity at full size = 76.3 per BPE token, 1.37 bits/byte.)
+
+- **Scaling law:** at order 5 the loss falls by ≈1.24 bits/token per decade of corpus (8.82 → 6.25 over 2.07 decades), with no sign of saturation at 10⁸ tokens. Orders above 4 add < 0.15 bit at this size: only 29% of test 5-grams were seen in training.
+- **Cost of that knowledge:** the uncompressed sorted-key index holds 46 bytes per training token. One query costs at most 2 lookups per order (≈10 random DRAM reads with hash tables), i.e. ~0.3% of the M5 budget of 3,200 reads/token at 10,000 tok/s.
+- **Consequence [ESTIMATE]:** a count tier is nearly free in compute but poor in bits: 6.25 bits/token here, against 4.19 bits/token for the 135 M-parameter SmolLM2 on the same text with its own tokenizer (M14; different tokenizer, 4.26 bytes/token, so 0.98 vs 1.37 bits/byte). Extrapolating 1.24 bits/decade, matching that model (0.98 bits/byte ≈ 4.47 bits per GPT-2 token, 1.78 bits below the count tier) by counts alone would need ~1.4 more decades: about 3×10⁹ tokens of in-domain text and a ~150 GB index at 46 bytes/token, if the slope held (it usually flattens, so this is a lower estimate). This is the honest size of the "memory instead of computation" trade for raw counts: physically allowed by M4/M5, but ~500× more bytes than the 270 MB (fp16) dense model it would replace, and only in-domain.
+
+## M14. n-gram successor lists as a softmax shortlist: measured recall [MEASURED, hardware-independent]
+
+Source: `experiments/04c_shortlist.py` → `results/exp04c_shortlist_*.json`. Index: order-4 successor lists over WikiText-103 train (SmolLM2 tokenizer, 125.7 M tokens; longest matching context first, then shorter contexts, then frequent unigrams). Scored on 49,996 test positions against the full 49,152-way output of the pretrained models.
+
+| Shortlist size m | argmax inside (135M) | argmax inside (360M) | true token inside | model probability mass inside (135M) | frequency-only list, argmax inside |
+|---|---|---|---|---|---|
+| 1 | 37.7% | 37.7% | 34.5% | 25.4% | 4.2% |
+| 16 | 77.6% | 76.8% | 69.4% | 57.6% | 23.1% |
+| 64 | 86.6% | 85.7% | 79.9% | 68.3% | 47.9% |
+| 256 | 92.1% | 91.6% | 87.1% | 77.3% | 55.1% |
+| 1024 | 95.7% | 95.4% | 92.6% | 85.0% | 66.3% |
+
+Recall of the 135M model's argmax at m = 64 against index size: 76.5% (1 M tokens), 81.9% (10 M), 83.7% (30 M), 86.6% (126 M): about +4.8 points per decade.
+
+- **Verdict on node E3 as stated:** refuted for a pretrained general model. Restricting the softmax to 64 n-gram successors changes 13% of greedy decisions; even 1,024 candidates change 4%. The M9 saving (785× fewer output multiply-adds at m = 64) is therefore not available losslessly from counts alone.
+- The list is far better than a frequency list (86.6% vs 47.9% at m = 64), so context-keyed candidates carry real information; the gap that remains is the neural model disagreeing with corpus statistics (the models are general chat models, not WikiText-specialised). The in-domain case, a core trained on the same corpus, is measured in EXP-04e.
+- **Gating (node H4):** where the n-gram tier is confident (longest context ≥ 3 tokens, top successor share ≥ 0.8; 18.9% of positions) its first candidate equals the 135M model's argmax only 59% of the time, although it is right about the actual next token 75% of the time versus 63% for the model at those positions. Skipping the core on "confident" count predictions is not lossless at any threshold tested; it is a different (domain-adapted) predictor, not a shortcut to the same one.
+
+**M12 replication on SmolLM2-360M [MEASURED]** (`results/exp02_weight_redundancy_SmolLM2-360M-Instruct.json`, 225 matrices, 361.8 M parameters): 4-bit entropy 3.34 bits (saves 16.5%), 8-bit entropy 6.45, lossless fp16 zstd 12.28 of 16 bits, 88% of rank for 99% of energy, adjacent-layer correlation |r| ≤ 0.017, excess kurtosis 3.7. Same picture as the 135M model: M12 now rests on two models of one family.
+
+## M15. Lossless speculation with free suffix-match drafts: measured acceptance and its scaling [MEASURED]
+
+Sources: `experiments/03a_generate.py` (greedy outputs), `experiments/03b_replay.py` → `results/exp03b_replay_SmolLM2-135M-Instruct.json` (offline replay; token and pass counts, hardware-independent), `experiments/03c_speculative_loop.py` → `results/exp03c_loop_SmolLM2-135M-Instruct.json` (the real loop; timings are **cloud CPU, not target hardware**). Model SmolLM2-135M-Instruct, fp32, greedy, ≤128 new tokens, Dolly-15k prompts, seed 0. Test: 300 prompts, 29,757 generated tokens. Store: 7,712 disjoint prompts (288 prompts longer than ~215 tokens were not generated) = 931 k tokens of the model's own answers, or 588 k tokens of the human answers to the same prompts. `implementations/suffix_store.py`, 11 unit tests.
+
+Tokens emitted per weight pass (= lossless speed ratio if verifying extra positions were free, α = 0), draft length k = 16:
+
+| Draft source | tokens/pass | mean accepted L |
+|---|---|---|
+| none (plain greedy) | 1.00 | 0 |
+| human answers (588 k tokens) | 1.23 | 0.23 |
+| prompt + generated context (prompt lookup) | 1.45 | 0.45 |
+| model's own answers (931 k tokens) | 1.48 | 0.48 |
+| own answers + context | **2.06** (95% CI 1.96–2.15 over prompts) | 1.07 |
+| own + human + context | 2.05 | 1.06 |
+
+- **Self-generated beats human text [MEASURED]:** accepted length 0.48 vs 0.24, and the slope with store size is twice as steep (+0.13 vs +0.065 accepted tokens per decade of store tokens). Adding the human store on top of the self store adds nothing.
+- **Scaling law [MEASURED over 3.6 k – 931 k tokens, 2.4 decades]:** for own answers + context, tokens/pass = 1.05 + 0.161·log₁₀(store tokens). A power-law fit to the self-store accepted length gives L ∝ N^0.22. Extrapolations (not measurements): a 10× lossless ratio needs L ≈ 9; the logarithmic law never gets there (49 more decades), the power law needs ~5×10¹¹ self-generated tokens, about 70 years of this model generating at 250 tok/s. **Self-distilled draft stores do not open a route to 10× on open-ended chat answers.** This agrees with the logarithmic growth reported for human-corpus stores (REST, SSSD; see PRIOR_ART.md).
+- **By task:** information extraction 3.70, closed QA 3.24, summarisation 2.43 (answers copy from the prompt); open QA 1.69, creative writing 1.73.
+- **Decision fraction (node H1):** with the best store the model still has to be consulted on 48.6% of tokens, and 63% of passes accept nothing. Generated text of this model is not "decision-sparse" with respect to suffix memory at this store size.
+- **Unverified emission (nodes D3, E1):** emitting the stored successor without a model pass is not exact at any threshold with useful coverage: match order ≥ 16 and unanimous successors covers 4.5% of tokens at 97.1% precision; order ≥ 12 with ≥ 8 unanimous matches was 116/116 correct but covers 0.39% of tokens.
+- **The real loop is exact [MEASURED]:** on 100 test prompts (9,607 tokens) the speculative loop reproduced the plain greedy output token for token for every prompt (0 of 100 differ), with 2.064 tokens/pass, equal to the replay.
+- **Wall-clock, cloud CPU only (4 threads, Xeon 2.1 GHz; not the laptop):** plain greedy 28.3 tok/s; own answers + context, k = 16: 28.7 tok/s (1.02×); context only: 34.6 tok/s (1.22×). The marginal cost of a verified position was α ≈ 0.04–0.14 of a one-token pass, so on a CPU long drafts cost as much as they save; with the measured counts the best policy at α = 0.1 is k = 2 (1.42× predicted), at α = 0.05 k = 4 (1.58×). This is M2 in practice: a CPU is compute-bound, so extra positions are not free. The GPU value of α on the GTX 1650 Ti is still unmeasured (laptop task).
+- **Level earned:** none claimed. The measured token-count ratio (2.06) is an upper bound on the lossless speed-up; the only wall-clock number so far is 1.0–1.2× on a cloud CPU.

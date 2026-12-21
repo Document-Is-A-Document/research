@@ -8,13 +8,13 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 
 | ID | Status | Confidence | Question |
 |---|---|---|---|
-| A1 | selected | high that S in 1.5-3x; low that S > 5x | How many final tokens can one weight pass of an unchanged model certify? |
-| A2 | selected | medium | Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size? |
+| A1 | partially_supported | high (one model, one prompt set) | How many final tokens can one weight pass of an unchanged model certify? |
+| A2 | supported | high for the direction; scaling law measured over 2.4 decades only | Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size? |
 | A3 | deferred | low (expect vacuous bounds) | Can remaining layers be provably skipped once the argmax is certain? |
 | A4 | partially_supported | high that gain is <= 1.25x | Can lossless entropy coding of weights cut memory traffic? |
 | A5 | proposed | medium | Can the exact argmax over the vocabulary be found without the full V*d product? |
 | A6 | deferred | high that A1 dominates | Does Jacobi fixed-point iteration make exact greedy decoding parallel? |
-| B1 | supported | medium-high (one model, 135M) | Do trained weights contain exploitable redundancy beyond quantisation? |
+| B1 | supported | high (two models of one family) | Do trained weights contain exploitable redundancy beyond quantisation? |
 | B2 | deferred | low | Can weights be regenerated from seeds faster than they can be read? |
 | B3 | refuted | high for post-hoc sharing | Can one shared block plus small per-layer deltas replace L distinct layers? |
 | B4 | supported | medium | What is the minimum storage for the knowledge in a multi-TB model? |
@@ -27,25 +27,25 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | C6 | proposed | low | Can binary hypervector algebra (XOR/popcount) carry language modelling? |
 | D1 | supported | proven identity | How many tokens can be sampled in parallel without changing the distribution? |
 | D2 | proposed | medium | Can a small autoregressive head emit k tokens from one trunk state? |
-| D3 | selected | medium | Can runs of deterministic tokens be emitted in one step from memory? |
+| D3 | refuted | medium-high (one model) | Can runs of deterministic tokens be emitted in one step from memory? |
 | D4 | proposed | medium | Can a plan be expanded in parallel segments? |
-| E1 | selected | medium | Can compute be spent in proportion to surprisal? |
+| E1 | partially_supported | medium | Can compute be spent in proportion to surprisal? |
 | E2 | proposed | medium | Can MLP rows that will be inactive be skipped before they are read? |
-| E3 | selected | medium-high | Can the vocabulary softmax be restricted to candidates proposed by memory? |
+| E3 | refuted | high for pretrained general models; in-domain core pending (EXP-04e) | Can the vocabulary softmax be restricted to candidates proposed by memory? |
 | E4 | proposed | medium | How often is the final greedy token already decided at an intermediate layer? |
 | E5 | proposed | medium | Can attention over very long contexts be replaced by index lookups? |
 | F1 | proposed | low-medium | Can a large model's behaviour be distilled into core + memory rather than into a small dense net? |
 | F2 | proposed | medium for code/JSON only | Can regular behaviour be compiled into explicit programs? |
 | F3 | selected | low | Do facts and skills separate, so that a small core holds skills and memory holds facts? |
 | G1 | selected | medium | Can TB-scale parameters live on SSD and be paged sparsely at interactive rates? |
-| G2 | selected | high | How large a RAM-resident memory can be consulted at 10k tok/s? |
+| G2 | supported | high (arithmetic from measured constants; count-tier cost estimated) | How large a RAM-resident memory can be consulted at 10k tok/s? |
 | G3 | selected | high for perplexity | How much does a count-based infinity-gram tier add to a neural core? |
 | G4 | proposed | medium | Can learning be done by writing to memory instead of gradient descent? |
 | G5 | proposed | medium | Can the context itself be indexed so that 1M-token contexts cost O(log T) per token? |
-| H1 | selected | medium | Is generated text 'decision-sparse'? |
+| H1 | refuted | medium (one small model, 0.9M-token store) | Is generated text 'decision-sparse'? |
 | H2 | deferred | low | Can hidden-state computation be memoised across contexts? |
 | H3 | proposed | low | Can a fixed random dynamical system with a trained readout model language? |
-| H4 | selected | medium | Can upper reasoning tiers run asynchronously, only on prediction error? |
+| H4 | refuted | medium | Can upper reasoning tiers run asynchronously, only on prediction error? |
 | H5 | proposed | low | Can a model be partially evaluated with respect to a fixed context? |
 | H6 | refuted | high that it fails | Is there a certificate that a drafted token is correct that is cheaper than the forward pass? |
 
@@ -60,9 +60,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Leviathan 2023 speculative decoding; REST; prompt-lookup decoding; SAM-decoding; Token Recycling.
 - **Predicted failure conditions:** alpha not small (compute-bound GPU, or tiny models where per-position compute dominates); low p on novel text.
 - **Experiment:** EXP-03: SmolLM2 greedy with suffix-store drafts; measure alpha, E[L], wall-clock, exact match.
-- **Results:** (none yet)
-- **Confidence:** high that S in 1.5-3x; low that S > 5x
-- **Status:** selected
+- **Results:** EXP-03 (M15), SmolLM2-135M, 300 Dolly test prompts: one weight pass certifies 2.06 tokens on average with own-answer store + context drafts (95% CI 1.96-2.15); 1.45 with context only. Real loop reproduces greedy exactly on 100/100 prompts. Wall-clock on cloud CPU only: 1.02x (store+context, k=16), 1.22x (context). GPU wall-clock on the laptop not measured. Prediction S in 1.5-3x holds for the token count; S > 5x not seen (best category 3.7).
+- **Confidence:** high (one model, one prompt set)
+- **Status:** partially_supported
 - **Edges:** H1 generalises A1; A2 depends_on A1; A6 alternative_to A1; D3 shares_structure_with A1; H6 contradicts A1
 
 ### A2 — Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size?
@@ -74,9 +74,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** REST (corpus store), Token Recycling (recycles own candidates online), infini-gram scaling.
 - **Predicted failure conditions:** Slope c too small: a 10x gain would need more store than fits on disk.
 - **Experiment:** EXP-03: stores of 10^4..10^6+ self-generated tokens vs equal-size human text; fit slope; test on held-out prompts.
-- **Results:** (none yet)
-- **Confidence:** medium
-- **Status:** selected
+- **Results:** EXP-03b: store of the model's own answers gives accepted length 0.48 vs 0.24 for human answers to the same prompts, slope +0.13 vs +0.065 accepted tokens per decade of store. Scaling is logarithmic: tokens/pass = 1.05 + 0.161 log10(store tokens) with context. 10x is unreachable by store growth (log law: never; power law N^0.22: ~5e11 tokens). Prior art (SuffixDecoding, SSSD) already uses own outputs; the equal-prompt self-vs-human comparison and the fitted law are the new measurements.
+- **Confidence:** high for the direction; scaling law measured over 2.4 decades only
+- **Status:** supported
 - **Edges:** A2 depends_on A1
 
 ### A3 — Can remaining layers be provably skipped once the argmax is certain?
@@ -147,8 +147,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** ZipNN; low-rank studies; lottery ticket literature.
 - **Predicted failure conditions:** Strong hidden structure appears (then exploit it).
 - **Experiment:** EXP-02 on SmolLM2-135M/360M weights.
-- **Results:** EXP-02, SmolLM2-135M, 211 matrices, 134.5M params. Entropy after b-bit uniform quantisation: 1.86/2, 2.58/3, 3.26/4, 4.74/6, 6.45/8 bits. zstd-19 on the symbols is never below order-0 entropy (no sequential structure). 88% of rank is needed for 99% of energy, 61% for 90% (not low-rank). Adjacent-layer weight correlation |r| <= 0.017. Only structure found: top-32 residual-stream singular subspaces of adjacent layers overlap 0.18-0.29 vs 0.056 random. Gap to the Gaussian rate-distortion bound is about 0.5 bit/weight.
-- **Confidence:** medium-high (one model, 135M)
+- **Results:** EXP-02, SmolLM2-135M, 211 matrices, 134.5M params. Entropy after b-bit uniform quantisation: 1.86/2, 2.58/3, 3.26/4, 4.74/6, 6.45/8 bits. zstd-19 on the symbols is never below order-0 entropy (no sequential structure). 88% of rank is needed for 99% of energy, 61% for 90% (not low-rank). Adjacent-layer weight correlation |r| <= 0.017. Only structure found: top-32 residual-stream singular subspaces of adjacent layers overlap 0.18-0.29 vs 0.056 random. Gap to the Gaussian rate-distortion bound is about 0.5 bit/weight. Replicated on SmolLM2-360M (361.8M params): 4-bit entropy 3.34, fp16 zstd 12.28 bits, 88% rank for 99% energy, adjacent-layer |r| <= 0.017.
+- **Confidence:** high (two models of one family)
 - **Status:** supported
 - **Edges:** B1 supports A4; B1 contradicts B2; B1 contradicts B3
 
@@ -333,9 +333,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Copy-is-all-you-need, NEST, phrase-level retrieval generation.
 - **Predicted failure conditions:** Runs short on novel text; unverified emission changes outputs.
 - **Experiment:** EXP-03 run-length statistics (lossless variant = A1).
-- **Results:** (none yet)
-- **Confidence:** medium
-- **Status:** selected
+- **Results:** EXP-03b confidence table: no threshold gives exact unverified emission with useful coverage. Order>=16 & unanimous: 4.5% of tokens at 97.1% precision; order>=12 & >=8 unanimous matches: 0.39% of tokens, 116/116 correct. Runs must still be verified; as drafts they are already counted in A1.
+- **Confidence:** medium-high (one model)
+- **Status:** refuted
 - **Edges:** D3 shares_structure_with A1
 
 ### D4 — Can a plan be expanded in parallel segments?
@@ -364,9 +364,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Cascades, Big-Little decoders, BLT entropy patching.
 - **Predicted failure conditions:** Skipped tokens still must be absorbed into the big model's state, so cost is deferred not removed (unless batched).
 - **Experiment:** EXP-03: agreement vs confidence curves.
-- **Results:** (none yet)
+- **Results:** EXP-03b: the model must still be consulted on 48.6% of tokens with the best store (63% of passes accept nothing). Surprisal-proportional compute via memory saves about half the passes, not an order of magnitude. EXP-04c: count-tier confidence does not identify positions where the model can be skipped (59% agreement at the confident 19% of positions).
 - **Confidence:** medium
-- **Status:** selected
+- **Status:** partially_supported
 - **Edges:** H1 generalises E1; H4 generalises E1
 
 ### E2 — Can MLP rows that will be inactive be skipped before they are read?
@@ -391,9 +391,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** NMT candidate lists (Jean 2015), adaptive softmax, kNN-LM.
 - **Predicted failure conditions:** Rare/novel tokens missed; recall drops out of domain.
 - **Experiment:** EXP-04: shortlist recall and resulting greedy-agreement.
-- **Results:** (none yet)
-- **Confidence:** medium-high
-- **Status:** selected
+- **Results:** EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64.
+- **Confidence:** high for pretrained general models; in-domain core pending (EXP-04e)
+- **Status:** refuted
 - **Edges:** C1 combines_with E3; E3 alternative_to A5
 
 ### E4 — How often is the final greedy token already decided at an intermediate layer?
@@ -494,9 +494,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Product-key memory, Memory Layers at Scale.
 - **Predicted failure conditions:** TLB misses on 4 KiB pages.
 - **Experiment:** EXP-01.
-- **Results:** (none yet)
-- **Confidence:** high
-- **Status:** selected
+- **Results:** M5: 3,200 random DRAM reads per token at 10k tok/s. M13: an order-5 count tier needs ~10 reads per token, 0.3% of that budget; its index is 46 bytes per training token (5.5 GB for 118M tokens).
+- **Confidence:** high (arithmetic from measured constants; count-tier cost estimated)
+- **Status:** supported
 - **Edges:** C1 depends_on G2
 
 ### G3 — How much does a count-based infinity-gram tier add to a neural core?
@@ -553,9 +553,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Speculative decoding acceptance rates; Nguyen 2024 n-gram rule coverage of transformer predictions.
 - **Predicted failure conditions:** f_d > 0.5 on realistic tasks (then lossless routes cap at 2x).
 - **Experiment:** EXP-03.
-- **Results:** (none yet)
-- **Confidence:** medium
-- **Status:** selected
+- **Results:** EXP-03b: decision fraction 0.486 with own-answer store + context; 0.69 with context only. Not decision-sparse at this scale; decreases only ~0.04 per decade of store.
+- **Confidence:** medium (one small model, 0.9M-token store)
+- **Status:** refuted
 - **Edges:** H1 generalises A1; H1 shares_structure_with D1; H1 generalises E1
 
 ### H2 — Can hidden-state computation be memoised across contexts?
@@ -594,9 +594,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Predictive coding, hierarchical multiscale RNN, BLT entropy patching, dynamic token pooling.
 - **Predicted failure conditions:** Upper tier must still ingest skipped tokens (state continuity).
 - **Experiment:** EXP-04: gate the neural core by count-tier confidence; measure quality vs fraction of core calls.
-- **Results:** (none yet)
+- **Results:** EXP-04c gating table: where the count tier is confident (context order>=3, share>=0.8; 18.9% of positions) its top candidate equals the 135M model's argmax 59% of the time. Running the core only on count-tier prediction error is not lossless; the count tier is a different predictor (75% accurate vs the model's 63% there).
 - **Confidence:** medium
-- **Status:** selected
+- **Status:** refuted
 - **Edges:** C5 shares_structure_with H4; H4 generalises E1
 
 ### H5 — Can a model be partially evaluated with respect to a fixed context?

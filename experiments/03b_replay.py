@@ -117,6 +117,19 @@ for mn in (1, 2, 3, 4, 6, 8):
     print("min_n", mn, round(R["min_order"][str(mn)]["speed_ratio_alpha0"], 3),
           round(R["min_order"][str(mn)]["speed_ratio_alpha"]["0.1"], 3), flush=True)
 
+# 2b. draft-policy grid for self+context: tokens per pass and speed at several verification costs alpha
+R["policy_grid"] = []
+for mn in (1, 2, 3, 4, 6):
+    s, _ = build(store, "gen", min_n=mn)
+    for k in (2, 4, 8, 16, 32):
+        sm = summarise(replay(test, [s], True, k, ctx_min_n=max(2, mn)))
+        R["policy_grid"].append({"min_n": mn, "k": k, "speed_ratio_alpha0": sm["speed_ratio_alpha0"],
+                                 "drafted_positions_per_pass": sm["drafted_positions_per_pass"], **sm["speed_ratio_alpha"]})
+for a in ("0.02", "0.05", "0.1", "0.2"):
+    b = max(R["policy_grid"], key=lambda r: r[a])
+    R.setdefault("best_policy", {})[a] = {"min_n": b["min_n"], "k": b["k"], "speed": b[a]}
+print("best policy", R["best_policy"], flush=True)
+
 # 3. scaling with store size (random subsets of store prompts), k=16
 R["scaling"] = {"self": [], "human": [], "self+context": []}
 n_docs = len(store)

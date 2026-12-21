@@ -22,7 +22,7 @@ import torch.nn.functional as F
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
-A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, eval_tokens=0,
+A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, sl=1, eval_tokens=0,
          machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -197,4 +197,37 @@ if int(A["kn"]):
                    "second_half_bits_kn": float(-lk[hlf:].mean() / math.log(2)),
                    "second_half_bits_mix": float(-mix.mean() / math.log(2))}
     print(R["interp"], flush=True)
+    del kn, lk
+    import gc; gc.collect()
+if int(A["sl"]):
+    # node E3 in-domain: is the trained model's argmax inside the n-gram successor shortlist of the same corpus?
+    from ngram import KneserNey
+    P_SL, MS, half = 20000, [1, 4, 16, 64, 256, 1024], T // 2
+    kn = KneserNey(train, 4, V, keep_successors=True)
+    tst = test[:P_SL + 1].astype(np.int64)
+    SL = np.full((P_SL, 1024), -1, dtype=np.int64)
+    for i in range(P_SL):
+        sl_, _, _ = kn.successors(tst[max(0, i - 2):i + 1], 1024)
+        SL[i, :len(sl_)] = sl_
+    del kn
+    arr = torch.from_numpy(tst)
+    am = np.zeros(P_SL, dtype=np.int64); massm = np.zeros((P_SL, len(MS)))
+    model.eval()
+    with torch.no_grad():
+        for s0 in range(0, P_SL - T, half):
+            lsm = torch.log_softmax(model(arr[s0:s0 + T][None])[0].double(), -1)
+            lo = 0 if s0 == 0 else half
+            idx = np.arange(s0 + lo, s0 + T)             # position i predicts tst[i+1]
+            L_ = lsm[lo:]
+            am[idx] = L_.argmax(-1).numpy()
+            S_ = torch.from_numpy(SL[idx]); ok = S_ >= 0
+            cs = torch.where(ok, L_.gather(1, S_.clamp(min=0)), torch.tensor(-1e30, dtype=torch.double)).exp().cumsum(1)
+            for j, m in enumerate(MS):
+                massm[idx, j] = cs[:, m - 1].numpy()
+    sc = np.arange(4, (P_SL - T) // half * half + half)
+    R["shortlist_in_domain"] = {"positions": int(len(sc)), "index_order": 4, "by_m": [
+        {"m": m, "recall_argmax": float((SL[sc, :m] == am[sc, None]).any(1).mean()),
+         "recall_true": float((SL[sc, :m] == tst[sc + 1, None]).any(1).mean()),
+         "mean_model_mass": float(massm[sc, j].mean())} for j, m in enumerate(MS)]}
+    print(R["shortlist_in_domain"], flush=True)
 json.dump(R, open(out_path, "w"), indent=1)

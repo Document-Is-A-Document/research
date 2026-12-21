@@ -35,9 +35,9 @@
    "prior_art": "Leviathan 2023 speculative decoding; REST; prompt-lookup decoding; SAM-decoding; Token Recycling.",
    "failure_conditions": "alpha not small (compute-bound GPU, or tiny models where per-position compute dominates); low p on novel text.",
    "experiment": "EXP-03: SmolLM2 greedy with suffix-store drafts; measure alpha, E[L], wall-clock, exact match.",
-   "results": "",
-   "confidence": "high that S in 1.5-3x; low that S > 5x",
-   "status": "selected"
+   "results": "EXP-03 (M15), SmolLM2-135M, 300 Dolly test prompts: one weight pass certifies 2.06 tokens on average with own-answer store + context drafts (95% CI 1.96-2.15); 1.45 with context only. Real loop reproduces greedy exactly on 100/100 prompts. Wall-clock on cloud CPU only: 1.02x (store+context, k=16), 1.22x (context). GPU wall-clock on the laptop not measured. Prediction S in 1.5-3x holds for the token count; S > 5x not seen (best category 3.7).",
+   "confidence": "high (one model, one prompt set)",
+   "status": "partially_supported"
   },
   {
    "id": "A2",
@@ -50,9 +50,9 @@
    "prior_art": "REST (corpus store), Token Recycling (recycles own candidates online), infini-gram scaling.",
    "failure_conditions": "Slope c too small: a 10x gain would need more store than fits on disk.",
    "experiment": "EXP-03: stores of 10^4..10^6+ self-generated tokens vs equal-size human text; fit slope; test on held-out prompts.",
-   "results": "",
-   "confidence": "medium",
-   "status": "selected"
+   "results": "EXP-03b: store of the model's own answers gives accepted length 0.48 vs 0.24 for human answers to the same prompts, slope +0.13 vs +0.065 accepted tokens per decade of store. Scaling is logarithmic: tokens/pass = 1.05 + 0.161 log10(store tokens) with context. 10x is unreachable by store growth (log law: never; power law N^0.22: ~5e11 tokens). Prior art (SuffixDecoding, SSSD) already uses own outputs; the equal-prompt self-vs-human comparison and the fitted law are the new measurements.",
+   "confidence": "high for the direction; scaling law measured over 2.4 decades only",
+   "status": "supported"
   },
   {
    "id": "A3",
@@ -125,8 +125,8 @@
    "prior_art": "ZipNN; low-rank studies; lottery ticket literature.",
    "failure_conditions": "Strong hidden structure appears (then exploit it).",
    "experiment": "EXP-02 on SmolLM2-135M/360M weights.",
-   "results": "EXP-02, SmolLM2-135M, 211 matrices, 134.5M params. Entropy after b-bit uniform quantisation: 1.86/2, 2.58/3, 3.26/4, 4.74/6, 6.45/8 bits. zstd-19 on the symbols is never below order-0 entropy (no sequential structure). 88% of rank is needed for 99% of energy, 61% for 90% (not low-rank). Adjacent-layer weight correlation |r| <= 0.017. Only structure found: top-32 residual-stream singular subspaces of adjacent layers overlap 0.18-0.29 vs 0.056 random. Gap to the Gaussian rate-distortion bound is about 0.5 bit/weight.",
-   "confidence": "medium-high (one model, 135M)",
+   "results": "EXP-02, SmolLM2-135M, 211 matrices, 134.5M params. Entropy after b-bit uniform quantisation: 1.86/2, 2.58/3, 3.26/4, 4.74/6, 6.45/8 bits. zstd-19 on the symbols is never below order-0 entropy (no sequential structure). 88% of rank is needed for 99% of energy, 61% for 90% (not low-rank). Adjacent-layer weight correlation |r| <= 0.017. Only structure found: top-32 residual-stream singular subspaces of adjacent layers overlap 0.18-0.29 vs 0.056 random. Gap to the Gaussian rate-distortion bound is about 0.5 bit/weight. Replicated on SmolLM2-360M (361.8M params): 4-bit entropy 3.34, fp16 zstd 12.28 bits, 88% rank for 99% energy, adjacent-layer |r| <= 0.017.",
+   "confidence": "high (two models of one family)",
    "status": "supported"
   },
   {
@@ -320,9 +320,9 @@
    "prior_art": "Copy-is-all-you-need, NEST, phrase-level retrieval generation.",
    "failure_conditions": "Runs short on novel text; unverified emission changes outputs.",
    "experiment": "EXP-03 run-length statistics (lossless variant = A1).",
-   "results": "",
-   "confidence": "medium",
-   "status": "selected"
+   "results": "EXP-03b confidence table: no threshold gives exact unverified emission with useful coverage. Order>=16 & unanimous: 4.5% of tokens at 97.1% precision; order>=12 & >=8 unanimous matches: 0.39% of tokens, 116/116 correct. Runs must still be verified; as drafts they are already counted in A1.",
+   "confidence": "medium-high (one model)",
+   "status": "refuted"
   },
   {
    "id": "D4",
@@ -350,9 +350,9 @@
    "prior_art": "Cascades, Big-Little decoders, BLT entropy patching.",
    "failure_conditions": "Skipped tokens still must be absorbed into the big model's state, so cost is deferred not removed (unless batched).",
    "experiment": "EXP-03: agreement vs confidence curves.",
-   "results": "",
+   "results": "EXP-03b: the model must still be consulted on 48.6% of tokens with the best store (63% of passes accept nothing). Surprisal-proportional compute via memory saves about half the passes, not an order of magnitude. EXP-04c: count-tier confidence does not identify positions where the model can be skipped (59% agreement at the confident 19% of positions).",
    "confidence": "medium",
-   "status": "selected"
+   "status": "partially_supported"
   },
   {
    "id": "E2",
@@ -380,9 +380,9 @@
    "prior_art": "NMT candidate lists (Jean 2015), adaptive softmax, kNN-LM.",
    "failure_conditions": "Rare/novel tokens missed; recall drops out of domain.",
    "experiment": "EXP-04: shortlist recall and resulting greedy-agreement.",
-   "results": "",
-   "confidence": "medium-high",
-   "status": "selected"
+   "results": "EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64.",
+   "confidence": "high for pretrained general models; in-domain core pending (EXP-04e)",
+   "status": "refuted"
   },
   {
    "id": "E4",
@@ -485,9 +485,9 @@
    "prior_art": "Product-key memory, Memory Layers at Scale.",
    "failure_conditions": "TLB misses on 4 KiB pages.",
    "experiment": "EXP-01.",
-   "results": "",
-   "confidence": "high",
-   "status": "selected"
+   "results": "M5: 3,200 random DRAM reads per token at 10k tok/s. M13: an order-5 count tier needs ~10 reads per token, 0.3% of that budget; its index is 46 bytes per training token (5.5 GB for 118M tokens).",
+   "confidence": "high (arithmetic from measured constants; count-tier cost estimated)",
+   "status": "supported"
   },
   {
    "id": "G3",
@@ -545,9 +545,9 @@
    "prior_art": "Speculative decoding acceptance rates; Nguyen 2024 n-gram rule coverage of transformer predictions.",
    "failure_conditions": "f_d > 0.5 on realistic tasks (then lossless routes cap at 2x).",
    "experiment": "EXP-03.",
-   "results": "",
-   "confidence": "medium",
-   "status": "selected"
+   "results": "EXP-03b: decision fraction 0.486 with own-answer store + context; 0.69 with context only. Not decision-sparse at this scale; decreases only ~0.04 per decade of store.",
+   "confidence": "medium (one small model, 0.9M-token store)",
+   "status": "refuted"
   },
   {
    "id": "H2",
@@ -590,9 +590,9 @@
    "prior_art": "Predictive coding, hierarchical multiscale RNN, BLT entropy patching, dynamic token pooling.",
    "failure_conditions": "Upper tier must still ingest skipped tokens (state continuity).",
    "experiment": "EXP-04: gate the neural core by count-tier confidence; measure quality vs fraction of core calls.",
-   "results": "",
+   "results": "EXP-04c gating table: where the count tier is confident (context order>=3, share>=0.8; 18.9% of positions) its top candidate equals the 135M model's argmax 59% of the time. Running the core only on count-tier prediction error is not lossless; the count tier is a different predictor (75% accurate vs the model's 63% there).",
    "confidence": "medium",
-   "status": "selected"
+   "status": "refuted"
   },
   {
    "id": "H5",
