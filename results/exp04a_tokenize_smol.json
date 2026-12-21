@@ -1,0 +1,27 @@
+{
+ "tokenizer": "smol",
+ "vocab": 49152,
+ "splits": {
+  "test": {
+   "tokens": 301948,
+   "utf8_bytes": 1287656,
+   "lines": 4358,
+   "bytes_per_token": 4.264495873461656,
+   "seconds": 0.3
+  },
+  "validation": {
+   "tokens": 265682,
+   "utf8_bytes": 1144248,
+   "lines": 3760,
+   "bytes_per_token": 4.306832980781536,
+   "seconds": 0.3
+  },
+  "train": {
+   "tokens": 125690275,
+   "utf8_bytes": 539295549,
+   "lines": 1801350,
+   "bytes_per_token": 4.290670451631998,
+   "seconds": 133.8
+  }
+ }
+}

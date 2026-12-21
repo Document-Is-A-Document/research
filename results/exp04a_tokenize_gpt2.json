@@ -1,0 +1,27 @@
+{
+ "tokenizer": "gpt2",
+ "vocab": 50257,
+ "splits": {
+  "test": {
+   "tokens": 283287,
+   "utf8_bytes": 1287656,
+   "lines": 4358,
+   "bytes_per_token": 4.545411543770099,
+   "seconds": 0.3
+  },
+  "validation": {
+   "tokens": 247289,
+   "utf8_bytes": 1144248,
+   "lines": 3760,
+   "bytes_per_token": 4.62716902086223,
+   "seconds": 0.3
+  },
+  "train": {
+   "tokens": 117920140,
+   "utf8_bytes": 539295549,
+   "lines": 1801350,
+   "bytes_per_token": 4.573396444407207,
+   "seconds": 128.3
+  }
+ }
+}

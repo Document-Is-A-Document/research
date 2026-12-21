@@ -1,0 +1,314 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "positions": 2996,
+ "order": 4,
+ "train_tokens": 3000000,
+ "vocab": 49152,
+ "model_bits_per_token": 4.2544870501774215,
+ "kn_bits_per_token": 7.613225630035583,
+ "model_top1_acc": 0.4445927903871829,
+ "ngram_top1_acc": 0.21562082777036048,
+ "ngram_top1_equals_model_argmax": 0.2606809078771696,
+ "by_m": [
+  {
+   "m": 1,
+   "recall_argmax": 0.2606809078771696,
+   "recall_true": 0.21562082777036048,
+   "mean_model_mass": 0.17869451592237615,
+   "unigram_shortlist_recall_argmax": 0.04138851802403204,
+   "unigram_shortlist_mass": 0.03238761725867108
+  },
+  {
+   "m": 2,
+   "recall_argmax": 0.3718291054739653,
+   "recall_true": 0.2970627503337784,
+   "mean_model_mass": 0.2617448056717326,
+   "unigram_shortlist_recall_argmax": 0.08845126835781042,
+   "unigram_shortlist_mass": 0.06514394209597561
+  },
+  {
+   "m": 4,
+   "recall_argmax": 0.4712950600801068,
+   "recall_true": 0.3775033377837116,
+   "mean_model_mass": 0.33755065099856374,
+   "unigram_shortlist_recall_argmax": 0.15620827770360482,
+   "unigram_shortlist_mass": 0.11286676073633656
+  },
+  {
+   "m": 8,
+   "recall_argmax": 0.5777703604806409,
+   "recall_true": 0.4582777036048064,
+   "mean_model_mass": 0.4194723927777098,
+   "unigram_shortlist_recall_argmax": 0.28805073431241657,
+   "unigram_shortlist_mass": 0.20328019851939894
+  },
+  {
+   "m": 16,
+   "recall_argmax": 0.6632176234979973,
+   "recall_true": 0.5390520694259012,
+   "mean_model_mass": 0.4907521210867486,
+   "unigram_shortlist_recall_argmax": 0.338785046728972,
+   "unigram_shortlist_mass": 0.2486772632199364
+  },
+  {
+   "m": 32,
+   "recall_argmax": 0.7263017356475301,
+   "recall_true": 0.6024699599465955,
+   "mean_model_mass": 0.551452723456559,
+   "unigram_shortlist_recall_argmax": 0.4562750333778371,
+   "unigram_shortlist_mass": 0.33949445811057694
+  },
+  {
+   "m": 64,
+   "recall_argmax": 0.7757009345794392,
+   "recall_true": 0.6565420560747663,
+   "mean_model_mass": 0.6045111194581272,
+   "unigram_shortlist_recall_argmax": 0.5100133511348465,
+   "unigram_shortlist_mass": 0.3858270273738952
+  },
+  {
+   "m": 128,
+   "recall_argmax": 0.8164218958611482,
+   "recall_true": 0.7069425901201603,
+   "mean_model_mass": 0.6518970887320489,
+   "unigram_shortlist_recall_argmax": 0.5510680907877169,
+   "unigram_shortlist_mass": 0.4314972857781055
+  },
+  {
+   "m": 256,
+   "recall_argmax": 0.8521361815754339,
+   "recall_true": 0.7560080106809078,
+   "mean_model_mass": 0.6988907665424512,
+   "unigram_shortlist_recall_argmax": 0.6154873164218959,
+   "unigram_shortlist_mass": 0.49032205614311497
+  },
+  {
+   "m": 512,
+   "recall_argmax": 0.8798397863818425,
+   "recall_true": 0.7990654205607477,
+   "mean_model_mass": 0.745628559632356,
+   "unigram_shortlist_recall_argmax": 0.6732309746328438,
+   "unigram_shortlist_mass": 0.5462647814714451
+  },
+  {
+   "m": 1024,
+   "recall_argmax": 0.9028704939919893,
+   "recall_true": 0.8354472630173565,
+   "mean_model_mass": 0.7839822258234481,
+   "unigram_shortlist_recall_argmax": 0.7399866488651535,
+   "unigram_shortlist_mass": 0.6165145930902377
+  }
+ ],
+ "gating": [
+  {
+   "min_context_order": 1,
+   "min_share": 0.0,
+   "coverage": 0.9996662216288384,
+   "n": 2995,
+   "agree_model_argmax": 0.26076794657762936,
+   "ngram_top1_acc": 0.21535893155258765,
+   "model_top1_acc": 0.4447412353923205,
+   "model_bits_per_token_here": 4.254415255944321
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 0.5,
+   "coverage": 0.3684913217623498,
+   "n": 1104,
+   "agree_model_argmax": 0.3442028985507246,
+   "ngram_top1_acc": 0.3188405797101449,
+   "model_top1_acc": 0.5543478260869565,
+   "model_bits_per_token_here": 3.1956608487877523
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 0.8,
+   "coverage": 0.21829105473965288,
+   "n": 654,
+   "agree_model_argmax": 0.3425076452599388,
+   "ngram_top1_acc": 0.3409785932721712,
+   "model_top1_acc": 0.555045871559633,
+   "model_bits_per_token_here": 3.3762378763123904
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 0.9,
+   "coverage": 0.1965954606141522,
+   "n": 589,
+   "agree_model_argmax": 0.29541595925297115,
+   "ngram_top1_acc": 0.30560271646859083,
+   "model_top1_acc": 0.5314091680814941,
+   "model_bits_per_token_here": 3.5479005350272046
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 0.95,
+   "coverage": 0.18891855807743657,
+   "n": 566,
+   "agree_model_argmax": 0.27208480565371024,
+   "ngram_top1_acc": 0.28091872791519434,
+   "model_top1_acc": 0.5212014134275619,
+   "model_bits_per_token_here": 3.654980456773307
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 0.99,
+   "coverage": 0.18791722296395194,
+   "n": 563,
+   "agree_model_argmax": 0.2682060390763766,
+   "ngram_top1_acc": 0.27708703374777977,
+   "model_top1_acc": 0.5186500888099467,
+   "model_bits_per_token_here": 3.674335406720295
+  },
+  {
+   "min_context_order": 1,
+   "min_share": 1.0,
+   "coverage": 0.1855807743658211,
+   "n": 556,
+   "agree_model_argmax": 0.2589928057553957,
+   "ngram_top1_acc": 0.26798561151079137,
+   "model_top1_acc": 0.512589928057554,
+   "model_bits_per_token_here": 3.7193000755732566
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.0,
+   "coverage": 0.798064085447263,
+   "n": 2391,
+   "agree_model_argmax": 0.2823086574654956,
+   "ngram_top1_acc": 0.22919280635717273,
+   "model_top1_acc": 0.4395650355499791,
+   "model_bits_per_token_here": 4.235654128541478
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.5,
+   "coverage": 0.3534712950600801,
+   "n": 1059,
+   "agree_model_argmax": 0.34844192634560905,
+   "ngram_top1_acc": 0.323890462700661,
+   "model_top1_acc": 0.5571293673276676,
+   "model_bits_per_token_here": 3.173064379720544
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.8,
+   "coverage": 0.2129506008010681,
+   "n": 638,
+   "agree_model_argmax": 0.3401253918495298,
+   "ngram_top1_acc": 0.34169278996865204,
+   "model_top1_acc": 0.5517241379310345,
+   "model_bits_per_token_here": 3.4144027739051848
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.9,
+   "coverage": 0.19158878504672897,
+   "n": 574,
+   "agree_model_argmax": 0.29094076655052264,
+   "ngram_top1_acc": 0.3048780487804878,
+   "model_top1_acc": 0.5278745644599303,
+   "model_bits_per_token_here": 3.5907459541743108
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.95,
+   "coverage": 0.184913217623498,
+   "n": 554,
+   "agree_model_argmax": 0.27075812274368233,
+   "ngram_top1_acc": 0.27978339350180503,
+   "model_top1_acc": 0.516245487364621,
+   "model_bits_per_token_here": 3.69603569019011
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 0.99,
+   "coverage": 0.18391188251001336,
+   "n": 551,
+   "agree_model_argmax": 0.26678765880217786,
+   "ngram_top1_acc": 0.27586206896551724,
+   "model_top1_acc": 0.5136116152450091,
+   "model_bits_per_token_here": 3.7160356947643476
+  },
+  {
+   "min_context_order": 2,
+   "min_share": 1.0,
+   "coverage": 0.1822429906542056,
+   "n": 546,
+   "agree_model_argmax": 0.2600732600732601,
+   "ngram_top1_acc": 0.2692307692307692,
+   "model_top1_acc": 0.5091575091575091,
+   "model_bits_per_token_here": 3.750057162972285
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.0,
+   "coverage": 0.4462616822429907,
+   "n": 1337,
+   "agree_model_argmax": 0.30964846671652957,
+   "ngram_top1_acc": 0.2670157068062827,
+   "model_top1_acc": 0.4472700074794316,
+   "model_bits_per_token_here": 4.092284685638424
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.5,
+   "coverage": 0.2109479305740988,
+   "n": 632,
+   "agree_model_argmax": 0.40822784810126583,
+   "ngram_top1_acc": 0.3686708860759494,
+   "model_top1_acc": 0.5474683544303798,
+   "model_bits_per_token_here": 3.1978179206628417
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.8,
+   "coverage": 0.12283044058744993,
+   "n": 368,
+   "agree_model_argmax": 0.41032608695652173,
+   "ngram_top1_acc": 0.39945652173913043,
+   "model_top1_acc": 0.529891304347826,
+   "model_bits_per_token_here": 3.6687761868819537
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.9,
+   "coverage": 0.11014686248331108,
+   "n": 330,
+   "agree_model_argmax": 0.3696969696969697,
+   "ngram_top1_acc": 0.3696969696969697,
+   "model_top1_acc": 0.509090909090909,
+   "model_bits_per_token_here": 3.8154081404739144
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.95,
+   "coverage": 0.1041388518024032,
+   "n": 312,
+   "agree_model_argmax": 0.34294871794871795,
+   "ngram_top1_acc": 0.3333333333333333,
+   "model_top1_acc": 0.49038461538461536,
+   "model_bits_per_token_here": 3.992839762938465
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 0.99,
+   "coverage": 0.10380507343124165,
+   "n": 311,
+   "agree_model_argmax": 0.3408360128617363,
+   "ngram_top1_acc": 0.3311897106109325,
+   "model_top1_acc": 0.4887459807073955,
+   "model_bits_per_token_here": 4.0056684135782925
+  },
+  {
+   "min_context_order": 3,
+   "min_share": 1.0,
+   "coverage": 0.10213618157543392,
+   "n": 306,
+   "agree_model_argmax": 0.3300653594771242,
+   "ngram_top1_acc": 0.3202614379084967,
+   "model_top1_acc": 0.4803921568627451,
+   "model_bits_per_token_here": 4.071105947027978
+  }
+ ]
+}

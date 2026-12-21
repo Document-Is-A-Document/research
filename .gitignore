@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 results/_ssd_test.bin
 results/pip_torch.log
+logs/
