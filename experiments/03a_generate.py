@@ -91,7 +91,10 @@ res["test_seconds"], res["test_tokens"] = time.time() - t0, ntok
 res["test_tok_per_s_batch1"] = ntok / res["test_seconds"]
 save(res)
 
-order = sorted(range(len(store_idx)), key=lambda j: len(prompt_ids(rows[store_idx[j]])))
+plen = [len(prompt_ids(rows[i])) for i in store_idx]
+MAX_PROMPT = 1024                      # a few Dolly instructions are thousands of tokens long; skip them (count recorded)
+res["store_prompts_skipped_too_long"] = int(sum(l > MAX_PROMPT for l in plen))
+order = sorted((j for j in range(len(store_idx)) if plen[j] <= MAX_PROMPT), key=lambda j: plen[j])
 t0 = time.time(); ntok = 0
 for b in range(0, len(order), batch):
     idx = [store_idx[j] for j in order[b:b + batch]]

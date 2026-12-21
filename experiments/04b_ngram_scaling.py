@@ -29,6 +29,8 @@ sizes = [10 ** 6, 3 * 10 ** 6, 10 ** 7, 3 * 10 ** 7, len(train)]
 for size in sizes:
     sub = train[:size]
     for order in range(1, MAXO + 1):
+        if order == 6 and size > 5 * 10 ** 7:
+            continue                      # order 6 on the full corpus exceeded the 15 GB memory limit of the cloud box
         t0 = time.time()
         kn = KneserNey(sub, order, V)
         tb = time.time() - t0

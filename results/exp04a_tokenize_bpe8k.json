@@ -1,0 +1,21 @@
+{
+ "tokenizer": "bpe8k",
+ "vocab": 8192,
+ "splits": {
+  "test": {
+   "tokens": 321519,
+   "utf8_bytes": 1287656,
+   "bytes_per_token": 4.004914173034875
+  },
+  "validation": {
+   "tokens": 281272,
+   "utf8_bytes": 1144248,
+   "bytes_per_token": 4.068119116015814
+  },
+  "train": {
+   "tokens": 134705784,
+   "utf8_bytes": 539295549,
+   "bytes_per_token": 4.003506998630438
+  }
+ }
+}
