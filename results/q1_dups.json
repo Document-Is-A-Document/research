@@ -1,0 +1,33 @@
+{
+ "args": {
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "n_held": 1500000.0
+ },
+ "train_stories": 2119489,
+ "distinct_train_stories": 1799248,
+ "train_stories_repeating_an_earlier_one": 0.15109349470556344,
+ "eval": {
+  "stories": 1891,
+  "identical_token_story_in_train": 602,
+  "of_which_copy_in_index_slice": 502,
+  "parent_flag_dup": 602,
+  "token_identical_but_not_flagged": 0,
+  "flagged_but_not_token_identical": 0,
+  "share_of_eval_tokens_in_stories_with_copy_in_index": 0.2531853586060961,
+  "clean_stories": 1289,
+  "strict_stories": 1133
+ },
+ "gradient_slice": {
+  "stories": 279463,
+  "stories_also_in_index_slice": 0.11163195127798671,
+  "tokens_in_such_stories": 0.11463287435039653
+ },
+ "held_out_slice": {
+  "targets": 1499999,
+  "share_novel": 0.8676605784403856,
+  "share_story_in_index_slice": 0.13016208677472452,
+  "share_cut_by_chunk_edge": 0.0021773347848898566
+ },
+ "seconds": 25.806854963302612
+}

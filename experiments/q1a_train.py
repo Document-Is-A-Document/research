@@ -242,33 +242,24 @@ for sname, arr in (("eval", ev), ("held", held)):
         for rho, tag in ((1.0, "allfull"), (0.0, "allskip")):
             S = gt.score_stream(model, arr, T, mask_fn=lambda mo, x, sl: torch.full(x.shape, rho > 0.5), hidden=False)
             R[f"{sname}_{tag}_bits_per_token"] = [float(-S["lp"][:, k].mean() / math.log(2)) for k in range(K)]
+            if A["data"] == "ts" and sname == "eval" and os.path.exists(gt.FLAGS_FILE):
+                cm = gt.eval_subsets(S, SEP)["clean"][0]
+                R[f"{sname}_{tag}_bits_per_token_clean"] = [float(-S["lp"][cm, k].mean() / math.log(2)) for k in range(K)]
         S = gt.score_stream(model, arr, T, mask_fn=HALF.mask_fn() if SUMM else (lambda mo, x, sl: torch.ones(x.shape, dtype=torch.bool)))
         R[f"{sname}_dump_pattern"] = "top-probability gate, theta=0.5" if SUMM else "all full"
         R[f"{sname}_dump_frac_full"] = float(S["full"].mean())
     else:
         S = gt.score_stream(model, arr, T)
-    E = {}
-    for k, en in enumerate(R["exit_names"]):
-        if A["data"] == "ts":
-            e = gt.bits_summary(S["lp"][:, k], S, SEP, NBYTES if sname == "eval" else 1)
-            if sname != "eval":
-                e = {kk: vv for kk, vv in e.items() if "byte" not in kk}
-            cont = S["y"] != SEP
-        else:
-            bits = -S["lp"][:, k].astype(np.float64) / math.log(2)
-            e = {"tokens_scored": int(len(bits)), "bits_per_token_all": float(bits.mean()),
-                 "bits_per_byte": float(bits.sum() / NBYTES) if sname == "eval" else None}
-            cont = np.ones(len(bits), dtype=bool)
-        e.update(top1_acc_exact_greedy_all=float(S["ok_exact"][:, k].mean()), top1_acc_exact_greedy_content=float(S["ok_exact"][cont, k].mean()),
-                 top1_acc_head_only_greedy_content=float(S["ok_head"][cont, k].mean()), mean_p_escape=float(np.exp(S["lpesc"][:, k]).mean()),
-                 frac_positions_greedy_needs_tail=float(S["need_tail"][:, k].mean()), frac_positions_tail_wins=float(S["tail_wins"][:, k].mean()),
-                 mean_top_candidate_prob=float(np.exp(S["lp1"][:, k]).mean()))
-        E[en] = e
-    E["true_token_in_shortlist"] = float(S["in_sl"].mean())
-    if K == 2:
-        dl = (S["lp"][:, 1] - S["lp"][:, 0]).astype(np.float64) / math.log(2)
-        E["mean_gain_of_full_exit_bits"] = float(dl.mean()); E["frac_positions_full_exit_better"] = float((dl > 0).mean())
+    ts = A["data"] == "ts"
+    E = gt.run_summary(S, R["exit_names"], SEP if ts else None, (NBYTES if sname == "eval" else 0))
     R[sname] = E
+    if ts and sname == "eval" and os.path.exists(gt.FLAGS_FILE):
+        # data contamination notice: the same numbers on the evaluation stories that are not in the train file
+        R["eval_note"] = gt.SUBSET_NOTE["all"]
+        for sub_name, (mask, nb) in gt.eval_subsets(S, SEP).items():
+            if sub_name != "all":
+                R[f"eval_{sub_name}"] = gt.run_summary(gt.sub(S, mask), R["exit_names"], SEP, nb)
+                R[f"eval_{sub_name}"]["note"] = gt.SUBSET_NOTE[sub_name]
     if int(A["dump"]):
         np.savez(os.path.join(ROOT, "data", "q1", f"{NAME}_{sname}.npz"), **S)
     print(sname, json.dumps(E)[:1500], flush=True)

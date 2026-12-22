@@ -360,5 +360,59 @@
   },
   "true_token_in_shortlist": 0.924661283107522
  },
- "eval_seconds": 80.79525232315063
+ "eval_seconds": 80.79525232315063,
+ "eval_note": "CONTAMINATED: all 1,891 evaluation stories; 602 of them are verbatim in the train file (502 inside the index slice)",
+ "eval_clean": {
+  "full": {
+   "tokens_scored": 249735,
+   "content_tokens": 248446,
+   "end_of_story_tokens": 1289,
+   "bits_per_token_all": 4.036216940728341,
+   "bits_per_token_content": 4.041743000013791,
+   "mean_bits_end_of_story_token": 2.9711065254972153,
+   "bits_per_byte_content": 0.9634963009765183,
+   "bits_per_byte_incl_end_of_story": 0.9671709891227992,
+   "utf8_bytes": 1042199,
+   "first_tokens": 1289,
+   "mean_bits_first_token_of_story": 1.9700728368370315,
+   "bits_per_token_excl_first_token": 4.052547399000407,
+   "bits_per_byte_excl_first_token": 0.9610596992462509,
+   "top1_acc_exact_greedy_all": 0.40637475724267724,
+   "top1_acc_exact_greedy_content": 0.4062814454650105,
+   "top1_acc_head_only_greedy_content": 0.4062814454650105,
+   "mean_p_escape": 0.07524212449789047,
+   "frac_positions_greedy_needs_tail": 0.10616853865097003,
+   "frac_positions_tail_wins": 8.008488998338238e-06,
+   "mean_top_candidate_prob": 0.41226086020469666
+  },
+  "true_token_in_shortlist": 0.9218691813322122,
+  "note": "the 1,289 evaluation stories that are not in the train file (dup = 0); headline"
+ },
+ "eval_strict": {
+  "full": {
+   "tokens_scored": 219292,
+   "content_tokens": 218159,
+   "end_of_story_tokens": 1133,
+   "bits_per_token_all": 4.124670737856943,
+   "bits_per_token_content": 4.130791059581588,
+   "mean_bits_end_of_story_token": 2.9462036000574665,
+   "bits_per_byte_content": 0.9845981897800854,
+   "bits_per_byte_incl_end_of_story": 0.9882452701685899,
+   "utf8_bytes": 915266,
+   "first_tokens": 1133,
+   "mean_bits_first_token_of_story": 2.117689344509219,
+   "bits_per_token_excl_first_token": 4.1413006033375295,
+   "bits_per_byte_excl_first_token": 0.9819767201446692,
+   "top1_acc_exact_greedy_all": 0.39745635955712016,
+   "top1_acc_exact_greedy_content": 0.39728363257990734,
+   "top1_acc_head_only_greedy_content": 0.39728363257990734,
+   "mean_p_escape": 0.07626117020845413,
+   "frac_positions_greedy_needs_tail": 0.10954799992703793,
+   "frac_positions_tail_wins": 9.120259744997538e-06,
+   "mean_top_candidate_prob": 0.40856191515922546
+  },
+  "true_token_in_shortlist": 0.9179860642431097,
+  "note": "the 1,133 clean stories that also do not share their first 120 characters with a train story (dup = 0, near = 0)"
+ },
+ "eval_clean_added_by": "experiments/q1g_rescore.py from the saved score dump"
 }

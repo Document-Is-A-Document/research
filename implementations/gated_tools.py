@@ -92,6 +92,61 @@ def conv_masks(S, sep_id):
     return ~is_sep, ~is_sep & ~first
 
 
+# ------------------------------------------------------------------- duplicate audit: clean / strict subsets
+FLAGS_FILE = os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")
+SUBSET_NOTE = {"all": "CONTAMINATED: all 1,891 evaluation stories; 602 of them are verbatim in the train file (502 inside the index slice)",
+               "clean": "the 1,289 evaluation stories that are not in the train file (dup = 0); headline",
+               "strict": "the 1,133 clean stories that also do not share their first 120 characters with a train story (dup = 0, near = 0)"}
+
+
+def eval_subsets(S, sep_id):
+    """Subsets of the targets of the ORIGINAL TinyStories evaluation stream for the data contamination notice of
+    experiments/tasks/COMMON.md (flags: results/tinystories_eval_v1_flags.json, one per story, in order).
+    Returns {"all" | "clean" | "strict": (mask over targets, UTF-8 bytes of the stories of the subset)}.
+    A target belongs to the story it is a token of (the separator that ends a story belongs to that story)."""
+    fl = json.load(open(FLAGS_FILE))
+    story = np.cumsum(S["x"] == sep_id) - 1                     # stream = SEP story SEP story ... SEP
+    assert story.min() == 0 and story.max() == fl["stories"] - 1, "not the original evaluation stream"
+    dup, near = np.asarray(fl["dup"])[story], np.asarray(fl["near"])[story]
+    return {"all": (np.ones(len(story), dtype=bool), fl["utf8_bytes"]), "clean": (dup == 0, fl["bytes_clean"]),
+            "strict": ((dup == 0) & (near == 0), fl["bytes_strict"])}
+
+
+def sub(S, mask):
+    """rows of a score dump selected by a mask over targets."""
+    n = len(S["y"])
+    return {k: (v[mask] if isinstance(v, np.ndarray) and v.shape[:1] == (n,) else v) for k, v in S.items()}
+
+
+def exit_summary(S, k, sep_id=None, nbytes=0):
+    """summary numbers of exit k on a score dump (TinyStories conventions when sep_id is given)."""
+    import tinystories_common as tc
+    if sep_id is not None and sep_id >= 0:
+        e = tc.split_bits(S["lp"][:, k], S["y"], sep_id, nbytes if nbytes else 1, S["x"])
+        if not nbytes:
+            e = {kk: vv for kk, vv in e.items() if "byte" not in kk}
+        cont = S["y"] != sep_id
+    else:
+        bits = -S["lp"][:, k].astype(np.float64) / np.log(2)
+        e = {"tokens_scored": int(len(bits)), "bits_per_token_all": float(bits.mean()), "bits_per_byte": float(bits.sum() / nbytes) if nbytes else None}
+        cont = np.ones(len(bits), dtype=bool)
+    e.update(top1_acc_exact_greedy_all=float(S["ok_exact"][:, k].mean()), top1_acc_exact_greedy_content=float(S["ok_exact"][cont, k].mean()),
+             top1_acc_head_only_greedy_content=float(S["ok_head"][cont, k].mean()), mean_p_escape=float(np.exp(S["lpesc"][:, k]).mean()),
+             frac_positions_greedy_needs_tail=float(S["need_tail"][:, k].mean()), frac_positions_tail_wins=float(S["tail_wins"][:, k].mean()),
+             mean_top_candidate_prob=float(np.exp(S["lp1"][:, k]).mean()))
+    return e
+
+
+def run_summary(S, exit_names, sep_id=None, nbytes=0):
+    """{exit name: exit_summary, 'true_token_in_shortlist', gain of the full exit} for a score dump."""
+    E = {en: exit_summary(S, k, sep_id, nbytes) for k, en in enumerate(exit_names)}
+    E["true_token_in_shortlist"] = float(S["in_sl"].mean())
+    if len(exit_names) == 2:
+        dl = (S["lp"][:, 1] - S["lp"][:, 0]).astype(np.float64) / np.log(2)
+        E["mean_gain_of_full_exit_bits"] = float(dl.mean()); E["frac_positions_full_exit_better"] = float((dl > 0).mean())
+    return E
+
+
 # --------------------------------------------------------------------------------------------- cost model
 def madds(d, L, m, V, kv="std", exit_layer=0, exits=2, cmlp=0):
     """multiply-adds per token by path (attention over the cache ignored, as elsewhere in the repository).

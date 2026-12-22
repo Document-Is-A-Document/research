@@ -7,7 +7,8 @@ all in ONE timing session, interleaved (implementations/tiny_infer_gated.py and 
              train slice for that target fraction of full-exit tokens; NAME:always / NAME:never = one exit only
              NAME:theta:P  -> top-probability gate at threshold P (models whose curve was scored with the gate in the loop)
 Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new tokens after a 16-token prompt (separator +
-first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens. Each configuration is
+first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens that are NOT in the train
+file (dup = 0 in results/tinystories_eval_v1_flags.json: data contamination notice). Each configuration is
 timed `reps` times in each of two passes over all configurations (so every configuration is interleaved with every
 other); reported: best of the first pass, best of the second pass (the repeat), best overall.
 Modes: exact greedy (tail on demand; int8-screened full product, same tokens as the unscreened one) and head-only
@@ -45,7 +46,9 @@ tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.j
 ev = tc.load_eval().astype(np.int64)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 PROMPT, NEW, NSEQ = 16, int(A["new"]), int(A["nseq"])
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]
+# data contamination notice: prompts only from evaluation stories that are NOT in the train file (dup = 0)
+DUP = json.load(open(gt.FLAGS_FILE))["dup"]
+starts = [int(s) for k, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)])) if e - s >= 40 and DUP[k] == 0][:NSEQ]
 IDX = tc.cached_index(200_000_000, V)
 E = tf.prepare_index_escape(*IDX)
 nbytes = lambda toks: len(tk.decode([int(t) for t in toks], skip_special_tokens=False).encode("utf-8"))
@@ -66,8 +69,11 @@ for name in [n for n in A["plain"].split(",") if n]:
     def ver(p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, m=m):
         return ti.generate_escape(p, NEW, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
     CFG[f"plain:{name}"] = {"run": run, "verify": ver, "info": {"kind": "plain", "model": name, "d": int(meta["args"]["d"]), "L": int(meta["args"]["L"]),
-                                                                  "bits_per_byte_excl_first_token": meta["eval"]["full"]["bits_per_byte_excl_first_token"],
-                                                                  "top1_exact_greedy_content": meta["eval"]["full"]["top1_acc_exact_greedy_content"]}}
+                                                                  "bits_per_byte_clean": meta["eval_clean"]["full"]["bits_per_byte_excl_first_token"],
+                                                                  "bits_per_byte_strict": meta["eval_strict"]["full"]["bits_per_byte_excl_first_token"],
+                                                                  "bits_per_byte_all_contaminated": meta["eval"]["full"]["bits_per_byte_excl_first_token"],
+                                                                  "top1_clean": meta["eval_clean"]["full"]["top1_acc_exact_greedy_content"],
+                                                                  "tail_rate_clean": meta["eval_clean"]["full"]["frac_positions_greedy_needs_tail"]}}
 MODELS = {}
 for spec in [s for s in A["gated"].split(",") if s]:
     parts = spec.split(":")
@@ -79,16 +85,30 @@ for spec in [s for s in A["gated"].split(",") if s]:
     model, meta, G, SC, cf = MODELS[name]
     info = {"kind": "gated", "model": name, "gate": gname, "d": int(meta["args"]["d"]), "L": int(meta["args"]["L"]), "kv": meta["args"]["kv"],
             "exit_layer": int(meta["args"]["exit_layer"])}
+    def tf_info(row):
+        e = row["eval"]
+        return {"bits_per_byte_clean": e["clean"]["bits_per_byte_excl_first_token"], "bits_per_byte_strict": e["strict"]["bits_per_byte_excl_first_token"],
+                "bits_per_byte_all_contaminated": e["all"]["bits_per_byte_excl_first_token"], "frac_full_teacher_forced_clean": e["clean"]["frac_full"],
+                "top1_clean": e["clean"]["top1_exact_greedy_content"], "tail_rate_clean": e["clean"]["tail_rate_exact_greedy"],
+                "madds_per_token_head_only_clean": e["clean"]["madds_per_token_head_only"], "madds_per_token_exact_greedy_clean": e["clean"]["madds_per_token_exact_greedy"]}
+
     if gname in ("always", "never"):
         gate = gt.Gate(gname)
-        info["bits_per_byte_excl_first_token"] = meta["eval"]["full" if gname == "always" else "cheap"]["bits_per_byte_excl_first_token"]
+        cp = os.path.join(ROOT, "results", f"q1_curve_{name}.json")
+        if os.path.exists(cp):
+            info.update(tf_info(json.load(open(cp))["gates"]["top"][-1 if gname == "always" else 0]))   # the end points of the measured curve
+        else:                                               # no curve (e.g. a model without core): the exit's own evaluation
+            ex = "full" if gname == "always" else "cheap"
+            info.update(bits_per_byte_clean=meta["eval_clean"][ex]["bits_per_byte_excl_first_token"], bits_per_byte_strict=meta["eval_strict"][ex]["bits_per_byte_excl_first_token"],
+                        bits_per_byte_all_contaminated=meta["eval"][ex]["bits_per_byte_excl_first_token"], frac_full_teacher_forced_clean=float(gname == "always"),
+                        top1_clean=meta["eval_clean"][ex]["top1_acc_exact_greedy_content"], tail_rate_clean=meta["eval_clean"][ex]["frac_positions_greedy_needs_tail"])
     elif gname == "theta":                                  # top-probability gate at a fixed threshold (curves scored with the gate in the loop)
         th = float(parts[2])
         gate = gt.Gate("top", float(np.log(th)))
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
         row = min(curve["gates"]["top"], key=lambda r: abs((r.get("theta") if r.get("theta") is not None else -9) - th))
         assert abs(row["theta"] - th) < 1e-9, f"theta {th} is not on the measured curve of {name}"
-        info.update(theta=th, teacher_forced_eval=row["eval"])
+        info.update(theta=th, **tf_info(row))
     else:
         frac = float(parts[2])
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
@@ -102,7 +122,7 @@ for spec in [s for s in A["gated"].split(",") if s]:
             net = {k: z[f"{gname}__{k}"] for k in ("W1", "b1", "w2", "b2", "mu", "sd", "tokbias")}
             net["b2"] = float(net["b2"]); net["tokbias"] = None if net["tokbias"].size == 0 else net["tokbias"]
             gate = gt.Gate("net", th, net)
-        info.update(target_frac=frac, threshold_on_score=th, teacher_forced_eval=row["eval"])
+        info.update(target_frac=frac, threshold_on_score=th, **tf_info(row))
     gm, gthr, GN = gate.engine_args(V)
     m = int(meta["args"]["m"])
 
@@ -115,7 +135,8 @@ for spec in [s for s in A["gated"].split(",") if s]:
     CFG[f"gated:{spec}"] = {"run": run, "verify": ver, "info": info}
 
 R = {"tag": TAG, "machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "reps_per_pass": int(A["reps"]),
-     "int8_screen": bool(int(A["screen"])), "configs": {}}
+     "int8_screen": bool(int(A["screen"])), "prompts": "first stories of the evaluation set with >= 40 tokens that are not in the train file (dup = 0)",
+     "configs": {}}
 prompts = [ev[s:s + PROMPT] for s in starts]
 for label, c in CFG.items():                                   # compile + correctness check
     c["run"](prompts[0], 0); c["run"](prompts[0], 2)
