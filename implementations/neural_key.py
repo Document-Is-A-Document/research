@@ -117,7 +117,7 @@ class PQ:
         return PQ(groups, cents, trees if tree else None, tq)
 
     @torch.no_grad()
-    def assign(self, q8, tok=None, chunk=16384):
+    def assign(self, q8, tok=None, chunk=65536):
         """q8 [N, d] int8 tensor or array (tok [N]: current tokens, needed by residual codes) -> codes [N, n_sub] int32."""
         q8 = torch.as_tensor(q8)
         out = np.empty((q8.shape[0], self.n_sub), dtype=np.int32)
@@ -130,11 +130,19 @@ class PQ:
                 x = q8[i:i + chunk][:, gi].float()
                 if self.tq is not None:
                     x = x - self.tq[tok[i:i + chunk]][:, gi]
-                a, _ = _nearest(x, self.cents[j], chunk)
-                if self.tree is not None:
-                    ch = self.tree[j][a]                                         # [n, K2, dsub]
-                    d2 = (ch * ch).sum(2) - 2.0 * torch.bmm(ch, x[:, :, None])[:, :, 0]
-                    a = a * ch.shape[1] + d2.argmin(1)
+                a, _ = _nearest(x, self.cents[j])
+                if self.tree is not None:                                        # rows grouped by their top centroid
+                    K2 = self.tree[j].shape[1]
+                    order = torch.argsort(a, stable=True)
+                    cnt = torch.bincount(a, minlength=self.tree[j].shape[0]).tolist()
+                    loc = torch.empty_like(a)
+                    p0 = 0
+                    for k, nk in enumerate(cnt):
+                        if nk:
+                            sel = order[p0:p0 + nk]; p0 += nk
+                            ch = self.tree[j][k]                                 # [K2, dsub]
+                            loc[sel] = ((ch * ch).sum(1)[None, :] - 2.0 * (x[sel] @ ch.t())).argmin(1)
+                    a = a * K2 + loc
                 out[i:i + chunk, j] = a.numpy()
         return out
 

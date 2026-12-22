@@ -3,7 +3,7 @@
 # coverage on VALIDATION (never test) for c = 0..64 keyed slots.  usage: n3_pilot_controls.sh FRAC CLS pattern [pattern ...]
 # source id = p<CLS>_<pattern with , -> _ and ; -> __>
 FRAC=$1; CLS=$2; shift 2
-export OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-1}
 for P in "$@"; do
   ID="p${CLS}_$(echo "$P" | sed 's/,/_/g; s/;/__/g')"
   if [ ! -f "data/n3/xl_${ID}_${FRAC}.npz" ]; then
