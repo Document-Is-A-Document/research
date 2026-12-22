@@ -38,6 +38,7 @@ PROMPT, NEW, NSEQ = int(A["prompt"]), int(A["new"]), int(A["nseq"])
 starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
 IDX = load_literal_index(A["index_frac"])
 configs = {}        # name -> callable(prompt) -> (tokens, tails)
+SRC = {}
 meta = {}
 
 
@@ -61,7 +62,9 @@ for group, key_mode in (("runs", None), ("onecore", 2)):
         R = json.load(open(os.path.join(ROOT, "results", f"n3_{name}.json")))
         a_ = R["args"]
         assert float(a_["index_frac"]) == float(A["index_frac"])
-        keyfn, XL, metas = load_source(a_["src"], a_["index_frac"])
+        if a_["src"] not in SRC:                          # a source used by several runs is loaded once
+            SRC[a_["src"]] = load_source(a_["src"], a_["index_frac"])
+        keyfn, XL, metas = SRC[a_["src"]]
         model = KeyedHead(V, int(a_["d"]), int(a_["L"]), int(a_["T"]), int(a_["m"]), IDX, XL, keyfn, c=int(a_["c"]) if a_["src"] else 0, R=int(a_["R"]),
                           min_count=int(a_.get("minc", 1)), min_share=float(a_.get("minshare", 0.0)), untie=bool(int(a_.get("untie", 0))))
         load_head_state(model, f"n3_{name}.pt"); model.eval()
