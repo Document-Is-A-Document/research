@@ -260,6 +260,12 @@ for sname, arr in (("eval", ev), ("held", held)):
             if sub_name != "all":
                 R[f"eval_{sub_name}"] = gt.run_summary(gt.sub(S, mask), R["exit_names"], SEP, nb)
                 R[f"eval_{sub_name}"]["note"] = gt.SUBSET_NOTE[sub_name]
+    op = os.path.join(ROOT, "data", "q1", "wt103_test_outside_overlap.npy")
+    if not ts and sname == "eval" and os.path.exists(op):
+        # contamination notice, WikiText: the same on the test tokens outside 32-token spans that occur verbatim in train
+        om = np.load(op)[:len(S["y"])]
+        R["eval_outside"] = gt.run_summary(gt.sub(S, om), R["exit_names"], None, NBYTES * float(om.mean()))
+        R["eval_outside"]["note"] = f"test targets outside spans of 32+ tokens that occur verbatim in the train split ({om.mean():.4f} of the test targets)"
     if int(A["dump"]):
         np.savez(os.path.join(ROOT, "data", "q1", f"{NAME}_{sname}.npz"), **S)
     print(sname, json.dumps(E)[:1500], flush=True)

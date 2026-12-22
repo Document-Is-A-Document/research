@@ -6,6 +6,8 @@ all in ONE timing session, interleaved (implementations/tiny_infer_gated.py and 
      gated : NAME:GATE:FRACTION  -> gate GATE of results/q1_curve_NAME.json at the threshold chosen on the held-out
              train slice for that target fraction of full-exit tokens; NAME:always / NAME:never = one exit only
              NAME:theta:P  -> top-probability gate at threshold P (models whose curve was scored with the gate in the loop)
+             NAME:GATE:@X or NAME:theta:@X -> the cheapest MEASURED point of that curve whose clean bits/byte is within X of
+                                              the plain model `ref` (default ref_L1); X = 0 for equal bits/byte
 Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new tokens after a 16-token prompt (separator +
 first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens that are NOT in the train
 file (dup = 0 in results/tinystories_eval_v1_flags.json: data contamination notice). Each configuration is
@@ -35,7 +37,7 @@ import tinystories_common as tc  # noqa: E402
 import gated_tools as gt  # noqa: E402
 
 TAG, machine = sys.argv[1], sys.argv[2]
-A = dict(plain="", gated="", nseq=50, reps=3, verify=8, new=100, screen=1)
+A = dict(plain="", gated="", nseq=50, reps=3, verify=8, new=100, screen=1, ref="ref_L1")
 for kv_ in sys.argv[3:]:
     k, v = kv_.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -103,17 +105,36 @@ for spec in [s for s in A["gated"].split(",") if s]:
                         bits_per_byte_all_contaminated=meta["eval"][ex]["bits_per_byte_excl_first_token"], frac_full_teacher_forced_clean=float(gname == "always"),
                         top1_clean=meta["eval_clean"][ex]["top1_acc_exact_greedy_content"], tail_rate_clean=meta["eval_clean"][ex]["frac_positions_greedy_needs_tail"])
     elif gname == "theta":                                  # top-probability gate at a fixed threshold (curves scored with the gate in the loop)
-        th = float(parts[2])
-        gate = gt.Gate("top", float(np.log(th)))
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
-        row = min(curve["gates"]["top"], key=lambda r: abs((r.get("theta") if r.get("theta") is not None else -9) - th))
-        assert abs(row["theta"] - th) < 1e-9, f"theta {th} is not on the measured curve of {name}"
+        if parts[2].startswith("@"):
+            loss = float(parts[2][1:])
+            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
+            ok_rows = [r for r in curve["gates"]["top"] if r["eval"]["clean"]["bits_per_byte_excl_first_token"] <= refb + loss]
+            assert ok_rows, f"{name}:theta never reaches {A['ref']} + {loss} bits/byte"
+            row = min(ok_rows, key=lambda r: r["eval"]["clean"]["frac_full"])
+            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {A['ref']} ({refb:.4f})")
+            th = float(row["theta"])
+        else:
+            th = float(parts[2])
+            row = min(curve["gates"]["top"], key=lambda r: abs((r.get("theta") if r.get("theta") is not None else -9) - th))
+            assert abs(row["theta"] - th) < 1e-9, f"theta {th} is not on the measured curve of {name}"
+        gate = gt.Gate("never") if th <= 0 else (gt.Gate("always") if th > 1 else gt.Gate("top", float(np.log(th))))
         info.update(theta=th, **tf_info(row))
     else:
-        frac = float(parts[2])
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
-        row = min(curve["gates"][gname], key=lambda r: abs(r["target_frac"] - frac))
-        assert abs(row["target_frac"] - frac) < 1e-9, f"fraction {frac} is not on the measured curve of {name}"
+        if parts[2].startswith("@"):
+            # the cheapest MEASURED point of the curve whose clean bits/byte is within the given loss of the plain reference
+            loss = float(parts[2][1:])
+            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
+            ok_rows = [r for r in curve["gates"][gname] if r["eval"]["clean"]["bits_per_byte_excl_first_token"] <= refb + loss]
+            assert ok_rows, f"{name}:{gname} never reaches {A['ref']} + {loss} bits/byte"
+            row = min(ok_rows, key=lambda r: r["eval"]["clean"]["frac_full"])
+            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {A['ref']} ({refb:.4f})")
+            frac = row["target_frac"]
+        else:
+            frac = float(parts[2])
+            row = min(curve["gates"][gname], key=lambda r: abs(r["target_frac"] - frac))
+            assert abs(row["target_frac"] - frac) < 1e-9, f"fraction {frac} is not on the measured curve of {name}"
         th = row["threshold_on_score"]
         if gname == "top":
             gate = gt.Gate("top", -th)

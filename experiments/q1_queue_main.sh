@@ -36,7 +36,15 @@ if [ "$1" = "A" ]; then
   curve g_iiisEM ref_L2
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
-  run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
+  # step 4 of the brief: a core 4x more expensive (d=256, 2 layers, 20M gradient tokens as w7's d=256 reference), strong cheap exit
+  run g256EM  d=256 tokens=2e7 L=2 $G kv=static exit_layer=0 cema=3 cmlp=256
+  curve g256EM ref256_L2
+  # harder text: WikiText-103 with the setup of 04g (index = first 80% of train, 20M gradient tokens from the rest)
+  run wt_g_is   data=wt tokens=2e7 L=1 $G kv=static exit_layer=0
+  curve wt_g_is wt_ref_L1
+  run wt_g_isEM data=wt tokens=2e7 L=1 $G kv=static exit_layer=0 cema=3 cmlp=128
+  curve wt_g_isEM wt_ref_L1
+  run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers with the brief's cheap exit
   curve g_iiis ref_L2
 else
   run ref_L0  L=0 exits=1                              # plain two-level reference, no core
@@ -52,5 +60,11 @@ else
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2
+  run ref256_L2 d=256 tokens=2e7 L=2 exits=1           # plain reference for g256EM
+  run wt_ref_L1 data=wt tokens=2e7 L=1 exits=1         # WikiText references
+  run wt_ref_L0 data=wt tokens=2e7 L=0 exits=1
+  run wt_ref_L2 data=wt tokens=2e7 L=2 exits=1         # (M17: 5.477 bits/token)
+  curve wt_g_is wt_ref_L1
+  curve wt_g_isEM wt_ref_L1
 fi
 echo "$(date -u +%H:%M:%S) queue $1 done"; echo done > logs/q1_queue_$1.done

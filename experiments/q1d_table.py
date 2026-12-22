@@ -29,7 +29,7 @@ def bpb(e):
     return e.get("bits_per_byte_excl_first_token", e.get("bits_per_byte"))
 
 
-SUBS = ("clean", "strict", "all")
+SUBS = ("clean", "strict", "outside", "all")
 print("### Runs. Bits/byte = bits of story tokens 2.. over the bytes of the same stories (the convention of the reference table). "
       "clean = evaluation stories not in the train file (headline), strict = clean without near-duplicates, all = CONTAMINATED (602 of 1,891 stories are verbatim in train)\n")
 print("| run | data | d | L | kv | exit after | summary | trigger tables cheap / core | cheap MLP | tokens | train s | exit | bits/byte clean | strict | all (contaminated) | top-1 clean | needs tail (clean) | held-out bits/token |")
