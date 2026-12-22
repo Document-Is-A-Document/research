@@ -1,0 +1,187 @@
+{
+ "note": "linear interpolation of per-token probabilities, WikiText-103 test; weight fitted on the first half of the scored tokens, bits/token on the second half; a diagnostic of complementarity, not a trained model",
+ "pairs": {
+  "w_base+L0": {
+   "weight_on_first_model_fit_on_first_half": 0.9500000000000001,
+   "second_half_bits_mixture": 5.7197473873488365,
+   "second_half_bits_first_model": 5.723825489929499,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": 0.004078102580662879
+  },
+  "w_base+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.5750000000000001,
+   "second_half_bits_mixture": 5.553303564103803,
+   "second_half_bits_first_model": 5.723825489929499,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.17052192582569603
+  },
+  "w_base+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.5,
+   "second_half_bits_mixture": 5.492561529997789,
+   "second_half_bits_first_model": 5.723825489929499,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.18868365045192803
+  },
+  "w_base+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.47500000000000003,
+   "second_half_bits_mixture": 5.47175010012148,
+   "second_half_bits_first_model": 5.723825489929499,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.17771941206526698
+  },
+  "w_c8+L0": {
+   "weight_on_first_model_fit_on_first_half": 0.9500000000000001,
+   "second_half_bits_mixture": 5.48233674761001,
+   "second_half_bits_first_model": 5.48570336872239,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": 0.0033666211123799528
+  },
+  "w_c8+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.65,
+   "second_half_bits_mixture": 5.356820515160841,
+   "second_half_bits_first_model": 5.48570336872239,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.12888285356154938
+  },
+  "w_c8+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.3089964625350765,
+   "second_half_bits_first_model": 5.48570336872239,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.17670690618731388
+  },
+  "w_c8+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.5750000000000001,
+   "second_half_bits_mixture": 5.290135904463289,
+   "second_half_bits_first_model": 5.48570336872239,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.195567464259101
+  },
+  "w_c8s+L0": {
+   "weight_on_first_model_fit_on_first_half": 0.9750000000000001,
+   "second_half_bits_mixture": 5.468496791447026,
+   "second_half_bits_first_model": 5.471223921783456,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": 0.002727130336429795
+  },
+  "w_c8s+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.675,
+   "second_half_bits_mixture": 5.348488827965125,
+   "second_half_bits_first_model": 5.471223921783456,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.12273509381833136
+  },
+  "w_c8s+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.301174838674261,
+   "second_half_bits_first_model": 5.471223921783456,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.17004908310919475
+  },
+  "w_c8s+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.283125383218066,
+   "second_half_bits_first_model": 5.471223921783456,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.18809853856538972
+  },
+  "bs_base+L0": {
+   "weight_on_first_model_fit_on_first_half": 0.9750000000000001,
+   "second_half_bits_mixture": 5.63222859794029,
+   "second_half_bits_first_model": 5.632080369633807,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": -0.00014822830648242302
+  },
+  "bs_base+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.625,
+   "second_half_bits_mixture": 5.507426859157011,
+   "second_half_bits_first_model": 5.632080369633807,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.12465351047679629
+  },
+  "bs_base+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.55,
+   "second_half_bits_mixture": 5.45352816060193,
+   "second_half_bits_first_model": 5.632080369633807,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.17855220903187696
+  },
+  "bs_base+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.525,
+   "second_half_bits_mixture": 5.43599064346731,
+   "second_half_bits_first_model": 5.632080369633807,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.19608972616649734
+  },
+  "bs_c+L0": {
+   "weight_on_first_model_fit_on_first_half": 1.0,
+   "second_half_bits_mixture": 5.262382632252201,
+   "second_half_bits_first_model": 5.262382632252201,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": 0.0
+  },
+  "bs_c+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.75,
+   "second_half_bits_mixture": 5.196718955301221,
+   "second_half_bits_first_model": 5.262382632252201,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.06566367695098041
+  },
+  "bs_c+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.7000000000000001,
+   "second_half_bits_mixture": 5.163597293091778,
+   "second_half_bits_first_model": 5.262382632252201,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.09878533916042365
+  },
+  "bs_c+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.675,
+   "second_half_bits_mixture": 5.149992756844067,
+   "second_half_bits_first_model": 5.262382632252201,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.11238987540813472
+  },
+  "bs4_c+L0": {
+   "weight_on_first_model_fit_on_first_half": 1.0,
+   "second_half_bits_mixture": 5.363687645005995,
+   "second_half_bits_first_model": 5.363687645005995,
+   "second_half_bits_second_model": 6.229361978532855,
+   "gain_over_the_better_model_bits": 0.0
+  },
+  "bs4_c+d64L1": {
+   "weight_on_first_model_fit_on_first_half": 0.675,
+   "second_half_bits_mixture": 5.2874171149365985,
+   "second_half_bits_first_model": 5.363687645005995,
+   "second_half_bits_second_model": 5.775881748511635,
+   "gain_over_the_better_model_bits": 0.07627053006939644
+  },
+  "bs4_c+L1": {
+   "weight_on_first_model_fit_on_first_half": 0.625,
+   "second_half_bits_mixture": 5.248924571567318,
+   "second_half_bits_first_model": 5.363687645005995,
+   "second_half_bits_second_model": 5.681245180449717,
+   "gain_over_the_better_model_bits": 0.11476307343867731
+  },
+  "bs4_c+L2": {
+   "weight_on_first_model_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.233893857840628,
+   "second_half_bits_first_model": 5.363687645005995,
+   "second_half_bits_second_model": 5.649469512186747,
+   "gain_over_the_better_model_bits": 0.12979378716536694
+  },
+  "bs_c+w_c8s": {
+   "weight_on_first_model_fit_on_first_half": 0.775,
+   "second_half_bits_mixture": 5.25173094443507,
+   "second_half_bits_first_model": 5.262382632252201,
+   "second_half_bits_second_model": 5.471223921783456,
+   "gain_over_the_better_model_bits": 0.010651687817131439
+  },
+  "bs_base+w_base": {
+   "weight_on_first_model_fit_on_first_half": 0.8250000000000001,
+   "second_half_bits_mixture": 5.631008094130165,
+   "second_half_bits_first_model": 5.632080369633807,
+   "second_half_bits_second_model": 5.723825489929499,
+   "gain_over_the_better_model_bits": 0.00107227550364275
+  }
+ }
+}

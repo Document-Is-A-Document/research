@@ -1,0 +1,28 @@
+{
+ "w_c8s": {
+  "run": "w_c8s",
+  "positions": 600,
+  "positions_by_tail_type_level2_orderN": [
+   92,
+   508
+  ],
+  "tail_targets": 126,
+  "max_abs_dense_tail_sum_minus_1": 4.440892098500626e-16,
+  "max_relative_error_of_tail_mass": 4.7818298031758646e-11,
+  "max_abs_error_of_tail_target_log_term_nat": 1.509903313490213e-14,
+  "meaning": "total probability over the vocabulary deviates from 1 by at most P(ESC) * max_relative_error_of_tail_mass"
+ },
+ "ts_c8s": {
+  "run": "ts_c8s",
+  "positions": 600,
+  "positions_by_tail_type_level2_orderN": [
+   117,
+   483
+  ],
+  "tail_targets": 33,
+  "max_abs_dense_tail_sum_minus_1": 4.440892098500626e-16,
+  "max_relative_error_of_tail_mass": 6.949124521627708e-08,
+  "max_abs_error_of_tail_target_log_term_nat": 1.0746958878371515e-13,
+  "meaning": "total probability over the vocabulary deviates from 1 by at most P(ESC) * max_relative_error_of_tail_mass"
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "note": "WikiText-103 test, 04g evaluation windows; bits/token",
+ "models": {
+  "n7_esc64_prior_L0": {
+   "tokens_scored": 321472,
+   "bits_per_token": 6.056370011913962,
+   "outside_overlap_spans": 6.216394827493357,
+   "inside_overlap_spans": 3.7027870138541727,
+   "frac_inside_overlap_spans": 0.06366339836750946,
+   "first_half": 5.883378045295069,
+   "second_half": 6.229361978532855,
+   "d": 128,
+   "L": 0,
+   "m": 64,
+   "bits_per_token_in_04g_json": 6.056370011913962
+  },
+  "n7_esc64_prior_d64L1": {
+   "tokens_scored": 321472,
+   "bits_per_token": 5.603217632084983,
+   "outside_overlap_spans": 5.750795738636064,
+   "inside_overlap_spans": 3.432696008879934,
+   "frac_inside_overlap_spans": 0.06366339836750946,
+   "first_half": 5.4305535156583336,
+   "second_half": 5.775881748511635,
+   "d": 64,
+   "L": 1,
+   "m": 64,
+   "bits_per_token_in_04g_json": 5.603217632084983
+  },
+  "n7_esc64_prior_L1": {
+   "tokens_scored": 321472,
+   "bits_per_token": 5.507580858527876,
+   "outside_overlap_spans": 5.652012639918513,
+   "inside_overlap_spans": 3.3833341669775137,
+   "frac_inside_overlap_spans": 0.06366339836750946,
+   "first_half": 5.3339165366060355,
+   "second_half": 5.681245180449717,
+   "d": 128,
+   "L": 1,
+   "m": 64,
+   "bits_per_token_in_04g_json": 5.507580858527876
+  },
+  "n7_esc64_prior": {
+   "tokens_scored": 321472,
+   "bits_per_token": 5.476621670661354,
+   "outside_overlap_spans": 5.618408434260388,
+   "inside_overlap_spans": 3.391276876178254,
+   "frac_inside_overlap_spans": 0.06366339836750946,
+   "first_half": 5.30377382913596,
+   "second_half": 5.649469512186747,
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "bits_per_token_in_04g_json": 5.476621670661354
+  }
+ },
+ "kneser_ney_order5_same_index": {
+  "tokens_scored": 321468,
+  "note": "the first 4 scored tokens have no order-5 value and are left out",
+  "bits_per_token": 5.606293348108827,
+  "outside_overlap_spans": 5.813000957120715,
+  "inside_overlap_spans": 2.5661583081500465,
+  "first_half": 5.409824775610586,
+  "second_half": 5.8027570313831855
+ }
+}

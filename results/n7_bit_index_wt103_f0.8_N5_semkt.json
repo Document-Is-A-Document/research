@@ -1,0 +1,22 @@
+{
+ "args": {
+  "data": "wt103",
+  "N": 5,
+  "code": "semkt",
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0
+ },
+ "index_tokens": 107764627,
+ "bit_index_bytes": 1048724632,
+ "entries_by_order": {
+  "2": 4530991,
+  "3": 28344880,
+  "4": 60297867,
+  "5": 81602774
+ },
+ "context_tables_bytes_shared_with_form_A": 1914001440,
+ "seconds": 36.753600120544434,
+ "peak_rss_gb": 6.063988,
+ "machine": "cloud CPU child container, not target hardware"
+}

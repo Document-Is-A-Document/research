@@ -1,0 +1,21 @@
+{
+ "args": {
+  "data": "wt103",
+  "N": 4,
+  "code": "freq",
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0
+ },
+ "index_tokens": 107764627,
+ "bit_index_bytes": 559107984,
+ "entries_by_order": {
+  "2": 4530991,
+  "3": 28344880,
+  "4": 60297867
+ },
+ "context_tables_bytes_shared_with_form_A": 691266888,
+ "seconds": 21.469831228256226,
+ "peak_rss_gb": 5.172384,
+ "machine": "cloud CPU child container, not target hardware"
+}

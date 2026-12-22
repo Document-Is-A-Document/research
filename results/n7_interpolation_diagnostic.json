@@ -1,0 +1,59 @@
+{
+ "note": "linear interpolation of per-token probabilities, WikiText-103 test; weight fitted on the first half of the scored tokens, bits/token on the second half; a diagnostic of complementarity, not a model with a decoder",
+ "pairs": {
+  "w_base+L0": {
+   "weight_on_mixer_fit_on_first_half": 0.9500000000000001,
+   "second_half_bits_mixture": 5.7197473873488365,
+   "second_half_bits_mixer": 5.723825489929499,
+   "second_half_bits_two_level": 6.229361978532855
+  },
+  "w_base+d64L1": {
+   "weight_on_mixer_fit_on_first_half": 0.5750000000000001,
+   "second_half_bits_mixture": 5.553303564103803,
+   "second_half_bits_mixer": 5.723825489929499,
+   "second_half_bits_two_level": 5.775881748511635
+  },
+  "w_base+L1": {
+   "weight_on_mixer_fit_on_first_half": 0.5,
+   "second_half_bits_mixture": 5.492561529997789,
+   "second_half_bits_mixer": 5.723825489929499,
+   "second_half_bits_two_level": 5.681245180449717
+  },
+  "w_c8+L0": {
+   "weight_on_mixer_fit_on_first_half": 0.9500000000000001,
+   "second_half_bits_mixture": 5.48233674761001,
+   "second_half_bits_mixer": 5.48570336872239,
+   "second_half_bits_two_level": 6.229361978532855
+  },
+  "w_c8+d64L1": {
+   "weight_on_mixer_fit_on_first_half": 0.65,
+   "second_half_bits_mixture": 5.356820515160841,
+   "second_half_bits_mixer": 5.48570336872239,
+   "second_half_bits_two_level": 5.775881748511635
+  },
+  "w_c8+L1": {
+   "weight_on_mixer_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.3089964625350765,
+   "second_half_bits_mixer": 5.48570336872239,
+   "second_half_bits_two_level": 5.681245180449717
+  },
+  "w_c8s+L0": {
+   "weight_on_mixer_fit_on_first_half": 0.9750000000000001,
+   "second_half_bits_mixture": 5.468496791447026,
+   "second_half_bits_mixer": 5.471223921783456,
+   "second_half_bits_two_level": 6.229361978532855
+  },
+  "w_c8s+d64L1": {
+   "weight_on_mixer_fit_on_first_half": 0.675,
+   "second_half_bits_mixture": 5.348488827965125,
+   "second_half_bits_mixer": 5.471223921783456,
+   "second_half_bits_two_level": 5.775881748511635
+  },
+  "w_c8s+L1": {
+   "weight_on_mixer_fit_on_first_half": 0.6000000000000001,
+   "second_half_bits_mixture": 5.301174838674261,
+   "second_half_bits_mixer": 5.471223921783456,
+   "second_half_bits_two_level": 5.681245180449717
+  }
+ }
+}

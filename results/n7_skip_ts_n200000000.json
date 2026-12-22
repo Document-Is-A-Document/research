@@ -1,0 +1,25 @@
+{
+ "args": {
+  "data": "ts",
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "K": 64,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "tag": "ts_n200000000",
+ "index_tokens": 200000000,
+ "K": 64,
+ "contexts_by_type": [
+  8192,
+  4014085,
+  1759532
+ ],
+ "entries_by_type": [
+  469317,
+  17663640,
+  13375308
+ ],
+ "bytes": 172353096,
+ "seconds": 27.274998664855957,
+ "peak_rss_gb": 7.644704
+}
