@@ -81,7 +81,7 @@ def nk_key(codes, tok, prev, parts, bits, jbits, K):
 
 
 @njit(cache=True)
-def generate_keyed(prompt, n_new, m, c, R, tail_mode,
+def generate_keyed(prompt, n_new, m, c, R, min_lc, min_ls, tail_mode,
                    emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, heads,
                    esc_w, esc_b, a, off, wx,
                    ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls,
@@ -127,7 +127,7 @@ def generate_keyed(prompt, n_new, m, c, R, tail_mode,
                 qk[l] = nk_key(codes, toks[t], toks[t - 1] if t > 0 else -1, nk_parts[l], nk_bits, nk_jbits, nk_K)
         for l in range(n_pat):
             qk[n_nk + l] = _pat_key(toks, t, l, cls, pat_off, pat_kind, pat_start)
-        _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+        _pos_keyed(toks, t, qk, m, c, R, min_lc, min_ls, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                    stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand, feat, lev, src, xf)
         best, bv = cand[0], np.float32(-1e30)
         for i in range(m):
@@ -186,7 +186,8 @@ def pack_levels(levels, K):
 
 
 def engine_args(model, key_mode=None):
-    """KeyedHead (trained, eval) -> the positional arguments of generate_keyed after (prompt, n_new, m, c, R, tail_mode).
+    """KeyedHead (trained, eval) -> the positional arguments of generate_keyed after
+    (prompt, n_new, m, c, R, min_lc, min_ls, tail_mode); min_lc, min_ls = np.float32(model.min_lc), np.float32(model.min_ls).
     The key function may be None, a PatternKeyFn, a NeuralKeyFn, or CatKeyFn([NeuralKeyFn, PatternKeyFn]).
     key_mode: None = 1 if the source has neural levels else 0; pass 2 for the one-core variant (keys from the head core)."""
     from escape_keyed_lm import CatKeyFn, NeuralKeyFn, PatternKeyFn

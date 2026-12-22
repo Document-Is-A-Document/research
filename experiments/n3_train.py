@@ -9,10 +9,12 @@ The model stays a proper distribution (head over candidates + ESC, tail over the
   python experiments/n3_train.py NAME src=SRCID c=16 R=64 d=128 L=2 m=64 prior=1 tokens=2e7 index_frac=0.8 seed=0 machine=...
      src    source id (or 'ID1+ID2'); '' = no keyed source (the 04g model)
      c, R   slots reserved for keyed candidates; rows read per keyed list
+     minc, minshare  a keyed row becomes a candidate only with count >= minc and share >= minshare (default: always)
      init=<ckpt>  start from a checkpoint (a 04g / n3 checkpoint); freeze_core=1 trains only the head scalars and the
                   ESC unit on top of the frozen core and embeddings (the one-core, zero-extra-multiply-add variant)
   ... mode=coverage cs=0,8,16,32,64   model-free: shortlist coverage on validation and on a slice of gradient text
   ... eval_ckpt=n3_<NAME>.pt         re-evaluate a saved checkpoint
+     splits=valid,test,gtail   which sets the final evaluation covers (pilot runs use splits=valid: nothing is chosen on test)
 Out: results/n3_<NAME>.json, data/ckpt/n3_<NAME>.pt, per-position log-probabilities in data/n3/lp/<NAME>_<split>.npz.
 Every evaluation is reported on all scored tokens and on the tokens outside / inside the verbatim-overlap spans
 (>= 32 tokens that occur verbatim in train; experiments/n3_overlap_report.py).
@@ -31,7 +33,7 @@ from n3_common import DN3, GRAD_FROM, eval_batches, load_ckpt, load_literal_inde
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, index_frac=0.8, machine="unlabelled",
-         src="", c=16, R=64, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0)
+         src="", c=16, R=64, minc=1, minshare=0.0, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -55,7 +57,7 @@ train = train[n_grad:]
 print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB literal,", round(keyed_bytes / 1e9, 2), "GB keyed", flush=True)
 
 model = KeyedHead(V, d, L, T, M_, IDX, XL, keyfn, c=int(A["c"]) if A["src"] else 0, R=int(A["R"]), mem_in=int(A["mem_in"]),
-                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]))
+                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]))
 
 
 def subset_stats(c, mask):
@@ -116,13 +118,13 @@ if A["mode"] == "coverage":      # model-free: is the true next token among the 
         for x, y, sls in eval_batches(arr, 128, T, int(A["limit"])):
             qk = model.keys(x)
             for c_ in cs:
-                cand, feat, lev, src, xf = batch_keyed_shortlists(x.numpy(), qk, M_, c_ if A["src"] else 0, int(A["R"]), V, *IDX, *model.XL)
+                cand, feat, lev, src, xf = batch_keyed_shortlists(x.numpy(), qk, M_, c_ if A["src"] else 0, int(A["R"]), V, *IDX, *model.XL, model.min_lc, model.min_ls)
                 hit = cand == y.numpy()[..., None]
                 for i, sl in enumerate(sls):
                     hits[c_].append(hit[i, sl].any(-1)); hx[c_].append((hit & (src > 0))[i, sl].any(-1)); nxs[c_].append((src > 0)[i, sl].sum(-1))
         for c_ in cs:
             h = np.concatenate(hits[c_])
-            row = {"split": sname, "src": A["src"], "c": c_, "R": int(A["R"]), "m": M_, "index_frac": float(A["index_frac"]), "tokens_scored": int(h.size),
+            row = {"split": sname, "src": A["src"], "c": c_, "R": int(A["R"]), "minc": int(A["minc"]), "minshare": float(A["minshare"]), "m": M_, "index_frac": float(A["index_frac"]), "tokens_scored": int(h.size),
                    "true_token_in_shortlist": float(h.mean()), "true_token_in_keyed_slot": float(np.concatenate(hx[c_]).mean()),
                    "mean_keyed_slots_used": float(np.concatenate(nxs[c_]).mean())}
             if sname == "valid" and not int(A["limit"]):
@@ -161,7 +163,10 @@ bpt = {"test": info["splits"]["test"]["bytes_per_token"], "valid": info["splits"
 
 
 def final_eval(R):
+    want = A["splits"].split(",")                     # pilot runs pass splits=valid so that nothing is chosen on test
     for sname, arr in (("valid", valid), ("test", test)):
+        if sname not in want:
+            continue
         r = evaluate(arr, 0, sname, dump=True)
         r["bits_per_byte"] = r["bits_per_token"] / bpt[sname]
         # expected output-layer cost per token under exact greedy decoding, in multiply-adds
@@ -171,8 +176,9 @@ def final_eval(R):
         R[sname] = r
         print(sname, r, flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
-    R["gradient_text_last_400k"] = evaluate(gtail, 0, "gtail")     # text the gradient training saw (overfit / leak check)
-    print("gradient_text_last_400k", R["gradient_text_last_400k"], flush=True)
+    if "gtail" in want:
+        R["gradient_text_last_400k"] = evaluate(gtail, 0, "gtail")     # text the gradient training saw (overfit / leak check)
+        print("gradient_text_last_400k", R["gradient_text_last_400k"], flush=True)
     json.dump(R, open(out_path, "w"), indent=1)
 
 

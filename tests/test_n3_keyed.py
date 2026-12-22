@@ -170,6 +170,44 @@ def test_keyed_candidates_match_python_reference(stream, idx):
                     assert np.allclose(xf[b, t, j, NXF * l:NXF * l + NXF], exp, atol=1e-6)
 
 
+def test_candidate_thresholds(stream, idx):
+    """min count / min share restrict which keyed rows become candidates; features are unaffected."""
+    cls = (np.arange(V) % 7).astype(np.int32)
+    spec = parse_patterns("t-2,t0;t-1")
+    XL, pat = _keyed(stream, spec, cls)
+    xk, xn, xl, xc, xoff = XL
+    x = _windows(11)
+    qk = pattern_keys_batch(x, cls, *pat)
+    c, R = 6, 32
+    base = batch_keyed_shortlists(x, qk, M, c, R, V, *idx, *XL)
+    lim = batch_keyed_shortlists(x, qk, M, c, R, V, *idx, *XL, np.log1p(3) - 1e-4, np.log(0.05) - 1e-6)
+    bc, _, _ = batch_shortlists(x, M, V, *idx)
+    n_lim = 0
+    for b in range(x.shape[0]):
+        for t in range(T):
+            top = [int(w) for w in bc[b, t, :M - c]]
+            ok = []
+            for l in range(len(spec)):
+                q = qk[b, t, l]
+                if q == NOKEY:
+                    continue
+                lo, hi = int(xoff[l]), int(xoff[l + 1])
+                i = lo + int(np.searchsorted(xk[lo:hi], q)); j = i
+                while j < hi and xk[j] == q and j < i + R:
+                    w = int(xn[j])
+                    if round(float(np.expm1(xc[j]))) >= 3 and float(np.exp(xl[j])) >= 0.05 - 1e-6 and w not in top and w not in ok and len(ok) < c:
+                        ok.append(w)
+                    j += 1
+            got = [int(w) for w, s_ in zip(lim[0][b, t], lim[3][b, t]) if s_ > 0]
+            assert got == ok
+            n_lim += len(got)
+            d1 = {int(w): lim[4][b, t, j] for j, w in enumerate(lim[0][b, t])}
+            d0 = {int(w): base[4][b, t, j] for j, w in enumerate(base[0][b, t])}
+            for w in set(d1) & set(d0):
+                assert np.array_equal(d1[w], d0[w])
+    assert 0 < n_lim < (base[3] > 0).sum()
+
+
 def test_no_keyed_slots_equals_index_shortlist(stream, idx):
     x = _windows(4)
     bc, bf, bl = batch_shortlists(x, M, V, *idx)

@@ -62,10 +62,12 @@ for group, key_mode in (("runs", None), ("onecore", 2)):
         a_ = R["args"]
         assert float(a_["index_frac"]) == float(A["index_frac"])
         keyfn, XL, metas = load_source(a_["src"], a_["index_frac"])
-        model = KeyedHead(V, int(a_["d"]), int(a_["L"]), int(a_["T"]), int(a_["m"]), IDX, XL, keyfn, c=int(a_["c"]) if a_["src"] else 0, R=int(a_["R"]))
+        model = KeyedHead(V, int(a_["d"]), int(a_["L"]), int(a_["T"]), int(a_["m"]), IDX, XL, keyfn, c=int(a_["c"]) if a_["src"] else 0, R=int(a_["R"]),
+                          min_count=int(a_.get("minc", 1)), min_share=float(a_.get("minshare", 0.0)))
         model.load_state_dict(load_ckpt(f"n3_{name}.pt")); model.eval()
         args = tk.engine_args(model, key_mode)
         c_, R_, m_ = model.c, model.R, model.m
+        lc_, ls_ = np.float32(model.min_lc), np.float32(model.min_ls)
         fns = [] if keyfn is None else (keyfn.fns if isinstance(keyfn, CatKeyFn) else [keyfn])
         nk = [f for f in fns if isinstance(f, NeuralKeyFn)]
         d_, L_ = int(a_["d"]), int(a_["L"])
@@ -73,7 +75,7 @@ for group, key_mode in (("runs", None), ("onecore", 2)):
         if nk:
             extra = nk[0].pq.madds() + (0 if key_mode == 2 else madds_core(nk[0].km.d, nk[0].km.L))
         for cname, mode in ((f"{name}_exact", 0), (f"{name}_head_only", 2)):
-            configs[cname] = lambda p, mode=mode, args=args, c_=c_, R_=R_, m_=m_: tk.generate_keyed(p, NEW, m_, c_, R_, mode, *args)
+            configs[cname] = lambda p, mode=mode, args=args, c_=c_, R_=R_, m_=m_, lc_=lc_, ls_=ls_: tk.generate_keyed(p, NEW, m_, c_, R_, lc_, ls_, mode, *args)
             meta[cname] = {"run": name, "src": a_["src"], "c": c_, "cores_per_token": (2 if (nk and key_mode != 2) else 1),
                            "test_bits_per_token": R.get("test", {}).get("bits_per_token"),
                            "madds_per_token_without_tail": madds_core(d_, L_) + extra + (m_ + 1) * d_,

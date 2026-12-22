@@ -67,7 +67,7 @@ def _check(model, key_mode, rng, c, R, expect_both_branches=True):
             model.esc.bias.fill_(9.0 if trial % 2 else -9.0)          # escape fires on (almost) all / none of the positions
         args = tk.engine_args(model, key_mode)
         prompt = rng.integers(0, V, size=5).astype(np.int64)
-        out, tails = tk.generate_keyed(prompt, T - 5, M, c, R, 0, *args)
+        out, tails = tk.generate_keyed(prompt, T - 5, M, c, R, np.float32(model.min_lc), np.float32(model.min_ls), 0, *args)
         n_tail += tails
         ref = list(prompt)
         with torch.no_grad():
@@ -75,15 +75,16 @@ def _check(model, key_mode, rng, c, R, expect_both_branches=True):
                 x = torch.tensor([ref]); y = torch.zeros_like(x)
                 ref.append(int(model.logp(x, y)[4][0, -1]))
         assert list(out) == ref, (trial, list(out), ref)
-        out2, tails2 = tk.generate_keyed(prompt, T - 5, M, c, R, 1, *args)
+        out2, tails2 = tk.generate_keyed(prompt, T - 5, M, c, R, np.float32(model.min_lc), np.float32(model.min_ls), 1, *args)
         assert list(out2) == ref and tails2 == T - 5
     if expect_both_branches:
         assert 0 < n_tail < 4 * (T - 5)
 
 
-def test_engine_pattern_source(stream, idx):
+@pytest.mark.parametrize("min_count,min_share", [(1, 0.0), (3, 0.02)])
+def test_engine_pattern_source(stream, idx, min_count, min_share):
     keyfn, XL = _pattern_source(stream)
-    model = _randomise(KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8), 1)
+    model = _randomise(KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8, min_count=min_count, min_share=min_share), 1)
     _check(model, None, np.random.default_rng(2), 3, 8)
 
 
@@ -140,5 +141,5 @@ def test_engine_without_keyed_source_equals_escape_engine(stream, idx):
     for trial in range(3):
         prompt = rng.integers(0, V, size=5).astype(np.int64)
         ref, tails_ref = ti.generate_escape(prompt, T - 5, M, 0, *W, heads, ew, eb, a, off, *idx)
-        out, tails = tk.generate_keyed(prompt, T - 5, M, 0, 8, 0, *tk.engine_args(mine))
+        out, tails = tk.generate_keyed(prompt, T - 5, M, 0, 8, np.float32(0), np.float32(-1e30), 0, *tk.engine_args(mine))
         assert list(out) == list(ref) and tails == tails_ref

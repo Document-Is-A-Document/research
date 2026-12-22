@@ -12,7 +12,8 @@ batch_keyed_shortlists(x, qk, m, c, R, ...) -> cand, feat, lev, src, xf for ever
 
 Candidate set of a position (always m distinct tokens, the head is set-based):
   the first m-c candidates of the literal index (escape_lm order: longest context first),
-  then up to c tokens from the keyed lists (level 0 first, each list by count) that are not among those,
+  then up to c tokens from the keyed lists (level 0 first, each list by count) that are not among those
+  (optionally only rows with at least a minimum count / share),
   then literal candidates m-c+1, ... until the set has m tokens.
 Per candidate w:
   feat, lev : literal log-share and context order if w is among the first m literal candidates, else 0 and lev = 4
@@ -158,7 +159,7 @@ def pattern_keys_batch(x, cls, pat_off, pat_kind, pat_start):
 
 # ---- candidates and features ----------------------------------------------------------------------------------------
 @njit(cache=True)
-def _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+def _pos_keyed(toks, t, qk, m, c, R, min_lc, min_ls, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand, feat, lev, src, xf):
     """candidates and features of ONE position t (reads toks[0..t] and the keys qk [n_lev] of position t only).
     stamp, bpos, seen [V], xs, xv, xcv [n_lev, V], bc, bf, bl [m], ex, exl [c]: scratch arrays that persist between
@@ -179,7 +180,7 @@ def _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4
         while j < hi and xk[j] == q and j < i + R:
             w = xn[j]
             xs[l, w] = t; xv[l, w] = xl[j]; xcv[l, w] = xc[j]
-            if ke < c and seen[w] != t and not (stamp[w] == t and bpos[w] < ml):
+            if ke < c and xc[j] >= min_lc and xl[j] >= min_ls and seen[w] != t and not (stamp[w] == t and bpos[w] < ml):
                 seen[w] = t; ex[ke] = w; exl[ke] = l; ke += 1
             j += 1
     k = 0
@@ -213,7 +214,7 @@ def _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4
 
 
 @njit(cache=True)
-def _row_keyed(toks, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+def _row_keyed(toks, qk, m, c, R, min_lc, min_ls, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                cand, feat, lev, src, xf):
     T_ = toks.shape[0]
     n_lev = xoff.shape[0] - 1
@@ -224,20 +225,23 @@ def _row_keyed(toks, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4
     bc = np.zeros(m, dtype=np.int64); bf = np.zeros(m, dtype=np.float32); bl = np.zeros(m, dtype=np.int64)
     ex = np.zeros(max(c, 1), dtype=np.int64); exl = np.zeros(max(c, 1), dtype=np.int64)
     for t in range(T_):                                   # everything below reads toks[0..t] and qk[t] only
-        _pos_keyed(toks, t, qk[t], m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+        _pos_keyed(toks, t, qk[t], m, c, R, min_lc, min_ls, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                    stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand[t], feat[t], lev[t], src[t], xf[t])
 
 
 @njit(parallel=True, cache=True)
-def batch_keyed_shortlists(x, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff):
+def batch_keyed_shortlists(x, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+                           min_lc=0.0, min_ls=-1e30):
     """x [B,T] int64, qk [B,T,n_lev] uint64 -> cand [B,T,m] (m distinct tokens), feat, lev (0..4), src (0 = literal,
-    1 + level), xf [B,T,m,3*n_lev]. c = slots reserved for keyed candidates, R = rows read per keyed list."""
+    1 + level), xf [B,T,m,3*n_lev]. c = slots reserved for keyed candidates, R = rows read per keyed list.
+    min_lc, min_ls: a keyed row can become a CANDIDATE only if its log(1 + count) >= min_lc and its log share >= min_ls
+    (defaults: no restriction); features are computed for all rows read."""
     B, T_ = x.shape
     n_lev = xoff.shape[0] - 1
     cand = np.zeros((B, T_, m), dtype=np.int64); feat = np.zeros((B, T_, m), dtype=np.float32)
     lev = np.zeros((B, T_, m), dtype=np.int64); src = np.zeros((B, T_, m), dtype=np.int64)
     xf = np.zeros((B, T_, m, NXF * max(n_lev, 1)), dtype=np.float32)
     for b in prange(B):
-        _row_keyed(x[b], qk[b], m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+        _row_keyed(x[b], qk[b], m, c, R, np.float32(min_lc), np.float32(min_ls), V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                    cand[b], feat[b], lev[b], src[b], xf[b])
     return cand, feat, lev, src, xf

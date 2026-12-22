@@ -67,10 +67,14 @@ class CatKeyFn:
 
 
 class KeyedHead(nn.Module):
-    def __init__(self, V, d, L, T, m, IDX, XL=None, keyfn=None, c=16, R=64, mem_in=0, prior=True, off4_init=-3.0):
+    def __init__(self, V, d, L, T, m, IDX, XL=None, keyfn=None, c=16, R=64, mem_in=0, prior=True, off4_init=-3.0,
+                 min_count=1, min_share=0.0):
         super().__init__()
         assert V >= m and 0 <= c <= m
         self.V, self.m, self.IDX, self.c, self.R = V, m, IDX, int(c), int(R)
+        # a keyed row becomes a candidate only with count >= min_count and share >= min_share (defaults: always)
+        self.min_lc = float(np.log1p(min_count)) - 1e-4 if min_count > 1 else 0.0
+        self.min_ls = float(np.log(min_share)) - 1e-6 if min_share > 0 else -1e30
         self.XL = XL if XL is not None else no_levels()
         self.keyfn = keyfn
         self.n_lev = len(self.XL[4]) - 1
@@ -93,7 +97,7 @@ class KeyedHead(nn.Module):
 
     def shortlists(self, x, qk=None):
         qk = self.keys(x) if qk is None else qk
-        return [torch.from_numpy(a) for a in batch_keyed_shortlists(x.numpy(), qk, self.m, self.c, self.R, self.V, *self.IDX, *self.XL)]
+        return [torch.from_numpy(a) for a in batch_keyed_shortlists(x.numpy(), qk, self.m, self.c, self.R, self.V, *self.IDX, *self.XL, self.min_lc, self.min_ls)]
 
     def logp(self, x, y, qk=None):
         """returns log P(y), plus diagnostics (in_shortlist mask, P(esc), head-greedy token, exact-greedy token, tail needed)
