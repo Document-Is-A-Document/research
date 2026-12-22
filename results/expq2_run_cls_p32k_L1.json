@@ -1,0 +1,61 @@
+{
+ "name": "cls_p32k_L1",
+ "args": {
+  "tok": "p32k",
+  "tail": "class",
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "order": 4,
+  "T": 128,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "threads": 2,
+  "prior": 1,
+  "eval_only": 0,
+  "tailK": 129,
+  "save_every": 250,
+  "die_at": -1,
+  "C": 0,
+  "grad": "grad",
+  "machine": "cloud CPU child container (4 vCPU), 2 threads, a second 2-thread training job alongside; not target hardware"
+ },
+ "vocab": 32768,
+ "tokenizer_kind": "phrase",
+ "bytes_per_content_token_eval": 8.73982144209098,
+ "core_params": 198016,
+ "total_trainable_params": 4441862,
+ "embedding_params": 4210688,
+ "shortlist_index_bytes": 2482082120,
+ "tail_table_bytes": 0,
+ "tail_note": "class-factored softmax mixed with the head (C x d + S x d per opened class)",
+ "index_tokens": 97161136,
+ "index_utf8_bytes": 824826960,
+ "gradient_train_tokens_available": 29166587,
+ "gradient_utf8_bytes_available": 247822567,
+ "steps": 4882,
+ "threads": 2,
+ "gradient_passes_over_the_gradient_text": 1.3712041110603719,
+ "madds_per_token_core": 196608,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax_not_used_by_count_tail": 4194304,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 9.124428784699157,
+   "seconds": 7.60158634185791,
+   "train_bits_per_byte_this_batch": 1.078480415020712,
+   "eval_first_part_bits": 9.071220135880669,
+   "eval_first_part_bits_per_byte": 0.9959516673731831
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 8.623944352596927,
+   "seconds": 121.46509504318237
+  }
+ ]
+}
