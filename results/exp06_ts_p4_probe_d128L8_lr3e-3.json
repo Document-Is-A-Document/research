@@ -1,0 +1,58 @@
+{
+ "name": "p4_probe_d128L8_lr3e-3",
+ "args": {
+  "d": 128,
+  "L": 8,
+  "m": 64,
+  "prior": 1,
+  "tokens": 4000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "full": 1,
+  "threads": 4,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "eval_every": 0,
+  "grad_all": 1,
+  "holdout": 500000,
+  "resume": 0
+ },
+ "vocab": 8192,
+ "core_params": 1582336,
+ "total_trainable_params": 2647296,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 0,
+ "index_tokens": 0,
+ "gradient_train_tokens_available": 457820100,
+ "steps": 488,
+ "threads": 4,
+ "madds_per_token_core": 1572864,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.074981031845027,
+   "seconds": 0.7997868061065674,
+   "eval_first40k_bits": 13.003243852409744
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 6.755593110653373,
+   "seconds": 187.5441222190857
+  },
+  {
+   "step": 487,
+   "tokens": 3997696,
+   "train_bits": 5.814080382901183,
+   "seconds": 366.3932843208313,
+   "eval_first40k_bits": 5.393301029848538
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "what": "one-protocol check of seen against unseen text for a two-level WikiText run; see experiments/v1_wt_protocol_check.py",
+ "run": "v1_esc64_prior_d256",
+ "args_of_run": {
+  "d": 256,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": -1.0,
+  "machine": "cloud CPU child container, 2 threads, not target hardware",
+  "dump": 1,
+  "eval_only": 0,
+  "device": "cpu",
+  "eval_bs": 128
+ },
+ "steps": 2441,
+ "gradient_tokens_available": 26941157,
+ "tokens_trained": 19996672,
+ "passes_over_gradient_data": 0.7422350866371478,
+ "share_of_gradient_tokens_charged_at_least_once": 0.5235790727176268,
+ "mean_times_charged": 0.7422350866371478,
+ "running_training_loss_printed_at_last_step_bits": 5.473197221191513,
+ "validation_bits_04g": 5.41982044151878,
+ "step_0": {
+  "train_batch_bits": 6.942830234365636,
+  "valid_first40k_bits": 6.665396014259274
+ },
+ "validation_evaluation_protocol": {
+  "tokens": 281271,
+  "bits_per_token": 5.419603396267329,
+  "standard_error": 0.04790938892583442
+ },
+ "validation_training_protocol": {
+  "windows": 4000,
+  "all_positions": {
+   "tokens": 512000,
+   "bits_per_token": 5.481109360135866,
+   "standard_error": 0.01306993209237342
+  },
+  "positions_0_63": {
+   "tokens": 256000,
+   "bits_per_token": 5.548772154846111,
+   "standard_error": 0.014519681760678626
+  },
+  "positions_64_127": {
+   "tokens": 256000,
+   "bits_per_token": 5.413446565425625,
+   "standard_error": 0.014920014037309063
+  }
+ },
+ "last_training_batches_training_protocol": {
+  "windows": 12800,
+  "all_positions": {
+   "tokens": 1638400,
+   "bits_per_token": 5.4323885969065,
+   "standard_error": 0.007438049935319383
+  },
+  "positions_0_63": {
+   "tokens": 819200,
+   "bits_per_token": 5.508866765727773,
+   "standard_error": 0.008699474981903132
+  },
+  "positions_64_127": {
+   "tokens": 819200,
+   "bits_per_token": 5.355910428085227,
+   "standard_error": 0.00844138327144443
+  },
+  "batches": 200
+ },
+ "fresh_gradient_windows_training_protocol": {
+  "windows": 4000,
+  "all_positions": {
+   "tokens": 512000,
+   "bits_per_token": 5.442724887706387,
+   "standard_error": 0.012996083181797416
+  },
+  "positions_0_63": {
+   "tokens": 256000,
+   "bits_per_token": 5.522556631246147,
+   "standard_error": 0.01467446564149967
+  },
+  "positions_64_127": {
+   "tokens": 256000,
+   "bits_per_token": 5.362893144166626,
+   "standard_error": 0.014992921572346446
+  }
+ },
+ "fresh_gradient_windows_positions_64_127_by_times_charged_in_training": {
+  "0": {
+   "tokens": 120762,
+   "share": 0.4717265625,
+   "bits_per_token": 5.389656988094447
+  },
+  "1": {
+   "tokens": 90755,
+   "share": 0.35451171875,
+   "bits_per_token": 5.336106328314996
+  },
+  "2": {
+   "tokens": 33898,
+   "share": 0.1324140625,
+   "bits_per_token": 5.379410269808126
+  },
+  "3+": {
+   "tokens": 10585,
+   "share": 0.04134765625,
+   "bits_per_token": 5.2343229625140495
+  }
+ },
+ "generalisation_gap_positions_64_127": {
+  "seen_at_least_once_minus_never_seen_bits": -0.0506628613667921,
+  "validation_minus_fresh_gradient_windows_bits": 0.05055342125899909,
+  "validation_minus_never_seen_gradient_tokens_bits": 0.023789577331178258
+ },
+ "convention_effect_bits": {
+  "validation_training_protocol": 0.06766279471024106,
+  "last_training_batches_training_protocol": 0.07647816882127234,
+  "fresh_gradient_windows_training_protocol": 0.07983174353976086
+ },
+ "seconds": 684.18439245224
+}

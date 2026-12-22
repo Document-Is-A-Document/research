@@ -1,0 +1,196 @@
+{
+ "model_tokenizer": "Qwen2.5-Coder-0.5B-Instruct",
+ "max_prompt_tokens": 1024,
+ "options": {
+  "n_store": 300,
+  "n_wiki_test": 150,
+  "seed": 0
+ },
+ "datasets": {
+  "nuprl/CanItEdit": {
+   "revision": "3c07f38b1f9385f3214fcea94d4664c79df0d36a",
+   "url": "https://huggingface.co/datasets/nuprl/CanItEdit"
+  },
+  "nuprl/EditPackFT": {
+   "revision": "067b4c882f44eca19329fedd275438fc3c060f3f",
+   "url": "https://huggingface.co/datasets/nuprl/EditPackFT"
+  },
+  "bigcode/humanevalpack": {
+   "revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+   "url": "https://huggingface.co/datasets/bigcode/humanevalpack"
+  },
+  "google-research-datasets/mbpp": {
+   "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+   "url": "https://huggingface.co/datasets/google-research-datasets/mbpp"
+  }
+ },
+ "wikitext": "Salesforce/wikitext, wikitext-103-raw-v1 (experiments/00_download_assets.py), test split -> test prompts, validation split -> store prompts",
+ "templates": {
+  "edit (canitedit, hefix)": "Edit the following Python file according to the instruction. Return the complete edited file in a single ```python code block, with no explanation.\n\n## File\n```python\n{code}\n```\n\n## Instruction\n{instruction}",
+  "wikifix": "Fix the spelling and grammar mistakes in the following text. Return only the corrected text, without any explanation.\n\n{text}",
+  "hesynth (MBPP store; the HumanEval test prompts are the dataset's own `instruction` field, same form)": "Write a Python function `{signature}` to solve the following problem:\n{text}"
+ },
+ "chat_template_example": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n<user message><|im_end|>\n<|im_start|>assistant\n",
+ "workloads": {
+  "canitedit": {
+   "test": {
+    "prompts": 195,
+    "clusters": 98,
+    "dropped_prompt_too_long": 15,
+    "prompt_tokens_mean_median_max": [
+     381.91282051282053,
+     338.0,
+     995
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     326.34871794871793,
+     258.0,
+     1044
+    ],
+    "categories": {
+     "descriptive": 97,
+     "lazy": 98
+    }
+   },
+   "store": {
+    "prompts": 300,
+    "clusters": 300,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     248.00333333333333,
+     239.5,
+     413
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     202.19,
+     196.0,
+     424
+    ],
+    "categories": {
+     "commit": 300
+    }
+   }
+  },
+  "hefix": {
+   "test": {
+    "prompts": 164,
+    "clusters": 164,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     137.32926829268294,
+     129.0,
+     322
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     64.03658536585365,
+     56.0,
+     246
+    ],
+    "categories": {
+     "excess logic": 31,
+     "function misuse": 8,
+     "missing logic": 33,
+     "operator misuse": 25,
+     "value misuse": 44,
+     "variable misuse": 23
+    }
+   },
+   "store": {
+    "prompts": 300,
+    "clusters": 300,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     254.85,
+     250.0,
+     412
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     208.13,
+     207.0,
+     396
+    ],
+    "categories": {
+     "commit": 300
+    }
+   }
+  },
+  "wikifix": {
+   "test": {
+    "prompts": 150,
+    "clusters": 48,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     202.84,
+     200.0,
+     318
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     149.34666666666666,
+     146.0,
+     265
+    ],
+    "categories": {
+     "fixtypos": 150
+    },
+    "injected_errors_mean": 5.173333333333333
+   },
+   "store": {
+    "prompts": 300,
+    "clusters": 55,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     199.91666666666666,
+     196.5,
+     329
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     146.21,
+     143.0,
+     276
+    ],
+    "categories": {
+     "fixtypos": 300
+    },
+    "injected_errors_mean": 5.02
+   }
+  },
+  "hesynth": {
+   "test": {
+    "prompts": 164,
+    "clusters": 164,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     156.78658536585365,
+     142.5,
+     402
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     64.03658536585365,
+     56.0,
+     246
+    ],
+    "categories": {
+     "synthesize": 164
+    }
+   },
+   "store": {
+    "prompts": 300,
+    "clusters": 300,
+    "dropped_prompt_too_long": 0,
+    "prompt_tokens_mean_median_max": [
+     62.39666666666667,
+     62.0,
+     86
+    ],
+    "reference_answer_tokens_mean_median_max": [
+     56.123333333333335,
+     43.5,
+     432
+    ],
+    "categories": {
+     "mbpp": 300
+    }
+   }
+  }
+ }
+}

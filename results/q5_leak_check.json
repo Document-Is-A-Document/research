@@ -1,0 +1,22 @@
+{
+ "model": "06d construction at step 0: seed 0, d=128, L=1, m=64, prior=1 (untrained: count prior + small random embeddings)",
+ "windows": 2560,
+ "window_tokens": 128,
+ "bits_per_token": {
+  "gradient_split_all_positions": 5.173045517384318,
+  "eval_stream_all_positions": 5.029831488022031,
+  "index_split_all_positions": 4.6160856015700364,
+  "gradient_split_positions_with_64_tokens_of_context": 5.116753239594604,
+  "eval_stream_positions_with_64_tokens_of_context": 4.948191435446179,
+  "eval_first_40k_tokens_positions_with_64_tokens_of_context": 4.7533666250376525,
+  "eval_CLEAN_stories_all_positions": 5.187935723701224,
+  "eval_STRICT_stories_all_positions": 5.255569010441121,
+  "eval_MEMORISED_stories_all_positions": 4.701985010873687
+ },
+ "gradient_minus_eval_clean": -0.014890206316906074,
+ "gradient_minus_eval_strict": -0.08252349305680351,
+ "clean_minus_memorised": 0.48595071282753644,
+ "note": "eval_stream_all_positions mixes clean and memorised stories (contaminated, superseded as a held-out figure); the held-out figure is eval_CLEAN_stories; the gradient split is not disjoint from the index split at story level (11% of its stories also occur in the index slice, COMMON.md), which lowers its step-0 loss a little and works against the two-level model in training",
+ "gradient_minus_eval": 0.14321402936228633,
+ "size_of_a_leak_eval_minus_index": 0.41374588645199495
+}

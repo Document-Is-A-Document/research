@@ -1,0 +1,77 @@
+{
+ "name": "q5_d128L1_40M",
+ "d": 128,
+ "L": 1,
+ "prompt_set": "clean",
+ "distinct_prompts": 1011,
+ "new_tokens": [
+  100,
+  1
+ ],
+ "seconds_per_configuration": 150.0,
+ "fault_injection_every": 0,
+ "machine": "cloud CPU child container (4 vCPU, shared host), training job paused; counts only",
+ "reference": "tiny_infer_fast.generate_escape_fast (int8 screen), exact greedy",
+ "decoder_file": "/home/user/research/implementations/spec_decode.py",
+ "decoder_note": "",
+ "configs": {
+  "spec:chain4:index:lt+s16": {
+   "threads": 4,
+   "passes_over_the_prompts": 55,
+   "sequences_compared": 111210,
+   "new_tokens_compared": 5616105,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 150.67742037773132,
+   "positions_per_cycle": 2.782372886794161,
+   "cycles": 2618001,
+   "accepted_speculative_steps": 4666254,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 28382
+  },
+  "spec:chain4:self0:gt+s16": {
+   "threads": 4,
+   "passes_over_the_prompts": 38,
+   "sequences_compared": 76836,
+   "new_tokens_compared": 3880218,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 150.89435744285583,
+   "positions_per_cycle": 1.6662339481115163,
+   "cycles": 3020439,
+   "accepted_speculative_steps": 2012319,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 14090
+  },
+  "spec:chain3:index:gt+s16": {
+   "threads": 3,
+   "passes_over_the_prompts": 45,
+   "sequences_compared": 90990,
+   "new_tokens_compared": 4594995,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 152.15424060821533,
+   "positions_per_cycle": 2.093358121773387,
+   "cycles": 2847026,
+   "accepted_speculative_steps": 3112819,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 17303
+  },
+  "spec:mixed4:index:lt+s16": {
+   "threads": 4,
+   "passes_over_the_prompts": 47,
+   "sequences_compared": 95034,
+   "new_tokens_compared": 4799217,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 150.74678492546082,
+   "positions_per_cycle": 2.4386269595080066,
+   "cycles": 2552554,
+   "accepted_speculative_steps": 3672173,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 19007
+  }
+ },
+ "all_identical": true,
+ "sequences_compared_total": 374070
+}

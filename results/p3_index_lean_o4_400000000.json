@@ -1,0 +1,30 @@
+{
+ "index_tokens": 400000000,
+ "args": {
+  "order": 4,
+  "builder": "lean",
+  "threads": 4,
+  "chunk": 8388608,
+  "check": 0,
+  "tag": "",
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "token_dtype": "uint16",
+ "index_bytes": 1223884360,
+ "bytes_per_index_token": 3.0597109,
+ "successor_entries_by_context_length": [
+  2208102,
+  17681445,
+  56599190
+ ],
+ "distinct_contexts_by_context_length": [
+  8071,
+  2208102,
+  17681445
+ ],
+ "load_seconds": 0.0003085136413574219,
+ "build_seconds": 105.82999920845032,
+ "rss_after_loading_tokens_gb": 0.033724,
+ "peak_rss_gb": 4.941296,
+ "seconds_total": 122.02399230003357
+}

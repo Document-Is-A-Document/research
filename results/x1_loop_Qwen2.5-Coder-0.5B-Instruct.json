@@ -1,0 +1,467 @@
+{
+ "model": "Qwen2.5-Coder-0.5B-Instruct",
+ "max_new": 512,
+ "arms": {
+  "note": "Arms of the real loop (experiments/x1c_loop.py) and of the policy section of the replay (03b_replay.py policies=). The sync parameters were fixed on DEVELOPMENT prompts only (experiments/x1d_policy_dev.py: 48 EditPackFT edits and 32 WikiText validation paragraphs that are store prompts, never test prompts), at 08:56 UTC with the canitedit store 192/252 prompts complete and no wikifix store yet (the parameters that matter were chosen on context-only rows). Second development round (experiments/x1d2_policy_dev.py, same development prompts, complete stores, 09:36 UTC): arm sync2+self_k64 added (draft chaining from the store into the context, context matches just after the anchor outrank store matches, equal-length replacement hypothesis). It was added to the running loop at 09:37 UTC; test prompts decoded before that got it in a later pass (x1c_loop.py extra).",
+  "arms": {
+   "context_k16": {
+    "mode": "longest",
+    "k": 16,
+    "use_store": false
+   },
+   "self+context_k16": {
+    "mode": "longest",
+    "k": 16,
+    "use_store": true
+   },
+   "sync+self_k64": {
+    "mode": "sync",
+    "k": 64,
+    "first": "rep",
+    "fallback": "ins",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "store_min_n": 1,
+    "use_store": true
+   },
+   "sync_k32_kweak4": {
+    "mode": "sync",
+    "k": 32,
+    "kweak": 4,
+    "first": "rep",
+    "fallback": "none",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "use_store": false
+   },
+   "sync2+self_k64": {
+    "mode": "sync",
+    "k": 64,
+    "first": "rep",
+    "fallback": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16,
+    "use_store": true
+   }
+  }
+ },
+ "note": "cloud CPU child container, NOT target hardware; 1 thread per process, pinned to a core, the other cores run the same script on other prompts; every arm of a prompt runs back to back in one process",
+ "workloads": {
+  "canitedit": {
+   "test_prompts_done": 44,
+   "test_tokens": 14577,
+   "greedy_tok_per_s_all_prompts": 5.0531777022216335,
+   "loop_prompts": 44,
+   "loop_tokens": 14577,
+   "machines": [
+    "cloud CPU child container (4 vCPU), 1 thread pinned to one core, the other 3 cores run other single-thread jobs of this experiment; not target hardware"
+   ],
+   "store_tokens": [
+    62745
+   ],
+   "arms": {
+    "context_k16": {
+     "prompts": 44,
+     "tokens": 14577,
+     "passes": 2210,
+     "prompts_identical_to_plain_greedy": 44,
+     "tokens_per_pass": 6.595927601809954,
+     "tokens_per_pass_ci95": [
+      4.9721205634807495,
+      8.665621566031609
+     ],
+     "drafted_per_pass": 8.614932126696832,
+     "mean_accepted_L": 5.595927601809954,
+     "frac_passes_L0": 0.5443438914027149,
+     "wall_clock_speedup_vs_greedy": 2.7277177428110484,
+     "wall_clock_speedup_ci95": [
+      2.298814333633484,
+      3.182191394249696
+     ],
+     "speedup_excluding_the_prompt_pass": 3.041738631613478,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      2.4946343289165895,
+      3.6600746237226938
+     ],
+     "per_prompt_speedup_median": 2.7334610327757876,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.00023383163875654857
+    },
+    "self+context_k16": {
+     "prompts": 44,
+     "tokens": 14577,
+     "passes": 2118,
+     "prompts_identical_to_plain_greedy": 44,
+     "tokens_per_pass": 6.88243626062323,
+     "tokens_per_pass_ci95": [
+      5.262752259262301,
+      8.84708741769949
+     ],
+     "drafted_per_pass": 13.925401322001889,
+     "mean_accepted_L": 5.8890462700661,
+     "frac_passes_L0": 0.4480642115203022,
+     "wall_clock_speedup_vs_greedy": 2.2534761600117577,
+     "wall_clock_speedup_ci95": [
+      1.8245185436118863,
+      2.736059246834244
+     ],
+     "speedup_excluding_the_prompt_pass": 2.4459732457194265,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      1.9247005339884649,
+      3.065648391480854
+     ],
+     "per_prompt_speedup_median": 2.182034909523722,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0007507964094698272
+    },
+    "sync+self_k64": {
+     "prompts": 44,
+     "tokens": 14577,
+     "passes": 1512,
+     "prompts_identical_to_plain_greedy": 44,
+     "tokens_per_pass": 9.640873015873016,
+     "tokens_per_pass_ci95": [
+      6.616725371702637,
+      14.193383863909663
+     ],
+     "drafted_per_pass": 49.354497354497354,
+     "mean_accepted_L": 8.650132275132275,
+     "frac_passes_L0": 0.5873015873015873,
+     "wall_clock_speedup_vs_greedy": 2.064053153472562,
+     "wall_clock_speedup_ci95": [
+      1.4977773566723847,
+      2.8223901358274515
+     ],
+     "speedup_excluding_the_prompt_pass": 2.2461265839805673,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      1.5650836850377763,
+      3.267651100255801
+     ],
+     "per_prompt_speedup_median": 2.3075444307126585,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0005076667890704528
+    },
+    "sync_k32_kweak4": {
+     "prompts": 44,
+     "tokens": 14577,
+     "passes": 1823,
+     "prompts_identical_to_plain_greedy": 44,
+     "tokens_per_pass": 7.996160175534833,
+     "tokens_per_pass_ci95": [
+      5.67146245827824,
+      11.224566802672165
+     ],
+     "drafted_per_pass": 10.25726823916621,
+     "mean_accepted_L": 6.996160175534833,
+     "frac_passes_L0": 0.5929786066922655,
+     "wall_clock_speedup_vs_greedy": 3.2323104130228333,
+     "wall_clock_speedup_ci95": [
+      2.593042243317054,
+      3.945364192584311
+     ],
+     "speedup_excluding_the_prompt_pass": 3.694907777985545,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      2.8315016668120756,
+      4.736720035762078
+     ],
+     "per_prompt_speedup_median": 3.379301004241354,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0003086736210537921
+    },
+    "sync2+self_k64": {
+     "prompts": 25,
+     "tokens": 8502,
+     "passes": 709,
+     "prompts_identical_to_plain_greedy": 25,
+     "tokens_per_pass": 11.991537376586741,
+     "tokens_per_pass_ci95": [
+      7.242306424455889,
+      20.210358643457383
+     ],
+     "drafted_per_pass": 51.11565585331453,
+     "mean_accepted_L": 11.0,
+     "frac_passes_L0": 0.6036671368124118,
+     "wall_clock_speedup_vs_greedy": 2.5122011917154166,
+     "wall_clock_speedup_ci95": [
+      1.6153347673998633,
+      3.8151166350801384
+     ],
+     "speedup_excluding_the_prompt_pass": 2.8416969166693966,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      1.7138606620897212,
+      4.8241373489370165
+     ],
+     "per_prompt_speedup_median": 3.4844950038594806,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0005144329525351673
+    }
+   },
+   "greedy": {
+    "wall_seconds": 2884.7194496229986,
+    "tok_per_s": 5.0531777022216335,
+    "prompt_pass_seconds": 163.30673797100008,
+    "seconds_per_token_after_prompt": 0.18724831361900757
+   },
+   "pass_cost_in_the_loop_by_drafted_positions": {
+    "0-0": {
+     "passes": 1777,
+     "mean_drafted": 0.0,
+     "mean_cost_in_one_token_passes": 0.9964114936508054,
+     "alpha": null
+    },
+    "1-2": {
+     "passes": 74,
+     "mean_drafted": 1.337837837837838,
+     "mean_cost_in_one_token_passes": 1.3739885789560398,
+     "alpha": 0.2795470186136055
+    },
+    "3-4": {
+     "passes": 617,
+     "mean_drafted": 3.978930307941653,
+     "mean_cost_in_one_token_passes": 2.3514515987893634,
+     "alpha": 0.33965199040856914
+    },
+    "5-8": {
+     "passes": 195,
+     "mean_drafted": 6.574358974358974,
+     "mean_cost_in_one_token_passes": 2.992518630419149,
+     "alpha": 0.3030742066550188
+    },
+    "9-16": {
+     "passes": 3137,
+     "mean_drafted": 15.656678355116354,
+     "mean_cost_in_one_token_passes": 3.1542026304430033,
+     "alpha": 0.13759001632290951
+    },
+    "17-32": {
+     "passes": 729,
+     "mean_drafted": 29.11111111111111,
+     "mean_cost_in_one_token_passes": 3.4983432476055927,
+     "alpha": 0.08582095125362724
+    },
+    "33-64": {
+     "passes": 1642,
+     "mean_drafted": 60.1741778319123,
+     "mean_cost_in_one_token_passes": 4.749296067409935,
+     "alpha": 0.06230739168357299
+    }
+   }
+  },
+  "hefix": {
+   "test_prompts_done": 45,
+   "test_tokens": 2832,
+   "greedy_tok_per_s_all_prompts": 5.0472760272409545,
+   "loop_prompts": 45,
+   "loop_tokens": 2832,
+   "machines": [
+    "cloud CPU child container (4 vCPU), 1 thread pinned to one core, the other 3 cores run other single-thread jobs of this experiment; not target hardware"
+   ],
+   "store_tokens": [
+    62745
+   ],
+   "arms": {
+    "context_k16": {
+     "prompts": 45,
+     "tokens": 2832,
+     "passes": 396,
+     "prompts_identical_to_plain_greedy": 45,
+     "tokens_per_pass": 7.151515151515151,
+     "tokens_per_pass_ci95": [
+      5.855948879229971,
+      8.534846256684492
+     ],
+     "drafted_per_pass": 9.363636363636363,
+     "mean_accepted_L": 6.151515151515151,
+     "frac_passes_L0": 0.5227272727272727,
+     "wall_clock_speedup_vs_greedy": 2.729485261097194,
+     "wall_clock_speedup_ci95": [
+      2.4105262919551973,
+      3.023373205168136
+     ],
+     "speedup_excluding_the_prompt_pass": 3.4046445755045487,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      2.932750168234223,
+      3.8626431446952916
+     ],
+     "per_prompt_speedup_median": 2.420810746352669,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.00020350606063796305
+    },
+    "self+context_k16": {
+     "prompts": 45,
+     "tokens": 2832,
+     "passes": 420,
+     "prompts_identical_to_plain_greedy": 45,
+     "tokens_per_pass": 6.742857142857143,
+     "tokens_per_pass_ci95": [
+      5.5657457181987455,
+      7.935675084760794
+     ],
+     "drafted_per_pass": 14.547619047619047,
+     "mean_accepted_L": 5.802380952380952,
+     "frac_passes_L0": 0.38333333333333336,
+     "wall_clock_speedup_vs_greedy": 2.2397314081399466,
+     "wall_clock_speedup_ci95": [
+      1.9225711602718638,
+      2.5598954574082335
+     ],
+     "speedup_excluding_the_prompt_pass": 2.6737792283738826,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      2.2311666770968688,
+      3.1492255096949178
+     ],
+     "per_prompt_speedup_median": 2.110975895399463,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0007513187290168545
+    },
+    "sync+self_k64": {
+     "prompts": 45,
+     "tokens": 2832,
+     "passes": 315,
+     "prompts_identical_to_plain_greedy": 45,
+     "tokens_per_pass": 8.99047619047619,
+     "tokens_per_pass_ci95": [
+      6.9590633448342825,
+      11.481037701484382
+     ],
+     "drafted_per_pass": 51.44444444444444,
+     "mean_accepted_L": 8.06984126984127,
+     "frac_passes_L0": 0.4857142857142857,
+     "wall_clock_speedup_vs_greedy": 1.9462860404762532,
+     "wall_clock_speedup_ci95": [
+      1.5399533299450865,
+      2.3946742248235666
+     ],
+     "speedup_excluding_the_prompt_pass": 2.414668157396424,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      1.7992345363028155,
+      3.2081217225283116
+     ],
+     "per_prompt_speedup_median": 1.835316827114571,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0005168312505855154
+    },
+    "sync_k32_kweak4": {
+     "prompts": 45,
+     "tokens": 2832,
+     "passes": 337,
+     "prompts_identical_to_plain_greedy": 45,
+     "tokens_per_pass": 8.403560830860535,
+     "tokens_per_pass_ci95": [
+      6.6723991116751264,
+      10.302293724894147
+     ],
+     "drafted_per_pass": 11.480712166172108,
+     "mean_accepted_L": 7.403560830860534,
+     "frac_passes_L0": 0.47774480712166173,
+     "wall_clock_speedup_vs_greedy": 2.9742074355898787,
+     "wall_clock_speedup_ci95": [
+      2.5786677142852166,
+      3.384855538224773
+     ],
+     "speedup_excluding_the_prompt_pass": 3.8095938435531327,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      3.1886900435806447,
+      4.448616406462375
+     ],
+     "per_prompt_speedup_median": 2.683714758244154,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0002505927283584325
+    },
+    "sync2+self_k64": {
+     "prompts": 26,
+     "tokens": 1668,
+     "passes": 136,
+     "prompts_identical_to_plain_greedy": 26,
+     "tokens_per_pass": 12.264705882352942,
+     "tokens_per_pass_ci95": [
+      7.720271361654014,
+      19.53934265010352
+     ],
+     "drafted_per_pass": 49.345588235294116,
+     "mean_accepted_L": 11.330882352941176,
+     "frac_passes_L0": 0.5294117647058824,
+     "wall_clock_speedup_vs_greedy": 2.6378302861206295,
+     "wall_clock_speedup_ci95": [
+      1.7466627720412675,
+      3.8910307711581127
+     ],
+     "speedup_excluding_the_prompt_pass": 3.6390622626659725,
+     "speedup_excluding_the_prompt_pass_ci95": [
+      2.115472751646626,
+      6.779286307851868
+     ],
+     "per_prompt_speedup_median": 3.0085938364990112,
+     "prompts_added_in_extra_pass": 0,
+     "extra_pass_greedy_identical_to_first_greedy": 0,
+     "draft_seconds_share": 0.0005586599219442923
+    }
+   },
+   "greedy": {
+    "wall_seconds": 561.0947340139996,
+    "tok_per_s": 5.0472760272409545,
+    "prompt_pass_seconds": 55.905382692000785,
+    "seconds_per_token_after_prompt": 0.18125499537675882
+   },
+   "pass_cost_in_the_loop_by_drafted_positions": {
+    "0-0": {
+     "passes": 170,
+     "mean_drafted": 0.0,
+     "mean_cost_in_one_token_passes": 1.0454420452053976,
+     "alpha": null
+    },
+    "1-2": {
+     "passes": 59,
+     "mean_drafted": 1.0169491525423728,
+     "mean_cost_in_one_token_passes": 1.2337371728586826,
+     "alpha": 0.22984155331103787
+    },
+    "3-4": {
+     "passes": 147,
+     "mean_drafted": 3.993197278911565,
+     "mean_cost_in_one_token_passes": 2.289396798639755,
+     "alpha": 0.3228983465077411
+    },
+    "5-8": {
+     "passes": 18,
+     "mean_drafted": 6.555555555555555,
+     "mean_cost_in_one_token_passes": 3.041248239590207,
+     "alpha": 0.31137685010698074
+    },
+    "9-16": {
+     "passes": 575,
+     "mean_drafted": 15.881739130434783,
+     "mean_cost_in_one_token_passes": 3.0198467235980617,
+     "alpha": 0.12718044963522618
+    },
+    "17-32": {
+     "passes": 132,
+     "mean_drafted": 29.916666666666668,
+     "mean_cost_in_one_token_passes": 3.5604919768502468,
+     "alpha": 0.08558747554931187
+    },
+    "33-64": {
+     "passes": 297,
+     "mean_drafted": 59.78787878787879,
+     "mean_cost_in_one_token_passes": 4.866066019631949,
+     "alpha": 0.06466304036890741
+    }
+   }
+  }
+ }
+}

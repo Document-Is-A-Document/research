@@ -1,0 +1,15 @@
+{
+ "model": "06d construction at step 0: seed 0, d=128, L=1, m=64, prior=1 (untrained: count prior + small random embeddings)",
+ "windows": 2560,
+ "window_tokens": 128,
+ "bits_per_token": {
+  "gradient_split_all_positions": 5.173045517384318,
+  "eval_stream_all_positions": 5.029831488022031,
+  "index_split_all_positions": 4.6160856015700364,
+  "gradient_split_positions_with_64_tokens_of_context": 5.116753239594604,
+  "eval_stream_positions_with_64_tokens_of_context": 4.948191435446179,
+  "eval_first_40k_tokens_positions_with_64_tokens_of_context": 4.7533666250376525
+ },
+ "gradient_minus_eval": 0.14321402936228633,
+ "size_of_a_leak_eval_minus_index": 0.41374588645199495
+}

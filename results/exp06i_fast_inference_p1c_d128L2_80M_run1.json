@@ -1,0 +1,198 @@
+{
+ "name": "p1c_d128L2_80M",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "m": 64,
+ "d": 128,
+ "L": 2,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "reps": 3,
+ "eval_bits_per_byte_excl_first_token": 0.6915624115056234,
+ "eval_bits_per_byte_content": 0.6934983996026017,
+ "core_params": 395776,
+ "index_bytes": 850906632,
+ "fast_engine_extra_bytes_bucket_directories": 41943052,
+ "runs": {
+  "50": {
+   "exact_greedy": {
+    "reference_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.3821846659993753,
+     "new_tokens_per_s": 13082.680821129996,
+     "new_tokens_per_s_median": 12857.825339411784,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 49986.306881373486,
+     "tail_evaluations_per_new_token": 0.048
+    },
+    "fast_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.20659483499912312,
+     "new_tokens_per_s": 24201.960325006297,
+     "new_tokens_per_s_median": 24163.845175355473,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 92470.85000978406,
+     "tail_evaluations_per_new_token": 0.048
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 1.8499236246685327,
+    "fast_engine_without_int8_screen": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.21213603799697012,
+     "new_tokens_per_s": 23569.781198946563,
+     "new_tokens_per_s_median": 23242.318922836905,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 90055.42000493503,
+     "tail_evaluations_per_new_token": 0.048
+    },
+    "identical_tokens_without_screen": true
+   },
+   "head_only": {
+    "reference_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.3455837789988436,
+     "new_tokens_per_s": 14468.271672024082,
+     "new_tokens_per_s_median": 14330.462629301053,
+     "generated_utf8_bytes": 19107,
+     "generated_bytes_per_s": 55289.05336747283,
+     "tail_evaluations_per_new_token": 0.0
+    },
+    "fast_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.16967759000181104,
+     "new_tokens_per_s": 29467.650972333075,
+     "new_tokens_per_s_median": 29273.70149196523,
+     "generated_utf8_bytes": 19107,
+     "generated_bytes_per_s": 112607.68142567361,
+     "tail_evaluations_per_new_token": 0.0
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 2.0367084362475625
+   },
+   "always_tail": {
+    "reference_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 1.3468557939995662,
+     "new_tokens_per_s": 3712.349920663897,
+     "new_tokens_per_s_median": 3591.206786240208,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 14184.14657687262,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "fast_engine": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.6717202899999393,
+     "new_tokens_per_s": 7443.574467581517,
+     "new_tokens_per_s_median": 6924.384751875094,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 28440.409325735458,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 2.0050842799458803,
+    "fast_engine_without_int8_screen": {
+     "sequences": 50,
+     "seconds_best_of_3": 0.9022517080011312,
+     "new_tokens_per_s": 5541.690811621862,
+     "new_tokens_per_s_median": 5054.590788567126,
+     "generated_utf8_bytes": 19104,
+     "generated_bytes_per_s": 21173.69225304481,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "identical_tokens_without_screen": true
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.62
+  },
+  "200": {
+   "exact_greedy": {
+    "reference_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 1.6916388979989279,
+     "new_tokens_per_s": 11822.854170389664,
+     "new_tokens_per_s_median": 11617.971132470773,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 44761.91703180379,
+     "tail_evaluations_per_new_token": 0.0408
+    },
+    "fast_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 0.8205156750009337,
+     "new_tokens_per_s": 24374.915201927422,
+     "new_tokens_per_s_median": 23947.50368095897,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 92284.64770025732,
+     "tail_evaluations_per_new_token": 0.0408
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 2.061677734550291,
+    "fast_engine_without_int8_screen": {
+     "sequences": 200,
+     "seconds_best_of_3": 0.8322480599999835,
+     "new_tokens_per_s": 24031.296630478653,
+     "new_tokens_per_s_median": 23427.248812378188,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 90983.69060782371,
+     "tail_evaluations_per_new_token": 0.0408
+    },
+    "identical_tokens_without_screen": true
+   },
+   "head_only": {
+    "reference_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 1.38691395099886,
+     "new_tokens_per_s": 14420.505313682896,
+     "new_tokens_per_s_median": 14388.525024658813,
+     "generated_utf8_bytes": 75483,
+     "generated_bytes_per_s": 54425.150129636306,
+     "tail_evaluations_per_new_token": 0.0
+    },
+    "fast_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 0.6925492109985498,
+     "new_tokens_per_s": 28878.81421619565,
+     "new_tokens_per_s_median": 28555.518986445244,
+     "generated_utf8_bytes": 75483,
+     "generated_bytes_per_s": 108992.97667405481,
+     "tail_evaluations_per_new_token": 0.0
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 2.002621516237298
+   },
+   "always_tail": {
+    "reference_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 4.99419931599914,
+     "new_tokens_per_s": 4004.6459371233163,
+     "new_tokens_per_s_median": 3754.997050332587,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 15161.78975024573,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "fast_engine": {
+     "sequences": 200,
+     "seconds_best_of_3": 3.0978719039994758,
+     "new_tokens_per_s": 6456.044865566973,
+     "new_tokens_per_s_median": 6357.19310079187,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 24442.90866327984,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "identical_tokens_between_engines": true,
+    "fast_over_reference": 1.6121387425837168,
+    "fast_engine_without_int8_screen": {
+     "sequences": 200,
+     "seconds_best_of_3": 4.279894724000769,
+     "new_tokens_per_s": 4673.012139257565,
+     "new_tokens_per_s_median": 4495.815054933641,
+     "generated_utf8_bytes": 75721,
+     "generated_bytes_per_s": 17692.257609836102,
+     "tail_evaluations_per_new_token": 1.0
+    },
+    "identical_tokens_without_screen": true
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.76
+  }
+ }
+}

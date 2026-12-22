@@ -1,0 +1,36 @@
+{
+ "gradient_slice": [
+  408320100,
+  458320100
+ ],
+ "gradient_stories": 230396,
+ "gradient_story_tokens": 49769525,
+ "distinct_gradient_stories": 227196,
+ "by_index_tokens": {
+  "10000000": {
+   "gradient_stories_also_in_index": 1238,
+   "share_of_gradient_stories": 0.005373357176339867,
+   "share_of_gradient_tokens": 0.005940743858817218
+  },
+  "30000000": {
+   "gradient_stories_also_in_index": 4688,
+   "share_of_gradient_stories": 0.02034757547874095,
+   "share_of_gradient_tokens": 0.02117663369300792
+  },
+  "100000000": {
+   "gradient_stories_also_in_index": 12927,
+   "share_of_gradient_stories": 0.05610774492612719,
+   "share_of_gradient_tokens": 0.06144310197857022
+  },
+  "200000000": {
+   "gradient_stories_also_in_index": 28977,
+   "share_of_gradient_stories": 0.1257704126807757,
+   "share_of_gradient_tokens": 0.13831160735409873
+  },
+  "400000000": {
+   "gradient_stories_also_in_index": 61879,
+   "share_of_gradient_stories": 0.2685767114012396,
+   "share_of_gradient_tokens": 0.28190429786099025
+  }
+ }
+}

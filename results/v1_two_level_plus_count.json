@@ -1,0 +1,102 @@
+{
+ "v1_clean_tokens_d256": {
+  "test_tokens": 321472,
+  "clean_test_tokens": 301006,
+  "two_level": {
+   "all": 5.421470732850087,
+   "clean": 5.560640956700036
+  },
+  "full_softmax": {
+   "all": 5.960058231202479,
+   "clean": 5.9812316873894416
+  },
+  "full_softmax_plus_kn4": {
+   "weight_on_count_tier": 0.53,
+   "all": 5.242749172889428,
+   "clean": 5.352543413128789
+  },
+  "two_level_plus_kn4": {
+   "weight_on_count_tier": 0.31,
+   "all": 5.341861751492786,
+   "clean": 5.484699888215406
+  },
+  "three_way_kn4": {
+   "weights_count_two_level_full": [
+    0.30000000000000004,
+    0.4,
+    0.29999999999999993
+   ],
+   "all": 5.1681611177285784,
+   "clean": 5.28811651433801
+  },
+  "full_softmax_plus_kn5": {
+   "weight_on_count_tier": 0.55,
+   "all": 5.151081589129595,
+   "clean": 5.304212392300887
+  },
+  "two_level_plus_kn5": {
+   "weight_on_count_tier": 0.39,
+   "all": 5.271508597914588,
+   "clean": 5.444643516937394
+  },
+  "three_way_kn5": {
+   "weights_count_two_level_full": [
+    0.35000000000000003,
+    0.30000000000000004,
+    0.34999999999999987
+   ],
+   "all": 5.098136672722594,
+   "clean": 5.246392936668492
+  }
+ },
+ "a1_clean_tokens": {
+  "test_tokens": 321472,
+  "clean_test_tokens": 301006,
+  "two_level": {
+   "all": 5.476621638815459,
+   "clean": 5.618408402455582
+  },
+  "full_softmax": {
+   "all": 6.515776670841596,
+   "clean": 6.538151128789795
+  },
+  "full_softmax_plus_kn4": {
+   "weight_on_count_tier": 0.66,
+   "all": 5.462328313752271,
+   "clean": 5.586984820068891
+  },
+  "two_level_plus_kn4": {
+   "weight_on_count_tier": 0.35,
+   "all": 5.387103793124509,
+   "clean": 5.531851292392376
+  },
+  "three_way_kn4": {
+   "weights_count_two_level_full": [
+    0.35000000000000003,
+    0.5,
+    0.1499999999999999
+   ],
+   "all": 5.341733067603588,
+   "clean": 5.476375899325108
+  },
+  "full_softmax_plus_kn5": {
+   "weight_on_count_tier": 0.67,
+   "all": 5.3605548704564585,
+   "clean": 5.531239731213652
+  },
+  "two_level_plus_kn5": {
+   "weight_on_count_tier": 0.43,
+   "all": 5.312039776546275,
+   "clean": 5.488535037008672
+  },
+  "three_way_kn5": {
+   "weights_count_two_level_full": [
+    0.4,
+    0.45,
+    0.14999999999999997
+   ],
+   "all": 5.266827690914332,
+   "clean": 5.433180679984238
+  }
+ }
+}
