@@ -380,3 +380,100 @@ def test_state_feeder_with_tap_files_and_concatenation():
         g_fin, _ = StateFeeder(G, src, stale).windows(starts, 50)
         assert torch.equal(g_tap, g_ref) and torch.equal(g_cat[..., :5], g_fin) and torch.equal(g_cat[..., 5:], g_ref)
         assert torch.equal(st, st2)
+
+
+# ---- extensions: output-side projection, lagged attention memory -----------------------------------------------------
+def _fast_ext(IDX, dg, inject, mem, seed=0, d=32, L=2, T=48, m=8):
+    torch.manual_seed(seed)
+    f = LaggedHead(V, d, L, T, m, IDX, dg, True, 64, inject=inject, mem=mem).eval()
+    with torch.no_grad():
+        for n, p in f.named_parameters():
+            if p.dim() > 1 and not n.startswith("lm.emb"):
+                torch.nn.init.normal_(p, std=0.2)
+        torch.nn.init.normal_(f.lm.emb.weight, std=0.5)
+        f.pscale = 1.0                                         # test weights are O(0.2): let the heavy state matter
+    return f
+
+
+def _pipeline_ext(f, trunk, s, K, fam, heavy_stream=None):
+    G = stream_states(trunk, s if heavy_stream is None else heavy_stream, np.arange(V))
+    src, stale = nc.lag_sources(s, K, fam)
+    fd = StateFeeder(G, src, stale, 64, bp=nc.pred_story_start(s))
+    with torch.no_grad():
+        if f.mem:
+            g, st, g_all, allowed = fd.windows([0], len(s), memory=True)
+            inj = f.inputs(g, st, g_all, allowed)
+        else:
+            g, st = fd.windows([0], len(s))
+            inj = f.inputs(g, st)
+        return f.full_distribution(torch.from_numpy(s)[None], inj)[0].numpy()
+
+
+def test_default_model_is_unchanged_by_the_extensions(idx):
+    torch.manual_seed(5); a = LaggedHead(V, 32, 2, 48, 8, idx, 16, True)
+    torch.manual_seed(5); b = LaggedHead(V, 32, 2, 48, 8, idx, 16, True, inject="both", mem=True)
+    sa, sb = a.state_dict(), b.state_dict()
+    assert all(torch.equal(sa[k], sb[k]) for k in sa) and set(sb) - set(sa) == {"proj_out.weight", "proj_out.bias", "mproj.weight", "mproj.bias", "mem_type"}
+    rng = np.random.default_rng(0)
+    x = torch.from_numpy(np.stack([_stream(rng, 8)[:48] for _ in range(2)])); y = torch.roll(x, -1, 1)
+    g = torch.randn(2, 48, 16); st = torch.from_numpy(rng.integers(0, 9, size=(2, 48)))
+    with torch.no_grad():                                      # dict form with only the input part == tensor form
+        u = a.logp(x, y, a.inject(g, st))[0]
+        w = a.logp(x, y, a.inputs(g, st))[0]
+    assert torch.allclose(u, w, atol=1e-6)
+
+
+def test_memory_mask_of_the_feeder():
+    rng = np.random.default_rng(11)
+    s = np.r_[SEP, _stream(rng, 12, 1, 40)][:150]
+    G = rng.standard_normal((len(s), 4)).astype(np.float16)
+    bp = nc.pred_story_start(s)
+    for fam, K in (("S", 1), ("S", 4), ("P", 4), ("P", 8)):
+        src, stale = nc.lag_sources(s, K, fam)
+        for start in (0, 17, len(s) - 60):
+            g, st, g_all, allowed = StateFeeder(G, src, stale, 64, bp=bp).windows([start], 60, memory=True)
+            assert np.array_equal(g_all[0].numpy(), G[start:start + 60].astype(np.float32))
+            for t in range(60):
+                for i in range(60):
+                    want = src[start + t] >= 0 and bp[start + t] <= start + i <= src[start + t]
+                    assert bool(allowed[0, t, i]) == want
+                    if want:
+                        assert i <= t and s[start + i] != SEP   # never the future, never a separator row
+
+
+@pytest.mark.parametrize("inject,mem", [("out", False), ("both", False), ("in", True), ("both", True), ("none", True)])
+@pytest.mark.parametrize("fam,K", [("S", 1), ("S", 4), ("P", 4), ("P", 8)])
+def test_extensions_are_causal_proper_and_as_stale_as_scheduled(idx, inject, mem, fam, K):
+    rng = np.random.default_rng(12)
+    trunk = NeoTrunk(_tiny_teacher())
+    f = _fast_ext(idx, 32, inject, mem)
+    s = _stream(rng, 6, 1, 30)[:48]
+    base = _pipeline_ext(f, trunk, s, K, fam)
+    assert np.abs(np.log(np.exp(base).sum(-1))).max() < 1e-4                                 # sums to 1
+    assert np.abs(base - _pipeline_ext(f, trunk, s, K, fam, heavy_stream=np.where(s == SEP, SEP, 2))).max() > 1e-3   # heavy lane matters
+    for t0 in (5, 17, 30, 46):
+        s3 = s.copy(); s3[t0 + 1:] = rng.integers(0, V, size=len(s) - t0 - 1)               # later tokens and story boundaries changed
+        assert np.abs(_pipeline_ext(f, trunk, s3, K, fam)[:t0 + 1] - base[:t0 + 1]).max() < 1e-4
+    src, _ = nc.lag_sources(s, K, fam)
+    for c in (4, 12, 25):                                      # the heavy lane reads something else after position c
+        hs = s.copy(); hs[c + 1:] = np.where(s[c + 1:] == SEP, SEP, 2 + (s[c + 1:] + 11) % (V - 2))
+        out = _pipeline_ext(f, trunk, s, K, fam, heavy_stream=hs)
+        first = np.flatnonzero(src > c).min() if (src > c).any() else len(s)
+        assert (np.abs(out - base).max(1)[:first] < 1e-4).all() and first >= c + (1 if fam == "S" else K + 1)
+
+
+def test_extensions_sparse_loss_equals_full_loss(idx):
+    rng = np.random.default_rng(13)
+    f = _fast_ext(idx, 24, "both", True)
+    x = torch.from_numpy(np.stack([_stream(rng, 8)[:48] for _ in range(4)])); y = torch.roll(x, -1, 1)
+    g = torch.randn(4, 48, 24); g_all = torch.randn(4, 48, 24)
+    st = torch.from_numpy(rng.integers(0, 17, size=(4, 48)))
+    allowed = torch.from_numpy(rng.random((4, 48, 48)) < 0.3)
+    full = f.logp(x, y, f.inputs(g, st, g_all, allowed))
+    sp = f.logp_sparse(x, y, f.inputs(g, st, g_all, allowed), diagnostics=True)
+    assert torch.allclose(full[0], sp[0], atol=2e-5) and all(torch.equal(full[i], sp[i]) for i in (1, 3, 4, 5))
+    ps = [p for p in f.parameters() if p.requires_grad]
+    ga = torch.autograd.grad(-full[0].mean(), ps, allow_unused=True)
+    gb = torch.autograd.grad(-f.logp_sparse(x, y, f.inputs(g, st, g_all, allowed))[0].mean(), ps, allow_unused=True)
+    assert all(torch.allclose(u, w, atol=2e-6, rtol=1e-4) for u, w in zip(ga, gb) if u is not None)
+    assert ga[[n for n, _ in f.named_parameters()].index("mproj.weight")].abs().sum() > 0   # the memory is in the graph

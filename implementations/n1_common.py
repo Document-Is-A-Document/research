@@ -103,6 +103,14 @@ def story_start_index(stream, sep=SEP):
     return np.maximum.accumulate(np.where(start, np.arange(n), 0))
 
 
+def pred_story_start(stream, sep=SEP):
+    """bp[t] = first position of the story that contains the token predicted at input position t (p = t + 1);
+    for p = len(stream): a new story if the stream ends with SEP, else the last story."""
+    stream = np.asarray(stream)
+    b = story_start_index(stream, sep)
+    return np.append(b[1:], len(stream) if stream[-1] == sep else b[-1]).astype(np.int64)
+
+
 def lag_sources(stream, K, family, sep=SEP):
     """For every input position t of the stream (the model reads x_t and predicts x_{t+1}):
     src[t]   index of the stream position whose heavy state may be used, -1 if none;
@@ -111,9 +119,7 @@ def lag_sources(stream, K, family, sep=SEP):
     assert family in ("S", "P") and K >= 1
     stream = np.asarray(stream)
     n = len(stream)
-    b = story_start_index(stream, sep)
-    # story start of the predicted position p = t + 1 (for p = len(stream): a new story if the stream ends with SEP)
-    bp = np.append(b[1:], n if stream[-1] == sep else b[-1]).astype(np.int64)
+    bp = pred_story_start(stream, sep)
     p = np.arange(1, n + 1, dtype=np.int64)
     j = (p - bp) // K
     back = 1 if family == "S" else 2

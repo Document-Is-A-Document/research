@@ -9,6 +9,14 @@ a learned vector per staleness value (row 0 = "no heavy state"). Within a block 
 ONE vector, computed once per block; per token the fast lane only adds two cached vectors to its input, so its
 per-token arithmetic is that of the plain two-level model. With dg = 0 the class is exactly escape_lm.Head.
 
+Extensions used for the robustness checks of the result (off by default):
+  inject="out"/"both"  the block's projected state is (also) added to the FINAL hidden state, i.e. it shifts the logits
+                       directly; one more cached vector add per token.
+  mem=True             "lagged memory": the heavy state of EVERY position up to the lag source (same story) is an
+                       extra key/value slot of the fast lane's attention (read through each block's own key/value
+                       projections). The fast lane then sees all the heavy model knows about the text older than the
+                       lag, not just one vector per block. Per token: attention over up to T more keys per layer.
+
 logp()        same outputs as Head.logp (full vocabulary product at every position); reference implementation.
 logp_sparse() the same numbers with the vocabulary product evaluated only where it is needed: at positions whose
               target is outside the short list (training loss) and, with diagnostics, where the escape test fires.
@@ -18,13 +26,17 @@ import math
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from escape_lm import Head, batch_shortlists
 
 
 class LaggedHead(Head):
-    def __init__(self, V, d, L, T, m, IDX, dg=0, prior=True, max_stale=64, g_mean=None, g_std=None, adapter="linear", param="scaled"):
+    def __init__(self, V, d, L, T, m, IDX, dg=0, prior=True, max_stale=64, g_mean=None, g_std=None, adapter="linear", param="scaled",
+                 inject="in", mem=False):
         super().__init__(V, d, L, T, m, IDX, 0, prior)        # identical initialisation of the shared parameters
         self.dg, self.d, self.max_stale, self.adapter, self.param = dg, d, max_stale, adapter, param
+        self.inject_mode, self.mem = inject, bool(mem) and dg > 0
+        assert inject in ("in", "out", "both", "none")
         if dg:
             self.register_buffer("g_mean", torch.zeros(dg) if g_mean is None else torch.as_tensor(g_mean, dtype=torch.float32))
             self.register_buffer("g_std", torch.ones(dg) if g_std is None else torch.as_tensor(g_std, dtype=torch.float32))
@@ -44,6 +56,14 @@ class LaggedHead(Head):
                 nn.init.normal_(self.proj[2].weight, std=w_std); nn.init.zeros_(self.proj[2].bias)
             self.stale = nn.Embedding(max_stale + 1, d)
             nn.init.normal_(self.stale.weight, std=0.02)
+            # Extensions (off by default; created after everything else so the default model is unchanged):
+            if inject in ("out", "both"):                     # the block's state also added to the FINAL hidden state
+                self.proj_out = nn.Linear(dg, d)
+                nn.init.normal_(self.proj_out.weight, std=w_std); nn.init.zeros_(self.proj_out.bias)
+            if self.mem:                                      # every heavy state up to the lag boundary as attention memory
+                self.mproj = nn.Linear(dg, d)
+                nn.init.normal_(self.mproj.weight, std=w_std); nn.init.zeros_(self.mproj.bias)
+                self.mem_type = nn.Parameter(torch.randn(d) * 0.02)
 
     # ---- input side ----------------------------------------------------------------------------------------
     def project(self, g):
@@ -55,13 +75,51 @@ class LaggedHead(Head):
         has = (stale > 0)[..., None]
         return self.project(g) * has + self.stale(stale)
 
+    def inputs(self, g, stale, g_all=None, allowed=None):
+        """Everything the fast lane receives from the heavy lane for one batch of windows, as a dict for hidden():
+        "in"   [B,T,d]  added to the input (projected block state if inject is in/both, always the staleness embedding)
+        "out"  [B,T,d]  added to the final hidden state (inject out/both)
+        "mem"  [B,T,d], "mask" [B,T,2T]  (mem=True) one memory slot per window position holding that position's own
+               heavy state; query t may attend to slot i only if allowed[b,t,i] (slot not newer than the lag source
+               of t and in the same story), and to the ordinary positions <= t."""
+        has = (stale > 0)[..., None]
+        out = {"in": self.stale(stale) + (self.project(g) * has if self.inject_mode in ("in", "both") else 0.0)}
+        if self.inject_mode in ("out", "both"):
+            out["out"] = self.proj_out((g - self.g_mean) / self.g_std) * self.pscale * has
+        if self.mem:
+            B, T_ = stale.shape
+            out["mem"] = (self.mproj((g_all - self.g_mean) / self.g_std) * self.pscale
+                          + self.lm.pos(torch.arange(T_))[None] + self.mem_type)
+            causal = torch.ones(T_, T_, dtype=torch.bool).tril()
+            out["mask"] = torch.cat([allowed, causal[None].expand(B, -1, -1)], 2)
+        return out
+
+    @staticmethod
+    def _block_mem(blk, x, mem, mask):
+        """tiny_lm.Block.forward with extra keys/values: the memory slots, read through the block's own key/value
+        projections; mask [B,T,M+T] True = may attend."""
+        B, T_, D = x.shape
+        H = blk.h
+        q, k, v = blk.qkv(blk.n1(x)).view(B, T_, 3, H, D // H).permute(2, 0, 3, 1, 4)
+        _, km, vm = blk.qkv(blk.n1(mem)).view(B, mem.shape[1], 3, H, D // H).permute(2, 0, 3, 1, 4)
+        a = F.scaled_dot_product_attention(q, torch.cat([km, k], 2), torch.cat([vm, v], 2), attn_mask=mask[:, None])
+        x = x + blk.o(a.transpose(1, 2).reshape(B, T_, D))
+        return x + blk.f2(F.gelu(blk.f1(blk.n2(x))))
+
     def hidden(self, x, inj=None):
+        """inj: None, a tensor [B,T,d] added to the input, or the dict made by inputs()."""
         h = self.lm.emb(x) + self.lm.pos(torch.arange(x.shape[1]))[None]
-        if inj is not None:
-            h = h + inj
+        if inj is None or torch.is_tensor(inj):
+            if inj is not None:
+                h = h + inj
+            for b in self.lm.blocks:
+                h = b(h)
+            return self.lm.nf(h)
+        h = h + inj["in"]
         for b in self.lm.blocks:
-            h = b(h)
-        return self.lm.nf(h)
+            h = self._block_mem(b, h, inj["mem"], inj["mask"]) if "mem" in inj else b(h)
+        h = self.lm.nf(h)
+        return h + inj["out"] if "out" in inj else h
 
     def shortlists(self, x):
         cand, feat, lev = batch_shortlists(x.numpy(), self.m, self.V, *self.IDX)
@@ -151,12 +209,13 @@ class StateFeeder:
     position) or an int array stream position -> row (n1_common.tap_rows, for states stored only at lag sources).
     windows(starts, T) -> (g [B,T,dg] float32, stale [B,T] int64) for the input positions start .. start+T-1."""
 
-    def __init__(self, Gs, src, stale, max_stale=64, rowmaps=None):
+    def __init__(self, Gs, src, stale, max_stale=64, rowmaps=None, bp=None):
         self.Gs = list(Gs) if isinstance(Gs, (list, tuple)) else [Gs]
         self.rowmaps = list(rowmaps) if rowmaps is not None else [None] * len(self.Gs)
         self.G = self.Gs[0]
         self.src, self.stale = src, np.minimum(stale, max_stale)
         self.dg = int(sum(G.shape[1] for G in self.Gs))
+        self.bp = bp                                           # story start of each predicted position (memory mask)
 
     def rows(self, pos):
         """states [len(pos), dg] float32 of the stream positions pos (sorted; all must be stored)."""
@@ -170,15 +229,29 @@ class StateFeeder:
             c += G.shape[1]
         return out
 
-    def windows(self, starts, T):
+    def windows(self, starts, T, memory=False):
+        """memory=True also returns g_all [B,T,dg] (the heavy state of every window position; one state file whose
+        rows are stream positions) and allowed [B,T,T] bool: query t may read the state of window position i iff
+        that position is not newer than the lag source of t and lies in the story of the token t predicts."""
         B = len(starts)
         g = np.zeros((B, T, self.dg), dtype=np.float32)
         st = np.zeros((B, T), dtype=np.int64)
+        if memory:
+            assert len(self.Gs) == 1 and self.rowmaps[0] is None and self.bp is not None
+            g_all = np.zeros((B, T, self.dg), dtype=np.float32)
+            allowed = np.zeros((B, T, T), dtype=bool)
         for r, s in enumerate(starts):
             s = int(s)
             sr = self.src[s:s + T]
             st[r] = self.stale[s:s + T]
             ok = sr >= 0
+            if memory:
+                blk = np.asarray(self.G[s:s + T]).astype(np.float32)
+                g_all[r] = blk
+                i_abs = s + np.arange(T)
+                allowed[r] = (i_abs[None, :] <= sr[:, None]) & (i_abs[None, :] >= self.bp[s:s + T, None])
             if ok.any():
                 g[r, ok] = self.rows(sr[ok])                   # one contiguous read per window and state file
+        if memory:
+            return torch.from_numpy(g), torch.from_numpy(st), torch.from_numpy(g_all), torch.from_numpy(allowed)
         return torch.from_numpy(g), torch.from_numpy(st)

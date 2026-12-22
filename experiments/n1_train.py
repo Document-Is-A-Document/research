@@ -4,6 +4,8 @@ GPT-2-compact tokens.
 
   python experiments/n1_train.py NAME fam=S|P|none K=8 teacher=28M [d=128 L=2 m=64 prior=1 tokens=4e7 seed=0 lr=3e-3
          bs=64 T=128 n_index=2e8 n_grad=2e7 n_slice=2e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
+     inject    in (default) | out | both | none: where the block's projected state is added (input, final hidden state)
+     mem=1     lagged attention memory: the heavy state of every position up to the lag source is an attention slot
      param     scaled (default) | plain: parametrisation of the projection, see lagged_lm.LaggedHead
      state     which heavy state: final (ln_f output, the default), tap6 / tap4 (residual stream after that block; only
                for K = 8, 16, 32), a concatenation such as final+tap6, or zero (CONTROL: the lag schedule and the
@@ -27,7 +29,7 @@ import json, math, os, sys, time
 NAME = sys.argv[1]
 A = dict(fam="none", K=1, teacher="28M", d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128,
          n_index=2e8, n_grad=2e7, n_slice=2e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64, state="final",
-         param="scaled", stop_after=0, val_every=1000,
+         param="scaled", stop_after=0, val_every=1000, inject="in", mem=0,
          machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -84,7 +86,7 @@ if LAG:
                 assert G.shape[0] == n_rows
                 Gs.append(G); rms.append(rowmap)
         src, stale = nc.lag_sources(stream, K, FAM)
-        feed[nm] = StateFeeder(Gs, src, stale, int(A["max_stale"]), rms)
+        feed[nm] = StateFeeder(Gs, src, stale, int(A["max_stale"]), rms, nc.pred_story_start(stream))
     dg = feed["grad"].dg
     rs = np.random.RandomState(12345)                          # fixed statistics of the heavy state at lag-source positions
     pos = feed["grad"].src[rs.randint(0, len(train), 400_000)]
@@ -93,7 +95,10 @@ if LAG:
     g_mean, g_std = sample.mean(0), sample.std(0) + 1e-6
     rms_sample = sample[:4096].copy()
     del sample
-model = LaggedHead(V, d, L, T, M_, IDX, dg, bool(int(A["prior"])), int(A["max_stale"]), g_mean, g_std, A["adapter"], A["param"])
+MEM = bool(int(A["mem"])) and LAG
+EXT = MEM or A["inject"] != "in"                                # extensions: output-side projection / lagged attention memory
+model = LaggedHead(V, d, L, T, M_, IDX, dg, bool(int(A["prior"])), int(A["max_stale"]), g_mean, g_std, A["adapter"], A["param"],
+                   A["inject"], MEM)
 params = [p for p in model.parameters() if p.requires_grad]
 opt = torch.optim.AdamW(params, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
 steps = int(A["tokens"] / (BS * T)); warm = min(500, steps // 10)
@@ -105,14 +110,20 @@ def batch(stream_t, starts, nm, mode="normal"):
     x = torch.stack([stream_t[s:s + T] for s in starts]); y = torch.stack([stream_t[s + 1:s + T + 1] for s in starts])
     inj = None
     if LAG:
-        g, st = feed[nm].windows(starts, T)
+        g_all = allowed = None
+        if MEM:
+            g, st, g_all, allowed = feed[nm].windows(starts, T, memory=True)
+        else:
+            g, st = feed[nm].windows(starts, T)
         if CTL:                                                # control run: schedule and staleness embedding, but no heavy information
             g = torch.zeros_like(g)
         if mode == "removed":                                  # diagnostic: the fast lane is told there is no heavy state
             st = torch.zeros_like(st)
+            allowed = None if allowed is None else torch.zeros_like(allowed)
         elif mode == "other_story":                            # diagnostic: heavy states of windows ~1,000 tokens away
             g = torch.roll(g, 16, 0)
-        inj = model.inject(g, st)
+            g_all = None if g_all is None else torch.roll(g_all, 16, 0)
+        inj = model.inputs(g, st, g_all, allowed) if EXT else model.inject(g, st)
     return x, y, inj
 
 

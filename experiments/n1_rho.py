@@ -100,7 +100,9 @@ if len(fl) > 1:
     OUT["seed_noise_fast_lane_alone_bits_per_byte"] = {"values": dict(zip(fl, v)), "max_minus_min": float(max(v) - min(v))}
 for n, R in sorted(lag.items(), key=lambda kv: (kv[1]["args"]["fam"], int(kv[1]["args"]["K"]), kv[0])):
     a = R["args"]
-    e = {"family": a["fam"], "K": int(a["K"]), "seed": int(a["seed"]), "state": a.get("state", "final"), "adapter": a["adapter"],
+    variant = a.get("state", "final") + ("" if a["adapter"] == "linear" else " " + a["adapter"]) \
+        + ("" if a.get("inject", "in") == "in" else " inject=" + a["inject"]) + (" memory" if int(a.get("mem", 0)) else "")
+    e = {"family": a["fam"], "K": int(a["K"]), "seed": int(a["seed"]), "state": a.get("state", "final"), "adapter": a["adapter"], "variant": variant,
          "staleness_range": [1, int(a["K"])] if a["fam"] == "S" else [int(a["K"]) + 1, 2 * int(a["K"])],
          "bits_per_byte": {"all": bpb(story[n]), "strict": bpb(story[n], strict)},
          "rho": {"all": rho_of(f0, story[n], t_story), "strict": rho_of(f0, story[n], t_story, strict)},
@@ -192,7 +194,7 @@ L.append("| run | family | K | staleness | state | bits/byte all | strict | rho 
 L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
 for n, e in OUT["runs"].items():
     ws = e.get("tokens_with_heavy_state", {}).get("rho")
-    L.append(f"| {n} | {e['family']} | {e['K']} | {e['staleness_range'][0]}-{e['staleness_range'][1]} | {e['state']}{'' if e['adapter'] == 'linear' else ' ' + e['adapter']} | "
+    L.append(f"| {n} | {e['family']} | {e['K']} | {e['staleness_range'][0]}-{e['staleness_range'][1]} | {e['variant']} | "
              f"{e['bits_per_byte']['all']:.4f} | {e['bits_per_byte']['strict']:.4f} | "
              f"{e['rho']['all']:.3f} [{e['rho_95ci_story_bootstrap']['all'][0]:.3f}, {e['rho_95ci_story_bootstrap']['all'][1]:.3f}] | "
              f"{e['rho']['strict']:.3f} [{e['rho_95ci_story_bootstrap']['strict'][0]:.3f}, {e['rho_95ci_story_bootstrap']['strict'][1]:.3f}] | "
