@@ -247,11 +247,12 @@ def test_candidate_scores_match_dense_product_forward_and_gradients():
     N, d, V, K, Kall, m = 50, 96, 300, 6, 9, 11
     idx = torch.stack([torch.randperm(d)[:Kall] for _ in range(N)]).int()
     val = torch.rand(N, Kall, requires_grad=True)
-    ET = torch.randn(d, V, requires_grad=True)
+    EC = torch.randn(V, d, requires_grad=True)
+    ET = EC.t()
     cand = torch.stack([torch.randperm(V)[:m] for _ in range(N)])
     w = torch.randn(N, m)
-    zc = S.CandFn.apply(idx, val, ET, cand, K)
-    g1 = torch.autograd.grad((zc * w).sum() + (zc ** 2).sum(), [val, ET])
+    zc = S.CandFn.apply(idx, val, EC, cand, K)
+    g1 = torch.autograd.grad((zc * w).sum() + (zc ** 2).sum(), [val, EC])
     # reference: dense product, forward value from the first K columns, gradient to all Kall (straight-through)
     xf = torch.zeros(N, d).scatter(1, idx[:, :K].long(), val[:, :K])
     xa = torch.zeros(N, d).scatter(1, idx.long(), val)
@@ -266,7 +267,7 @@ def test_candidate_scores_match_dense_product_forward_and_gradients():
     ref_gET = torch.zeros(d, V)
     for n in range(N):
         ref_gET[:, cand[n]] += xfd[n][:, None] * gz[n][None, :]
-    assert torch.allclose(g1[1], ref_gET, rtol=1e-3, atol=1e-4)
+    assert torch.allclose(g1[1], ref_gET.t(), rtol=1e-3, atol=1e-4)
 
 
 def test_int8_engine_computes_the_dequantised_model():

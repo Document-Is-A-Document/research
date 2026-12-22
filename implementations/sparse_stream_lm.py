@@ -408,7 +408,8 @@ def _affine(a, g, c, out):
 @njit(cache=True)
 def _cand_scores(ET, idx, val, K, cand, m, zc):
     """zc[c] = sum_{j<K} val[j] * ET[idx[j], cand[c]] for c < m: the output rows of the active units read only at
-    the m candidate columns (m*K scalar reads). ET float32 or int8 rows (row scales folded into val by the caller)."""
+    the m candidate columns (m*K scalar reads). ET [d, V] float32 or int8 rows (row scales folded into val by the
+    caller). Used by the 'direct' head, whose tail needs whole rows of ET."""
     for c in range(m):
         zc[c] = _F0
     for j in range(K):
@@ -416,6 +417,19 @@ def _cand_scores(ET, idx, val, K, cand, m, zc):
         v = val[j]
         for c in range(m):
             zc[c] += np.float32(row[cand[c]]) * v
+
+
+@njit(cache=True)
+def _cand_scores_v(EC, idx, val, K, cand, m, zc):
+    """zc[c] = sum_{j<K} val[j] * EC[cand[c], idx[j]]: the same m*K scalar reads from a matrix stored with one row
+    per vocabulary entry (EC [V, d]), so that the K reads of a candidate fall into one 4 kB row instead of K
+    different rows. Used by the 'hybrid' head, which never needs a whole row of a unit. EC float32 or int8."""
+    for c in range(m):
+        row = EC[cand[c]]
+        z = _F0
+        for j in range(K):
+            z += np.float32(row[idx[j]]) * val[j]
+        zc[c] = z
 
 
 # ------------------------------------------------------------------------------------------ batch kernels
@@ -694,37 +708,69 @@ def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab,
 
 
 @njit(parallel=True, cache=True)
-def k_cand_fwd(idx, val, ET, cand, K, ZC, nt):
-    """ZC[n, c] = sum_{j<K} val[n,j] ET[idx[n,j], cand[n,c]]."""
+def k_cand_fwd(idx, val, EC, cand, K, ZC, nt):
+    """ZC[n, c] = sum_{j<K} val[n,j] EC[cand[n,c], idx[n,j]]   (EC [V, d])."""
     N = idx.shape[0]
     m = cand.shape[1]
     for p in prange(nt):
         for n in range(p * N // nt, (p + 1) * N // nt):
-            _cand_scores(ET, idx[n], val[n], K, cand[n], m, ZC[n])
+            _cand_scores_v(EC, idx[n], val[n], K, cand[n], m, ZC[n])
+
+
+@njit(cache=True)
+def k_sort_cands(cand, V, nt):
+    """counting sort of the (position, slot) pairs by candidate token: row_start [V+1], order_n, order_c, bounds."""
+    N, m = cand.shape
+    row_start = np.zeros(V + 1, dtype=np.int64)
+    for n in range(N):
+        for c in range(m):
+            row_start[cand[n, c] + 1] += 1
+    for r in range(V):
+        row_start[r + 1] += row_start[r]
+    fill = row_start[:V].copy()
+    order_n = np.empty(N * m, dtype=np.int32)
+    order_c = np.empty(N * m, dtype=np.int32)
+    for n in range(N):
+        for c in range(m):
+            r = cand[n, c]
+            q = fill[r]
+            order_n[q] = n
+            order_c[q] = c
+            fill[r] = q + 1
+    bounds = np.zeros(nt + 1, dtype=np.int64)
+    r = 0
+    for p in range(1, nt):
+        target = p * N * m // nt
+        while r < V and row_start[r] < target:
+            r += 1
+        bounds[p] = r
+    bounds[nt] = V
+    return row_start, order_n, order_c, bounds
 
 
 @njit(parallel=True, cache=True)
-def k_cand_bwd(idx, ET, cand, G, gval, gET, row_start, order_n, order_v, bounds, nt):
-    """backward of k_cand_fwd: gval for every input column; gET only at the (unit, candidate) entries that were read."""
+def k_cand_bwd(idx, val, EC, cand, G, K, gval, gEC, row_start, order_n, order_c, bounds, nt):
+    """backward of k_cand_fwd: gval for every input column (band included); gEC only at the (candidate, unit)
+    entries that were read (rows of gEC are split between the threads by candidate token: no write conflicts)."""
     N, Kall = idx.shape
     m = cand.shape[1]
     for p in prange(nt):
         for n in range(p * N // nt, (p + 1) * N // nt):
             for j in range(Kall):
-                row = ET[idx[n, j]]
-                s = _F0
-                for c in range(m):
-                    s += G[n, c] * row[cand[n, c]]
-                gval[n, j] = s
+                gval[n, j] = _F0
+            for c in range(m):
+                row = EC[cand[n, c]]
+                g = G[n, c]
+                for j in range(Kall):
+                    gval[n, j] += g * row[idx[n, j]]
     for p in prange(nt):
         for r in range(bounds[p], bounds[p + 1]):
-            grow = gET[r]
+            grow = gEC[r]
             for q in range(row_start[r], row_start[r + 1]):
                 n = order_n[q]
-                v = order_v[q]
-                if v != _F0:
-                    for c in range(m):
-                        grow[cand[n, c]] += v * G[n, c]
+                g = G[n, order_c[q]]
+                for j in range(K):
+                    grow[idx[n, j]] += val[n, j] * g
 
 
 @njit(parallel=True, cache=True)
@@ -873,27 +919,27 @@ class AttnFn(torch.autograd.Function):
 
 
 class CandFn(torch.autograd.Function):
-    """(idx [N,Kall], val [N,Kall], ET [d, V], cand [N, m] int64, K) -> ZC [N, m] = sum_{j<K} val_j ET[idx_j, cand]."""
+    """(idx [N,Kall], val [N,Kall], EC [V, d], cand [N, m] int64, K) -> ZC [N, m] = sum_{j<K} val_j EC[cand, idx_j]."""
 
     @staticmethod
-    def forward(ctx, idx, val, ET, cand, K):
+    def forward(ctx, idx, val, EC, cand, K):
         N, m = cand.shape
         ZC = np.empty((N, m), dtype=np.float32)
-        k_cand_fwd(_np(idx), np.ascontiguousarray(_np(val)), _np(ET), _np(cand), K, ZC, get_num_threads())
-        ctx.save_for_backward(idx, val, ET, cand)
+        k_cand_fwd(_np(idx), np.ascontiguousarray(_np(val)), _np(EC), _np(cand), K, ZC, get_num_threads())
+        ctx.save_for_backward(idx, val, EC, cand)
         ctx.K = K
         return torch.from_numpy(ZC)
 
     @staticmethod
     def backward(ctx, G):
-        idx, val, ET, cand = ctx.saved_tensors
+        idx, val, EC, cand = ctx.saved_tensors
         nt = get_num_threads()
-        ix = _np(idx); vl = np.ascontiguousarray(_np(val))
-        row_start, order_n, order_v, bounds = k_sort_pairs(ix, vl, ET.shape[0], ctx.K, nt)
+        ix = _np(idx); vl = np.ascontiguousarray(_np(val)); cd = _np(cand)
+        row_start, order_n, order_c, bounds = k_sort_cands(cd, EC.shape[0], nt)
         gval = np.empty(ix.shape, dtype=np.float32)
-        gET = np.zeros(tuple(ET.shape), dtype=np.float32)
-        k_cand_bwd(ix, _np(ET), _np(cand), np.ascontiguousarray(_np(G)), gval, gET, row_start, order_n, order_v, bounds, nt)
-        return None, torch.from_numpy(gval), torch.from_numpy(gET), None, None
+        gEC = np.zeros(tuple(EC.shape), dtype=np.float32)
+        k_cand_bwd(ix, vl, _np(EC), cd, np.ascontiguousarray(_np(G)), ctx.K, gval, gEC, row_start, order_n, order_c, bounds, nt)
+        return None, torch.from_numpy(gval), torch.from_numpy(gEC), None, None
 
 
 def topk_mask(r, k):
@@ -1099,10 +1145,10 @@ class SparseHead(nn.Module):
     head='direct':  logits = sum_j xf_j ET[i_j], escape = sum_j xf_j esc_w[i_j] + esc_b   (ET [d, V], rows = units;
                     untied from the input embedding)
     head='lowrank': h = LayerNorm(sum_j xf_j Wout[i_j]) in R^de, logits = E_out h, escape = esc(h).
-    head='hybrid':  candidates and escape as 'direct' (the direct rows are read only at the candidate columns, in
-                    training too), the rest of the vocabulary as 'lowrank' (computed only when the escape can win).
-                    Training cost no longer grows with V times the number of units read, so the final read can be
-                    wide (kf)."""
+    head='hybrid':  candidates scored as in 'direct' but from a matrix EC [V, d] stored with one row per vocabulary
+                    entry and read only at (candidate, active unit) entries, in training too; escape as 'direct';
+                    the rest of the vocabulary as 'lowrank' (computed only when the escape can win). Training
+                    cost no longer grows with V times the number of units read, so the final read can be wide (kf)."""
 
     def __init__(self, V, d, L, T, m, IDX, k, prior=True, head="direct", de=128, out_bias=False, **core_kw):
         super().__init__()
@@ -1114,8 +1160,11 @@ class SparseHead(nn.Module):
         kf = self.core.kf
         zbar = 2.6 if kf * 32 <= d else 2.0                  # typical selected value (smaller when more units are read)
         assert head in ("direct", "lowrank", "hybrid")
-        if head in ("direct", "hybrid"):
+        if head == "direct":
             self.ET = nn.Parameter(torch.randn(d, V) * (0.23 / (math.sqrt(kf) * zbar)))
+        if head == "hybrid":                                 # one row per vocabulary entry: read only at candidates
+            self.EC = nn.Parameter(torch.randn(V, d) * (0.23 / (math.sqrt(kf) * zbar)))
+        if head in ("direct", "hybrid"):
             self.esc_w = nn.Parameter(torch.randn(d, 1) * (0.23 / (math.sqrt(kf) * zbar)))
             self.esc_b = nn.Parameter(torch.zeros(1))
         if head in ("lowrank", "hybrid"):
@@ -1149,7 +1198,7 @@ class SparseHead(nn.Module):
                     z = z + self.bout
                 zc = z.gather(2, cand)
             else:
-                zc = CandFn.apply(i_f, v_f, self.ET, cand.view(B * T, self.m), k).view(B, T, self.m)
+                zc = CandFn.apply(i_f, v_f, self.EC, cand.view(B * T, self.m), k).view(B, T, self.m)
                 if self.bout is not None:
                     zc = zc + self.bout[cand]
         head = torch.log_softmax(torch.cat([zc + self.a * feat + self.off[lev], e], -1), -1)

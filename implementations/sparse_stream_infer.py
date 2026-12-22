@@ -20,7 +20,8 @@ Use:  W = load_sparse(model)                      # or load_sparse(model, quant=
 import math
 import numpy as np
 from numba import njit
-from sparse_stream_lm import _topk, _read_one, _read_scores, _axpy_rows, _scores, _softmax, _mix, _affine, _cand_scores
+from sparse_stream_lm import (_topk, _read_one, _read_scores, _axpy_rows, _scores, _softmax, _mix, _affine, _cand_scores,
+                              _cand_scores_v)
 from tiny_infer_fast import _cands_fast, _argmax, _tail_wins, _dot, _full_logits, _tail_screened, NO_SCREEN, prepare_screen
 
 N_CORE = 27          # number of leading entries of a load_sparse tuple that describe the core (the rest is the head)
@@ -302,9 +303,10 @@ def generate_sparse_lowrank(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, stric
 @njit
 def generate_sparse_hybrid(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm,
                            Wo, so, ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb,
-                           ET, sE, bout, esc_w, esc_b, a_, off, Wout, sWout, lnow, lnob, Eout, EoutT,
+                           EC, sEC, bout, esc_w, esc_b, a_, off, Wout, sWout, lnow, lnob, Eout, EoutT,
                            ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
-    """As generate_sparse, for head='hybrid': candidates and escape from the direct rows (m*kf + kf scalar reads);
+    """As generate_sparse, for head='hybrid': candidates from EC [V, d] read at the (candidate, active unit) entries
+    (m*kf scalar reads; sEC: one scale per vocabulary row for int8 rows, or empty), escape from esc_w (kf reads);
     only when the escape can win, the kf rows of Wout are summed and normalised into a dense de-vector and the
     rest of the vocabulary is scored by the V x de product (int8-screened with Qt, sw, cw = prepare_screen(Eout))."""
     L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
@@ -335,10 +337,14 @@ def generate_sparse_hybrid(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict
             continue
         _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                     stamp, t, cand, feat, lev)
-        e = _head_scores(ET, sE, esc_w, fi, fv, kf, cand, m, zc, vq) + esc_b
+        e = esc_b
+        for j in range(kf):
+            e += esc_w[fi[j]] * fv[j]
+        _cand_scores_v(EC, fi, fv, kf, cand, m, zc)
         best, bv = cand[0], _NEG
         for c in range(m):
-            v = (zc[c] + bout[cand[c]]) + a_ * feat[c] + off[lev[c]]
+            zz = zc[c] if sEC.shape[0] == 0 else zc[c] * sEC[cand[c]]
+            v = (zz + bout[cand[c]]) + a_ * feat[c] + off[lev[c]]
             if v > bv:
                 bv, best = v, cand[c]
         if (e > bv and tail_mode == 0) or tail_mode == 1:
@@ -386,8 +392,10 @@ def load_sparse(model, quant=None):
     L = c.L
     noscale = lambda n: np.zeros((n, 0), dtype=np.float32)
     mats = {"Wqk": st(c.Wqk), "Wo": st(c.Wo), "W1": st(c.W1), "W2": st(c.W2)}
-    if model.head in ("direct", "hybrid"):
+    if model.head == "direct":
         mats["ET"] = g(model.ET)
+    if model.head == "hybrid":
+        mats["ET"] = g(model.EC)                                       # [V, d]: quantised per vocabulary row
     if model.head in ("lowrank", "hybrid"):
         mats["Wout"] = g(model.Wout)
     if quant == "int8":
@@ -434,7 +442,7 @@ def dequantised_state(model):
     import torch
     sd = {n: v.clone() for n, v in model.state_dict().items()}
     for n in sd:
-        if n in ("ET", "Wout") or n.split(".")[:2] in (["core", "Wqk"], ["core", "Wo"], ["core", "W1"], ["core", "W2"]):
+        if n in ("ET", "EC", "Wout") or n.split(".")[:2] in (["core", "Wqk"], ["core", "Wo"], ["core", "W1"], ["core", "W2"]):
             Q, s = _quant_rows(sd[n].numpy())
             sd[n] = torch.from_numpy(Q.astype(np.float32) * s[..., None])
     return sd
