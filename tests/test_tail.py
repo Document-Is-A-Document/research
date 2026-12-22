@@ -117,3 +117,71 @@ def test_tail_engine_matches_pytorch_exact_greedy(kind, fixed):
                     x = torch.tensor([ref2]); ref2.append(int(model.logp(x, torch.zeros_like(x))["head_tok"][0, -1]))
             assert list(out2) == ref2 and nt2 == 0
     assert 0 < n_tail < 6 * (T - 5)                            # both branches exercised
+
+
+# ---- worker p8 (EXP-08): the faster count-tail decoder -----------------------------------------------------
+@pytest.mark.parametrize("kind,fixed", [("unigram", False), ("bigram", False), ("unigram", True), ("bigram", True)])
+def test_fast_tail_engine_matches_pytorch_exact_greedy_and_reference_engine(kind, fixed):
+    import tiny_infer_fast as tf
+    model, IDX, TAB, rng = _random_model(4, kind, fixed)
+    V, T, m = model.V, 32, model.m
+    E = tf.prepare_index_escape(*IDX)
+    n_tail = 0
+    for trial in range(6):
+        with torch.no_grad():
+            model.esc.bias.fill_(12.0 if trial % 2 else -12.0)
+            if fixed:
+                model.a.fill_(0.3 if trial % 2 else 3.0)
+        W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+        FW = tf.prepare(W, packed=bool(trial % 3))
+        prompt = rng.integers(0, V, size=5).astype(np.int64)
+        mode = 1 if fixed else 0
+        out, ncmp, ntail = tt.generate_tail_fast(prompt, T - 5, m, mode, *FW, heads, ew, eb, a, off, *E, *TAB)
+        n_tail += ntail
+        ref = list(prompt); ref_tail = 0
+        with torch.no_grad():
+            for _ in range(T - 5):
+                x = torch.tensor([ref]); r = model.logp(x, torch.zeros_like(x))
+                ref.append(int(r["exact_tok"][0, -1])); ref_tail += int(r["tail_wins"][0, -1])
+        assert list(out) == ref and ntail == ref_tail                      # PyTorch exact greedy
+        o_ref, c_ref, t_ref = tt.generate_tail(prompt, T - 5, m, mode, *W, heads, ew, eb, a, off, *IDX, *TAB)
+        assert (out == o_ref).all() and ncmp == c_ref and ntail == t_ref   # reference engine, incl. the counters
+        if not fixed:
+            out2, _, nt2 = tt.generate_tail_fast(prompt, T - 5, m, 2, *FW, heads, ew, eb, a, off, *E, *TAB)
+            ref2 = list(prompt)
+            with torch.no_grad():
+                for _ in range(T - 5):
+                    x = torch.tensor([ref2]); ref2.append(int(model.logp(x, torch.zeros_like(x))["head_tok"][0, -1]))
+            assert list(out2) == ref2 and nt2 == 0
+    assert 0 < n_tail < 6 * (T - 5)
+
+
+def test_fast_tail_engine_real_sized_vocabulary_bigram():
+    """vocabulary 8,192, m = 64, d = 128, one layer: fast decoder == PyTorch exact greedy, tail tokens emitted."""
+    import tiny_infer_fast as tf
+    torch.manual_seed(5)
+    rng = np.random.default_rng(5)
+    V, d, L, T, m = 8192, 128, 1, 64, 64
+    train = _zipf_tokens(rng, V, 300000)
+    IDX = build_index(train, V)
+    TAB = build_tail_table(train, V, "bigram", m + 1)
+    model = TailHead(V, d, L, T, m, IDX, TAB, mem_in=0, prior=True).eval()
+    for n, p in model.named_parameters():
+        if p.dim() > 1:
+            torch.nn.init.normal_(p, std=0.08)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); E = tf.prepare_index_escape(*IDX)
+    n_tail = 0
+    for trial in range(3):
+        with torch.no_grad():
+            model.esc.bias.fill_((0.0, 6.0, 12.0)[trial])
+        eb = np.float32(model.esc.bias.item())
+        prompt = train[1000 * trial:1000 * trial + 8].astype(np.int64)
+        out, ncmp, ntail = tt.generate_tail_fast(prompt, T - 8, m, 0, *FW, heads, ew, eb, a, off, *E, *TAB)
+        x = torch.from_numpy(out[None, :-1])
+        with torch.no_grad():
+            r = model.logp(x, torch.zeros_like(x))
+        assert (r["exact_tok"][0, 7:].numpy() == out[8:]).all()
+        assert int(r["tail_wins"][0, 7:].sum()) == ntail
+        n_tail += ntail
+    assert n_tail > 0
