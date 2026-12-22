@@ -77,7 +77,6 @@ def build_store(dl):
 
 S_self, n_seq = build_store(store_docs)
 S_full, n_seq_full = build_store(store_full)
-seq = [0] * n_seq
 print(tag, split, "docs", len(docs), "with an identical prompt in the store:", int(has_twin.sum()), "store docs", len(store_docs), "of", len(store_full),
       "store tokens", n_seq, "of", n_seq_full, flush=True)
 
