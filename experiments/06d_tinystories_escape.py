@@ -135,7 +135,10 @@ print(NAME, "core", n_core, "total", n_total, "steps", steps, flush=True)
 if int(A["eval_only"]):
     model.load_state_dict(torch.load(ckpt, map_location="cpu"))
     if os.path.exists(out_path):
-        R["curve"] = json.load(open(out_path)).get("curve", [])
+        _old = json.load(open(out_path))
+        R["curve"] = _old.get("curve", [])
+        if "train_seconds" in _old:
+            R["train_seconds"] = _old["train_seconds"]
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
