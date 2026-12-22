@@ -60,7 +60,9 @@ for dom in ("d1", "d2", "d3"):
     Sd["a_two_level"] = a
     Sd["a_full_softmax"] = fa
     P("")
-    P("| added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (large) | e write + FT | e write + 6 scalars |")
+    P(f"Fine-tuning budgets (gradient tokens): 1e5 added -> 1e5 (1 epoch) / 1e6 (10 epochs); 1e6 -> 1e6 / 4e6; 1e7 -> 1e7 (1 epoch). "
+      f"e: 1e5, 1e6, 1e6 gradient tokens on the last 20% of the text.\n")
+    P("| added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (small / large budget) | e write + FT | e write + 6 scalars |")
     P("|---|---|---|---|---|---|---|---|---|---|")
     budgets = {100_000: (100_000, 1_000_000), 1_000_000: (1_000_000, 4_000_000), 10_000_000: (None, 10_000_000), 50_000_000: (None, None)}
     eG = {100_000: 100_000, 1_000_000: 1_000_000, 10_000_000: 1_000_000}
@@ -77,7 +79,7 @@ for dom in ("d1", "d2", "d3"):
         e = FT.get(f"{dom}_e_two_N{sz(N)}_G{sz(eG[N])}") if N in eG else None
         es = FT.get(f"{dom}_e_scalars_N{sz(N)}_G1e5") if N in eG else None
         c = lambda x, k="final": cell(x[k]) if x and k in x else "-"
-        P(f"| {sz(N)} | {cell(r['b_added'])} | {cell(r['c_replaced'])} | {c(d1)} | {c(d2)} | {c(f1)} | {c(f2)} | {c(d2, 'final_then_write')} | {c(e)} | {c(es)} |")
+        P(f"| {sz(N)} | {cell(r['b_added'])} | {cell(r['c_replaced'])} | {c(d1)} | {c(d2)} | {c(f1)} | {c(f2)} | {c(d1, 'final_then_write')} / {c(d2, 'final_then_write')} | {c(e)} | {c(es)} |")
         row = {"added_tokens": N, "a": a["domain_eval"]["bpb"], "b": r["b_added"]["domain_eval"]["bpb"], "c": r["c_replaced"]["domain_eval"]["bpb"],
                "b_original": r["b_added"]["original_eval"]["bpb"], "c_original": r["c_replaced"]["original_eval"]["bpb"],
                "b_write_cpu_seconds": r["b_added"]["write_cpu_seconds"], "c_build_cpu_seconds": r["c_replaced"]["build_cpu_seconds"]}

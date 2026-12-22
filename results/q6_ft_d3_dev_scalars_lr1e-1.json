@@ -1,0 +1,53 @@
+{
+ "name": "d3_dev_scalars_lr1e-1",
+ "args": {
+  "dom": "d3",
+  "N": 1000000.0,
+  "G": 100000.0,
+  "model": "two",
+  "mem": "added_split",
+  "lr": 0.1,
+  "which": "scalars",
+  "seed": 0,
+  "dev": 1,
+  "threads": 2,
+  "base": ""
+ },
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "write_first_80pct": {
+  "tokens": 800000,
+  "wall_seconds": 3.430868625640869,
+  "cpu_seconds": 3.552232889
+ },
+ "before_finetune_dev_bits_per_token_with_80pct_memory": 3.5606761877901194,
+ "finetune": {
+  "gradient_tokens": 98304,
+  "steps": 12,
+  "lr": 0.1,
+  "which": "scalars",
+  "seed": 0,
+  "epochs_over_the_text": 0.49152,
+  "wall_seconds": 17.539609670639038,
+  "cpu_seconds": 33.363800835999996,
+  "threads": 2,
+  "first_step_train_bits_per_token": 3.6526205096807955,
+  "last_train_bits_per_token_ema": 3.6514479028515314,
+  "text_tokens_sampled_from": 200000
+ },
+ "write_last_20pct": {
+  "tokens": 200000,
+  "wall_seconds": 3.348905086517334,
+  "cpu_seconds": 3.354096235
+ },
+ "final": {
+  "dev_bits_per_token": 3.5333543969270225
+ },
+ "prior_scale_a": 0.8532729744911194,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.3383896350860596,
+  -1.1049716472625732,
+  -0.10879238694906235,
+  0.5376022458076477
+ ],
+ "total_wall_seconds": 54.467692375183105
+}
