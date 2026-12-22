@@ -1,0 +1,503 @@
+{
+ "groups_definition": "Worker p3: tables and fits from the results files (no model is run).\n\n  python experiments/08e_p3_table.py\nEvaluation stories are split with results/p3_stream_check.json:\n   all     all 1,891 stories (the convention of every earlier table)\n   clean   stories that occur nowhere in the train stream verbatim\n   dup     stories that occur verbatim somewhere in the train stream; \"dup in index\" = inside train[:N]\nbits/byte of a group = bits of story tokens 2.. of the group's stories / UTF-8 bytes of the group's stories.\nFits: least squares of the metric on log10(index tokens). Out: results/p3_summary.json and a markdown table on stdout.\n",
+ "stories": {
+  "all": 1891,
+  "clean": 1289,
+  "dup": 602
+ },
+ "runs": {
+  "p3_N4e8": {
+   "index_tokens": 400000000,
+   "index_order": 4,
+   "m": 64,
+   "gradient_tokens": 20000000.0,
+   "index_bytes": 1223884360,
+   "train_seconds": 1824.239849805832,
+   "threads": 4,
+   "bits_per_byte_all_file": 0.730631414793713,
+   "prior_scale_a": 0.8729248046875,
+   "offsets": [
+    -3.1382343769073486,
+    -1.0947215557098389,
+    -0.524461567401886,
+    0.6530416011810303
+   ],
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.730631414793713,
+     "bits_per_token": 3.1018655613941575,
+     "top1": 0.49816541013055715,
+     "true_token_in_head": 0.9331739677779821,
+     "tail_rate": 0.08676464347850686,
+     "mean_p_escape": 0.06971313317579314
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.757639655760337,
+     "bits_per_token": 3.194776160876558,
+     "top1": 0.4926949267065064,
+     "true_token_in_head": 0.9246673167258058,
+     "tail_rate": 0.08598178485739834,
+     "mean_p_escape": 0.06889110822756647
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.6692409415246582,
+     "bits_per_token": 2.8858970015014527,
+     "top1": 0.5108814235196749,
+     "true_token_in_head": 0.9529474832593484,
+     "tail_rate": 0.08858438040779475,
+     "mean_p_escape": 0.07162391133515715
+    },
+    "dup_in_index": {
+     "stories": 602,
+     "bits_per_byte": 0.6692409415246582,
+     "bits_per_token": 2.8858970015014527,
+     "top1": 0.5108814235196749,
+     "true_token_in_head": 0.9529474832593484,
+     "tail_rate": 0.08858438040779475,
+     "mean_p_escape": 0.07162391133515715
+    }
+   }
+  }
+ },
+ "kn": {
+  "kn4_10000000": {
+   "index_tokens": 10000000,
+   "order": 4,
+   "table_bytes": 136262736,
+   "peak_rss_gb": 0.454444,
+   "bits_per_byte_all_file": 1.0377198440640218,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 1.037719844064022,
+     "bits_per_token": 4.405596832414225,
+     "top_order_ngram_seen": 0.6597988599233348
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 1.0288318826542866,
+     "bits_per_token": 4.338325676676828,
+     "top_order_ngram_seen": 0.6698414368195115
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 1.0579224243807124,
+     "bits_per_token": 4.561967092727478,
+     "top_order_ngram_seen": 0.6364551200060191
+    },
+    "dup_not_in_index": {
+     "stories": 602,
+     "bits_per_byte": 1.0579224243807124,
+     "bits_per_token": 4.561967092727478,
+     "top_order_ngram_seen": 0.6364551200060191
+    }
+   }
+  },
+  "kn4_30000000": {
+   "index_tokens": 30000000,
+   "order": 4,
+   "table_bytes": 288755376,
+   "peak_rss_gb": 0.959784,
+   "bits_per_byte_all_file": 0.9880972528110343,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.9880972528110346,
+     "bits_per_token": 4.194926166250439,
+     "top_order_ngram_seen": 0.7446482877632714
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.9790799286810751,
+     "bits_per_token": 4.128534181073114,
+     "top_order_ngram_seen": 0.7538164001019595
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 1.0085938781426427,
+     "bits_per_token": 4.349252814738814,
+     "top_order_ngram_seen": 0.7233372206756452
+    },
+    "dup_not_in_index": {
+     "stories": 602,
+     "bits_per_byte": 1.0085938781426427,
+     "bits_per_token": 4.349252814738814,
+     "top_order_ngram_seen": 0.7233372206756452
+    }
+   }
+  },
+  "kn5_30000000": {
+   "index_tokens": 30000000,
+   "order": 5,
+   "table_bytes": 707890236,
+   "peak_rss_gb": 1.511412,
+   "bits_per_byte_all_file": 0.9712567103025755,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.9712567103025755,
+     "bits_per_token": 4.123430337047787,
+     "top_order_ngram_seen": 0.5539244946744558
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.9604029592478106,
+     "bits_per_token": 4.0497780913553285,
+     "top_order_ngram_seen": 0.5668461746986733
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.9959275844561327,
+     "bits_per_token": 4.29463329476928,
+     "top_order_ngram_seen": 0.5238883454969528
+    },
+    "dup_not_in_index": {
+     "stories": 602,
+     "bits_per_byte": 0.9959275844561327,
+     "bits_per_token": 4.29463329476928,
+     "top_order_ngram_seen": 0.5238883454969528
+    }
+   }
+  },
+  "kn4_100000000": {
+   "index_tokens": 100000000,
+   "order": 4,
+   "table_bytes": 622520616,
+   "peak_rss_gb": 2.139148,
+   "bits_per_byte_all_file": 0.9110502760937392,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.9110502760937392,
+     "bits_per_token": 3.867826401786585,
+     "top_order_ngram_seen": 0.8541097924947311
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.9405247754771212,
+     "bits_per_token": 3.9659567824398265,
+     "top_order_ngram_seen": 0.826118620957529
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.8440539297285553,
+     "bits_per_token": 3.6397245801486973,
+     "top_order_ngram_seen": 0.919174629448499
+    },
+    "dup_in_index": {
+     "stories": 350,
+     "bits_per_byte": 0.7664988430809263,
+     "bits_per_token": 3.327332192295592,
+     "top_order_ngram_seen": 1.0
+    },
+    "dup_not_in_index": {
+     "stories": 252,
+     "bits_per_byte": 0.9514091693485319,
+     "bits_per_token": 4.065384804575228,
+     "top_order_ngram_seen": 0.8090434396178202
+    }
+   }
+  },
+  "kn5_100000000": {
+   "index_tokens": 100000000,
+   "order": 5,
+   "table_bytes": 1662012048,
+   "peak_rss_gb": 3.701388,
+   "bits_per_byte_all_file": 0.8589087178461078,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.8589087178461078,
+     "bits_per_token": 3.6464615650563985,
+     "top_order_ngram_seen": 0.7160728177999066
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.9138106599534535,
+     "bits_per_token": 3.8533100660423507,
+     "top_order_ngram_seen": 0.6601593319226241
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.7341150960206317,
+     "bits_per_token": 3.1656469634633564,
+     "top_order_ngram_seen": 0.8460424347302686
+    },
+    "dup_in_index": {
+     "stories": 350,
+     "bits_per_byte": 0.5930840146877264,
+     "bits_per_token": 2.57454731030564,
+     "top_order_ngram_seen": 1.0
+    },
+    "dup_not_in_index": {
+     "stories": 252,
+     "bits_per_byte": 0.9293366628425329,
+     "bits_per_token": 3.9710686728421063,
+     "top_order_ngram_seen": 0.6362626374847239
+    }
+   }
+  },
+  "kn4_200000000": {
+   "index_tokens": 200000000,
+   "order": 4,
+   "table_bytes": 946454772,
+   "peak_rss_gb": 3.445712,
+   "bits_per_byte_all_file": 0.8838345380216821,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.8838345380216821,
+     "bits_per_token": 3.752283107391732,
+     "top_order_ngram_seen": 0.897398758080258
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.924164132974494,
+     "bits_per_token": 3.8969680616850204,
+     "top_order_ngram_seen": 0.859692422225549
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.792164261384192,
+     "bits_per_token": 3.4159662459040114,
+     "top_order_ngram_seen": 0.9850462719133248
+    },
+    "dup_in_index": {
+     "stories": 502,
+     "bits_per_byte": 0.7930818726863011,
+     "bits_per_token": 3.430504119774128,
+     "top_order_ngram_seen": 1.0
+    },
+    "dup_not_in_index": {
+     "stories": 100,
+     "bits_per_byte": 0.7871962030917614,
+     "bits_per_token": 3.3387880255020455,
+     "top_order_ngram_seen": 0.9056603773584906
+    }
+   }
+  },
+  "kn5_200000000": {
+   "index_tokens": 200000000,
+   "order": 5,
+   "table_bytes": 2651265576,
+   "peak_rss_gb": 6.09882,
+   "bits_per_byte_all_file": 0.8145828788985969,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.8145828788985969,
+     "bits_per_token": 3.45827804252061,
+     "top_order_ngram_seen": 0.7867745448887505
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.8929791983210599,
+     "bits_per_token": 3.765469023782496,
+     "top_order_ngram_seen": 0.7090270556771606
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.6363858923623574,
+     "bits_per_token": 2.7442196443964657,
+     "top_order_ngram_seen": 0.9674968023474532
+    },
+    "dup_in_index": {
+     "stories": 502,
+     "bits_per_byte": 0.6166096101786647,
+     "bits_per_token": 2.667167011200766,
+     "top_order_ngram_seen": 1.0
+    },
+    "dup_not_in_index": {
+     "stories": 100,
+     "bits_per_byte": 0.7434570699626505,
+     "bits_per_token": 3.153274308129234,
+     "top_order_ngram_seen": 0.7949448202207191
+    }
+   }
+  },
+  "kn4_400000000": {
+   "index_tokens": 400000000,
+   "order": 4,
+   "table_bytes": 1395504528,
+   "peak_rss_gb": 5.167932,
+   "bits_per_byte_all_file": 0.8753935227167017,
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.8753935227167017,
+     "bits_per_token": 3.7164471247778277,
+     "top_order_ngram_seen": 0.920675559076057
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.9134282791827016,
+     "bits_per_token": 3.8516976623600887,
+     "top_order_ngram_seen": 0.886549844835469
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.7889394769679808,
+     "bits_per_token": 3.40206034879014,
+     "top_order_ngram_seen": 1.0
+    },
+    "dup_in_index": {
+     "stories": 602,
+     "bits_per_byte": 0.7889394769679808,
+     "bits_per_token": 3.40206034879014,
+     "top_order_ngram_seen": 1.0
+    }
+   }
+  }
+ },
+ "dense": {},
+ "fits": {
+  "kn4_all_bits_per_byte": {
+   "slope_per_decade": -0.10860193641535955,
+   "intercept_at_log10N_0": 1.7945725262005934,
+   "rms_residual": 0.01067026680562793,
+   "residuals": [
+    0.0033608727709455444,
+    0.0055545736854394345,
+    -0.014706758783977758,
+    -0.009230056407819265,
+    0.01502136873541604
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_all_bits_per_byte": {
+   "slope_per_decade": -0.19290725464018646,
+   "intercept_at_log10N_0": 2.4105753950593023,
+   "rms_residual": 0.006017225593434273,
+   "residuals": [
+    0.0030722491030297228,
+    -0.008408640091702835,
+    0.005336390988672224
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
+  },
+  "kn4_all_bits_per_token": {
+   "slope_per_decade": -0.461065045447893,
+   "intercept_at_log10N_0": 7.618783703705635,
+   "rms_residual": 0.04530017799003251,
+   "residuals": [
+    0.014268446843841431,
+    0.02358171367153261,
+    -0.0624369383359058,
+    -0.03918582409876592,
+    0.0637726019193221
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_all_bits_per_token": {
+   "slope_per_decade": -0.8189797996578527,
+   "intercept_at_log10N_0": 10.233998497299375,
+   "rms_residual": 0.02554588328053632,
+   "residuals": [
+    0.013043106956193817,
+    -0.035698534980154406,
+    0.022655428023949042
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
+  },
+  "kn4_clean_bits_per_byte": {
+   "slope_per_decade": -0.07235800922720645,
+   "intercept_at_log10N_0": 1.5271005374733566,
+   "rms_residual": 0.007184802876533255,
+   "residuals": [
+    0.008237409771375104,
+    -0.006991000050334706,
+    -0.007711688178583809,
+    -0.0022903994772908165,
+    0.008755677934837114
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_clean_bits_per_byte": {
+   "slope_per_decade": -0.08264304911816159,
+   "intercept_at_log10N_0": 1.5774305797489518,
+   "rms_residual": 0.0017714878217928436,
+   "residuals": [
+    0.000904478615105786,
+    -0.0024755268502056893,
+    0.0015710482350991262
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
+  },
+  "kn4_clean_bits_per_token": {
+   "slope_per_decade": -0.3051155535088425,
+   "intercept_at_log10N_0": 6.439399462908968,
+   "rms_residual": 0.03029650939734707,
+   "residuals": [
+    0.03473508832975725,
+    -0.029479291549333375,
+    -0.03251825239840134,
+    -0.009658039403427132,
+    0.03692049502142103
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_clean_bits_per_token": {
+   "slope_per_decade": -0.3484849838276826,
+   "intercept_at_log10N_0": 6.651628611707437,
+   "rms_residual": 0.0074699192674481316,
+   "residuals": [
+    0.003813959176494741,
+    -0.010438675043625611,
+    0.006624715867129538
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
+  }
+ },
+ "extrapolation_NOT_A_MEASUREMENT": {}
+}

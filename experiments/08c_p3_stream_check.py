@@ -56,6 +56,7 @@ R = {"eval_stories": len(ev_st), "eval_story_tokens": int(ev_tok.sum()),
      "eval_tokens_in_stories_found_before": {str(n): int(sum(ev_tok[i] for i in found if first_hit[i] < n)) for n in (10**7, 3 * 10**7, 10**8, 2 * 10**8, 4 * 10**8, 408320100, len(tr))},
      "first_train_position_of_each_eval_story_or_minus1": [int(first_hit.get(i, -1)) for i in range(len(ev_st))],
      "verbatim_occurrences_in_train_of_each_eval_story": n_occ.tolist(),
+     "utf8_bytes_of_each_eval_story": [len(t.encode("utf-8")) for t in json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))],
      "windows": rows}
-print({k: v for k, v in R.items() if k not in ("windows", "first_train_position_of_each_eval_story_or_minus1", "verbatim_occurrences_in_train_of_each_eval_story")})
+print({k: v for k, v in R.items() if k not in ("windows", "first_train_position_of_each_eval_story_or_minus1", "verbatim_occurrences_in_train_of_each_eval_story", "utf8_bytes_of_each_eval_story")})
 json.dump(R, open(os.path.join(ROOT, "results", "p3_stream_check.json"), "w"), indent=1)
