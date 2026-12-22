@@ -1,6 +1,23 @@
 # Worker q5 — speculative pipelined decoding of one stream on several cores
 
-Branch `main-io9rgj-q5`. **Status: IN PROGRESS (09:45 UTC, 2026-12-22) — the two d=128 models (L=1, L=2) are complete on clean prompts with the fixed decoder; the d=256 model is still training (it was paused for every measurement) and its entries say PENDING; the trained zero-layer predictor is queued behind it.****
+Branch `main-io9rgj-q5`. **Status: STOPPED at 10:33 UTC, 2026-12-22, on the coordinating session's wrap-up request — the two d=128 models (L=1, L=2) are complete on clean prompts with the fixed decoder; the d=256 model is trained but was not measured; the trained zero-layer predictor was not finished. See "State at stop".**
+
+## State at stop (10:33 UTC, 2026-12-22)
+
+The coordinating session asked every worker to stop (project wrap-up). I stopped my jobs at 10:32 UTC, started nothing new, and this is the state.
+
+**Finished and checked** (everything below this section is about these, and all of it is pushed):
+- The decoder (`implementations/spec_decode.py`), its simulator and prompt-set helpers (`implementations/spec_sim.py`), 22 tests; **whole suite 116 passed** at 09:42 UTC with the decoder as committed (no change to it since).
+- The exactness failure of the first decoder, its cause, the fix, the fault-injection regression test, and the before/after runs (sections 0.2, 5): before the fix 6 of 1.07 million compared sequences differed; **after the fix 0 of 1.74 million** (11 timing sessions and three long runs).
+- **L=1 and L=2 (d=128), on clean prompts with the fixed decoder**: hit rates (clean / strict / memorised), five timing sessions each (clean headline, repeat, all 1,011 clean prompts, strict, memorised), long exactness runs, stale-state probe, re-scoring on clean and strict stories, the table-size session for L=1, the step-0 leak check split by contamination class. Every session: outputs identical to the single-thread engine.
+- The notes below and Appendix A (generated from the results files by `experiments/q5c_tables.py`).
+
+**Partial** (kept, labelled):
+- **d=256, L=2 (`q5_d256L2_20M`): trained, NOT measured.** `results/exp06_ts_q5_d256L2_20M.json` is complete as a training record (all 1,891 stories, i.e. CONTAMINATED: 0.711 bits/byte; it reproduces w7's 0.709 in the tokens-2.. convention). It was not re-scored on clean stories, and there are no hit rates and no timings for it: its training finished at 10:19 UTC (it had been paused for every measurement of the other models) and its measurement chain had not started. The checkpoint exists only in this container (`data/ckpt/`, git-ignored).
+- **The trained zero-layer predictor (`q5_d128L0_20M`): training stopped at step 750 of 2,441**; `results/exp06_ts_q5_d128L0_20M.json` carries a `PARTIAL` field. So the task's "hit rates of a zero-layer head" exist only for the small zero-layer model of the superseded mixed prompt set (59.5% against 60.0% for the index order; section 11), not on clean prompts.
+- `experiments/q5_measure.sh` gained three environment options (fewer rounds / prompts for a slow model) after its last run; they were syntax-checked, not exercised.
+
+**Was running at stop**: the zero-layer model's training (stopped by me); a waiting script that would have run, after it, `Q5_RED_ROUNDS=5 Q5_ALL_NSEQ=400 Q5_ALL_ROUNDS=3 bash experiments/q5_measure.sh q5_d256L2_20M 100 7 q5_d128L0_20M 1000 100`, then `q5a_hit_rates.py` and `q5b_spec_timing.py` with `pred=q5_d128L0_20M` for the two d=128 models (about 75 minutes in all). None of it started.
 
 Every timing in this file: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware.** The container was restarted once (03:29 UTC) and came back on a *different host*: before, "Xeon @ 2.30 GHz, model 167, 2 MB L2 per core, 504 MB L3"; after, "Xeon @ 2.80 GHz, model 85, 1 MB L2 per core, 33 MB L3", shared and noisy (the same single-thread pass varies by ±20–40% between rounds of one session). **Every number in a results file is from the second host, each file from one session with the training job paused (SIGSTOP) and nothing else running.**
 
@@ -49,32 +66,33 @@ Closest prior art, mentioned and not claimed: value prediction and speculative e
 
 |  | q5_d128L1_40M | q5_d128L2_40M | q5_d256L2_20M |
 |---|---|---|---|
-| model: d / layers / gradient tokens | 128 / 1 / 4e+07 | 128 / 2 / 4e+07 | PENDING |
-| bits per byte, clean / strict stories (all stories, CONTAMINATED) | **0.748** / 0.766 (0.722) | **0.727** / 0.745 (0.703) | PENDING |
-| index's 1st guess = the model's exact greedy token, clean / strict / memorised prompts | **59.2%** / 59.2% / 59.8% | **58.9%** / 59.0% / 59.5% | PENDING |
-| ... 2nd / 3rd / 4th guess (clean) | 16.3% / 6.6% / 3.7% | 15.7% / 6.8% / 3.8% | PENDING |
-| positions per cycle if a cycle cost one step, chain of 2 / 3 / 4 threads (clean) | 1.59 / 1.94 / 2.15 | 1.59 / 1.95 / 2.14 | PENDING |
-| learned table (last choice, warm): 1st guess right, clean / strict / memorised; chain4 positions per cycle | 73.8% / 73.5% / 72.0%; 2.59 | 72.1% / 72.1% / 71.0%; 2.54 | PENDING |
-| 1 thread (fast engine), new tokens/s: best / median / per-prompt minima | 29,207 / 20,020 / 30,588 | 11,013 / 8,391 / 11,861 | PENDING |
-| 1 thread, generated bytes/s best | 109,814 | 42,074 | PENDING |
-| 2 threads (chain2, index order): tokens/s best; speed-up best / median / minima | 39,264; **1.34** / 1.60 / 1.42 | 15,019; **1.36** / 1.52 / 1.36 | PENDING |
-| 3 threads (chain3) | 45,608; **1.56** / 1.76 / 1.69 | 16,700; **1.52** / 1.78 / 1.51 | PENDING |
-| 4 threads (chain4) | 49,036; **1.68** / 2.00 / 1.76 | 17,554; **1.59** / 1.88 / 1.61 | PENDING |
-| 4 threads, learned table (chain4 lt) | 44,225; **1.51** / 2.04 / 1.61 | 20,324; **1.85** / 2.16 / 1.85 | PENDING |
-| 4-thread speed-up (chain4), per-prompt minima, in the other sessions: repeat / all prompts / strict / memorised | 1.82 / 1.67 / 1.72 / 1.72 | 1.65 / 1.81 / 1.57 / 1.83 | PENDING |
-| CPU-seconds per token, 2 / 3 / 4 threads, x the 1-thread baseline | 1.49 / 1.92 / 2.38 | 1.47 / 1.98 / 2.51 | PENDING |
-| started speculative+own steps that were used, 2 / 3 / 4 threads | 82.1% / 68.5% / 58.1% | 82.0% / 68.7% / 57.9% | PENDING |
-| outputs identical to the single-thread engine, all timing sessions | yes (5 sessions) | yes (5 sessions) | PENDING |
-| long exactness run: sequences compared / different | 374,070 / 0 | 167,826 / 0 | PENDING |
+| model: d / layers / gradient tokens | 128 / 1 / 4e+07 | 128 / 2 / 4e+07 | not measured (stopped) |
+| bits per byte, clean / strict stories (all stories, CONTAMINATED) | **0.748** / 0.766 (0.722) | **0.727** / 0.745 (0.703) | not measured (stopped) |
+| index's 1st guess = the model's exact greedy token, clean / strict / memorised prompts | **59.2%** / 59.2% / 59.8% | **58.9%** / 59.0% / 59.5% | not measured (stopped) |
+| ... 2nd / 3rd / 4th guess (clean) | 16.3% / 6.6% / 3.7% | 15.7% / 6.8% / 3.8% | not measured (stopped) |
+| positions per cycle if a cycle cost one step, chain of 2 / 3 / 4 threads (clean) | 1.59 / 1.94 / 2.15 | 1.59 / 1.95 / 2.14 | not measured (stopped) |
+| learned table (last choice, warm): 1st guess right, clean / strict / memorised; chain4 positions per cycle | 73.8% / 73.5% / 72.0%; 2.59 | 72.1% / 72.1% / 71.0%; 2.54 | not measured (stopped) |
+| 1 thread (fast engine), new tokens/s: best / median / per-prompt minima | 29,207 / 20,020 / 30,588 | 11,013 / 8,391 / 11,861 | not measured (stopped) |
+| 1 thread, generated bytes/s best | 109,814 | 42,074 | not measured (stopped) |
+| 2 threads (chain2, index order): tokens/s best; speed-up best / median / minima | 39,264; **1.34** / 1.60 / 1.42 | 15,019; **1.36** / 1.52 / 1.36 | not measured (stopped) |
+| 3 threads (chain3) | 45,608; **1.56** / 1.76 / 1.69 | 16,700; **1.52** / 1.78 / 1.51 | not measured (stopped) |
+| 4 threads (chain4) | 49,036; **1.68** / 2.00 / 1.76 | 17,554; **1.59** / 1.88 / 1.61 | not measured (stopped) |
+| 4 threads, learned table (chain4 lt) | 44,225; **1.51** / 2.04 / 1.61 | 20,324; **1.85** / 2.16 / 1.85 | not measured (stopped) |
+| 4-thread speed-up (chain4), per-prompt minima, in the other sessions: repeat / all prompts / strict / memorised | 1.82 / 1.67 / 1.72 / 1.72 | 1.65 / 1.81 / 1.57 / 1.83 | not measured (stopped) |
+| CPU-seconds per token, 2 / 3 / 4 threads, x the 1-thread baseline | 1.49 / 1.92 / 2.38 | 1.47 / 1.98 / 2.51 | not measured (stopped) |
+| started speculative+own steps that were used, 2 / 3 / 4 threads | 82.1% / 68.5% / 58.1% | 82.0% / 68.7% / 57.9% | not measured (stopped) |
+| outputs identical to the single-thread engine, all timing sessions | yes (5 sessions) | yes (5 sessions) | not measured (stopped) |
+| long exactness run: sequences compared / different | 374,070 / 0 | 167,826 / 0 | not measured (stopped) |
 
 Reading.
 1. **How often is the next token known before the network runs?** The index's first candidate is the model's exact greedy token 59% of the time (second 16%, third 7%; one of the first three 82%), the same for the L=1 and the L=2 model and on clean and strict prompts. This bounds a chain of 2 / 3 / 4 threads at 1.59 / 1.94 / 2.15 positions per cycle, and any chain at 1/(1−q) = 2.4.
 2. **What the cores make of it on this machine**, against w8's fast single-thread engine: 2 threads 1.34–1.36×, 3 threads 1.52–1.56×, 4 threads 1.59–1.68× in the best round of the headline sessions; over all sessions the 4-thread figure is 1.46–1.84 (L=1, six sessions) and 1.56–1.94 (L=2, five sessions), which is this host's noise, not a difference between prompt sets. In tokens per second: 29,200 → 49,000 (L=1) and 11,000 → 17,600 (L=2); in generated bytes per second 110,000 → 184,000 and 42,000 → 67,000.
 3. **The price**: CPU-seconds per token ×1.5 with two threads, ×1.9–2.0 with three, ×2.4–2.5 with four. 42% of the steps a 4-thread session starts are thrown away. The fourth thread adds 3–14% tokens per second for a third more CPU time.
 4. **Not all of it is speculation** (section 8): on everything but the tail, speculation alone divides the time per position by 1.70–1.75 with four threads; the tail is divided by 2.3–2.4 by splitting its full-vocabulary product over the four threads, which is a different use of the same cores.
-5. **A better predictor than the index exists and it is the model's own past output** (section 9): a table of the model's last choice per context is right 72–74% of the time on clean prompts and lifts the 4-thread chain to 2.7 positions per cycle. On the L=2 model that is worth 13% more tokens per second in every session (4 threads: 1.85–2.11× in the best round); on the L=1 model it is worth nothing measurable. The zero-layer head asked for by the task is not better than the index order (section 11).
+5. **A better predictor than the index exists and it is the model's own past output** (section 9): a table of the model's last choice per context is right 72–74% of the time on clean prompts and lifts the 4-thread chain to 2.7 positions per cycle. On the L=2 model that is worth 13% more tokens per second in every session (4 threads: 1.85–2.11× in the best round); on the L=1 model it is worth nothing measurable. The zero-layer head asked for by the task was not measured on clean prompts (State at stop; on the superseded prompt set it was no better than the index order, section 11).
 6. **Exactness** (section 5): the decoder as first measured was wrong about once in 180,000 sequences; the equality check of the timing harness caught it on the first clean run. After the fix: 0 differences in 1.74 million compared sequences (11 timing sessions and three long runs), a fault-injection test, and an argument that does not depend on counting.
-7. **This is a statement about one noisy 4-vCPU cloud host** with 1 MB of second-level cache per core. On the first host (2 MB per core; development runs with random weights, section 10) four threads did 2.7–3.9× on positions whose guess is always right. The laptop has to be measured (section 13).
+7. **d=256 was not measured** (State at stop).
+8. **This is a statement about one noisy 4-vCPU cloud host** with 1 MB of second-level cache per core. On the first host (2 MB per core; development runs with random weights, section 10) four threads did 2.7–3.9× on positions whose guess is always right. The laptop has to be measured (section 13).
 
 ## 3. What was built
 
@@ -237,7 +255,7 @@ A 4-thread session does two different things with the other three cores: it spec
 | **L=2 (d=128)**: everything but tails | 78.5 | 51.7 | 46.4 | 44.8 | 39.1 | 42.8 | 38.5 |
 | L=2 (d=128): tails | 8.0 | 5.2 | 4.1 | 3.4 | 7.2 | 3.8 | 3.2 |
 | L=2 (d=128): total (÷ against 1 thread) | 86.4 | 56.9 (1.52) | 50.5 (1.71) | 48.2 (1.79) | 46.3 (1.87) | 46.6 (1.86) | 41.7 (2.08) |
-| **d=256, L=2** | PENDING | | | | | | |
+| **d=256, L=2** | not measured (stopped) | | | | | | |
 
 So, for the 4-thread chain in index order: **speculation divides the time of everything but the tail by 1.70 (L=1) and 1.75 (L=2); the block-parallel product divides the tail's time by 2.4 and 2.3**; together ÷1.81 and ÷1.79 against one thread of the same code. (These ratios are against the 1-thread decoder; against the fast engine, the baseline of section 2, the same sessions give 1.68 and 1.59 best, 1.76 and 1.61 in per-prompt minima: the 1-thread decoder ran at 0.90–0.95 of the fast engine in these sessions. In a separate interleaved test of the two on a quiet machine they were equal in the median and within ±5% in the best round, which is inside this host's noise; I could not attribute the difference to anything in the code, and aligning or packing the private buffers changed it by ±3% in either direction.)
 
@@ -255,7 +273,7 @@ For L=2 the step is 3.5 times longer than for L=1 (71.5 µs: two layers of weigh
 |---|---|---|---|---|
 | L=1 (d=128) | 1.40 / 1.59 / 1.70 | 1.49 / 1.71 / 1.86 | 1.44 / 1.67 / 1.79 | 1.50 / 1.78 / 1.86 |
 | L=2 (d=128) | 1.49 / 1.76 / 1.91 | 1.47 / 1.86 / 1.90 | 1.52 / 1.69 / 1.77 | 1.50 / 1.66 / 1.77 |
-| d=256, L=2 | PENDING | | | |
+| d=256, L=2 | not measured (stopped) | | | |
 
 The model is within 4% for L=1 and overestimates the 3- and 4-thread chains of L=2 by 7–12%; it overestimates the trees with alternatives (mixed4, fork4, wide4) and the learned table on L=1 by 10–25% (Appendix A): where more threads are busy for more of the cycle, the threads slow each other more than the "k independent decoders" measurement says. The positions per cycle of the model and of the real decoder agree to 0.5% everywhere.
 
@@ -323,7 +341,7 @@ Before the restart, on the first host (2 MB L2 per core, 504 MB L3), intermediat
 Speed-ups in this section are (best / median / per-prompt minima) against the fast engine in the clean headline session of each model, 4-thread chain in index order with the guess table and the int16 screen unless said: 1.68 / 2.00 / 1.76 for L=1, 1.59 / 1.88 / 1.61 for L=2.
 
 - **The model's own head on the bare embedding ("self0")** — no extra training, the layers simply skipped — is a far worse predictor than the index order: first guess right 30.1% (L=1) and 26.6% (L=2) of the time. 4-thread chain with it: 1.19 / 1.54 / 1.26 and 1.20 / 1.39 / 1.19.
-- **The zero-layer head** (a two-level model without transformer layers as the predictor): PENDING on clean prompts (the model is queued behind the d=256 training). On the superseded mixed prompt set a zero-layer model trained on 4·10⁶ tokens picked the L=1 model's greedy token 59.5% of the time against 60.0% for the index order.
+- **The zero-layer head** (a two-level model without transformer layers as the predictor): NOT MEASURED on clean prompts — the training of the zero-layer model (`q5_d128L0_20M`) was stopped at step 750 of 2,441 when the project was wrapped up. On the superseded mixed prompt set (contaminated, before the fix; section 15) a zero-layer model trained on 4·10⁶ tokens picked the L=1 model's greedy token 59.5% of the time against 60.0% for the index order, and restricting it to the first 4 / 8 / 16 candidates changed nothing; it costs a table of its own and about 1 µs per guess. That is the only evidence here that it is not a better predictor than the index order.
 - **Alternatives at t+1 instead of depth** lose with this hit profile. L=1: wide4 1.36 / 1.72 / 1.47, mixed4 1.46 / 1.89 / 1.52, fork4 1.40 / 1.79 / 1.46; L=2: 1.34 / 1.60 / 1.34, 1.57 / 1.90 / 1.54, 1.53 / 1.85 / 1.52. The counts say why (L=1: 1.82 / 2.11 / 2.03 against 2.15 positions per cycle for the chain): the second guess is right 16% of the time, a second level of the first guess 35%.
 - **Choosing the scheme per cycle from the index's own confidence** would gain little: the count share of the first candidate is an excellent confidence (L=1, clean: first guess right 30% of the time when the share is below 0.2, 50% for 0.2–0.4, 75% for 0.4–0.6, 92% for 0.6–0.8, 99% above 0.8), but "chain4 if share ≥ 0.5 else mixed4" gives 2.207 positions per cycle against 2.152 for chain4 always (+2.6%; L=2: +1.8%; counted, not built).
 - **The fourth thread** buys little: 4 threads against 3, per-prompt minima, in the five sessions of L=1: 1.76 vs 1.69, 1.82 vs 1.60, 1.67 vs 1.53, 1.72 vs 1.53 (strict), 1.72 vs 1.59 (memorised); L=2: 1.61 vs 1.51, 1.65 vs 1.60, 1.57 vs 1.40 (strict), 1.83 vs 1.61 (memorised). That is +3% to +14% tokens per second for a third more CPU time (the fourth slot is right 21% of the time).
@@ -375,8 +393,8 @@ OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q
 |---|---|---|---|---|---|---|---|
 | q5_d128L1_40M (d=128, L=1) | 4e+07 | 4882 | **0.7483** (0.7662; 0.7223) | 49.5% | 92.2% | 9.0% | 4,747 s |
 | q5_d128L2_40M (d=128, L=2) | 4e+07 | 4882 | **0.7267** (0.7446; 0.7030) | 50.5% | 92.2% | 9.5% | 6,471 s |
-| q5_d256L2_20M (d=256, L=2) | 2e+07 | 2441 | training |  |  |  | 13,808 s |
-| q5_d128L0_20M | PENDING | | | | | | |
+| q5_d256L2_20M (d=256, L=2) | 2e+07 | 2441 | not re-scored (all stories, contaminated: 0.7109) |  |  |  | 15,429 s |
+| q5_d128L0_20M (d=128, L=0) | 2e+07 | 2441 | PARTIAL: training stopped at step 750 of 2441 |  |  |  | 624 s |
 | q5_L0_quick (d=128, L=0) | 4e+06 | 488 | not re-scored (all stories, contaminated: 0.9387) |  |  |  | 880 s |
 
 **Wall-clock of the measurements** (second host): one model through `q5_measure.sh`: L=1 about 30 minutes (hit rates 1.3 min; timing sessions 5.4 + 1.9 + 2.0 + 1.9 + 6.3 min; exactness run 10 min; probe and re-scoring 6 min), L=2 about 60 minutes (timing sessions 11.9 + 4.1 + 4.5 + 4.2 + 10.2 min); the two 14-minute exactness runs before and after the fix; the table-size session 3.5 min; `q5d_leak_check.py` 5 min. The whole test suite: **116 passed** (94 existing + 22 of the decoder; 62 s with warm numba caches, about 4 minutes after a change of the decoder), last run 09:42 UTC with the final decoder.
