@@ -11,11 +11,17 @@ Every round runs every configuration once (order rotated); best and median over 
 the first 50 prompts is taken inside the same pass. RUN WITH NOTHING ELSE ON THE MACHINE.
 Configurations:
   reference        implementations/tiny_infer.py::generate_escape (the engine of 06e; ref_rounds rounds only)
-  fast             implementations/tiny_infer_fast.py::generate_escape_fast with the int8 screen = THE 1-THREAD BASELINE
-  spec:<scheme>:<predictor>[:<variant>]   implementations/spec_decode.py; scheme single / chain2-4 / wide3-4 /
-                   mixed4 / fork4; predictor index / L0 / self0; variants: serialtail (tail product on the main
-                   thread only), noprompt (prompt not pipelined), headonly (tail never evaluated: NOT exact
-                   greedy, timed only to separate the tail's share; compared with fast:headonly)
+  fast             implementations/tiny_infer_fast.py::generate_escape_fast with the int8 screen (as 05e ran it)
+  fast16           the same with the int16 screen (prepare_screen(bits=16)); THE 1-THREAD BASELINE of a speed-up is
+                   the faster of fast and fast16 in this session
+  spec:<scheme>:<predictor>[:<variant>+<variant>...]   implementations/spec_decode.py; scheme single / chain2-4 /
+                   wide3-4 / mixed4 / fork4; predictor index / L0 / L0m8 / self0; variants:
+                     gt          guess table (2^18 entries, filled from 1M tokens of TRAINING text before every pass)
+                     s16         int16 screen for the tail product
+                     serialtail  tail product on the main thread only
+                     noprompt    prompt not pipelined
+                     headonly    tail never evaluated: NOT exact greedy, timed only to separate the tail's share
+                                 (compared with fast:headonly)
 Also measured in the same session: the same passes with ONE new token (prompt processing alone; generation-only
 speed = difference), the hand-off of one word between two spinning threads, k independent single-thread decoders
 at once (what a busy neighbour core costs), and the per-stage times of the 1-thread decoder, from which
@@ -76,45 +82,54 @@ if A["pred"]:
     PREDS["L0m8"] = (("model", (W0, a0, off0)), 8); PRED_ARRAYS["L0m8"] = (1, pr0, 8)
 
 # ---------------------------------------------------------------------------------------------- configurations
-CONF = [("fast", None), ("fast:headonly", None), ("spec:single:index", {})]
+CONF = ["fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index"]
 for sch in ("chain2", "chain3", "chain4", "wide3", "wide4", "mixed4", "fork4"):
-    CONF.append((f"spec:{sch}:index", {}))
+    CONF.append(f"spec:{sch}:index:gt+s16")
+CONF += ["spec:chain4:index:s16", "spec:chain2:index:s16", "spec:chain4:index:gt"]
 if "L0" in PREDS:
     for sch in ("chain2", "chain3", "chain4", "mixed4"):
-        CONF.append((f"spec:{sch}:L0", {}))
-    for sch in ("chain2", "chain3", "chain4", "mixed4", "wide4"):
-        CONF.append((f"spec:{sch}:L0m8", {}))
-CONF += [("spec:chain4:self0", {}), ("spec:chain4:index:serialtail", dict(par_tail=False)),
-         ("spec:chain2:index:serialtail", dict(par_tail=False)),
-         ("spec:chain4:index:noprompt", dict(pipeline_prompt=False)), ("spec:chain4:index:headonly", dict(tail_mode=2)),
-         ("spec:chain2:index:headonly", dict(tail_mode=2)), ("spec:single:index:headonly", dict(tail_mode=2))]
+        CONF.append(f"spec:{sch}:L0m8:gt+s16")
+    CONF += ["spec:chain4:L0:gt+s16", "spec:chain4:L0m8:s16"]
+CONF += ["spec:chain4:self0:gt+s16", "spec:chain4:index:gt+s16+serialtail", "spec:chain2:index:gt+s16+serialtail",
+         "spec:chain4:index:gt+s16+noprompt", "spec:chain4:index:gt+headonly", "spec:chain2:index:gt+headonly",
+         "spec:single:index:headonly"]
 if A["only"]:
     keep = set(A["only"].split(","))
-    CONF = [c for c in CONF if c[0] in keep or c[0] in ("fast", "spec:single:index")]
+    CONF = [c for c in CONF if c in keep or c in ("fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index:headonly")]
+GT_BITS, GT_WARM = 18, 1_000_000
+warm_tokens = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")[:GT_WARM].astype(np.int64)
+SC16 = tf.prepare_screen(FW[0], 16)
 DEC = {}
 first = None
-for name, kw in CONF:
+for name in CONF:
     if name.startswith("spec:"):
-        _, sch, pr = name.split(":")[:3]
+        parts = name.split(":")
+        sch, pr = parts[1], parts[2]
+        var = set(parts[3].split("+")) if len(parts) > 3 else set()
+        kw = dict(par_tail="serialtail" not in var, pipeline_prompt="noprompt" not in var, tail_mode=2 if "headonly" in var else 0,
+                  guess_bits=GT_BITS if "gt" in var else 0, screen_bits=16 if "s16" in var else 8)
         DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr][0], pred_m=PREDS[pr][1],
                                    cpus=CPUS, like=first, **kw)
         first = first or DEC[name]
+        if "gt" in var:
+            DEC[name].warm_guess_table(warm_tokens)
 
 
-def run_fast(mode, n_new):
-    return lambda p: tf.generate_escape_fast(p, n_new, m, mode, *FW, heads, *HD, *E, *SC)[0]
+def run_fast(mode, n_new, sc=SC):
+    return lambda p: tf.generate_escape_fast(p, n_new, m, mode, *FW, heads, *HD, *E, *sc)[0]
 
 
 def timed_pass(fn, plist):
-    """seconds for all prompts, seconds for the first 50, outputs."""
+    """seconds for all prompts (one clock around the loop, as 06e), seconds for the first 50, outputs, and the
+    seconds of every prompt (clock read between the calls)."""
     outs = []
+    marks = np.zeros(len(plist) + 1)
     t0 = time.perf_counter()
-    t50 = None
+    marks[0] = t0
     for i, p in enumerate(plist):
         outs.append(fn(p))
-        if i == 49:
-            t50 = time.perf_counter() - t0
-    return time.perf_counter() - t0, t50, outs
+        marks[i + 1] = time.perf_counter()
+    return marks[-1] - t0, marks[min(50, len(plist))] - t0, outs, np.diff(marks)
 
 
 # reference outputs and warm-up (compilation) ----------------------------------------------------------------------
@@ -123,6 +138,7 @@ REF1 = {mode: [run_fast(mode, 1)(p) for p in prompts] for mode in (0, 2)}
 ti.generate_escape(prompts[0], 4, m, 0, *W, heads, ew, eb, a, off, *IDX)
 nbytes = [len(tk.decode([int(t) for t in o[PROMPT:]], skip_special_tokens=False).encode("utf-8")) for o in REF[0]]
 NB, NB50 = sum(nbytes), sum(nbytes[:50])
+run_fast(0, 4, SC16)(prompts[0])
 for dec in DEC.values():
     with dec:
         dec.generate(prompts[0], NEW)
@@ -140,13 +156,12 @@ R["handoff_round_trip_ns"] = {"pause": sorted(sd.handoff_ns(200000, True, (CPUS[
 print("hand-off round trip ns", R["handoff_round_trip_ns"], flush=True)
 
 # the timed rounds ---------------------------------------------------------------------------------------------------
-T = {name: {"t": [], "t50": [], "t1": [], "stats": None} for name, _ in CONF}
-T["reference"] = {"t": [], "t50": [], "t1": [], "stats": None}
+T = {name: {"t": [], "t50": [], "t1": [], "per": [], "stats": None} for name in CONF}
+T["reference"] = {"t": [], "t50": [], "t1": [], "per": [], "stats": None}
 mismatch = {name: 0 for name in T}
 compared = {name: 0 for name in T}
-names = [n for n, _ in CONF]
 for rnd in range(ROUNDS):
-    order = names[rnd % len(names):] + names[:rnd % len(names)]
+    order = CONF[rnd % len(CONF):] + CONF[:rnd % len(CONF)]
     if rnd < int(A["ref_rounds"]):
         order = ["reference"] + order
     for name in order:
@@ -154,27 +169,38 @@ for rnd in range(ROUNDS):
         if name == "reference":
             fn = lambda p: ti.generate_escape(p, NEW, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
             fn1 = lambda p: ti.generate_escape(p, 1, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
-            dt, dt50, outs = timed_pass(fn, prompts); dt1, _, outs1 = timed_pass(fn1, prompts)
+            dt, dt50, outs, per = timed_pass(fn, prompts); dt1, _, outs1, _ = timed_pass(fn1, prompts)
             st = None
         elif name.startswith("fast"):
-            dt, dt50, outs = timed_pass(run_fast(mode, NEW), prompts); dt1, _, outs1 = timed_pass(run_fast(mode, 1), prompts)
+            sc = SC16 if name == "fast16" else SC
+            dt, dt50, outs, per = timed_pass(run_fast(mode, NEW, sc), prompts); dt1, _, outs1, _ = timed_pass(run_fast(mode, 1, sc), prompts)
             st = None
         else:
             dec = DEC[name]
             with dec:
                 dec.generate(prompts[0], NEW)                         # threads warm
                 dec.reset_stats()
-                dt, dt50, outs = timed_pass(lambda p: dec.generate(p, NEW)[0], prompts)
+                if dec.cfg[sd.G_GBITS]:
+                    dec.reset_guess_table()                           # as filled from training text: nothing learned from these prompts
+                dt, dt50, outs, per = timed_pass(lambda p: dec.generate(p, NEW)[0], prompts)
                 st = dec.stats()
-                dt1, _, outs1 = timed_pass(lambda p: dec.generate(p, 1)[0], prompts)
+                dt1, _, outs1, _ = timed_pass(lambda p: dec.generate(p, 1)[0], prompts)
         bad = sum(int(not np.array_equal(x, y)) for x, y in zip(outs, REF[mode])) + sum(int(not np.array_equal(x, y)) for x, y in zip(outs1, REF1[mode]))
         mismatch[name] += bad; compared[name] += 2 * len(prompts)
         if not T[name]["t"] or dt < min(T[name]["t"]):
             T[name]["stats"] = st
-        T[name]["t"].append(dt); T[name]["t50"].append(dt50); T[name]["t1"].append(dt1)
-    print("round", rnd, {n: round(NSEQ * NEW / T[n]["t"][-1]) for n in ("fast", "spec:single:index", "spec:chain2:index", "spec:chain4:index") if n in T and T[n]["t"]}, flush=True)
+        T[name]["t"].append(dt); T[name]["t50"].append(dt50); T[name]["t1"].append(dt1); T[name]["per"].append(per)
+    print("round", rnd, {n: round(NSEQ * NEW / T[n]["t"][-1]) for n in ("fast", "fast16", "spec:single:index:s16", "spec:chain2:index:gt+s16", "spec:chain4:index:gt+s16") if n in T and T[n]["t"]}, flush=True)
 
-base = T["fast"]
+
+def floor(v):
+    """sum over the prompts of the fastest round of each prompt: the least disturbed estimate on a shared host."""
+    return float(np.min(np.stack(v["per"]), axis=0).sum())
+
+
+base_name = "fast" if min(T["fast"]["t"]) <= min(T["fast16"]["t"]) else "fast16"
+base = T[base_name]
+R["baseline_1_thread"] = base_name
 for name, v in T.items():
     if not v["t"]:
         continue
@@ -182,30 +208,35 @@ for name, v in T.items():
     threads = DEC[name].n if name in DEC else 1
     ref = T["fast:headonly"] if name.endswith("headonly") else base
     row = {"threads": threads, "seconds_best": tb, "seconds_median": tmed, "seconds_all_rounds": v["t"],
+           "seconds_sum_of_per_prompt_minima": floor(v),
            "new_tokens_per_s_best": NSEQ * NEW / tb, "new_tokens_per_s_median": NSEQ * NEW / tmed,
+           "new_tokens_per_s_per_prompt_minima": NSEQ * NEW / floor(v),
            "generated_bytes_per_s_best": NB / tb, "generated_bytes_per_s_median": NB / tmed,
            "first_50_prompts": {"new_tokens_per_s_best": 50 * NEW / t50, "generated_bytes_per_s_best": NB50 / t50},
            "us_per_new_token_best": tb / (NSEQ * NEW) * 1e6,
            "speedup_vs_baseline_best": min(ref["t"]) / tb, "speedup_vs_baseline_median": float(np.median(ref["t"])) / tmed,
+           "speedup_vs_baseline_per_prompt_minima": floor(ref) / floor(v),
            "cpu_seconds_per_token_best": threads * tb / (NSEQ * NEW),
            "cpu_per_token_relative_to_baseline": threads * tb / min(ref["t"]),
            "prompt_only_seconds_best": t1, "us_per_prompt_position_best": t1 / (NSEQ * PROMPT) * 1e6,
            "generation_only_new_tokens_per_s": NSEQ * (NEW - 1) / (tb - t1),
            "generation_only_speedup_vs_baseline": (min(ref["t"]) - min(ref["t1"])) / (tb - t1),
            "sequences_compared_with_fast_engine": compared[name], "sequences_different": mismatch[name],
-           "baseline": "fast:headonly" if name.endswith("headonly") else "fast"}
+           "baseline": "fast:headonly" if name.endswith("headonly") else base_name}
     if v["stats"] is not None:
         st = v["stats"]
         row["stats_of_best_round"] = st
         row["positions_per_cycle"] = st["positions_per_cycle"]
         row["useful_fraction_of_started_steps"] = st["useful_fraction_of_started_steps"]
+        gh = sum(x["guess_table_hits"] for x in st["slots"]); gm = sum(x["guess_table_misses"] for x in st["slots"])
+        row["guess_table_hit_rate"] = gh / (gh + gm) if gh + gm else None
     R["configs"][name] = row
 R["all_outputs_identical_to_fast_engine"] = bool(all(v == 0 for v in mismatch.values()))
 print("outputs identical:", R["all_outputs_identical_to_fast_engine"], flush=True)
 
 # k independent single-thread decoders at once: what busy neighbour cores cost ----------------------------------------
 ind = {}
-sdecs = [sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="single", like=first) for _ in CPUS]
+sdecs = [sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="single", like=first, screen_bits=16) for _ in CPUS]
 for dd in sdecs:
     dd.generate(prompts[0], NEW)
 for k in range(1, len(CPUS) + 1):
@@ -234,7 +265,7 @@ R["independent_single_thread_decoders_at_once"] = ind
 print("independent decoders:", {k: round(v["slowdown_vs_one_decoder_alone"], 3) for k, v in ind.items()}, flush=True)
 
 # per-stage times of the 1-thread decoder, and the model's prediction for every configuration --------------------------
-s1 = R["configs"]["spec:single:index"]["stats_of_best_round"]
+s1 = R["configs"]["spec:single:index:s16"]["stats_of_best_round"]
 sl = s1["slots"][0]
 npos = s1["positions_committed"]
 ngen = NSEQ * NEW
@@ -245,7 +276,7 @@ stage = {"look": sl["us_lookup_predict_publish"] / ngen, "step": (sl["us_step"] 
          "clog": s1["main_us_commit_log"] / npos / max(1, L), "hoff": R["handoff_round_trip_ns"]["pause"][0] / 2e3,
          "pub": 0.1, "abort": 0.0}
 stage["abort"] = stage["step"] / max(1, L) / 8
-c2 = R["configs"].get("spec:chain2:index", {}).get("stats_of_best_round")
+c2 = R["configs"].get("spec:chain2:index:gt+s16", {}).get("stats_of_best_round")
 if c2 is not None:
     rows = sum(x["rows_copied_from_commit_log"] for x in c2["slots"])
     stage["row"] = sum(x["us_sync"] for x in c2["slots"]) / max(1, rows) / max(1, L)
@@ -279,36 +310,50 @@ for o in REF[0]:
     for pn, (pcode, PR, pm) in PRED_ARRAYS.items():
         ranks[pn].append(ss.trace_ranks(o, o[PROMPT:], PROMPT, m, E, pcode, PR, 4, pm))
 no_tail = [np.zeros_like(t) for t in tails]
-base_us = min(base["t"]) / (NSEQ * NEW) * 1e6
+t_tail_by_threads = {}
+for name, row in R["configs"].items():                     # measured mean time of one tail by number of threads
+    st = row.get("stats_of_best_round")
+    if st and st["tails"] and name.endswith(("index:gt+s16", "index:s16")):
+        t_tail_by_threads.setdefault(row["threads"], []).append(st["main_us_tails"] / st["tails"])
+R["us_per_tail_by_threads_measured"] = {str(k): float(np.mean(v)) for k, v in sorted(t_tail_by_threads.items())}
 for name, row in R["configs"].items():
     if not name.startswith("spec:"):
         continue
     parts = name.split(":")
     sch, pn = parts[1], parts[2]
-    var = parts[3] if len(parts) > 3 else ""
+    var = set(parts[3].split("+")) if len(parts) > 3 else set()
     tm = dict(stage)
     tm["pred"] = max(0.0, pt[pn] - pt["index"]) if pn != "index" else 0.0
-    tls = no_tail if var == "headonly" else tails
+    tm["gthit"] = row.get("guess_table_hit_rate") or 0.0
+    tm["probe"] = 0.1
+    tls = no_tail if "headonly" in var else tails
     nthr = row["threads"]
     pred = {}
-    for label, kappa in (("single_thread_stage_times", 1.0), ("with_measured_neighbour_slowdown", kap[str(nthr)])):
+    for label, kappa, ttail in (("single_thread_stage_times", 1.0, stage["tail"]),
+                                ("with_measured_neighbour_slowdown_and_tail", kap[str(nthr)], R["us_per_tail_by_threads_measured"].get(str(nthr), stage["tail"]))):
         tm["kappa"] = kappa
+        tm["tail"] = stage["tail"] if "serialtail" in var else ttail
         tot = cyc = 0
         for rk, tl in zip(ranks[pn], tls):
-            res = ss.simulate(rk, tl, PROMPT, sch, tm, pipeline_prompt=(var != "noprompt"))
+            res = ss.simulate(rk, tl, PROMPT, sch, tm, pipeline_prompt=("noprompt" not in var))
             tot += res["time_us"]; cyc += res["cycles"]
         pred[label] = {"us_per_new_token": tot / (NSEQ * NEW), "new_tokens_per_s": NSEQ * NEW / tot * 1e6}
-    one_us = R["configs"]["spec:single:index:headonly" if var == "headonly" and "spec:single:index:headonly" in R["configs"] else "spec:single:index"]["us_per_new_token_best"]
+    one = "spec:single:index:headonly" if "headonly" in var else "spec:single:index:s16"
+    one_us = R["configs"][one]["us_per_new_token_best"]
+    one_model = {}
+    tm1 = dict(stage); tm1["pred"] = 0.0; tm1["kappa"] = 1.0
+    tot1 = sum(ss.simulate(rk, tl, PROMPT, "single", tm1)["time_us"] for rk, tl in zip(ranks["index"], tls))
     row["model"] = {"cycles": cyc, "positions_per_cycle": NSEQ * (PROMPT + NEW - 1) / cyc, "predicted": pred,
-                    "predicted_speedup_vs_1_thread_decoder": {k: one_us / v["us_per_new_token"] for k, v in pred.items()},
+                    "predicted_speedup_vs_1_thread_decoder": {k: (tot1 / (NSEQ * NEW)) / v["us_per_new_token"] for k, v in pred.items()},
                     "measured_speedup_vs_1_thread_decoder": one_us / row["us_per_new_token_best"],
-                    "note": "the model leaves out the Python call per sequence (in the measurement) and the parallel tail product"}
+                    "measured_speedup_vs_1_thread_decoder_per_prompt_minima": floor(T[one]) / floor(T[name]),
+                    "note": "both sides of the predicted ratio come from the model (no Python call per sequence in it)"}
 R["seconds_total"] = time.time() - T_START
 json.dump(R, open(out_path, "w"), indent=1)
-print(f"{'configuration':34s} thr  tok/s best (median)   bytes/s   x fast   gen-only x   CPU/token x   pos/cycle  model x(1-thr)  measured x(1-thr)")
+print(f"{'configuration':40s} thr  tok/s best (median / floor)  bytes/s    x base (median, floor)  gen-only x  CPU/tok x  pos/cyc  model x(1-thr)   measured x(1-thr)")
 for name, row in R["configs"].items():
     mo = row.get("model")
-    print(f"{name:34s} {row['threads']:3d}  {row['new_tokens_per_s_best']:9.0f} ({row['new_tokens_per_s_median']:7.0f}) {row['generated_bytes_per_s_best']:9.0f}"
-          f"  {row['speedup_vs_baseline_best']:6.2f}  {row['generation_only_speedup_vs_baseline']:9.2f}  {row['cpu_per_token_relative_to_baseline']:10.2f}"
-          f"  {row.get('positions_per_cycle', 1.0):9.2f}" + (f"  {mo['predicted_speedup_vs_1_thread_decoder']['single_thread_stage_times']:8.2f} / "
-                                                           f"{mo['predicted_speedup_vs_1_thread_decoder']['with_measured_neighbour_slowdown']:.2f}  {mo['measured_speedup_vs_1_thread_decoder']:10.2f}" if mo else ""))
+    print(f"{name:40s} {row['threads']:3d}  {row['new_tokens_per_s_best']:8.0f} ({row['new_tokens_per_s_median']:6.0f} / {row['new_tokens_per_s_per_prompt_minima']:6.0f}) {row['generated_bytes_per_s_best']:8.0f}"
+          f"   {row['speedup_vs_baseline_best']:5.2f} ({row['speedup_vs_baseline_median']:4.2f}, {row['speedup_vs_baseline_per_prompt_minima']:4.2f})  {row['generation_only_speedup_vs_baseline']:9.2f}  {row['cpu_per_token_relative_to_baseline']:8.2f}"
+          f"  {row.get('positions_per_cycle', 1.0):7.2f}" + (f"  {mo['predicted_speedup_vs_1_thread_decoder']['single_thread_stage_times']:6.2f} / "
+                                                           f"{mo['predicted_speedup_vs_1_thread_decoder']['with_measured_neighbour_slowdown_and_tail']:.2f}  {mo['measured_speedup_vs_1_thread_decoder']:8.2f} ({mo['measured_speedup_vs_1_thread_decoder_per_prompt_minima']:.2f})" if mo else ""))

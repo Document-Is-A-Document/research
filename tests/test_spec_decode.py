@@ -284,20 +284,24 @@ def test_chunked_products_are_bit_identical():
 
 
 def test_tail_equals_the_fast_engine_tail():
-    """spec_decode._tail (products through _job, serial here) against tiny_infer_fast._tail_screened and the
-    unscreened lines, including decisions inside the rounding band."""
+    """spec_decode._tail against tiny_infer_fast._tail_screened and the unscreened lines, including decisions inside
+    the rounding band: the one-thread path (with and without the early exit) and the several-thread path (blocks of
+    the vocabulary; here this thread takes every block), int8 and int16 screens."""
     rng = np.random.default_rng(6)
     V, d, m = 2000, 64, 16
     emb = (rng.standard_normal((V, d)) * 0.2).astype(np.float32)
     embT = np.ascontiguousarray(emb.T)
-    SCR = tf.prepare_screen(emb)
     ctl = np.zeros(sd.CTL_WORDS, dtype=np.int64); cfg = np.zeros(sd.CFG_WORDS, dtype=np.int64)
     hfpub = np.zeros((sd.MAXS, d), dtype=np.float32); candpub = np.zeros((sd.MAXS, m), dtype=np.int64)
-    zsh = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); w64 = np.zeros(V)
+    zsh = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); w64 = np.zeros(V); w64s = np.zeros(V)
+    jf = np.zeros((sd.MAXS, 8)); jsv = np.zeros((sd.MAXS, 16), dtype=np.int64); jpar = np.zeros(8)
     zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); w64b = np.zeros(V)
-    n_win = n_band = n_early = 0
+    n_win = n_band = n_early = n_f32_blocks = n_over = 0
+    SCREENS = (tf.prepare_screen(emb), tf.prepare_screen(emb, 16), tf.NO_SCREEN)
     for trial in range(300):
         h = (rng.standard_normal(d) * [0.5, 3.0, 10.0][trial % 3]).astype(np.float32)
+        if trial % 50 == 49:
+            h[:] = 0                                              # every row ties: more rows than a block can list
         cand = rng.choice(V, m, replace=False).astype(np.int64)
         z = emb @ h; z[cand] = -np.inf
         logS = float(np.log(np.exp(z.astype(np.float64) - z.max()).sum()))
@@ -307,30 +311,34 @@ def test_tail_equals_the_fast_engine_tail():
                                     rng.uniform(-0.05, 0.05) if kind == 2 else -abs(rng.standard_normal())))
         s = trial % sd.MAXS
         hfpub[s] = h; candpub[s] = cand
-        for par, early in ((0, 0), (1, 0), (0, 1), (1, 1)):
-            cfg[sd.G_PARTAIL] = par                               # with par = 1 this thread claims every chunk
-            cfg[sd.G_EARLY] = early                               # early "the tail loses" from a prefix of the sum
-            for (Qt, sw, cw) in (SCR, tf.NO_SCREEN):
-                st1 = np.zeros(3, dtype=np.int64); st2 = np.zeros(3, dtype=np.int64); ms = np.zeros(sd.M_WORDS, dtype=np.int64)
-                cwmax = np.float32(cw.max())
-                got = sd._tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64, st1, ms)
-                if Qt.shape[1] == V:
-                    ref = tf._tail_screened(emb, embT, Qt, sw, cw, cwmax, h, zs, hi, cand, m, e, bv, w64b, st2, False)
-                else:
-                    tf._full_logits(embT, h, zs)
-                    zs[cand] = np.float32(-1e30)
-                    tb = tf._argmax(zs)
-                    ref = (tf._tail_wins(zs, e, bv, zs[tb], w64b, st2, False), tb)
-                assert bool(got[0]) == bool(ref[0]) and got[1] == ref[1], (trial, par, early)
-                if ms[sd.M_EARLY] == 0:
+        for (Qt, sw, cw) in SCREENS:
+            st2 = np.zeros(3, dtype=np.int64)
+            cwmax = np.float32(cw.max())
+            if Qt.shape[1] == V:
+                ref = tf._tail_screened(emb, embT, Qt, sw, cw, cwmax, h, zs, hi, cand, m, e, bv, w64b, st2, False)
+            else:
+                tf._full_logits(embT, h, zs)
+                zs[cand] = np.float32(-1e30)
+                tb = tf._argmax(zs)
+                ref = (tf._tail_wins(zs, e, bv, zs[tb], w64b, st2, False), tb)
+            for nb, early in ((0, 0), (0, 1), (3, 0), (4, 1), (7, 0)):
+                cfg[sd.G_PARTAIL] = nb                            # 0: one thread; else blocks, all taken by this thread
+                cfg[sd.G_EARLY] = early
+                st1 = np.zeros(3, dtype=np.int64); ms = np.zeros(sd.M_WORDS, dtype=np.int64)
+                got = sd._tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, w64, st1, ms)
+                assert bool(got[0]) == bool(ref[0]) and got[1] == ref[1], (trial, nb, early)
+                if nb == 0 and ms[sd.M_EARLY] == 0:
                     assert list(st1) == list(st2)                 # same path through the reference's tests
-                else:
-                    assert not got[0] and early == 1
+                if ms[sd.M_EARLY]:
+                    assert not got[0]
                     n_early += 1
-                if Qt.shape[1] == V and par == 0 and early == 0:
+                if nb > 0 and Qt.shape[1] == V:
+                    n_f32_blocks += int(st1[1])
+                    n_over += int(max(jsv[b, 0] for b in range(nb)) > 14)
+                if Qt.shape[1] == V and Qt.dtype == np.int8 and nb == 0 and early == 0:
                     n_win += int(got[0]); n_band += int(st1[1])
     assert 30 < n_win < 270 and n_band > 10                       # both outcomes and the float32 fallback exercised
-    assert n_early > 20                                           # ... and the early exit
+    assert n_early > 20 and n_f32_blocks > 10 and n_over > 0      # ... the early exits, the fallback and the overflow of the block path
 
 
 def test_handoff_benchmark_runs():
@@ -379,3 +387,46 @@ def test_simulation_counts_the_cycles_of_the_real_decoder():
               open=0.05, abort=1.0)
     r1 = ss.simulate(rank, tail, P, "single", tm); r4 = ss.simulate(rank, tail, P, "chain4", tm)
     assert r4["time_us"] < r1["time_us"] and r4["time_us"] >= r4["cycles"] * 12.0
+
+
+def test_guess_table_changes_guesses_only():
+    """the guess table (remembered guesses per hashed context) is a source of guesses: cold, warmed from other
+    text, tiny (every probe collides) or shared across sequences, the tokens stay those of the single-thread engine."""
+    V, d, L, T, m, P = V_SMALL, 64, 2, 48, 12, 6
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=17, esc_bias=1.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    pm = _head(V, 64, 0, T, m, IDX, seed=98, esc_bias=0.0)
+    Wp, _, _, _, ap, offp = ti.load_escape(pm.state_dict())
+    prompts = [train[s * 600:s * 600 + P].astype(np.int64) for s in range(10)]
+    refs = [tf.generate_escape_fast(p, T - P, m, 0, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+    hits = 0
+    for scheme, pred, bits, warm, sbits in (("chain4", "index", 12, True, 8), ("chain4", "index", 2, False, 16), ("mixed4", "index", 10, True, 8),
+                                            ("wide4", ("model", (Wp, ap, offp)), 10, True, 16), ("chain3", "self0", 8, False, 8),
+                                            ("fork4", "prior", 9, True, 8)):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, predictor=pred, guess_bits=bits, screen_bits=sbits,
+                            yield_after=YIELD) as dec:
+            if warm:
+                dec.warm_guess_table(train[20000:26000])
+            for rep in range(2):
+                for p, r in zip(prompts, refs):
+                    out, tails = dec.generate(p, T - P)
+                    assert list(out) == list(r[0]) and tails == r[1], (scheme, bits, rep)
+                if rep == 0:
+                    dec.reset_guess_table()
+            st = dec.stats()
+            hits += sum(x["guess_table_hits"] for x in st["slots"])
+            assert sum(x["guess_table_misses"] for x in st["slots"]) > 0
+    assert hits > 0
+    # with the index predictor a warmed table returns the index order itself: same number of cycles as without it
+    cyc = []
+    for bits in (0, 14):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="chain4", strict=True, guess_bits=bits, yield_after=YIELD) as dec:
+            if bits:
+                dec.warm_guess_table(train[:30000])
+            for p in prompts:
+                dec.generate(p, T - P)
+            cyc.append(dec.stats()["cycles"])
+    assert cyc[0] == cyc[1]

@@ -30,21 +30,23 @@ One cycle (base position t; tokens 0..t are committed):
     start of the next cycle, after the new guesses are out (published rows are double-buffered by cycle parity,
     so they stay intact for that long).
   * the full-vocabulary tail is evaluated only for committed positions (never speculatively), by the main
-    thread; its large matrix product is split into chunks that idle worker threads claim (exact: every logit
+    thread; its large matrix product is split into one block of the vocabulary per thread (exact: every logit
     is computed by the same expression, whoever computes it).
 
 Exactness. Every thread runs the same compiled kernels as step_fast on a private, contiguous key/value cache
 that holds exactly the rows the single-thread engine would have at that position, so the floating-point
 operations and their order are identical; the hidden states are bit-identical (tests/test_spec_decode.py).
 
-Synchronisation: no locks, no queues. One int64 control block; every word that is polled has one writer (two
-chunk counters use compare-and-swap) and sits on its own cache line; writers publish data first and then a
+Synchronisation: no locks, no queues. One int64 control block; every word that is polled has one writer (the
+claims of the tail blocks use compare-and-swap) and sits on its own cache line; writers publish data first and then a
 cycle-tagged word with an atomic store, readers spin on atomic loads (PAUSE, optionally sched_yield after a
 number of spins). A value read under a tag of cycle c is only used while the main thread is still in cycle c;
 the main thread ends a cycle only when it no longer needs anything in flight, so a stale reader can at worst
 compute garbage that carries a dead tag. Threads write only their own buffers and their own published rows.
 
-Needs: numba only (llvmlite atomics and the PAUSE / RDTSC intrinsics); no C compiler.
+Needs: numba only (llvmlite atomics and the PAUSE / RDTSC / prefetch intrinsics of x86-64); no C compiler. Developed
+and tested on Linux. The target laptop runs Windows: the compiled part is OS-independent; thread pinning and the
+yield call have Windows branches (SetThreadAffinityMask, SwitchToThread) that are UNTESTED.
 
 Use:  dec = SpecDecoder(W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain4")
       with dec:
@@ -59,20 +61,21 @@ from numba.extending import intrinsic
 from llvmlite import ir
 import llvmlite.binding as llb
 import tiny_infer_fast as tf
-from tiny_infer import _hash_row
+from tiny_infer import _hash_row, _key
 from tiny_infer_fast import (_ln, _mv_acc, _scores, _exp_shift, _max, _sum32, _wsum4, _gelu_inplace, _dot, _cands_fast,
-                             _argmax, _tail_wins, _norm2, _screen_bounds, _argmax_screened, _exp_shift64, _sum64, _CT)
+                             _argmax, _tail_wins, _norm2, _screen_bounds, _argmax_screened, _exp_shift64, _sum64, _CT,
+                             _count_ge, _dot8)
 
 MAXS = 8                                  # slots (threads) at most
-NCH = 16                                  # chunks of a full-vocabulary product (tail), claimed by idle threads
+NCH = 16                                  # pieces of the vocabulary for the early exit of the tail's log-sum-exp
 
 # ---- control block (int64, 8 words per cache line) -------------------------------------------------------------
 C_CYC, C_BASE, C_SEQ, C_NEND, C_P, C_ACC, C_PBASE, C_PATH = 0, 1, 2, 3, 4, 5, 6, 7   # line 0: cycle header (main thread)
 C_QUIT = 8                                           # line 1
 C_COMMIT = 16                                        # line 2: cycle whose base is fully in the commit log
-J_ID, J_KIND, J_SLOT = 24, 25, 26                    # line 3: tail job (main thread)
-J_NEXT = 32                                          # line 4: job id << 16 | next unclaimed chunk   (CAS)
-J_DONE = 40                                          # line 5: job id << 16 | finished chunks        (CAS)
+J_ID, J_KIND, J_SLOT, J_NB = 24, 25, 26, 27          # line 3: tail job (main thread)
+J_CLAIM = 32                                         # line 4: + block: job id << 1 | taken          (CAS)
+J_BDONE = 40                                         # line 5: + block: job id when the block is computed
 SLOT0, SLOTSZ = 64, 64                               # 8 lines per slot
 A_SEQ, A_TSC, A_TOK = 0, 1, 2                        # lines 0-1: assignment, written by the slot's PARENT
 S_PROG = 16                                          # line 2: cycle * 256 + layers whose rows are published
@@ -82,13 +85,13 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 CFG_WORDS = 16
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
 PF_SYNC, PF_WASG, PF_LOOK, PF_STEP, PF_WANC, PF_HEAD, PF_IDLE, PF_JOB = 0, 1, 2, 3, 4, 5, 6, 15     # TSC ticks
 PF_NSTART, PF_NDONE, PF_NABORT, PF_HOFF, PF_NHOFF, PF_NCYC, PF_NNOWORK, PF_NLATE = 7, 8, 9, 10, 11, 12, 13, 14
-PF_NCHUNK, PF_NSYNC, PF_QPART = 16, 17, 18
+PF_NCHUNK, PF_NSYNC, PF_QPART, PF_GHIT, PF_GMISS = 16, 17, 18, 19, 20
 PF_WORDS = 32
 # ---- main-thread statistics (int64 [64]) -------------------------------------------------------------------------
 M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN, M_EARLY = 0, 2, 3, 4, 5, 11, 12, 14
@@ -194,7 +197,40 @@ else:
         pass
 
 
-_sched_yield = types.ExternalFunction("sched_yield", types.int32())
+if os.name == "nt":                                   # the target laptop runs Windows: UNTESTED there (written from the docs)
+    llb.load_library_permanently("kernel32.dll")
+    _sched_yield = types.ExternalFunction("SwitchToThread", types.int32())
+else:
+    _sched_yield = types.ExternalFunction("sched_yield", types.int32())
+
+
+def _pin(cpu):
+    """pin the calling thread to one CPU; returns what to pass to _unpin (None where pinning is not available)."""
+    if hasattr(os, "sched_setaffinity"):
+        old = os.sched_getaffinity(0)
+        os.sched_setaffinity(0, {cpu})
+        return old
+    if os.name == "nt":                               # untested: SetThreadAffinityMask of the current thread
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentThread.restype = ctypes.c_void_p
+        k32.SetThreadAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        k32.SetThreadAffinityMask.restype = ctypes.c_size_t
+        return k32.SetThreadAffinityMask(k32.GetCurrentThread(), 1 << cpu) or None
+    return None
+
+
+def _unpin(old):
+    if old is None:
+        return
+    if hasattr(os, "sched_setaffinity"):
+        os.sched_setaffinity(0, old)
+    elif os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentThread.restype = ctypes.c_void_p
+        k32.SetThreadAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        k32.SetThreadAffinityMask(k32.GetCurrentThread(), old)
 
 
 @njit(cache=True, nogil=True)
@@ -256,22 +292,19 @@ def handoff_ns(n=200000, pause=True, cpus=None):
     cfg = np.zeros(CFG_WORDS, dtype=np.int64)
     cfg[G_PAUSE] = 1 if pause else 0
     hz = tsc_hz(0.05)
-    old = os.sched_getaffinity(0)
 
     def run():
         if cpus is not None:
-            os.sched_setaffinity(0, {cpus[1]})
+            _pin(cpus[1])
         _pong(ctl, n, cfg)
     th = threading.Thread(target=run)
-    if cpus is not None:
-        os.sched_setaffinity(0, {cpus[0]})
+    old = _pin(cpus[0]) if cpus is not None else None
     try:
         th.start()
         ticks = _ping(ctl, n, cfg)
         th.join()
     finally:
-        if cpus is not None:
-            os.sched_setaffinity(0, old)
+        _unpin(old)
     return ticks / hz / n * 1e9
 
 
@@ -279,87 +312,124 @@ def handoff_ns(n=200000, pause=True, cpus=None):
 @njit(cache=True, fastmath=_CT)
 def _screen_raw_range(Qt, x, y, lo, hi):
     """entries lo..hi-1 of tiny_infer_fast._screen_raw(Qt, x, y): y[i] = Q_i . x with the expression of
-    _mv_acc_i8, so every entry has the bits the whole-array call gives it (tests)."""
+    _mv_acc_i8, so every entry has the bits the whole-array call gives it (tests).
+    Written on row views that start at lo: with `for i in range(lo, hi)` on the 2-D array the compiler does not
+    vectorise the loop when lo is not a constant (measured: 9 times slower)."""
     n_in = Qt.shape[0]
-    for i in range(lo, hi):
-        y[i] = np.float32(0.0)
+    ys = y[lo:hi]
+    n = hi - lo
+    for i in range(n):
+        ys[i] = np.float32(0.0)
     j = 0
     while j + 8 <= n_in:
         x0, x1, x2, x3 = x[j], x[j + 1], x[j + 2], x[j + 3]
         x4, x5, x6, x7 = x[j + 4], x[j + 5], x[j + 6], x[j + 7]
-        for i in range(lo, hi):
-            y[i] += (np.float32(Qt[j, i]) * x0 + np.float32(Qt[j + 1, i]) * x1 + np.float32(Qt[j + 2, i]) * x2
-                     + np.float32(Qt[j + 3, i]) * x3 + np.float32(Qt[j + 4, i]) * x4 + np.float32(Qt[j + 5, i]) * x5
-                     + np.float32(Qt[j + 6, i]) * x6 + np.float32(Qt[j + 7, i]) * x7)
+        q0 = Qt[j, lo:hi]; q1 = Qt[j + 1, lo:hi]; q2 = Qt[j + 2, lo:hi]; q3 = Qt[j + 3, lo:hi]
+        q4 = Qt[j + 4, lo:hi]; q5 = Qt[j + 5, lo:hi]; q6 = Qt[j + 6, lo:hi]; q7 = Qt[j + 7, lo:hi]
+        for i in range(n):
+            ys[i] += (np.float32(q0[i]) * x0 + np.float32(q1[i]) * x1 + np.float32(q2[i]) * x2
+                      + np.float32(q3[i]) * x3 + np.float32(q4[i]) * x4 + np.float32(q5[i]) * x5
+                      + np.float32(q6[i]) * x6 + np.float32(q7[i]) * x7)
         j += 8
     while j < n_in:
         x0 = x[j]
-        for i in range(lo, hi):
-            y[i] += np.float32(Qt[j, i]) * x0
+        q0 = Qt[j, lo:hi]
+        for i in range(n):
+            ys[i] += np.float32(q0[i]) * x0
         j += 1
 
 
 @njit(cache=True, fastmath=_CT)
 def _full_logits_range(Wt, x, y, lo, hi):
-    """entries lo..hi-1 of tiny_infer_fast._full_logits(Wt, x, y) (the expression of _mv_acc)."""
+    """entries lo..hi-1 of tiny_infer_fast._full_logits(Wt, x, y) (the expression of _mv_acc; row views as above)."""
     n_in = Wt.shape[0]
-    for i in range(lo, hi):
-        y[i] = np.float32(0.0)
+    ys = y[lo:hi]
+    n = hi - lo
+    for i in range(n):
+        ys[i] = np.float32(0.0)
     j = 0
     while j + 8 <= n_in:
         x0, x1, x2, x3 = x[j], x[j + 1], x[j + 2], x[j + 3]
         x4, x5, x6, x7 = x[j + 4], x[j + 5], x[j + 6], x[j + 7]
-        for i in range(lo, hi):
-            y[i] += (Wt[j, i] * x0 + Wt[j + 1, i] * x1 + Wt[j + 2, i] * x2 + Wt[j + 3, i] * x3
-                     + Wt[j + 4, i] * x4 + Wt[j + 5, i] * x5 + Wt[j + 6, i] * x6 + Wt[j + 7, i] * x7)
+        w0 = Wt[j, lo:hi]; w1 = Wt[j + 1, lo:hi]; w2 = Wt[j + 2, lo:hi]; w3 = Wt[j + 3, lo:hi]
+        w4 = Wt[j + 4, lo:hi]; w5 = Wt[j + 5, lo:hi]; w6 = Wt[j + 6, lo:hi]; w7 = Wt[j + 7, lo:hi]
+        for i in range(n):
+            ys[i] += (w0[i] * x0 + w1[i] * x1 + w2[i] * x2 + w3[i] * x3
+                      + w4[i] * x4 + w5[i] * x5 + w6[i] * x6 + w7[i] * x7)
         j += 8
     while j < n_in:
         x0 = x[j]
-        for i in range(lo, hi):
-            y[i] += Wt[j, i] * x0
+        w0 = Wt[j, lo:hi]
+        for i in range(n):
+            ys[i] += w0[i] * x0
         j += 1
 
 
 @njit(cache=True, nogil=True)
-def _job_work(ctl, jid, Qt, embT, hfpub, zsh):
-    """claim and compute chunks of tail job jid until none is left; returns the number computed.
-    kind 0: zsh[lo:hi] = int8 screen product; kind 1: the float32 logits. Chunk claims and completions are
-    compare-and-swaps on job-tagged words, so a thread that arrives late for a finished job changes nothing."""
+def _job_block(ctl, jid, b, nb, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar):
+    """block b of nb of tail job jid, on the block's part [lo, hi) of the vocabulary:
+      kind 0  zsh = int screen product                         kind 1  zsh = float32 logits
+      kind 2  zsh = int screen product, candidates masked, scaled; ep = upper bounds; jf[b, 0] = the block's
+              largest lower bound                               (the first lines of _tail_screened)
+      kind 3  jsv[b] = the rows whose upper bound reaches the global lower bound jpar[1] (count, then up to 14
+              indices in increasing order); jf[b, 1] = sum over the block of exp(zs_w - jpar[1])"""
     kind = ctl[J_KIND]
     s = ctl[J_SLOT]
     V = zsh.shape[0]
-    n = 0
-    while True:
-        v = _aload(ctl, J_NEXT)
-        if (v >> 16) != jid:
-            return n
-        k = v & 0xFFFF
-        if k >= NCH:
-            return n
-        if not _cas(ctl, J_NEXT, v, v + 1):
-            continue
-        lo = (k * V) // NCH
-        hi = ((k + 1) * V) // NCH
-        if kind == 0:
-            _screen_raw_range(Qt, hfpub[s], zsh, lo, hi)
-        else:
-            _full_logits_range(embT, hfpub[s], zsh, lo, hi)
-        n += 1
-        while True:
-            w = _aload(ctl, J_DONE)
-            if (w >> 16) != jid:
-                return n
-            if _cas(ctl, J_DONE, w, w + 1):
-                break
+    lo = (b * V) // nb
+    hi = ((b + 1) * V) // nb
+    if kind == 0:
+        _screen_raw_range(Qt, hfpub[s], zsh, lo, hi)
+    elif kind == 1:
+        _full_logits_range(embT, hfpub[s], zsh, lo, hi)
+    elif kind == 2:
+        _screen_raw_range(Qt, hfpub[s], zsh, lo, hi)
+        for i in range(m):
+            c = candpub[s, i]
+            if c >= lo and c < hi:
+                zsh[c] = np.float32(-np.inf)
+        jf[b, 0] = _screen_bounds(zsh[lo:hi], sw[lo:hi], cw[lo:hi], np.float32(jpar[0]), ep[lo:hi])
+    else:
+        LB = np.float32(jpar[1])
+        n = 0
+        blo = lo
+        while blo < hi:
+            up = min(blo + 256, hi)
+            if _count_ge(ep, blo, up, LB) > 0:
+                for w in range(blo, up):
+                    if ep[w] >= LB:
+                        if n < 14:
+                            jsv[b, 1 + n] = w
+                        n += 1
+            blo = up
+        jsv[b, 0] = n
+        _exp_shift64(zsh[lo:hi], np.float64(LB), w64s[lo:hi])
+        jf[b, 1] = _sum64(w64s[lo:hi])
+    _astore(ctl, J_BDONE + b, jid)
 
 
 @njit(cache=True, nogil=True)
-def _job(ctl, cfg, kind, s, Qt, embT, hfpub, zsh, mstat):
-    """main thread: zsh = full-vocabulary product of hfpub[s] (kind 0: int8 screen, 1: float32), computed in
-    NCH chunks by this thread and whichever worker threads are idle."""
+def _job_help(ctl, jid, slot, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar):
+    """worker thread `slot`: compute its own block of tail job jid if nobody took it; returns 1 if it did.
+    The claim is a compare-and-swap on a job-tagged word, so a thread that arrives late changes nothing."""
+    nb = ctl[J_NB]
+    if slot >= nb or not _cas(ctl, J_CLAIM + slot, jid << 1, (jid << 1) | 1):
+        return 0
+    _job_block(ctl, jid, slot, nb, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar)
+    return 1
+
+
+@njit(cache=True, nogil=True)
+def _job(ctl, cfg, kind, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat):
+    """main thread: run tail job `kind` (see _job_block) for the hidden state hfpub[s] over the whole vocabulary.
+    With helpers: one block of the vocabulary per thread, ALWAYS THE SAME block for a thread (its part of the
+    matrices then stays in or near that core's cache). The main thread takes block 0, then every block whose owner
+    has not claimed it by then (a thread still busy with an abandoned step), then waits for the claimed ones.
+    Without helpers (nb <= 1) only kinds 0 and 1 are used."""
     t0 = _rdtsc()
     V = zsh.shape[0]
-    if cfg[G_PARTAIL] == 0:
+    nb = cfg[G_PARTAIL]
+    if nb <= 1:
         if kind == 0:
             _screen_raw_range(Qt, hfpub[s], zsh, 0, V)
         else:
@@ -368,67 +438,122 @@ def _job(ctl, cfg, kind, s, Qt, embT, hfpub, zsh, mstat):
         jid = ctl[J_ID] + 1
         ctl[J_KIND] = kind
         ctl[J_SLOT] = s
-        _astore(ctl, J_NEXT, jid << 16)
-        _astore(ctl, J_DONE, jid << 16)
+        ctl[J_NB] = nb
+        for b in range(nb):
+            _astore(ctl, J_CLAIM + b, jid << 1)
         _astore(ctl, J_ID, jid)
-        mstat[M_CHUNKS_MAIN] += _job_work(ctl, jid, Qt, embT, hfpub, zsh)
-        k = 0
-        while _aload(ctl, J_DONE) != (jid << 16) + NCH:
-            k += 1
-            _relax(k, cfg)
+        for b in range(nb):
+            if _cas(ctl, J_CLAIM + b, jid << 1, (jid << 1) | 1):
+                _job_block(ctl, jid, b, nb, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar)
+                mstat[M_CHUNKS_MAIN] += 1
+        for b in range(nb):
+            k = 0
+            while _aload(ctl, J_BDONE + b) != jid:
+                k += 1
+                _relax(k, cfg)
     mstat[M_JOBS] += 1
     mstat[M_TSC_JOB] += _rdtsc() - t0
 
 
 @njit(cache=True, nogil=True)
-def _tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64, tstats, mstat):
-    """(tail wins, best tail token) for the position of slot s: tiny_infer_fast._tail_screened (or the unscreened
-    lines of generate_escape_fast when Qt is NO_SCREEN) line for line, with the two full-vocabulary products
-    computed through _job. Same result as the single-thread engine (tests)."""
+def _tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, w64, tstats, mstat):
+    """(tail wins, best tail token) for the position of slot s: the result of tiny_infer_fast._tail_screened (or
+    of the unscreened lines of generate_escape_fast when Qt is NO_SCREEN), tested against both.
+
+    One thread (or no screen): those lines themselves, with the full-vocabulary products through _job and, if
+    cfg[G_EARLY], an early "loses" from a prefix of the log-sum-exp.
+    Several threads and a screen: every thread does the product, the masking, the scaling and the bounds on its
+    own block of the vocabulary (job kind 2), then, given the global lower bound LB, lists the rows that can still
+    be the maximum and sums exp(zs_w - LB) over its block (kind 3). The main thread evaluates the listed rows
+    exactly (increasing index, strict comparison: the argmax _argmax_screened finds), and with
+    S = sum of the blocks' sums:  log S_mid = LB - zmax + log S  up to 1e-9 (each exp within 2e-10, sums of
+    non-negative doubles), so g' = e - bv - log S_mid is within 1e-9 of the reference's g_mid. If
+    g' + epmax < -band - 1e-6 the reference's second test holds and it returns "loses"; if
+    g' - epmax > band + 1e-6 its first test holds and it returns "wins". Otherwise the float32 product is
+    computed and _tail_wins decides: that is the reference formula itself, which is what the reference returns
+    in every case (its two tests are proven shortcuts of it). So all three exits return the reference's result."""
     h = hfpub[s]
     cand = candpub[s]
-    if Qt.shape[1] != emb.shape[0]:                 # no int8 screen
-        _job(ctl, cfg, 1, s, Qt, embT, hfpub, zsh, mstat)
+    if Qt.shape[1] != emb.shape[0]:                 # no int screen
+        _job(ctl, cfg, 1, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat)
         for i in range(m):
             zsh[cand[i]] = np.float32(-1e30)
         tb = _argmax(zsh)
         return _tail_wins(zsh, e, bv, zsh[tb], w64, tstats, False), tb
-    _job(ctl, cfg, 0, s, Qt, embT, hfpub, zsh, mstat)
-    for i in range(m):
-        zsh[cand[i]] = np.float32(-np.inf)
     hn = np.float32(_norm2(h) * 1.00001)
-    LB = _screen_bounds(zsh, sw, cw, hn, ep)
-    tb, zmax = _argmax_screened(emb, h, ep, LB, tstats)
-    if not e > bv:
-        return False, tb
     epmax = np.float64(cwmax) * np.float64(hn)
-    band = 1e-3 * max(1.0, zsh.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
-    if cfg[G_EARLY] != 0:
-        # Early "the tail loses" (most evaluations end this way). With S' = the sum of exp(zs_w - zmax) over a
-        # prefix of the vocabulary, S' <= S_mid up to rounding (all terms >= 0; each term is within 2e-10 of its
-        # value in the full pass, a sum of <= 2^16 doubles within 1e-11), so the reference's
-        # g_mid = e - bv - log S_mid <= e - bv - log S' + 1e-9. If e - bv - log S' + epmax < -band - 1e-6 the
-        # reference finds g_mid + epmax < -band and returns "loses" as well; nothing else is decided here.
-        V = zsh.shape[0]
-        sp = 0.0
-        k = 0
-        while k < NCH // 2:
-            lo = (k * V) // NCH
-            hi = ((k + 1) * V) // NCH
-            _exp_shift64(zsh[lo:hi], np.float64(zmax), w64[lo:hi])
-            sp += _sum64(w64[lo:hi])
-            k += 1
-            if sp > 0.0 and np.float64(e) - np.float64(bv) - np.log(sp) + epmax < -band - 1e-6:
-                mstat[M_EARLY] += 1
-                return False, tb
-    _exp_shift64(zsh, np.float64(zmax), w64)
-    gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
-    if gm - epmax > band:
-        return True, tb
-    if gm + epmax < -band:
-        return False, tb
+    nb = cfg[G_PARTAIL]
+    if nb > 1:
+        jpar[0] = hn
+        _job(ctl, cfg, 2, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat)
+        LB = np.float32(-np.inf)
+        for b in range(nb):
+            v = np.float32(jf[b, 0])
+            if v > LB:
+                LB = v
+        jpar[1] = LB
+        _job(ctl, cfg, 3, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat)
+        tb, zmax = -1, np.float32(-np.inf)
+        over = False
+        S = 0.0
+        for b in range(nb):
+            n = jsv[b, 0]
+            S += jf[b, 1]
+            if n > 14:
+                over = True
+            elif not over:
+                for i in range(n):
+                    w = jsv[b, 1 + i]
+                    z = _dot8(emb[w], h)
+                    tstats[2] += 1
+                    if z > zmax:
+                        zmax, tb = z, w
+        if over:                                    # too many rows to list: scan all upper bounds here
+            tb, zmax = _argmax_screened(emb, h, ep, LB, tstats)
+        if not e > bv:
+            return False, tb
+        band = 1e-3 * max(1.0, zsh.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
+        g = np.float64(e) - np.float64(bv) - (np.float64(LB) - np.float64(zmax) + np.log(S))
+        if g + epmax < -band - 1e-6:
+            mstat[M_EARLY] += 1
+            return False, tb
+        if g - epmax > band + 1e-6:
+            return True, tb
+    else:
+        _job(ctl, cfg, 0, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat)
+        for i in range(m):
+            zsh[cand[i]] = np.float32(-np.inf)
+        LB = _screen_bounds(zsh, sw, cw, hn, ep)
+        tb, zmax = _argmax_screened(emb, h, ep, LB, tstats)
+        if not e > bv:
+            return False, tb
+        band = 1e-3 * max(1.0, zsh.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
+        if cfg[G_EARLY] != 0:
+            # Early "the tail loses" (most evaluations end this way). With S' = the sum of exp(zs_w - zmax) over a
+            # prefix of the vocabulary, S' <= S_mid up to rounding (all terms >= 0; each term is within 2e-10 of
+            # its value in the full pass, a sum of <= 2^16 doubles within 1e-11), so the reference's
+            # g_mid = e - bv - log S_mid <= e - bv - log S' + 1e-9. If e - bv - log S' + epmax < -band - 1e-6 the
+            # reference finds g_mid + epmax < -band and returns "loses" as well; nothing else is decided here.
+            V = zsh.shape[0]
+            sp = 0.0
+            k = 0
+            while k < NCH // 2:
+                lo = (k * V) // NCH
+                hi = ((k + 1) * V) // NCH
+                _exp_shift64(zsh[lo:hi], np.float64(zmax), w64[lo:hi])
+                sp += _sum64(w64[lo:hi])
+                k += 1
+                if sp > 0.0 and np.float64(e) - np.float64(bv) - np.log(sp) + epmax < -band - 1e-6:
+                    mstat[M_EARLY] += 1
+                    return False, tb
+        _exp_shift64(zsh, np.float64(zmax), w64)
+        gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
+        if gm - epmax > band:
+            return True, tb
+        if gm + epmax < -band:
+            return False, tb
     tstats[1] += 1
-    _job(ctl, cfg, 1, s, Qt, embT, hfpub, zsh, mstat)
+    _job(ctl, cfg, 1, s, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar, mstat)
     for i in range(m):
         zsh[cand[i]] = np.float32(-1e30)
     return _tail_wins(zsh, e, bv, zsh[tb], w64, tstats, False), tb
@@ -475,6 +600,82 @@ def guesses(pred, R, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g):
             g[r] = cand[i]
 
 
+# --------------------------------------------------------------------------------------------- the guess table
+# The guesses for a position are a function of its last three tokens (index order) or nearly so (zero-layer head:
+# the position enters too). Looking them up costs an index lookup (several cache misses in a 0.8 GB structure,
+# 1-3 us), and a child cannot start before its parent has done that: the lookups of a chain are serial. The guess
+# table remembers, per hashed 3-token context, the guesses found last time (one 64-bit word: 16-bit tag + three
+# 16-bit tokens), so a thread can publish its children's guesses after ONE probe and do its own lookup afterwards.
+# It is only a source of guesses: a wrong or stale entry costs a wrong guess, never a wrong token.
+@njit(cache=True, nogil=True)
+def _gt_pack(key, g, R):
+    e = ((key >> np.uint64(16)) & np.uint64(0xFFFF)) << np.uint64(48)
+    for r in range(min(R, 3)):
+        e |= (np.uint64(g[r]) & np.uint64(0xFFFF)) << np.uint64(16 * r)
+    return e
+
+
+@njit(cache=True, nogil=True)
+def _gt_get(gtab, gsh, key, R, V, g):
+    """guesses of the context with hash `key` into g[0..R-1] if the table has them (returns True)."""
+    e = gtab[np.int64(key >> gsh)]
+    if e == np.uint64(0) or (e >> np.uint64(48)) != ((key >> np.uint64(16)) & np.uint64(0xFFFF)):
+        return False
+    for r in range(R):
+        t = np.int64((e >> np.uint64(16 * r)) & np.uint64(0xFFFF))
+        if t >= V:
+            return False
+        g[r] = t
+    return True
+
+
+@njit(cache=True, nogil=True)
+def _gt_warm(gtab, gbits, toks, m, pm, R, pred, PR, E):
+    """fill the guess table from a token stream (TRAINING text): the guesses of every position's context."""
+    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
+    V = PR[0].shape[0]
+    dp = PR[0].shape[1]
+    gsh = np.uint64(64 - gbits)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    h0 = np.zeros(dp, dtype=np.float32); x0 = np.zeros(dp, dtype=np.float32)
+    g = np.zeros(MAXS, dtype=np.int64); gs = np.zeros(MAXS, dtype=np.float32)
+    T = PR[1].shape[0]
+    for t in range(2, len(toks)):
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        if pred == 0:
+            for r in range(R):
+                g[r] = cand[r]
+        else:                                   # the predictor needs a position: use one in the middle of the context
+            dp_ = PR[0].shape[1]
+            tok = toks[t]
+            ppos = min(T - 1, 16 + (t % 64))
+            pemb, ppos_e, pnfw, pnfb, pa, poff = PR
+            if pred == 1:
+                for i in range(dp_):
+                    h0[i] = pemb[tok, i] + ppos_e[ppos, i]
+                _ln(h0, pnfw, pnfb, x0)
+            for r in range(R):
+                gs[r] = np.float32(-np.inf)
+                g[r] = cand[r]
+            for i in range(pm):
+                if pred == 1:
+                    v = _dot(pemb[cand[i]], x0) + pa * feat[i] + poff[lev[i]]
+                else:
+                    v = pa * feat[i] + poff[lev[i]]
+                if v > gs[R - 1]:
+                    r = R - 1
+                    while r > 0 and v > gs[r - 1]:
+                        gs[r] = gs[r - 1]
+                        g[r] = g[r - 1]
+                        r -= 1
+                    gs[r] = v
+                    g[r] = cand[i]
+        key = _key(toks, t, 3)
+        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, R)
+
+
 # ------------------------------------------------------------------------------------------------- the threads
 @njit(cache=True, nogil=True)
 def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR, SC, TB, mstat, H):
@@ -492,13 +693,16 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
     B: the private buffers of the calling thread; a thread writes only those, its own control words and published
     rows, and the chunks of a tail product it claimed."""
     sch_depth, sch_nchild, sch_child, sch_rank, sch_anc, sch_R = SCH
-    rows, clog, ctoks, resf, hfpub, candpub, prof, zsh = SH
+    rows, clog, ctoks, resf, hfpub, candpub, prof, zsh, gtab, ep, w64s, jf, jsv, jpar = SH
     Kt, Vc, h, x, y, a, u, sc, hf, stamp, cand, feat, lev, h0, x0, g, gs, mytoks, st, accp = B
     emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out = FW
     esc_w, esc_b, a_, off = HD
     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
     Qt, sw, cw = SC
-    ep, w64, tstats = TB
+    w64, tstats = TB
+    gbits = cfg[G_GBITS]
+    gsh = np.uint64(64 - gbits) if gbits > 0 else np.uint64(63)
+    V = emb.shape[0]
     L, d = qkvT.shape[0], emb.shape[1]
     dh = d // heads
     scale = np.float32(1.0 / np.sqrt(dh))
@@ -511,6 +715,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
 
     rows_f = rows.reshape(rows.size)
     clog_f = clog.reshape(clog.size)
+    emb_f = emb.reshape(emb.size)
     LR = L * 2 * d                                  # floats of one position's key and value rows, all layers
 
     def src_slot(pp, pb, path):
@@ -689,17 +894,33 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 mytoks[t + 1 + j] = ctl[sb + A_TOK + j]
             t1 = t2
         prof[slot, PF_NSTART] += 1
-        # (b) short list of this position; guesses for the children, published before anything else
+        # (b) guesses for the children, published before anything else: from the guess table if it knows this
+        #     context (one probe), else from the short list of this position (an index lookup); then the short
+        #     list itself, which this thread needs after its step
         need_dec = p >= P - 1
-        if need_dec:
-            st[T_STAMP] += 1
-            _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
-                        stamp, st[T_STAMP], cand, feat, lev)
+        looked = False
         nch = sch_nchild[slot]
         pc = p + 1
         if nch > 0 and pc <= nend and (pc >= P or cfg[G_PIPE] != 0):
             if pc >= P:
-                guesses(cfg[G_PRED], sch_R[slot], mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
+                R_ = sch_R[slot]
+                hit = False
+                use_tab = gbits > 0 and p >= 2 and R_ <= 3
+                key = np.uint64(0)
+                if use_tab:
+                    key = _key(mytoks, p, 3)
+                    hit = _gt_get(gtab, gsh, key, R_, V, g)
+                if hit:
+                    prof[slot, PF_GHIT] += 1
+                else:
+                    st[T_STAMP] += 1
+                    _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                                stamp, st[T_STAMP], cand, feat, lev)
+                    looked = True
+                    guesses(cfg[G_PRED], R_, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
+                    if use_tab:
+                        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, R_)
+                        prof[slot, PF_GMISS] += 1
             for ci in range(nch):
                 ch = sch_child[slot, ci]
                 if pc < P:                              # inside the prompt the next token is known
@@ -714,6 +935,17 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 ctl[cb + A_TOK + dpt] = gt
                 ctl[cb + A_TSC] = _rdtsc()
                 _astore(ctl, cb + A_SEQ, c)
+        if need_dec and not looked:
+            st[T_STAMP] += 1
+            _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                        stamp, st[T_STAMP], cand, feat, lev)
+        if need_dec and cfg[G_PFCAND] != 0:
+            # the candidates' embedding rows are needed after the step: ask for them now (they do not fit in the
+            # private cache together with the weights; fetching them during the scoring costs 2-3 us per position)
+            for i in range(m):
+                base = cand[i] * d
+                for j in range(0, d, 16):
+                    _prefetch(emb_f, base + j)
         t3 = _rdtsc()
         prof[slot, PF_LOOK] += t3 - t1
         # (c) the committed rows this thread does not hold are copied inside the step, just before the first
@@ -758,8 +990,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         if ctl[sb + S_TAIL] != 0:
             t0 = _rdtsc()
             mstat[M_TAILS] += 1
-            win, tb = _tail(ctl, cfg, s, m, resf[s, 1], resf[s, 0], emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64,
-                            tstats, mstat)
+            win, tb = _tail(ctl, cfg, s, m, resf[s, 1], resf[s, 0], emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64s,
+                            jf, jsv, jpar, w64, tstats, mstat)
             if win:
                 best = tb
             mstat[M_TSC_TAIL] += _rdtsc() - t0
@@ -896,7 +1128,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 if jid != last_j:                   # the main thread evaluates a tail: help with the product
                     last_j = jid
                     tj = _rdtsc()
-                    prof[slot, PF_NCHUNK] += _job_work(ctl, jid, Qt, embT, hfpub, zsh)
+                    prof[slot, PF_NCHUNK] += _job_help(ctl, jid, slot, m, Qt, sw, cw, embT, hfpub, candpub, zsh, ep, w64s, jf, jsv, jpar)
                     prof[slot, PF_JOB] += _rdtsc() - tj
                     n = 0
                     continue
@@ -1008,8 +1240,14 @@ class SpecDecoder:
                                      ("model", (Wp, a_p, off_p)) = a separately trained two-level model WITHOUT
                                      transformer layers (Wp from tiny_infer.load_escape of its state_dict)
     pred_m                         : the predictor ranks only the first pred_m candidates of the short list
+    guess_bits                     : log2 of the entries of the guess table (0 = none): remembered guesses per hashed
+                                     3-token context, so a thread publishes its children's guesses after one probe
+                                     instead of an index lookup; fill it with warm_guess_table(training tokens)
+    prefetch_cand                  : after the lookup, prefetch the embedding rows of the candidates (used after the step);
+                                     measured: no gain (the scoring gets faster by what the step gets slower)
+    screen_bits                    : 8 or 16: integer width of the screen of the full-vocabulary product
     tail_mode                      : 0 exact greedy, 1 tail at every token (same tokens), 2 head only
-    par_tail                       : idle worker threads share the full-vocabulary product of a tail
+    par_tail                       : a tail's work on the vocabulary is split into one block per thread (see _tail)
     cpus                           : CPUs to pin the threads to (slot i -> cpus[i]); None = no pinning
     yield_after                    : spins before a waiting thread calls sched_yield (0 = never; use > 0 when
                                      other jobs share the cores)
@@ -1027,17 +1265,19 @@ class SpecDecoder:
 
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
-                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None):
+                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None,
+                 guess_bits=0, screen_bits=8, prefetch_cand=False):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
-            self.SC = (like.SC if like.SC[0].shape[1] == like.V else tf.prepare_screen(self.FW[0])) if screen else tf.NO_SCREEN
+            same = like.SC[0].shape[1] == like.V and like.SC[0].dtype == (np.int8 if screen_bits == 8 else np.int16)
+            self.SC = (like.SC if same else tf.prepare_screen(self.FW[0], screen_bits)) if screen else tf.NO_SCREEN
         else:
             self.FW = tf.prepare(W)
             self.HD = (np.ascontiguousarray(esc_w, dtype=np.float32), np.float32(esc_b), np.float32(a),
                        np.ascontiguousarray(off, dtype=np.float32))
             self.E = tf.prepare_index_escape(*IDX, bits=dir_bits)
-            self.SC = tf.prepare_screen(self.FW[0]) if screen else tf.NO_SCREEN
+            self.SC = tf.prepare_screen(self.FW[0], screen_bits) if screen else tf.NO_SCREEN
         emb, pos = self.FW[0], self.FW[2]
         self.V, self.d, self.T, self.L = emb.shape[0], emb.shape[1], pos.shape[0], self.FW[5].shape[0]
         self.m = int(m)
@@ -1065,7 +1305,7 @@ class SpecDecoder:
         self.hz = tsc_hz(0.05)
         self.cfg[G_WLIMIT] = int(wait_limit_us * 1e-6 * self.hz)
         self.cfg[G_STRICT] = int(bool(strict))
-        self.cfg[G_PARTAIL] = int(bool(par_tail)) if self.n > 1 else 0
+        self.cfg[G_PARTAIL] = self.n if (par_tail and self.n > 1) else 0
         self.cfg[G_PREFETCH] = int(bool(prefetch))
         self.cfg[G_EARLY] = int(bool(early_tail))
         self.cfg[G_PREDM] = self.m if pred_m is None else max(int(self.SCH[5].max()), min(self.m, int(pred_m)))
@@ -1074,11 +1314,18 @@ class SpecDecoder:
         f = np.float32
         self.SH = (_aligned((2, MAXS, self.L, 2 * self.d), f), _aligned((self.T, self.L, 2 * self.d), f), _aligned(self.T, np.int64),
                    _aligned((MAXS, 16), f), _aligned((MAXS, self.d), f), _aligned((MAXS, self.m), np.int64),
-                   _aligned((MAXS, PF_WORDS), np.int64), _aligned(self.V, f))
+                   _aligned((MAXS, PF_WORDS), np.int64), _aligned(self.V, f),
+                   _aligned(1 << int(guess_bits) if guess_bits else 8, np.uint64),
+                   _aligned(self.V, f), _aligned(self.V, np.float64), _aligned((MAXS, 8), np.float64),
+                   _aligned((MAXS, 16), np.int64), _aligned(8, np.float64))
+        self.cfg[G_GBITS] = int(guess_bits)
+        self.cfg[G_PFCAND] = int(bool(prefetch_cand))
+        self.gtab = self.SH[8]
+        self._gtab0 = None
         self.prof = self.SH[6]
         self.B = [_buffers(self.L, self.d, self.T, self.V, self.m, self.heads, self.dpred, self.SH[2] if s == 0 else None)
                   for s in range(max(2, self.n))]
-        self.TB = (np.zeros(self.V, dtype=f), np.zeros(self.V, dtype=np.float64), np.zeros(3, dtype=np.int64))
+        self.TB = (np.zeros(self.V, dtype=np.float64), np.zeros(3, dtype=np.int64))
         self.mstat = np.zeros(M_WORDS, dtype=np.int64)
         self.cpus = list(cpus) if cpus is not None else None
         self.threads = []
@@ -1101,8 +1348,7 @@ class SpecDecoder:
         assert not self.threads
         self.ctl[C_QUIT] = 0
         if self.cpus is not None:
-            self._old_aff = os.sched_getaffinity(0)
-            os.sched_setaffinity(0, {self.cpus[0]})
+            self._old_aff = _pin(self.cpus[0])
         for s in range(1, self.n):
             th = threading.Thread(target=self._run, args=(s,), daemon=True)
             th.start()
@@ -1114,7 +1360,7 @@ class SpecDecoder:
 
     def _run(self, slot):
         if self.cpus is not None:
-            os.sched_setaffinity(0, {self.cpus[slot]})
+            _pin(self.cpus[slot])
         self._worker(slot)
 
     def stop(self):
@@ -1122,9 +1368,8 @@ class SpecDecoder:
         for th in self.threads:
             th.join()
         self.threads = []
-        if self._old_aff is not None:
-            os.sched_setaffinity(0, self._old_aff)
-            self._old_aff = None
+        _unpin(self._old_aff)
+        self._old_aff = None
 
     __enter__ = start
 
@@ -1149,10 +1394,27 @@ class SpecDecoder:
         self._call(-1, np.ascontiguousarray(toks, dtype=np.int64), 0, H)
         return H
 
+    def warm_guess_table(self, tokens):
+        """fill the guess table with the guesses of every position of a token stream (use training text) and
+        remember that state: reset_guess_table() returns to it."""
+        assert self.cfg[G_GBITS] > 0
+        self.gtab[:] = 0
+        R = max(1, int(self.SCH[5].max()))
+        _gt_warm(self.gtab, int(self.cfg[G_GBITS]), np.ascontiguousarray(tokens, dtype=np.int64), self.m, int(self.cfg[G_PREDM]),
+                 min(R, 3), self.pred, self.PR, self.E)
+        self._gtab0 = self.gtab.copy()
+
+    def reset_guess_table(self):
+        """back to the state after warm_guess_table (or empty): what the decoder learned while decoding is dropped."""
+        if self._gtab0 is None:
+            self.gtab[:] = 0
+        else:
+            self.gtab[:] = self._gtab0
+
     def reset_stats(self):
         self.mstat[:] = 0
         self.prof[:] = 0
-        self.TB[2][:] = 0
+        self.TB[1][:] = 0
 
     def stats(self):
         """counters since reset_stats(), times in microseconds."""
@@ -1162,8 +1424,9 @@ class SpecDecoder:
              "accepted_speculative_steps": int(ms[M_ACC]), "positions_per_cycle": float((ms[M_CYCLES] + ms[M_ACC]) / cyc),
              "accepted_by_slot": [int(v) for v in ms[M_ACC_SLOT + 1:M_ACC_SLOT + self.n]],
              "cycles_by_positions_committed": [int(v) for v in ms[M_HIST:M_HIST + self.n]],
-             "tails": int(ms[M_TAILS]), "tail_products": int(ms[M_JOBS]), "tail_chunks_computed_by_main": int(ms[M_CHUNKS_MAIN]),
-             "tails_needing_float32_product": int(self.TB[2][1]), "tails_decided_early_as_lost": int(ms[M_EARLY]),
+             "tails": int(ms[M_TAILS]), "tail_products": int(ms[M_JOBS]), "tail_blocks_computed_by_main": int(ms[M_CHUNKS_MAIN]),
+             "tails_needing_float32_product": int(self.TB[1][1]), "tails_decided_early_as_lost": int(ms[M_EARLY]),
+             "tail_rows_evaluated_exactly": int(self.TB[1][2]),
              "giveups_child_not_started": int(ms[M_GIVEUP_NS]), "giveups_timeout": int(ms[M_GIVEUP_TO]),
              "main_us_total": float(ms[M_TSC_TOTAL] * us), "main_us_own_work": float(ms[M_TSC_OWN] * us),
              "main_us_tails": float(ms[M_TSC_TAIL] * us), "main_us_tail_products": float(ms[M_TSC_JOB] * us),
@@ -1175,12 +1438,13 @@ class SpecDecoder:
                 "slot": s, "depth": int(self.SCH[0][s]), "parent": int(self.parent[s]), "rank": int(self.SCH[3][s]),
                 "assignments_started": int(r[PF_NSTART]), "steps_finished": int(r[PF_NDONE]), "aborted": int(r[PF_NABORT]),
                 "cycles_seen": int(r[PF_NCYC]), "cycles_without_work": int(r[PF_NNOWORK]),
-                "rows_copied_from_commit_log": int(r[PF_NSYNC]), "tail_chunks": int(r[PF_NCHUNK]),
+                "rows_copied_from_commit_log": int(r[PF_NSYNC]), "tail_blocks": int(r[PF_NCHUNK]),
                 "us_wait_assignment": float(r[PF_WASG] * us), "us_lookup_predict_publish": float(r[PF_LOOK] * us),
                 "us_sync": float(r[PF_SYNC] * us), "us_step": float(r[PF_STEP] * us),
                 "us_wait_ancestor_rows": float(r[PF_WANC] * us), "us_head": float(r[PF_HEAD] * us),
                 "us_step_until_first_rows_published": float(r[PF_QPART] * us),
-                "us_tail_chunks": float(r[PF_JOB] * us), "us_idle": float(r[PF_IDLE] * us),
+                "us_tail_blocks": float(r[PF_JOB] * us), "us_idle": float(r[PF_IDLE] * us),
+                "guess_table_hits": int(r[PF_GHIT]), "guess_table_misses": int(r[PF_GMISS]),
                 "handoffs_waited_for": int(r[PF_NHOFF]), "assignment_already_there": int(r[PF_NLATE]),
                 "handoff_ns_mean": float(r[PF_HOFF] * us * 1e3 / r[PF_NHOFF]) if r[PF_NHOFF] else None})
         steps = sum(x["assignments_started"] for x in R["slots"])

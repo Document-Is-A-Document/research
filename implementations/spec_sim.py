@@ -148,6 +148,7 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
         tail      one tail evaluation (main thread)            clog   writing one row (one layer) to the commit log
         open      opening a cycle on the main thread           abort  how long an abandoned thread runs on (mean)
         kappa     factor on `step` when several threads compute at once (1 = none)
+        gthit     probability that the guess table knows a context (0 = no table), probe = the cost of asking it
     Model: slot 0 opens the cycle, looks up, publishes, runs its step (fetching the rows accepted in the
     previous cycle before the first attention), scores, evaluates its tail if needed, writes the commit log, then
     waits for each accepted child in turn. A worker picks its assignment up `hoff` after its parent published
@@ -207,12 +208,19 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
                     start = max(busy[s] + tm["hoff"], A[s] + tm["hoff"])
                 dec = p >= P - 1
                 kids = [int(child[s, ci]) for ci in range(int(nchild[s]))]
-                pub = start + (tm["look"] if dec else 0.0)
+                # guesses for the children: one probe of the guess table when it knows the context (probability
+                # gthit), else the lookup and the predictor; the thread's own lookup follows in the first case
+                gh = tm.get("gthit", 0.0)
+                pub = start
+                b = start + (tm["look"] if dec else 0.0)
                 if kids and p + 1 <= nend and (p + 1 >= P or pipeline_prompt):
-                    pub += (tm["pred"] if p + 1 >= P else 0.0) + tm["pub"] * len(kids)
+                    if p + 1 >= P:
+                        pub += gh * tm.get("probe", 0.1) + (1 - gh) * (tm["look"] + tm["pred"])
+                        b += gh * tm.get("probe", 0.1) + (1 - gh) * tm["pred"]
+                    pub += tm["pub"] * len(kids)
+                    b += tm["pub"] * len(kids)
                 for ch in kids:
                     A[ch] = pub
-                b = pub
                 for l in range(L):
                     b += fq * lay
                     PRW[s][l] = b
