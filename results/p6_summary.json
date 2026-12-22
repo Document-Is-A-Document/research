@@ -119,6 +119,48 @@
     "eval_last40k_bits": 4.739017051185758
    },
    "madds_per_byte_exact_greedy_clean": 184617.59644789086
+  },
+  {
+   "model": "d_base_20M",
+   "kind": "student",
+   "w": 0.0,
+   "kd": "-",
+   "seed": 0,
+   "dedup": 1,
+   "tokens_trained": 19996672,
+   "pool": 17434348,
+   "clean": 0.7673439334239532,
+   "strict": 0.785402173846821,
+   "all_contaminated": 0.7409826228664639,
+   "in_train_file": 0.6810626401798204,
+   "bits_per_token_clean": 3.195985581431777,
+   "top1_clean": 0.49550410026056235,
+   "bits_per_token_strict": 3.2766684415437908,
+   "top1_strict": 0.4858354035143697,
+   "everything_charged_clean": 0.7708229532252404,
+   "bits_end_of_story_clean": 1.2729828308659346,
+   "bits_first_token_clean": 1.5399193862649478,
+   "agree_teacher_clean": 0.5701000687373116,
+   "agree_teacher_strict": 0.5642774118558698,
+   "kl_clean": 1.7637538593265483,
+   "kl_strict": 1.7792927647859962,
+   "in_list_clean": 0.9233219303994756,
+   "needs_tail_clean": 0.09887382706971243,
+   "p_escape_clean": 0.07600527201895907,
+   "train_seconds": 3551.6337571144104,
+   "train_cpu_seconds": 2636.9858995689997,
+   "threads": 1,
+   "restarts": 0,
+   "prior_scale_a": 0.8507756590843201,
+   "madds_per_token_exact_greedy_clean": 773162.3754336046,
+   "train_ce_bits_end": 3.270495307806258,
+   "step0": {
+    "train_bits_128_windows_all_positions": 5.365903377532959,
+    "train_bits_128_windows_second_half": 5.401157379150391,
+    "eval_first40k_bits": 4.791645748409869,
+    "eval_last40k_bits": 4.724615944718123
+   },
+   "madds_per_byte_exact_greedy_clean": 186589.58719201793
   }
  ]
 }
