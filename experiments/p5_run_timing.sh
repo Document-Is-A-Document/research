@@ -42,6 +42,10 @@ ours b $B_OPTS
 [ "$DENSE" = 1 ] && { densefast 3M b; densefast 1M b; }
 [ "$ROUND_C" = 1 ] && ours c $B_OPTS
 [ "$DENSE" = 1 ] && dense 1M a
+if [ "${PLAIN_DEPTH-0}" = 1 ]; then   # speed of the plain two-level model at 2, 4, 6, 8 local layers (untrained weights)
+  $PY experiments/p5_plain_depth_speed.py $TAG "$LABEL" > logs/p5_plain_depth_speed_$TAG.log 2>&1
+  grep -c local_layers logs/p5_plain_depth_speed_$TAG.log
+fi
 if [ "${DENSE_DEFAULT_BLAS-0}" = 1 ]; then
   # the 06f engine as w7 ran it: no limit on the BLAS threads behind numba's np.dot (is the reference number of the
   # published 3M model, 2,590 bytes/s, a one-thread number? compare "real" with "user" in the log)
