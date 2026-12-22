@@ -45,6 +45,19 @@
      "holdout_bits_per_token": 3.1612277888655007,
      "train_bits": 3.458827162117307,
      "final": null
+    },
+    {
+     "tokens": 30007296,
+     "seconds": 3612.368742465973,
+     "lr": 0.002899969007699328,
+     "bits_per_byte_excl_first_token": 0.7497634844673742,
+     "bits_per_byte_content": 0.7518355715868124,
+     "bits_per_byte_incl_end_of_story": 0.7529475123885225,
+     "bits_per_token_content": 3.1749025069046835,
+     "top1_acc_exact_greedy_content": 0.4944706451758138,
+     "holdout_bits_per_token": 2.987664478852767,
+     "train_bits": 3.290435359891383,
+     "final": null
     }
    ],
    "speed": {}
@@ -180,8 +193,8 @@
    "first_point_tokens": null,
    "first_point_bpb": null,
    "interpolated_crossing_tokens": null,
-   "dense_last_bpb": 0.788634064151155,
-   "dense_last_tokens": 20004864
+   "dense_last_bpb": 0.7497634844673742,
+   "dense_last_tokens": 30007296
   },
   {
    "two_level": "esc64_prior_40M",
@@ -190,8 +203,8 @@
    "first_point_tokens": null,
    "first_point_bpb": null,
    "interpolated_crossing_tokens": null,
-   "dense_last_bpb": 0.788634064151155,
-   "dense_last_tokens": 20004864
+   "dense_last_bpb": 0.7497634844673742,
+   "dense_last_tokens": 30007296
   }
  ]
 }
