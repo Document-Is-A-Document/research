@@ -228,9 +228,11 @@ def test_real_step_list(facts, quick, monkeypatch, tmp_path):
     assert ("QUICK SMOKE RUN" in c.label) == quick
     names = [s.name for s in steps]
     assert len(names) == len(set(names))
-    order = [n for n in names if n in ("env_check", "spec_gpu_135M", "spec_cpu_135M", "wt_tokenize", "ts_download", "hw_calibration", "llama_cpp", "summary")]
-    assert order == ["env_check", "spec_gpu_135M", "spec_cpu_135M", "wt_tokenize", "ts_download", "hw_calibration", "llama_cpp", "summary"]
-    data_steps = {"wt_tokenize", "ts_tokenize"}                # they rewrite a committed JSON, which the runner protects
+    key_steps = ["env_check", "spec_gpu_135M", "spec_cpu_135M", "wt_tokenize", "wt_train", "wt_timing", "ts_download", "ts_dedup", "ts_tokenize",
+                 "ts_index", "ts_train", "ts_train_full", "ts_timing", "ts_timing_p0", "hw_calibration", "wt_full_train", "wt_like_for_like",
+                 "llama_cpp", "summary"]
+    assert [n for n in names if n in key_steps] == key_steps
+    data_steps = {"wt_tokenize", "ts_tokenize", "ts_evalsets"}  # they rewrite a committed JSON, which the runner protects
     for s in steps:
         for req in s.requires:
             assert req in names and names.index(req) < names.index(s.name)
@@ -261,7 +263,13 @@ def test_real_step_list(facts, quick, monkeypatch, tmp_path):
     else:
         act, why = r.decide(by["spec_gpu_135M"])
         assert act == "skip" and "CUDA" in why
-    assert by["wt_timing"].threads == 1 and by["ts_timing"].threads == 1 and by["wt_full_timing"].threads == 1
+    assert all(by[n].threads == 1 for n in ("wt_timing", "ts_timing", "ts_timing_p0", "wt_like_for_like", "wt_full_timing"))
+    # the audited protocols: clean TinyStories (de-duplication before tokenising), duplicate prompts out of the store,
+    # a1's harness with a note that is not the cloud's
+    assert "ts_dedup" in by["ts_tokenize"].requires and by["ts_dedup"].protect
+    assert all("dedup_prompts=1" in by[n].cmd for n in names if n.startswith(("spec_gpu", "spec_cpu")))
+    assert any(a.startswith("note=") and "cloud" not in a for a in by["wt_like_for_like"].cmd)
+    assert "clean" in by["ts_train"].cmd[2] and "full=1" in by["ts_train_full"].cmd
     assert ("quick_prep" in by) == quick
     # no result file written by the cloud sessions is named like a kit output
     import subprocess
@@ -478,3 +486,22 @@ def test_windows_only_branches_with_stand_ins(monkeypatch):
     assert kit.gpu_sample() == {"power_w": 23.41, "util_pct": 87.0, "mem_used_mb": 1502.0, "temp_c": 64.0}
     monkeypatch.setattr(kit, "run_text", lambda cmd, timeout=20: None)
     assert kit.gpu_sample() is None and kit.power_plan() is None
+
+
+def test_a_step_whose_command_changed_runs_again(tmp_path, monkeypatch):
+    """after a kit update (git pull) a finished step whose command is different is not accepted as done."""
+    def steps_v1(c):
+        return [run_all.Step("a", "v1", writer(c, "results/nontarget_a.json", extra={"version": 1}), ["results/nontarget_a.json"], 0.1)]
+
+    def steps_v2(c):
+        return [run_all.Step("a", "v2", writer(c, "results/nontarget_a.json", extra={"version": 2}), ["results/nontarget_a.json"], 0.1)]
+    assert make(tmp_path, monkeypatch, steps_v1).main() == 0
+    r = make(tmp_path, monkeypatch, steps_v1)
+    assert r.decide(r.steps[0])[0] == "done"
+    r = make(tmp_path, monkeypatch, steps_v2)
+    act, why = r.decide(r.steps[0])
+    assert act == "run" and "changed" in why
+    assert r.main() == 0 and jload(tmp_path / "results" / "nontarget_a.json")["version"] == 2
+    # a different machine label alone (e.g. another torch version in it) is not a changed command
+    r = make(tmp_path, monkeypatch, steps_v2, facts=dict(CLOUD, torch="2.99"))
+    assert r.decide(r.steps[0])[0] == "done"

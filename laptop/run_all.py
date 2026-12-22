@@ -140,7 +140,7 @@ def build_steps(c):
     def spec(name, m, dev, n, out, extra, minutes, title, **kw):
         note = "GPU fp32" if dev == "cuda" else f"CPU, torch default threads ({nthr} physical cores)"
         return Step(name, title, [py, exp("03c_speculative_loop.py"), model(m), n, "16", lab(note), f"ks={ks}", f"device={dev}",
-                                  f"out={out}", "warmup=1", "greedy_again=1", f"alpha_reps={areps}"] + extra,
+                                  f"out={out}", "warmup=1", "greedy_again=1", f"alpha_reps={areps}", "dedup_prompts=1"] + extra,
                     [(out, "alpha_by_k")], minutes, device=dev, **kw)
 
     def differs(path):
@@ -176,62 +176,80 @@ def build_steps(c):
 
     # 4. WikiText: tokenise, train the two-level model, time it on one CPU thread
     wt_name = f"{tag}_esc64_prior"
+    fs_name = f"{tag}_d128L2_dense_g80"
+    tok_ref = res(f"{tag}_exp04a_tokenize_bpe8k.json")
     S.append(Step("wt_tokenize", "8k BPE and token streams of WikiText-103 (04d)", [py, exp("04d_bpe8k.py")],
-                  ["data/tok/wt103_bpe8k_train.npy", "data/tok/wt103_bpe8k_test.npy", "data/tok/wt103_bpe8k_validation.npy",
-                   res(f"{tag}_exp04a_tokenize_bpe8k.json")], 6 if not q else 0.3, protect=[res("exp04a_tokenize_bpe8k.json")],
-                  requires=["quick_prep"] if q else []))
-    tr = [py, exp("04g_escape_softmax.py"), wt_name, "d=128", "L=2", "m=64", "prior=1"]
+                  ["data/tok/wt103_bpe8k_train.npy", "data/tok/wt103_bpe8k_test.npy", "data/tok/wt103_bpe8k_validation.npy", tok_ref],
+                  6 if not q else 0.3, protect=[res("exp04a_tokenize_bpe8k.json")], requires=["quick_prep"] if q else []))
+    tr = [py, exp("04g_escape_softmax.py"), wt_name, "d=128", "L=2", "m=64", "prior=1", "seed=0", "index_frac=0.8"]
     tok_gpu, tok_cpu = ("2e7", "5e6") if not q else ("2e5", "2e5")
     gpu_cmd = tr + [f"tokens={tok_gpu}", "device=cuda", "eval_bs=64", "machine=" + lab("trained on the GPU, fp32")]
     cpu_cmd = tr + [f"tokens={tok_cpu}", "device=cpu", "machine=" + lab("trained on the CPU (reduced budget)")]
     wt_out = [(res(f"exp04g_{wt_name}.json"), "test"), f"data/ckpt/{wt_name}.pt"]
     if c.cuda:
-        S.append(Step("wt_train", "two-level model d=128 L=2 m=64 on WikiText-103 (04g), GPU", gpu_cmd, wt_out, 15 if not q else 2,
-                      gpu="preferred", device="cuda", requires=["wt_tokenize"], data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json"),
+        S.append(Step("wt_train", "two-level model d=128 L=2 m=64 on WikiText-103 (04g; a1's reference configuration), GPU", gpu_cmd, wt_out,
+                      15 if not q else 2, gpu="preferred", device="cuda", requires=["wt_tokenize"], data_ref=tok_ref,
                       fallback={"cmd": cpu_cmd, "device": "cpu", "minutes": 15 if not q else 2, "note": "the GPU run failed: CPU with a reduced budget"}))
     else:
         S.append(Step("wt_train", "two-level model d=128 L=2 m=64 on WikiText-103 (04g), CPU with a reduced budget (no CUDA)",
-                      cpu_cmd, wt_out, 15 if not q else 2, gpu="preferred", requires=["wt_tokenize"], data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json")))
+                      cpu_cmd, wt_out, 15 if not q else 2, gpu="preferred", requires=["wt_tokenize"], data_ref=tok_ref))
     S.append(Step("wt_timing", "decoding speed of that model, one CPU thread, reference and fast engine (05e)",
                   [py, exp("05e_fast_engine_real_models.py"), lab("1 CPU thread"), wt_name, "out=" + res(f"{tag}_exp05e_fast_engine.json"), "full=none"]
                   + (["nseq=10", "reps=2"] if q else []),
                   [(res(f"{tag}_exp05e_fast_engine.json"), "process_cpu_seconds_over_wall_seconds")], 8 if not q else 1.5,
                   threads=1, requires=["wt_train"]))
 
-    # 5. TinyStories: download, tokenise, index, train, time against the published 1M / 3M models in one session
-    ts_name = f"{tag}_esc64_prior_40M"
-    n_index, n_grad, ts_tokens = ("2e8", "6e7", "4e7") if not q else ("6e6", "4e6", "2e5")
-    S.append(Step("ts_download", "TinyStories text files from the Hugging Face hub",
+    # 5. TinyStories on the DE-DUPLICATED data (audit of 2026-12-22, M20.1): download, de-duplicate, tokenise, index,
+    #    train the two-level model and the same core with a full softmax, time everything in one session
+    ts_name, tsf_name = f"{tag}_clean_esc64_prior_40M", f"{tag}_clean_full_d128L2_40M"
+    n_index, n_grad, ts_tokens = ("2e8", "6e7", "4e7") if not q else ("6e6", "3e6", "2e5")
+    ts_ref = res(f"{tag}_exp06_tinystories_data.json")
+    S.append(Step("ts_download", "TinyStories text files (raw) from the Hugging Face hub",
                   [py, lap("ts_setup.py"), "download", "out=" + res(f"{tag}_ts_download.json"), f"machine={c.label}"]
                   + ([f"quick_mb=48", f"source_root={c.real_root}"] if q else []),
-                  [res(f"{tag}_ts_download.json"), "data/tinystories/TinyStories-train.txt", "data/tinystories/TinyStories-valid.txt"],
-                  6 if not q else 0.5, keep_outputs=True, timeout_min=240))      # 1.9 GB: a slow line must not be cut off
-    S.append(Step("ts_tokenize", "evaluation set, 8k BPE and token streams of TinyStories (06a)",
+                  [res(f"{tag}_ts_download.json")], 6 if not q else 0.5, keep_outputs=True, timeout_min=240))   # 1.9 GB: a slow line must not be cut off
+    S.append(Step("ts_dedup", "remove verbatim duplicates from TinyStories (06a0): 30% of the validation stories are in the train file",
+                  [py, lap("ts_setup.py"), "dedup", "out=" + res(f"{tag}_ts_dedup.json"), f"machine={c.label}"],
+                  [res(f"{tag}_ts_dedup.json"), "data/tinystories/.clean_v1", res(f"{tag}_exp06a0_tinystories_dedup.json")],
+                  4 if not q else 0.3, protect=[res("exp06a0_tinystories_dedup.json")], requires=["ts_download"]))
+    S.append(Step("ts_tokenize", "evaluation set, 8k BPE and token streams of the clean TinyStories (06a)",
                   [py, exp("06a_tinystories_data.py")] + (["16"] if q else []),
-                  ["data/tok/ts_bpe8k_train.npy", "data/tok/ts_bpe8k_eval.npy", "data/tinystories/eval_stories.json",
-                   res(f"{tag}_exp06_tinystories_data.json")], 8 if not q else 0.5, protect=[res("exp06_tinystories_data.json")],
-                  requires=["ts_download"]))
-    S.append(Step("ts_index", f"successor index over the first {n_index} tokens, with a memory check",
+                  ["data/tok/ts_bpe8k_train.npy", "data/tok/ts_bpe8k_eval.npy", "data/tinystories/eval_stories.json", ts_ref],
+                  8 if not q else 0.5, protect=[res("exp06_tinystories_data.json")], requires=["ts_dedup"]))
+    S.append(Step("ts_index", f"successor index over the first {n_index} clean tokens, with a memory check",
                   [py, lap("ts_setup.py"), "index", n_index, "out=" + res(f"{tag}_exp06_index_{int(float(n_index))}.json"), f"machine={c.label}"],
                   [res(f"{tag}_exp06_index_{int(float(n_index))}.json"), f"data/idx/ts_bpe8k_succ4_{int(float(n_index))}.npz"],
                   4 if not q else 0.3, requires=["ts_tokenize"]))
-    tr = [py, exp("06d_tinystories_escape.py"), ts_name, "d=128", "L=2", "m=64", "prior=1", f"tokens={ts_tokens}",
-          f"n_index={n_index}", f"n_grad={n_grad}", f"threads={nthr}"]
-    gpu_cmd = tr + ["device=cuda", "eval_bs=64", "machine=" + lab("trained on the GPU, fp32")]
-    cpu_cmd = tr + ["device=cpu", "machine=" + lab(f"trained on the CPU, {nthr} threads")]
-    ts_out = [(res(f"exp06_ts_{ts_name}.json"), "eval"), f"data/ckpt/ts_{ts_name}.pt"]
-    if c.cuda:
-        S.append(Step("ts_train", f"two-level model d=128 L=2 on TinyStories, {ts_tokens} tokens (06d), GPU", gpu_cmd, ts_out,
-                      20 if not q else 2, gpu="preferred", device="cuda", requires=["ts_index"], data_ref=res(f"{tag}_exp06_tinystories_data.json"),
-                      fallback={"cmd": cpu_cmd, "device": "cpu", "minutes": 60 if not q else 2, "note": "the GPU run failed: same budget on the CPU"}))
-    else:
-        S.append(Step("ts_train", f"two-level model d=128 L=2 on TinyStories, {ts_tokens} tokens (06d), CPU (no CUDA)", cpu_cmd, ts_out,
-                      60 if not q else 2, gpu="preferred", requires=["ts_index"], data_ref=res(f"{tag}_exp06_tinystories_data.json")))
-    S.append(Step("ts_timing", "our model and the published TinyStories-1M/3M in one session, one CPU thread, compiled engines",
-                  [py, lap("ts_same_session.py"), ts_name, lab("1 CPU thread"), "out=" + res(f"{tag}_exp06_same_session.json"),
+
+    def ts_training(step, name, title, extra, need, gpu_min, cpu_min):
+        tr = [py, exp("06d_tinystories_escape.py"), name, "d=128", "L=2"] + extra + [f"tokens={ts_tokens}", "seed=0",
+              f"n_index={n_index}", f"n_grad={n_grad}", f"threads={nthr}"]
+        gpu_cmd = tr + ["device=cuda", "eval_bs=64", "machine=" + lab("trained on the GPU, fp32")]
+        cpu_cmd = tr + ["device=cpu", "machine=" + lab(f"trained on the CPU, {nthr} threads")]
+        out = [(res(f"exp06_ts_{name}.json"), "eval"), f"data/ckpt/ts_{name}.pt"]
+        if c.cuda:
+            S.append(Step(step, title + ", GPU", gpu_cmd, out, gpu_min if not q else 2, gpu="preferred", device="cuda", requires=need, data_ref=ts_ref,
+                          fallback={"cmd": cpu_cmd, "device": "cpu", "minutes": cpu_min if not q else 2, "note": "the GPU run failed: same budget on the CPU"}))
+        else:
+            S.append(Step(step, title + ", CPU (no CUDA)", cpu_cmd, out, cpu_min if not q else 2, gpu="preferred", requires=need, data_ref=ts_ref))
+
+    ts_training("ts_train", ts_name, f"two-level model d=128 L=2 on clean TinyStories, {ts_tokens} tokens (06d)", ["m=64", "prior=1"], ["ts_index"], 20, 60)
+    ts_training("ts_train_full", tsf_name, f"the same core with a full softmax over the same 8,192 tokens, {ts_tokens} tokens (06d full=1)",
+                ["full=1"], ["ts_tokenize"], 12, 45)
+    S.append(Step("ts_timing", "our model, the same core with a full softmax, and the published TinyStories-1M/3M in one session, one CPU thread",
+                  [py, lap("ts_same_session.py"), ts_name, lab("1 CPU thread"), "out=" + res(f"{tag}_exp06_same_session.json"), f"full={tsf_name}",
                    "models=1M,3M", "hf_cache=" + os.path.join(c.real_root, "models", "hf")]
-                  + (["rounds=1", "nseq=6", "check=2"] if q else ["rounds=5", "nseq=50", "check=20"]),
-                  [(res(f"{tag}_exp06_same_session.json"), "ratios_bytes_per_s")], 8 if not q else 1.5, threads=1, requires=["ts_train"]))
+                  + (["rounds=1", "nseq=6", "check=2"] if q else ["rounds=7", "nseq=50", "check=20"]),
+                  [(res(f"{tag}_exp06_same_session.json"), "ratios_bytes_per_s")], 6 if not q else 1.5, threads=1, requires=["ts_train", "ts_train_full"]))
+    S.append(Step("ts_evalsets", "p0's evaluation-set files (needed by its timing harness)",
+                  [py, exp("p0_evalsets.py"), f"n_index={n_index}", f"n_grad={n_grad}"],
+                  ["data/p0/evalsets.json", "data/tok/ts_bpe8k_evalold.npy", res(f"{tag}_exp06clean_evalsets.json")], 6 if not q else 0.5,
+                  protect=[res("exp06clean_evalsets.json")], requires=["ts_tokenize"]))
+    S.append(Step("ts_timing_p0", "p0's audited timing harness: teacher-forced over identical bytes and free-running, all models in one process",
+                  [py, lap("run_portable.py"), exp("p0_timing.py"), f"{tag}_run", f"esc={ts_name}", f"full={tsf_name}", "dense=1M,3M",
+                   "machine=" + lab("1 CPU thread")] + (["rounds=1", "tf_stories=8", "fr_prompts=4"] if q else ["rounds=11"]),
+                  [(res(f"exp06clean_timing_{tag}_run.json"), "configs")], 20 if not q else 2, threads=1,
+                  requires=["ts_train", "ts_train_full", "ts_evalsets"]))
 
     # 6. hardware calibration (M0) again
     S.append(Step("hw_calibration", "hardware calibration re-run (confirms M0 on the day)",
@@ -239,18 +257,30 @@ def build_steps(c):
                   + (["quick=1"] if q else []),
                   [(res(f"{tag}_hardware_calibration.json"), "cpu_sgemm_gflops_2048")], 4 if not q else 0.7))
 
-    # 6b. the same-core full-softmax baseline of NEXT_ACTIONS section 1 item 2 (CPU training, so late in the order)
-    fs_name = f"{tag}_d128L2_min18"
-    S.append(Step("wt_full_train", "full-softmax baseline d=128 L=2 + input memory on WikiText-103 (04e), CPU",
-                  [py, exp("04e_core_memory.py"), fs_name, "d=128", "L=2", "mem_in=18", f"tokens={'2e7' if not q else '2e5'}", "kn=0", "sl=0",
-                   "machine=" + lab("trained on the CPU")],
-                  [(res(f"exp04e_{fs_name}.json"), "test"), f"data/ckpt/{fs_name}.pt"], 35 if not q else 1.5, requires=["wt_tokenize"],
-                  data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json")))
-    S.append(Step("wt_full_timing", "two-level model and full-softmax baseline timed in one session, one CPU thread (05e)",
+    # 6b. WikiText like for like (audit finding 3, M22 c): the same core with a full softmax (a1's baseline, CPU training,
+    #     so late in the order), then a1's one-process harness: full softmax and two-level, both engines, one pinned thread
+    S.append(Step("wt_full_train", "full-softmax model of the same core on WikiText-103 (04e; a1's baseline configuration), CPU",
+                  [py, exp("04e_core_memory.py"), fs_name, "d=128", "L=2", "mem_in=0", "mem_out=0", f"tokens={'2e7' if not q else '2e5'}", "seed=0",
+                   "kn=0", "sl=0", "train_from=0.8", "machine=" + lab("trained on the CPU")],
+                  [(res(f"exp04e_{fs_name}.json"), "test"), f"data/ckpt/{fs_name}.pt"], 30 if not q else 1.5, requires=["wt_tokenize"], data_ref=tok_ref))
+    a1_out = res(f"{tag}_a1_timing_one_session.json")
+    S.append(Step("wt_like_for_like", "a1's audited one-session timing: full softmax against two-level, same core, same vocabulary, one pinned thread",
+                  [py, exp("a1_timing_one_session.py"), lab("1 CPU thread, pinned"), f"rounds={'15' if not q else '1'}", f"full={fs_name}",
+                   f"two={wt_name}", f"out={tag}_a1_timing_one_session", "note=timings are of the machine named in the machine field"],
+                  [(a1_out, "ratios_tokens_per_s")], 35 if not q else 4, threads=1, requires=["wt_train", "wt_full_train"]))
+
+    def need_05e_fallback():
+        if q:
+            return True, "smoke run: exercised as well"
+        ok = output_complete(os.path.join(c.root, a1_out), "ratios_tokens_per_s")[0]
+        return (not ok), ("a1's harness did not produce its result: the simpler same-session timing instead" if not ok else
+                          "not needed: a1's harness produced the like-for-like timing")
+
+    S.append(Step("wt_full_timing", "fallback for the step before: both models timed in one session with 05e",
                   [py, exp("05e_fast_engine_real_models.py"), lab("1 CPU thread"), wt_name, f"full={fs_name}",
                    "out=" + res(f"{tag}_exp05e_with_full_softmax.json")] + (["nseq=10", "reps=2"] if q else []),
                   [(res(f"{tag}_exp05e_with_full_softmax.json"), "process_cpu_seconds_over_wall_seconds")], 12 if not q else 1.5,
-                  threads=1, requires=["wt_train", "wt_full_train"]))
+                  threads=1, requires=["wt_train", "wt_full_train"], when=need_05e_fallback))
 
     # 7. optional, last: llama.cpp
     S.append(Step("llama_cpp", "llama.cpp baseline for SmolLM2-135M/360M (only if the llama_cpp module is installed)",
@@ -340,8 +370,8 @@ class Runner:
     def label_problem(self, step):
         """every JSON result of a step must carry this machine's label prefix."""
         for rel, _ in step.outputs:
-            if not (rel.endswith(".json") or rel.endswith(".json.gz")):
-                continue
+            if not rel.startswith("results/") or not (rel.endswith(".json") or rel.endswith(".json.gz")):
+                continue                            # data files (data/...) are inputs of later steps, not results
             obj = kit.read_json(self.path(rel))
             if not isinstance(obj, dict):
                 continue
@@ -375,6 +405,12 @@ class Runner:
                 rr = self.manifest["steps"].get(r, {})
                 if rr.get("ended_ts") and rec.get("started_ts") and rr["ended_ts"] > rec["started_ts"]:
                     return "run", f"step {r} ran again after this output was made"
+            if rec.get("command") and rec.get("machine_label"):     # the kit was updated: a step whose command changed runs again
+                norm = lambda cmd, label: [str(x).replace(label, "<label>") for x in cmd]
+                old_cmd = norm(rec["command"], rec["machine_label"])
+                now = [norm(self.scrub(step.cmd), self.c.label)] + ([norm(self.scrub(step.fallback["cmd"]), self.c.label)] if step.fallback else [])
+                if old_cmd not in now:
+                    return "run", "the step's command has changed since its output was made (the kit was updated)"
             lp = self.label_problem(step)
             if lp is None:
                 if step.gpu == "preferred" and self.c.cuda and rec.get("device") == "cpu":
@@ -644,7 +680,7 @@ class Runner:
             except Exception:
                 pass
         self.manifest["steps"][step.name] = rec
-        if rec_old.get("status") in BAD or self.a.force or step.skip == "always" or "ran again" in why:
+        if rec_old.get("status") in BAD or self.a.force or step.skip == "always" or "ran again" in why or "has changed" in why:
             self.remove_outputs(step)
         self.protect_before(step)
         self.save()
