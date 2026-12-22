@@ -117,8 +117,56 @@ Before the restart, on the first host (2 MB L2 per core, 504 MB L3), intermediat
 
 ## 10. Negative results and things that did not help
 
-PENDING (zero-layer predictor with the fully trained model; the rest is written below in the final version).
+- **The zero-layer head is not a better predictor than the index order.** A two-level model without transformer layers (embedding + position → LayerNorm → the same 64 candidates with the count prior), trained with the same recipe on 4·10⁶ tokens (`q5_L0_quick`, 0.936 bits/byte, top-1 41.4%), picks the L=1 model's greedy token 59.5% of the time; the index's first candidate does 60.0% (second guesses 16.3% vs 15.7%). Restricting it to the first 4/8/16 candidates changes nothing. The fully trained one (2·10⁷ tokens): PENDING. It costs a table of its own (4 MB) and ~1 µs per guess, so it cannot pay. Reason, as far as the numbers go: with one token and a position as input the head has no context beyond what the 3-token count features already carry (M18(e) saw the same on WikiText: top-1 of the zero-layer model = top-1 of the counts, 31.5%).
+- **The model's own head on the bare embedding ("self0")** — no extra training, the layers simply skipped — is far worse: 31.9% (it was never trained for that input). 4-thread chain with it: 1.24× instead of 1.54×.
+- **Alternatives at t+1 instead of depth** lose with this hit profile: wide4 1.21×, mixed4 1.51×, fork4 1.47× against chain4 1.54× (best of 9); the counts say why (1.81 / 2.13 / 2.07 against 2.18 positions per cycle). The second guess is right 15.7% of the time, a second level of the first guess 36%.
+- **Choosing the scheme per cycle from the index's own confidence** would gain little: the count share of the first candidate is an excellent confidence (first guess right 30% of the time when the share is below 0.2, 51% for 0.2–0.4, 77% for 0.4–0.6, 93% for 0.6–0.8, 99.5% above 0.8), but "chain4 if share ≥ 0.4 else mixed4" gives 2.234 positions per cycle against 2.179 for chain4 always (+2.5%; counted, not built).
+- **A fourth thread** on this host: chain4 ≈ chain3 in tokens/s (the fourth slot is right 22% of the time, and four busy cores slow each other by 19% against 11% for three).
+- **Software prefetch of the rows another core committed**, **CLDEMOTE of published rows** (first host only; the second has no CLDEMOTE), **prefetching the candidates' embedding rows after the lookup**: no gain within noise. The last one moves 2 µs from the scoring to the lookup and slows the step (32 KB of embedding rows push the step's data out of the first-level cache).
+- **Handing out the chunks of the tail product dynamically** (first version): 3–4× slower than one thread. Cause, found by isolating the kernel: my range kernel was not vectorised when its lower bound is a variable (numba/LLVM vectorise `for i in range(lo, hi)` over a 2-D array only for constant `lo`; row views starting at `lo` fix it, 9× faster). I had first blamed the matrix travelling between caches; the isolation test showed otherwise. The final version gives each thread a fixed block anyway.
+- **Speculating through the tail** (assume the head candidate, which stands in 87% of tail evaluations, and check later) was considered and not built: while a tail is evaluated on 2 of 4 threads the other two can only run a 2-thread chain; the estimate was a few % for a rollback mechanism.
 
 ## 11. Commands, wall-clock, failures
 
-PENDING.
+```
+bash experiments/setup_tinystories.sh                       # ~12 min on the first host; "TinyStories data identical to the reference"
+nohup bash experiments/q5_train_queue.sh > logs/train_queue.log 2>&1 &
+    # q5_train_resumable.py NAME d=.. L=.. tokens=.. m=64 prior=1 n_index=2e8 n_grad=6e7 threads=4   (06d with checkpoints)
+    #   q5_d128L1_40M  d=128 L=1 4e7 tokens   q5_d128L2_40M  d=128 L=2 4e7   q5_d256L2_20M  d=256 L=2 2e7   q5_d128L0_20M  d=128 L=0 2e7
+bash experiments/q5_measure.sh NAME [NSEQ] [ROUNDS]         # waits for the model, pauses training (SIGSTOP), then:
+    .venv/bin/python experiments/q5a_hit_rates.py NAME nseq=200 [pred=NAME0]
+    .venv/bin/python experiments/q5b_spec_timing.py NAME rounds=9 nseq=200 ref_rounds=2 "machine=..."
+.venv/bin/python experiments/q5d_leak_check.py
+.venv/bin/python experiments/q5c_tables.py                  # the tables of this file
+OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q
+```
+
+**Training.** Same recipe as 06d (seed 0, lr 3e-3, batch 64 × 128, index = train[:2·10⁸], gradient windows from train[2·10⁸ : 2.6·10⁸], m=64, prior=1), 4 threads.
+
+| model | tokens | steps | bits/byte (tokens 2.., as w7's table) | top-1 exact | true token in list | greedy needs tail | train wall-clock |
+|---|---|---|---|---|---|---|---|
+| q5_d128L1_40M (d=128, L=1) | 4·10⁷ | 4,882 | 0.720 | 50.2% | 93.2% | 9.1% | 4,747 s (interrupted, see below) |
+| q5_d128L2_40M (d=128, L=2) | 4·10⁷ | 4,882 | PENDING | | | | |
+| q5_d256L2_20M (d=256, L=2) | 2·10⁷ | 2,441 | PENDING | | | | |
+| q5_d128L0_20M (d=128, L=0; predictor) | 2·10⁷ | 2,441 | PENDING | | | | |
+| q5_L0_quick (d=128, L=0; first look) | 4·10⁶ | 488 | 0.936 | 41.4% | 93.2% | | 2 threads, beside another job |
+
+**Leak safety (M17).** Index and gradient data are disjoint by construction (as 06d). Step 0 (`results/q5_leak_check.json`; the untrained model is the count prior, so its loss shows whether the index has seen the windows): gradient split 5.173 bits/token, evaluation stream 5.030, index split 4.616. So training and held-out loss differ by 0.14 bit in the direction opposite to a leak (the evaluation stories are slightly easier), and a leak would be worth 0.41 bit. The training logs print 5.31 / 5.20 (first batch) beside "eval_first40k" 4.74 / 4.69 at step 0: that evaluation number scores only positions with ≥ 64 tokens of context on the first 40k evaluation tokens, which are easier still (4.753 here).
+
+**Failures and fixes.**
+- **Container restart at 03:29 UTC**, on a different host. The first L=1 run (06d itself) died at step ~3,250 of 4,882; 06d keeps weights only (step 2,999). I wrote `q5_train_resumable.py` (06d's code plus full-state checkpoints every 250 steps) and resumed L=1 from those weights at step 3,000: learning-rate schedule and batch stream continue exactly, **the AdamW moments restarted from zero** (recorded in the results file under `resumed`). Training loss at step 3,250: 3.278 against 3.266 in the first attempt; final 0.720 bits/byte (w7's L=2 model with the same budget: 0.701). Everything timed before the restart was development work with random weights; nothing from the first host is in a results file.
+- Two trainings at once (2 threads each) ran at 7k tokens/s together against ~10k for one with 4 threads on the first host; the queue is sequential since.
+- `06d` would have overwritten w7's results files for the same names; all my models are named `q5_*`.
+- numba: an inlined function cannot be called with more than 30 positional arguments (Python compiles such calls with *args); the per-cycle work is therefore closures inside one thread function. Unpacking tuples of arrays per call costs reference-count traffic; done once per thread.
+- The second host is noisy: a single-thread pass of 200 prompts varies between 13,600 and 29,600 tokens/s across the 9 rounds of one session. Hence three statistics per configuration: best round, median round, and the sum over prompts of each prompt's fastest round ("per-prompt minima": the least disturbed estimate; it favours no configuration, every configuration gets the same treatment).
+- The measured timings on the first host could not be repeated (the host is gone); see section 9.
+
+## 12. What the target laptop would need
+
+Nothing beyond numba, which the existing engines already need: atomics, PAUSE, RDTSC and prefetch are emitted through llvmlite, there is **no C extension**. Not tested there: (1) Windows: Python threads + `nogil` numba code are OS-independent; pinning uses `SetThreadAffinityMask` and yielding `SwitchToThread` through code paths written from the documentation and never run; (2) the i5-10300H has 4 cores / 8 hyper-threads: the threads must sit on different physical cores (two spinning threads on one core would halve each other); (3) its 256 KB second-level cache means the weights of even the L=1 model come from the shared 8 MB cache for every thread, and the 0.8 GB index is far outside any cache, as on the second host here (lookups 2–3 µs: the reason for the guess table); (4) what four busy cores cost one another (turbo, shared cache) is the factor that decided 3-vs-4 threads here and must be measured there. The decoder reports all of this itself (`SpecDecoder.stats()`: per-stage times per slot, hand-off, waits).
+
+## 13. Ideas not tried
+
+- A predictor that sees context: the n-gram guess is right 60% of the time and nothing cheap beat it. The previous position's final hidden state is available to the main thread when it guesses token t+1; a small distilled map (previous state, token) → guess could lift the first-level hit rate, but deeper levels would still use the index. A draft model on its own core (the L=1 model drafting for d=256) is classical speculative decoding and would need its own row hand-over.
+- Rotating the roles so that the thread that computed the deepest accepted position becomes the next main thread (it already holds every row); the main thread's row copies are ~0.5 µs per accepted position per layer here.
+- More threads than 4: counted only (chain6 2.36, chain8 2.41 positions per cycle at this hit rate: diminishing fast).
