@@ -168,7 +168,7 @@ a mixture needs the vocabulary product at every token, so it is a diagnostic, no
 | all three (count tier 5, two-level, full softmax; weights 0.40, 0.45, 0.15 / 0.35, 0.30, 0.35) | 5.267 / 5.433 | 5.098 / 5.246 |
 
 The two-level model does lack count information (smoothing over orders, counts outside the list): a count tier
-mixed into it is worth 0.08-0.16 bit at both widths. At d = 128 that makes "two-level + counts" BETTER than the
+mixed into it is worth 0.08-0.17 bit at both widths. At d = 128 that makes "two-level + counts" BETTER than the
 plain mixture (by 0.05-0.08); at d = 256 it is still 0.10 (tier 4) and 0.12 (tier 5) behind. So of the 0.18-0.27
 deficit at d = 256, 0.08-0.15 is missing count information and **0.10-0.12 is the network: the d = 256 core trained
 through the two-level output contributes less than the same core trained with a full softmax.**
