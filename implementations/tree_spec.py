@@ -118,7 +118,9 @@ def tree_decode(model, prompt, drafter, max_new, eos, device="cpu", recompute_pa
         st["refed"] += max(0, len(tail) - 1)
         t4 = time.perf_counter()
         st["passes"] += 1; st["nodes"] += n
-        st["nodes_per_pass"].append(n); st["accepted_per_pass"].append(len(path))
+        # accepted = accepted nodes whose tokens are emitted (a legacy chain can run on past an end-of-sequence token
+        # that it copied from a prompt; those extra nodes are cut with the output and are not counted)
+        st["nodes_per_pass"].append(n); st["accepted_per_pass"].append(min(len(path), len(new)))
         st["t_draft"] += t1 - t0; st["t_prep"] += t2 - t1; st["t_cache"] += t4 - t3
         if st["passes"] == 1:
             st["t_prefill"] = t3 - t2        # the pass that reads the whole prompt, reported separately

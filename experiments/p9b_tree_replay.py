@@ -88,7 +88,7 @@ for sname, paths in shapes.items():
     print("fixed", sname, nn, round(R["fixed"]["all"][sname]["tokens_per_pass"], 3), flush=True)
 dl = td.TreeDrafter(None, {"kind": "legacy", "N": 16}, eos=EOS, legacy={"store": SL, "ctx": True})
 R["legacy_chain"] = {h: {} for h in halves}
-for k in NS:
+for k in (1, 2, 3) + NS:                       # k = 1..3 so that the chain's own optimum is found at large alpha
     per = {h: td.replay(dl.set_policy({"kind": "legacy", "N": k}) or dl, halves[h], MAX_NEW) for h in ("A", "B")}
     for h in ("A", "B"):
         R["legacy_chain"][h][str(k)] = summarise(per[h], N=k)

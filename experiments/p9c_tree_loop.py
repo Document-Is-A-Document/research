@@ -8,7 +8,9 @@ plain greedy output of this run; (2) passes, drafted nodes and accepted lengths 
 prompt by prompt so that drift of the shared machine cancels); (4) the per-node cost alpha as a function of N.
 Rank tables are fitted on test prompts [150:300]; the loop runs on the first n_test prompts (all in [0:150]).
 
-  python experiments/p9c_tree_loop.py [model_dir] [n_test] [threads] [machine_label] [tag] [configs comma-separated]
+  python experiments/p9c_tree_loop.py [model_dir] [n_test] [threads] [machine_label] [tag] [configs comma-separated] [repeats]
+With repeats > 1 the whole set is decoded that many times; counts come from the first time, timings are kept per
+repeat and the fastest repeat of each configuration is the headline ("best of" protocol of COMMON.md).
 Out: results/p9c_tree_loop_<model>_<tag>.json
 """
 import os, sys, time
@@ -25,6 +27,7 @@ threads = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 machine = sys.argv[4] if len(sys.argv) > 4 else "unlabelled"
 tag = sys.argv[5] if len(sys.argv) > 5 else f"t{threads}"
 want = sys.argv[6].split(",") if len(sys.argv) > 6 else ["greedy", "bf2_N16", "bf2_N64", "legacy_chain16"]
+repeats = int(sys.argv[7]) if len(sys.argv) > 7 else 1
 torch.set_num_threads(threads)
 name = os.path.basename(model_dir.rstrip("/\\"))
 G = load(name)
@@ -70,33 +73,44 @@ for c in want:
     ts.tree_decode(model, tests[0]["prompt"], drafters[c], 8, EOS)
 
 t_start = time.time()
-for j, it in enumerate(tests):
-    g0 = None
-    for c in want:
-        d = drafters[c]
-        rep = td.replay(d, [it], MAX_NEW)[0]
-        t0 = time.perf_counter()
-        g, st = ts.tree_decode(model, it["prompt"], d, MAX_NEW, EOS)
-        wall = time.perf_counter() - t0
-        if c == "greedy":
-            g0 = g
-        r = R["configs"][c]
-        r["tokens"] += len(g); r["passes"] += st["passes"]; r["nodes"] += st["nodes"]; r["gathers"] += st["gathers"]
-        r["wall_seconds"] += wall
-        for k in KEYS:
-            r[k] += st[k]
-        r["prompts_differing_from_reference"] += int(g != it["gen"])
-        if g0 is not None:
-            r["prompts_differing_from_greedy_this_run"] += int(g != g0)
-        r["replay_passes"] += rep[1]; r["replay_nodes"] += rep[2]
-        r["prompts_with_passes_unequal_replay"] += int(st["passes"] != rep[1] or st["nodes"] != rep[2])
-        r["prompts_with_accept_lengths_unequal_replay"] += int(st["accepted_per_pass"] != rep[3])
-        r["passes_per_prompt"].append(st["passes"])
-    if j % 10 == 9 or j == len(tests) - 1:
-        R["prompts_done"] = j + 1
-        dump(R, out_path)
-        print(j + 1, round(time.time() - t_start), "s", {c: (v["tokens"], v["passes"], v["prompts_differing_from_reference"],
-                                                          round(v["tokens"] / v["wall_seconds"], 2)) for c, v in R["configs"].items()}, flush=True)
+R["repeats"] = repeats
+timing = {c: [{"wall_seconds": 0.0, **{k: 0.0 for k in KEYS}} for _ in range(repeats)] for c in want}
+for rep_i in range(repeats):
+    for j, it in enumerate(tests):
+        g0 = None
+        for c in want:
+            d = drafters[c]
+            rep = td.replay(d, [it], MAX_NEW)[0]
+            t0 = time.perf_counter()
+            g, st = ts.tree_decode(model, it["prompt"], d, MAX_NEW, EOS)
+            wall = time.perf_counter() - t0
+            if c == "greedy":
+                g0 = g
+            r = R["configs"][c]
+            tm = timing[c][rep_i]
+            tm["wall_seconds"] += wall
+            for k in KEYS:
+                tm[k] += st[k]
+            if rep_i == 0:
+                r["tokens"] += len(g); r["passes"] += st["passes"]; r["nodes"] += st["nodes"]; r["gathers"] += st["gathers"]
+                r["replay_passes"] += rep[1]; r["replay_nodes"] += rep[2]
+                r["passes_per_prompt"].append(st["passes"])
+            r["prompts_differing_from_reference"] += int(g != it["gen"])
+            if g0 is not None:
+                r["prompts_differing_from_greedy_this_run"] += int(g != g0)
+            r["prompts_with_passes_unequal_replay"] += int(st["passes"] != rep[1] or st["nodes"] != rep[2])
+            r["prompts_with_accept_lengths_unequal_replay"] += int(st["accepted_per_pass"] != rep[3])
+        if j % 10 == 9 or j == len(tests) - 1:
+            R["prompts_done"] = [rep_i, j + 1]
+            R["timing_by_repeat"] = timing
+            dump(R, out_path)
+            print(rep_i, j + 1, round(time.time() - t_start), "s",
+                  {c: (v["tokens"], v["passes"], v["prompts_differing_from_reference"], v["prompts_with_passes_unequal_replay"],
+                       round(timing[c][rep_i]["wall_seconds"], 1)) for c, v in R["configs"].items()}, flush=True)
+for c, r in R["configs"].items():                                  # headline timing = the fastest repeat
+    best = min(timing[c], key=lambda x: x["wall_seconds"])
+    r.update(best)
+    r["tok_per_s_by_repeat"] = [r["tokens"] / x["wall_seconds"] for x in timing[c]]
 
 g = R["configs"].get("greedy")
 for c, r in R["configs"].items():
@@ -108,6 +122,7 @@ for c, r in R["configs"].items():
     r["overhead_ms_per_pass"] = {k[2:]: 1e3 * r[k] / r["passes"] for k in ("t_draft", "t_prep", "t_cache")}
     if g is not None and c != "greedy":
         r["wall_clock_ratio_vs_greedy_same_run"] = r["tok_per_s"] / g["tok_per_s"]
+        r["wall_clock_ratio_vs_greedy_by_repeat"] = [a / b for a, b in zip(r["tok_per_s_by_repeat"], g["tok_per_s_by_repeat"])]
         c0 = g["t_model"] / (g["passes"] - len(tests))
         cost = (r["t_model"] + r["t_draft"] + r["t_prep"] + r["t_cache"]) / max(npass, 1)
         # alpha in the loop: extra cost of a pass per drafted node, relative to a one-token greedy pass of this run
