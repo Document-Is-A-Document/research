@@ -745,5 +745,42 @@
   "peak_rss_gb": 6.07,
   "bytes": 600435532,
   "build_seconds": 45.579694747924805
+ },
+ "nk2@0.8": {
+  "kind": "nk",
+  "key": "k2",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "lag": 0,
+  "index_frac": 0.8,
+  "index_tokens": 107764627,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 107764626,
+    "keys": 1341657,
+    "rows": 16520705,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c0",
+    "positions": 107764626,
+    "keys": 4096,
+    "rows": 259471,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c1",
+    "positions": 107764626,
+    "keys": 4096,
+    "rows": 260980,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 4.19,
+  "bytes": 340823152,
+  "build_seconds": 19.052329063415527
  }
 }

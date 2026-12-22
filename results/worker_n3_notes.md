@@ -119,7 +119,7 @@ The 04g baseline retrained here gives 5.4766 on test (M17: 5.477; `experiments/n
 | nk_s0 | neural: codes of the frozen dense model's state, J; c0; c1 | 16 | 0 | 5.4931 | +0.0165 | 5.6349 | +0.0165 | 3.408 | 77.82% | 34.30% | 36.47% | 0.19 GB |
 | nk_s1 | neural, second seed | | | pending | | | | | | | | |
 | ctl_class_s0 | control: class contexts (256 classes) | 16 | 0 | 5.4027 | -0.0740 | 5.5573 | -0.0611 | 3.128 | 76.61% | 35.19% | 38.37% | 2.31 GB |
-| ctl_class_s1 | control: class contexts, second seed | | | pending | | | | | | | | |
+| ctl_class_s1 | control: class contexts, second seed | 16 | 1 | 5.4128 | -0.0638 | 5.5679 | -0.0505 | 3.132 | 76.61% | 35.18% | 39.59% | 2.31 GB |
 | ctl_skip_s0 | control: skip-grams | 16 | 0 | 5.4192 | -0.0574 | 5.5634 | -0.0550 | 3.299 | 76.56% | 35.01% | 39.03% | 0.60 GB |
 | ctl_mixed_s0 | stronger non-neural source: order-5 literal context + class contexts | | | pending | | | | | | | | |
 | ens_s0 | two cores, no extra index: candidate logits of the frozen dense model as a feature | 0 | 0 | 5.5454 | +0.0688 | 5.6829 | +0.0645 | 3.523 | 76.49% | 34.07% | 38.61% | 0.00 GB |
@@ -173,10 +173,10 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 | run | keyed source | slots | seed | test bits/token | Δ baseline | outside overlap | Δ baseline | inside overlap | coverage | top-1 | needs tail | extra lists |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | base_s0 | jointly trained two-level model (reference) | 0 | 0 | 5.4766 | +0.0000 | 5.6184 | +0.0000 | 3.391 | 76.49% | 34.25% | 37.87% | 0.00 GB |
-| fr_base | frozen two-level core; scalars + ESC + logit scale refitted (3e6 tokens) | | | pending | | | | | | | | |
-| fr_nk2 | same + neural keys from the core's OWN state (k2 codes) | | | pending | | | | | | | | |
+| fr_base | frozen two-level core; scalars + ESC + logit scale refitted (3e6 tokens) | 0 | 0 | 5.4701 | -0.0065 | 5.6145 | -0.0039 | 3.346 | 76.49% | 34.30% | 38.74% | 0.00 GB |
+| fr_nk2 | same + neural keys from the core's OWN state (k2 codes) | 16 | 0 | 5.4813 | +0.0047 | 5.6259 | +0.0075 | 3.354 | 77.55% | 34.48% | 37.92% | 0.34 GB |
 | fr_nk2_c0 | same, features only | | | pending | | | | | | | | |
-| fr_ctl | same + class-context control | | | pending | | | | | | | | |
+| fr_ctl | same + class-context control | 16 | 0 | 5.3985 | -0.0782 | 5.5548 | -0.0636 | 3.100 | 76.61% | 35.37% | 38.50% | 2.31 GB |
 | fr_ctl_c0 | same, features only | | | pending | | | | | | | | |
 | fr_nkd | frozen two-level core + neural keys of the dense model (two cores) | | | pending | | | | | | | | |
 | fr1_base | frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens | | | pending | | | | | | | | |
