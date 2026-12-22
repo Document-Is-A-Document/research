@@ -1,4 +1,5 @@
 {
+ "status": "PARTIAL - stopped by request at 2026-12-22 10:31 UTC before training step 500; only the untrained step-0 numbers exist; NO trained result, do not quote",
  "name": "boost_f05",
  "args": {
   "mode": "boost",
