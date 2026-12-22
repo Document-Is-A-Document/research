@@ -14,7 +14,7 @@
     "2": 28023968,
     "1": 130780
    },
-   "build_seconds": 146.64155316352844,
+   "build_seconds": 114.10494804382324,
    "discounts": {
     "4": 0.8423055613973649,
     "3": 0.9132771668353064,
@@ -36,7 +36,7 @@
     "bits_per_token_excl_first_token": 8.431891715087259,
     "bits_per_byte_excl_first_token": 0.7731104135070938
    },
-   "peak_rss_gb_so_far": 11.218024
+   "peak_rss_gb_so_far": 8.322984
   },
   "5": {
    "order": 5,
@@ -108,5 +108,5 @@
   "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
   "kn_check_positions": 20000
  },
- "seconds_last_call": 348.84859442710876
+ "seconds_last_call": 116.3078989982605
 }
