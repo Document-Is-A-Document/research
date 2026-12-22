@@ -66,6 +66,10 @@ else
   run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
   comb g_isEM ref_L1                                   # combined head at full positions: cheap + full head scores averaged
   comb g_isE ref_L1
+  # trigger features in the core's input as well (one set of tables, read by both exits) + MLP in the cheap exit; reference = ref_L1F
+  run g_isFEM L=1 $G kv=static exit_layer=0 fema=3 cmlp=128
+  curve g_isFEM ref_L1F
+  comb g_isFEM ref_L1F
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2
@@ -80,8 +84,8 @@ else
   curve g_isEM_80M ref_L1
 fi
 # sweep: curves whose reference run was not finished when their turn came (idempotent)
-for pair in g_isEM:ref_L1 g_isE:ref_L1 g_iiisEM:ref_L2 g256EM:ref256_L2; do comb ${pair%%:*} ${pair##*:}; done
-for pair in g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256EM:ref256_L2 wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
+for pair in g_isEM:ref_L1 g_isE:ref_L1 g_isFEM:ref_L1F g_iiisEM:ref_L2 g256EM:ref256_L2; do comb ${pair%%:*} ${pair##*:}; done
+for pair in g_isFEM:ref_L1F g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256EM:ref256_L2 wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
   curve ${pair%%:*} ${pair##*:}
 done
 echo "$(date -u +%H:%M:%S) queue $1 done"; echo done > logs/q1_queue_$1.done
