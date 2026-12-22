@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-149 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 36 implementation, 8 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 208 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+150 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 212 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -157,6 +157,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-r3 | implementation | none | running | none | 0 | Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification |
 | IMPL-b1 | implementation | B | running | none | 0 | Worker b1: a core made of table lookups instead of matrix products |
 | IMPL-x1 | implementation | A | running | none | 0 | Worker x1: lossless speculation on code-edit and rewriting workloads |
+| NR-M23 | negative_result | C | stands | experimental observation | 6 | M23: per-token gating between published small and large models cannot reach 2x at near-matched quality |
 
 ## Track A — Exact computational acceleration
 
@@ -541,11 +542,11 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Predicted failure conditions:** Skipped tokens still must be absorbed into the big model's state, so cost is deferred not removed (unless batched).
 - **Experiment:** EXP-03: agreement vs confidence curves.
 - **Results:** EXP-03b: the model must still be consulted on 48.6% of tokens with the best store (63% of passes accept nothing). Surprisal-proportional compute via memory saves about half the passes, not an order of magnitude. EXP-04c: count-tier confidence does not identify positions where the model can be skipped (59% agreement at the confident 19% of positions). Trained-in gating (two-exit model) is being tested by worker q1.
-- **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (the model must still be consulted on 48.6% of tokens); M14: `results/exp04c_shortlist_SmolLM2-135M-Instruct_125690275.json` (count-tier confidence agrees with the model only 59% of the time at its confident 18.9% of positions)
+- **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (the model must still be consulted on 48.6% of tokens); M14: `results/exp04c_shortlist_SmolLM2-135M-Instruct_125690275.json` (count-tier confidence agrees with the model only 59% of the time at its confident 18.9% of positions); M23: `results/exp08c_gate_ceiling_1M_28M.json` (two independently trained models: gating ceiling below 2x (M23); jointly trained two-exit form still open (worker q1))
 - **Confidence:** medium
 - **Status:** partially_supported; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment) — The post-hoc form on pretrained models was measured and does not work (M14 gating, M15 decision fraction). The trained-in form (two-exit model, worker q1) has no result yet.
-- **Selection priors (judgment):** p = 0.3, impact = 5/10, cost = 18 container-hours, information gain = 0.6; allocation class unconventional; after propagation p = 0.1726, impact = 5. Basis: judgment of worker c1; the post-hoc form was refuted (H4), v1 confidence 'medium'
-- **Edges:** H1 generalises E1; H4 generalises E1; IMPL-q1 derived_from E1; CE-M14-GATE contradicts E1; N8 specialises E1
+- **Selection priors (judgment):** p = 0.3, impact = 5/10, cost = 18 container-hours, information gain = 0.6; allocation class unconventional; after propagation p = 0.144, impact = 5. Basis: judgment of worker c1; the post-hoc form was refuted (H4), v1 confidence 'medium'
+- **Edges:** H1 generalises E1; H4 generalises E1; IMPL-q1 derived_from E1; CE-M14-GATE contradicts E1; N8 specialises E1; NR-M23 contradicts E1
 
 ### E2 — Can MLP rows that will be inactive be skipped before they are read?
 
@@ -937,7 +938,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** Assumes semantics change more slowly than tokens, so that state computed K tokens ago is still useful.
 - **Evidence:** M21 consequences 3 and 5(iii): `research/MATHEMATICAL_RESULTS.md`
 - **Status:** open; **classification:** proven mathematical result; **stage reached:** 1 (Mathematical formulation)
-- **Edges:** BN3 derived_from P-M21
+- **Edges:** BN3 derived_from P-M21; NR-M23 derived_from BN3
 
 
 ## Nodes of type hypothesis
@@ -1051,8 +1052,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Experiment:** IDEAS_ROUND3.md N8 (not assigned; worker q1's two-exit model is the nearest running experiment)
 - **Evidence:** N8: `research/IDEAS_ROUND3.md`
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
-- **Selection priors (judgment):** p = 0.3, impact = 3/10, cost = 72 container-hours, information gain = 0.4; allocation class unconventional; after propagation p = 0.2805, impact = 3. Basis: IDEAS_ROUND3.md: prior 30% for >= 2x on its stated metric (1% for >= 10x), cost 3 container-days in its ranking table; impact and information gain are judgments of worker c1 from the report's text
-- **Edges:** N8 specialises E1; N8 shares_structure_with H4
+- **Selection priors (judgment):** p = 0.3, impact = 3/10, cost = 72 container-hours, information gain = 0.4; allocation class unconventional; after propagation p = 0.205, impact = 3. Basis: IDEAS_ROUND3.md: prior 30% for >= 2x on its stated metric (1% for >= 10x), cost 3 container-days in its ranking table; impact and information gain are judgments of worker c1 from the report's text
+- **Edges:** N8 specialises E1; N8 shares_structure_with H4; NR-M23 contradicts N8
 
 ### N9 — Linear-cost lookup core (C2 refined)
 
@@ -1730,7 +1731,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: the gating figures (18.9%, 59%, 75% vs 63%) reproduced.
 - **Evidence:** M14: `results/exp04c_shortlist_SmolLM2-135M-Instruct_125690275.json`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
-- **Edges:** CE-M14-GATE contradicts H4; CE-M14-GATE contradicts E1
+- **Edges:** CE-M14-GATE contradicts H4; CE-M14-GATE contradicts E1; NR-M23 supports CE-M14-GATE
 
 ### CE-M15-EMIT — M15: emitting the stored successor without a model pass is never exact at useful coverage
 
@@ -1866,6 +1867,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M22b: `results/worker_a1_notes.md` (worker a1 item 5 (a1_fixed_mass_kn4.py))
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
 - **Edges:** NR-M22B contradicts R-M18F; NR-M22B specialises ALG-2LEVEL
+
+### NR-M23 — M23: per-token gating between published small and large models cannot reach 2x at near-matched quality
+
+- **Type / path:** negative_result / C (New architecture)
+- **Summary:** Published TinyStories models, clean stories, teacher-forced. To stay within 0.02 bits/byte of the 28M model, a KL oracle needs it on 58% / 45% / 21% of tokens (small model 1M / 3M / 8M); the small model's entropy or a learned function of its confidence needs 72% / 62% / 36%; random 93% / 87% / 66%. The gap is concentrated only in hindsight (80% of it in 21% / 13% / 5% of tokens by outcome); it grows with context length and sits on ordinary word choices. Equal-quality models (28M, 33M) agree on 80% of greedy choices.
+- **Assumptions:** (none stated)
+- **Evidence:** M23: `results/exp08c_gate_ceiling_1M_28M.json` (EXP-08 (parent, local); also results/exp08b_gap_analysis.json)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** NR-M23 contradicts E1; NR-M23 contradicts N8; NR-M23 supports CE-M14-GATE; NR-M23 derived_from BN3
 
 
 ## Nodes of type verified_discovery

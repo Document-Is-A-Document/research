@@ -1129,6 +1129,13 @@
      "ref": "M14",
      "note": "count-tier confidence agrees with the model only 59% of the time at its confident 18.9% of positions",
      "kind": "result"
+    },
+    {
+     "file": "results/exp08c_gate_ceiling_1M_28M.json",
+     "ref": "M23",
+     "outcome": "contradicts",
+     "note": "two independently trained models: gating ceiling below 2x (M23); jointly trained two-exit form still open (worker q1)",
+     "at": "2026-12-22T08:45:19Z"
     }
    ],
    "classification": "experimental observation",
@@ -1144,16 +1151,29 @@
     "info_gain": 0.6,
     "success": "a trained-in gate skips the core on a large fraction of tokens at <= 0.01 bits/byte loss (experiments/tasks/q1.md)",
     "basis": "judgment of worker c1; the post-hoc form was refuted (H4), v1 confidence 'medium'",
-    "p_current": 0.1726,
+    "p_current": 0.144,
     "impact_current": 5.0,
     "graph_terms": [
      "p x0.80: generalises [general] H1 (refuted)",
      "p x0.80: generalises [general] H4 (refuted)",
      "p x0.60: contradicts [source] CE-M14-GATE (stands)",
-     "net of the direct terms after saturation: p x0.58, impact x1.00"
+     "p x0.60: contradicts [source] NR-M23 (stands)",
+     "net of the direct terms after saturation: p x0.48, impact x1.00"
     ]
    },
-   "allocation": "unconventional"
+   "allocation": "unconventional",
+   "history": [
+    {
+     "at": "2026-12-22T08:45:19Z",
+     "op": "evaluate",
+     "outcome": "contradicts",
+     "file": "results/exp08c_gate_ceiling_1M_28M.json",
+     "status": [
+      "partially_supported",
+      "partially_supported"
+     ]
+    }
+   ]
   },
   {
    "id": "E2",
@@ -3824,11 +3844,13 @@
     "info_gain": 0.4,
     "success": "falsifier not triggered and >= 2x fewer average multiply-adds",
     "basis": "IDEAS_ROUND3.md: prior 30% for >= 2x on its stated metric (1% for >= 10x), cost 3 container-days in its ranking table; impact and information gain are judgments of worker c1 from the report's text",
-    "p_current": 0.2805,
+    "p_current": 0.205,
     "impact_current": 3.0,
     "graph_terms": [
      "p x1.10: generalises [general] E1 (partially_supported)",
-     "p x0.85: shares_structure_with [peer] H4 (refuted)"
+     "p x0.85: shares_structure_with [peer] H4 (refuted)",
+     "p x0.60: contradicts [source] NR-M23 (stands)",
+     "net of the direct terms after saturation: p x0.68, impact x1.00"
     ]
    }
   },
@@ -6012,6 +6034,43 @@
      "op": "generate"
     }
    ]
+  },
+  {
+   "id": "NR-M23",
+   "type": "negative_result",
+   "path": "C",
+   "title": "M23: per-token gating between published small and large models cannot reach 2x at near-matched quality",
+   "summary": "Published TinyStories models, clean stories, teacher-forced. To stay within 0.02 bits/byte of the 28M model, a KL oracle needs it on 58% / 45% / 21% of tokens (small model 1M / 3M / 8M); the small model's entropy or a learned function of its confidence needs 72% / 62% / 36%; random 93% / 87% / 66%. The gap is concentrated only in hindsight (80% of it in 21% / 13% / 5% of tokens by outcome); it grows with context length and sits on ordinary word choices. Equal-quality models (28M, 33M) agree on 80% of greedy choices.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp08c_gate_ceiling_1M_28M.json",
+     "ref": "M23",
+     "outcome": "supports",
+     "note": "EXP-08 (parent, local); also results/exp08b_gap_analysis.json",
+     "at": "2026-12-22T08:45:19Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 6,
+   "history": [
+    {
+     "at": "2026-12-22T08:45:19Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:45:19Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/exp08c_gate_ceiling_1M_28M.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
   }
  ],
  "edges": [
@@ -7053,6 +7112,26 @@
   {
    "from": "IMPL-x1",
    "to": "A2-REP",
+   "type": "derived_from"
+  },
+  {
+   "from": "NR-M23",
+   "to": "E1",
+   "type": "contradicts"
+  },
+  {
+   "from": "NR-M23",
+   "to": "N8",
+   "type": "contradicts"
+  },
+  {
+   "from": "NR-M23",
+   "to": "CE-M14-GATE",
+   "type": "supports"
+  },
+  {
+   "from": "NR-M23",
+   "to": "BN3",
    "type": "derived_from"
   }
  ]

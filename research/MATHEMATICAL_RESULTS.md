@@ -457,3 +457,36 @@ Ours minus the published 1M model: -0.012 / -0.007 bits/byte (about level); ours
 **(f) Prior-art verdicts for the round-2 ideas (worker r1, `results/prior_art_round2.md`, about 47,000 words; searches logged):** every one of the nine ideas is published at least in parts; the certified int8 screen is already published (Song & Shah, arXiv:2612.18824 App. G.2; CertEx); speculative pipelined decoding is published as Predictive Pipelined Decoding (arXiv:2307.05908); a memory-restricted output layer that is "more accurate and faster than the same model with its full output layer on one CPU core" is reported post hoc by van den Bosch (arXiv:2612.28930, 17 Dec 2026). No close match was found in 58 searches only for KL distillation through a short-list head. [SECONDARY: produced by a worker's searches; the 2026 identifiers have not been re-opened by the parent.]
 
 **Level status: none claimed.** The strongest surviving statements are (1) exact lossless speculation at 2.0 / 1.87 tokens per weight pass (token counts; wall-clock gain awaits the laptop GPU), and (2) the short-list head as a way to remove the vocabulary product at mixture-level quality, 1.3-1.45x exact on one CPU thread.
+
+## M23. Where the large published models' advantage sits, token by token (EXP-08, parent session) [MEASURED, hardware-independent]
+
+Published TinyStories-1M / 3M / 8M / 28M / 33M scored teacher-forced on the 1,888 clean evaluation stories: 360,241 scored tokens, the same GPT-2 token for every model (totals reproduce p0's clean table to eight digits: 0.77291, 0.61716, 0.51590, 0.45911, 0.46830 bits/byte). Scripts `experiments/08a_gap_score.py`, `08b_gap_analysis.py`, `08c_gate_ceiling.py`; results `results/exp08a_*.json`, `exp08b_gap_analysis.json`, `exp08c_gate_ceiling_*.json`.
+
+**(a) The gap is concentrated in hindsight and diffuse in foresight.** g = bits saved by the large model on the token that occurred. "Outcome oracle" picks tokens by g (needs the answer). "KL oracle" picks by KL(P_large || P_small): it needs the large model's output at every token and is the ceiling for any gate that predicts where the large model would differ. "Small-model gates" use only the small model: its entropy, or a small network on its entropy, top-4 probabilities, margin and position, trained to predict the KL on the first half of the stories. Columns 5-8: share of tokens on which the large model must be used to stay within 0.02 bits/byte of using it everywhere (second half of the stories, 944 stories; columns 2-4 on all stories).
+
+| Small -> large | bits/byte | Large better on | Half / 80% / all of the net gap sits in (outcome oracle) | Outcome oracle | KL oracle | Small-model entropy / learned gate | Random |
+|---|---|---|---|---|---|---|---|
+| 1M -> 28M | 0.773 -> 0.459 | 80.7% of tokens | 9.4% / 21.1% / 34.8% of tokens | 29% | 58% | 72% / 71% | 93% |
+| 3M -> 28M | 0.617 -> 0.459 | 73.4% | 5.8% / 12.7% / 19.8% | 15% | 45% | 62% / 60% | 87% |
+| 8M -> 28M | 0.516 -> 0.459 | 64.9% | 2.4% / 4.8% / 6.9% | 4% | 21% | 36% / 34% | 66% |
+
+Share of the gap closed when the large model is used on 20% of the tokens: outcome oracle 0.78 / 1.00 / 1.65; KL oracle 0.56 / 0.60 / 0.64; small-model entropy 0.40 / 0.42 / 0.43; learned gate 0.40 / 0.43 / 0.45; random 0.20. A learned function of the small model's confidence is no better than its entropy.
+
+**Reading.** Per-token switching between a small and a large model cannot reach a factor 2 at near-matched quality from a 1M- or 3M-class small model, even with a perfect predictor of where the large model would differ (58% / 45%), and the small model's own confidence needs the large model on 60-72% of the tokens. Only when the small model is already 8M-class (0.057 bits/byte behind) does a realisable gate get to a third of the tokens. And per-token switching does not spare the large model from reading every token. This is the published-model version of CE-M14-GATE (count confidence does not identify skippable positions); it does not cover two exits trained jointly with their gate (worker q1).
+
+**(b) Greedy agreement, and what a draft model can be worth** (teacher-forced on human-written text; on the target's own greedy text agreement is a few points higher: worker p7 reports 64-65% for 1M and 75-76% for 3M against 28M):
+
+| Draft -> target | Top-1 agreement | Target's choice in the draft model's top 2 / 4 / 8 | Tokens per target pass, drafts of 4 / 8 / 16 |
+|---|---|---|---|
+| 1M -> 28M | 60.1% | 73.5 / 83.1 / 89.4% | 2.25 / 2.42 / 2.47 |
+| 3M -> 28M | 70.3% | 83.3 / 91.3 / 95.5% | 2.71 / 3.13 / 3.28 |
+| 8M -> 28M | 78.1% | 90.0 / 95.9 / 98.3% | 3.17 / 3.94 / 4.36 |
+| 28M -> 33M | 80.4% | 91.7 / 96.9 / 98.7% | 3.31 / 4.23 / 4.80 |
+
+Two models of equal quality (28M, 33M) agree on only 80% of greedy choices: a single-draft scheme tops out near 5 tokens per pass on such text however good the drafter is; more needs several candidates per position (tree drafts).
+
+**(c) The advantage grows with the amount of context.** Gap in bits/token by position of the token in its story, 1M -> 28M: 0.21 (tokens 1-8), 0.88 (8-32), 1.27 (32-96), 1.48 (96-192), 1.67 (192+); 8M -> 28M: 0.03, 0.15, 0.25, 0.26, 0.30.
+
+**(d) By token type** (1M -> 28M): ordinary word starts are 70.8% of tokens and hold 85% of the gap; capitalised word starts 7.6% / 6.6%; word continuations 6.9% / 3.6%; punctuation and other 14.7% / 5.2%. The larger model's advantage is word choice throughout the story, not a few identifiable hard spots.
+
+Layout caveat (worker p7, measured on the old evaluation set only, not yet merged): the published models write paragraph breaks as two newlines while the text files have one; in their own layout they score about 0.02 bits/byte better (1M 0.764 instead of 0.783). The ratios and concentrations above do not depend on it; the clean table of M22(e) should be read with it ("level with the 1M model" = within 0.01-0.02 either way).
