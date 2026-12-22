@@ -1,7 +1,8 @@
 """Task q6, conditions d / e: gradient fine-tuning on the new text, with or without writing it to the memory.
 
   python experiments/q6_finetune.py NAME dom=d1 N=1e6 G=1e6 model=two mem=base lr=1e-3 [which=all seed=0 dev=0 threads=4]
-    model=two   the base two-level model;  model=full  the same core with a full softmax (no index)
+    model=two   the base two-level model;  model=full  the same core with a full softmax (no index);
+    model=tail  the two-level model with the count tail (q6_tail): index and tail table are written together
     mem=base         (d)  index untouched while training; scored with the base index, and also (same weights) with the
                           new text written to the index afterwards ("d_then_write")
     mem=added_split  (e)  the first 80% of the new text is written to the index, the model is fine-tuned on the last
@@ -28,7 +29,7 @@ for kv in sys.argv[2:]:
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
 torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"])))
 torch.manual_seed(int(A["seed"]))
-N, G, TWO = int(A["N"]), int(A["G"]), A["model"] == "two"
+N, G, TWO, TAIL = int(A["N"]), int(A["G"]), A["model"] in ("two", "tail"), A["model"] == "tail"
 Dd, Dt = qc.load_domain(A["dom"]), qc.load_domain("ts")
 new = np.ascontiguousarray(Dd["added"][:N])
 DEV0 = 49_000_000
@@ -40,7 +41,11 @@ log = lambda *a: print(*a, flush=True)
 t_all = time.time()
 if TWO:
     IDX, CNT = qc.main_index()
-    model = qc.base_two_level(IDX, A["base"] or "q6_base")
+    if TAIL:                                                  # count tail: its table is written together with the index
+        P_all = qc.main_pairs()
+        model = qc.base_tail(IDX, mw.tail_table_from_pairs(P_all, qc.M_ + 1), A["base"] or "q6_tail")
+    else:
+        model = qc.base_two_level(IDX, A["base"] or "q6_base")
     old_tail = np.asarray(np.load(os.path.join(tc.TOK, "ts_bpe8k_train.npy"), mmap_mode="r")[qc.N_INDEX - 3:qc.N_INDEX])
 else:
     assert A["mem"] == "base" and A["which"] == "all"
@@ -48,10 +53,16 @@ else:
 
 
 def write(D, a, b):
+    global P_all
     t0, c0 = time.time(), time.process_time()
-    D.add(new[a:b], left_context=old_tail if a == 0 else new[a - 3:a])
+    left = old_tail if a == 0 else new[a - 3:a]
+    D.add(new[a:b], left_context=left)
     ovl = D.overlay()
-    model.set_memory(IDX, ovl)
+    if TAIL:
+        P_all = P_all + mw.bigram_pairs(new[a:b], V, left_context=left)
+        model.set_memory(IDX, ovl, mw.tail_table_from_pairs(P_all, qc.M_ + 1))
+    else:
+        model.set_memory(IDX, ovl)
     return {"tokens": b - a, "wall_seconds": time.time() - t0, "cpu_seconds": time.process_time() - c0}
 
 

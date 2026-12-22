@@ -1,0 +1,50 @@
+{
+ "name": "q6_tail",
+ "args": {
+  "model": "tail",
+  "tokens": 40000000.0,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "threads": 4,
+  "n_grad": 60000000.0,
+  "grad": "standard"
+ },
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "tail": "Kneser-Ney bigram of train[:2e8]",
+ "tail_table_seconds": 1.7131972312927246,
+ "tail_table_bytes": 22838292,
+ "total_trainable_params": 1460870,
+ "steps": 4882,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 4.993919739100573,
+   "seconds": 0.9647934436798096,
+   "eval_first40k_bits": 4.543277719877889
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 3.9388714083412193,
+   "seconds": 191.3570966720581
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.775624495267324,
+   "seconds": 372.93812894821167
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.675103143464004,
+   "seconds": 582.1663646697998
+  }
+ ]
+}

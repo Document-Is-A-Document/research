@@ -63,7 +63,7 @@ from the results files; conditions: a base, b text written to the index (no grad
 text, d gradient fine-tuning with the index untouched, e written + fine-tuned. Each cell: bits/byte on the domain's
 evaluation set, in brackets bits/byte on the ORIGINAL TinyStories evaluation set after the change (forgetting; 0.701 before).)
 
-## Interim tables (08:42 UTC; runs still in progress)
+## Interim tables (09:02 UTC; runs still in progress)
 
 ### D1 TinyStoriesV2-GPT4 (same genre, GPT-4 only)
 
@@ -98,8 +98,8 @@ Fine-tuning budgets (gradient tokens): 1e5 added -> 1e5 (1 epoch) / 1e6 (10 epoc
 | added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (small / large budget) | e write + FT | e write + 6 scalars |
 |---|---|---|---|---|---|---|---|---|---|
 | 1e5 | 2.922 (0.701) | 2.851 (1.555) | 2.731 (1.677) | 2.567 (1.924) | 3.512 (2.948) | 2.722 (2.395) | 2.635 (1.679) / 2.723 (1.929) | 2.565 (0.769) | 2.883 (0.725) |
-| 1e6 | 2.529 (0.701) | 2.390 (1.504) | 2.173 (1.475) | 1.990 (1.738) | 2.164 (2.050) | 1.993 (2.299) | 2.187 (1.489) / 2.090 (1.763) | 2.085 (0.888) | - |
-| 1e7 | 2.199 (0.702) | 2.125 (1.452) | - | 1.768 (1.796) | - | 1.742 (2.303) | - / 1.817 (1.860) | - | - |
+| 1e6 | 2.529 (0.701) | 2.390 (1.504) | 2.173 (1.475) | 1.990 (1.738) | 2.164 (2.050) | 1.993 (2.299) | 2.187 (1.489) / 2.090 (1.763) | 2.085 (0.888) | 2.511 (0.713) |
+| 1e7 | 2.199 (0.702) | 2.125 (1.452) | - | 1.768 (1.796) | - | 1.742 (2.303) | - / 1.817 (1.860) | 1.839 (0.876) | 2.175 (0.710) |
 | 5e7 | 2.032 (0.704) | 1.996 (1.416) | - | - | - | - | - / - | - | - |
 
 CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
@@ -107,8 +107,8 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |
 |---|---|---|---|---|---|---|
 | 1e5 | 0.5 | 0.1 | 39 / 914 | 75 / 248 | 30 | 32 |
-| 1e6 | 2.5 | 0.8 | 329 / 1282 | 258 / 999 | 347 | - |
-| 1e7 | 13.0 | 8.7 | - / 3415 | - / 2613 | - | - |
+| 1e6 | 2.5 | 0.8 | 329 / 1282 | 258 / 999 | 347 | 34 |
+| 1e7 | 13.0 | 8.7 | - / 3415 | - / 2613 | 326 | 29 |
 | 5e7 | 40.4 | 42.2 | - / - | - / - | - | - |
 
 ### D3 TinyStories with invented character names
@@ -151,7 +151,7 @@ Gain = bits/byte below the unchanged base two-level model (a) on the domain's ev
 |---|---|---|---|---|---|---|---|---|---|---|
 | d2 | 1e5 | 0.546 | 0.901 | 0.903 | 61% | 0.5 | 914 | 0.06% | 2.722 | 2.922 |
 | d2 | 1e6 | 0.939 | 1.478 | 1.384 | 64% | 2.5 | 1282 | 0.19% | 1.993 | 2.529 |
-| d2 | 1e7 | 1.269 | 1.701 | - | 75% | 13.0 | 3415 | 0.38% | 1.742 | 2.199 |
+| d2 | 1e7 | 1.269 | 1.701 | 1.630 | 75% | 13.0 | 3415 | 0.38% | 1.742 | 2.199 |
 | d3 | 1e5 | 0.222 | 0.152 | - | 146% | 0.7 | 341 | 0.19% | 0.944 | 0.854 |
 | d3 | 1e6 | 0.277 | 0.317 | - | 88% | 3.2 | 1326 | 0.24% | 0.816 | 0.799 |
 
