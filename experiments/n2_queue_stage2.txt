@@ -1,0 +1,8 @@
+# Task n2, STAGE 2 (2e8 tokens; gradient slice = train[2e8 : 3.8e8), i.e. n_grad = 1.8e8, sampled with replacement; the
+# dev slice train[3.8e8 : 3.804e8) stays held out; full evaluation every 2e7 tokens so a run cut by the deadline leaves
+# a curve). Only run if a stage-1 sparse arm is within 0.02 bits/byte of the dense reference. One run at a time on
+# 4 threads, in the order of the task brief. Restart-safe.
+#   nohup .venv/bin/python experiments/n2_queue.py experiments/n2_queue_stage2.txt > logs/n2_queue_stage2.log 2>&1 &
+# (the sparse line is filled in at the gate with the better stage-1 arm)
+s2_dense_d128   | 4 | arm=dense d=128 L=2 tokens=2e8 n_grad=1.8e8 eval_every=2e7
+s2_dense_d256   | 4 | arm=dense d=256 L=2 tokens=2e8 n_grad=1.8e8 eval_every=2e7
