@@ -6,6 +6,8 @@ shards that are "in RAM", where the loaded set is re-selected every `block` toke
      f      RAM budget as a fraction of the index tokens (backbone included)
      sel    lsa    = shards ranked by cosine between the LSA vector of the previous W tokens and the shard centroids
             random = one fixed random set of shards (seed) of the same token budget, never changed
+            prefix = the first f of the index stream (a small unpaged index of documents in file order)
+            hold=1 : a block whose context window is empty (first block of a document) keeps the previous set
             sticky = like lsa, but a loaded shard is kept while it stays inside the top `keep`x budget of the ranking
      bb     backbone: fraction of the index tokens taken by a fixed random set of articles that is always loaded
      reset  1 = the selection window restarts at article headings of the scored stream (a causal signal: the heading
@@ -65,6 +67,8 @@ if A["sel"] in ("lsa", "sticky"):
     Q = window_vectors(q.astype(np.int64), block, W, S["idf"], S["P"], resets)
     keep = float(A["keep"]) if A["sel"] == "sticky" else 1.0
     sel, nsel = (select_blocks_hold if int(A["hold"]) else select_blocks)(Q, C, shard_tokens.astype(np.int64), float(sel_budget), keep, max_shards_in_budget(shard_tokens, sel_budget))
+elif A["sel"] == "prefix":                               # the first f of the index stream (documents in file order): no shards
+    sel = np.zeros((1, 0), dtype=np.int32); nsel = np.zeros(1, dtype=np.int32)
 else:                                                    # one fixed random set of shards
     static, _ = greedy_fill(np.random.default_rng(int(A["seed"])).permutation(n_sh), shard_tokens, sel_budget)
     sel = np.array([sorted(static)], dtype=np.int32); nsel = np.array([len(static)], dtype=np.int32)
@@ -83,6 +87,8 @@ for j in range(nb):
         old = set(cur_sh.tolist()) if cur_sh is not None else set()
         sh_added[j] = len([k for k in new_sh.tolist() if k not in old])
         ranges = {int(a): (int(art_lo[a]), int(art_hi[a])) for a in bb_arts}
+        if A["sel"] == "prefix":
+            ranges[-1] = (0, int(budget))
         for k in new_sh:
             for a in arts_of(k):
                 ranges[int(a)] = (int(art_lo[a]), int(art_hi[a]))
