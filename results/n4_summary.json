@@ -11,6 +11,8 @@
    "index_bytes": 322730952,
    "index_bytes_trimmed": 282372344,
    "index_entries": 20160130,
+   "count_head_bits_per_token_heldout": 4.246835231781006,
+   "heldout_stream_40k_bits_after_training": 3.1556274645345757,
    "bits_per_token_excl_first_token_all": 3.10264020931705,
    "bits_per_byte_excl_first_token_all": 0.7450521721632434,
    "bits_per_byte_incl_end_of_story_all": 0.7483870660984798,
@@ -39,6 +41,8 @@
    "index_bytes": 833060656,
    "index_bytes_trimmed": 702950384,
    "index_entries": 52052980,
+   "count_head_bits_per_token_heldout": 4.044432640075684,
+   "heldout_stream_40k_bits_after_training": 3.102410492139657,
    "bits_per_token_excl_first_token_all": 3.042842447070213,
    "bits_per_byte_excl_first_token_all": 0.7306926429730013,
    "bits_per_byte_incl_end_of_story_all": 0.7339833266399484,
@@ -67,6 +71,8 @@
    "index_bytes": 621162104,
    "index_bytes_trimmed": 621162104,
    "index_entries": 38812077,
+   "count_head_bits_per_token_heldout": 4.109074592590332,
+   "heldout_stream_40k_bits_after_training": 3.131075731157044,
    "bits_per_token_excl_first_token_all": 3.073182802952807,
    "bits_per_byte_excl_first_token_all": 0.7379784210618209,
    "bits_per_byte_incl_end_of_story_all": 0.7413508102042934,
@@ -95,6 +101,8 @@
    "index_bytes": 272277656,
    "index_bytes_trimmed": 272277656,
    "index_entries": 17006799,
+   "count_head_bits_per_token_heldout": 4.142334938049316,
+   "heldout_stream_40k_bits_after_training": 3.147593631933947,
    "bits_per_token_excl_first_token_all": 3.086318945779113,
    "bits_per_byte_excl_first_token_all": 0.7411328673031851,
    "bits_per_byte_incl_end_of_story_all": 0.7444651692731641,
@@ -204,6 +212,42 @@
    "bytes_multiplier_extrapolated": false
   }
  ],
+ "count_head_multipliers": [
+  {
+   "name": "S50L",
+   "index": "softm8M_50M_w0.05-0.05-0.05",
+   "count_head_bits": 4.109074592590332,
+   "gain_over_hard_same_tokens": 0.13776063919067383,
+   "corpus_multiplier": 2.4267703848361277,
+   "bytes_multiplier_trimmed": 0.8200093581092913
+  },
+  {
+   "name": "S50m",
+   "index": "softm8M_50M_w0.1-0.1-0.5",
+   "count_head_bits": 4.142334938049316,
+   "gain_over_hard_same_tokens": 0.10450029373168945,
+   "corpus_multiplier": 1.9011838800397507,
+   "bytes_multiplier_trimmed": 1.5962268335025338
+  }
+ ],
+ "count_head_hard_curve": {
+  "index_tokens": [
+   12500000,
+   25000000,
+   50000000,
+   100000000,
+   200000000,
+   340000000
+  ],
+  "bits_per_token": [
+   4.520059108734131,
+   4.377521991729736,
+   4.246835231781006,
+   4.134093284606934,
+   4.044432640075684,
+   3.9809794425964355
+  ]
+ },
  "paired_differences": [
   {
    "a": "S50L",

@@ -1,0 +1,132 @@
+{
+ "name": "H50kd9",
+ "args": {
+  "index": "hard_50000000",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_grad": 20000000.0,
+  "threads": 1,
+  "kd_w": 0.9,
+  "kd_k": 32,
+  "kd_eps": 0.05,
+  "teacher": "8M",
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU), not target hardware"
+ },
+ "vocab": 29364,
+ "core_params": 395776,
+ "total_trainable_params": 4170886,
+ "embedding_params": 3774976,
+ "index": "hard_50000000",
+ "index_stats": {
+  "entries": [
+   986987,
+   5406520,
+   13766623
+  ],
+  "contexts": [
+   21109,
+   986987,
+   5406520
+  ],
+  "bytes": 322730952
+ },
+ "index_bytes_trimmed_to_m_per_context": 282372344,
+ "index_entries_trimmed": [
+  390554,
+  4298493,
+  12948670
+ ],
+ "gradient_region": [
+  340000158,
+  360000158
+ ],
+ "steps": 4882,
+ "threads": 1,
+ "madds_per_token_core": 393216,
+ "madds_per_token_full_softmax": 3758592,
+ "madds_per_token_head": 8320,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.548127640130542,
+   "seconds": 3.267484426498413,
+   "train_kl_bits": 3.662419393196355,
+   "frac_positions_with_tail_product": 0.3101806640625,
+   "eval_first40k_bits": 5.011776858464688
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.2875560194996165,
+   "seconds": 754.6954126358032,
+   "train_kl_bits": 2.222090873345837,
+   "frac_positions_with_tail_product": 0.2978204139663601
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.905458734079681,
+   "seconds": 1549.033414363861,
+   "train_kl_bits": 1.8360671255634606,
+   "frac_positions_with_tail_product": 0.2981937423846689
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.681579288064749,
+   "seconds": 2599.254011631012,
+   "train_kl_bits": 1.631267733644949,
+   "frac_positions_with_tail_product": 0.2977462837691901
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.5660907241077053,
+   "seconds": 3729.7693390846252,
+   "train_kl_bits": 1.514773656134041,
+   "frac_positions_with_tail_product": 0.2955289815364697
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.5054635392683147,
+   "seconds": 4804.517646074295,
+   "train_kl_bits": 1.4573849513694925,
+   "frac_positions_with_tail_product": 0.2989415717284304
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.447237911029098,
+   "seconds": 5879.687985658646,
+   "train_kl_bits": 1.4020695672032453,
+   "frac_positions_with_tail_product": 0.29718072502174464
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.4091811772138,
+   "seconds": 6990.5442943573,
+   "train_kl_bits": 1.3630477930759342,
+   "frac_positions_with_tail_product": 0.29823750340094524
+  }
+ ],
+ "leak_check_untrained": {
+  "train_first_40k_bits": 5.813963021490867,
+  "heldout_stream_40k_bits": 5.5197167906409135,
+  "eval_first_40k_bits": 5.048121338843455,
+  "train_in_list": 0.888775,
+  "heldout_in_list": 0.9072,
+  "eval_in_list": 0.9333483337083427
+ },
+ "status": "PARTIAL: run stopped on 2026-12-22 10:31 UTC at the coordinator's request, after step 1750 of 4882 (14344192 of 39,993,344 gradient tokens). Training curve only: there is NO final evaluation; do not use as a result."
+}

@@ -19,6 +19,13 @@ Equivalent corpus multipliers (strict; hard curve slope -0.098 bits/token per de
 | S50L | 3.163 | 0.030 | 100.9M | 2.02 | 0.72 |
 | S50m | 3.176 | 0.017 | 73.8M | 1.48 | 1.34 |
 
+Without a network (count head on 200k held-out stream tokens; hard curve 12.5M: 4.520, 25M: 4.378, 50M: 4.247, 100M: 4.134, 200M: 4.044, 340M: 3.981):
+
+| run | index | count-head bits/token | gain over hard index of the same tokens | corpus multiplier | bytes multiplier (trimmed) |
+|---|---|---|---|---|---|
+| S50L | softm8M_50M_w0.05-0.05-0.05 | 4.109 | 0.138 | 2.43 | 0.82 |
+| S50m | softm8M_50M_w0.1-0.1-0.5 | 4.142 | 0.105 | 1.90 | 1.60 |
+
 Paired differences (bits/token, story tokens 2.., bootstrap over stories):
 
 | a | b | subset | a - b | 95% interval |
