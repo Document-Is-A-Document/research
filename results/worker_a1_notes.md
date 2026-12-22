@@ -57,11 +57,14 @@ masks = load_masks("results/a1_overlap_masks_wt103_bpe8k.npz")   # ready-made: t
 
 - Every n-token window is hashed to 64 bits (random word per token id, polynomial mod 2^64, computed with prefix
   sums so the cost does not depend on n). Default `overlap_mask`: the distinct test window hashes are a sorted
-  uint64 array, train is hashed in chunks of 4 M windows and looked up with `searchsorted`; memory is
-  O(test + chunk), about 0.3 GB, 13 s per call on one thread for WikiText-103. Every match is then verified token by
-  token against the train window, so the mask has no false positives (0 hash collisions found in all six runs).
+  uint64 array, train is hashed in chunks of 4 M windows and looked up with `searchsorted`; nothing of the size
+  of train is kept. Measured for WikiText-103 on one thread: 15 s per call, peak resident memory 0.45 GB of which
+  0.29 GB are the token arrays themselves. Every match is then verified token by token against the train window,
+  so the mask has no false positives (0 hash collisions found in all six runs).
 - `TrainWindowIndex(train, n).mask(tokens)`: the variant of the brief (all train window hashes as one sorted uint64
-  array, 1.1 GB), for masking many streams against one train stream. Same answers (tested).
+  array, 1.08 GB), for masking many streams against one train stream: 6 s to build, 0.1 s per query, peak 1.45 GB.
+  Same answers (tested, and equal on WikiText-103: 20,512 / 10,830 covered tokens). Hash-only: a false positive
+  needs a 64-bit collision (about 2e-6 expected for WikiText-103).
 - `spans(mask)`, `save_masks`, `load_masks`. Command-line report: `python implementations/overlap_mask.py n=16,32,64`.
 
 **Numbers** (`python experiments/a1_overlap_report.py` → `results/a1_overlap_wt103.json`; 8k BPE; against the whole
