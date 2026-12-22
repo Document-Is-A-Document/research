@@ -136,4 +136,16 @@ for n, row in S["runs"].items():
           f"{100 * row['true_token_in_list']:.1f}% | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | {row['index_bytes'] / 1e9:.2f} | "
           f"{row.get('madds_per_byte_with_tail_costs_free_running', row['madds_per_byte']) / 1e3:.1f}k | "
           + " | ".join("-" if b is None else f"{b:,.0f}" for b in bs) + " |")
+# ---- the same runs ordered by arithmetic per byte: who is ahead at equal cost on the stories that are not copies -----
+print("\n### Runs ordered by multiply-adds per byte\n")
+hdr = ["run", "vocabulary", "tail", "core", "m", "index", "madds/byte", "bits/byte NOT copies", "all stories", "copies"] + [f"bytes/s exact ({o})" for o in dsess]
+print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
+key = lambda kv: kv[1].get("madds_per_byte_with_tail_costs_free_running", kv[1]["madds_per_byte"])
+for n, row in sorted(S["runs"].items(), key=key):
+    if row["bits_per_byte_not_copies"] is None:
+        continue
+    bs = [S["decode"][o][n]["bytes_per_s_exact"] if n in S.get("decode", {}).get(o, {}) else None for o in dsess]
+    print(f"| {n} | {row['vocab']:,} | {row['tail']} | d={row['d']}, {row['layers']} layer{'s' if row['layers'] > 1 else ''} | {row['m']} | order {row['order']}, {row['index_bytes'] / 1e9:.2f} GB | "
+          f"{key((n, row)) / 1e3:.1f}k | **{f(row['bits_per_byte_not_copies'])}** | {f(row['bits_per_byte_content'])} | {f(row['bits_per_byte_copies'])} | "
+          + " | ".join("-" if b is None else f"{b:,.0f}" for b in bs) + " |")
 json.dump(S, open(os.path.join(R, "expq2_summary.json"), "w"), indent=1)
