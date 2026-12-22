@@ -8,6 +8,9 @@ cm_bit.bit_generate; what differs is bookkeeping:
     the highest order that still has a successor inside it (successor sets are nested: orders above it are skipped);
   * the search follows the better child directly while it stays ahead of the heap (no pop / push pair per node);
   * work arrays live in a workspace that is reused between calls (no allocation per sequence);
+  * no array view is created per node (in compiled code every view costs a pair of atomic reference-count updates;
+    they dominated the first version): the lists of all orders are read from two concatenated arrays and weight rows
+    by scalar indexing;
   * successor lists with more than L0 entries get a small table (prepare_fast): for each of the 2^D0 - 1 tree nodes of
     depth < D0 the position of the node's split point in the list and the cumulative count there (the result of the
     binary search and of the read of the cumulative-count array, precomputed), in heap order, so that the nodes near
@@ -42,50 +45,50 @@ def _cb(c):
 
 
 @njit(cache=True)
-def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv, auxt, auxid, gfirst, D0):
-    """evaluate an open node; fill its children (cl, cr). Returns (1, 0.0) if the right subtree holds no token
-    (only cl is valid), else (0, logit of the right branch)."""
+def _eval(PI, ie, il, ir, cfg, off, lam, c1, SK, GC, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv, AUX, auxid, p0, gfirst, D0):
+    """evaluate the open node PI[ie]; fill its children PI[il], PI[ir]. Returns (1, 0.0) if the right subtree holds no
+    token (only PI[il] is valid), else (0, logit of the right branch). No array views are created here (every view
+    costs a pair of atomic reference-count updates in compiled code, which dominated the first version)."""
     N = cfg[K_N]; V = cfg[K_V]; B = cfg[K_B]
     F = N + 3
-    h = row[E_H]; d = row[E_D]; tope = row[E_TOP]
+    h = PI[ie, E_H]; d = PI[ie, E_D]; tope = PI[ie, E_TOP]
     p = h - (1 << d)
     s = B - d
     lo_c = p << s
     mid = lo_c + (1 << (s - 1))
     hi_c = lo_c + (1 << s)
-    cl[E_H] = 2 * h; cl[E_D] = d + 1
+    PI[il, E_H] = 2 * h; PI[il, E_D] = d + 1
     if mid >= V:
         for i in range(E_TOP, E_W):
-            cl[i] = row[i]
+            PI[il, i] = PI[ie, i]
         return 1, 0.0
-    cr[E_H] = 2 * h + 1; cr[E_D] = d + 1
+    PI[ir, E_H] = 2 * h + 1; PI[ir, E_D] = d + 1
     if hi_c > V:
         hi_c = V
     dc = (3 * d) // B
-    w0 = ws[dc]
     for j in range(F + 1):
-        wv[j] = w0[j]
+        wv[j] = ws[dc, j]
     if off[1] >= 0:
-        w = Wt[off[1] + d]
+        r_ = off[1] + d
         for j in range(F + 1):
-            wv[j] += w[j]
+            wv[j] += Wt[r_, j]
     if off[2] >= 0:
-        w = Wt[off[2] + (h if d <= cfg[K_DN] else 0)]
+        r_ = off[2] + (h if d <= cfg[K_DN] else 0)
         for j in range(F + 1):
-            wv[j] += w[j]
+            wv[j] += Wt[r_, j]
     if off[5] >= 0:
-        w = Wt[off[5] + tope * B + d]
+        r_ = off[5] + tope * B + d
         for j in range(F + 1):
-            wv[j] += w[j]
+            wv[j] += Wt[r_, j]
     if d < cfg[K_CD]:
         if off[10] >= 0:
-            w = Wt[off[10] + (cx[0, 0] << cfg[K_CD]) + h]
+            r_ = off[10] + (cx[0, 0] << cfg[K_CD]) + h
             for j in range(F + 1):
-                wv[j] += w[j]
+                wv[j] += Wt[r_, j]
         if off[11] >= 0 and cx[0, 1] >= 0:
-            w = Wt[off[11] + (cx[0, 1] << cfg[K_CD]) + h]
+            r_ = off[11] + (cx[0, 1] << cfg[K_CD]) + h
             for j in range(F + 1):
-                wv[j] += w[j]
+                wv[j] += Wt[r_, j]
     PL = c1[mid] - c1[lo_c]
     PR = c1[hi_c] - c1[mid]
     al = math.log(PR / PL)
@@ -94,23 +97,22 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
     o3 = off[3]
     for n in range(2, tope + 1):
         b = E_LV + 4 * (n - 2)
-        lo = row[b]; hi = row[b + 1]; ga = row[b + 2]; gb = row[b + 3]
+        lo = PI[ie, b]; hi = PI[ie, b + 1]; ga = PI[ie, b + 2]; gb = PI[ie, b + 3]
         if d < D0 and auxid[n] >= 0:
-            e = auxt[n - 2][auxid[n], h]
-            x = cx[n, 0] + np.int64(e >> np.uint64(32))
+            e = AUX[auxid[n], h]
+            x = p0[n] + np.int64(e >> np.uint64(32))
             gm = gfirst[n] + np.int64(e & np.uint64(0xFFFFFFFF))
         else:
-            sk = stoks[n - 2]
             x = lo; y = hi
             while y - x > 8:
                 m_ = (x + y) >> 1
-                if sk[m_] < mid:
+                if SK[m_] < mid:
                     x = m_ + 1
                 else:
                     y = m_
-            while x < y and sk[x] < mid:
+            while x < y and SK[x] < mid:
                 x += 1
-            gm = np.int64(gcums[n - 2][x])
+            gm = np.int64(GC[x + (n - 2)])
         nL = gm - ga; nR = gb - gm
         D = fx[n, 2]
         PL = (nL - D * (x - lo)) * fx[n, 0] + fx[n, 1] * PL
@@ -118,11 +120,11 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
         al = math.log(PR / PL)
         a[n - 1] = al
         if o3 >= 0:
-            w = Wt[o3 + ((n - 2) * NDC + dc) * NST + 3 * _cb(nL + nR) + (1 if nL == 0 else (2 if nR == 0 else 0))]
+            r_ = o3 + ((n - 2) * NDC + dc) * NST + 3 * _cb(nL + nR) + (1 if nL == 0 else (2 if nR == 0 else 0))
             for j in range(F + 1):
-                wv[j] += w[j]
-        cl[b] = lo; cl[b + 1] = x; cl[b + 2] = ga; cl[b + 3] = gm
-        cr[b] = x; cr[b + 1] = hi; cr[b + 2] = gm; cr[b + 3] = gb
+                wv[j] += Wt[r_, j]
+        PI[il, b] = lo; PI[il, b + 1] = x; PI[il, b + 2] = ga; PI[il, b + 3] = gm
+        PI[ir, b] = x; PI[ir, b + 1] = hi; PI[ir, b + 2] = gm; PI[ir, b + 3] = gb
         if x > lo:
             topl = n
         if hi > x:
@@ -131,7 +133,7 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
         if cx[n, 2] != 0:
             PL *= fx[n, 1]; PR *= fx[n, 1]
         a[n - 1] = al
-    cl[E_TOP] = topl; cr[E_TOP] = topr
+    PI[il, E_TOP] = topl; PI[ir, E_TOP] = topr
     z = wv[F]
     if cfg[K_CACHE] != 0:
         a[N] = 0.0; a[N + 1] = 0.0; a[N + 2] = 0.0
@@ -140,10 +142,10 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[0] / wn[1]
             a[N] = math.log((PR + r * nwR) / (PL + r * nwL)) - al
             if off[6] >= 0:
-                w = Wt[off[6] + dc * NST + 3 * _cb(nwL + nwR) + (1 if nwL == 0 else (2 if nwR == 0 else 0))]
+                r_ = off[6] + dc * NST + 3 * _cb(nwL + nwR) + (1 if nwL == 0 else (2 if nwR == 0 else 0))
                 for j in range(F + 1):
-                    wv[j] += w[j]
-        lo = row[E_F]; hi = row[E_F + 1]
+                    wv[j] += Wt[r_, j]
+        lo = PI[ie, E_F]; hi = PI[ie, E_F + 1]
         x = lo
         if hi > lo:
             while x < hi and fcode[x] < mid:
@@ -151,11 +153,11 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[1] / pn[0]
             a[N + 1] = math.log((PR + r * (hi - x)) / (PL + r * (x - lo))) - al
             if off[7] >= 0:
-                w = Wt[off[7] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
+                r_ = off[7] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))
                 for j in range(F + 1):
-                    wv[j] += w[j]
-        cl[E_F] = lo; cl[E_F + 1] = x; cr[E_F] = x; cr[E_F + 1] = hi
-        lo = row[E_F + 2]; hi = row[E_F + 3]
+                    wv[j] += Wt[r_, j]
+        PI[il, E_F] = lo; PI[il, E_F + 1] = x; PI[ir, E_F] = x; PI[ir, E_F + 1] = hi
+        lo = PI[ie, E_F + 2]; hi = PI[ie, E_F + 3]
         x = lo
         if hi > lo:
             while x < hi and f2code[x] < mid:
@@ -163,10 +165,10 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[2] / pn[1]
             a[N + 2] = math.log((PR + r * (hi - x)) / (PL + r * (x - lo))) - al
             if off[8] >= 0:
-                w = Wt[off[8] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
+                r_ = off[8] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))
                 for j in range(F + 1):
-                    wv[j] += w[j]
-        cl[E_F + 2] = lo; cl[E_F + 3] = x; cr[E_F + 2] = x; cr[E_F + 3] = hi
+                    wv[j] += Wt[r_, j]
+        PI[il, E_F + 2] = lo; PI[il, E_F + 3] = x; PI[ir, E_F + 2] = x; PI[ir, E_F + 3] = hi
         z = wv[F]
         for j in range(N, N + 3):
             z += wv[j] * a[j]
@@ -181,9 +183,10 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
 
 
 @njit(cache=True)
-def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, root,
-              gcums, hks, hvs, hbits, auxid, gfirst, L0):
-    """contexts, follower lists, position-level weight sums and the root node for the token after position t."""
+def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, PI,
+              GC, sbase, HK, HV, hb, auxid, p0, gfirst, L0):
+    """contexts, follower lists, position-level weight sums and the root node (PI[0]) for the token after position t.
+    List positions in the open nodes are indexes into the concatenated arrays SK / GC (level-n position + sbase[n])."""
     N = cfg[K_N]; B = cfg[K_B]
     F = N + 3
     xt = toks[t]
@@ -192,67 +195,57 @@ def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt,
     pn[0] = 0; pn[1] = 0
     if cfg[K_CACHE] != 0:
         followers(toks, t, 0, code_of, prevocc, fcode, f2code, pn)
-    w0 = Wt[off[0]]
+    o0 = off[0]
     for dc in range(NDC):
-        w = ws[dc]
         for j in range(F + 1):
-            w[j] = w0[j]
+            ws[dc, j] = Wt[o0, j]
         if off[9] >= 0:
-            r = Wt[off[9] + xt * NDC + dc]
+            r_ = off[9] + xt * NDC + dc
             for j in range(F + 1):
-                w[j] += r[j]
+                ws[dc, j] += Wt[r_, j]
         if off[4] >= 0:
             for n in range(2, N + 1):
                 if cx[n, 3] != 0:
-                    r = Wt[off[4] + ((n - 2) * NDC + dc) * NTU + cx[n, 3]]
+                    r_ = off[4] + ((n - 2) * NDC + dc) * NTU + cx[n, 3]
                     for j in range(F + 1):
-                        w[j] += r[j]
-    root[E_H] = 1; root[E_D] = 0
+                        ws[dc, j] += Wt[r_, j]
+    PI[0, E_H] = 1; PI[0, E_D] = 0
     top = 1
     for n in range(2, N + 1):
-        b = E_LV + 4 * (n - 2)
-        root[b] = cx[n, 0]; root[b + 1] = cx[n, 1]
         if cx[n, 2] != 0:
             top = n
-    root[E_TOP] = top
-    root[E_F] = 0; root[E_F + 1] = pn[0]; root[E_F + 2] = 0; root[E_F + 3] = pn[1]
+    PI[0, E_TOP] = top
+    PI[0, E_F] = 0; PI[0, E_F + 1] = pn[0]; PI[0, E_F + 2] = 0; PI[0, E_F + 3] = pn[1]
     for n in range(2, top + 1):
         b = E_LV + 4 * (n - 2)
-        g = gcums[n - 2]
-        f = root[b]; e = root[b + 1]
-        g0 = np.int64(g[f])
-        root[b + 2] = g0; root[b + 3] = np.int64(g[e])
-        gfirst[n] = g0
+        f = cx[n, 0] + sbase[n]; e = cx[n, 1] + sbase[n]
+        g0 = np.int64(GC[f + (n - 2)])
+        PI[0, b] = f; PI[0, b + 1] = e; PI[0, b + 2] = g0; PI[0, b + 3] = np.int64(GC[e + (n - 2)])
+        p0[n] = f; gfirst[n] = g0
         auxid[n] = -1
         if e - f > L0:                                 # a long list: its table of split points
-            hk = hks[n - 2]
-            i = np.int64((np.uint64(f) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(64 - hbits[n - 2]))
-            msk = hk.shape[0] - 1
-            while hk[i] != f and hk[i] >= 0:
+            msk = (np.int64(1) << hb[n, 1]) - 1
+            i = np.int64((np.uint64(f) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(64 - hb[n, 1]))
+            base = hb[n, 0]
+            while HK[base + i] != f and HK[base + i] >= 0:
                 i = (i + 1) & msk
-            if hk[i] == f:
-                auxid[n] = hvs[n - 2][i]
+            if HK[base + i] == f:
+                auxid[n] = HV[base + i]
 
 
 @njit(cache=True)
-def _build_aux(first, stok, gcum, B, D0, L0, hbits):
-    """tables of the long lists of one order: aux [n_long, 2^D0] (for the tree node with heap id h < 2^D0:
-    (split position - first) << 32 | (cumulative count at the split - cumulative count at first)), and an open-addressing
-    hash table first -> row (hk, hv)."""
+def _build_aux(first, s0, SK, GC, gadd, B, D0, L0, hbits, row0, aux, hk, hv):
+    """split-point tables of the long lists of one order (rows row0.. of aux): for the tree node with heap id
+    h < 2^D0: (split position - first) << 32 | (cumulative count at the split - cumulative count at first); and an
+    open-addressing hash table (global first position -> row) in hk / hv."""
     C = first.shape[0] - 1
-    n_long = 0
-    for i in range(C):
-        if first[i + 1] - first[i] > L0:
-            n_long += 1
-    aux = np.zeros((max(n_long, 1), 1 << D0), dtype=np.uint64)
     H = 1 << hbits
-    hk = np.full(H, -1, dtype=np.int64); hv = np.zeros(H, dtype=np.int32)
-    k = 0
+    k = row0
     for i in range(C):
-        f = first[i]; e = first[i + 1]
+        f = first[i] + s0; e = first[i + 1] + s0
         if e - f <= L0:
             continue
-        g0 = np.int64(gcum[f])
+        g0 = np.int64(GC[f + gadd])
         for h in range(1, 1 << D0):
             d = 0
             while (h >> (d + 1)) > 0:
@@ -262,41 +255,65 @@ def _build_aux(first, stok, gcum, B, D0, L0, hbits):
             x = f; y = e
             while x < y:
                 m_ = (x + y) >> 1
-                if stok[m_] < mid:
+                if SK[m_] < mid:
                     x = m_ + 1
                 else:
                     y = m_
-            aux[k, h] = (np.uint64(x - f) << np.uint64(32)) | np.uint64(np.int64(gcum[x]) - g0)
+            aux[k, h] = (np.uint64(x - f) << np.uint64(32)) | np.uint64(np.int64(GC[x + gadd]) - g0)
         j = np.int64((np.uint64(f) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(64 - hbits))
         while hk[j] >= 0:
             j = (j + 1) & (H - 1)
         hk[j] = f; hv[j] = k
         k += 1
-    return aux, hk, hv, n_long
+    return k
 
 
 def prepare_fast(model, D0=6, L0=64):
-    """split-point tables for the successor lists with more than L0 entries (see the module docstring)."""
-    D0 = int(min(D0, model.B))
-    auxt, hks, hvs, hb, nl = [], [], [], [], []
-    for n in range(2, model.N + 1):
-        first = np.ascontiguousarray(model.idx["levels"][n]["meta"][:, 0]).astype(np.int64)
-        U = np.diff(first)
-        n_long = int((U > L0).sum())
-        hbits = max(4, int(np.ceil(np.log2(max(2 * n_long, 2)))))
-        aux, hk, hv, k = _build_aux(first, model.ix[6][n - 2], model.ix[7][n - 2], model.B, D0, int(L0), hbits)
-        assert k == n_long
-        auxt.append(aux); hks.append(hk); hvs.append(hv); hb.append(hbits); nl.append(n_long)
-    return (tuple(auxt), tuple(hks), tuple(hvs), np.array(hb, dtype=np.int64), np.array([D0, L0], dtype=np.int64))
+    """decoder tables: the token-sorted lists of all orders as two concatenated arrays (taken from the index if
+    cm_bit.load_bit_index(concat=True) made them, else copied here) and split-point tables for the successor lists
+    with more than L0 entries (see the module docstring)."""
+    N, B = model.N, model.B
+    D0 = int(min(D0, B))
+    bidx = model.bidx
+    if "SK" in bidx:
+        SK, GC, sbase = bidx["SK"], bidx["GC"], bidx["sbase"]
+    else:
+        sbase = np.zeros(8, dtype=np.int64)
+        E = 0
+        for n in range(2, N + 1):
+            sbase[n] = E
+            E += len(bidx["stok"][n])
+        SK = np.zeros(E, dtype=np.uint16); GC = np.zeros(E + N - 1, dtype=np.uint32)
+        for n in range(2, N + 1):
+            e = len(bidx["stok"][n])
+            SK[sbase[n]:sbase[n] + e] = bidx["stok"][n]
+            GC[sbase[n] + n - 2:sbase[n] + n - 2 + e + 1] = bidx["gcum"][n]
+    firsts = {n: np.ascontiguousarray(model.idx["levels"][n]["meta"][:, 0]).astype(np.int64) for n in range(2, N + 1)}
+    nl = {n: int((np.diff(firsts[n]) > L0).sum()) for n in firsts}
+    hb = np.zeros((8, 2), dtype=np.int64)
+    tot_h = 0
+    for n in range(2, N + 1):
+        hb[n, 0] = tot_h; hb[n, 1] = max(4, int(np.ceil(np.log2(max(2 * nl[n], 2)))))
+        tot_h += 1 << hb[n, 1]
+    AUX = np.zeros((max(sum(nl.values()), 1), 1 << D0), dtype=np.uint64)
+    HK = np.full(tot_h, -1, dtype=np.int64); HV = np.zeros(tot_h, dtype=np.int32)
+    k = 0
+    for n in range(2, N + 1):
+        k2 = _build_aux(firsts[n], int(sbase[n]), SK, GC, n - 2, B, D0, int(L0), int(hb[n, 1]), k, AUX,
+                        HK[hb[n, 0]:hb[n, 0] + (1 << hb[n, 1])], HV[hb[n, 0]:hb[n, 0] + (1 << hb[n, 1])])
+        assert k2 - k == nl[n]
+        k = k2
+    return (SK, GC, sbase, AUX, HK, HV, hb, np.array([D0, L0], dtype=np.int64))
 
 
 def fast_bytes(fx):
-    return int(sum(a.nbytes for part in fx[:3] for a in part))
+    """bytes of the split-point tables and their hash tables (the concatenated lists are the index itself)."""
+    return int(fx[3].nbytes + fx[4].nbytes + fx[5].nbytes)
 
 
 @njit(cache=True)
-def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
-            auxt, auxid, gfirst, D0):
+def _search(mode, cfg, off, lam, c1, SK, GC, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
+            AUX, auxid, p0, gfirst, D0):
     """PI[0] holds the root. mode 0: exact argmax (lowest token id among exact ties); mode 1: descent."""
     B = cfg[K_B]
     leaf0 = 1 << B
@@ -308,9 +325,8 @@ def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn
     while True:
         if best >= 0 and curlp < bestlp:
             break
-        row = PI[cur]
-        if row[E_D] == B:
-            tk = tok_of[row[E_H] - leaf0]
+        if PI[cur, E_D] == B:
+            tk = tok_of[PI[cur, E_H] - leaf0]
             if best < 0:
                 best = tk; bestlp = curlp
             elif tk < best:
@@ -319,8 +335,8 @@ def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn
                 break
             nxt = -1                                   # pop the best open node
         else:
-            fo, z = _eval(row, PI[npool], PI[npool + 1], cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv,
-                          auxt, auxid, gfirst, D0)
+            fo, z = _eval(PI, cur, npool, npool + 1, cfg, off, lam, c1, SK, GC, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv,
+                          AUX, auxid, p0, gfirst, D0)
             nexp += 1
             if fo == 1:
                 PLP[npool] = curlp
@@ -389,7 +405,7 @@ def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn
 
 @njit(cache=True)
 def bit_generate_fast(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shifts, Dk, c1, stoks, gcums, code_of, tok_of, Wt,
-                      auxt, hks, hvs, hbits, dl, wn, lastp, lst, ctr, prevocc, fcode, f2code, PI, PLP, heap):
+                      SK, GC, sbase, AUX, HK, HV, hb, dl, wn, lastp, lst, ctr, prevocc, fcode, f2code, PI, PLP, heap):
     N = cfg[K_N]; B = cfg[K_B]
     F = N + 3
     use_cache = cfg[K_CACHE] != 0
@@ -402,7 +418,7 @@ def bit_generate_fast(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shif
     pn = np.zeros(2, dtype=np.int64)
     ws = np.zeros((NDC, F + 1), dtype=np.float64); a = np.zeros(F, dtype=np.float64); wv = np.zeros(F + 1, dtype=np.float64)
     res = np.zeros(3, dtype=np.float64); st = np.zeros(4, dtype=np.float64)
-    auxid = np.full(8, -1, dtype=np.int64); gfirst = np.zeros(8, dtype=np.int64)
+    auxid = np.full(8, -1, dtype=np.int64); gfirst = np.zeros(8, dtype=np.int64); p0 = np.zeros(8, dtype=np.int64)
     D0 = dl[0]; L0 = dl[1]
     ctr[0] += 1
     wid = ctr[0]
@@ -418,13 +434,13 @@ def bit_generate_fast(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shif
             lastp[xt] = t
         if t + 1 < n0:
             continue
-        _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, PI[0],
-                  gcums, hks, hvs, hbits, auxid, gfirst, L0)
+        _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, PI,
+                  GC, sbase, HK, HV, hb, auxid, p0, gfirst, L0)
         tk = -1
         res[1] = 0.0; res[2] = 0.0
         if (mode & 2) == 0:                    # mode 6: replay without the search (the per-position set-up alone; profiling)
-            tk = _search(mode & 1, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
-                         auxt, auxid, gfirst, D0)
+            tk = _search(mode & 1, cfg, off, lam, c1, SK, GC, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
+                         AUX, auxid, p0, gfirst, D0)
         if replay:
             toks[t + 1] = prompt[t + 1]
             if tk == prompt[t + 1]:

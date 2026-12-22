@@ -106,11 +106,31 @@ def save_bit_index(bidx, path):
     json.dump({"N": bidx["N"], "V": bidx["V"], "B": bidx["B"]}, open(os.path.join(path, "meta.json"), "w"))
 
 
-def load_bit_index(path, mmap=False):
+def load_bit_index(path, mmap=False, concat=False):
+    """concat=True (not with mmap): the lists of all orders are read into two arrays, SK (codes) and GC (cumulative
+    counts; one more entry per order), the per-order arrays are views of them (no second copy); sbase[n] = offset of
+    order n. This is the layout the fast decoder reads (cm_bit_fast.prepare_fast)."""
     m = json.load(open(os.path.join(path, "meta.json")))
     bidx = {"N": m["N"], "V": m["V"], "B": m["B"], "stok": {}, "gcum": {}}
     for k in ("code_of", "tok_of", "c1"):
         bidx[k] = np.load(os.path.join(path, k + ".npy"))
+    if concat:
+        assert not mmap
+        files = {n: np.load(os.path.join(path, f"L{n}_stok.npy"), mmap_mode="r") for n in range(2, m["N"] + 1)}
+        sbase = np.zeros(8, dtype=np.int64)
+        E = 0
+        for n in range(2, m["N"] + 1):
+            sbase[n] = E
+            E += len(files[n])
+        SK = np.zeros(E, dtype=np.uint16); GC = np.zeros(E + m["N"] - 1, dtype=np.uint32)
+        for n in range(2, m["N"] + 1):
+            e = len(files[n])
+            SK[sbase[n]:sbase[n] + e] = files[n]
+            GC[sbase[n] + n - 2:sbase[n] + n - 2 + e + 1] = np.load(os.path.join(path, f"L{n}_gcum.npy"), mmap_mode="r")
+            bidx["stok"][n] = SK[sbase[n]:sbase[n] + e]
+            bidx["gcum"][n] = GC[sbase[n] + n - 2:sbase[n] + n - 2 + e + 1]
+        bidx.update(SK=SK, GC=GC, sbase=sbase)
+        return bidx
     for n in range(2, m["N"] + 1):
         bidx["stok"][n] = np.load(os.path.join(path, f"L{n}_stok.npy"), mmap_mode="r" if mmap else None)
         bidx["gcum"][n] = np.load(os.path.join(path, f"L{n}_gcum.npy"), mmap_mode="r" if mmap else None)

@@ -179,7 +179,7 @@ for n in bits:
         idx = loaded[("ctx", key)]
     suffix = "" if a["code"] == "id" else "_" + a["code"]
     if (key, suffix) not in bit_lists:
-        bit_lists[(key, suffix)] = cb.load_bit_index(os.path.join(ROOT, "data", f"cm_bit_{D['tag']}_N{key}{suffix}"))
+        bit_lists[(key, suffix)] = cb.load_bit_index(os.path.join(ROOT, "data", f"cm_bit_{D['tag']}_N{key}{suffix}"), concat=True)
         rss("token-sorted lists")
     M = cb.BitModel(idx, bit_lists[(key, suffix)], cache=int(a["cache"]), use=tuple(u for u in a["use"].split(",") if u),
                     lam=(float(a["lam0"]), float(a["lam1"]), float(a["lam2"])), CB=int(a.get("cb", 6)), CD=int(a.get("cd", 6)))
