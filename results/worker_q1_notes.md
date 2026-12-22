@@ -183,6 +183,56 @@ Reference = the plain standard model of the same depth. First value: head-only c
 
 Two things bound these numbers. (a) The equal-bits/byte point exists because the two-exit models' full exits are slightly better than the plain standard model of the same depth (0.741 against 0.7451 at one layer in four runs; 0.7073 against 0.7248 at two layers); measured against the model's OWN full exit the fractions are larger (table "against the model's own full exit" in `results/q1_notes_tables.md`: `g_isEM` +0.005 with 21–43% of the tokens, +0.01 with 6–17%). (b) With exact greedy decoding the tail product (1.05M multiply-adds on 9% of teacher-forced positions = 94k per token) does not shrink with the gate and caps every 1-layer speed-up at 2.2×.
 
+### R5. Which tokens the gate sends to the core
+
+`g_isEM`, learned gate at the equal-bits/byte point (25% of the tokens in the core), clean stories (`results/q1_which_g_isEM_mlptok_0.25.json`):
+
+| group of positions | share of tokens | sent to the core | mean gain of the core there, bits/token |
+|---|---|---|---|
+| the current token ends a sentence (. ! ? or a newline) | 10.1% | 66% | 0.21 |
+| cheap head's top probability below 0.1 | 2.1% | 79% | 0.38 |
+| ... 0.4–0.5 | 12.8% | 23% | 0.06 |
+| ... above 0.9 | 10.8% | 5% | 0.004 |
+| the true next token is not among the 64 candidates | 7.8% | 51% | 0.38 |
+| the true next token is among the 64 candidates | 92.2% | 21% | 0.04 |
+| first 16 tokens of a story | 8.3% | 9–11% | 0.03–0.05 |
+| later than 64 tokens into a story | 67% | 25–26% | 0.08–0.09 |
+
+Current tokens after which the core nearly always runs: `."`, `?"`, `!"`, newline, `The`, ` the` (98%), ` But` (97%), ` The` (88%); then ` their` 60%, `.` 57%, ` his` 51%. After ` in`, ` do`, ` time`, ` up`, ` play`, ` put`, ` found`, ` down`, ` smiled`, ` see`, `Once`, `One`: never. The core is needed where a new clause starts or a noun phrase opens, i.e. where the next token is a content word that depends on the story so far; inside phrases the counts, the trigger features and the small MLP are enough.
+
+### R6. Decoding in the compiled engine (step 3 of the brief)
+
+`implementations/tiny_infer_gated.py`: per position, shortlist lookup → cheap hidden state → cheap head → gate → (full positions) remaining layers + full head (+ combined head) → exact-greedy rule with the tail on demand. Exactness: every configuration that was timed was first compared token for token with the PyTorch model (`gated_tools.reference_generate`, which re-runs the whole sequence for every new token) on the first 4 prompts × 100 tokens, plain models with the reference engine `tiny_infer.generate_escape`; all identical (0 differences in 3 sessions, 57 configuration checks). The unit tests check the same on random models for every option, teacher-forced and free-running.
+
+Session `L1` (`results/q1_decode_L1.json`; this host after the 03:29 restart, one thread, training queues paused; protocol of 06e: 50 prompts of 16 tokens from clean stories, 100 new tokens; best of 5 runs in each of two passes; tokens/s counts the 100 new tokens against the whole time including the prompt):
+
+| configuration | bits/byte clean (teacher-forced) | tokens in the core: teacher-forced / free-running | exact greedy tok/s, pass 1 / pass 2 | bytes/s, best | tails per new token | head-only tok/s, pass 1 / pass 2 | µs per token after the first: exact / head-only |
+|---|---|---|---|---|---|---|---|
+| plain, no core (`ref_L0`) | 0.9611 | – | 21,194 / 21,983 | 88,309 | 0.233 | 314,059 / 315,683 | 45.5 / 2.8 |
+| plain, 1 layer (`ref_L1`) | 0.7451 | – | 21,130 / 17,977 | 79,368 | 0.039 | 23,847 / 21,570 | 43.3 / 37.9 |
+| `g_is`, core always | 0.7417 | 1.00 / 1.00 | 22,904 / 17,649 | 86,490 | 0.046 | 32,981 / 24,848 | 43.1 / 29.7 |
+| `g_is`, top-probability gate, equal bits/byte | 0.7447 | 0.90 / 0.90 | 21,351 / 19,490 | 80,627 | 0.046 | 27,246 / 33,422 | 46.4 / 29.3 |
+| `g_is`, learned gate, +0.01 | 0.7515 | 0.80 / 0.82 | 19,346 / 21,602 | 82,060 | 0.042 | 20,009 / 32,412 | 45.8 / 30.2 |
+| `g_isE`, learned gate, equal | 0.7443 | 0.74 / 0.79 | 17,793 / 24,109 | 90,886 | 0.050 | 31,303 / 33,357 | 40.9 / 29.3 |
+| `g_isE`, learned gate, +0.01 | 0.7532 | 0.44 / 0.47 | 24,116 / 18,991 | 90,534 | 0.052 | 28,764 / 36,195 | 41.0 / 27.0 |
+| `g_isEM`, core always | 0.7410 | 1.00 / 1.00 | 20,192 / 18,795 | 76,665 | 0.064 | 33,045 / 27,708 | 49.0 / 29.6 |
+| `g_isEM`, top-probability gate, equal | 0.7446 | 0.53 / 0.52 | 15,994 / 23,224 | 88,656 | 0.060 | 33,864 / 34,673 | 42.6 / 28.2 |
+| `g_isEM`, learned gate, equal | 0.7444 | 0.28 / 0.26 | 20,611 / 24,736 | 95,378 | 0.067 | 42,412 / 35,218 | 39.9 / 22.9 |
+| `g_isEM`, learned gate, +0.005 | 0.7495 | 0.09 / 0.06 | 31,928 / 30,283 | 124,537 | 0.057 | 63,081 / 72,264 | 30.9 / 13.2 |
+| `g_isEM`, learned gate, +0.01 | 0.7544 | 0.02 / 0.01 | 34,158 / 37,555 | 147,094 | 0.051 | 77,978 / 80,550 | 26.2 / 11.8 |
+| `g_isEM`, cheap exit only | 0.7576 | 0 / 0 | 40,554 / 38,841 | 159,240 | 0.051 | 105,549 / 109,942 | 24.2 / 8.5 |
+| no core (`g_L0EM`) | 0.7579 | 0 / 0 | 36,907 / 35,428 | 142,550 | 0.058 | 113,139 / 129,902 | 26.8 / 7.2 |
+
+(the full table with the other operating points is in `results/q1_notes_tables.md`; "equal", "+0.005", "+0.01" = the cheapest MEASURED point of the curve within that loss of the plain 1-layer model's clean bits/byte.)
+
+Reading, with the noise in mind (the two passes of one configuration differ by up to 40% on this host; ratios of single numbers are good to about ±25%):
+
+- **Head-only greedy** (tail never evaluated; an approximation that changes few tokens) shows the core being skipped: per generated token after the first, plain 1-layer 37.9 µs; `g_isEM` at equal bits/byte 22.9 µs (1.7×), at +0.005 13.2 µs (2.9×), at +0.01 11.8 µs (3.2×), cheap exit only 8.5 µs (4.5×), no core 7.2 µs (5.3×). In tokens/s (prompt included, best pass): 23.8k → 42.4k (1.8×) → 72.3k (3.0×) → 80.6k (3.4×) → 109.9k → 129.9k (5.4×).
+- **Exact greedy gains far less:** 43.3 µs → 39.9 (1.1×) → 30.9 (1.4×) → 26.2 (1.65×) → 24.2 → 26.8; in tokens/s 21.1k → 24.7k (1.2×) → 31.9k (1.5×) → 37.6k (1.8×). With the core gone, the time is the tail: 0.05–0.07 full-vocabulary products per generated token at 150–350 µs each on this host (int8-screened; the 1 MB + 4 MB it reads also evict the tables the cheap path uses). The gate does not reduce the tail rate: tokens that need the tail are the hard ones, and the cheap exit needs it as often as the full one (9.0% against 8.9% of teacher-forced positions).
+- The free-running fraction of tokens in the core follows the teacher-forced one within 0.03: greedy text is not systematically easier for the gate.
+- The multiply-add ratios of R4 (head-only 2.4× / 3.75× / 4.7× for `g_isEM` with the learned gate) are larger than the measured head-only time ratios (1.7× / 2.9× / 3.2×): the cheap path's 7–8 µs is mostly table rows and the 64 candidate rows, not multiply-adds.
+- On the first host (before the restart) the plain 1-layer step was about 3× faster than here (14–16 µs per token head-only against 38–47), so absolute numbers of this session say little about the laptop; only ratios within the session are meaningful.
+
 ## Commands
 
 ```
