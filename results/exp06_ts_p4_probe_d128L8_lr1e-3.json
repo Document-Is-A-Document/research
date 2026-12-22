@@ -1,0 +1,82 @@
+{
+ "name": "p4_probe_d128L8_lr1e-3",
+ "args": {
+  "d": 128,
+  "L": 8,
+  "m": 64,
+  "prior": 1,
+  "tokens": 4000000.0,
+  "seed": 0,
+  "lr": 0.001,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "full": 1,
+  "threads": 4,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "eval_every": 0,
+  "grad_all": 1,
+  "holdout": 500000,
+  "resume": 0
+ },
+ "vocab": 8192,
+ "core_params": 1582336,
+ "total_trainable_params": 2647296,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 0,
+ "index_tokens": 0,
+ "gradient_train_tokens_available": 457820100,
+ "steps": 488,
+ "threads": 4,
+ "madds_per_token_core": 1572864,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.074981031845027,
+   "seconds": 0.894312858581543,
+   "eval_first40k_bits": 13.0532942927381
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 6.757296652074655,
+   "seconds": 186.55853819847107
+  },
+  {
+   "step": 487,
+   "tokens": 3997696,
+   "train_bits": 5.925835934459469,
+   "seconds": 358.3353819847107,
+   "eval_first40k_bits": 5.550961090427754
+  }
+ ],
+ "train_seconds": 360.8605275154114,
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "eval": {
+  "tokens_scored": 357267,
+  "content_tokens": 355376,
+  "end_of_story_tokens": 1891,
+  "bits_per_token_all": 5.88905108981955,
+  "bits_per_token_content": 5.9021399097728695,
+  "mean_bits_end_of_story_token": 3.4292665949855827,
+  "bits_per_byte_content": 1.397661415743952,
+  "bits_per_byte_incl_end_of_story": 1.401982544020322,
+  "utf8_bytes": 1500706,
+  "first_tokens": 1891,
+  "mean_bits_first_token_of_story": 2.1344381654418543,
+  "bits_per_token_excl_first_token": 5.922295571253639,
+  "bits_per_byte_excl_first_token": 1.3949718665778592,
+  "top1_acc_exact_greedy_all": 0.2572305866480811,
+  "top1_acc_exact_greedy_content": 0.2584924136689028,
+  "top1_acc_head_only_greedy_content": 0.2584924136689028,
+  "bytes_per_content_token": 4.222868173427581,
+  "full_softmax_madds": 1048576
+ },
+ "eval_seconds": 22.729777097702026,
+ "holdout_bits_per_token_final": 5.77157660235309
+}
