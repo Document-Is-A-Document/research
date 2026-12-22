@@ -52,7 +52,7 @@ else:
 LN2 = math.log(2)
 SUMM = int(MA.get("summ", 0))
 PAT = KV == "mix" or SUMM
-COST = gt.madds(d, L, m, V, KV if KV != "mix" else "static", EL, 2)
+COST = gt.madds(d, L, m, V, KV if KV != "mix" else "static", EL, 2, int(MA.get("cmlp", 0)))
 if KV == "mix":
     COST["full"] = 10 * d * d + 12 * d * d + (m + 1) * d          # layer 1 static (q only), layer 2 standard q, k, v
 if SUMM:

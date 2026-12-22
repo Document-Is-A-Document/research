@@ -32,6 +32,7 @@ Trigger features (cema=K): the cheap exit's input also gets K exponential averag
 ema_k(t) = decay_k ema_k(t-1) + B_k[token_t] (decays 0.7, 0.9, 0.98; B_k a table, zero at start): rows and adds only.
 
 fema=K puts the same kind of averages (own tables) into the input of the core, where every exit sees them.
+cmlp=H adds a small residual MLP (d -> H -> d, 2 d H multiply-adds) to the cheap exit before its LayerNorm.
 
 Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
 as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
@@ -45,7 +46,7 @@ import torch.nn.functional as F
 from numba import njit, prange
 from tiny_lm import LM
 from escape_lm import batch_shortlists
-from tiny_infer_fast import _mv_acc, _dot, _ln
+from tiny_infer_fast import _mv_acc, _dot, _ln, _gelu_inplace
 from tiny_infer_gated import _head, _top_logp, _head_stats, _gate_net, NF, NO_GATE_NET
 
 
@@ -121,8 +122,8 @@ EMA_DECAYS = (0.7, 0.9, 0.98)                       # decays of the exponential-
 
 
 @njit(parallel=True, cache=True)
-def _scan(base, hf, Ut, age, cnw, cnb, emb, cand, feat, lev, ca, coff, cew, ceb, gate_mode, thr, gW1, gb1, gw2, gb2, gmu, gsd,
-          gtok, toks, out, score):
+def _scan(base, hf, Ut, age, cnw, cnb, mnw, mnb, m1T, mb1, m2T, mb2, emb, cand, feat, lev, ca, coff, cew, ceb, gate_mode, thr,
+          gW1, gb1, gw2, gb2, gmu, gsd, gtok, toks, out, score):
     """left-to-right gate of a summ=1 model, one sequence per thread. base [B,T,d]: the cheap exit's input without
     the summary terms; hf [B,T,d]: final hidden state of every position (used only where the gate says full).
     gate_mode as in tiny_infer_gated.generate_gated; thr [B]. out [B,T] uint8, score [B,T] float64."""
@@ -132,6 +133,8 @@ def _scan(base, hf, Ut, age, cnw, cnb, emb, cand, feat, lev, ca, coff, cew, ceb,
     for b in prange(B):
         c = np.zeros(d, dtype=np.float32); hc = np.zeros(d, dtype=np.float32); us = np.zeros(d, dtype=np.float32)
         sc = np.zeros(m, dtype=np.float32); fv = np.zeros(NF, dtype=np.float64)
+        Hm = mb1.shape[0] if m1T.shape[0] == d else 0                  # hidden units of the cheap exit's MLP (0: none)
+        um = np.zeros(max(Hm, 1), dtype=np.float32)
         last = -1
         for t in range(T):
             if last >= 0:
@@ -141,6 +144,15 @@ def _scan(base, hf, Ut, age, cnw, cnb, emb, cand, feat, lev, ca, coff, cew, ceb,
             else:
                 for i in range(d):
                     c[i] = base[b, t, i] + age[A, i]
+            if Hm > 0:
+                _ln(c, mnw, mnb, hc)
+                for i in range(Hm):
+                    um[i] = mb1[i]
+                _mv_acc(m1T, hc, um)
+                _gelu_inplace(um)
+                for i in range(d):
+                    c[i] += mb2[i]
+                _mv_acc(m2T, um, c)
             _ln(c, cnw, cnb, hc)
             bi, bv = _head(emb, cand[b, t], feat[b, t], lev[b, t], m, hc, ca, coff, sc)
             e = _dot(cew, hc) + ceb
@@ -173,7 +185,8 @@ class GatedHead(nn.Module):
     escape_lm.Head(V, d, L, T, m, IDX, 0, prior) for the same torch seed (so its checkpoints load into the existing
     engines). exits=2 adds the cheap exit (parameters prefixed c_), created after the base parameters."""
 
-    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, fema=0):
+    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, fema=0,
+                 cmlp=0):
         super().__init__()
         assert kv in KV_MODES and exits in (1, 2) and 0 <= exit_layer <= L
         assert kv != "mix" or (L == 2 and exit_layer == 0 and exits == 2)
@@ -182,6 +195,8 @@ class GatedHead(nn.Module):
         self.exits, self.exit_layer, self.kv, self.summ, self.cema = exits, exit_layer, kv, int(summ), int(cema)
         assert not cema or (exits == 2 and cema <= len(EMA_DECAYS))
         assert fema <= len(EMA_DECAYS)
+        self.cmlp = int(cmlp)
+        assert not cmlp or (exits == 2 and exit_layer == 0)
         self.lm = LM(V, d, L, T, 0, 0)
         nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
         self.esc = nn.Linear(d, 1)
@@ -210,6 +225,11 @@ class GatedHead(nn.Module):
                 self.c_age = nn.Embedding(AGE + 1, d)
                 nn.init.zeros_(self.c_U.weight); nn.init.zeros_(self.c_age.weight)
 
+        if cmlp:                                                         # small residual MLP in the cheap exit (2 d cmlp multiply-adds)
+            self.c_mn = nn.LayerNorm(d)
+            self.c_m1 = nn.Linear(d, cmlp)
+            self.c_m2 = nn.Linear(cmlp, d)
+            nn.init.zeros_(self.c_m2.weight); nn.init.zeros_(self.c_m2.bias)
         # trigger features in the INPUT of the core (seen by every exit): same exponential averages, own tables
         self.f_ema = nn.ModuleList([nn.Embedding(V, d) for _ in range(fema)])
         for e in self.f_ema:
@@ -281,12 +301,18 @@ class GatedHead(nn.Module):
             return hf[:, :, None]
         base = self.cheap_base(x, he, lev0)
         if not self.summ:
-            return torch.stack([self.c_nf(base), hf], 2)
+            return torch.stack([self.cheap_out(base), hf], 2)
         if full_mask is None:
             assert scan is not None, "summ=1 needs the gate pattern (full_mask) or a gate to scan with"
             full_mask = self.scan_gate(x, sl, scan[0], scan[1], scan[2], base=base, hf=hf)[0]
         self.last_pattern = full_mask
-        return torch.stack([self.c_nf(base + self.summary_terms(hf, full_mask)), hf], 2)
+        return torch.stack([self.cheap_out(base + self.summary_terms(hf, full_mask)), hf], 2)
+
+    def cheap_out(self, c):
+        """the cheap exit's hidden state from its summed inputs: optional small residual MLP, then LayerNorm."""
+        if self.cmlp:
+            c = c + self.c_m2(F.gelu(self.c_m1(self.c_mn(c))))
+        return self.c_nf(c)
 
     def cheap_base(self, x, he, lev0):
         """input of the cheap exit before the summary terms and the LayerNorm."""
@@ -336,7 +362,12 @@ class GatedHead(nn.Module):
         thr = np.full(B, float(thr)) if np.isscalar(thr) else np.asarray(thr, dtype=np.float64)
         f32 = lambda t: np.ascontiguousarray(t.detach().numpy().astype(np.float32))
         out = np.zeros((B, T_), dtype=np.uint8); score = np.zeros((B, T_), dtype=np.float64)
-        _scan(f32(base), f32(hf), f32(self.c_U.weight.t()), f32(self.c_age.weight), f32(self.c_nf.weight), f32(self.c_nf.bias),
+        if self.cmlp:
+            mlp = (f32(self.c_mn.weight), f32(self.c_mn.bias), f32(self.c_m1.weight.t()), f32(self.c_m1.bias), f32(self.c_m2.weight.t()), f32(self.c_m2.bias))
+        else:
+            z1 = np.zeros(1, dtype=np.float32)
+            mlp = (z1, z1, np.zeros((1, 1), dtype=np.float32), z1, np.zeros((1, 1), dtype=np.float32), z1)
+        _scan(f32(base), f32(hf), f32(self.c_U.weight.t()), f32(self.c_age.weight), f32(self.c_nf.weight), f32(self.c_nf.bias), *mlp,
               f32(self.lm.emb.weight), cand.numpy(), feat.numpy(), lev.numpy(), np.float32(self.c_a.item()), f32(self.c_off),
               f32(self.c_esc.weight[0]), np.float32(self.c_esc.bias.item()), int(gate_mode), thr, *net, x.numpy(), out, score)
         return torch.from_numpy(out.astype(bool)), score

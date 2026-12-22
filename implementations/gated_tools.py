@@ -93,7 +93,7 @@ def conv_masks(S, sep_id):
 
 
 # --------------------------------------------------------------------------------------------- cost model
-def madds(d, L, m, V, kv="std", exit_layer=0, exits=2):
+def madds(d, L, m, V, kv="std", exit_layer=0, exits=2, cmlp=0):
     """multiply-adds per token by path (attention over the cache ignored, as elsewhere in the repository).
       always : paid at every position (cheap head; layers below the exit layer)
       skip   : extra at a position that takes the cheap exit (keys/values owed to later positions)
@@ -103,7 +103,7 @@ def madds(d, L, m, V, kv="std", exit_layer=0, exits=2):
     layer = 12 * d * d if kv == "std" else 10 * d * d          # static keys/values: no W_k, W_v product
     if exits == 1:
         return {"always": L * layer + head, "skip": 0, "full": 0, "tail": V * d}
-    always = head + exit_layer * layer
+    always = head + exit_layer * layer + 2 * d * cmlp          # cheap head, layers below the exit, the cheap exit's MLP
     if kv == "std":
         skip = 2 * d * d * (1 if L > exit_layer else 0)        # keys/values of the first skipped layer (exact)
         if L - exit_layer > 1:
@@ -141,7 +141,7 @@ def load_model(name, IDX=None):
         IDX = tc.cached_index(int(A["n_index"]), V) if A.get("data", "ts") == "ts" else None
     model = GatedHead(V, int(A["d"]), int(A["L"]), int(A["T"]), int(A["m"]), IDX, bool(int(A["prior"])), exits=int(A["exits"]),
                       exit_layer=int(A["exit_layer"]), kv=A["kv"], cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]),
-                      summ=int(A.get("summ", 0)), cema=int(A.get("cema", 0)), fema=int(A.get("fema", 0)))
+                      summ=int(A.get("summ", 0)), cema=int(A.get("cema", 0)), fema=int(A.get("fema", 0)), cmlp=int(A.get("cmlp", 0)))
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{name}.pt"), map_location="cpu"))
     return model.eval(), meta
 
@@ -174,7 +174,7 @@ def scan_ref(model, x, sl, gate):
     base = model.cheap_base(x, he, lev[..., 0])
     g = torch.zeros(B, T_, dtype=torch.bool); sc = np.zeros((B, T_))
     for t in range(T_):
-        hc = model.c_nf(base[:, t] + model.summary_terms(hf[:, :t + 1], g[:, :t + 1])[:, t])      # reads gates < t only
+        hc = model.cheap_out(base[:, t] + model.summary_terms(hf[:, :t + 1], g[:, :t + 1])[:, t])   # reads gates < t only
         head = model.head_logprobs(torch.stack([hc, hc], 1), cand[:, t], feat[:, t], lev[:, t])[:, 0]
         s_ = gate.score_arrays(head_features(head, feat[:, t], lev[:, t]), x[:, t].numpy())
         sc[:, t] = s_

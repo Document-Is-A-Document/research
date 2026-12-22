@@ -23,7 +23,7 @@ V, T, M = 300, 40, 12
 # kv, L, exit_layer, cctx, summ, cema (two digits: trigger tables in the core's input, in the cheap exit)
 CONFIGS = [("std", 1, 0, 0, 0, 0), ("std", 2, 1, 0, 0, 0), ("static", 1, 0, 1, 0, 0), ("static", 2, 0, 2, 0, 0), ("mix", 2, 0, 0, 0, 0),
            ("std", 0, 0, 0, 0, 0), ("std", 1, 0, 0, 1, 0), ("static", 2, 0, 1, 1, 0), ("static", 1, 0, 0, 0, 3), ("std", 1, 0, 0, 1, 2),
-           ("std", 1, 0, 0, 0, 20), ("static", 2, 0, 0, 1, 32), ("std", 2, 1, 0, 0, 11)]
+           ("std", 1, 0, 0, 0, 20), ("static", 2, 0, 0, 1, 32), ("std", 2, 1, 0, 0, 11), ("static", 1, 0, 10, 0, 2), ("std", 1, 0, 11, 1, 0)]
 _IDX = {}
 
 
@@ -44,7 +44,8 @@ def _model(kv, L, e, cctx, summ=0, cema=0, d=64, seed=0, std=0.3, esc=None):
     train, IDX = _index()
     torch.manual_seed(seed)
     fema, cema = cema // 10, cema % 10                 # cema = 10 * (trigger tables in the core's input) + (in the cheap exit)
-    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ, cema=cema, fema=fema).eval()
+    cmlp, cctx = 24 * (cctx // 10), cctx % 10          # cctx = 10 * (cheap exit has an MLP) + (previous-token tables)
+    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ, cema=cema, fema=fema, cmlp=cmlp).eval()
     for p in m.parameters():
         torch.nn.init.normal_(p, std=std)
     if esc is not None:
@@ -172,7 +173,7 @@ def test_mix_full_exit_depends_only_on_earlier_gates():
 
 
 # ------------------------------------------------------------------------------------------------ engine
-ENGINE_CONFIGS = [c + (64,) for c in CONFIGS if c[1] > 0] + [("static", 2, 0, 0, 0, 0, 64), ("std", 1, 0, 2, 0, 0, 64),
+ENGINE_CONFIGS = [c + (64,) for c in CONFIGS if c[1] > 0] + [("static", 2, 0, 0, 0, 0, 64), ("std", 1, 0, 2, 0, 0, 64), ("std", 0, 0, 0, 0, 3, 64),
                                                              ("std", 1, 0, 0, 0, 0, 128), ("static", 2, 0, 1, 1, 2, 128), ("mix", 2, 0, 0, 0, 0, 128)]
 
 
