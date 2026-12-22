@@ -846,7 +846,7 @@ class SparseStreamCore(nn.Module):
     """see the module docstring. hidden(x [B,T]) -> (idx_f [B*T, k], val_f [B*T, k]): the final sparse read."""
 
     def __init__(self, V, d, L, T, k, H=4, da=128, dff=None, kh=None, ka=None, strict=False, pos_std=0.0,
-                 st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=False, kf=None):
+                 st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=False, kf=None, relb_scale=1.0):
         super().__init__()
         self.V, self.d, self.L, self.T, self.k, self.H, self.da = V, d, L, T, k, H, da
         self.dff = dff or 4 * d
@@ -877,6 +877,10 @@ class SparseStreamCore(nn.Module):
         self.lnfw = nn.Parameter(torch.ones(d)); self.lnfb = nn.Parameter(torch.zeros(d))
         self.Wqk = PL(d, 2 * da, std=s_in)
         self.relB = ZL(H, T)
+        # the relative-position bias used is relB * relb_scale. Adam moves a scalar by about the learning rate per
+        # step, so a bias that must reach several units to make a head attend to a fixed offset needs thousands of
+        # steps at scale 1; a power of two keeps the product exact (the engine stores the product).
+        self.relb_scale = float(relb_scale)
         # optional per-head gain and bias on the attention mixture before its top-ka selection (d multiply-adds per
         # head, an element-wise operation like the LayerNorm gain of a read): lets a head ignore units that are
         # active at most positions and would otherwise fill the mixture's top-ka
@@ -952,7 +956,7 @@ class SparseStreamCore(nn.Module):
             self._use(f"read1.{l}", i1[:, :k], d)
             qk = SparseLinearFn.apply(i1, v1, self.Wqk[l], _NOBIAS, k)
             gm, cm = (self.gm[l], self.cm[l]) if self.mix_affine else (_NOAFF, _NOAFF)
-            ia, va = AttnFn.apply(qk, i1, v1, self.relB[l], gm, cm, B, T, H, ka, kab, d, k)
+            ia, va = AttnFn.apply(qk, i1, v1, self.relB[l] * self.relb_scale, gm, cm, B, T, H, ka, kab, d, k)
             self._use(f"attn.{l}", ia[:, :H * ka], H * d)
             r = self._write(r, SparseLinearFn.apply(ia, va, self.Wo[l], _NOBIAS, H * ka), k)
             i2, v2 = ReadFn.apply(r, self.ln2w[l], self.ln2b[l], k, kb)
@@ -1004,7 +1008,7 @@ class SparseStreamCore(nn.Module):
             xs = read(r, self.ln1w[l], self.ln1b[l])
             qk = xs @ self.Wqk[l]
             q = qk[..., :da].view(B, T, H, dh).transpose(1, 2); ky = qk[..., da:].view(B, T, H, dh).transpose(1, 2)
-            sc = q @ ky.transpose(-1, -2) / math.sqrt(dh) + self.relB[l][:, rel]
+            sc = q @ ky.transpose(-1, -2) / math.sqrt(dh) + (self.relB[l] * self.relb_scale)[:, rel]
             p = torch.softmax(sc.masked_fill(~causal, float("-inf")), -1)
             a = p @ xs[:, None]                                             # [B,H,T,d]
             if self.mix_affine:

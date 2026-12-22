@@ -18,7 +18,7 @@ def desc(A):
     extra = []
     for key, default, fmt in (("strict", 0, "strict"), ("anneal", 1.0, "anneal {}"), ("st_read", 1.0, "st_read {}"), ("st_out", 1.0, "st_out {}"),
                               ("st_final", 1.0, "st_final {}"), ("mix_affine", 0, "mixture gain/bias"), ("out_bias", 0, "output bias"),
-                              ("kf", 0, "kf {}"), ("lr", 3e-3, "lr {}"), ("pos_std", 0.0, "pos_std {}"), ("L", 2, "L {}")):
+                              ("kf", 0, "kf {}"), ("relb_scale", 1.0, "relB x{}"), ("lr", 3e-3, "lr {}"), ("pos_std", 0.0, "pos_std {}"), ("L", 2, "L {}")):
         v = A.get(key, default)
         if float(v) != float(default):
             extra.append(fmt.format(int(v) if float(v) == int(float(v)) else v))

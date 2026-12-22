@@ -74,7 +74,8 @@ for name in names:
         core_cells[f"{name}|dense fast engine|core only"] = (lambda s, FW=FW, heads=heads: tf.hidden_states_fast(s, *FW, heads))
     else:
         kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]),
-                  mix_affine=bool(int(A.get("mix_affine", 0))), out_bias=bool(int(A.get("out_bias", 0))))
+                  mix_affine=bool(int(A.get("mix_affine", 0))), out_bias=bool(int(A.get("out_bias", 0))),
+                  relb_scale=float(A.get("relb_scale", 1.0)))
         for nm in ("dff", "kh", "ka", "kf"):
             if int(A.get(nm, 0)):
                 kw[nm] = int(A[nm])
@@ -143,6 +144,12 @@ for label in core_cells:
     R["cells"][label] = {"seconds_all_reps": ts, "positions": npos, "us_per_position_best": 1e6 * min(ts) / npos,
                          "us_per_position_median": 1e6 * float(np.median(ts)) / npos}
     print(label, {k: round(v, 2) for k, v in R["cells"][label].items() if not isinstance(v, list)}, flush=True)
+try:                                                                  # are the weights on transparent huge pages?
+    roll = dict(l.split(":") for l in open("/proc/self/smaps_rollup").read().split("\n")[1:] if ":" in l)
+    R["process_memory"] = {"Rss_kB": int(roll["Rss"].split()[0]), "AnonHugePages_kB": int(roll["AnonHugePages"].split()[0])}
+    print("memory", R["process_memory"], flush=True)
+except Exception as ex:
+    R["process_memory"] = {"error": str(ex)}
 # ---- correctness on the real models
 R["checks"] = {}
 for name in names:

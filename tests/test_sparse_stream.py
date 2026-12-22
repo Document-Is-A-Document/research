@@ -35,7 +35,7 @@ def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_t
     train = rng.integers(0, V, size=n_train).astype(np.uint16)
     IDX = build_index(train, V)
     model = S.SparseHead(V, d, L, T, m, IDX, k, True, head=head, de=24, H=H, da=da, strict=strict, pos_std=0.02,
-                         out_bias=extras, mix_affine=extras, kf=kf)
+                         out_bias=extras, mix_affine=extras, kf=kf, relb_scale=16.0 if extras else 1.0)
     if head == "lowrank":
         with torch.no_grad():
             model.Eout.mul_(20.0); model.esc.weight.mul_(3.0)
@@ -86,7 +86,7 @@ def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg, st, af
     V, d, L, T, k, H, da = cfg
     torch.manual_seed(1)
     core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02, mix_affine=aff,
-                                         kf=3 * k if aff else None), 1)
+                                         kf=3 * k if aff else None, relb_scale=4.0 if aff else 1.0), 1)
     x = torch.randint(0, V, (3, T))
     Wr = torch.randn(d, 7)
     core.st_read, core.st_out, core.st_final = st

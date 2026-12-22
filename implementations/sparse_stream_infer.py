@@ -339,7 +339,7 @@ def load_sparse(model, quant=None):
     gm = st(c.gm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     cm = st(c.cm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     core = (int(c.k), int(c.ka), int(c.kh), int(c.kf), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
-            st(c.relB), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb))
+            st(c.relB) * np.float32(c.relb_scale), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb))
     assert len(core) == N_CORE
     if model.head == "direct":
         bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
