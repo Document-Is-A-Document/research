@@ -1,0 +1,159 @@
+{
+ "C": 256,
+ "sweeps_run": 12,
+ "objective": [
+  -451197825.7130989,
+  -428340070.9819467,
+  -426383543.6697184,
+  -426072714.13502276,
+  -425954367.36851764,
+  -425888842.4664759,
+  -425818197.50584614,
+  -425770721.6627226,
+  -425741796.46133596,
+  -425728555.7950743,
+  -425719971.9787939,
+  -425711192.34726495,
+  -425708665.089084
+ ],
+ "fitted_on": "gradient split train[0.8n:]",
+ "tokens": 26941157,
+ "class_size_min_median_max": [
+  1,
+  23.0,
+  265
+ ],
+ "seconds": 54.281638383865356,
+ "nats_per_token_gain_over_init": 0.9461048990588955,
+ "examples_most_frequent_classes": [
+  {
+   "class": 75,
+   "size": 1,
+   "tokens": [
+    " the"
+   ]
+  },
+  {
+   "class": 63,
+   "size": 3,
+   "tokens": [
+    " ,",
+    " ;",
+    " \u2014"
+   ]
+  },
+  {
+   "class": 49,
+   "size": 79,
+   "tokens": [
+    " C",
+    " S",
+    " B",
+    " M",
+    " L",
+    " P",
+    " T",
+    " F",
+    " R",
+    " H",
+    " D",
+    " K"
+   ]
+  },
+  {
+   "class": 251,
+   "size": 2,
+   "tokens": [
+    " .",
+    " thous"
+   ]
+  },
+  {
+   "class": 26,
+   "size": 1,
+   "tokens": [
+    " of"
+   ]
+  },
+  {
+   "class": 2,
+   "size": 4,
+   "tokens": [
+    " and",
+    " or",
+    " whose",
+    " nor"
+   ]
+  },
+  {
+   "class": 16,
+   "size": 19,
+   "tokens": [
+    " for",
+    " from",
+    " at",
+    " into",
+    " during",
+    " between",
+    " against",
+    " through",
+    " near",
+    " within",
+    " across",
+    " throughout"
+   ]
+  },
+  {
+   "class": 4,
+   "size": 2,
+   "tokens": [
+    " a",
+    " an"
+   ]
+  },
+  {
+   "class": 149,
+   "size": 3,
+   "tokens": [
+    " in",
+    " until",
+    " since"
+   ]
+  },
+  {
+   "class": 118,
+   "size": 1,
+   "tokens": [
+    " to"
+   ]
+  },
+  {
+   "class": 44,
+   "size": 265,
+   "tokens": [
+    " people",
+    " species",
+    " members",
+    " men",
+    " ships",
+    " forces",
+    " children",
+    " women",
+    " areas",
+    " players",
+    " characters",
+    " songs"
+   ]
+  },
+  {
+   "class": 24,
+   "size": 4,
+   "tokens": [
+    " was",
+    " is",
+    " becomes",
+    "Station"
+   ]
+  }
+ ]
+}

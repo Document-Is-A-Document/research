@@ -1,0 +1,77 @@
+{
+ "what": "fraction of evaluation tokens inside a span of >= n tokens that occurs verbatim in train (8k BPE)",
+ "rows": [
+  {
+   "n": 16,
+   "split": "test",
+   "tokens": 321519,
+   "covered_all_train": 0.08827783117016413,
+   "covered_first_half": 0.12088903265136011,
+   "covered_second_half": 0.05566683254540931,
+   "scored_targets": 321472,
+   "covered_scored_targets": 0.08814764582918574,
+   "covered_index_part_only": 0.07882271343217663,
+   "covered_gradient_part_only": 0.02620062888973902
+  },
+  {
+   "n": 16,
+   "split": "valid",
+   "tokens": 281272,
+   "covered_all_train": 0.06760715606245911,
+   "covered_first_half": 0.06504024574077762,
+   "covered_second_half": 0.07017406638414062,
+   "scored_targets": 281216,
+   "covered_scored_targets": 0.06762061902594448,
+   "covered_index_part_only": 0.06278619983503513,
+   "covered_gradient_part_only": 0.027564066099718423
+  },
+  {
+   "n": 32,
+   "split": "test",
+   "tokens": 321519,
+   "covered_all_train": 0.06379716284263139,
+   "covered_first_half": 0.0872112914362493,
+   "covered_second_half": 0.04038317989549639,
+   "scored_targets": 321472,
+   "covered_scored_targets": 0.06366339836750946,
+   "covered_index_part_only": 0.055937596222929285,
+   "covered_gradient_part_only": 0.01602393637701038
+  },
+  {
+   "n": 32,
+   "split": "valid",
+   "tokens": 281272,
+   "covered_all_train": 0.03850365482522256,
+   "covered_first_half": 0.03368980915270628,
+   "covered_second_half": 0.043317500497738845,
+   "scored_targets": 281216,
+   "covered_scored_targets": 0.038511322257624034,
+   "covered_index_part_only": 0.03645937028925737,
+   "covered_gradient_part_only": 0.015170368895588612
+  },
+  {
+   "n": 64,
+   "split": "test",
+   "tokens": 321519,
+   "covered_all_train": 0.047670588674386276,
+   "covered_first_half": 0.06236664821254175,
+   "covered_second_half": 0.03297462055237621,
+   "scored_targets": 321472,
+   "covered_scored_targets": 0.04753446645431017,
+   "covered_index_part_only": 0.042320982585788085,
+   "covered_gradient_part_only": 0.01083917280160737
+  },
+  {
+   "n": 64,
+   "split": "valid",
+   "tokens": 281272,
+   "covered_all_train": 0.021559202480161552,
+   "covered_first_half": 0.01401490372308655,
+   "covered_second_half": 0.029103501237236554,
+   "scored_targets": 281216,
+   "covered_scored_targets": 0.021563495675921713,
+   "covered_index_part_only": 0.02080192838249097,
+   "covered_gradient_part_only": 0.008568218663784521
+  }
+ ]
+}

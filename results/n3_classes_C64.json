@@ -1,0 +1,221 @@
+{
+ "C": 64,
+ "sweeps_run": 12,
+ "objective": [
+  -458028469.36541665,
+  -439635567.30084425,
+  -434394440.6632828,
+  -433870079.2079343,
+  -433733870.1790229,
+  -433668357.8722571,
+  -433586264.5279691,
+  -433542555.735145,
+  -433519912.9156887,
+  -433510012.6138404,
+  -433496555.62325686,
+  -433490999.5626023,
+  -433487499.34287083
+ ],
+ "fitted_on": "gradient split train[0.8n:]",
+ "tokens": 26941157,
+ "class_size_min_median_max": [
+  3,
+  66.5,
+  529
+ ],
+ "seconds": 6.6345837116241455,
+ "nats_per_token_gain_over_init": 0.9109100259705184,
+ "examples_most_frequent_classes": [
+  {
+   "class": 22,
+   "size": 478,
+   "tokens": [
+    "ar",
+    "it",
+    "u",
+    "at",
+    "as",
+    "am",
+    "id",
+    "ro",
+    "ad",
+    "il",
+    "ol",
+    "um"
+   ]
+  },
+  {
+   "class": 43,
+   "size": 283,
+   "tokens": [
+    "a",
+    "y",
+    "i",
+    "o",
+    "al",
+    "e",
+    "in",
+    "on",
+    "an",
+    "ic",
+    "or",
+    "en"
+   ]
+  },
+  {
+   "class": 18,
+   "size": 3,
+   "tokens": [
+    " the",
+    " els",
+    "\b"
+   ]
+  },
+  {
+   "class": 28,
+   "size": 4,
+   "tokens": [
+    " ,",
+    " ;",
+    " \u2014",
+    "\u0012"
+   ]
+  },
+  {
+   "class": 45,
+   "size": 221,
+   "tokens": [
+    " C",
+    " S",
+    " B",
+    " M",
+    " L",
+    " P",
+    " T",
+    " F",
+    " R",
+    " H",
+    " D",
+    " K"
+   ]
+  },
+  {
+   "class": 50,
+   "size": 25,
+   "tokens": [
+    " in",
+    " on",
+    " from",
+    " at",
+    " over",
+    " during",
+    " about",
+    " between",
+    " under",
+    " against",
+    " until",
+    " around"
+   ]
+  },
+  {
+   "class": 24,
+   "size": 529,
+   "tokens": [
+    " time",
+    " season",
+    " years",
+    " year",
+    " work",
+    " day",
+    " people",
+    " life",
+    " place",
+    " species",
+    " men",
+    " games"
+   ]
+  },
+  {
+   "class": 13,
+   "size": 420,
+   "tokens": [
+    " made",
+    " used",
+    " said",
+    " known",
+    " began",
+    " found",
+    " called",
+    " released",
+    " took",
+    " received",
+    " based",
+    " left"
+   ]
+  },
+  {
+   "class": 26,
+   "size": 179,
+   "tokens": [
+    "ing",
+    "ed",
+    "ers",
+    "ation",
+    "ate",
+    "ion",
+    "ated",
+    "ions",
+    "ations",
+    "ors",
+    "ings",
+    "ive"
+   ]
+  },
+  {
+   "class": 3,
+   "size": 280,
+   "tokens": [
+    "er",
+    "es",
+    "ly",
+    "ia",
+    "ian",
+    "ies",
+    "ity",
+    "man",
+    "age",
+    "ary",
+    "ter",
+    "ts"
+   ]
+  },
+  {
+   "class": 7,
+   "size": 30,
+   "tokens": [
+    " a",
+    " his",
+    " an",
+    " their",
+    " her",
+    " its",
+    " this",
+    " some",
+    " no",
+    " several",
+    " many",
+    " these"
+   ]
+  },
+  {
+   "class": 44,
+   "size": 4,
+   "tokens": [
+    " .",
+    " becom",
+    ";",
+    ".@"
+   ]
+  }
+ ]
+}

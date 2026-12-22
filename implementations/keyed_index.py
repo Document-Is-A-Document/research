@@ -158,6 +158,61 @@ def pattern_keys_batch(x, cls, pat_off, pat_kind, pat_start):
 
 # ---- candidates and features ----------------------------------------------------------------------------------------
 @njit(cache=True)
+def _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+               stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand, feat, lev, src, xf):
+    """candidates and features of ONE position t (reads toks[0..t] and the keys qk [n_lev] of position t only).
+    stamp, bpos, seen [V], xs, xv, xcv [n_lev, V], bc, bf, bl [m], ex, exl [c]: scratch arrays that persist between
+    positions (stamp ids are the position numbers, so t must not repeat within one use of the scratch arrays).
+    cand, feat, lev, src [m] and xf [m, 3 n_lev] are the outputs. Used by the batch routine below and by the decoding
+    engine (implementations/tiny_infer_keyed.py), so both see the same candidates."""
+    n_lev = xoff.shape[0] - 1
+    ml = m - c
+    nb = _index_cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, bpos, bc, bf, bl)
+    ke = 0
+    for l in range(n_lev):
+        q = qk[l]
+        if q == NOKEY:
+            continue
+        lo = xoff[l]; hi = xoff[l + 1]
+        i = lo + np.searchsorted(xk[lo:hi], q)
+        j = i
+        while j < hi and xk[j] == q and j < i + R:
+            w = xn[j]
+            xs[l, w] = t; xv[l, w] = xl[j]; xcv[l, w] = xc[j]
+            if ke < c and seen[w] != t and not (stamp[w] == t and bpos[w] < ml):
+                seen[w] = t; ex[ke] = w; exl[ke] = l; ke += 1
+            j += 1
+    k = 0
+    for i in range(min(ml, nb)):                          # the best literal candidates
+        w = bc[i]
+        seen[w] = t; cand[k] = w; src[k] = 0; k += 1
+    for i in range(ke):                                   # keyed candidates
+        cand[k] = ex[i]; src[k] = 1 + exl[i]; k += 1
+    for i in range(ml, nb):                               # further literal candidates until the set is full
+        if k >= m:
+            break
+        w = bc[i]
+        if seen[w] != t:
+            seen[w] = t; cand[k] = w; src[k] = 0; k += 1
+    w = 0
+    while k < m:                                          # only if the literal index has fewer than m tokens (toy vocabularies)
+        if seen[w] != t:
+            seen[w] = t; cand[k] = w; src[k] = 0; k += 1
+        w += 1
+    for j in range(m):
+        w = cand[j]
+        if stamp[w] == t:
+            feat[j] = bf[bpos[w]]; lev[j] = bl[bpos[w]]
+        else:
+            feat[j] = 0.0; lev[j] = 4
+        for l in range(n_lev):
+            if xs[l, w] == t and qk[l] != NOKEY:
+                xf[j, NXF * l] = 1.0; xf[j, NXF * l + 1] = xv[l, w]; xf[j, NXF * l + 2] = xcv[l, w]
+            else:
+                xf[j, NXF * l] = 0.0; xf[j, NXF * l + 1] = 0.0; xf[j, NXF * l + 2] = 0.0
+
+
+@njit(cache=True)
 def _row_keyed(toks, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
                cand, feat, lev, src, xf):
     T_ = toks.shape[0]
@@ -168,51 +223,9 @@ def _row_keyed(toks, qk, m, c, R, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4
     xv = np.zeros((max(n_lev, 1), V), dtype=np.float32); xcv = np.zeros((max(n_lev, 1), V), dtype=np.float32)
     bc = np.zeros(m, dtype=np.int64); bf = np.zeros(m, dtype=np.float32); bl = np.zeros(m, dtype=np.int64)
     ex = np.zeros(max(c, 1), dtype=np.int64); exl = np.zeros(max(c, 1), dtype=np.int64)
-    ml = m - c
     for t in range(T_):                                   # everything below reads toks[0..t] and qk[t] only
-        nb = _index_cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, bpos, bc, bf, bl)
-        ke = 0
-        for l in range(n_lev):
-            q = qk[t, l]
-            if q == NOKEY:
-                continue
-            lo = xoff[l]; hi = xoff[l + 1]
-            i = lo + np.searchsorted(xk[lo:hi], q)
-            j = i
-            while j < hi and xk[j] == q and j < i + R:
-                w = xn[j]
-                xs[l, w] = t; xv[l, w] = xl[j]; xcv[l, w] = xc[j]
-                if ke < c and seen[w] != t and not (stamp[w] == t and bpos[w] < ml):
-                    seen[w] = t; ex[ke] = w; exl[ke] = l; ke += 1
-                j += 1
-        k = 0
-        for i in range(min(ml, nb)):                      # the best literal candidates
-            w = bc[i]
-            seen[w] = t; cand[t, k] = w; src[t, k] = 0; k += 1
-        for i in range(ke):                               # keyed candidates
-            cand[t, k] = ex[i]; src[t, k] = 1 + exl[i]; k += 1
-        for i in range(ml, nb):                           # further literal candidates until the set is full
-            if k >= m:
-                break
-            w = bc[i]
-            if seen[w] != t:
-                seen[w] = t; cand[t, k] = w; src[t, k] = 0; k += 1
-        w = 0
-        while k < m:                                      # only if the literal index has fewer than m tokens (toy vocabularies)
-            if seen[w] != t:
-                seen[w] = t; cand[t, k] = w; src[t, k] = 0; k += 1
-            w += 1
-        for j in range(m):
-            w = cand[t, j]
-            if stamp[w] == t:
-                feat[t, j] = bf[bpos[w]]; lev[t, j] = bl[bpos[w]]
-            else:
-                feat[t, j] = 0.0; lev[t, j] = 4
-            for l in range(n_lev):
-                if xs[l, w] == t and qk[t, l] != NOKEY:
-                    xf[t, j, NXF * l] = 1.0; xf[t, j, NXF * l + 1] = xv[l, w]; xf[t, j, NXF * l + 2] = xcv[l, w]
-                else:
-                    xf[t, j, NXF * l] = 0.0; xf[t, j, NXF * l + 1] = 0.0; xf[t, j, NXF * l + 2] = 0.0
+        _pos_keyed(toks, t, qk[t], m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
+                   stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand[t], feat[t], lev[t], src[t], xf[t])
 
 
 @njit(parallel=True, cache=True)
