@@ -2,7 +2,8 @@
 (implementations/cm_bit.py), derived from the nested index built by experiments/n7a_cm_index.py.
 
   python experiments/n7h_bit_index.py data=wt103 N=5 [code=id|freq]
-code=id: the code of a token is its id; code=freq: tokens sorted by decreasing level-1 probability of the index.
+code=id: the code of a token is its id; code=freq: tokens sorted by decreasing level-1 probability of the index;
+code=sem|fsem: codes from experiments/n7j_code_tree.py (distributional similarity).
 Out: data/cm_bit_<tag>_N<N>[_<code>]/ (not in git), results/n7_bit_index_<tag>_N<N>[_<code>].json
 """
 import json, os, resource, sys, time
@@ -27,6 +28,8 @@ if A["code"] == "freq":
     order = np.argsort(-np.asarray(idx["p1"]), kind="stable")
     code_of = np.empty(idx["V"], dtype=np.int64)
     code_of[order] = np.arange(idx["V"])
+elif A["code"] != "id":                                       # codes made by experiments/n7j_code_tree.py
+    code_of = np.load(os.path.join(ROOT, "data", f"n7_code_{D['tag']}_{A['code']}.npy"))
 bidx = cb.build_bit_index(idx, code_of, verbose=True)
 suffix = "" if A["code"] == "id" else "_" + A["code"]
 out = os.path.join(ROOT, "data", f"cm_bit_{D['tag']}_N{N}{suffix}")

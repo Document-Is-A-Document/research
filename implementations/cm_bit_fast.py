@@ -27,7 +27,7 @@ from cm_cache_guard import guard
 guard(__file__, ("tiny_infer.py", "cm_index.py", "cm_head.py", "cm_bit.py"))
 from cm_index import NTU  # noqa: E402
 from cm_head import _cbucket  # noqa: E402
-from cm_bit import NST, NDC, K_N, K_V, K_B, K_CACHE, K_DN, bit_ctx, win_add, followers, _lsig  # noqa: E402
+from cm_bit import NST, NDC, K_N, K_V, K_B, K_CACHE, K_DN, K_CD, bit_ctx, ctx_classes, win_add, followers, _lsig  # noqa: E402
 
 # layout of an open node (int64 row): heap id, depth, highest order with a successor inside, then per order n = 2..5
 # [first entry, end, cumulative count at first, at end], then the follower-list parts
@@ -71,6 +71,15 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
         w = Wt[off[5] + tope * B + d]
         for j in range(F + 1):
             wv[j] += w[j]
+    if d < cfg[K_CD]:
+        if off[10] >= 0:
+            w = Wt[off[10] + (cx[0, 0] << cfg[K_CD]) + h]
+            for j in range(F + 1):
+                wv[j] += w[j]
+        if off[11] >= 0 and cx[0, 1] >= 0:
+            w = Wt[off[11] + (cx[0, 1] << cfg[K_CD]) + h]
+            for j in range(F + 1):
+                wv[j] += w[j]
     PL = c1[mid] - c1[lo_c]
     PR = c1[hi_c] - c1[mid]
     al = math.log(PR / PL)
@@ -171,6 +180,7 @@ def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt,
     F = N + 3
     xt = toks[t]
     bit_ctx(toks, t, 0, N, keys, metas, drs, shifts, Dk, cx, fx)
+    ctx_classes(toks, t, 0, cfg, code_of, cx)
     pn[0] = 0; pn[1] = 0
     if cfg[K_CACHE] != 0:
         followers(toks, t, 0, code_of, prevocc, fcode, f2code, pn)

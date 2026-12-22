@@ -1,6 +1,6 @@
 """n7i (IDEAS_ROUND3 N7, form B): train and evaluate the bitwise context-mixing model (implementations/cm_bit.py).
 
-  python experiments/n7i_bit_train.py NAME data=wt103 N=5 tokens=2e7 [cache=0 use=node,st,tu,top,cu,cf,cf2,tok
+  python experiments/n7i_bit_train.py NAME data=wt103 N=5 tokens=2e7 [cache=0 use=node,st,tu,top,cu,cf,cf2,tok[,cls,cls1] cb=6 cd=6
          lam0=1 lam1=3 lam2=6 lr=0.01 acc0=1 seed=0 code=id eval_only=0 machine=...]
 Same protocol as experiments/n7b_cm_train.py (form A): the index is built from the first part of the train stream, the
 mixer is trained in ONE sequential pass over disjoint later tokens (M17) by a compiled online trainer (an Adagrad
@@ -20,7 +20,7 @@ import cm_bit as cb  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(data="wt103", N=5, tokens=2e7, index_frac=0.8, grad_from=-1.0, n_index=2e8, n_grad=6e7, T=128, cache=0,
-         use="node,st,tu,top,cu,cf,cf2,tok", lam0=1.0, lam1=3.0, lam2=6.0, lr=0.01, acc0=1.0, lr_final=1.0, seed=0, code="id",
+         use="node,st,tu,top,cu,cf,cf2,tok", cb=6, cd=6, lam0=1.0, lam1=3.0, lam2=6.0, lr=0.01, acc0=1.0, lr_final=1.0, seed=0, code="id",
          eval_only=0, valid_every=20, chunk=1024, limit_eval=0, machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -37,7 +37,8 @@ assert idx["index_tokens"] == D["n_index"] and D["grad_start"] >= idx["index_tok
 suffix = "" if A["code"] == "id" else "_" + A["code"]
 bidx = cb.load_bit_index(os.path.join(ROOT, "data", f"cm_bit_{D['tag']}_N{N}{suffix}"), mmap=True)
 USE = tuple(u for u in A["use"].split(",") if u)
-M = cb.BitModel(idx, bidx, cache=int(A["cache"]), use=USE, lam=(float(A["lam0"]), float(A["lam1"]), float(A["lam2"])))
+M = cb.BitModel(idx, bidx, cache=int(A["cache"]), use=USE, lam=(float(A["lam0"]), float(A["lam1"]), float(A["lam2"])),
+                CB=int(A["cb"]), CD=int(A["cd"]))
 AC = np.full_like(M.Wt, float(A["acc0"]))
 ctx_bytes = int(sum(idx["levels"][n][k].nbytes for n in idx["levels"] for k in ("keys", "meta", "dr")))
 print("index loaded", round(time.time() - t0), "s; bit lists", round(cb.bit_index_bytes(bidx) / 1e9, 2), "GB + context tables",

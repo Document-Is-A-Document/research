@@ -127,11 +127,11 @@ def test_pass_equals_reference_and_is_causal(setup, cache):
         assert np.array_equal(m.logps(ev, t, 0), m.logps(ev2, t, 0))
 
 
-@pytest.mark.parametrize("cache", [0, 1])
-def test_update_step_equals_autograd(setup, cache):
+@pytest.mark.parametrize("cache,use", [(0, None), (1, None), (1, cb.FAMILIES)])
+def test_update_step_equals_autograd(setup, cache, use):
     N, train, idx, bidx, kn = setup
     ev = _stream(8, 300)
-    m = _model(idx, bidx, cache, seed=9)
+    m = _model(idx, bidx, cache, seed=9, **({} if use is None else {"use": use}))
     ref = cb.BitRef(m)
     T, sf, lr, acc0 = 64, 63, 0.05, 1.0
     for s0 in (0, 100, 200):

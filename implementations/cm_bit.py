@@ -23,7 +23,8 @@ each enabled family of one table Wt [rows, F + 1] (F weights and a bias):
   const | depth | node id (depth <= DN) | per order k: state of the node (count bucket of n_k, which side is empty)
   x depth class | per order k: state of the context (bucketed T_k, U_k: cm_index.tu_code) x depth class |
   highest order with a successor inside the node x depth | cache states (three, as the node states) x depth class |
-  current token x depth class.
+  current token x depth class | class of the current token (the top CB bits of its code) x node id (depth < CD) |
+  class of the token before it x node id (depth < CD).
   A family whose state is 0 at a node (no successor of that order inside the node, context unseen, no cache token
   inside the node) selects no row: state 0 is the baseline the other families already cover.
 Everything at position t reads tokens w0..t of the window only: causal by construction.
@@ -47,9 +48,9 @@ from cm_head import _find, _cbucket  # noqa: E402
 
 NST = 48                       # node states: 3 * count bucket (0..15) + (0: both sides, 1: left empty, 2: right empty)
 NDC = 3                        # depth classes: (3 * depth) // B
-NFAM = 10
-FAMILIES = ("const", "depth", "node", "st", "tu", "top", "cu", "cf", "cf2", "tok")
-K_N, K_V, K_B, K_CACHE, K_DN = range(5)
+NFAM = 12
+FAMILIES = ("const", "depth", "node", "st", "tu", "top", "cu", "cf", "cf2", "tok", "cls", "cls1")
+K_N, K_V, K_B, K_CACHE, K_DN, K_CB, K_CD = range(7)
 
 
 # ------------------------------------------------------------------------------------------------ index
@@ -116,14 +117,15 @@ def load_bit_index(path, mmap=False):
     return bidx
 
 
-def layout(N, V, B, DN, use, cache):
+def layout(N, V, B, DN, use, cache, CB=6, CD=6):
     """offsets of the weight-set families in the weight table (-1: family off) and the number of rows."""
     use = set(use) | {"const"}
     assert use <= set(FAMILIES), f"unknown family in {use}"
     if not cache:
         use -= {"cu", "cf", "cf2"}
     size = {"const": 1, "depth": B, "node": 2 ** (DN + 1), "st": (N - 1) * NDC * NST, "tu": (N - 1) * NDC * NTU,
-            "top": (N + 1) * B, "cu": NDC * NST, "cf": NDC * NST, "cf2": NDC * NST, "tok": V * NDC}
+            "top": (N + 1) * B, "cu": NDC * NST, "cf": NDC * NST, "cf2": NDC * NST, "tok": V * NDC,
+            "cls": 2 ** (CB + CD), "cls1": 2 ** (CB + CD)}
     off = np.full(NFAM, -1, dtype=np.int64)
     R = 0
     for i, f in enumerate(FAMILIES):
@@ -149,6 +151,15 @@ def bit_ctx(toks, t, w0, N, keys, metas, drs, shifts, Dk, cx, fx):
                 T = np.float64(mt[i, 1])
                 cx[n, 0] = f; cx[n, 1] = e; cx[n, 2] = 1; cx[n, 3] = np.int64(mt[i, 2]) >> 16
                 fx[n, 0] = 1.0 / T; fx[n, 1] = Dk[n] * (e - f) / T; fx[n, 2] = Dk[n]
+
+
+@njit(cache=True)
+def ctx_classes(toks, t, w0, cfg, code_of, cx):
+    """cx[0, 0] = class of the current token (the top CB bits of its code), cx[0, 1] = class of the token before it
+    (-1 at the start of the window)."""
+    sh = cfg[K_B] - cfg[K_CB]
+    cx[0, 0] = code_of[toks[t]] >> sh
+    cx[0, 1] = (code_of[toks[t - 1]] >> sh) if t - 1 >= w0 else -1
 
 
 @njit(cache=True)
@@ -300,6 +311,11 @@ def node_rows(d, p, cfg, off, xt, cx, sv, rows):
         rows[k] = off[8] + dc * NST + sv[N + 2]; k += 1
     if off[9] >= 0:
         rows[k] = off[9] + xt * NDC + dc; k += 1
+    if d < cfg[K_CD]:
+        if off[10] >= 0:
+            rows[k] = off[10] + (cx[0, 0] << cfg[K_CD]) + ((1 << d) | p); k += 1
+        if off[11] >= 0 and cx[0, 1] >= 0:
+            rows[k] = off[11] + (cx[0, 1] << cfg[K_CD]) + ((1 << d) | p); k += 1
     return k
 
 
@@ -518,6 +534,7 @@ def _bit_pass(mode, arr, starts, T, score_from, lr, cfg, off, lam, keys, metas, 
                 continue
             y = code_of[arr[t + 1]]
             bit_ctx(arr, t, s0, N, keys, metas, drs, shifts, Dk, cx, fx)
+            ctx_classes(arr, t, s0, cfg, code_of, cx)
             pn[0] = 0; pn[1] = 0
             if use_cache:
                 followers(arr, t, s0, code_of, prevocc, fcode, f2code, pn)
@@ -628,6 +645,7 @@ def bit_generate(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shifts, D
         if t + 1 < n0:
             continue
         bit_ctx(toks, t, 0, N, keys, metas, drs, shifts, Dk, cx, fx)
+        ctx_classes(toks, t, 0, cfg, code_of, cx)
         pn[0] = 0; pn[1] = 0
         if use_cache:
             followers(toks, t, 0, code_of, prevocc, fcode, f2code, pn)
@@ -647,7 +665,7 @@ class BitModel:
     """holds the index arrays, the configuration and the weight table."""
 
     def __init__(self, idx, bidx, cache=0, use=("node", "st", "tu", "top", "cu", "cf", "cf2", "tok"),
-                 lam=(1.0, 3.0, 6.0), DN=None):
+                 lam=(1.0, 3.0, 6.0), DN=None, CB=6, CD=6):
         from cm_index import pack_levels
         self.idx, self.bidx = idx, bidx
         self.N, self.V, self.B = int(idx["N"]), int(idx["V"]), int(bidx["B"])
@@ -655,9 +673,10 @@ class BitModel:
         self.DN = self.B - 1 if DN is None else int(DN)
         self.cache = int(bool(cache))
         self.use = tuple(use)
-        self.cfg = np.array([self.N, self.V, self.B, self.cache, self.DN], dtype=np.int64)
+        self.CB, self.CD = min(int(CB), self.B), min(int(CD), self.B)
+        self.cfg = np.array([self.N, self.V, self.B, self.cache, self.DN, self.CB, self.CD], dtype=np.int64)
         self.lam = np.array(lam, dtype=np.float64)
-        self.off, self.R = layout(self.N, self.V, self.B, self.DN, use, self.cache)
+        self.off, self.R = layout(self.N, self.V, self.B, self.DN, use, self.cache, self.CB, self.CD)
         self.F = self.N + 3
         keys, metas, ents, drs, shifts = pack_levels(idx)
         self.ix = (keys, metas, drs, shifts, np.array(idx["D"], dtype=np.float64), np.ascontiguousarray(bidx["c1"]),
@@ -697,6 +716,7 @@ class BitModel:
         code_of = self.ix[8]
         cx = np.zeros((8, 4), dtype=np.int64); fx = np.zeros((8, 3), dtype=np.float64)
         bit_ctx(toks, t, w0, self.N, *self.ix[:5], cx, fx)
+        ctx_classes(toks, t, w0, self.cfg, code_of, cx)
         wn = np.zeros(2 << B, dtype=np.int64)
         n = t - w0 + 1
         prevocc = np.zeros(n + 1, dtype=np.int64); fcode = np.zeros(n + 1, dtype=np.int64); f2code = np.zeros(n + 1, dtype=np.int64)
@@ -846,6 +866,12 @@ class BitRef:
             rows.append(off[8] + dc * NST + sts[h, N + 2]); mask.append(sts[h, N + 2] != 0)
         if off[9] >= 0:
             rows.append(off[9] + int(toks[t]) * NDC + dc); mask.append(ones)
+        sh = B - m.CB
+        if off[10] >= 0:
+            rows.append(np.where(d < m.CD, off[10] + (int(code_of[toks[t]] >> sh) << m.CD) + h, 0)); mask.append(d < m.CD)
+        if off[11] >= 0:
+            c1_ = int(code_of[toks[t - 1]] >> sh) if t - 1 >= w0 else -1
+            rows.append(np.where(d < m.CD, off[11] + (max(c1_, 0) << m.CD) + h, 0)); mask.append((d < m.CD) & (c1_ >= 0))
         Rw = np.zeros((NL, len(rows)), dtype=np.int64); Mk = np.zeros((NL, len(rows)))
         Rw[h] = np.stack(rows, 1); Mk[h] = np.stack(mask, 1)
         return A, Rw, Mk, live
