@@ -47,7 +47,7 @@ n_index, n_grad = int(A["n_index"]), int(A["n_grad"])
 tr = tg.train_stream()
 ga, gb = tg.grad_slice(n_index, n_grad, tr)
 N_USE = int(A["n_use"]) or (gb - ga)
-train_t = torch.from_numpy(np.ascontiguousarray(tr[ga:ga + N_USE]).astype(np.int64))
+train_t = tr[ga:ga + N_USE]                                   # uint16 view of the memory-mapped stream (no copy)
 ev = tg.load_eval().astype(np.int64)
 IDX = tg.cached_index(n_index, V)
 index_bytes = sum(a.nbytes for a in IDX)
@@ -72,8 +72,10 @@ if os.path.exists(pt.paths(etag)["ids"]):
     assert len(TE["lpt"]) == len(ev) - 1 and not np.isnan(np.asarray(TE["lpt"])).any()
 
 
-def windows(arr_t, starts):
-    return torch.stack([arr_t[s:s + T] for s in starts]), torch.stack([arr_t[s + 1:s + T + 1] for s in starts])
+def windows(arr, starts):
+    """x, y [len(starts), T] (int64 tensors) for windows of a numpy array or tensor starting at `starts`."""
+    w = torch.from_numpy(np.stack([np.asarray(arr[s:s + T + 1]) for s in starts]).astype(np.int64))
+    return w[:, :-1].contiguous(), w[:, 1:].contiguous()
 
 
 def teacher_rows(D, firsts):
