@@ -4,7 +4,8 @@
 JOBFILE: one job per line, "NAME key=value ..." = the arguments of experiments/n1_train.py (lines starting with #
 are skipped). The file is re-read whenever a slot is free, so jobs can be appended while the queue runs. A job whose
 results/n1_<NAME>.json already holds an "eval" entry is skipped; a job that died is restarted from its checkpoint
-(n1_train.py resume=1) at most twice. The queue ends when every job in the file is done.
+(n1_train.py resume=1) at most twice. The queue ends when every job in the file is done. While the file
+logs/n1_queue.hold exists no new job is started (used to empty the machine for a timing session).
 """
 import json, os, subprocess, sys, time
 
@@ -45,7 +46,8 @@ while True:
     todo = [j for j in jobs() if not done(j[0]) and j[0] not in running and tries.get(j[0], 0) < 3]
     if not todo and not running:
         break
-    while todo and len(running) < PAR:
+    hold = os.path.exists(os.path.join(ROOT, "logs", "n1_queue.hold"))    # touch this file to stop new jobs from starting
+    while todo and len(running) < PAR and not hold:
         j = todo.pop(0)
         name = j[0]
         tries[name] = tries.get(name, 0) + 1

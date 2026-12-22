@@ -3,7 +3,8 @@ receives a LAGGED state of a frozen heavy model at its input (implementations/la
 GPT-2-compact tokens.
 
   python experiments/n1_train.py NAME fam=S|P|none K=8 teacher=28M [d=128 L=2 m=64 prior=1 tokens=4e7 seed=0 lr=3e-3
-         bs=64 T=128 n_index=2e8 n_grad=1e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
+         bs=64 T=128 n_index=2e8 n_grad=2e7 n_slice=2e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
+     param     scaled (default) | plain: parametrisation of the projection, see lagged_lm.LaggedHead
      state     which heavy state: final (ln_f output, the default), tap6 / tap4 (residual stream after that block; only
                for K = 8, 16, 32) or a concatenation such as final+tap6
      fam=none  the fast lane alone (exactly escape_lm.Head; K is ignored)
@@ -24,7 +25,8 @@ import json, math, os, sys, time
 
 NAME = sys.argv[1]
 A = dict(fam="none", K=1, teacher="28M", d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128,
-         n_index=2e8, n_grad=1e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64, state="final",
+         n_index=2e8, n_grad=2e7, n_slice=2e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64, state="final",
+         param="scaled", stop_after=0, val_every=1000,
          machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -43,10 +45,12 @@ torch.set_num_threads(int(A["threads"]))
 torch.manual_seed(int(A["seed"])); np.random.seed(int(A["seed"]))
 V = nc.tok_info()["compact_vocab"]
 tr = nc.load_train()
-g0, g1, v1 = nc.slices(A["n_index"], A["n_grad"], A["n_val"], tr)
-assert g0 >= int(A["n_index"])
+# the gradient slice [g0, gs) and the validation slice [gs, v1) are fixed by n_slice; n_grad < n_slice uses a prefix of it
+g0, gs, v1 = nc.slices(A["n_index"], max(A["n_slice"], A["n_grad"]), A["n_val"], tr)
+g1 = gs if A["n_grad"] >= A["n_slice"] else nc.slices(A["n_index"], A["n_grad"], 0, tr)[1]
+assert g0 >= int(A["n_index"]) and g1 <= gs
 train = np.asarray(tr[g0:g1]).astype(np.int64)
-val = np.asarray(tr[g1:v1]).astype(np.int64)
+val = np.asarray(tr[gs:v1]).astype(np.int64)
 ev = nc.load_eval().astype(np.int64)
 IDX = nc.cached_index(int(A["n_index"]), V)
 index_bytes = int(sum(a.nbytes for a in IDX))
@@ -57,7 +61,7 @@ dg = 0
 if LAG:
     assert (2 if FAM == "P" else 1) * K <= int(A["max_stale"])
     parts = A["state"].split("+")                              # "final" (ln_f output) and/or "tap<i>" (residual stream after block i)
-    for nm, stream, lo, hi in (("grad", train, g0, g1), ("val", val, g1, v1), ("eval", ev, 0, len(ev))):
+    for nm, stream, lo, hi in (("grad", train, g0, g1), ("val", val, gs, v1), ("eval", ev, 0, len(ev))):
         meta = json.load(open(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}.json")))
         if nm != "eval":                                       # the state file may cover a longer slice starting at lo
             assert meta["lo"] == lo and meta["n_index"] == int(A["n_index"]) and meta["tokens_done"] >= hi - lo, f"heavy states missing for {nm}"
@@ -83,8 +87,9 @@ if LAG:
     pos = np.unique(pos[pos >= 0])[:200_000]
     sample = feed["grad"].rows(pos)
     g_mean, g_std = sample.mean(0), sample.std(0) + 1e-6
+    rms_sample = sample[:4096].copy()
     del sample
-model = LaggedHead(V, d, L, T, M_, IDX, dg, bool(int(A["prior"])), int(A["max_stale"]), g_mean, g_std, A["adapter"])
+model = LaggedHead(V, d, L, T, M_, IDX, dg, bool(int(A["prior"])), int(A["max_stale"]), g_mean, g_std, A["adapter"], A["param"])
 params = [p for p in model.parameters() if p.requires_grad]
 opt = torch.optim.AdamW(params, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
 steps = int(A["tokens"] / (BS * T)); warm = min(500, steps // 10)
@@ -92,17 +97,21 @@ lr_at = lambda s: A["lr"] * (s + 1) / warm if s < warm else A["lr"] * (0.05 + 0.
 train_t = torch.from_numpy(train)
 
 
-def batch(stream_t, starts, nm):
+def batch(stream_t, starts, nm, mode="normal"):
     x = torch.stack([stream_t[s:s + T] for s in starts]); y = torch.stack([stream_t[s + 1:s + T + 1] for s in starts])
     inj = None
     if LAG:
         g, st = feed[nm].windows(starts, T)
+        if mode == "removed":                                  # diagnostic: the fast lane is told there is no heavy state
+            st = torch.zeros_like(st)
+        elif mode == "other_story":                            # diagnostic: heavy states of windows ~1,000 tokens away
+            g = torch.roll(g, 16, 0)
         inj = model.inject(g, st)
     return x, y, inj
 
 
 @torch.no_grad()
-def evaluate(arr, nm, limit=0, full=False):
+def evaluate(arr, nm, limit=0, full=False, mode="normal"):
     """every target arr[1:] scored once. Returns per-target arrays (lp, exact-greedy correct, head-only correct,
     in short list, P(esc), tail needed); with limit only the mean bits of the first `limit` targets."""
     model.eval()
@@ -117,7 +126,7 @@ def evaluate(arr, nm, limit=0, full=False):
     outs = [np.zeros(n) for _ in range(6)]
     for b in range(0, len(starts), 32):
         st = starts[b:b + 32]
-        x, y, inj = batch(at, st, nm)
+        x, y, inj = batch(at, st, nm, mode)
         res = model.logp_sparse(x, y, inj, diagnostics=True)
         res = (res[0].double(), (res[4] == y).double(), (res[3] == y).double(), res[1].double(), res[2].double(), res[5].double())
         for i, s in enumerate(st):
@@ -133,13 +142,13 @@ n_total = sum(p.numel() for p in params)
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_trainable_params": int(n_total),
      "heavy_state_dim": dg, "adapter_params": int(sum(p.numel() for n_, p in model.named_parameters() if n_.startswith("proj.") or n_.startswith("stale."))),
      "shortlist_index_bytes": index_bytes, "index_tokens": int(A["n_index"]), "gradient_slice": [int(g0), int(g1)],
-     "validation_slice": [int(g1), int(v1)], "gradient_tokens_available": int(len(train)), "steps": steps, "threads": int(A["threads"]),
+     "validation_slice": [int(gs), int(v1)], "gradient_tokens_available": int(len(train)), "steps": steps, "threads": int(A["threads"]),
      "madds_per_token_core": int(L * 12 * d * d), "madds_per_token_head": int((M_ + 1) * d), "madds_per_token_full_softmax": int(V * d),
      "madds_per_block_adapter": int(dg * d) if A["adapter"] == "linear" else int(dg * dg + dg * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"n1_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"n1_{NAME}.pt")
 os.makedirs(os.path.dirname(ckpt), exist_ok=True); os.makedirs(nc.N1, exist_ok=True)
-print(NAME, "core", n_core, "total", n_total, "steps", steps, "grad slice", g0, g1, "val", v1 - g1, flush=True)
+print(NAME, "core", n_core, "total", n_total, "steps", steps, "grad slice", g0, g1, "val", v1 - gs, flush=True)
 g = torch.Generator().manual_seed(int(A["seed"]))
 s0 = 0; run = 0.0; t_prev = 0.0
 if int(A["eval_only"]) or (int(A["resume"]) and os.path.exists(ckpt)):
@@ -162,7 +171,8 @@ if s0 == 0:
                   "eval_first40k_bits": evaluate(ev, "eval", 40000)}
     print("step0", R["step0"], flush=True)
 t0 = time.time()
-for s in range(s0, steps):
+STOP = int(A["stop_after"]) or steps                           # pilot runs: the schedule of a full run, stopped early, no final evaluation
+for s in range(s0, min(steps, STOP)):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g).tolist()
@@ -176,8 +186,12 @@ for s in range(s0, steps):
     if s % 250 == 0 or s == steps - 1:
         el = t_prev + time.time() - t0
         row = {"step": s, "tokens": (s + 1) * BS * T, "train_bits": run / math.log(2), "seconds": el}
-        if s % 1000 == 0 or s == steps - 1:
+        if s % int(A["val_every"]) == 0 or s == steps - 1:
             row["val_first40k_bits"] = evaluate(val, "val", 40000)        # validation slice of the train stream, not the evaluation set
+            if LAG:
+                with torch.no_grad():
+                    row["rms_token_embedding"] = float(model.lm.emb.weight.pow(2).mean().sqrt())
+                    row["rms_projected_heavy_state"] = float(model.project(torch.from_numpy(rms_sample)).pow(2).mean().sqrt())
         R["curve"].append(row)
         print(row, f"{(s + 1 - s0) * BS * T / max(time.time() - t0, 1e-9):.0f} tok/s", flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
@@ -185,6 +199,9 @@ for s in range(s0, steps):
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "step": s + 1, "run": run,
                     "seconds": t_prev + time.time() - t0}, ckpt + ".tmp")
         os.replace(ckpt + ".tmp", ckpt)
+if STOP < steps:
+    print("stopped after", STOP, "steps (pilot)", flush=True)
+    sys.exit(0)
 if steps > s0:
     R["train_seconds"] = t_prev + time.time() - t0
 R["machine"] = A["machine"]
@@ -220,5 +237,15 @@ vlp = evaluate(val, "val", full=True)[0]
 np.save(os.path.join(nc.N1, f"lpval_{NAME}.npy"), vlp.astype(np.float32))
 vrest = (val[1:] != nc.SEP) & (val[:-1] != nc.SEP)
 R["validation_slice_eval"] = {"tokens_2_onward": int(vrest.sum()), "bits_per_token_tokens_2_onward": float(-vlp[vrest].mean() / math.log(2))}
+if LAG:
+    # does the trained model use the heavy state? (first 40k validation targets, all tokens)
+    with torch.no_grad():
+        w = model.project(torch.from_numpy(feed["val"].rows(np.unique(feed["val"].src[feed["val"].src >= 0])[:20000])))
+    R["heavy_state_use_val_first40k"] = {"bits_normal": evaluate(val, "val", 40000), "bits_heavy_state_removed": evaluate(val, "val", 40000, mode="removed"),
+                                         "bits_heavy_state_of_another_story": evaluate(val, "val", 40000, mode="other_story"),
+                                         "rms_token_embedding": float(model.lm.emb.weight.pow(2).mean().sqrt()),
+                                         "rms_projected_heavy_state": float(w.pow(2).mean().sqrt()),
+                                         "rms_staleness_embedding_rows_used": float(model.stale.weight[np.unique(feed["val"].stale)].pow(2).mean().sqrt())}
+    print("heavy state use", R["heavy_state_use_val_first40k"], flush=True)
 print("eval", {k: v for k, v in E.items() if k not in ("per_story_bits_tokens_2_onward", "by_staleness_tokens_2_onward")}, flush=True)
 json.dump(R, open(out_path, "w"), indent=1)

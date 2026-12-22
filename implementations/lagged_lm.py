@@ -22,25 +22,33 @@ from escape_lm import Head, batch_shortlists
 
 
 class LaggedHead(Head):
-    def __init__(self, V, d, L, T, m, IDX, dg=0, prior=True, max_stale=64, g_mean=None, g_std=None, adapter="linear"):
+    def __init__(self, V, d, L, T, m, IDX, dg=0, prior=True, max_stale=64, g_mean=None, g_std=None, adapter="linear", param="scaled"):
         super().__init__(V, d, L, T, m, IDX, 0, prior)        # identical initialisation of the shared parameters
-        self.dg, self.d, self.max_stale, self.adapter = dg, d, max_stale, adapter
+        self.dg, self.d, self.max_stale, self.adapter, self.param = dg, d, max_stale, adapter, param
         if dg:
             self.register_buffer("g_mean", torch.zeros(dg) if g_mean is None else torch.as_tensor(g_mean, dtype=torch.float32))
             self.register_buffer("g_std", torch.ones(dg) if g_std is None else torch.as_tensor(g_std, dtype=torch.float32))
+            # Both parametrisations start with a projected vector of the size of a token embedding (rms 0.02).
+            #   "scaled": u = W g / sqrt(n_in), W ~ N(0, 0.02^2). An Adam step of size lr on every weight then moves
+            #             u by about lr, the same rate at which a token embedding moves (the default).
+            #   "plain" : u = W g, W ~ N(0, (0.02 / sqrt(n_in))^2). The same Adam step moves u by lr * sqrt(n_in):
+            #             the projected state outgrows the token embeddings within a few steps.
+            n_in = dg
+            self.pscale = 1.0 / math.sqrt(n_in) if param == "scaled" else 1.0
+            w_std = 0.02 if param == "scaled" else 0.02 / math.sqrt(n_in)
             if adapter == "linear":
                 self.proj = nn.Linear(dg, d)
-                nn.init.normal_(self.proj.weight, std=0.02 / math.sqrt(dg)); nn.init.zeros_(self.proj.bias)
+                nn.init.normal_(self.proj.weight, std=w_std); nn.init.zeros_(self.proj.bias)
             else:                                             # "mlp": one hidden layer of width dg (still once per block)
                 self.proj = nn.Sequential(nn.Linear(dg, dg), nn.GELU(), nn.Linear(dg, d))
-                nn.init.normal_(self.proj[2].weight, std=0.02 / math.sqrt(dg)); nn.init.zeros_(self.proj[2].bias)
+                nn.init.normal_(self.proj[2].weight, std=w_std); nn.init.zeros_(self.proj[2].bias)
             self.stale = nn.Embedding(max_stale + 1, d)
             nn.init.normal_(self.stale.weight, std=0.02)
 
     # ---- input side ----------------------------------------------------------------------------------------
     def project(self, g):
         """heavy state(s) [..., dg] -> the vector added to the fast lane's input [..., d] (once per block)."""
-        return self.proj((g - self.g_mean) / self.g_std)
+        return self.proj((g - self.g_mean) / self.g_std) * self.pscale
 
     def inject(self, g, stale):
         """g [B,T,dg] float32 (anything where stale == 0), stale [B,T] long -> [B,T,d]."""

@@ -64,7 +64,7 @@ for nm in names:
     dg = R["heavy_state_dim"]
     assert dg in (0, trunk.d), "one heavy model per timing session"
     model = LaggedHead(V, int(a["d"]), int(a["L"]), int(a["T"]), int(a["m"]), IDX, dg, bool(int(a["prior"])), int(a["max_stale"]),
-                       adapter=a["adapter"]).eval()
+                       adapter=a["adapter"], param=a.get("param", "scaled")).eval()
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"n1_{nm}.pt"), map_location="cpu")["model"])
     fl = FastLane(model, IDX, screen=bool(int(A["screen"])))
     M[nm] = dict(fl=fl, fam=a["fam"], K=int(a["K"]), d=int(a["d"]), L=int(a["L"]), bits_per_byte=R["eval"]["all_eval_stories"]["bits_per_byte_excl_first_token"])
