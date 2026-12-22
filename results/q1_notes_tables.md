@@ -75,6 +75,21 @@ head-only cost / with the tail at its measured teacher-forced rate (fraction of 
 | g_isEM | ref_L1 (0.7628) | mlptok | 2.36× / 1.69× (0.26) | 3.61× / 2.00× (0.09) | 4.60× / 2.13× (0.02) | 4.94× / 2.15× (0.00) |
 | g_isEM | ref_L1 (0.7628) | oracle (not a valid gate) | 4.67× / 2.11× (0.01) | 4.77× / 2.12× (0.01) | 4.87× / 2.14× (0.00) | 4.94× / 2.15× (0.00) |
 
+### The same against the model's OWN full exit (no plain model involved): cost of always running the core / cost at a loss of X bits/byte, clean stories
+
+head-only multiply-adds / with the tail (fraction of tokens taking the full exit); linear interpolation between measured points.
+
+| model | own full exit, bits/byte | gate | +0.005 | +0.01 | +0.02 |
+|---|---|---|---|---|---|
+| g_is | 0.7417 | top | 1.13× / 1.09× (0.88) | 1.20× / 1.13× (0.83) | 1.32× / 1.20× (0.74) |
+| g_is | 0.7417 | mlptok | 1.15× / 1.10× (0.86) | 1.24× / 1.15× (0.80) | 1.42× / 1.25× (0.69) |
+| g_isS | 0.7531 | top | 1.48× / 1.28× (0.66) | 1.77× / 1.43× (0.55) | 2.30× / 1.66× (0.41) |
+| g_isE | 0.7413 | top | 1.32× / 1.19× (0.75) | 1.58× / 1.33× (0.62) | 2.37× / 1.69× (0.39) |
+| g_isE | 0.7413 | mlptok | 1.48× / 1.29× (0.66) | 1.96× / 1.52× (0.49) | 3.35× / 1.99× (0.26) |
+| g_isS2E | 0.7408 | top | 1.40× / 1.24× (0.70) | 1.73× / 1.42× (0.56) | 2.64× / 1.82× (0.35) |
+| g_isEM | 0.7410 | top | 1.85× / 1.51× (0.43) | 3.01× / 2.03× (0.17) | 5.15× / 2.26× (0.00) |
+| g_isEM | 0.7410 | mlptok | 2.77× / 1.86× (0.21) | 4.16× / 2.16× (0.06) | 5.15× / 2.26× (0.00) |
+
 ### Where the gain of the core sits (clean stories)
 
 | model | mean gain of the full exit, bits/token | full better by > 0.1 bit | cheap better by > 0.1 bit | both exits pick the same greedy token | share of the positive gain in the top 10% / 20% of tokens | rank correlation gate score vs realised gain: top / mlptok | cheap head's top probability > 0.5 / > 0.9 on |

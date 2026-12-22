@@ -107,6 +107,35 @@ for sub in ("clean", "strict"):
                 cells.append("not reached" if h is None else f"{h['speedup']:.2f}× / {x['speedup']:.2f}× ({h['frac_full']:.2f})")
             print(f"| {n} | {c['reference']['name']} ({c['reference'][sub]['bits_per_byte']:.4f}) | {g}{' (not a valid gate)' if g == 'oracle' else ''} | " + " | ".join(cells) + " |")
 
+def interp_cost(rows, sub, target, ckey):
+    pts = [(r_["eval"][sub][K], r_["eval"][sub][ckey], r_["eval"][sub]["frac_full"]) for r_ in rows]
+    for i, (b, c_, f_) in enumerate(pts):
+        if b <= target:
+            if i == 0:
+                return c_, f_
+            b0, c0, f0 = pts[i - 1]
+            w = (b0 - target) / (b0 - b) if b0 != b else 1.0
+            return c0 + w * (c_ - c0), f0 + w * (f_ - f0)
+    return None
+
+
+print("\n### The same against the model's OWN full exit (no plain model involved): cost of always running the core / cost at a loss of X bits/byte, clean stories\n")
+print("head-only multiply-adds / with the tail (fraction of tokens taking the full exit); linear interpolation between measured points.\n")
+print("| model | own full exit, bits/byte | gate | +0.005 | +0.01 | +0.02 |"); print("|---|---|---|---|---|---|")
+for n, c in curves.items():
+    if "clean" not in c["subsets"]:
+        continue
+    for g in ("top", "mlptok"):
+        if g not in c["gates"]:
+            continue
+        rows = c["gates"][g]
+        full = rows[-1]["eval"]["clean"]
+        cells = []
+        for dlt in (0.005, 0.01, 0.02):
+            a_ = interp_cost(rows, "clean", full[K] + dlt, "madds_per_token_head_only"); b_ = interp_cost(rows, "clean", full[K] + dlt, "madds_per_token_exact_greedy")
+            cells.append("not reached" if a_ is None else f"{full['madds_per_token_head_only'] / a_[0]:.2f}× / {full['madds_per_token_exact_greedy'] / b_[0]:.2f}× ({a_[1]:.2f})")
+        print(f"| {n} | {full[K]:.4f} | {g} | " + " | ".join(cells) + " |")
+
 print("\n### Where the gain of the core sits (clean stories)\n")
 print("| model | mean gain of the full exit, bits/token | full better by > 0.1 bit | cheap better by > 0.1 bit | both exits pick the same greedy token | share of the positive gain in the top 10% / 20% of tokens | rank correlation gate score vs realised gain: top / mlptok | cheap head's top probability > 0.5 / > 0.9 on |")
 print("|---|---|---|---|---|---|---|---|")
