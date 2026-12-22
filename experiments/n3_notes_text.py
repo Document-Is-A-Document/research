@@ -57,6 +57,7 @@ Shortlist coverage = the true next token is among the 64 candidates. The table g
 - Codes of an older state carry no candidates: keyed by the state three tokens back (with or without the current token in the key) the gain is −1.37 to +0.03 points. What the dense state adds as a key is a soft version of the recent context, not long-range context.
 """)
     add(RESULTS(H))
+    add(MORE(H))
     return "\n".join(P)
 
 
@@ -183,4 +184,34 @@ Two cores without an index (frozen dense model's candidate logits as a feature) 
         ("fz_dense_base", "frozen dense core, logit scale fixed at 1"),
         ("fz_dense_nk", "same + neural keys"),
         ("fz_dense_ctl", "same + class-context control")]) + "\n")
+    return "\n".join(out)
+
+
+def MORE(H):
+    J, run, tb, f4, pct, d = H.J, H.run, H.tb, H.f4, H.pct, H.d
+    o = lambda n: tb(n, sub="outside_overlap32")
+    TC = J("n3_tail_check.json")
+    out = []
+    add = out.append
+    # ---- frozen-core reading ---------------------------------------------------------------------------------------------
+    add(f"""Reading of section 4 (paired intervals in `results/n3_paired.json`):
+- **Frozen two-level core, keys from its own state, only 145 head scalars refitted (the literal "zero extra multiply-adds" form):** no keyed source {f4(tb('fr_base'))}; neural keys {f4(tb('fr_nk2'))} ({f4(d(tb('fr_nk2'), tb('fr_base')), True)}); neural features without taking slots {f4(tb('fr_nk2_c0'))} ({f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)}); class-context control {f4(tb('fr_ctl'))} ({f4(d(tb('fr_ctl'), tb('fr_base')), True)}), features only {f4(tb('fr_ctl_c0'))} ({f4(d(tb('fr_ctl_c0'), tb('fr_base')), True)}). Neural minus control: {f4(d(tb('fr_nk2'), tb('fr_ctl')), True)} with slots, {f4(d(tb('fr_nk2_c0'), tb('fr_ctl_c0')), True)} features only. The neural keys are worth at most 0.015 bit and only as features; as candidates they cost.
+- The same with retrained output embeddings (2e7 tokens, core frozen): no source {f4(tb('fr1_base'))}, neural {f4(tb('fr1_nk2'))}, control {f4(tb('fr1_ctl'))}.
+- **Frozen dense core** (the key model itself as the core): with the network's logit scale fixed at 1 the neural keys look large (6.053 → 5.749, the control 5.877), but that is a calibration artefact: the code features are a quantised copy of the network's own belief and the head uses them to turn that belief down (their weights on the coarse levels are negative). Once the head may rescale the network's logits (one more scalar, fitted to 0.35-0.39), the baseline is {f4(tb('fzt_dense_base'))}, the neural keys add {f4(d(tb('fzt_dense_nk'), tb('fzt_dense_base')), True)} and the control {f4(d(tb('fzt_dense_ctl'), tb('fzt_dense_base')), True)}.
+- A by-product worth noting: the class-context features can be bolted onto an existing two-level model by fitting 145 scalars for 3e6 tokens (about 4 minutes on this CPU): {f4(tb('base_s0'))} → {f4(tb('fr_ctl_c0'))}, as much as retraining the whole model with them ({f4(tb('ctl_class_s0'))}).
+""")
+    # ---- probes ----------------------------------------------------------------------------------------------------------
+    if TC:
+        rows = {tuple(r.get("priors", [r.get("prior")])): r for r in TC["rows"]}
+        g = lambda *k: rows[tuple(k)]["gain_bits_per_tail_token"]
+        add(f"""### 5. Probe: is the code a better address for a TAIL prior? (frozen 04g model, validation only; `experiments/n3_tail_check.py`, `results/n3_tail_check.json`)
+
+Half of the baseline's loss is the {pct(1 - tb('base_s0', 'true_token_in_shortlist'))} of tokens outside the list, at {tb('base_s0', 'bits_where_true_not_in_shortlist'):.2f} bits each. A dense table row of smoothed next-token counts (index split), chosen by a key and added to the tail logits with one fitted scale, lowers the tail softmax's cost ({TC['frozen_model_tail_bits_second_half']:.3f} bits per tail token on the held-out half of the validation tail positions) by: current token as key {g('token x[t]'):.3f}; sub-code c0 {g('code c0'):.3f}; sub-code c1 {g('code c1'):.3f}; previous token {g('token x[t-1]'):.3f}; current token + c0 together {g('token x[t]', 'code c0'):.3f} (the search keeps the token table and gives the code table weight 0). The neural code is no better an address than the current token and adds nothing to it. (A tail prior of about 0.25 bit per tail token, 0.06 bit per token, is available to the plain model from the bigram table; not pursued here: it is not a neural-key effect. The grid of scales is coarse: 0, 0.2, ... 1.)
+""")
+    # ---- timing ------------------------------------------------------------------------------------------------------------
+    t1 = H.table(["timing", "s1"])
+    add("### 6. Decoding speed, one process, interleaved rounds, one thread (cloud CPU child container: NOT target hardware)\n\n"
+        "`experiments/n3_timing.py`; greedy, KV cache, 112 new tokens after a 16-token prompt, 100 test prompts, 9 interleaved rounds per session; "
+        "reference-style numba engine (`tiny_infer.step` for every core, binary-search lookups; not w8's faster engine). "
+        "The compiled path of the keyed head emits the PyTorch model's exact-greedy tokens (tests). CPU time / wall time is 1.00 for every configuration (one thread).\n" + t1 + "\n")
     return "\n".join(out)

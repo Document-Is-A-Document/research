@@ -1,0 +1,41 @@
+{
+ "what": "codes computed on the fly for windows of index text vs the codes filed by the index pass",
+ "rows": [
+  {
+   "key_model": "kd",
+   "first_position": 1280064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  },
+  {
+   "key_model": "kd",
+   "first_position": 51200064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  },
+  {
+   "key_model": "kd",
+   "first_position": 102400064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  },
+  {
+   "key_model": "k2",
+   "first_position": 1280064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  },
+  {
+   "key_model": "k2",
+   "first_position": 51200064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  },
+  {
+   "key_model": "k2",
+   "first_position": 102400064,
+   "positions": 2560,
+   "identical_codes": 1.0
+  }
+ ]
+}

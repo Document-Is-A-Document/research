@@ -175,9 +175,9 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 | base_s0 | jointly trained two-level model (reference) | 0 | 0 | 5.4766 | +0.0000 | 5.6184 | +0.0000 | 3.391 | 76.49% | 34.25% | 37.87% | 0.00 GB |
 | fr_base | frozen two-level core; scalars + ESC + logit scale refitted (3e6 tokens) | 0 | 0 | 5.4701 | -0.0065 | 5.6145 | -0.0039 | 3.346 | 76.49% | 34.30% | 38.74% | 0.00 GB |
 | fr_nk2 | same + neural keys from the core's OWN state (k2 codes) | 16 | 0 | 5.4813 | +0.0047 | 5.6259 | +0.0075 | 3.354 | 77.55% | 34.48% | 37.92% | 0.34 GB |
-| fr_nk2_c0 | same, features only | | | pending | | | | | | | | |
+| fr_nk2_c0 | same, features only | 0 | 0 | 5.4549 | -0.0217 | 5.5990 | -0.0194 | 3.337 | 76.49% | 34.50% | 38.79% | 0.34 GB |
 | fr_ctl | same + class-context control | 16 | 0 | 5.3985 | -0.0782 | 5.5548 | -0.0636 | 3.100 | 76.61% | 35.37% | 38.50% | 2.31 GB |
-| fr_ctl_c0 | same, features only | | | pending | | | | | | | | |
+| fr_ctl_c0 | same, features only | 0 | 0 | 5.3916 | -0.0850 | 5.5488 | -0.0696 | 3.080 | 76.49% | 35.37% | 38.64% | 2.31 GB |
 | fr_nkd | frozen two-level core + neural keys of the dense model (two cores) | | | pending | | | | | | | | |
 | fr1_base | frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens | | | pending | | | | | | | | |
 | fr1_nk2 | same + neural keys from the core's own state | | | pending | | | | | | | | |
@@ -188,3 +188,18 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 | fz_dense_base | frozen dense core, logit scale fixed at 1 | 0 | 0 | 6.0530 | +0.5764 | 6.1466 | +0.5282 | 4.676 | 76.49% | 29.91% | 30.67% | 0.00 GB |
 | fz_dense_nk | same + neural keys | 16 | 0 | 5.7490 | +0.2724 | 5.8772 | +0.2587 | 3.864 | 77.82% | 31.74% | 36.10% | 0.19 GB |
 | fz_dense_ctl | same + class-context control | 16 | 0 | 5.8773 | +0.4007 | 6.0248 | +0.4064 | 3.707 | 76.61% | 31.24% | 33.77% | 2.31 GB |
+
+Reading of section 4 (paired intervals in `results/n3_paired.json`):
+- **Frozen two-level core, keys from its own state, only 145 head scalars refitted (the literal "zero extra multiply-adds" form):** no keyed source 5.4701; neural keys 5.4813 (+0.0112); neural features without taking slots 5.4549 (-0.0151); class-context control 5.3985 (-0.0716), features only 5.3916 (-0.0785). Neural minus control: +0.0828 with slots, +0.0633 features only. The neural keys are worth at most 0.015 bit and only as features; as candidates they cost.
+- The same with retrained output embeddings (2e7 tokens, core frozen): no source pending, neural pending, control pending.
+- **Frozen dense core** (the key model itself as the core): with the network's logit scale fixed at 1 the neural keys look large (6.053 → 5.749, the control 5.877), but that is a calibration artefact: the code features are a quantised copy of the network's own belief and the head uses them to turn that belief down (their weights on the coarse levels are negative). Once the head may rescale the network's logits (one more scalar, fitted to 0.35-0.39), the baseline is 5.5492, the neural keys add -0.0232 and the control -0.0577.
+- A by-product worth noting: the class-context features can be bolted onto an existing two-level model by fitting 145 scalars for 3e6 tokens (about 4 minutes on this CPU): 5.4766 → 5.3916, as much as retraining the whole model with them (5.4027).
+
+### 5. Probe: is the code a better address for a TAIL prior? (frozen 04g model, validation only; `experiments/n3_tail_check.py`, `results/n3_tail_check.json`)
+
+Half of the baseline's loss is the 23.51% of tokens outside the list, at 11.82 bits each. A dense table row of smoothed next-token counts (index split), chosen by a key and added to the tail logits with one fitted scale, lowers the tail softmax's cost (10.234 bits per tail token on the held-out half of the validation tail positions) by: current token as key 0.253; sub-code c0 0.237; sub-code c1 0.246; previous token 0.000; current token + c0 together 0.253 (the search keeps the token table and gives the code table weight 0). The neural code is no better an address than the current token and adds nothing to it. (A tail prior of about 0.25 bit per tail token, 0.06 bit per token, is available to the plain model from the bigram table; not pursued here: it is not a neural-key effect. The grid of scales is coarse: 0, 0.2, ... 1.)
+
+### 6. Decoding speed, one process, interleaved rounds, one thread (cloud CPU child container: NOT target hardware)
+
+`experiments/n3_timing.py`; greedy, KV cache, 112 new tokens after a 16-token prompt, 100 test prompts, 9 interleaved rounds per session; reference-style numba engine (`tiny_infer.step` for every core, binary-search lookups; not w8's faster engine). The compiled path of the keyed head emits the PyTorch model's exact-greedy tokens (tests). CPU time / wall time is 1.00 for every configuration (one thread).
+(table not available yet: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/research/results/n3_timing_s1.json')
