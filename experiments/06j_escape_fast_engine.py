@@ -6,7 +6,7 @@ timed in the SAME container with the SAME engines.
   python experiments/06j_escape_fast_engine.py NAME [machine_label] [out_suffix]
 In : data/ckpt/ts_NAME.pt, results/exp06_ts_NAME.json, cached index     Out: results/exp06j_fast_engine_NAME[suffix].json
 Modes: exact greedy (tail on demand) and head-only (approximate). 16-token prompt, 100 new tokens, 50 and 200 of the
-06e prompts, best of 3.
+06e prompts restricted to stories that are not verbatim in the train file (dup = 0), best of 3.
 """
 import json, os, sys, time
 import numpy as np
@@ -32,7 +32,10 @@ tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.j
 ev = tc.load_eval().astype(np.int64)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 PROMPT, NEW = 16, 100
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:200]
+_fp = os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")      # DATA CONTAMINATION NOTICE: prompts from dup = 0 stories
+_dup = json.load(open(_fp))["dup"] if os.path.exists(_fp) else [0] * len(story_starts)
+PROMPTS = "evaluation stories with dup = 0 only" if os.path.exists(_fp) else "all evaluation stories (flags file absent)"
+starts = [int(s) for i, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)])) if e - s >= 40 and not _dup[i]][:200]
 W, heads, ew, eb, a, off = ti.load_escape(state)
 V, d = W[0].shape; L = W[4].shape[0]
 IDX = tc.cached_index(int(meta["index_tokens"]), V)
@@ -48,7 +51,7 @@ for f in fns.values():
 tail = meta["eval"]["frac_positions_greedy_needs_tail"]
 bpt = meta["eval"]["bytes_per_content_token"]
 madds = L * 12 * d * d + (m + 1) * d + tail * V * d
-R = {"name": NAME, "machine": machine, "threads": 1, "d": d, "L": L, "m": m, "prompt_tokens": PROMPT, "new_tokens": NEW,
+R = {"name": NAME, "machine": machine, "threads": 1, "d": d, "L": L, "m": m, "prompt_tokens": PROMPT, "prompts": PROMPTS, "new_tokens": NEW,
      "eval_bits_per_byte_excl_first_token": meta["eval"]["bits_per_byte_excl_first_token"],
      "madds_per_token_exact_teacher_forced_tail_rate": madds, "madds_per_byte": madds / bpt,
      "madds_per_token_head_only": L * 12 * d * d + (m + 1) * d, "eval_bytes_per_content_token": bpt, "runs": {}}

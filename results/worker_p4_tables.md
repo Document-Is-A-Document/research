@@ -13,6 +13,7 @@
 | 70.0M | 2.39e-03 | 0.692 | 0.694 | 0.695 | 52.1% | 2.743 |
 | 80.0M | 2.22e-03 | 0.683 | 0.685 | 0.687 | 52.5% | 2.713 |
 | 90.0M | 2.02e-03 | 0.676 | 0.678 | 0.679 | 52.9% | 2.674 |
+| 100.0M | 1.82e-03 | 0.670 | 0.672 | 0.673 | 53.2% | 2.649 |
 
 ### Final models: quality, speed (1 thread, this container), multiply-adds
 
@@ -27,8 +28,8 @@ Ranges = first timing run and its repeat (each best of 3, 50 prompts). 06e (refe
 
 | two-level model | its bits/byte | dense model | first measured point at or below it | interpolated crossing (log-linear between the bracketing points) | dense final bits/byte |
 |---|---|---|---|---|---|
-| two-level 20M (w7's run, w7's container) | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.676 (run not finished) |
-| two-level 40M (w7's run, w7's container) | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.676 (run not finished) |
+| two-level 20M (w7's run, w7's container) | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.670 (run not finished) |
+| two-level 40M (w7's run, w7's container) | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.670 (run not finished) |
 
 ### Speed and multiply-add ratios, two-level (exact greedy) ÷ dense
 

@@ -5,7 +5,8 @@ the int8-screened full-vocabulary product, one thread, with a token-for-token eq
   python experiments/06h_dense_fast_engine.py NAME [machine_label] [out_suffix]
 In : data/ckpt/ts_NAME.pt, results/exp06_ts_NAME.json     Out: results/exp06h_fast_engine_NAME[out_suffix].json
 Protocol = 06e: greedy, KV cache, 100 new tokens after a 16-token prompt (separator + first 15 tokens of an
-evaluation story), the first 50 evaluation stories with >= 40 tokens, best of 3; the same with 200 stories.
+evaluation story), the first 50 evaluation stories with >= 40 tokens that are NOT verbatim in the train file
+(results/tinystories_eval_v1_flags.json, dup = 0; 06e itself uses all stories), best of 3; the same with 200 stories.
 Bytes/s = UTF-8 bytes of the decoded new tokens / seconds. Run with nothing else on the machine.
 Multiply-adds per token (KV cache, attention over the cache ignored, as elsewhere in the repository):
 L*12*d^2 + V*d; per byte = that / (evaluation-set bytes per content token).
@@ -33,7 +34,10 @@ tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.j
 ev = tc.load_eval().astype(np.int64)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 PROMPT, NEW = 16, 100
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:200]
+_fp = os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")      # DATA CONTAMINATION NOTICE: prompts from dup = 0 stories
+_dup = json.load(open(_fp))["dup"] if os.path.exists(_fp) else [0] * len(story_starts)
+PROMPTS = "evaluation stories with dup = 0 only" if os.path.exists(_fp) else "all evaluation stories (flags file absent)"
+starts = [int(s) for i, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)])) if e - s >= 40 and not _dup[i]][:200]
 
 W, heads = ti.load(state)
 V, d = W[0].shape
@@ -50,7 +54,7 @@ for f in fns.values():
     f(ev[:PROMPT])                                                    # compile
 bpt = meta["eval"]["bytes_per_content_token"]
 madds = L * 12 * d * d + V * d
-R = {"name": NAME, "machine": machine, "threads": 1, "d": d, "L": L, "vocab": V, "heads": heads, "prompt_tokens": PROMPT,
+R = {"name": NAME, "machine": machine, "threads": 1, "d": d, "L": L, "vocab": V, "heads": heads, "prompt_tokens": PROMPT, "prompts": PROMPTS,
      "new_tokens": NEW, "eval_bits_per_byte_excl_first_token": meta["eval"]["bits_per_byte_excl_first_token"],
      "eval_bits_per_byte_content": meta["eval"]["bits_per_byte_content"], "core_params": meta["core_params"],
      "madds_per_token_core": L * 12 * d * d, "madds_per_token_output": V * d, "madds_per_token": madds,

@@ -1,0 +1,507 @@
+{
+ "name": "p4_full_d128L8",
+ "flags_file": "results/tinystories_eval_v1_flags.json",
+ "finished_run": false,
+ "points": [
+  {
+   "tokens": 10002432,
+   "final": false,
+   "seconds": 36.178311586380005,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.8863852625470283,
+    "bits_per_byte_content": 0.8884798462722551,
+    "bits_per_byte_incl_end_of_story": 0.890575875323038,
+    "bits_per_token_content": 3.7519332655549356,
+    "top1_acc_exact_greedy_content": 0.4379305299176084,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.874722264206439,
+    "bits_per_byte_content": 0.876688923784874,
+    "bits_per_byte_incl_end_of_story": 0.8786761491851497,
+    "bits_per_token_content": 3.6775972230572114,
+    "top1_acc_exact_greedy_content": 0.44560186116902667,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.8901131565757615,
+    "bits_per_byte_content": 0.8922860998876334,
+    "bits_per_byte_incl_end_of_story": 0.8943345529069169,
+    "bits_per_token_content": 3.743504185019892,
+    "top1_acc_exact_greedy_content": 0.4375249244816854,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.9128955780003664,
+    "bits_per_byte_content": 0.9152809368236012,
+    "bits_per_byte_incl_end_of_story": 0.917624279559355,
+    "bits_per_token_content": 3.9246489899951267,
+    "top1_acc_exact_greedy_content": 0.4201066118021135,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 20004864,
+   "final": false,
+   "seconds": 36.00550413131714,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.788634064151155,
+    "bits_per_byte_content": 0.7906818048686759,
+    "bits_per_byte_incl_end_of_story": 0.792215616609713,
+    "bits_per_token_content": 3.3389450290882086,
+    "top1_acc_exact_greedy_content": 0.4783046688577732,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.7755536253771356,
+    "bits_per_byte_content": 0.7774801695290692,
+    "bits_per_byte_incl_end_of_story": 0.778934355541187,
+    "bits_per_token_content": 3.261429265124117,
+    "top1_acc_exact_greedy_content": 0.48670938554051985,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.7910029471126608,
+    "bits_per_byte_content": 0.7931407467007188,
+    "bits_per_byte_incl_end_of_story": 0.7946465731031124,
+    "bits_per_token_content": 3.327548983401006,
+    "top1_acc_exact_greedy_content": 0.4785500483592242,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.8183662606276414,
+    "bits_per_byte_content": 0.820689484466376,
+    "bits_per_byte_incl_end_of_story": 0.822404287675491,
+    "bits_per_token_content": 3.5190486622484305,
+    "top1_acc_exact_greedy_content": 0.4587767698494342,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 30007296,
+   "final": false,
+   "seconds": 37.40223741531372,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.7497634844673742,
+    "bits_per_byte_content": 0.7518355715868124,
+    "bits_per_byte_incl_end_of_story": 0.7529475123885225,
+    "bits_per_token_content": 3.1749025069046835,
+    "top1_acc_exact_greedy_content": 0.4944706451758138,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.7362470227221619,
+    "bits_per_byte_content": 0.738195108389313,
+    "bits_per_byte_incl_end_of_story": 0.7392560415613549,
+    "bits_per_token_content": 3.0966334888395615,
+    "top1_acc_exact_greedy_content": 0.5028577638601547,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.7510461434692567,
+    "bits_per_byte_content": 0.7532084249047069,
+    "bits_per_byte_incl_end_of_story": 0.7543238079776348,
+    "bits_per_token_content": 3.160016603618606,
+    "top1_acc_exact_greedy_content": 0.4947492425249474,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.780486773129049,
+    "bits_per_byte_content": 0.7828407189541822,
+    "bits_per_byte_incl_end_of_story": 0.7840686014986195,
+    "bits_per_token_content": 3.3567562847238865,
+    "top1_acc_exact_greedy_content": 0.47498363415318434,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 40001536,
+   "final": false,
+   "seconds": 36.885887145996094,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.7302689535621271,
+    "bits_per_byte_content": 0.7323299627345237,
+    "bits_per_byte_incl_end_of_story": 0.7336615620762231,
+    "bits_per_token_content": 3.0925328920790265,
+    "top1_acc_exact_greedy_content": 0.5030080815811985,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.7166714671934312,
+    "bits_per_byte_content": 0.7186039738609773,
+    "bits_per_byte_incl_end_of_story": 0.719864009273396,
+    "bits_per_token_content": 3.0144512004779176,
+    "top1_acc_exact_greedy_content": 0.5116765816314209,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.7314509690402222,
+    "bits_per_byte_content": 0.7336018255063044,
+    "bits_per_byte_incl_end_of_story": 0.7348873332368483,
+    "bits_per_token_content": 3.0777589208964704,
+    "top1_acc_exact_greedy_content": 0.5034951572018573,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.7611764134176325,
+    "bits_per_byte_content": 0.763529512311785,
+    "bits_per_byte_incl_end_of_story": 0.7650237784296342,
+    "bits_per_token_content": 3.2739514271162404,
+    "top1_acc_exact_greedy_content": 0.48286729636210607,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 50003968,
+   "final": false,
+   "seconds": 37.21125149726868,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.7138964657168488,
+    "bits_per_byte_content": 0.7159392331236454,
+    "bits_per_byte_incl_end_of_story": 0.7173423687440638,
+    "bits_per_token_content": 3.0233170016659914,
+    "top1_acc_exact_greedy_content": 0.5106675746251857,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6994953950437104,
+    "bits_per_byte_content": 0.7014043911206609,
+    "bits_per_byte_incl_end_of_story": 0.7027196718198558,
+    "bits_per_token_content": 2.9423011641224317,
+    "top1_acc_exact_greedy_content": 0.5202579232509278,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.7140616581664124,
+    "bits_per_byte_content": 0.7161799163190408,
+    "bits_per_byte_incl_end_of_story": 0.7175421347728252,
+    "bits_per_token_content": 3.0046669048247527,
+    "top1_acc_exact_greedy_content": 0.5121218927479498,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.7466304947599699,
+    "bits_per_byte_content": 0.748977328072399,
+    "bits_per_byte_incl_end_of_story": 0.7505801603409477,
+    "bits_per_token_content": 3.2115528641400117,
+    "top1_acc_exact_greedy_content": 0.48838492471710465,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 60006400,
+   "final": false,
+   "seconds": 36.09628748893738,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.7011847732946446,
+    "bits_per_byte_content": 0.7032068993279162,
+    "bits_per_byte_incl_end_of_story": 0.7045318846845728,
+    "bits_per_token_content": 2.9695500345065504,
+    "top1_acc_exact_greedy_content": 0.5173590788348116,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6872631186968147,
+    "bits_per_byte_content": 0.6891565360068169,
+    "bits_per_byte_incl_end_of_story": 0.6903806696120304,
+    "bits_per_token_content": 2.8909229879723104,
+    "top1_acc_exact_greedy_content": 0.5268871304025825,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.7018881537871187,
+    "bits_per_byte_content": 0.7039956136032586,
+    "bits_per_byte_incl_end_of_story": 0.7052779470464562,
+    "bits_per_token_content": 2.9535487845112973,
+    "top1_acc_exact_greedy_content": 0.5187592535719361,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.7328290764354988,
+    "bits_per_byte_content": 0.7351437609306539,
+    "bits_per_byte_incl_end_of_story": 0.7366979850873774,
+    "bits_per_token_content": 3.1522356718697404,
+    "top1_acc_exact_greedy_content": 0.49522117272982324,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 70000640,
+   "final": false,
+   "seconds": 36.846309661865234,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.6916055225852381,
+    "bits_per_byte_content": 0.6936309429328468,
+    "bits_per_byte_incl_end_of_story": 0.695254846781843,
+    "bits_per_token_content": 2.9291120330156812,
+    "top1_acc_exact_greedy_content": 0.520949642069245,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6775286652410127,
+    "bits_per_byte_content": 0.6794218476454049,
+    "bits_per_byte_incl_end_of_story": 0.6809016194061924,
+    "bits_per_token_content": 2.8500872229546594,
+    "top1_acc_exact_greedy_content": 0.5302198465662559,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.691881052432804,
+    "bits_per_byte_content": 0.6939834899201369,
+    "bits_per_byte_incl_end_of_story": 0.6955379140715534,
+    "bits_per_token_content": 2.9115438413507766,
+    "top1_acc_exact_greedy_content": 0.5222291998038128,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.7236026058299747,
+    "bits_per_byte_content": 0.7259286066533062,
+    "bits_per_byte_incl_end_of_story": 0.727880126696164,
+    "bits_per_token_content": 3.112721852153628,
+    "top1_acc_exact_greedy_content": 0.4994108295146357,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 80003072,
+   "final": false,
+   "seconds": 35.728346824645996,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.6833489941122236,
+    "bits_per_byte_content": 0.6854141649873737,
+    "bits_per_byte_incl_end_of_story": 0.6867625173273617,
+    "bits_per_token_content": 2.8944136629416213,
+    "top1_acc_exact_greedy_content": 0.5254941245328891,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6687473287877854,
+    "bits_per_byte_content": 0.6706918498546275,
+    "bits_per_byte_incl_end_of_story": 0.6719464614331646,
+    "bits_per_token_content": 2.813466005597365,
+    "top1_acc_exact_greedy_content": 0.5350780451285189,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.6831761033969828,
+    "bits_per_byte_content": 0.6853264313412571,
+    "bits_per_byte_incl_end_of_story": 0.6866334381143855,
+    "bits_per_token_content": 2.8752239490829488,
+    "top1_acc_exact_greedy_content": 0.5271338794182225,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.716538980305377,
+    "bits_per_byte_content": 0.7188783915074332,
+    "bits_per_byte_incl_end_of_story": 0.720439819171993,
+    "bits_per_token_content": 3.0824911124558,
+    "top1_acc_exact_greedy_content": 0.5032264098008042,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 90005504,
+   "final": false,
+   "seconds": 34.89818072319031,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.6755370716133443,
+    "bits_per_byte_content": 0.6775524779834673,
+    "bits_per_byte_incl_end_of_story": 0.6786737436710428,
+    "bits_per_token_content": 2.8612147951033755,
+    "top1_acc_exact_greedy_content": 0.5289355499527262,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6607212570081683,
+    "bits_per_byte_content": 0.6626126803512389,
+    "bits_per_byte_incl_end_of_story": 0.663640501313508,
+    "bits_per_token_content": 2.7795749291571643,
+    "top1_acc_exact_greedy_content": 0.5390145142203939,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.6750510339538051,
+    "bits_per_byte_content": 0.6771539717065859,
+    "bits_per_byte_incl_end_of_story": 0.6782408541900597,
+    "bits_per_token_content": 2.8409371470716316,
+    "top1_acc_exact_greedy_content": 0.5312776461204901,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.7092138250014053,
+    "bits_per_byte_content": 0.711511048196159,
+    "bits_per_byte_incl_end_of_story": 0.7128447163100219,
+    "bits_per_token_content": 3.0509005534020037,
+    "top1_acc_exact_greedy_content": 0.5055176283549986,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 100007936,
+   "final": false,
+   "seconds": 34.74617123603821,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.6697492064737655,
+    "bits_per_byte_content": 0.6717542734220106,
+    "bits_per_byte_incl_end_of_story": 0.6729392258620869,
+    "bits_per_token_content": 2.8367297415977775,
+    "top1_acc_exact_greedy_content": 0.5318563999819909,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6546484036340355,
+    "bits_per_byte_content": 0.656533734116403,
+    "bits_per_byte_incl_end_of_story": 0.65762991725706,
+    "bits_per_token_content": 2.7540745319400637,
+    "top1_acc_exact_greedy_content": 0.5420735290566159,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.669299255161858,
+    "bits_per_byte_content": 0.6713933745433309,
+    "bits_per_byte_incl_end_of_story": 0.6725300931505828,
+    "bits_per_token_content": 2.8167690920144315,
+    "top1_acc_exact_greedy_content": 0.5339820956275011,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.704073745943749,
+    "bits_per_byte_content": 0.7063509771664785,
+    "bits_per_byte_incl_end_of_story": 0.7077377046614297,
+    "bits_per_token_content": 3.028774595414482,
+    "top1_acc_exact_greedy_content": 0.5081174600205742,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  }
+ ]
+}
