@@ -1,0 +1,108 @@
+{
+ "name": "p4_full_d128L8",
+ "args": {
+  "d": 128,
+  "L": 8,
+  "m": 64,
+  "prior": 1,
+  "tokens": 220000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "full": 1,
+  "threads": 4,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "eval_every": 10000000,
+  "grad_all": 1,
+  "holdout": 500000,
+  "resume": 1
+ },
+ "vocab": 8192,
+ "core_params": 1582336,
+ "total_trainable_params": 2647296,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 0,
+ "index_tokens": 0,
+ "gradient_train_tokens_available": 457820100,
+ "steps": 26855,
+ "threads": 4,
+ "madds_per_token_core": 1572864,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.074981031845027,
+   "seconds": 2.9126553535461426,
+   "eval_first40k_bits": 13.071509644689991
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 6.707581460229769,
+   "seconds": 214.04771399497986
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 4.938623834291663,
+   "seconds": 419.1247842311859
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 4.302049804992572,
+   "seconds": 642.6672561168671
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 4.010079578423952,
+   "seconds": 877.9365992546082,
+   "eval_first40k_bits": 3.413439252338201
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.8359691719857705,
+   "seconds": 1175.8999073505402
+  }
+ ],
+ "evals": [
+  {
+   "tokens_scored": 357267,
+   "content_tokens": 355376,
+   "end_of_story_tokens": 1891,
+   "bits_per_token_all": 3.7408788372632653,
+   "bits_per_token_content": 3.7519332655549356,
+   "mean_bits_end_of_story_token": 1.6634179654596948,
+   "bits_per_byte_content": 0.8884798462722551,
+   "bits_per_byte_incl_end_of_story": 0.890575875323038,
+   "utf8_bytes": 1500706,
+   "first_tokens": 1891,
+   "mean_bits_first_token_of_story": 1.662270948678077,
+   "bits_per_token_excl_first_token": 3.763112103245967,
+   "bits_per_byte_excl_first_token": 0.8863852625470283,
+   "top1_acc_exact_greedy_all": 0.4390889726730988,
+   "top1_acc_exact_greedy_content": 0.4379305299176084,
+   "top1_acc_head_only_greedy_content": 0.4379305299176084,
+   "step": 1220,
+   "tokens": 10002432,
+   "seconds": 1074.7651884555817,
+   "lr": 0.00299475486149583,
+   "train_bits": 3.846806752506547,
+   "holdout_bits_per_token": 3.5729044235990575,
+   "eval_seconds": 71.97907662391663
+  }
+ ],
+ "gradient_data": "whole train stream minus the last 500000 tokens (held out for tuning)",
+ "resumed_at_steps": [
+  1221,
+  1221
+ ]
+}
