@@ -1,25 +1,68 @@
 {
  "target": "roneneldan/TinyStories-28M",
- "set": "test",
- "positions": 37705,
+ "parts": [
+  "test",
+  "extra"
+ ],
+ "positions": 62746,
+ "prompts": {
+  "clean": 300,
+  "memorised": 200
+ },
  "drafters": {
   "1M": {
-   "top1_agreement_all_positions": 0.6478981567431376,
-   "top1_agreement_ordinary_tokens": 0.6405581143321593,
-   "independence_limit_1_over_1_minus_p": 2.8400873757155773,
-   "madds_per_token": 3610000.0
+   "madds_per_token": 3610000.0,
+   "clean": {
+    "top1_agreement_all_positions": 0.6540513283261233,
+    "top1_agreement_ordinary_tokens": 0.6476267748478702,
+    "independence_limit_1_over_1_minus_p": 2.8906022247794403
+   },
+   "memorised": {
+    "top1_agreement_all_positions": 0.6417201898910919,
+    "top1_agreement_ordinary_tokens": 0.6335157653978108,
+    "independence_limit_1_over_1_minus_p": 2.791114575214342
+   },
+   "all": {
+    "top1_agreement_all_positions": 0.649125043827495,
+    "top1_agreement_ordinary_tokens": 0.6420052392652011,
+    "independence_limit_1_over_1_minus_p": 2.8500181686046515
+   }
   },
   "3M": {
-   "top1_agreement_all_positions": 0.7520487998939133,
-   "top1_agreement_ordinary_tokens": 0.7468978596586291,
-   "independence_limit_1_over_1_minus_p": 4.033051663279495,
-   "madds_per_token": 8010000.0
+   "madds_per_token": 8010000.0,
+   "clean": {
+    "top1_agreement_all_positions": 0.7600254783831842,
+    "top1_agreement_ordinary_tokens": 0.7557268424611224,
+    "independence_limit_1_over_1_minus_p": 4.16710904667109
+   },
+   "memorised": {
+    "top1_agreement_all_positions": 0.7447241393066582,
+    "top1_agreement_ordinary_tokens": 0.7388498611338017,
+    "independence_limit_1_over_1_minus_p": 3.917330832942647
+   },
+   "all": {
+    "top1_agreement_all_positions": 0.7539126000063749,
+    "top1_agreement_ordinary_tokens": 0.7490034006410778,
+    "independence_limit_1_over_1_minus_p": 4.063596917298103
+   }
   },
   "8M": {
-   "top1_agreement_all_positions": 0.8256464659859435,
-   "top1_agreement_ordinary_tokens": 0.821999458141425,
-   "independence_limit_1_over_1_minus_p": 5.7354730757529655,
-   "madds_per_token": 19160000.0
+   "madds_per_token": 19160000.0,
+   "clean": {
+    "top1_agreement_all_positions": 0.8298521722975662,
+    "top1_agreement_ordinary_tokens": 0.8266937119675456,
+    "independence_limit_1_over_1_minus_p": 5.877242239900171
+   },
+   "memorised": {
+    "top1_agreement_all_positions": 0.8209199345753381,
+    "top1_agreement_ordinary_tokens": 0.8168191471981703,
+    "independence_limit_1_over_1_minus_p": 5.584094453107595
+   },
+   "all": {
+    "top1_agreement_all_positions": 0.8262837471711344,
+    "top1_agreement_ordinary_tokens": 0.822759888706292,
+    "independence_limit_1_over_1_minus_p": 5.75651376146789
+   }
   }
  }
 }

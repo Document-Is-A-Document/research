@@ -14,7 +14,9 @@ Trees of N = 4, 8, 16, 32, 64, 128 nodes:
   comb2      greedy spine + the second-best token as a leaf at every depth
   binary     ranks 1 and 2 at every node, breadth first
   fitted     the N most frequent rank paths on the CLEAN DEV prompts (frequency of a path as a prefix of the true rank
-             sequence over all start positions), evaluated on the test prompts
+             sequence over all start positions), evaluated on the test prompts; "fitted on strict dev" = the same fitted
+             on the strict dev prompts only (clean dev contains prompts the agreement-trained drafter has seen, which
+             pull its fitted tree towards long chains)
 Reported on the test + extra prompts for the subsets clean (headline) / memorised / strict / all: tokens per target pass
 with a 95% bootstrap interval over prompts, share of passes accepting nothing, and the predicted speed ratio
 tokens / (passes * (1 + alpha * N)) for alpha = 0.02, 0.05, 0.1 (every node is a verified position; an upper bound on the
@@ -87,7 +89,7 @@ test_items = [it for p in test_parts for it in load_part(p)]
 SUBT, SUBD = subsets(test_parts), subsets(["dev"])
 rep = json.load(open(os.path.join(ROOT, "results", f"p7_replay_{TARGET}_test.json"))) if os.path.exists(os.path.join(ROOT, "results", f"p7_replay_{TARGET}_test.json")) else None
 R = {"target": f"roneneldan/TinyStories-{TARGET}", "top_ranks_recorded": TOP, "test_parts": test_parts,
-     "subsets": {s: int(len(v)) for s, v in SUBT.items()}, "fit_on": f"{len(SUBD['clean'])} clean dev prompts",
+     "subsets": {s: int(len(v)) for s, v in SUBT.items()}, "fit_on": f"{len(SUBD['clean'])} clean dev prompts ('fitted on strict dev': {len(SUBD['strict'])} strict dev prompts)",
      "note": "offline replay from teacher-forced rank sequences; hardware-independent; N = tree nodes in drafter tokens",
      "rank_distribution": {}, "trees": {}, "chain_check": {}, "fitted_trees": {}}
 sources = [(d, "net", 0) for d in drafters] + [("ngram index order", "ngram", 3)]
@@ -105,14 +107,18 @@ for dname, src, col in sources:
     R["trees"][key] = {}
     R["fitted_trees"][key] = {}
     fit_seqs = [dd[i][2][:, col] for i in SUBD["clean"]]
+    fit_seqs_strict = [dd[i][2][:, col] for i in SUBD["strict"]]
     for N in NS:
         fitted, freq, npos = pt.fit_tree(fit_seqs, N, top=TOP)
+        fitted_s = pt.fit_tree(fit_seqs_strict, N, top=TOP)[0]
         paths = fitted.paths()
         R["fitted_trees"][key][str(N)] = {"paths": [list(p) for p in paths], "depth": max(len(p) for p in paths),
                                           "first_level_width": sum(1 for p in paths if len(p) == 1),
                                           "expected_accepted_drafter_tokens_on_dev": sum(freq[p] for p in paths) / npos}
         shapes = {"chain": (pt.chain(N), N), "2 chains": (pt.k_chains(N, 2), 10 ** 9), "comb2": (pt.comb2(N), 10 ** 9),
-                  "binary": (pt.binary(N), 10 ** 9), "fitted on dev": (fitted, 10 ** 9)}
+                  "binary": (pt.binary(N), 10 ** 9), "fitted on dev": (fitted, 10 ** 9), "fitted on strict dev": (fitted_s, 10 ** 9)}
+        R["fitted_trees"][key][str(N)]["strict_fit"] = {"depth": max(len(p) for p in fitted_s.paths()),
+                                                        "first_level_width": sum(1 for p in fitted_s.paths() if len(p) == 1)}
         if N >= 8:
             shapes["4 chains"] = (pt.k_chains(N, 4), 10 ** 9)
         R["trees"][key][str(N)] = {sh: {s: summ(tr, dt, col, SUBT[s], tr.n, cap) for s in SUBT} for sh, (tr, cap) in shapes.items()}

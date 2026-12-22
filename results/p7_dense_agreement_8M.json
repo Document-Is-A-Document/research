@@ -1,19 +1,50 @@
 {
  "target": "roneneldan/TinyStories-8M",
- "set": "test",
- "positions": 37750,
+ "parts": [
+  "test",
+  "extra"
+ ],
+ "positions": 62892,
+ "prompts": {
+  "clean": 300,
+  "memorised": 200
+ },
  "drafters": {
   "1M": {
-   "top1_agreement_all_positions": 0.6760264900662252,
-   "top1_agreement_ordinary_tokens": 0.6688156896738542,
-   "independence_limit_1_over_1_minus_p": 3.0866721177432543,
-   "madds_per_token": 3610000.0
+   "madds_per_token": 3610000.0,
+   "clean": {
+    "top1_agreement_all_positions": 0.694871590577112,
+    "top1_agreement_ordinary_tokens": 0.6885103612889226,
+    "independence_limit_1_over_1_minus_p": 3.2773087300896506
+   },
+   "memorised": {
+    "top1_agreement_all_positions": 0.662625302111811,
+    "top1_agreement_ordinary_tokens": 0.6548101881894873,
+    "independence_limit_1_over_1_minus_p": 2.9640634174985316
+   },
+   "all": {
+    "top1_agreement_all_positions": 0.6819309292119824,
+    "top1_agreement_ordinary_tokens": 0.6750048761458943,
+    "independence_limit_1_over_1_minus_p": 3.143971205758848
+   }
   },
   "3M": {
-   "top1_agreement_all_positions": 0.789271523178808,
-   "top1_agreement_ordinary_tokens": 0.784564958283671,
-   "independence_limit_1_over_1_minus_p": 4.745443117536142,
-   "madds_per_token": 8010000.0
+   "madds_per_token": 8010000.0,
+   "clean": {
+    "top1_agreement_all_positions": 0.8012907338060712,
+    "top1_agreement_ordinary_tokens": 0.7971411522187263,
+    "independence_limit_1_over_1_minus_p": 5.032477947072974
+   },
+   "memorised": {
+    "top1_agreement_all_positions": 0.7792305558857324,
+    "top1_agreement_ordinary_tokens": 0.7740914990266061,
+    "independence_limit_1_over_1_minus_p": 4.529612347451544
+   },
+   "all": {
+    "top1_agreement_all_positions": 0.7924378299306748,
+    "top1_agreement_ordinary_tokens": 0.7879039074182432,
+    "independence_limit_1_over_1_minus_p": 4.817833614217864
+   }
   }
  }
 }

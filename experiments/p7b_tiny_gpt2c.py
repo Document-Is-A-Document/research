@@ -72,6 +72,7 @@ def evaluate(arr, limit=0):
                 o[s + lo:s + T] = r[i, lo:].numpy()
     model.train()
     tg = arr[1:].numpy()
+    evaluate.last_lp = outs[0]
     R_ = tc.split_bits(outs[0], tg, 0, NBYTES, arr[:-1].numpy()) if not limit else {"bits_per_token_all": float(-outs[0].mean() / math.log(2))}
     cont = tg != 0
     R_.update(top1_acc_exact_greedy_all=float(outs[1].mean()), top1_acc_exact_greedy_content=float(outs[1][cont].mean()),
@@ -93,7 +94,14 @@ print(NAME, "core", n_core, "total", n_total, "steps", steps, flush=True)
 if int(A["eval_only"]):
     model.load_state_dict(torch.load(ckpt, map_location="cpu"))
     if os.path.exists(out_path):
-        R["curve"] = json.load(open(out_path)).get("curve", [])
+        old = json.load(open(out_path))
+        R["curve"] = old.get("curve", [])
+        for k_ in ("train_seconds", "threads", "machine"):          # keep the record of the training run
+            if k_ in old:
+                R[k_] = old[k_]
+        if "machine" in old:
+            A["machine"] = old["machine"]
+    R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
 for s in range(steps):
@@ -130,6 +138,25 @@ cmap_len = len(np.load(os.path.join(ROOT, "data", "tok", "ts_gpt2c_map.npy")))
 E["unk_targets"] = n_unk
 E["token_types_behind_unk"] = int(cmap_len - VT + 1)
 E["bits_per_byte_unk_charged_excl_first_token"] = E["bits_per_byte_excl_first_token"] + n_unk * math.log2(max(2, cmap_len - VT + 1)) / NBYTES
+# the same score restricted to the evaluation stories that are NOT verbatim in the raw train file (parent's contamination
+# notice; flags of experiments/06a1_eval_v1_flags.py, copied from branch main-io9rgj to data/p7/): clean = dup 0,
+# strict = dup 0 and near 0. Convention as above (tokens 2.. of a story charged, bytes of the stories of the subset).
+fp = os.path.join(ROOT, "data", "p7", "tinystories_eval_v1_flags.json")
+if os.path.exists(fp):
+    F = json.load(open(fp))
+    bits = -evaluate.last_lp / math.log(2)                       # bits[j] = cost of token ev[j + 1]
+    seps = np.flatnonzero(ev == 0)                               # SEP before story i at seps[i], after it at seps[i + 1]
+    assert len(seps) == F["stories"] + 1
+    per_story = np.array([bits[seps[i] + 1:seps[i + 1] - 1].sum() for i in range(F["stories"])])     # tokens 2.. of story i
+    dupf, nearf = np.asarray(F["dup"]), np.asarray(F["near"])
+    E["by_contamination_excl_first_token"] = {
+        "all_stories_contaminated": {"stories": int(F["stories"]), "bits_per_byte": float(per_story.sum() / F["utf8_bytes"])},
+        "clean_dup0": {"stories": int((dupf == 0).sum()), "bits_per_byte": float(per_story[dupf == 0].sum() / F["bytes_clean"])},
+        "strict_dup0_near0": {"stories": int(((dupf == 0) & (nearf == 0)).sum()),
+                              "bits_per_byte": float(per_story[(dupf == 0) & (nearf == 0)].sum() / F["bytes_strict"])},
+        "memorised_dup1": {"stories": int((dupf == 1).sum()),
+                           "bits_per_byte": float(per_story[dupf == 1].sum() / (F["utf8_bytes"] - F["bytes_clean"]))}}
+    print("by contamination", E["by_contamination_excl_first_token"], flush=True)
 R["eval"] = E; R["eval_seconds"] = time.time() - t1
 print("eval", E, flush=True)
 json.dump(R, open(out_path, "w"), indent=1)

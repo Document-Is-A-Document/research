@@ -13,8 +13,8 @@
   "T": 192,
   "n_index": 200000000.0,
   "n_grad": 60000000.0,
-  "threads": 3,
-  "eval_only": 0,
+  "threads": 1,
+  "eval_only": 1,
   "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware"
  },
  "vocab_tiny": 8192,
@@ -150,6 +150,7 @@
  ],
  "train_seconds": 5507.786424875259,
  "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware",
+ "note": "final metrics recomputed from the saved checkpoint with eval_only=1",
  "prior_scale_a": 0.8062364459037781,
  "prior_offsets_by_context_order_0_to_3": [
   -3.1278395652770996,
@@ -180,7 +181,25 @@
   "bytes_per_content_token": 4.173427219079719,
   "unk_targets": 788,
   "token_types_behind_unk": 21173,
-  "bits_per_byte_unk_charged_excl_first_token": 0.7092692013192429
+  "bits_per_byte_unk_charged_excl_first_token": 0.7092692013192429,
+  "by_contamination_excl_first_token": {
+   "all_stories_contaminated": {
+    "stories": 1891,
+    "bits_per_byte": 0.7017237452432378
+   },
+   "clean_dup0": {
+    "stories": 1289,
+    "bits_per_byte": 0.7248019932243706
+   },
+   "strict_dup0_near0": {
+    "stories": 1133,
+    "bits_per_byte": 0.7416516321633725
+   },
+   "memorised_dup1": {
+    "stories": 602,
+    "bits_per_byte": 0.6492662539340787
+   }
+  }
  },
- "eval_seconds": 31.90587592124939
+ "eval_seconds": 76.68504738807678
 }

@@ -1,0 +1,320 @@
+{
+ "run_length": 32,
+ "store_tokens": 463833291,
+ "layout": "file layout (NL NL of the targets collapsed to NL)",
+ "results": {
+  "human continuation (first 128 tokens)": {
+   "test+extra": {
+    "clean": {
+     "prompts": 300,
+     "continuation_tokens": 37434,
+     "prompts_with_run_ge_32": 0.01,
+     "tokens_in_runs_ge_32": 0.003018646150558316,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 16.05666666666667,
+     "median_longest_run": 15.0
+    },
+    "memorised": {
+     "prompts": 200,
+     "continuation_tokens": 25233,
+     "prompts_with_run_ge_32": 1.0,
+     "tokens_in_runs_ge_32": 1.0,
+     "prompts_fully_verbatim": 1.0,
+     "mean_longest_run": 126.165,
+     "median_longest_run": 128.0
+    },
+    "strict": {
+     "prompts": 153,
+     "continuation_tokens": 19032,
+     "prompts_with_run_ge_32": 0.0,
+     "tokens_in_runs_ge_32": 0.0,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 13.065359477124183,
+     "median_longest_run": 13.0
+    },
+    "all": {
+     "prompts": 500,
+     "continuation_tokens": 62667,
+     "prompts_with_run_ge_32": 0.406,
+     "tokens_in_runs_ge_32": 0.40445529545055614,
+     "prompts_fully_verbatim": 0.4,
+     "mean_longest_run": 60.1,
+     "median_longest_run": 21.0
+    }
+   },
+   "dev": {
+    "clean": {
+     "prompts": 252,
+     "continuation_tokens": 31687,
+     "prompts_with_run_ge_32": 0.003968253968253968,
+     "tokens_in_runs_ge_32": 0.0010098778678953515,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 13.265873015873016,
+     "median_longest_run": 12.0
+    },
+    "memorised": {
+     "prompts": 48,
+     "continuation_tokens": 6144,
+     "prompts_with_run_ge_32": 1.0,
+     "tokens_in_runs_ge_32": 1.0,
+     "prompts_fully_verbatim": 1.0,
+     "mean_longest_run": 128.0,
+     "median_longest_run": 128.0
+    },
+    "strict": {
+     "prompts": 216,
+     "continuation_tokens": 27193,
+     "prompts_with_run_ge_32": 0.004629629629629629,
+     "tokens_in_runs_ge_32": 0.0011767734343397199,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 12.402777777777779,
+     "median_longest_run": 12.0
+    },
+    "all": {
+     "prompts": 300,
+     "continuation_tokens": 37831,
+     "prompts_with_run_ge_32": 0.16333333333333333,
+     "tokens_in_runs_ge_32": 0.16325235917633688,
+     "prompts_fully_verbatim": 0.16,
+     "mean_longest_run": 31.623333333333335,
+     "median_longest_run": 13.0
+    }
+   }
+  },
+  "TinyStories-28M greedy continuation": {
+   "test+extra": {
+    "clean": {
+     "prompts": 300,
+     "continuation_tokens": 36939,
+     "prompts_with_run_ge_32": 0.11,
+     "tokens_in_runs_ge_32": 0.03803568044614093,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 22.69,
+     "median_longest_run": 23.0
+    },
+    "memorised": {
+     "prompts": 200,
+     "continuation_tokens": 24453,
+     "prompts_with_run_ge_32": 0.04,
+     "tokens_in_runs_ge_32": 0.014599435652067231,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.63,
+     "median_longest_run": 18.0
+    },
+    "strict": {
+     "prompts": 153,
+     "continuation_tokens": 18479,
+     "prompts_with_run_ge_32": 0.026143790849673203,
+     "tokens_in_runs_ge_32": 0.0100113642513123,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.392156862745097,
+     "median_longest_run": 18.0
+    },
+    "all": {
+     "prompts": 500,
+     "continuation_tokens": 61392,
+     "prompts_with_run_ge_32": 0.082,
+     "tokens_in_runs_ge_32": 0.028700807922856397,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 21.466,
+     "median_longest_run": 20.0
+    }
+   },
+   "dev": {
+    "clean": {
+     "prompts": 252,
+     "continuation_tokens": 30635,
+     "prompts_with_run_ge_32": 0.047619047619047616,
+     "tokens_in_runs_ge_32": 0.01651705565529623,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.900793650793652,
+     "median_longest_run": 17.0
+    },
+    "memorised": {
+     "prompts": 48,
+     "continuation_tokens": 5935,
+     "prompts_with_run_ge_32": 0.125,
+     "tokens_in_runs_ge_32": 0.0451558550968829,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 23.104166666666668,
+     "median_longest_run": 22.5
+    },
+    "strict": {
+     "prompts": 216,
+     "continuation_tokens": 26109,
+     "prompts_with_run_ge_32": 0.009259259259259259,
+     "tokens_in_runs_ge_32": 0.0035619901183499944,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 17.537037037037038,
+     "median_longest_run": 17.0
+    },
+    "all": {
+     "prompts": 300,
+     "continuation_tokens": 36570,
+     "prompts_with_run_ge_32": 0.06,
+     "tokens_in_runs_ge_32": 0.021164889253486464,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.573333333333334,
+     "median_longest_run": 18.0
+    }
+   }
+  },
+  "TinyStories-8M greedy continuation": {
+   "test+extra": {
+    "clean": {
+     "prompts": 300,
+     "continuation_tokens": 36797,
+     "prompts_with_run_ge_32": 0.16,
+     "tokens_in_runs_ge_32": 0.05356414925129766,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 21.986666666666668,
+     "median_longest_run": 19.0
+    },
+    "memorised": {
+     "prompts": 200,
+     "continuation_tokens": 24632,
+     "prompts_with_run_ge_32": 0.02,
+     "tokens_in_runs_ge_32": 0.007388762585254953,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.665,
+     "median_longest_run": 18.0
+    },
+    "strict": {
+     "prompts": 153,
+     "continuation_tokens": 18695,
+     "prompts_with_run_ge_32": 0.026143790849673203,
+     "tokens_in_runs_ge_32": 0.00845145760898636,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.797385620915033,
+     "median_longest_run": 18.0
+    },
+    "all": {
+     "prompts": 500,
+     "continuation_tokens": 61429,
+     "prompts_with_run_ge_32": 0.104,
+     "tokens_in_runs_ge_32": 0.03504859268423709,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 20.658,
+     "median_longest_run": 19.0
+    }
+   },
+   "dev": {
+    "clean": {
+     "prompts": 252,
+     "continuation_tokens": 30847,
+     "prompts_with_run_ge_32": 0.06746031746031746,
+     "tokens_in_runs_ge_32": 0.022206373391253607,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.071428571428573,
+     "median_longest_run": 18.0
+    },
+    "memorised": {
+     "prompts": 48,
+     "continuation_tokens": 5919,
+     "prompts_with_run_ge_32": 0.14583333333333334,
+     "tokens_in_runs_ge_32": 0.0466294982260517,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 23.333333333333332,
+     "median_longest_run": 20.0
+    },
+    "strict": {
+     "prompts": 216,
+     "continuation_tokens": 26384,
+     "prompts_with_run_ge_32": 0.009259259259259259,
+     "tokens_in_runs_ge_32": 0.002463614311704063,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 17.86574074074074,
+     "median_longest_run": 17.0
+    },
+    "all": {
+     "prompts": 300,
+     "continuation_tokens": 36766,
+     "prompts_with_run_ge_32": 0.08,
+     "tokens_in_runs_ge_32": 0.026138279932546374,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.753333333333334,
+     "median_longest_run": 18.0
+    }
+   }
+  },
+  "TinyStories-3M greedy continuation": {
+   "test+extra": {
+    "clean": {
+     "prompts": 300,
+     "continuation_tokens": 36791,
+     "prompts_with_run_ge_32": 0.02666666666666667,
+     "tokens_in_runs_ge_32": 0.0075561958087575765,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 20.966666666666665,
+     "median_longest_run": 21.0
+    },
+    "memorised": {
+     "prompts": 200,
+     "continuation_tokens": 24708,
+     "prompts_with_run_ge_32": 0.0,
+     "tokens_in_runs_ge_32": 0.0,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.575,
+     "median_longest_run": 18.0
+    },
+    "strict": {
+     "prompts": 153,
+     "continuation_tokens": 18487,
+     "prompts_with_run_ge_32": 0.0,
+     "tokens_in_runs_ge_32": 0.0,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.0718954248366,
+     "median_longest_run": 18.0
+    },
+    "all": {
+     "prompts": 500,
+     "continuation_tokens": 61499,
+     "prompts_with_run_ge_32": 0.016,
+     "tokens_in_runs_ge_32": 0.004520398705670011,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 20.01,
+     "median_longest_run": 20.0
+    }
+   },
+   "dev": {
+    "clean": {
+     "prompts": 252,
+     "continuation_tokens": 31096,
+     "prompts_with_run_ge_32": 0.007936507936507936,
+     "tokens_in_runs_ge_32": 0.002122459480319012,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.0515873015873,
+     "median_longest_run": 18.0
+    },
+    "memorised": {
+     "prompts": 48,
+     "continuation_tokens": 5946,
+     "prompts_with_run_ge_32": 0.041666666666666664,
+     "tokens_in_runs_ge_32": 0.013622603430877902,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 20.125,
+     "median_longest_run": 19.0
+    },
+    "strict": {
+     "prompts": 216,
+     "continuation_tokens": 26593,
+     "prompts_with_run_ge_32": 0.004629629629629629,
+     "tokens_in_runs_ge_32": 0.0012409280637761817,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 18.175925925925927,
+     "median_longest_run": 18.0
+    },
+    "all": {
+     "prompts": 300,
+     "continuation_tokens": 37042,
+     "prompts_with_run_ge_32": 0.013333333333333334,
+     "tokens_in_runs_ge_32": 0.003968468225257815,
+     "prompts_fully_verbatim": 0.0,
+     "mean_longest_run": 19.223333333333333,
+     "median_longest_run": 18.0
+    }
+   }
+  }
+ },
+ "seconds": 7.670689344406128
+}
