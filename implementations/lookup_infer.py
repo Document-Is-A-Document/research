@@ -1,7 +1,7 @@
 """Compiled single-thread engine (numba) for the two-level model with a LOOKUP-TABLE core (worker b1, N9).
 
 A product in lookup form costs, per token:  encoding  (for each of C sub-vectors the nearest of K = 16 prototypes:
-K*d_in multiply-adds and C small argmaxes)  +  row sums  (C rows of d_out table entries: int8 rows summed in int16,
+K*d_in multiply-adds and C small argmaxes; _enc_block is a hand-written 16-wide vector kernel)  +  row sums  (C rows of d_out table entries: int8 rows summed in int16,
 int16 rows in int32, or float32 rows)  +  d_out multiply-adds to scale the sum.  Everything else (LayerNorm, GELU,
 attention over the KV cache, the short-list head, the tail, the int8 screen of the vocabulary product) is the code of
 implementations/tiny_infer_fast.py, imported unchanged.
@@ -20,7 +20,10 @@ Flags (int64 [6]): qkv, o, f1, f2 in lookup form (0/1); feed-forward mode (0: f1
 """
 import numpy as np
 import torch
-from numba import njit
+from numba import njit, types
+from numba.core import cgutils
+from numba.extending import intrinsic
+from llvmlite import ir
 import tiny_infer_fast as tf
 from tiny_infer_fast import (_mv_acc, _ln, _gelu_inplace, _scores, _exp_shift, _max, _sum32, _wsum4, _dot, _cands_fast,
                              _full_logits, _argmax, _tail_wins, _tail_screened)
@@ -58,6 +61,83 @@ def _encode(x, Pt, hb, rows, sc):
                 bv = v
                 best = k
         rows[c] = c * K + best
+
+
+@intrinsic
+def _enc_block(typingctx, pa, ha, xa, s):
+    """index (0..15) of the FIRST maximum of  hb[k] + sum_{j<s} P[j*16 + k] * x[j]  over k: the nearest of 16
+    prototypes of one sub-vector. pa, ha, xa: addresses of float32 data (P: s rows of 16, hb: 16, x: s).
+    Written as LLVM vector IR because the loop vectoriser leaves a 16-iteration loop scalar (its interleaved vector
+    body needs 32 iterations; measured 45-55 ns per codebook): here each term is ONE <16 x float> fused multiply-add
+    (two 256-bit or one 512-bit instruction, whatever the CPU has), accumulated in four independent partial sums
+    (acc_q takes the terms j = q mod 4; result (acc0 + acc1) + (acc2 + acc3)) so that the additions do not form one
+    latency chain; the maximum is a pairwise tree and the index the lowest set bit of the equality mask.
+    Measured 4-10 ns per codebook for sub-vectors of 2-8 numbers (worker b1 notes)."""
+    sig = types.int64(types.int64, types.int64, types.int64, types.int64)
+
+    def codegen(context, builder, signature, args):
+        pa_, ha_, xa_, s_ = args
+        f32 = ir.FloatType(); v16 = ir.VectorType(f32, 16); i64 = ir.IntType(64); i32 = ir.IntType(32)
+        c64 = lambda v: ir.Constant(i64, v)
+        pf = builder.inttoptr(pa_, f32.as_pointer()); xf = builder.inttoptr(xa_, f32.as_pointer())
+        hv = builder.inttoptr(ha_, v16.as_pointer())
+        fma = cgutils.get_or_insert_function(builder.module, ir.FunctionType(v16, [v16, v16, v16]), "llvm.fmuladd.v16f32")
+        zero_mask = ir.Constant(ir.VectorType(i32, 16), [0] * 16)
+        und = ir.Constant(v16, ir.Undefined)
+
+        def term(j, acc):
+            xj = builder.load(builder.gep(xf, [j]), align=4)
+            xs = builder.shuffle_vector(builder.insert_element(und, xj, ir.Constant(i32, 0)), und, zero_mask)
+            pj = builder.load(builder.bitcast(builder.gep(pf, [builder.shl(j, c64(4))]), v16.as_pointer()), align=4)
+            return builder.call(fma, [pj, xs, acc])
+
+        accs = [cgutils.alloca_once(builder, v16) for _ in range(4)]
+        builder.store(builder.load(hv, align=4), accs[0])
+        for a in accs[1:]:
+            builder.store(ir.Constant(v16, [0.0] * 16), a)
+        n4 = builder.lshr(s_, c64(2))
+        with cgutils.for_range(builder, n4) as loop:
+            j = builder.shl(loop.index, c64(2))
+            for q in range(4):
+                builder.store(term(builder.add(j, c64(q)), builder.load(accs[q])), accs[q])
+        rem = builder.and_(s_, c64(3))
+        base = builder.shl(n4, c64(2))
+        with cgutils.for_range(builder, rem) as loop:
+            builder.store(term(builder.add(base, loop.index), builder.load(accs[0])), accs[0])
+        acc = builder.fadd(builder.fadd(builder.load(accs[0]), builder.load(accs[1])),
+                           builder.fadd(builder.load(accs[2]), builder.load(accs[3])))
+        vmax = lambda a, b: builder.select(builder.fcmp_ordered(">", a, b), a, b)
+        half = lambda v, n, lo: builder.shuffle_vector(v, ir.Constant(v.type, ir.Undefined),
+                                                      ir.Constant(ir.VectorType(i32, n), list(range(lo, lo + n))))
+        h8 = vmax(half(acc, 8, 0), half(acc, 8, 8))
+        h4 = vmax(half(h8, 4, 0), half(h8, 4, 4))
+        h2 = vmax(half(h4, 2, 0), half(h4, 2, 2))
+        m = vmax(builder.extract_element(h2, ir.Constant(i32, 0)), builder.extract_element(h2, ir.Constant(i32, 1)))
+        ms = builder.shuffle_vector(builder.insert_element(und, m, ir.Constant(i32, 0)), und, zero_mask)
+        bits = builder.bitcast(builder.fcmp_ordered("==", acc, ms), ir.IntType(16))
+        cttz = cgutils.get_or_insert_function(builder.module, ir.FunctionType(ir.IntType(16), [ir.IntType(16), ir.IntType(1)]),
+                                              "llvm.cttz.i16")
+        idx = builder.zext(builder.call(cttz, [bits, ir.Constant(ir.IntType(1), 0)]), i64)
+        return builder.select(builder.icmp_unsigned(">", idx, c64(15)), c64(15), idx)
+    return sig, codegen
+
+
+@njit(cache=True)
+def _encode16(x, Pt, hb, rows):
+    """_encode for K = 16 with the vector kernel: Pt [C, s, 16] and hb [C, 16] contiguous, x contiguous float32."""
+    C, s = Pt.shape[0], Pt.shape[1]
+    pa = Pt.ctypes.data; ha = hb.ctypes.data; xa = x.ctypes.data
+    for c in range(C):
+        rows[c] = c * 16 + _enc_block(pa + c * s * 64, ha + c * 64, xa + c * s * 4, s)
+
+
+@njit(cache=True)
+def _enc(x, Pt, hb, rows, sc):
+    """table rows of the nearest prototypes: the vector kernel for 16 prototypes, the plain loops otherwise."""
+    if Pt.shape[2] == 16:
+        _encode16(x, Pt, hb, rows)
+    else:
+        _encode(x, Pt, hb, rows, sc)
 
 
 @njit(cache=True)
@@ -159,7 +239,7 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
             if s_enc:
                 _fake_rows(rows, C, K, t + l)
             else:
-                _encode(x, qP[l], qhb[l], rows, ksc)
+                _enc(x, qP[l], qhb[l], rows, ksc)
             if record:
                 for c in range(C):
                     rec[l, 0, c] = rows[c]
@@ -189,7 +269,7 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
             if s_enc:
                 _fake_rows(rows, C, K, t + l + 1)
             else:
-                _encode(a, oP[l], ohb[l], rows, ksc)
+                _enc(a, oP[l], ohb[l], rows, ksc)
             if record:
                 for c in range(C):
                     rec[l, 1, c] = rows[c]
@@ -208,7 +288,7 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
             if s_enc:
                 _fake_rows(rows, C, K, t + l + 2)
             else:
-                _encode(x, f1P[l], f1hb[l], rows, ksc)
+                _enc(x, f1P[l], f1hb[l], rows, ksc)
             nr = C
             if flags[4] == 2:
                 _pair_rows(rows, C, K)
@@ -225,7 +305,7 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
                 if s_enc:
                     _fake_rows(rows, C, K, t + l + 2)
                 else:
-                    _encode(x, f1P[l], f1hb[l], rows, ksc)
+                    _enc(x, f1P[l], f1hb[l], rows, ksc)
                 if record:
                     for c in range(C):
                         rec[l, 2, c] = rows[c]
@@ -243,7 +323,7 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
                 if s_enc:
                     _fake_rows(rows, C, K, t + l + 3)
                 else:
-                    _encode(u, f2P[l], f2hb[l], rows, ksc)
+                    _enc(u, f2P[l], f2hb[l], rows, ksc)
                 if record:
                     for c in range(C):
                         rec[l, 3, c] = rows[c]
