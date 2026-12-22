@@ -426,10 +426,18 @@ def _cand_scores_v(EC, idx, val, K, cand, m, zc):
     different rows. Used by the 'hybrid' head, which never needs a whole row of a unit. EC float32 or int8."""
     for c in range(m):
         row = EC[cand[c]]
-        z = _F0
-        for j in range(K):
-            z += np.float32(row[idx[j]]) * val[j]
-        zc[c] = z
+        z0 = _F0; z1 = _F0; z2 = _F0; z3 = _F0           # four accumulators in a fixed order: the additions of one
+        j = 0                                            # chain would each wait for the previous one
+        while j + 4 <= K:
+            z0 += np.float32(row[idx[j]]) * val[j]
+            z1 += np.float32(row[idx[j + 1]]) * val[j + 1]
+            z2 += np.float32(row[idx[j + 2]]) * val[j + 2]
+            z3 += np.float32(row[idx[j + 3]]) * val[j + 3]
+            j += 4
+        while j < K:
+            z0 += np.float32(row[idx[j]]) * val[j]
+            j += 1
+        zc[c] = (z0 + z1) + (z2 + z3)
 
 
 # ------------------------------------------------------------------------------------------ batch kernels
