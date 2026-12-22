@@ -1,16 +1,16 @@
 """q9: check grade files against the batch files WITHOUT the key (worker q9).
 
-  python experiments/q9_check_grades.py [prefix=grades]
-For every results/q9_blind/<prefix>_XX.jsonl: every item id of batch_XX.txt graded exactly once, scores in 1..5
+  python experiments/q9_check_grades.py [prefix=grades] [dir=results/q9_blind]
+For every <dir>/<prefix>_XX.jsonl: every item id of batch_XX.txt graded exactly once, scores in 1..5
 (g may be null only together with c = p = 1). Prints counts only.
 """
 import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = dict(prefix="grades")
+A = dict(prefix="grades", dir="results/q9_blind")
 for kv in sys.argv[1:]:
     k, v = kv.split("=", 1); A[k] = v
-D = os.path.join(ROOT, "results", "q9_blind")
+D = os.path.join(ROOT, A["dir"])
 done = 0
 for fp in sorted(glob.glob(os.path.join(D, f"{A['prefix']}_[0-9][0-9].jsonl"))):
     b = fp[-8:-6]
