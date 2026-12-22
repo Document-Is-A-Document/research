@@ -1,0 +1,58 @@
+{
+ "name": "t_sel_f05_lag2",
+ "args": {
+  "split": "test",
+  "K": "1024",
+  "f": 0.05,
+  "sel": "sticky",
+  "W": 1024,
+  "bb": 0.0,
+  "seed": 0,
+  "reset": 1,
+  "block": 64,
+  "corpus": "wt103",
+  "keep": 2.0,
+  "limit": 0,
+  "hold": 0,
+  "lag": 2
+ },
+ "machine": "cloud CPU child container, not target hardware (seconds only; bits are hardware-independent)",
+ "index_tokens": 107764627,
+ "shards": 1135,
+ "positions_scored": 321514,
+ "bits_per_token": 5.550537121453307,
+ "frac_hit_level": {
+  "0": 7.46468271988156e-05,
+  "1": 0.07122240400106994,
+  "2": 0.2635779468390179,
+  "3": 0.26975186150525327,
+  "4": 0.15946117431900322,
+  "5": 0.23591196650845686
+ },
+ "budget_tokens": 5388231.350000001,
+ "backbone_tokens": 0,
+ "mean_loaded_tokens": 5329954.153861465,
+ "mean_loaded_fraction": 0.0494592177622576,
+ "mean_shards_loaded": 50.888734076433124,
+ "mean_shards_loaded_new_per_block_after_first": 1.3255026876368703,
+ "mean_tokens_loaded_new_per_block_after_first": 131796.55783396377,
+ "frac_blocks_with_any_load_after_first": 0.28190324507266573,
+ "engine_stats": {
+  "tokens_inserted": 750682731,
+  "tokens_deleted": 335136350,
+  "rebuilds": 77
+ },
+ "final_table_entries": {
+  "g5": 4547094,
+  "g4": 3873893,
+  "g3": 2493212,
+  "g2": 726420,
+  "g1": 8020,
+  "ctx5": 3874097,
+  "ctx4": 2493252,
+  "ctx3": 726428,
+  "ctx2": 8020
+ },
+ "engine_table_bytes": 1275265280,
+ "seconds": 388.8
+}

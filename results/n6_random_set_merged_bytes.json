@@ -1,0 +1,32 @@
+{
+ "note": "successor tables (14 bytes per row) of a fixed random set of shards (rseed 0, K=1024) stored as ONE merged table: the RAM of an unpaged small index",
+ "sets": {
+  "0.01": {
+   "tokens": 1064987,
+   "merged_table_bytes": 23865226,
+   "rows": [
+    259243,
+    622264,
+    823152
+   ]
+  },
+  "0.05": {
+   "tokens": 5316182,
+   "merged_table_bytes": 101595074,
+   "rows": [
+    779894,
+    2582889,
+    3894008
+   ]
+  },
+  "0.2": {
+   "tokens": 21122795,
+   "merged_table_bytes": 339669358,
+   "rows": [
+    1857324,
+    8158039,
+    14246734
+   ]
+  }
+ }
+}

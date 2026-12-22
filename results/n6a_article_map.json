@@ -1,0 +1,44 @@
+{
+ "note": "article = level-1 heading line with empty lines around it; offsets are token positions in data/tok/wt103_bpe8k_<split>.npy",
+ "splits": {
+  "test": {
+   "tokens": 321519,
+   "identical_to_saved_stream": true,
+   "articles": 60,
+   "tokens_before_first_article": 0,
+   "article_tokens_min_median_mean_max": [
+    576,
+    3556.0,
+    5358.65,
+    18691
+   ],
+   "seconds": 0.2
+  },
+  "validation": {
+   "tokens": 281272,
+   "identical_to_saved_stream": true,
+   "articles": 60,
+   "tokens_before_first_article": 0,
+   "article_tokens_min_median_mean_max": [
+    952,
+    3565.5,
+    4687.866666666667,
+    23558
+   ],
+   "seconds": 0.1
+  },
+  "train": {
+   "tokens": 134705784,
+   "identical_to_saved_stream": true,
+   "articles": 28472,
+   "tokens_before_first_article": 0,
+   "article_tokens_min_median_mean_max": [
+    78,
+    3520.0,
+    4731.166900814836,
+    36044
+   ],
+   "seconds": 63.4
+  }
+ }
+}

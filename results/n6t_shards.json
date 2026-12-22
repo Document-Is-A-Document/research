@@ -1,0 +1,22 @@
+{
+ "corpus": "TinyStories (clean), 8k BPE",
+ "index_tokens": 200000000,
+ "stories_in_index": 923305,
+ "lsa_rank": 128,
+ "seed": 0,
+ "shards": 1070,
+ "requested": 1024,
+ "shard_tokens_min_median_mean_max": [
+  5640,
+  172126.0,
+  186915.8878504673,
+  487651
+ ],
+ "stories_per_shard_min_median_max": [
+  32,
+  808.5,
+  2713
+ ],
+ "selector_bytes": 4774912,
+ "seconds": 123.2
+}
