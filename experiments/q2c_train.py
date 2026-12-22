@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 RUN = sys.argv[1]
 A = dict(tok="w8k", tail="count", d=128, L=2, m=64, order=4, T=128, tokens=4e7, seed=0, lr=3e-3, bs=64, threads=2, prior=1,
-         eval_only=0, tailK=129, machine="unlabelled")
+         eval_only=0, tailK=129, save_every=250, die_at=-1, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -119,8 +119,9 @@ def evaluate(arr, limit=0):
     if covered < n:                                         # tail: one more window, only the uncovered positions scored
         starts.append(n - T); lo_of[n - T] = covered - (n - T)
     outs = [np.zeros(n) for _ in range(7)]
-    for b in range(0, len(starts), 128):
-        st = starts[b:b + 128]
+    EB = 128 if COUNT else max(8, 128 * 8192 // V)          # the neural tail forms [windows, T, V] tensors
+    for b in range(0, len(starts), EB):
+        st = starts[b:b + EB]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
         res = logp(x, y)
         res = (res[0].double(), (res[1] == y).double(), (res[2] == y).double()) + tuple(r.double() for r in res[3:])
@@ -178,7 +179,30 @@ if int(A["eval_only"]):
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+# ---- exact resume after an interruption (the container was restarted once in the middle of two runs) -------------------
+state_path = ckpt[:-3] + ".state.pt"
+SAME = lambda a, b: all(a.get(k) == b.get(k) for k in set(a) | set(b) if k not in ("machine", "threads", "eval_only", "die_at", "save_every"))
+s0, el0 = 0, 0.0
+if steps and os.path.exists(state_path):
+    st = torch.load(state_path, map_location="cpu", weights_only=False)
+    if SAME(st["args"], A):
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); g.set_state(st["gen"])
+        s0, run, el0, R["curve"] = st["step"], st["run"], st["seconds"], st["curve"]
+        R["resumed_at_steps"] = st.get("resumed_at_steps", []) + [s0]
+        print("resumed at step", s0, flush=True)
+    del st
+
+
+def save_state(next_step):
+    tmp = state_path + ".tmp"
+    torch.save({"args": A, "step": next_step, "model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "run": run,
+                "seconds": el0 + time.time() - t0, "curve": R["curve"], "resumed_at_steps": R.get("resumed_at_steps", [])}, tmp)
+    os.replace(tmp, state_path)
+
+
+for s in range(s0, steps):
+    if s == int(A["die_at"]):
+        os._exit(3)                                         # test hook: simulate an interruption
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
@@ -190,7 +214,7 @@ for s in range(steps):
     opt.step()
     run = loss.item() if s == 0 else 0.98 * run + 0.02 * loss.item()
     if s % 250 == 0 or s == steps - 1:
-        el = time.time() - t0
+        el = el0 + time.time() - t0
         row = {"step": s, "tokens": (s + 1) * BS * T, "train_bits": run / math.log(2), "seconds": el}
         if s == 0:                                          # leak check (M17): bits per BYTE of this batch vs held-out text
             row["train_bits_per_byte_this_batch"] = float(loss.item() * BS * T / math.log(2) / toklen[y.numpy()].sum())
@@ -202,9 +226,13 @@ for s in range(steps):
         json.dump(R, open(out_path, "w"), indent=1)
     if s % 1000 == 999:
         torch.save(model.state_dict(), ckpt)                # so a run cut short by the deadline can still be evaluated
+    if (s + 1) % int(A["save_every"]) == 0 and s + 1 < steps:
+        save_state(s + 1)
 if steps:
-    R["train_seconds"] = time.time() - t0
+    R["train_seconds"] = el0 + time.time() - t0
     torch.save(model.state_dict(), ckpt)
+    if os.path.exists(state_path):
+        os.remove(state_path)
 R["machine"] = A["machine"]
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_length"] = model.off.tolist()
 t1 = time.time()

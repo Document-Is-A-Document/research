@@ -56,3 +56,33 @@ def decoder(name):
         base = [int(j) for i in ids for j in pt.str_to_ids(tk.id_to_token(int(i)))]
         return ref.decode(base, skip_special_tokens=False)
     return dec
+
+
+def _byte_level_table():
+    """GPT-2 byte-level alphabet: character -> byte value (the inverse of the ByteLevel pre-tokenizer's mapping)."""
+    bs = list(range(ord("!"), ord("~") + 1)) + list(range(ord("\xa1"), ord("\xac") + 1)) + list(range(ord("\xae"), ord("\xff") + 1))
+    cs = bs[:]
+    n = 0
+    for b in range(256):
+        if b not in bs:
+            bs.append(b); cs.append(256 + n); n += 1
+    return {chr(c): b for b, c in zip(bs, cs)}
+
+
+def token_bytes(name):
+    """the UTF-8 bytes of every token id (b"" for the separator)."""
+    from tokenizers import Tokenizer
+    M = meta(name)
+    tab = _byte_level_table()
+    conv = lambda s: bytes(tab[c] for c in s)
+    tk = Tokenizer.from_file(os.path.join(TOK, f"q2_{name}_tokenizer.json"))
+    if M["kind"] != "phrase":
+        out = [conv(tk.id_to_token(i)) for i in range(M["vocab"])]
+    else:
+        import phrase_tok as pt
+        ref = Tokenizer.from_file(os.path.join(TOK, "ts_bpe8k_tokenizer.json"))
+        rb = [conv(ref.id_to_token(i)) if i != M["sep_id"] else b"" for i in range(ref.get_vocab_size())]
+        out = [b"".join(rb[j] for j in pt.str_to_ids(tk.id_to_token(i))) for i in range(M["vocab"])]
+    out[M["sep_id"]] = b""
+    assert [len(b) for b in out] == toklen(name).tolist()
+    return out

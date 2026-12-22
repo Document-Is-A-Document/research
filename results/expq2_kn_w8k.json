@@ -48,7 +48,7 @@
     "2": 1709313,
     "1": 8017
    },
-   "build_seconds": 134.40896677970886,
+   "build_seconds": 139.14479064941406,
    "discounts": {
     "5": 0.717417039244053,
     "4": 0.7790772849943421,
@@ -71,7 +71,7 @@
     "bits_per_token_excl_first_token": 3.45827804252061,
     "bits_per_byte_excl_first_token": 0.8145828788985969
    },
-   "peak_rss_gb_so_far": 9.610728
+   "peak_rss_gb_so_far": 9.482872
   }
  },
  "index": {
@@ -89,7 +89,22 @@
    "seconds": 105.69788193702698,
    "peak_rss_gb_so_far": 8.577376,
    "equals_cached_reference_index_of_06c": true
+  },
+  "5": {
+   "order": 5,
+   "index_bytes": 1910229344,
+   "bytes_per_index_token": 9.55114672,
+   "bytes_per_index_text_byte": 2.3159152605778064,
+   "successor_entries_by_context_length": [
+    1709313,
+    12331921,
+    36723478,
+    68620611
+   ],
+   "tokens_in_unigram_list": 8017,
+   "seconds": 143.59979152679443,
+   "peak_rss_gb_so_far": 9.482872
   }
  },
- "seconds_last_call": 242.87222504615784
+ "seconds_last_call": 143.7317590713501
 }
