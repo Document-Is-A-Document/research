@@ -25,7 +25,7 @@ model = load_causal_lm(os.path.join(ROOT, model_dir), torch.float32)
 P = json.load(open(os.path.join(ROOT, "data", "x1", "prompts.json")))["workloads"]
 from transformers import AutoTokenizer  # noqa: E402
 tok = AutoTokenizer.from_pretrained(os.path.join(ROOT, model_dir))
-text = "\n".join(it["user"] for it in P["canitedit"]["store"][:8])
+text = "\n".join(it["user"] for it in P["canitedit"]["store"][:40])
 ids = tok(text, add_special_tokens=False)["input_ids"]
 filler = ids[2000:2200]
 R = {"model": name, "machine": OPT["machine"], "rounds": int(OPT["rounds"]), "load_average_at_start": os.getloadavg(),

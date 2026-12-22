@@ -1,0 +1,61 @@
+{
+ "note": "arms of results/x1_arms.json (run in the real loop on 50 prompts per workload) plus sync_k64_kweak1, chosen in a third development round (experiments/x1d3_policy_dev_cost.py, development prompts only) as the cheapest rule under the measured, non-linear cost of a verification pass on this CPU; it is replayed on all test prompts and run in the quiet-machine loops (03c), not in the 50-prompt loop",
+ "arms": {
+  "context_k16": {
+   "mode": "longest",
+   "k": 16,
+   "use_store": false
+  },
+  "self+context_k16": {
+   "mode": "longest",
+   "k": 16,
+   "use_store": true
+  },
+  "sync+self_k64": {
+   "mode": "sync",
+   "k": 64,
+   "first": "rep",
+   "fallback": "ins",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "store_min_n": 1,
+   "use_store": true
+  },
+  "sync_k32_kweak4": {
+   "mode": "sync",
+   "k": 32,
+   "kweak": 4,
+   "first": "rep",
+   "fallback": "none",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "use_store": false
+  },
+  "sync2+self_k64": {
+   "mode": "sync",
+   "k": 64,
+   "first": "rep",
+   "fallback": "rep",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "chain": 8,
+   "store_min_n": 2,
+   "fwd_bonus": 16,
+   "use_store": true
+  },
+  "sync_k64_kweak1": {
+   "mode": "sync",
+   "k": 64,
+   "kweak": 1,
+   "first": "rep",
+   "fallback": "none",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "use_store": false
+  }
+ }
+}

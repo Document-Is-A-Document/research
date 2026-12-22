@@ -186,6 +186,26 @@ def summary():
                                 "prompts_added_in_extra_pass": sum(bool(x["arms"][a].get("added_in_extra_pass")) for x in rs),
                                 "extra_pass_greedy_identical_to_first_greedy": sum(bool(x["arms"][a]["greedy_ref"]["identical_to_first_greedy_run"]) for x in rs if x["arms"][a].get("greedy_ref")),
                                 "draft_seconds_share": sum(x["arms"][a]["draft_seconds"] for x in rs) / sum(x["arms"][a]["wall_seconds"] for x in rs)}
+        if loop:
+            # cost of a verification pass in the loop, by number of drafted positions, relative to this prompt's plain-greedy
+            # one-token pass (first passes, which read the prompt, are left out)
+            bins = [(0, 0), (1, 2), (3, 4), (5, 8), (9, 16), (17, 32), (33, 64)]
+            acc = {b: [] for b in bins}
+            for r in loop:
+                g1 = float(np.mean(r["greedy"]["pass_seconds"][1:])) if len(r["greedy"]["pass_seconds"]) > 1 else None
+                if not g1:
+                    continue
+                for a, ra in r["arms"].items():
+                    g_ref = ra.get("greedy_ref")
+                    gg = float(np.mean(g_ref["pass_seconds"][1:])) if g_ref and len(g_ref["pass_seconds"]) > 1 else g1
+                    for t, d in zip(ra["pass_seconds"][1:], ra["drafted_by_pass"][1:]):
+                        for b in bins:
+                            if b[0] <= d <= b[1]:
+                                acc[b].append((t / gg, d))
+            S["pass_cost_in_the_loop_by_drafted_positions"] = {
+                f"{b[0]}-{b[1]}": {"passes": len(v), "mean_drafted": float(np.mean([x[1] for x in v])), "mean_cost_in_one_token_passes": float(np.mean([x[0] for x in v])),
+                                   "alpha": (float(np.mean([x[0] for x in v])) - 1) / float(np.mean([x[1] for x in v])) if b[0] > 0 else None}
+                for b, v in acc.items() if v}
         R["workloads"][w] = S
         print(w, json.dumps({k: v for k, v in S.items() if k != "arms"})[:400])
         for a, v in S["arms"].items():

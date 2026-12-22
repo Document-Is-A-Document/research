@@ -1,5 +1,5 @@
 {
- "note": "the three copy-pointer arms of results/x1_arms.json, for experiments/03c_speculative_loop.py arms= (the two baseline arms are 03c's own configurations)",
+ "note": "arms for the quiet-machine runs of experiments/03c_speculative_loop.py (arms=): the copy-pointer arms and two baselines at k = 64 (03c's own configurations are the baselines at k = 16)",
  "arms": {
   "sync+self_k64": {
    "mode": "sync",
@@ -35,6 +35,22 @@
    "store_min_n": 2,
    "fwd_bonus": 16,
    "use_store": true
+  },
+  "sync_k64_kweak1": {
+   "mode": "sync",
+   "k": 64,
+   "kweak": 1,
+   "first": "rep",
+   "fallback": "none",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "use_store": false
+  },
+  "context_k64": {
+   "mode": "longest",
+   "k": 64,
+   "use_store": false
   }
  }
 }

@@ -1,0 +1,3829 @@
+{
+ "cost_curve": {
+  "drafted": [
+   0.0,
+   1.2467532467532467,
+   3.990234375,
+   6.510344827586207,
+   15.681113320079524,
+   29.58421052631579,
+   59.82444852941177
+  ],
+  "one_token_passes": [
+   1.0,
+   1.3218764439965975,
+   2.3318106191802546,
+   2.9880433084507643,
+   3.107289039816828,
+   3.4959445070914144,
+   4.7832815812651095
+  ]
+ },
+ "rows": [
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.805956678700362,
+    "drafted_per_pass": 20.449458483754512,
+    "predicted_speedup": 4.791024895281696
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.501831501831504,
+    "drafted_per_pass": 42.582417582417584,
+    "predicted_speedup": 7.791025163009853
+   },
+   "score": 6.109582270151236
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.657497781721384,
+    "drafted_per_pass": 19.9698314108252,
+    "predicted_speedup": 4.821232243021459
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.238907849829353,
+    "drafted_per_pass": 39.382252559726965,
+    "predicted_speedup": 7.59708024224007
+   },
+   "score": 6.052048266224347
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.902372262773723,
+    "drafted_per_pass": 21.425182481751825,
+    "predicted_speedup": 4.570987237015573
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.56985294117647,
+    "drafted_per_pass": 42.74264705882353,
+    "predicted_speedup": 7.7999502498436755
+   },
+   "score": 5.971052925690064
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.902372262773723,
+    "drafted_per_pass": 21.425182481751825,
+    "predicted_speedup": 4.570987237015573
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.56985294117647,
+    "drafted_per_pass": 42.74264705882353,
+    "predicted_speedup": 7.7999502498436755
+   },
+   "score": 5.971052925690064
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.853901996370237,
+    "drafted_per_pass": 20.961887477313976,
+    "predicted_speedup": 4.570955468735052
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.501831501831504,
+    "drafted_per_pass": 42.58974358974359,
+    "predicted_speedup": 7.7848249762135255
+   },
+   "score": 5.965240003400404
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.821880650994576,
+    "drafted_per_pass": 18.928571428571427,
+    "predicted_speedup": 4.777103913650468
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.3573883161512,
+    "drafted_per_pass": 39.09278350515464,
+    "predicted_speedup": 7.3521889107598755
+   },
+   "score": 5.926396073457171
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.984346224677717,
+    "drafted_per_pass": 19.484346224677715,
+    "predicted_speedup": 4.674098454354003
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.638376383763838,
+    "drafted_per_pass": 42.36531365313653,
+    "predicted_speedup": 7.46157876729968
+   },
+   "score": 5.905603591782645
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.703835860838536,
+    "drafted_per_pass": 20.583407671721677,
+    "predicted_speedup": 4.529008759736508
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.3573883161512,
+    "drafted_per_pass": 39.78350515463917,
+    "predicted_speedup": 7.5088689588520925
+   },
+   "score": 5.831614981319899
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.101679104477611,
+    "drafted_per_pass": 20.66231343283582,
+    "predicted_speedup": 4.234549868318554
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.70740740740741,
+    "drafted_per_pass": 42.52962962962963,
+    "predicted_speedup": 7.465999654581585
+   },
+   "score": 5.6227349087588
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.101679104477611,
+    "drafted_per_pass": 20.66231343283582,
+    "predicted_speedup": 4.234549868318554
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.70740740740741,
+    "drafted_per_pass": 42.52962962962963,
+    "predicted_speedup": 7.465999654581585
+   },
+   "score": 5.6227349087588
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.051020408163266,
+    "drafted_per_pass": 20.33951762523191,
+    "predicted_speedup": 4.225747338278368
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.638376383763838,
+    "drafted_per_pass": 42.38007380073801,
+    "predicted_speedup": 7.448393445279191
+   },
+   "score": 5.610261025642085
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.766766766766766,
+    "drafted_per_pass": 37.230230230230234,
+    "predicted_speedup": 4.003985311946669
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.855203619909503,
+    "drafted_per_pass": 61.90497737556561,
+    "predicted_speedup": 7.8170586845451515
+   },
+   "score": 5.594585610708262
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.042632066728451,
+    "drafted_per_pass": 17.755329008341057,
+    "predicted_speedup": 4.521753187985939
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.47750865051903,
+    "drafted_per_pass": 39.50865051903114,
+    "predicted_speedup": 6.757375488996262
+   },
+   "score": 5.527674389812311
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.886156648451731,
+    "drafted_per_pass": 19.993624772313296,
+    "predicted_speedup": 4.170683537149961
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.47750865051903,
+    "drafted_per_pass": 39.62629757785467,
+    "predicted_speedup": 7.136454080984893
+   },
+   "score": 5.455629344923494
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.204716981132075,
+    "drafted_per_pass": 18.583962264150944,
+    "predicted_speedup": 4.270103991857753
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.847014925373134,
+    "drafted_per_pass": 42.66044776119403,
+    "predicted_speedup": 6.7653987371351825
+   },
+   "score": 5.374844756265091
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.118691588785047,
+    "drafted_per_pass": 18.111214953271027,
+    "predicted_speedup": 4.190776967398687
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.97508896797153,
+    "drafted_per_pass": 38.33451957295374,
+    "predicted_speedup": 6.544375203025578
+   },
+   "score": 5.236985475142613
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.396729776247849,
+    "drafted_per_pass": 14.444061962134251,
+    "predicted_speedup": 4.251761738835821
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.61513157894737,
+    "drafted_per_pass": 26.105263157894736,
+    "predicted_speedup": 6.340763314679234
+   },
+   "score": 5.192245646766625
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.26164267569856,
+    "drafted_per_pass": 14.082980524978831,
+    "predicted_speedup": 4.275534820508146
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.589506172839506,
+    "drafted_per_pass": 24.425925925925927,
+    "predicted_speedup": 6.211703991256693
+   },
+   "score": 5.153480058107086
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.96629213483146,
+    "drafted_per_pass": 48.0,
+    "predicted_speedup": 3.513447694492779
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.639593908629443,
+    "drafted_per_pass": 80.2994923857868,
+    "predicted_speedup": 7.452767484561295
+   },
+   "score": 5.117119183312289
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.484347826086957,
+    "drafted_per_pass": 15.128695652173914,
+    "predicted_speedup": 4.077569473601553
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.66996699669967,
+    "drafted_per_pass": 26.194719471947195,
+    "predicted_speedup": 6.346673671779394
+   },
+   "score": 5.08714092815978
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.484347826086957,
+    "drafted_per_pass": 15.128695652173914,
+    "predicted_speedup": 4.077569473601553
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.66996699669967,
+    "drafted_per_pass": 26.194719471947195,
+    "predicted_speedup": 6.346673671779394
+   },
+   "score": 5.08714092815978
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.41846419327006,
+    "drafted_per_pass": 13.645383951682485,
+    "predicted_speedup": 4.2496296397567725
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.735202492211839,
+    "drafted_per_pass": 24.345794392523363,
+    "predicted_speedup": 6.081843720583616
+   },
+   "score": 5.083855165065263
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.440311418685122,
+    "drafted_per_pass": 14.901384083044983,
+    "predicted_speedup": 4.077544193619807
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.61513157894737,
+    "drafted_per_pass": 26.111842105263158,
+    "predicted_speedup": 6.3366559526477095
+   },
+   "score": 5.083108762035793
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.566286215978929,
+    "drafted_per_pass": 14.08252853380158,
+    "predicted_speedup": 4.16792094852726
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.780730897009967,
+    "drafted_per_pass": 26.099667774086377,
+    "predicted_speedup": 6.156505649517545
+   },
+   "score": 5.065553164892319
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.806030150753768,
+    "drafted_per_pass": 32.801005025125626,
+    "predicted_speedup": 4.237072017815169
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.776951672862452,
+    "drafted_per_pass": 66.67657992565056,
+    "predicted_speedup": 5.996779082665626
+   },
+   "score": 5.040712732162174
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.303829787234042,
+    "drafted_per_pass": 14.638297872340425,
+    "predicted_speedup": 4.0441314847925955
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.686335403726709,
+    "drafted_per_pass": 24.695652173913043,
+    "predicted_speedup": 6.152605994742776
+   },
+   "score": 4.988180792319272
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 1,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.885511651469098,
+    "drafted_per_pass": 33.50759878419453,
+    "predicted_speedup": 4.142373946983526
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.847014925373134,
+    "drafted_per_pass": 66.93283582089552,
+    "predicted_speedup": 6.000224527066134
+   },
+   "score": 4.985496340081928
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.283539486203615,
+    "drafted_per_pass": 19.43196955280685,
+    "predicted_speedup": 3.8631465588815295
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.35249042145594,
+    "drafted_per_pass": 42.111111111111114,
+    "predicted_speedup": 6.405892491502461
+   },
+   "score": 4.9746257683480835
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.079545454545455,
+    "drafted_per_pass": 31.886363636363637,
+    "predicted_speedup": 4.202219862802573
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.917602996254683,
+    "drafted_per_pass": 66.61797752808988,
+    "predicted_speedup": 5.81105749617971
+   },
+   "score": 4.941592985499126
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.336842105263157,
+    "drafted_per_pass": 20.392344497607656,
+    "predicted_speedup": 3.519608958580985
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.917602996254683,
+    "drafted_per_pass": 42.835205992509366,
+    "predicted_speedup": 6.7623702833930315
+   },
+   "score": 4.8786165078505555
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.336842105263157,
+    "drafted_per_pass": 20.392344497607656,
+    "predicted_speedup": 3.519608958580985
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.917602996254683,
+    "drafted_per_pass": 42.835205992509366,
+    "predicted_speedup": 6.7623702833930315
+   },
+   "score": 4.8786165078505555
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.274714828897338,
+    "drafted_per_pass": 20.181558935361217,
+    "predicted_speedup": 3.4996243995269345
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.847014925373134,
+    "drafted_per_pass": 42.690298507462686,
+    "predicted_speedup": 6.741301862280134
+   },
+   "score": 4.8571621840136165
+  },
+  {
+   "label": "baseline longest",
+   "use_store": false,
+   "params": {
+    "mode": "longest",
+    "k": 64
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.55877192982456,
+    "drafted_per_pass": 19.0359649122807,
+    "predicted_speedup": 3.811617359204493
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 29.14527027027027,
+    "predicted_speedup": 6.181925247689273
+   },
+   "score": 4.8541872221204
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.672888888888888,
+    "drafted_per_pass": 15.024,
+    "predicted_speedup": 3.814822664494698
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.836666666666666,
+    "drafted_per_pass": 26.19333333333333,
+    "predicted_speedup": 6.159514991524742
+   },
+   "score": 4.8474176003273595
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.672888888888888,
+    "drafted_per_pass": 15.024,
+    "predicted_speedup": 3.814822664494698
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.836666666666666,
+    "drafted_per_pass": 26.19333333333333,
+    "predicted_speedup": 6.159514991524742
+   },
+   "score": 4.8474176003273595
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.626878868258178,
+    "drafted_per_pass": 14.859416445623342,
+    "predicted_speedup": 3.8076771876893645
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.780730897009967,
+    "drafted_per_pass": 26.11295681063123,
+    "predicted_speedup": 6.147526564160001
+   },
+   "score": 4.838160462310692
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 2,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.174139728884255,
+    "drafted_per_pass": 32.746611053180395,
+    "predicted_speedup": 3.994350465017125
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.98872180451128,
+    "drafted_per_pass": 66.88345864661655,
+    "predicted_speedup": 5.809731896840618
+   },
+   "score": 4.817271562178132
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.619257950530036,
+    "drafted_per_pass": 13.243816254416961,
+    "predicted_speedup": 4.046356150215378
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.883647798742139,
+    "drafted_per_pass": 24.70754716981132,
+    "predicted_speedup": 5.699650314915286
+   },
+   "score": 4.802375985471617
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.257115749525617,
+    "drafted_per_pass": 24.297912713472485,
+    "predicted_speedup": 3.613834052172296
+   },
+   "wikifix": {
+    "tokens_per_pass": 20.043650793650794,
+    "drafted_per_pass": 36.11904761904762,
+    "predicted_speedup": 6.3579961501795825
+   },
+   "score": 4.793406199259493
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.652549019607843,
+    "drafted_per_pass": 10.186666666666667,
+    "predicted_speedup": 4.020390932594066
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.651351351351352,
+    "drafted_per_pass": 16.605405405405406,
+    "predicted_speedup": 5.677812906039951
+   },
+   "score": 4.777763862353243
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.546017014694509,
+    "drafted_per_pass": 9.902552204176335,
+    "predicted_speedup": 4.0476745648011665
+   },
+   "wikifix": {
+    "tokens_per_pass": 12.951282051282051,
+    "drafted_per_pass": 15.751282051282052,
+    "predicted_speedup": 5.569707062054608
+   },
+   "score": 4.748090311743434
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.476976542137272,
+    "drafted_per_pass": 14.624674196350998,
+    "predicted_speedup": 3.7629120816911272
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.83385579937304,
+    "drafted_per_pass": 24.73667711598746,
+    "predicted_speedup": 5.933467282423298
+   },
+   "score": 4.725157745869407
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.725257323832146,
+    "drafted_per_pass": 10.66825019794141,
+    "predicted_speedup": 3.8715580417049167
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.688346883468835,
+    "drafted_per_pass": 16.653116531165313,
+    "predicted_speedup": 5.682551510613806
+   },
+   "score": 4.690450724431427
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.725257323832146,
+    "drafted_per_pass": 10.66825019794141,
+    "predicted_speedup": 3.8715580417049167
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.688346883468835,
+    "drafted_per_pass": 16.653116531165313,
+    "predicted_speedup": 5.682551510613806
+   },
+   "score": 4.690450724431427
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.688731284475965,
+    "drafted_per_pass": 10.575256107171,
+    "predicted_speedup": 3.8649220051865827
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.651351351351352,
+    "drafted_per_pass": 16.61081081081081,
+    "predicted_speedup": 5.674519301374171
+   },
+   "score": 4.6831158982815095
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.758527827648114,
+    "drafted_per_pass": 13.978456014362656,
+    "predicted_speedup": 3.836424836849332
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.006734006734007,
+    "drafted_per_pass": 26.505050505050505,
+    "predicted_speedup": 5.705357340717686
+   },
+   "score": 4.678479945989935
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.110177404295051,
+    "drafted_per_pass": 19.788982259570496,
+    "predicted_speedup": 3.4489495101209835
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.5993031358885,
+    "drafted_per_pass": 40.31358885017421,
+    "predicted_speedup": 6.344003065595695
+   },
+   "score": 4.677621860015225
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.67059748427673,
+    "drafted_per_pass": 9.86556603773585,
+    "predicted_speedup": 3.9859743606670053
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.11948051948052,
+    "drafted_per_pass": 15.781818181818181,
+    "predicted_speedup": 5.4867095352267
+   },
+   "score": 4.67652472802623
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.793130990415335,
+    "drafted_per_pass": 10.202875399361023,
+    "predicted_speedup": 3.914004034913038
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.838356164383562,
+    "drafted_per_pass": 16.7013698630137,
+    "predicted_speedup": 5.551768589056003
+   },
+   "score": 4.661506694028087
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.703835860838536,
+    "drafted_per_pass": 13.912578055307762,
+    "predicted_speedup": 3.7933169073732977
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.346278317152105,
+    "drafted_per_pass": 24.766990291262136,
+    "predicted_speedup": 5.576657334300719
+   },
+   "score": 4.599350883856354
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.357749469214438,
+    "drafted_per_pass": 31.415074309978767,
+    "predicted_speedup": 3.911448690962243
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.132575757575758,
+    "drafted_per_pass": 67.15530303030303,
+    "predicted_speedup": 5.401055268431409
+   },
+   "score": 4.59629748379288
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.575310559006211,
+    "drafted_per_pass": 10.399068322981366,
+    "predicted_speedup": 3.834890201911363
+   },
+   "wikifix": {
+    "tokens_per_pass": 12.984575835475578,
+    "drafted_per_pass": 15.971722365038561,
+    "predicted_speedup": 5.500505323835287
+   },
+   "score": 4.59280240941598
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.325085324232083,
+    "drafted_per_pass": 15.327645051194539,
+    "predicted_speedup": 3.6141572703767637
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.735202492211839,
+    "drafted_per_pass": 21.2398753894081,
+    "predicted_speedup": 5.764462728711011
+   },
+   "score": 4.564392060371981
+  },
+  {
+   "label": "baseline longest",
+   "use_store": false,
+   "params": {
+    "mode": "longest",
+    "k": 32
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.762132060461416,
+    "drafted_per_pass": 12.650755767700876,
+    "predicted_speedup": 3.7164711131506434
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.914600550964188,
+    "drafted_per_pass": 18.12121212121212,
+    "predicted_speedup": 5.594886216405637
+   },
+   "score": 4.559959759102733
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.881260096930533,
+    "drafted_per_pass": 10.962843295638127,
+    "predicted_speedup": 3.604153683307972
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.876373626373626,
+    "drafted_per_pass": 16.752747252747252,
+    "predicted_speedup": 5.554215650316652
+   },
+   "score": 4.474175543491286
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.881260096930533,
+    "drafted_per_pass": 10.962843295638127,
+    "predicted_speedup": 3.604153683307972
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.876373626373626,
+    "drafted_per_pass": 16.752747252747252,
+    "predicted_speedup": 5.554215650316652
+   },
+   "score": 4.474175543491286
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.843247588424437,
+    "drafted_per_pass": 10.884244372990354,
+    "predicted_speedup": 3.5946349093254595
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.838356164383562,
+    "drafted_per_pass": 16.71232876712329,
+    "predicted_speedup": 5.544465804836338
+   },
+   "score": 4.4643398544046775
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.436170212765957,
+    "drafted_per_pass": 30.20019342359768,
+    "predicted_speedup": 3.209407700759271
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.153508771929825,
+    "drafted_per_pass": 44.19298245614035,
+    "predicted_speedup": 6.1148896233684376
+   },
+   "score": 4.430030908078591
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.843247588424437,
+    "drafted_per_pass": 9.915594855305466,
+    "predicted_speedup": 3.7764215538629204
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.257217847769029,
+    "drafted_per_pass": 16.141732283464567,
+    "predicted_speedup": 5.180255771806256
+   },
+   "score": 4.4229887577487625
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.292380952380952,
+    "drafted_per_pass": 21.814285714285713,
+    "predicted_speedup": 3.802638595299367
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.836666666666666,
+    "drafted_per_pass": 37.473333333333336,
+    "predicted_speedup": 5.099098687980633
+   },
+   "score": 4.403411117776255
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.84587488667271,
+    "drafted_per_pass": 15.063463281958295,
+    "predicted_speedup": 3.5168065596689173
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.47750865051903,
+    "drafted_per_pass": 27.017301038062282,
+    "predicted_speedup": 5.475785912578322
+   },
+   "score": 4.388311727384245
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.436170212765957,
+    "drafted_per_pass": 22.511605415860735,
+    "predicted_speedup": 3.000114084741212
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.426923076923078,
+    "drafted_per_pass": 42.30384615384615,
+    "predicted_speedup": 6.397718485406827
+   },
+   "score": 4.381082667364111
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.436170212765957,
+    "drafted_per_pass": 22.511605415860735,
+    "predicted_speedup": 3.000114084741212
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.426923076923078,
+    "drafted_per_pass": 42.30384615384615,
+    "predicted_speedup": 6.397718485406827
+   },
+   "score": 4.381082667364111
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.71304347826087,
+    "drafted_per_pass": 10.750197628458498,
+    "predicted_speedup": 3.5500581158039783
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.18798955613577,
+    "drafted_per_pass": 16.06266318537859,
+    "predicted_speedup": 5.365661873683103
+   },
+   "score": 4.364448588462085
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 4,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.468884120171674,
+    "drafted_per_pass": 32.648068669527895,
+    "predicted_speedup": 3.5265195996839536
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.20532319391635,
+    "drafted_per_pass": 67.44106463878327,
+    "predicted_speedup": 5.391435031804748
+   },
+   "score": 4.360390041049324
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 1,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.363723608445298,
+    "drafted_per_pass": 22.29270633397313,
+    "predicted_speedup": 3.7261888749778405
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.892976588628763,
+    "drafted_per_pass": 37.60535117056856,
+    "predicted_speedup": 5.101589601388256
+   },
+   "score": 4.359986974452511
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.354745925215724,
+    "drafted_per_pass": 22.511984659635665,
+    "predicted_speedup": 2.96934521786442
+   },
+   "wikifix": {
+    "tokens_per_pass": 19.35249042145594,
+    "drafted_per_pass": 42.172413793103445,
+    "predicted_speedup": 6.373440381875563
+   },
+   "score": 4.350280993138971
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.469618055555555,
+    "drafted_per_pass": 18.247395833333332,
+    "predicted_speedup": 3.313725479041308
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.006734006734007,
+    "drafted_per_pass": 24.511784511784512,
+    "predicted_speedup": 5.681405925161398
+   },
+   "score": 4.338965265012337
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.53763440860215,
+    "drafted_per_pass": 21.50537634408602,
+    "predicted_speedup": 3.774543243338658
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.006734006734007,
+    "drafted_per_pass": 37.56565656565657,
+    "predicted_speedup": 4.9876399759651395
+   },
+   "score": 4.338901101832699
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.793141592920353,
+    "drafted_per_pass": 58.8108407079646,
+    "predicted_speedup": 3.203247920960798
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.770408163265305,
+    "drafted_per_pass": 110.5561224489796,
+    "predicted_speedup": 5.832660422863464
+   },
+   "score": 4.3224365088694725
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.9648979591836735,
+    "drafted_per_pass": 10.463673469387755,
+    "predicted_speedup": 3.6008998948349697
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.030555555555555,
+    "drafted_per_pass": 17.155555555555555,
+    "predicted_speedup": 5.182478440789537
+   },
+   "score": 4.319905794392228
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.367924528301886,
+    "drafted_per_pass": 14.066037735849056,
+    "predicted_speedup": 3.7474611251958745
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.800546448087431,
+    "drafted_per_pass": 21.398907103825138,
+    "predicted_speedup": 4.934605183970135
+   },
+   "score": 4.300260584559745
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.878070973612376,
+    "drafted_per_pass": 15.576888080072793,
+    "predicted_speedup": 3.219621792582911
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 26.60810810810811,
+    "predicted_speedup": 5.7032034170350805
+   },
+   "score": 4.2851088678141505
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.878070973612376,
+    "drafted_per_pass": 15.576888080072793,
+    "predicted_speedup": 3.219621792582911
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 26.60810810810811,
+    "predicted_speedup": 5.7032034170350805
+   },
+   "score": 4.2851088678141505
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.142411642411643,
+    "drafted_per_pass": 78.84199584199584,
+    "predicted_speedup": 2.460285501205733
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.770408163265305,
+    "drafted_per_pass": 81.36224489795919,
+    "predicted_speedup": 7.422286075554975
+   },
+   "score": 4.273282440640814
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.142411642411643,
+    "drafted_per_pass": 78.84199584199584,
+    "predicted_speedup": 2.460285501205733
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.770408163265305,
+    "drafted_per_pass": 81.36224489795919,
+    "predicted_speedup": 7.422286075554975
+   },
+   "score": 4.273282440640814
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.821880650994576,
+    "drafted_per_pass": 15.464737793851718,
+    "predicted_speedup": 3.2028906465608604
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.006734006734007,
+    "drafted_per_pass": 26.531986531986533,
+    "predicted_speedup": 5.688210580836326
+   },
+   "score": 4.268338841402963
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.945439739413681,
+    "drafted_per_pass": 10.666938110749186,
+    "predicted_speedup": 3.5630765794176584
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.72554347826087,
+    "drafted_per_pass": 16.592391304347824,
+    "predicted_speedup": 5.097598696357704
+   },
+   "score": 4.261822911180393
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 1,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.42573402417962,
+    "drafted_per_pass": 14.387737478411054,
+    "predicted_speedup": 3.676471115677835
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.838356164383562,
+    "drafted_per_pass": 21.46301369863014,
+    "predicted_speedup": 4.936937942429194
+   },
+   "score": 4.260341505705252
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 2,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.622287968441814,
+    "drafted_per_pass": 22.16370808678501,
+    "predicted_speedup": 3.6059835376391565
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 37.70608108108108,
+    "predicted_speedup": 4.986663399696488
+   },
+   "score": 4.2404983347542125
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.566286215978929,
+    "drafted_per_pass": 14.114135206321334,
+    "predicted_speedup": 3.6893317397608762
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.99168975069252,
+    "drafted_per_pass": 21.548476454293628,
+    "predicted_speedup": 4.84703869521127
+   },
+   "score": 4.22875084417279
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.048403707518023,
+    "drafted_per_pass": 81.30690010298662,
+    "predicted_speedup": 2.4036600223896984
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.639593908629443,
+    "drafted_per_pass": 81.5989847715736,
+    "predicted_speedup": 7.370479840583792
+   },
+   "score": 4.2090530691166705
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.187382297551789,
+    "drafted_per_pass": 22.06779661016949,
+    "predicted_speedup": 2.9208966613713843
+   },
+   "wikifix": {
+    "tokens_per_pass": 18.10394265232975,
+    "drafted_per_pass": 39.69892473118279,
+    "predicted_speedup": 5.969817468701476
+   },
+   "score": 4.175789735286813
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 2,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.634513274336284,
+    "drafted_per_pass": 14.617699115044248,
+    "predicted_speedup": 3.529645992233037
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.030555555555555,
+    "drafted_per_pass": 21.619444444444444,
+    "predicted_speedup": 4.84611639704971
+   },
+   "score": 4.135828250633882
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.680604982206406,
+    "drafted_per_pass": 15.149466192170818,
+    "predicted_speedup": 3.1652968897587317
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.984177215189874,
+    "drafted_per_pass": 25.34493670886076,
+    "predicted_speedup": 5.402715983226929
+   },
+   "score": 4.1353597301755975
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.070306038047974,
+    "drafted_per_pass": 11.571546732837055,
+    "predicted_speedup": 3.326119636449872
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.514367816091953,
+    "drafted_per_pass": 17.93103448275862,
+    "predicted_speedup": 5.016748495108374
+   },
+   "score": 4.084887474669321
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.786359077231696,
+    "drafted_per_pass": 21.57973921765296,
+    "predicted_speedup": 3.5382823564539247
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.238907849829353,
+    "drafted_per_pass": 38.098976109215016,
+    "predicted_speedup": 4.703405266897847
+   },
+   "score": 4.0794577913145655
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.063636363636364,
+    "drafted_per_pass": 11.845454545454546,
+    "predicted_speedup": 3.053219778819083
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.069637883008356,
+    "drafted_per_pass": 17.214484679665738,
+    "predicted_speedup": 5.180701165736148
+   },
+   "score": 3.977162212856887
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.063636363636364,
+    "drafted_per_pass": 11.845454545454546,
+    "predicted_speedup": 3.053219778819083
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.069637883008356,
+    "drafted_per_pass": 17.214484679665738,
+    "predicted_speedup": 5.180701165736148
+   },
+   "score": 3.977162212856887
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.774280575539569,
+    "drafted_per_pass": 14.482014388489208,
+    "predicted_speedup": 3.442603418451887
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.188202247191011,
+    "drafted_per_pass": 22.047752808988765,
+    "predicted_speedup": 4.578359274421377
+   },
+   "score": 3.9700724538758654
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.017255546425638,
+    "drafted_per_pass": 11.791290057518488,
+    "predicted_speedup": 3.0370491909754302
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.030555555555555,
+    "drafted_per_pass": 17.177777777777777,
+    "predicted_speedup": 5.168326662723556
+   },
+   "score": 3.961876109840049
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.059424326833797,
+    "drafted_per_pass": 22.269266480965644,
+    "predicted_speedup": 3.106902404396906
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 30.00337837837838,
+    "predicted_speedup": 4.9478195650183885
+   },
+   "score": 3.9207642753776573
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.984346224677717,
+    "drafted_per_pass": 17.950276243093924,
+    "predicted_speedup": 2.7869655477305835
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.538194444444443,
+    "drafted_per_pass": 27.13888888888889,
+    "predicted_speedup": 5.469812134898702
+   },
+   "score": 3.90437933255996
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.984346224677717,
+    "drafted_per_pass": 17.950276243093924,
+    "predicted_speedup": 2.7869655477305835
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.538194444444443,
+    "drafted_per_pass": 27.13888888888889,
+    "predicted_speedup": 5.469812134898702
+   },
+   "score": 3.90437933255996
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.926091825307951,
+    "drafted_per_pass": 76.97872340425532,
+    "predicted_speedup": 2.632909630165788
+   },
+   "wikifix": {
+    "tokens_per_pass": 25.902564102564103,
+    "drafted_per_pass": 112.43589743589743,
+    "predicted_speedup": 5.788765588598164
+   },
+   "score": 3.9040103310560577
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 4,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.885511651469098,
+    "drafted_per_pass": 22.64437689969605,
+    "predicted_speedup": 3.220311601310415
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.29794520547945,
+    "drafted_per_pass": 38.25684931506849,
+    "predicted_speedup": 4.696108117380444
+   },
+   "score": 3.8888213447532216
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 128,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.845610494450051,
+    "drafted_per_pass": 81.313824419778,
+    "predicted_speedup": 2.3518471623707886
+   },
+   "wikifix": {
+    "tokens_per_pass": 23.06392694063927,
+    "drafted_per_pass": 84.51141552511416,
+    "predicted_speedup": 6.410584576548988
+   },
+   "score": 3.8828745982190416
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.910502283105023,
+    "drafted_per_pass": 17.96529680365297,
+    "predicted_speedup": 2.760394068837388
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.47750865051903,
+    "drafted_per_pass": 27.07266435986159,
+    "predicted_speedup": 5.452056000500085
+   },
+   "score": 3.879410141600102
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.894012944983818,
+    "drafted_per_pass": 11.627022653721683,
+    "predicted_speedup": 2.997681491266645
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.327176781002638,
+    "drafted_per_pass": 16.62796833773087,
+    "predicted_speedup": 4.933803342855198
+   },
+   "score": 3.845773129349485
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "none",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.174139728884255,
+    "drafted_per_pass": 37.627737226277375,
+    "predicted_speedup": 2.9485791592452335
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.251101321585903,
+    "drafted_per_pass": 58.14537444933921,
+    "predicted_speedup": 4.979949369114136
+   },
+   "score": 3.831941404023082
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.59647577092511,
+    "drafted_per_pass": 27.42907488986784,
+    "predicted_speedup": 2.5376106601544595
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 24.7027027027027,
+    "predicted_speedup": 5.671207240512902
+   },
+   "score": 3.793588795516812
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.59647577092511,
+    "drafted_per_pass": 27.42907488986784,
+    "predicted_speedup": 2.5376106601544595
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.06418918918919,
+    "drafted_per_pass": 24.7027027027027,
+    "predicted_speedup": 5.671207240512902
+   },
+   "score": 3.793588795516812
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 4,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.853901996370237,
+    "drafted_per_pass": 15.37114337568058,
+    "predicted_speedup": 3.140863446434472
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.228169014084507,
+    "drafted_per_pass": 22.132394366197182,
+    "predicted_speedup": 4.571444689796662
+   },
+   "score": 3.7892325771294786
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.528846153846153,
+    "drafted_per_pass": 28.20541958041958,
+    "predicted_speedup": 2.5000369151523105
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.006734006734007,
+    "drafted_per_pass": 24.727272727272727,
+    "predicted_speedup": 5.648383946846277
+   },
+   "score": 3.757814308620025
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.593903638151426,
+    "drafted_per_pass": 48.23893805309734,
+    "predicted_speedup": 2.3072300708835263
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.251101321585903,
+    "drafted_per_pass": 44.669603524229075,
+    "predicted_speedup": 6.094354556741362
+   },
+   "score": 3.7498104079992784
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.593903638151426,
+    "drafted_per_pass": 48.23893805309734,
+    "predicted_speedup": 2.3072300708835263
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.251101321585903,
+    "drafted_per_pass": 44.669603524229075,
+    "predicted_speedup": 6.094354556741362
+   },
+   "score": 3.7498104079992784
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.76639712488769,
+    "drafted_per_pass": 17.657681940700808,
+    "predicted_speedup": 2.7221038392705657
+   },
+   "wikifix": {
+    "tokens_per_pass": 16.452768729641694,
+    "drafted_per_pass": 25.9185667752443,
+    "predicted_speedup": 5.153969061301175
+   },
+   "score": 3.745615966600105
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.509746588693957,
+    "drafted_per_pass": 49.80701754385965,
+    "predicted_speedup": 2.2573594289573986
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.153508771929825,
+    "drafted_per_pass": 44.75438596491228,
+    "predicted_speedup": 6.059383821833125
+   },
+   "score": 3.6984060355627424
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.465871438038436,
+    "drafted_per_pass": 7.005301524188204,
+    "predicted_speedup": 3.286126507427469
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.982213438735178,
+    "drafted_per_pass": 10.49802371541502,
+    "predicted_speedup": 4.131084572285358
+   },
+   "score": 3.684462853308686
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.385471204188482,
+    "drafted_per_pass": 6.8285340314136125,
+    "predicted_speedup": 3.2998413753910025
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.620952380952382,
+    "drafted_per_pass": 10.081904761904761,
+    "predicted_speedup": 4.084005272862163
+   },
+   "score": 3.6710447527516723
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.185402684563758,
+    "drafted_per_pass": 14.178691275167786,
+    "predicted_speedup": 2.664986994827712
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.556195965417867,
+    "drafted_per_pass": 18.00576368876081,
+    "predicted_speedup": 5.011733846412883
+   },
+   "score": 3.654614278173307
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.185402684563758,
+    "drafted_per_pass": 14.178691275167786,
+    "predicted_speedup": 2.664986994827712
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.556195965417867,
+    "drafted_per_pass": 18.00576368876081,
+    "predicted_speedup": 5.011733846412883
+   },
+   "score": 3.654614278173307
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.4873670212765955,
+    "drafted_per_pass": 6.914893617021277,
+    "predicted_speedup": 3.2600943843034846
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.76982591876209,
+    "drafted_per_pass": 10.170212765957446,
+    "predicted_speedup": 4.061730565200757
+   },
+   "score": 3.638904368922713
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.1240632805995,
+    "drafted_per_pass": 14.194004995836803,
+    "predicted_speedup": 2.6415272224831385
+   },
+   "wikifix": {
+    "tokens_per_pass": 14.514367816091953,
+    "drafted_per_pass": 17.977011494252874,
+    "predicted_speedup": 4.996823158369998
+   },
+   "score": 3.633076437231747
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.152908067542214,
+    "drafted_per_pass": 27.875234521575987,
+    "predicted_speedup": 2.674450317260888
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.122033898305084,
+    "drafted_per_pass": 30.322033898305083,
+    "predicted_speedup": 4.927558311855987
+   },
+   "score": 3.630221741225289
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.517702070808284,
+    "drafted_per_pass": 7.344689378757515,
+    "predicted_speedup": 3.187967822682205
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.001980198019801,
+    "drafted_per_pass": 10.52079207920792,
+    "predicted_speedup": 4.133592515845467
+   },
+   "score": 3.630118446083451
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.517702070808284,
+    "drafted_per_pass": 7.344689378757515,
+    "predicted_speedup": 3.187967822682205
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.001980198019801,
+    "drafted_per_pass": 10.52079207920792,
+    "predicted_speedup": 4.133592515845467
+   },
+   "score": 3.630118446083451
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.4916833000665335,
+    "drafted_per_pass": 7.30938123752495,
+    "predicted_speedup": 3.1820509361598117
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.982213438735178,
+    "drafted_per_pass": 10.50197628458498,
+    "predicted_speedup": 4.129340734352725
+   },
+   "score": 3.6248824187095967
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.574797843665769,
+    "drafted_per_pass": 7.159703504043127,
+    "predicted_speedup": 3.2117912641803747
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.142570281124499,
+    "drafted_per_pass": 10.634538152610443,
+    "predicted_speedup": 4.0867590462312675
+   },
+   "score": 3.62295694198754
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.949430199430199,
+    "drafted_per_pass": 9.287037037037036,
+    "predicted_speedup": 3.0879342906920955
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.980434782608695,
+    "drafted_per_pass": 12.278260869565218,
+    "predicted_speedup": 4.184686959276125
+   },
+   "score": 3.5947236830333402
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 1,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.406434668417597,
+    "drafted_per_pass": 7.216677609980302,
+    "predicted_speedup": 3.158047901514785
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.65774378585086,
+    "drafted_per_pass": 10.193116634799235,
+    "predicted_speedup": 4.05837569551238
+   },
+   "score": 3.580020230218187
+  },
+  {
+   "label": "baseline longest",
+   "use_store": false,
+   "params": {
+    "mode": "longest",
+    "k": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.557123655913978,
+    "drafted_per_pass": 8.081317204301076,
+    "predicted_speedup": 3.1308460091347747
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.081836327345309,
+    "drafted_per_pass": 11.081836327345309,
+    "predicted_speedup": 4.0888105660723735
+   },
+   "score": 3.5779094794161277
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 8.382302405498281,
+    "drafted_per_pass": 28.282646048109967,
+    "predicted_speedup": 2.4540973435973976
+   },
+   "wikifix": {
+    "tokens_per_pass": 15.83385579937304,
+    "drafted_per_pass": 25.184952978056426,
+    "predicted_speedup": 5.1912430678876085
+   },
+   "score": 3.5692878593455286
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 32,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.997540983606557,
+    "drafted_per_pass": 14.062295081967212,
+    "predicted_speedup": 2.6014722637688177
+   },
+   "wikifix": {
+    "tokens_per_pass": 13.800546448087431,
+    "drafted_per_pass": 17.51366120218579,
+    "predicted_speedup": 4.742097889992248
+   },
+   "score": 3.512326313555087
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.637414965986395,
+    "drafted_per_pass": 7.7503401360544215,
+    "predicted_speedup": 3.0009811227718175
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.16297786720322,
+    "drafted_per_pass": 10.659959758551308,
+    "predicted_speedup": 4.088084881860795
+   },
+   "score": 3.502608393576579
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.637414965986395,
+    "drafted_per_pass": 7.7503401360544215,
+    "predicted_speedup": 3.0009811227718175
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.16297786720322,
+    "drafted_per_pass": 10.659959758551308,
+    "predicted_speedup": 4.088084881860795
+   },
+   "score": 3.502608393576579
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.641933287950987,
+    "drafted_per_pass": 7.140912185159973,
+    "predicted_speedup": 3.1276968781449836
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.903921568627451,
+    "drafted_per_pass": 10.454901960784314,
+    "predicted_speedup": 3.915145951078822
+   },
+   "score": 3.4993413335471004
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.610433604336043,
+    "drafted_per_pass": 7.717479674796748,
+    "predicted_speedup": 2.9935435210136716
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.142570281124499,
+    "drafted_per_pass": 10.642570281124499,
+    "predicted_speedup": 4.0828005102510865
+   },
+   "score": 3.4960035776659972
+  },
+  {
+   "label": "sync2 + store",
+   "use_store": true,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "rep",
+    "chain": 8,
+    "store_min_n": 2,
+    "fwd_bonus": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 10.292194092827005,
+    "drafted_per_pass": 48.392405063291136,
+    "predicted_speedup": 2.458384453642866
+   },
+   "wikifix": {
+    "tokens_per_pass": 22.349557522123895,
+    "drafted_per_pass": 58.969026548672566,
+    "predicted_speedup": 4.947915605367815
+   },
+   "score": 3.487675271892893
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.044765342960289,
+    "drafted_per_pass": 10.59638989169675,
+    "predicted_speedup": 2.9000703187228494
+   },
+   "wikifix": {
+    "tokens_per_pass": 11.531963470319635,
+    "drafted_per_pass": 13.479452054794521,
+    "predicted_speedup": 4.143971462170454
+   },
+   "score": 3.4666711178124556
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 64,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.32791586998088,
+    "drafted_per_pass": 49.896749521988525,
+    "predicted_speedup": 2.211601844619946
+   },
+   "wikifix": {
+    "tokens_per_pass": 20.204,
+    "drafted_per_pass": 46.136,
+    "predicted_speedup": 5.395229724421764
+   },
+   "score": 3.4542871928488426
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 2,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.522058823529412,
+    "drafted_per_pass": 7.632352941176471,
+    "predicted_speedup": 2.96580498152977
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.807766990291261,
+    "drafted_per_pass": 10.357281553398058,
+    "predicted_speedup": 3.995011450844666
+   },
+   "score": 3.4421541020389514
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.724328049620951,
+    "drafted_per_pass": 7.551343900758098,
+    "predicted_speedup": 3.0043387002739075
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.32924335378323,
+    "drafted_per_pass": 10.993865030674847,
+    "predicted_speedup": 3.914780874708765
+   },
+   "score": 3.4294792148341817
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.728965517241379,
+    "drafted_per_pass": 7.893793103448276,
+    "predicted_speedup": 2.980744837700422
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.350409836065573,
+    "drafted_per_pass": 10.967213114754099,
+    "predicted_speedup": 3.9333227873302916
+   },
+   "score": 3.424066528755568
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "none"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.818308874912648,
+    "drafted_per_pass": 8.598881900768694,
+    "predicted_speedup": 2.8138734747129304
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.792735042735043,
+    "drafted_per_pass": 11.726495726495726,
+    "predicted_speedup": 3.8848448335901664
+   },
+   "score": 3.3062761273999692
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.794568245125348,
+    "drafted_per_pass": 8.675487465181059,
+    "predicted_speedup": 2.613538921270017
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.350409836065573,
+    "drafted_per_pass": 11.024590163934427,
+    "predicted_speedup": 3.913766657474903
+   },
+   "score": 3.1982466271504952
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.794568245125348,
+    "drafted_per_pass": 8.675487465181059,
+    "predicted_speedup": 2.613538921270017
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.350409836065573,
+    "drafted_per_pass": 11.024590163934427,
+    "predicted_speedup": 3.913766657474903
+   },
+   "score": 3.1982466271504952
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.7569252077562325,
+    "drafted_per_pass": 8.659972299168976,
+    "predicted_speedup": 2.599225773981485
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.32924335378323,
+    "drafted_per_pass": 11.010224948875255,
+    "predicted_speedup": 3.9067003212842537
+   },
+   "score": 3.1865963293620636
+  },
+  {
+   "label": "baseline longest + store",
+   "use_store": true,
+   "params": {
+    "mode": "longest",
+    "k": 64
+   },
+   "canitedit": {
+    "tokens_per_pass": 9.144329896907216,
+    "drafted_per_pass": 44.93814432989691,
+    "predicted_speedup": 2.317650249165785
+   },
+   "wikifix": {
+    "tokens_per_pass": 17.848056537102472,
+    "drafted_per_pass": 52.41342756183746,
+    "predicted_speedup": 4.230204236627713
+   },
+   "score": 3.1311553623291157
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.127100073046019,
+    "drafted_per_pass": 14.788166544923302,
+    "predicted_speedup": 2.361644414524081
+   },
+   "wikifix": {
+    "tokens_per_pass": 11.558352402745996,
+    "drafted_per_pass": 13.546910755148742,
+    "predicted_speedup": 4.140180041693367
+   },
+   "score": 3.1269207010394773
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.127100073046019,
+    "drafted_per_pass": 14.788166544923302,
+    "predicted_speedup": 2.361644414524081
+   },
+   "wikifix": {
+    "tokens_per_pass": 11.558352402745996,
+    "drafted_per_pass": 13.546910755148742,
+    "predicted_speedup": 4.140180041693367
+   },
+   "score": 3.1269207010394773
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 4,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.673734610123119,
+    "drafted_per_pass": 8.578659370725035,
+    "predicted_speedup": 2.5717938250984056
+   },
+   "wikifix": {
+    "tokens_per_pass": 9.942913385826772,
+    "drafted_per_pass": 10.795275590551181,
+    "predicted_speedup": 3.7727157440350583
+   },
+   "score": 3.11490723045822
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 7.085693536673928,
+    "drafted_per_pass": 14.994916485112563,
+    "predicted_speedup": 2.343047013387224
+   },
+   "wikifix": {
+    "tokens_per_pass": 11.531963470319635,
+    "drafted_per_pass": 13.552511415525114,
+    "predicted_speedup": 4.129631826320514
+   },
+   "score": 3.1106143311328562
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": null,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.989255014326647,
+    "drafted_per_pass": 15.01647564469914,
+    "predicted_speedup": 2.3096577348876624
+   },
+   "wikifix": {
+    "tokens_per_pass": 11.028384279475983,
+    "drafted_per_pass": 13.65938864628821,
+    "predicted_speedup": 3.9294075063752403
+   },
+   "score": 3.0125714000875092
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.9002828854314,
+    "drafted_per_pass": 10.773691654879773,
+    "predicted_speedup": 2.325457507015387
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.815845824411134,
+    "drafted_per_pass": 11.768736616702355,
+    "predicted_speedup": 3.881837087523974
+   },
+   "score": 3.004504484302424
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "rep"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.9002828854314,
+    "drafted_per_pass": 10.773691654879773,
+    "predicted_speedup": 2.325457507015387
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.815845824411134,
+    "drafted_per_pass": 11.768736616702355,
+    "predicted_speedup": 3.881837087523974
+   },
+   "score": 3.004504484302424
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": "rep",
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.856640899508082,
+    "drafted_per_pass": 10.795502459592411,
+    "predicted_speedup": 2.3078685344041405
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.792735042735043,
+    "drafted_per_pass": 11.760683760683762,
+    "predicted_speedup": 3.8728857548833653
+   },
+   "score": 2.9896674014072775
+  },
+  {
+   "label": "sync",
+   "use_store": false,
+   "params": {
+    "mode": "sync",
+    "first": null,
+    "w1": 16,
+    "w2": 256,
+    "n_glob": 3,
+    "k": 16,
+    "kweak": 8,
+    "fallback": "ins"
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.76629680998613,
+    "drafted_per_pass": 10.751040221914009,
+    "predicted_speedup": 2.2767218705240153
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.393004115226338,
+    "drafted_per_pass": 11.637860082304528,
+    "predicted_speedup": 3.7182419742066455
+   },
+   "score": 2.9095365305451417
+  },
+  {
+   "label": "baseline longest + store",
+   "use_store": true,
+   "params": {
+    "mode": "longest",
+    "k": 16
+   },
+   "canitedit": {
+    "tokens_per_pass": 6.9296875,
+    "drafted_per_pass": 14.018465909090908,
+    "predicted_speedup": 2.3777232928091494
+   },
+   "wikifix": {
+    "tokens_per_pass": 10.350409836065573,
+    "drafted_per_pass": 14.866803278688524,
+    "predicted_speedup": 3.4705492284132227
+   },
+   "score": 2.8726304564351715
+  },
+  {
+   "label": "baseline longest",
+   "use_store": false,
+   "params": {
+    "mode": "longest",
+    "k": 8
+   },
+   "canitedit": {
+    "tokens_per_pass": 5.029381443298969,
+    "drafted_per_pass": 5.032989690721649,
+    "predicted_speedup": 2.219381317565621
+   },
+   "wikifix": {
+    "tokens_per_pass": 6.770777479892762,
+    "drafted_per_pass": 6.348525469168901,
+    "predicted_speedup": 2.6111610980591538
+   },
+   "score": 2.4073143039882887
+  },
+  {
+   "label": "baseline longest",
+   "use_store": false,
+   "params": {
+    "mode": "longest",
+    "k": 4
+   },
+   "canitedit": {
+    "tokens_per_pass": 3.6083579881656807,
+    "drafted_per_pass": 2.944896449704142,
+    "predicted_speedup": 1.8203609649025088
+   },
+   "wikifix": {
+    "tokens_per_pass": 4.280508474576271,
+    "drafted_per_pass": 3.477966101694915,
+    "predicted_speedup": 1.9815250427354822
+   },
+   "score": 1.899234276958071
+  }
+ ]
+}
