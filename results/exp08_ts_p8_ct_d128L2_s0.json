@@ -1,0 +1,50 @@
+{
+ "name": "p8_ct_d128L2_s0",
+ "checkpoint": "p8_ct_d128L2_s0",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "tail": "bigram",
+  "threads": 2,
+  "eval_only": 0,
+  "kn_check": 1,
+  "ckpt": "",
+  "out": "",
+  "machine": "cloud CPU child container (4 vCPU), 2 threads, a second 2-thread training alongside; not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "total_trainable_params": 1460870,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "steps": 4882,
+ "threads": 2,
+ "madds_per_token_core": 393216,
+ "madds_per_token_head": 8320,
+ "tail_table_seconds": 3.205214738845825,
+ "tail_table_bytes": 22838292,
+ "tail_table_bigram_entries": 1709313,
+ "tail_table_top_list_length": 65,
+ "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+ "kn_check_positions": 20000,
+ "kn_bigram_bits_per_token_on_those_eval_positions": 5.352640831872795,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 4.993919739100573,
+   "seconds": 1.114389181137085,
+   "eval_first40k_bits": 4.543277719877889
+  }
+ ],
+ "gradient_train_tokens_available": 60000000
+}
