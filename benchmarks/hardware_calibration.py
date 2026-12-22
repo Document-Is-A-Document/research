@@ -4,16 +4,24 @@ Measures the physical quantities every bound in MATHEMATICAL_RESULTS.md depends 
 CPU FLOP rate, DRAM bandwidth, DRAM random-access rate, SSD sequential and random
 (unbuffered) read rate, GPU FLOP rate, GPU memory bandwidth, GPU per-call overhead.
 
-Run:  .venv/Scripts/python.exe benchmarks/hardware_calibration.py
-Out:  results/hardware_calibration.json
+Run:  .venv/Scripts/python.exe benchmarks/hardware_calibration.py [out=PATH] [machine=LABEL] [quick=1]
+Out:  results/hardware_calibration.json   (out= writes elsewhere, relative to the repository root, so that a re-run
+      does not overwrite the file M0 was taken from; machine= stores a label; quick=1 uses a 256 MiB SSD test file
+      and 256 MiB memory arrays for a smoke run, flagged in the output. Options added by worker r2.)
 """
 import ctypes, json, os, platform, sys, threading, time
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "results", "hardware_calibration.json")
+_opt = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
+QUICK = bool(int(_opt.get("quick", 0)))
+OUT = os.path.join(ROOT, _opt["out"]) if "out" in _opt else os.path.join(ROOT, "results", "hardware_calibration.json")
 res = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "python": sys.version.split()[0],
        "numpy": np.__version__, "platform": platform.platform(), "cpu": platform.processor()}
+if "machine" in _opt:
+    res["machine"] = _opt["machine"]
+if QUICK:
+    res["quick_smoke_run_not_a_measurement"] = True
 
 
 def best(fn, reps=5):
@@ -44,7 +52,7 @@ t = best(mm, 5)
 res["cpu_sgemm_1024x256x8_gflops"] = 2000 * 2 * 1024 * 256 * 8 / t / 1e9
 
 # ---------------- DRAM bandwidth ----------------
-N = 1 << 30  # 1 GiB
+N = 1 << (28 if QUICK else 30)  # 1 GiB
 src = np.ones(N, dtype=np.uint8); dst = np.empty(N, dtype=np.uint8); dst[:] = 0
 t = best(lambda: np.copyto(dst, src), 5)
 res["dram_copy_gb_per_s_1thread"] = N / t / 1e9            # bytes copied; traffic is 2-3x this
@@ -71,7 +79,7 @@ del big, src
 # ---------------- SSD ----------------
 if os.name == "nt":
     path = os.path.join(ROOT, "results", "_ssd_test.bin")
-    SZ = 4 << 30
+    SZ = (256 << 20) if QUICK else (4 << 30)
     blk = np.random.default_rng(1).integers(0, 255, size=64 << 20, dtype=np.uint8).tobytes()
     t0 = time.perf_counter()
     with open(path, "wb", buffering=0) as f:
