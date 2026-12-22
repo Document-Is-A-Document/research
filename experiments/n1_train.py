@@ -5,6 +5,7 @@ GPT-2-compact tokens.
   python experiments/n1_train.py NAME fam=S|P|none K=8 teacher=28M [d=128 L=2 m=64 prior=1 tokens=4e7 seed=0 lr=3e-3
          bs=64 T=128 n_index=2e8 n_grad=2e7 n_slice=2e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
      inject    in (default) | out | both | none: where the block's projected state is added (input, final hidden state)
+     state_drop  training only: share of the windows that get no heavy state (the fast lane must stay good on its own)
      mem=1     lagged attention memory: the heavy state of every position up to the lag source is an attention slot
      param     scaled (default) | plain: parametrisation of the projection, see lagged_lm.LaggedHead
      state     which heavy state: final (ln_f output, the default), tap6 / tap4 (residual stream after that block; only
@@ -30,7 +31,7 @@ import json, math, os, sys, time
 NAME = sys.argv[1]
 A = dict(fam="none", K=1, teacher="28M", d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128,
          n_index=2e8, n_grad=2e7, n_slice=2e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64, state="final",
-         param="scaled", stop_after=0, val_every=1000, inject="in", mem=0,
+         param="scaled", stop_after=0, val_every=1000, inject="in", mem=0, state_drop=0.0,
          machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -108,7 +109,11 @@ lr_at = lambda s: A["lr"] * (s + 1) / warm if s < warm else A["lr"] * (0.05 + 0.
 train_t = torch.from_numpy(train)
 
 
-def batch(stream_t, starts, nm, mode="normal"):
+DROP = float(A["state_drop"])                                  # training only: this share of the windows gets no heavy state
+gdrop = torch.Generator().manual_seed(int(A["seed"]) + 7919)
+
+
+def batch(stream_t, starts, nm, mode="normal", train=False):
     x = torch.stack([stream_t[s:s + T] for s in starts]); y = torch.stack([stream_t[s + 1:s + T + 1] for s in starts])
     inj = None
     if LAG:
@@ -119,6 +124,11 @@ def batch(stream_t, starts, nm, mode="normal"):
             g, st = feed[nm].windows(starts, T)
         if CTL:                                                # control run: schedule and staleness embedding, but no heavy information
             g = torch.zeros_like(g)
+        if train and DROP > 0:                                 # state dropout: the fast lane must keep predicting well on its own
+            drop = torch.rand(len(starts), generator=gdrop) < DROP
+            st[drop] = 0
+            if allowed is not None:
+                allowed[drop] = False
         if mode == "removed":                                  # diagnostic: the fast lane is told there is no heavy state
             st = torch.zeros_like(st)
             allowed = None if allowed is None else torch.zeros_like(allowed)
@@ -196,7 +206,7 @@ for s in range(s0, min(steps, STOP)):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g).tolist()
-    x, y, inj = batch(train_t, ix, "grad")
+    x, y, inj = batch(train_t, ix, "grad", train=True)
     loss = -model.logp_sparse(x, y, inj)[0].mean()
     opt.zero_grad(set_to_none=True)
     loss.backward()

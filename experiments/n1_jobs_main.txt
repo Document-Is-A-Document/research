@@ -20,6 +20,8 @@ S8mem_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 mem=1 inject=both
 F4_s0 fam=F K=4 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 F8_s0 fam=F K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 F3_s0 fam=F K=3 teacher=28M tokens=4e7 n_grad=2e7 seed=0
+# does the lagged model lean on the heavy state for what it could work out itself? half the training windows get no state
+P8drop_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state_drop=0.5
 # control: the lag schedule and the staleness embedding alone (no heavy information)
 P8ctl_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=zero
 # other variants at K=8: a mid-layer state, output-side projection alone, second seed, richer adapter, both states
