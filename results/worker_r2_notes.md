@@ -109,6 +109,31 @@ New tests (the suite went from 94 to 146 tests, all passing):
 8. Tokenisation determinism across tokenizers versions on the smoke-run data: the BPE files and token streams made with tokenizers 0.21.4 and 0.23.3 are byte-identical (md5), for the WikiText and the TinyStories pipeline.
 9. A full-size (not `--quick`) run of the kit on this container as a validation of the full-size paths: see "Full-size validation run" below.
 
+## Independent review of the untestable paths
+
+Because nothing here could execute the CUDA or Windows code, two independent review passes (separate agent sessions given the code and the laptop's description, not my conclusions) read every file of the kit and every changed script for defects that would only appear on Windows with a GPU. Neither found a device mismatch in the model code, the training loops, 03a / 03c or the timing script, nor a transformers-version problem; both estimated the GPU memory of the training runs at 1.0-1.6 GB and of the 360M model at 1.5-1.8 GB (estimates from tensor sizes, not measurements; about 2.9 GB should be free). They did find runner weaknesses, all fixed and covered by tests where a test is possible:
+
+| Finding | Fix |
+|---|---|
+| a unit test looked at the real `results/` folder, so `env_check` would have failed on every run after the first | the test builds its step list in an empty temporary root |
+| a later skip (for example `--max-minutes`) replaced a `failed` status by `skipped`, after which a complete-looking output counted as done | failures stay on record |
+| the numba threading-layer fallback chosen by `env_check` was lost when `env_check` was skipped on a resumed run | read from the stored `env_check` result at every start |
+| a sleep or hibernate during a step would have inflated its wall-clock time silently, and on waking could trip the timeout and the CPU fallback | suspend detection: the step is stopped and repeated |
+| any non-zero exit of a GPU training run triggered the CPU fallback, even with complete outputs; the fallback inherited the GPU step's timeout | complete, correctly labelled outputs are kept; the fallback has its own time estimate |
+| one `PermissionError` from a transient Windows file lock in the runner's own file handling would have aborted the whole run | retrying replace / remove (30 s), and any runner error around a step fails only that step |
+| a download cut off by a cleanly closed connection would have been renamed to the final name | size checked against `Content-Range` / `Content-Length` before the rename; the partial file is kept for resume |
+| a damaged index cache was deleted inside the `except` block, where Windows still holds the file open | deleted after the block |
+| `os.path.relpath` across Windows drives raises | caught (03c), avoided (03a) |
+| the backup of a committed file was not atomic; restore ran before a leftover step process was stopped | backup via a temporary name, validated before any restore; order swapped |
+| a full GPU on Windows spills into shared memory instead of raising | free / peak GPU memory recorded by 03c, 04g, 06d; flagged in the summary |
+| a click in a classic console window (QuickEdit) freezes the run | that mode is switched off while the kit runs |
+| `&&` in the README commands fails in Windows PowerShell 5.1; `--only A,B` may be split there | one command per line; `--only` takes several words too |
+| manifest and logs contained absolute paths with the account name and are pushed | scrubbed to `<repo>` and `~` |
+| a failed machine probe (cold start) would silently drop the GPU for the whole run | the probe is tried twice with a longer limit; a warning when `nvidia-smi` sees a GPU that torch cannot use; a CPU-made training result is pointed out when CUDA is available |
+| partial 03c results (now saved after every configuration) looked complete in the summary | marked INCOMPLETE without `alpha_by_k` |
+
+Not changed, by decision: if the laptop's tokenisation differs from the cloud's, the committed info file is still restored (as `setup_cloud.sh` and `setup_tinystories.sh` do) and the laptop's training results get a note; the alternative, pointing 04g / 04e at another info file, would need an option in two more shared scripts for a case that the cross-version check below makes unlikely.
+
 ## What could not be tested without Windows or a GPU
 
 - **Every CUDA path**: `device=cuda` in 03c / 03a (model and inputs on the GPU, timings), in 04g / 06d (`Head.logp` with tensors on the GPU and the lookup on the CPU, memory use within about 2.9 GB of free VRAM), the GPU part of the hardware calibration, `nvidia-smi` sampling, the regenerate-and-re-run branch being triggered by a real difference (its logic is tested with a made-up result file, and 03a `test_only=1` + 03c `ref=` are tested on the CPU). The code was written by reading every tensor creation on the forward path; the smoke run (`--quick`) exercises all of it on the laptop in about two minutes of GPU time, and a failed GPU training run falls back to the CPU automatically.
