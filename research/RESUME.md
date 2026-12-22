@@ -59,6 +59,7 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | q5 (max) | `-q5` | Speculative pipelined decoding of one stream on 2–4 cores, exact output | 20:00 |
 | q9 (max) | `-q9` | Sample-quality audit: blind grading and strong-model likelihood of generated stories, tiny model vs published 1M/3M/8M | 18:00 |
 | p9 (extra) | `-p9` | Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M (`experiments/tasks/p9.md`) | 14:00 |
+| p10 (extra) | `-p10` | Draft head reading the target's hidden state (EAGLE-style) + index drafts for SmolLM2-135M: tokens per pass (`experiments/tasks/p10.md`) | 18:00 |
 | q6 (extra) | `-q6` | Learning by writing to the index instead of gradient steps: domain shift and new names (`experiments/tasks/q6.md`) | 18:00 |
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
