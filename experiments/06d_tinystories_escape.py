@@ -8,6 +8,12 @@ Out: results/exp06_ts_<NAME>.json, data/ckpt/ts_<NAME>.pt
 Evaluation: the fixed TinyStories evaluation stream (SEP story SEP ... SEP), every token after the leading separator
 is scored once (windows of T, stride T/2, second half scored, so each scored token has >= T/2 tokens of context
 except at the very start; a final window covers the tail). bits/byte = bits / UTF-8 bytes of the story texts.
+Options added by worker p1 (defaults reproduce the original behaviour exactly):
+  eval_every=N  every N training tokens (rounded to whole steps) evaluate on the FULL evaluation set, append the result
+                to "eval_curve" in the results file and save data/ckpt/ts_<NAME>_tok<tokens>.pt plus a resume state.
+                NOTE the learning rate is a cosine over the whole budget, so an intermediate point is NOT what a run
+                with that smaller budget would give (the rate is still high there); each row records its lr.
+  resume=1      continue from data/ckpt/ts_<NAME>_resume.pt if it exists (model, optimiser, sampler state, curves).
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
 import json, math, os, sys, time
@@ -24,7 +30,7 @@ from tiny_lm import LM  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled")
+         eval_only=0, machine="unlabelled", eval_every=0.0, resume=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -117,7 +123,21 @@ if int(A["eval_only"]):
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+EVERY = int(round(A["eval_every"] / (BS * T))) if A["eval_every"] else 0      # in steps; 0 = off (original behaviour)
+resume_path = os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}_resume.pt")
+s0 = 0
+if EVERY:
+    R["eval_curve"] = []
+    R["eval_curve_note"] = ("full evaluation set at intermediate points of ONE run; the learning rate follows a cosine over the "
+                            "whole budget, so these are not the results of shorter runs")
+if int(A["resume"]) and steps and os.path.exists(resume_path):
+    st = torch.load(resume_path, map_location="cpu", weights_only=False)
+    model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); g.set_state(st["gen"])
+    s0, run = st["step"], st["run"]; t0 = time.time() - st["elapsed"]
+    R["curve"], R["eval_curve"] = st["curve"], st["eval_curve"]
+    R["resumed_at_steps"] = st.get("resumed_at_steps", []) + [s0]
+    print("resumed at step", s0, flush=True)
+for s in range(s0, steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
@@ -139,6 +159,21 @@ for s in range(steps):
     if s % 1000 == 999:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         torch.save(model.state_dict(), ckpt)                # so a run cut short by the deadline can still be evaluated
+    if EVERY and (s + 1) % EVERY == 0 and s != steps - 1:
+        te = time.time()
+        Ei = evaluate(ev)
+        Ei.update(tokens=(s + 1) * BS * T, step=s + 1, lr=lr_at(s), train_bits=run / math.log(2), seconds=te - t0,
+                  eval_seconds=time.time() - te)
+        R["eval_curve"].append(Ei)
+        print("EVAL", {k: Ei[k] for k in ("tokens", "lr", "bits_per_byte_excl_first_token", "bits_per_byte_content",
+                                          "bits_per_byte_incl_end_of_story", "top1_acc_exact_greedy_content")}, flush=True)
+        json.dump(R, open(out_path, "w"), indent=1)
+        os.makedirs(os.path.dirname(ckpt), exist_ok=True)
+        torch.save(model.state_dict(), ckpt[:-3] + f"_tok{(s + 1) * BS * T}.pt")
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "step": s + 1, "run": run,
+                    "elapsed": time.time() - t0, "curve": R["curve"], "eval_curve": R["eval_curve"],
+                    "resumed_at_steps": R.get("resumed_at_steps", [])}, resume_path + ".tmp")
+        os.replace(resume_path + ".tmp", resume_path)
 if steps:
     R["train_seconds"] = time.time() - t0
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
@@ -154,5 +189,7 @@ if not FULL:
     E["expected_output_madds_sampling"] = (M_ + 1) * d + E["mean_p_escape"] * V * d
 E["full_softmax_madds"] = V * d
 R["eval"] = E; R["eval_seconds"] = time.time() - t1
+if EVERY and steps:
+    R["eval_curve"].append(dict(E, tokens=steps * BS * T, step=steps, lr=lr_at(steps - 1), seconds=R["train_seconds"], final=True))
 print("eval", E, flush=True)
 json.dump(R, open(out_path, "w"), indent=1)
