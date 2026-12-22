@@ -138,6 +138,14 @@ for run in RUNS:
         del model
     dec = qc.decoder(m_["tok"])
     rr["sample_continuation"] = dec(ex[0][0][:PROMPT]) + " || " + dec(ex[0][0][PROMPT:])
+    # how repetitive the greedy text is, measured on the text (words), not on tokens: share of distinct word 4-grams
+    dist = []
+    for r in ex:
+        w = dec(r[0][PROMPT:]).split()
+        g4 = [tuple(w[i:i + 4]) for i in range(len(w) - 3)]
+        if g4:
+            dist.append(len(set(g4)) / len(g4))
+    rr["greedy_text_distinct_word_4gram_share_mean"] = float(np.mean(dist)) if dist else None
     R["runs"][run] = rr
     print(run, {k: v for k, v in rr.items() if k not in ("configs", "sample_continuation")}, flush=True)
     for cname, c in rr["configs"].items():
