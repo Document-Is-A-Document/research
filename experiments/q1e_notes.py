@@ -22,8 +22,14 @@ DESC = {
     "g_isS": "1 layer static + cached summary (trains the full state)", "g_isE": "1 layer static + trigger features",
     "g_isS2E": "1 layer static + read-only summary + trigger features", "g_isEM": "1 layer static + trigger features + MLP(128)",
     "g_L0EM": "NO core: trigger features + MLP(128) (\"full\" exit = plain zero-layer model)",
-    "g_iiisEM": "2 layers static + trigger features + MLP(128)", "g256EM": "d=256, 2 layers static + trigger features + MLP(256), 20M tokens",
-    "ref256_L2": "plain two-level, d=256, 2 layers, 20M tokens", "g_isEM_80M": "1 layer static + trigger features + MLP(128), 80M tokens",
+    "g_iiisEM": "2 layers static + trigger features + MLP(128)",
+    "g_isFEM": "1 layer static, trigger features in the core's input (read by both exits) + MLP(128) in the cheap exit",
+    "g_isEc": "g_isE with the combined head at full positions", "g_isEMc": "g_isEM with the combined head at full positions",
+    "g_isFEMc": "g_isFEM with the combined head at full positions", "g_iiisEMc": "g_iiisEM with the combined head at full positions",
+    "ref256_L2F": "plain two-level, d=256, 2 layers, trigger features in the core's input, 20M tokens",
+    "g256FEM": "d=256, 2 layers static, trigger features in the core's input + MLP(256) in the cheap exit, 20M tokens",
+    "g256FEMc": "g256FEM with the combined head at full positions",
+    "g_isEM_80M": "1 layer static + trigger features + MLP(128), 80M tokens",
     "wt_ref_L0": "WikiText: plain, no core", "wt_ref_L1": "WikiText: plain, 1 layer", "wt_ref_L2": "WikiText: plain, 2 layers",
     "wt_g_is": "WikiText: 1 layer static; cheap exit of the brief", "wt_g_isEM": "WikiText: 1 layer static + trigger features + MLP(128)"}
 ORDER = list(DESC)

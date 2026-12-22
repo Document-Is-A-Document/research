@@ -42,10 +42,11 @@ if [ "$1" = "A" ]; then
   comb g_iiisEM ref_L2
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
-  # step 4 of the brief: a core 4x more expensive (d=256, 2 layers, 20M gradient tokens as w7's d=256 reference), strong cheap exit
-  run g256EM  d=256 tokens=2e7 L=2 $G kv=static exit_layer=0 cema=3 cmlp=256
-  curve g256EM ref256_L2
-  comb g256EM ref256_L2
+  # step 4 of the brief: a core 4x more expensive (d=256, 2 layers, 20M gradient tokens as w7's d=256 reference). Trigger features in
+  # the core's input for both the two-exit model and its plain reference (they improved the 1-layer core by 0.03 bits/byte), MLP in the cheap exit
+  run g256FEM d=256 tokens=2e7 L=2 $G kv=static exit_layer=0 fema=3 cmlp=256
+  curve g256FEM ref256_L2F
+  comb g256FEM ref256_L2F
   # harder text: WikiText-103 with the setup of 04g (index = first 80% of train, 20M gradient tokens from the rest)
   run wt_g_is   data=wt tokens=2e7 L=1 $G kv=static exit_layer=0
   curve wt_g_is wt_ref_L1
@@ -73,7 +74,7 @@ else
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2
-  run ref256_L2 d=256 tokens=2e7 L=2 exits=1           # plain reference for g256EM
+  run ref256_L2F d=256 tokens=2e7 L=2 exits=1 fema=3   # plain reference for g256FEM (with the trigger features in the core's input)
   run wt_ref_L1 data=wt tokens=2e7 L=1 exits=1         # WikiText references
   run wt_ref_L0 data=wt tokens=2e7 L=0 exits=1
   run wt_ref_L2 data=wt tokens=2e7 L=2 exits=1         # (M17: 5.477 bits/token)
@@ -84,8 +85,8 @@ else
   curve g_isEM_80M ref_L1
 fi
 # sweep: curves whose reference run was not finished when their turn came (idempotent)
-for pair in g_isEM:ref_L1 g_isE:ref_L1 g_isFEM:ref_L1F g_iiisEM:ref_L2 g256EM:ref256_L2; do comb ${pair%%:*} ${pair##*:}; done
-for pair in g_isFEM:ref_L1F g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256EM:ref256_L2 wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
+for pair in g_isEM:ref_L1 g_isE:ref_L1 g_isFEM:ref_L1F g_iiisEM:ref_L2 g256FEM:ref256_L2F; do comb ${pair%%:*} ${pair##*:}; done
+for pair in g_isFEM:ref_L1F g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256FEM:ref256_L2F wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
   curve ${pair%%:*} ${pair##*:}
 done
 echo "$(date -u +%H:%M:%S) queue $1 done"; echo done > logs/q1_queue_$1.done
