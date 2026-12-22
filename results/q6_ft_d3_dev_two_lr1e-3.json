@@ -1,0 +1,43 @@
+{
+ "name": "d3_dev_two_lr1e-3",
+ "args": {
+  "dom": "d3",
+  "N": 1000000.0,
+  "G": 1000000.0,
+  "model": "two",
+  "mem": "base",
+  "lr": 0.001,
+  "which": "all",
+  "seed": 0,
+  "dev": 1,
+  "threads": 2,
+  "base": ""
+ },
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "before_finetune_dev_bits_per_token": 4.356519609336465,
+ "finetune": {
+  "gradient_tokens": 999424,
+  "steps": 122,
+  "lr": 0.001,
+  "which": "all",
+  "seed": 0,
+  "epochs_over_the_text": 0.999424,
+  "wall_seconds": 168.10789155960083,
+  "cpu_seconds": 319.08606759,
+  "threads": 2,
+  "first_step_train_bits_per_token": 4.763161329374796,
+  "last_train_bits_per_token_ema": 3.1780060276191398,
+  "text_tokens_sampled_from": 1000000
+ },
+ "final": {
+  "dev_bits_per_token": 3.6358299298894856
+ },
+ "prior_scale_a": 0.7955406904220581,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.5952632427215576,
+  -0.8242261409759521,
+  -0.39242541790008545,
+  0.35900574922561646
+ ],
+ "total_wall_seconds": 197.66884398460388
+}

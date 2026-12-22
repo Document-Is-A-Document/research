@@ -1,0 +1,19 @@
+{
+ "index_tokens": 200000000,
+ "identical_to_cached_index": true,
+ "build_seconds": 99.99814176559448,
+ "count_bytes": 203189920,
+ "index_bytes": 812299528,
+ "entries_by_context_length_1_2_3": [
+  1709313,
+  12331921,
+  36723478
+ ],
+ "singleton_share_of_entries_by_context_length_1_2_3": [
+  0.4993245824492062,
+  0.6723722930109591,
+  0.6451371517697752
+ ],
+ "peak_rss_gb": 8.8355,
+ "seconds": 100.8682107925415
+}
