@@ -293,6 +293,150 @@
    },
    "exact_equals_always_tail": true,
    "head_only_sequences_identical_to_exact": 0.69
+  },
+  "esc64_prior_L4": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 128,
+   "L": 4,
+   "test_bits_per_token": 5.4850765822039955,
+   "test_top1_exact": 0.34258660674095154,
+   "test_top1_head_only": 0.34246528148651123,
+   "core_params": 791296,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 3205.9885245871387,
+     "tok_per_s_median": 3182.703891694517
+    },
+    "fast_engine": {
+     "tok_per_s_best": 5152.958398474348,
+     "tok_per_s_median": 4935.555688116823
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.416875
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 4417.008202374298,
+     "tok_per_s_median": 4326.334525590542
+    },
+    "fast_engine": {
+     "tok_per_s_best": 6317.386163942084,
+     "tok_per_s_median": 5913.273510479663
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 2343.4564137550483,
+     "tok_per_s_median": 2253.3630075523242
+    },
+    "fast_engine": {
+     "tok_per_s_best": 4120.008858448093,
+     "tok_per_s_median": 4046.2113162966752
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.795
+  },
+  "esc64_prior_d64L1": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 64,
+   "L": 1,
+   "test_bits_per_token": 5.603217635227238,
+   "test_top1_exact": 0.33559998869895935,
+   "test_top1_head_only": 0.3355533182621002,
+   "core_params": 49856,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 13950.305046341917,
+     "tok_per_s_median": 13581.700631664153
+    },
+    "fast_engine": {
+     "tok_per_s_best": 35731.74402113362,
+     "tok_per_s_median": 34791.787947370445
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.43258928571428573
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 61286.46757840548,
+     "tok_per_s_median": 59681.372025057695
+    },
+    "fast_engine": {
+     "tok_per_s_best": 140812.97845378224,
+     "tok_per_s_median": 137273.54828387438
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 7028.748797246252,
+     "tok_per_s_median": 6826.471044197141
+    },
+    "fast_engine": {
+     "tok_per_s_best": 20838.616790946686,
+     "tok_per_s_median": 20644.388429107883
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.86
+  },
+  "esc64_prior_min18": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 128,
+   "L": 2,
+   "test_bits_per_token": 5.605009804439337,
+   "test_top1_exact": 0.3341255187988281,
+   "test_top1_head_only": 0.33401355147361755,
+   "core_params": 395776,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 6951.531275846265,
+     "tok_per_s_median": 6849.161079652057
+    },
+    "fast_engine": {
+     "tok_per_s_best": 13367.443612090492,
+     "tok_per_s_median": 12376.611550725884
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.2359375
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 10269.72875916437,
+     "tok_per_s_median": 9225.546978104989
+    },
+    "fast_engine": {
+     "tok_per_s_best": 22542.539293660906,
+     "tok_per_s_median": 22289.937149489604
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 3007.727832461788,
+     "tok_per_s_median": 2970.210108258097
+    },
+    "fast_engine": {
+     "tok_per_s_best": 6257.539372922267,
+     "tok_per_s_median": 6061.404473531304
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.73
   }
  }
 }
