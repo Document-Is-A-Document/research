@@ -66,7 +66,18 @@ Speed: timing session `s1` (05:36-05:48 UTC, all training jobs stopped with SIGS
 | tiny two-level alone, T=256 (`tinyT256_40M`, control) | **0.7288** | 0.7462 | 0.7036 | 50.3% | 496k | 118k | 27,580-37,043 | 70,617-75,853 |
 | trunk D=256x4 every K=4 + local d=128 L=2 (`k4_40M`, exp. 2) | **0.7182** | 0.7351 | 0.6929 | 50.8% | 1,346k | 321k | 11,957-13,620 | 14,890-17,573 |
 | trunk D=256x4 every K=8 + local d=128 L=2 (`k8_40M`) | **0.7242** | 0.7414 | 0.6986 | 50.4% | 952k | 227k | 18,432-20,547 | 22,467-25,830 |
+| plain two-level, FOUR local layers, no trunk, T=128 (`tinyL4_40M`, equal-cost control) | **0.7118** | 0.7292 | 0.6893 | 51.1% | 891k | 212k | not timed yet | not timed yet |
 
+Along the long runs (same 240M-token schedule for all, so equal token counts are comparable; clean / strict bits/byte; learning rate still high at these points):
+
+| Tokens seen | tiny alone (`tiny_240M`) | trunk K=8 (`k8_240M`) | trunk K=4 (`k4_240M`) |
+|---|---|---|---|
+| 40M | 0.7366 / 0.7544 | 0.7347 / 0.7517 | 0.7285 / 0.7452 |
+| 80M | 0.7063 / 0.7236 | 0.7023 / 0.7190 | 0.6957 / 0.7123 |
+
+The trunk's gain grows with training (K=4: 0.0081 at 40M, 0.0106 at 80M; K=8: 0.0019, 0.0040), and so does the width of the channel from the trunk to the local decoder (effective rank of the injection matrix P at 40M / 80M tokens: 25.6 / 39.1 for K=4, 19.9 / 26.9 for K=8, of 256).
+
+- **Equal-cost control: plain depth beats the trunk at 40M tokens.** `tinyL4_40M` is the two-level model with FOUR local layers and no trunk (T=128; 891k multiply-adds per token, about the K=8 trunk model's 952k and two thirds of the K=4 trunk model's 1,346k): **0.7118 clean** (strict 0.7292, all stories 0.6893). That is 0.0130 below the tiny model (12% of the gap to the 3M model), against 0.0066 for the K=4 trunk and 0.0006 for the K=8 trunk. The comparison still mixes window lengths (the trunk models use T=256, which costs the tiny model 0.004); a K=4 trunk run with T=128 is queued to settle that, and the same comparison at 240M tokens is running (`tinyL4_240M` against `k4_240M`; `k8_240M` was paused at 108M tokens to make room, see the last section).
 - **Experiment 1 reproduces the reference run**: on all stories 0.70104 bits/byte against w7's 0.70104 (equal to 7 digits; also the last training loss, 3.13671 bits/token), although trained with the cheaper loss: the cheaper loss is the same loss. On clean stories that model scores 0.7248.
 - **At 40M tokens the trunk helps little, on clean stories as on all.** K=4: 0.7182 clean, i.e. 0.0066 below the tiny model (6% of the 0.105 between the tiny model and the 3M model) and 0.0106 below the same-setup control without a trunk (0.0111 on strict, 0.0108 on all stories, 0.0111 on the 602 duplicated stories: the gain is the same on memorised and on unseen stories). K=8: 0.7242 (0.0006 below the tiny model, 0.0046 below the control). Longer windows alone do not help the tiny model (0.7288 with T=256 against 0.7248 with T=128 at equal tokens).
 - **The trunk costs a factor 2-3 (K=8) to 3-4.4 (K=4) in decoding speed.** In this session the tiny model decodes at 36-43k bytes/s (reference engine) / 61-76k (fast engine); K=4 at 12-14k / 15-18k; K=8 at 18-21k / 22-26k. The trunk's 12.6 MB of weights are streamed from the L3 cache once per call (about 0.7 ms per call in the fast engine), which is why the measured cost is higher than the multiply-add ratio suggests (K=4: 2.7x the tiny model's multiply-adds, 4.1-4.4x its time in the fast engine, 2.7-3.6x in the reference engine).
