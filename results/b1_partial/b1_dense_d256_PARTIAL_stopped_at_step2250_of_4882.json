@@ -1,0 +1,126 @@
+{
+ "PARTIAL": true,
+ "state_at_stop": "run stopped on 2026-12-22 10:32 UTC at the coordinator's request to wrap up the project; UNFINISHED: only the training curve below exists, no final evaluation",
+ "name": "dense_d256",
+ "args": {
+  "d": 256,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware",
+  "eval_bs": 32,
+  "lut": "",
+  "C": 32,
+  "Ch": 0,
+  "Catt": 0,
+  "K": 16,
+  "est": "soft",
+  "qbits": 0,
+  "init": "",
+  "start_tokens": 0.0,
+  "snap": "2e7,3e7",
+  "kmeans": 0,
+  "seq": 0,
+  "deploy": -1,
+  "dev_at": 300000000.0,
+  "dev_n": 200000.0,
+  "reseed_until": 0.3,
+  "learn_beta": 1,
+  "calib_batches": 8,
+  "out": "",
+  "fastloss": 1
+ },
+ "vocab": 8192,
+ "core_params": 1577984,
+ "total_trainable_params": 3708166,
+ "embedding_params": 2129920,
+ "shortlist_index_bytes": 850906632,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "start_step": 0,
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "lookup_cfg": null,
+ "load_report": null,
+ "dev_slice": [
+  300000000,
+  200000
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.193650414818889,
+   "seconds": 2.771383762359619,
+   "eval_first40k_bits": 4.471588131074768,
+   "dev_bits": 4.518489998689701
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.0857274862228765,
+   "seconds": 757.7430789470673
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.778697442878494,
+   "seconds": 1407.550997018814
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.6329962918943965,
+   "seconds": 2210.2288784980774
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.5327682050836815,
+   "seconds": 3184.7772192955017,
+   "eval_first40k_bits": 3.0209011172800997
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.4568452110035666,
+   "seconds": 4120.336517333984
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.3957620712607604,
+   "seconds": 4741.70560336113
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.3592949007481896,
+   "seconds": 5339.340147256851
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 3.311508197298247,
+   "seconds": 5985.560437917709,
+   "eval_first40k_bits": 2.781874432160539,
+   "dev_bits": 2.830264368055637
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 3.256604398988912,
+   "seconds": 6691.413157224655
+  }
+ ]
+}

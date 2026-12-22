@@ -1,4 +1,6 @@
 {
+ "PARTIAL": true,
+ "state_at_stop": "pilot or first start, stopped by worker b1 itself before the end (see results/worker_b1_notes.md); only the training curve exists",
  "name": "ff_c64",
  "args": {
   "d": 256,
