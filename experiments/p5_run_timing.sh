@@ -42,5 +42,10 @@ ours b $B_OPTS
 [ "$DENSE" = 1 ] && { densefast 3M b; densefast 1M b; }
 [ "$ROUND_C" = 1 ] && ours c $B_OPTS
 [ "$DENSE" = 1 ] && dense 1M a
+if [ "${DENSE_DEFAULT_BLAS-0}" = 1 ]; then
+  # the 06f engine as w7 ran it: no limit on the BLAS threads behind numba's np.dot (is the reference number of the
+  # published 3M model, 2,590 bytes/s, a one-thread number? compare "real" with "user" in the log)
+  ( unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS NUMBA_NUM_THREADS; dense 3M defaultblas )
+fi
 date -u
 git status --short results/exp06_dense_engine_1M.json results/exp06_dense_engine_3M.json

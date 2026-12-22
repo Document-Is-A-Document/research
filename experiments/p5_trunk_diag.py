@@ -10,7 +10,10 @@ For every model, on the evaluation stream (windows and scored positions exactly 
                                  trunk's vector keeps its statistics but carries no information about this text
   by_place_in_block[r]           bits/token of the tokens at place r of their block (r = 0: the trunk state includes the
                                  previous token; r = K-1: it is K-1 tokens stale)
-  rms of the token embedding, the position table and the injected vector.
+  rms of the token embedding, the position table and the injected vector; the singular-value profile of the
+  effective injection matrix P (how many trunk directions the local decoder actually receives), its norm by place in
+  the block, and the norm of W_in by token slot.
+With limit=1 only the weight statistics are meaningful (use it for along-the-way checkpoints).
 """
 import json, math, os, sys
 os.environ.setdefault("NUMBA_NUM_THREADS", "1")
@@ -101,6 +104,15 @@ for spec in names:
         M["rms_token_embedding"] = math.sqrt(sq["emb"] / sq["cnt"]); M["rms_injected_vector"] = math.sqrt(sq["inj"] / sq["cnt"])
         M["rms_position_table"] = float(lm.pos.weight.detach().pow(2).mean().sqrt())
         M["rms_proj_weight_effective"] = float(model.effective_proj().pow(2).mean().sqrt())
+        # how wide is the channel from the trunk to the local decoder? singular values of the effective P [K*d, D]
+        Pm = model.effective_proj().numpy()
+        sv = np.linalg.svd(Pm, compute_uv=False); en = sv ** 2 / (sv ** 2).sum(); cum = np.cumsum(en)
+        M["proj_frobenius_norm"] = float(np.linalg.norm(Pm))
+        M["proj_effective_rank_exp_entropy"] = float(np.exp(-(en * np.log(en + 1e-30)).sum()))
+        M["proj_dims_for_50_90_99pct_energy"] = [int(np.searchsorted(cum, q) + 1) for q in (0.5, 0.9, 0.99)]
+        M["proj_frobenius_norm_by_place"] = [float(np.linalg.norm(Pm[r * d:(r + 1) * d])) for r in range(K)]
+        Wm = model.win.weight.detach().numpy()
+        M["win_frobenius_norm_by_token_slot"] = [float(np.linalg.norm(Wm[:, k * d:(k + 1) * d])) for k in range(K)]
         M["gate"] = float(model.gate.item()) if model.gate is not None else None
     else:
         for Kq in (2, 4, 8):                                  # the same split for a model without trunk, for comparison
