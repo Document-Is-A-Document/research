@@ -48,6 +48,8 @@ for n in order:
            "index4_bytes": ix["index_bytes"] if ix else None,
            "index4_entries_by_context_length": ix["successor_entries_by_context_length"] if ix else None,
            "eval_tokens_unseen_in_index_text": t["vocab_stats"]["eval_content_tokens_never_seen_in_index_text"] if "vocab_stats" in t else None}
+    for o in (4, 5):                                           # count-only baseline split (q2b3_kn_split.py)
+        row[f"kn{o}_bits_per_byte_not_copies"], row[f"kn{o}_bits_per_byte_copies"] = split(f"kn{o}_{n}")
     S["tokenizers"][n] = row
     print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {f(row['index_tokens'] / 1e6 if row['index_tokens'] else None, 1)}M | {f(row['kn4_bits_per_byte_content'])} | "
           f"{f(row['kn5_bits_per_byte_content'])} | {f(row['kn5_bits_per_token_content'], 2)} | {f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {row['eval_tokens_unseen_in_index_text']} |")
@@ -78,6 +80,12 @@ for n in sorted(runs, key=lambda n: (order.index(runs[n]["args"]["tok"]) if runs
            "gradient_passes": r["gradient_passes_over_the_gradient_text"]}
     row["bits_per_byte_not_copies"], row["bits_per_byte_copies"] = split(n)
     row["layers"] = int(a["L"])
+    pf = os.path.join(R, f"expq2_prefix_{n}.json")
+    row["matched_bytes_per_greedy_step"] = ld(pf)["exact_greedy"]["matched_bytes_per_step"] if os.path.exists(pf) else None
+    row["text_correct_steps"] = ld(pf)["exact_greedy"]["text_correct_steps"] if os.path.exists(pf) else None
+    pe_ = ld(pf)["exact_greedy"] if os.path.exists(pf) else {}
+    for k in ("matched_bytes_per_step_not_copies", "matched_bytes_per_step_copies", "token_top1_not_copies", "token_top1_copies"):
+        row[k] = pe_.get(k)
     S["runs"][n] = row
     print(f"| {n} | {row['tok']} | {row['vocab']:,} | {row['tail']} | {row['m']} | {row['order']} | {row['T']} | {row['gradient_tokens'] / 1e6:.0f}M | {f(row['bytes_per_token'], 2)} | "
           f"{f(row['bits_per_byte_content'], 4)} | **{f(row['bits_per_byte_not_copies'], 4)}** | {f(row['bits_per_byte_copies'], 4)} | {f(row['bits_per_byte_incl_end_of_story'], 4)} | {f(row['bits_per_token_content'])} | {100 * row['top1_token']:.1f}% | "
@@ -107,4 +115,18 @@ for o, D in decs.items():
         print(f"| {n} | {r['vocab']:,} | {f(row['eval_bits_per_byte_content'], 4)} | {f(row['generated_bytes_per_token'], 2)} | {g(row['tok_per_s_exact'])} | {g(row['bytes_per_s_exact'])} | {g(row['bytes_per_s_exact_median_round'])} | "
               f"{g(row['bytes_per_s_head_only'])} | {g(row['tok_per_s_exact_fast_core'])} | {g(row['bytes_per_s_exact_fast_core'])} | {f(row['tail_consultations_per_token'])} | "
               f"{f(row['tail_tokens_emitted_per_token'], 4)} | {f(row['engine_equals_pytorch'], 4)} | {row['madds_per_generated_byte'] / 1e3:.1f}k | {f(row['distinct_word_4gram_share'], 2)} |")
+# ---- the table asked for in the task, one line per run, numbers from the sections above ------------------------------
+dsess = [o for o in decs]
+print("\n### Main table\n")
+hdr = ["run", "vocabulary", "bytes/token", "count-only KN4 / KN5 (all stories)", "count-only KN4, not copies", "two-level bits/byte: all", "not copies", "copies",
+       "top-1 per token (not copies)", "bytes matched per greedy step (not copies)", "true token in list", "escape test fires", "index GB", "madds/byte"] + [f"bytes/s exact ({o})" for o in dsess]
+print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
+for n, row in S["runs"].items():
+    t = S["tokenizers"].get(row["tok"], {})
+    bs = [S["decode"][o][n]["bytes_per_s_exact"] if n in S.get("decode", {}).get(o, {}) else None for o in dsess]
+    print(f"| {n} | {row['vocab']:,} | {f(row['bytes_per_token'], 2)} | {f(t.get('kn4_bits_per_byte_content'))} / {f(t.get('kn5_bits_per_byte_content'))} | {f(t.get('kn4_bits_per_byte_not_copies'))} | "
+          f"{f(row['bits_per_byte_content'])} | **{f(row['bits_per_byte_not_copies'])}** | {f(row['bits_per_byte_copies'])} | "
+          f"{f(100 * row['token_top1_not_copies'] if row['token_top1_not_copies'] is not None else None, 1)}% | {f(row['matched_bytes_per_step_not_copies'], 2)} | "
+          f"{100 * row['true_token_in_list']:.1f}% | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | {row['index_bytes'] / 1e9:.2f} | {row['madds_per_byte'] / 1e3:.1f}k | "
+          + " | ".join("-" if b is None else f"{b:,.0f}" for b in bs) + " |")
 json.dump(S, open(os.path.join(R, "expq2_summary.json"), "w"), indent=1)

@@ -105,6 +105,10 @@ with torch.no_grad():
 tgt_pos = np.arange(1, n + 1)
 tl = (toff[1:] - toff[:-1]).astype(np.float64)
 R = {"run": RUN, "tok": tok, "vocab": V, "positions": int(n), "bytes_per_token_true": float(tl[ev[1:]].sum() / (ev[1:] != SEP).sum())}
+story = np.cumsum(ev[:-1] == SEP) - 1                         # story of every target (its end marker included)
+nst = int(story.max()) + 1
+dupf = os.path.join(ROOT, "results", "expq2_eval_duplicates.json")
+dup = np.array(json.load(open(dupf))["copy_of_index_text_story"]) if os.path.exists(dupf) else None
 for name, pred in (("exact_greedy", ex), ("head_only_greedy", ho)):
     mb, ok = match(pred, tgt_pos, ev, SEP, flat, toff, txt, poff, story_end)
     same = pred == ev[1:]
@@ -113,6 +117,11 @@ for name, pred in (("exact_greedy", ex), ("head_only_greedy", ho)):
                "text_correct_but_different_token": float((ok & ~same).mean()),
                "bytes_in_text_correct_tokens_per_step": float((tl[pred] * ok).mean()),
                "matched_bytes_per_step_when_token_wrong": float(mb[~same].mean())}
+    if dup is not None and len(dup) == nst:                   # the same, on the stories that are / are not verbatim copies
+        dpos = dup[story]
+        R[name].update(matched_bytes_per_step_not_copies=float(mb[~dpos].mean()), matched_bytes_per_step_copies=float(mb[dpos].mean()),
+                       token_top1_not_copies=float(same[~dpos].mean()), token_top1_copies=float(same[dpos].mean()),
+                       text_correct_steps_not_copies=float(ok[~dpos].mean()), text_correct_steps_copies=float(ok[dpos].mean()))
     print(name, R[name], flush=True)
 R["seconds"] = time.time() - t0
 json.dump(R, open(os.path.join(ROOT, "results", f"expq2_prefix_{RUN}.json"), "w"), indent=1)
