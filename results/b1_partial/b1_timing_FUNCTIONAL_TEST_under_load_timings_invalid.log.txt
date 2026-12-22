@@ -1,0 +1,18 @@
+compiled 6 decoders
+round 0 {'free:dense_d128|fast_engine': 11271, 'free:dense_d128|lut_engine': 12637, 'free:smoke_ffatt|lut_int8': 16302, 'forced:dense_d128|fast_engine': 11940, 'forced:dense_d128|lut_engine': 11379, 'forced:smoke_ffatt|lut_int8': 15029} {'wall_seconds': 10.469, 'process_cpu_over_wall': 0.999, 'system_busy_cpus': 4.0, 'loadavg_1min': 5.021}
+round 1 {'free:dense_d128|fast_engine': 17472, 'free:dense_d128|lut_engine': 12103, 'free:smoke_ffatt|lut_int8': 15093, 'forced:dense_d128|fast_engine': 15433, 'forced:dense_d128|lut_engine': 12055, 'forced:smoke_ffatt|lut_int8': 20028} {'wall_seconds': 9.045, 'process_cpu_over_wall': 0.993, 'system_busy_cpus': 4.0, 'loadavg_1min': 5.017}
+breakdown round 0
+breakdown round 1
+threads {"env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMBA_NUM_THREADS": "1"}, "numba_get_num_threads": 1, "torch_get_num_threads": 1, "cpu_affinity_before_pinning": [0, 1, 2, 3], "cpu_affinity_during_timing": [0, 1, 2, 3], "os_threads_in_process": 1, "os_threads_that_used_more_than_1pct_of_the_cpu_time_of_the_timed_section": 1, "cpu_seconds_of_the_busiest_thread": 59.32, "cpu_seconds_of_all_other_threads": 0.0, "process_cpu_seconds": 59.321771671, "wall_seconds": 59.649268054000004, "process_cpu_over_wall": 0.9945096328306405, "system_busy_cpus_over_timed_section": 4.000216729968677, "system_cpus": 4, "loadavg_before": [5.025390625, 5.02490234375, 4.3359375], "loadavg_after": [5.00732421875, 5.01904296875, 4.380859375], "verdict_single_thread": false}
+check dense_d128|fast_engine {'forced_decisions': 22400, 'forced_decisions_equal_to_pytorch': 22400, 'forced_windows_identical_to_pytorch': 200, 'free_continuations_checked': 3, 'free_continuations_identical_to_pytorch': 3}
+check dense_d128|lut_engine {'forced_decisions': 22400, 'forced_decisions_equal_to_pytorch': 22400, 'forced_windows_identical_to_pytorch': 200, 'free_continuations_checked': 3, 'free_continuations_identical_to_pytorch': 3}
+check smoke_ffatt|lut_int8 {'forced_decisions': 22400, 'forced_decisions_equal_to_pytorch': 22400, 'forced_windows_identical_to_pytorch': 200, 'free_continuations_checked': 3, 'free_continuations_identical_to_pytorch': 3, 'table_rows_compared': 1310720, 'table_rows_different_from_pytorch': 0, 'smallest_score_gap_between_best_two_prototypes': 9.685754776000977e-08}
+decoder                                                    tok/s best   median us/tok med bytes/s med tails/tok
+free:dense_d128|fast_engine                                     17472    13703       73.0       50872     0.049
+free:dense_d128|lut_engine                                      12637    12364       80.9       45903     0.049
+free:smoke_ffatt|lut_int8                                       16302    15674       63.8       57741     0.000
+forced:dense_d128|fast_engine                                   15433    13463       74.3       55010     0.064
+forced:dense_d128|lut_engine                                    12055    11707       85.4       47836     0.064
+forced:smoke_ffatt|lut_int8                                     20028    17172       58.2       70166     0.000
+breakdown dense_d128|lut_engine {'microseconds_per_position_full_no_tail': 63.24, 'microseconds_per_position_exact': 86.02, 'tail': 22.78, 'encoding': -7.25, 'row_sums_and_dense_products': 48.78, 'attention_over_cache': 17.72, 'head_lookup_and_scores': 15.29, 'gelu': 3.22, 'layernorm': 15.41, 'rest': -29.92}
+breakdown smoke_ffatt|lut_int8 {'microseconds_per_position_full_no_tail': 45.59, 'microseconds_per_position_exact': 52.58, 'tail': 6.99, 'encoding': 8.69, 'row_sums_and_dense_products': 11.93, 'attention_over_cache': 13.33, 'head_lookup_and_scores': 2.22, 'gelu': -6.42, 'layernorm': -10.91, 'rest': 26.74}

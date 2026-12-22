@@ -1,0 +1,1 @@
+C=16 Ch=16 dense 3.2149 {'feed_forward_only': 0.5273, 'attention_projections_only': 0.7678, 'f1_only': 0.3537, 'f2_only': 0.3337, 'qkv_only': 0.4806, 'o_only': 0.258, 'layer0_only': 0.9425, 'layer1_only': 0.1509, 'everything': 0.9997} seq ff 0.5174 seq all 1.2673 265 s

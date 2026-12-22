@@ -1,0 +1,117 @@
+{
+ "PARTIAL": true,
+ "state_at_stop": "pilot or first start, stopped by worker b1 itself before the end (see results/worker_b1_notes.md); only the training curve exists",
+ "name": "ff_c128_h512",
+ "args": {
+  "d": 256,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware",
+  "eval_bs": 32,
+  "lut": "ff",
+  "C": 128,
+  "Ch": 512,
+  "Catt": 0,
+  "K": 16,
+  "est": "soft",
+  "qbits": 0,
+  "init": "",
+  "start_tokens": 0.0,
+  "snap": "1e7,2e7,3e7",
+  "kmeans": 0,
+  "seq": 0,
+  "deploy": -1,
+  "dev_at": 300000000.0,
+  "dev_n": 200000.0,
+  "reseed_until": 0.3,
+  "learn_beta": 1,
+  "calib_batches": 8,
+  "out": "",
+  "fastloss": 1
+ },
+ "vocab": 8192,
+ "core_params": 1618948,
+ "total_trainable_params": 3749130,
+ "embedding_params": 2129920,
+ "shortlist_index_bytes": 850906632,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "start_step": 0,
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "lookup_cfg": {
+  "K": 16,
+  "est": "soft",
+  "qbits": 0,
+  "f1": 128,
+  "f2": 512
+ },
+ "load_report": null,
+ "dev_slice": [
+  300000000,
+  200000
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.432874498550737,
+   "seconds": 43.44362258911133,
+   "eval_first40k_bits": 4.9173009781342465,
+   "dev_bits": 4.9868290350578555,
+   "lookup": {
+    "lm.blocks.0.pq_f1": {
+     "C": 128,
+     "K": 16,
+     "s": 2,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.999988079071045,
+     "beta": 7.741027355194092,
+     "beta0": 7.741075038909912,
+     "last_rel_sq_err": 0.06464739888906479
+    },
+    "lm.blocks.0.pq_f2": {
+     "C": 512,
+     "K": 16,
+     "s": 2,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.9999825954437256,
+     "beta": 95.27967071533203,
+     "beta0": 95.27908325195312,
+     "last_rel_sq_err": 0.04264197126030922
+    },
+    "lm.blocks.1.pq_f1": {
+     "C": 128,
+     "K": 16,
+     "s": 2,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.9999871253967285,
+     "beta": 11.42485237121582,
+     "beta0": 11.424781799316406,
+     "last_rel_sq_err": 0.04311887174844742
+    },
+    "lm.blocks.1.pq_f2": {
+     "C": 512,
+     "K": 16,
+     "s": 2,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.999983072280884,
+     "beta": 140.141845703125,
+     "beta0": 140.14097595214844,
+     "last_rel_sq_err": 0.026925573125481606
+    }
+   }
+  }
+ ]
+}

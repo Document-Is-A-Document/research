@@ -1,0 +1,165 @@
+{
+ "PARTIAL": true,
+ "state_at_stop": "pilot or first start, stopped by worker b1 itself before the end (see results/worker_b1_notes.md); only the training curve exists",
+ "name": "ff_c64",
+ "args": {
+  "d": 256,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware",
+  "eval_bs": 32,
+  "lut": "ff",
+  "C": 64,
+  "Ch": 0,
+  "Catt": 0,
+  "K": 16,
+  "est": "soft",
+  "qbits": 0,
+  "init": "",
+  "start_tokens": 0.0,
+  "snap": "1e7,2e7,3e7",
+  "kmeans": 0,
+  "seq": 0,
+  "deploy": -1,
+  "dev_at": 300000000.0,
+  "dev_n": 200000.0,
+  "reseed_until": 0.3,
+  "learn_beta": 1,
+  "calib_batches": 8,
+  "out": "",
+  "fastloss": 1
+ },
+ "vocab": 8192,
+ "core_params": 1618948,
+ "total_trainable_params": 3749130,
+ "embedding_params": 2129920,
+ "shortlist_index_bytes": 850906632,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "start_step": 0,
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "lookup_cfg": {
+  "K": 16,
+  "est": "soft",
+  "qbits": 0,
+  "f1": 64,
+  "f2": 64
+ },
+ "load_report": null,
+ "dev_slice": [
+  300000000,
+  200000
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.462199604314656,
+   "seconds": 15.021727323532104,
+   "eval_first40k_bits": 4.995502756942622,
+   "dev_bits": 5.051906533707967,
+   "lookup": {
+    "lm.blocks.0.pq_f1": {
+     "C": 64,
+     "K": 16,
+     "s": 4,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.999997138977051,
+     "beta": 3.1337931156158447,
+     "beta0": 3.1337738037109375,
+     "last_rel_sq_err": 0.19513612985610962
+    },
+    "lm.blocks.0.pq_f2": {
+     "C": 64,
+     "K": 16,
+     "s": 16,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.999995231628418,
+     "beta": 14.364930152893066,
+     "beta0": 14.36484146118164,
+     "last_rel_sq_err": 0.29015275835990906
+    },
+    "lm.blocks.1.pq_f1": {
+     "C": 64,
+     "K": 16,
+     "s": 4,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.999990940093994,
+     "beta": 7.915569305419922,
+     "beta0": 7.915520191192627,
+     "last_rel_sq_err": 0.07321615517139435
+    },
+    "lm.blocks.1.pq_f2": {
+     "C": 64,
+     "K": 16,
+     "s": 16,
+     "unused_share": 0.0,
+     "usage_entropy_bits": 3.9999938011169434,
+     "beta": 31.56364631652832,
+     "beta0": 31.56344985961914,
+     "last_rel_sq_err": 0.08545693755149841
+    }
+   }
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.15361006221402,
+   "seconds": 1923.563536643982,
+   "lookup": {
+    "lm.blocks.0.pq_f1": {
+     "C": 64,
+     "K": 16,
+     "s": 4,
+     "unused_share": 0.005859375,
+     "usage_entropy_bits": 3.5560834407806396,
+     "beta": 3.0706591606140137,
+     "beta0": 3.1337738037109375,
+     "last_rel_sq_err": 0.5592392683029175
+    },
+    "lm.blocks.0.pq_f2": {
+     "C": 64,
+     "K": 16,
+     "s": 16,
+     "unused_share": 0.0068359375,
+     "usage_entropy_bits": 3.2445316314697266,
+     "beta": 15.227544784545898,
+     "beta0": 14.36484146118164,
+     "last_rel_sq_err": 0.7595599889755249
+    },
+    "lm.blocks.1.pq_f1": {
+     "C": 64,
+     "K": 16,
+     "s": 4,
+     "unused_share": 0.0869140625,
+     "usage_entropy_bits": 3.1482093334198,
+     "beta": 7.969987869262695,
+     "beta0": 7.915520191192627,
+     "last_rel_sq_err": 0.7690733671188354
+    },
+    "lm.blocks.1.pq_f2": {
+     "C": 64,
+     "K": 16,
+     "s": 16,
+     "unused_share": 0.2578125,
+     "usage_entropy_bits": 2.3143303394317627,
+     "beta": 31.046602249145508,
+     "beta0": 31.56344985961914,
+     "last_rel_sq_err": 0.9249631762504578
+    }
+   }
+  }
+ ]
+}
