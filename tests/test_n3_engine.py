@@ -34,7 +34,7 @@ def _pattern_source(stream):
     return PatternKeyFn(cls, spec), XL
 
 
-def _neural_source(stream, key_state, tree, levels="J;c0;t,c1"):
+def _neural_source(stream, key_state, tree, levels="J;c0;t,c1", resid=False):
     km = KeyModel(key_state, V, T)
     tok = torch.from_numpy(stream.astype(np.int64))
     half = T // 2
@@ -42,12 +42,14 @@ def _neural_source(stream, key_state, tree, levels="J;c0;t,c1"):
     h = km.hidden(wins)
     km.set_norm(h.reshape(-1, D).mean(0), h.reshape(-1, D).std(0))
     q8 = km.states(wins)
-    pq = PQ.fit(q8.reshape(-1, D).numpy(), n_sub=2, K=16, iters=6, seed=0, tree=tree)
+    pq = PQ.fit(q8.reshape(-1, D).numpy(), n_sub=2, K=16, iters=6, seed=0, tree=tree,
+                tok=wins.reshape(-1).numpy() if resid else None, V=V)
     lv = parse_levels(levels)
     qs = torch.cat([q8[0]] + [q8[i, half:] for i in range(1, q8.shape[0])]).numpy()
     n = qs.shape[0] - 1
-    keys = code_keys(pq.assign(qs[:n]), stream[:n].astype(np.int64), lv, pq.K)
-    XL = concat_levels([build_keyed_lists(keys[:, l], stream[1:n + 1].astype(np.int64), V) for l in range(len(lv))])
+    st = stream[:n].astype(np.int64)
+    keys = code_keys(pq.assign(qs[:n], st), st, lv, pq.K, np.r_[-1, st[:-1]])
+    XL = concat_levels([build_keyed_lists(keys[keys[:, l] != NOKEY, l], stream[1:n + 1].astype(np.int64)[keys[:, l] != NOKEY], V) for l in range(len(lv))])
     return NeuralKeyFn(km, pq, lv), XL
 
 
@@ -92,6 +94,14 @@ def test_engine_neural_source_two_cores(stream, idx, tree):
     keyfn, XL = _neural_source(stream, key_model.state_dict(), tree)
     model = _randomise(KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8), 7)
     _check(model, None, np.random.default_rng(3), 3, 8)
+
+
+def test_engine_residual_codes_and_previous_token_keys(stream, idx):
+    key_model = _randomise(Head(V, D, 1, T, M, idx), 13)
+    keyfn, XL = _neural_source(stream, key_model.state_dict(), 0, "p,t,c0;t,J;t,c1;c0", resid=True)
+    assert keyfn.pq.tq is not None
+    model = _randomise(KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8), 14)
+    _check(model, None, np.random.default_rng(7), 3, 8)
 
 
 def test_engine_neural_source_one_core(stream, idx):

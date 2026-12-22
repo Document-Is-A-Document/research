@@ -12,7 +12,7 @@ tail_mode as in tiny_infer.generate_escape: 0 exact greedy, 1 tail always (same 
 import numpy as np
 from numba import njit
 
-from keyed_index import NXF, _pat_key, _pos_keyed
+from keyed_index import NOKEY, NXF, _pat_key, _pos_keyed
 from tiny_infer import load, step
 
 Q8_SCALE = np.float32(24.0)
@@ -40,13 +40,16 @@ def _nearest(x, c, cn):
 
 
 @njit(cache=True)
-def pq_codes(q, groups, cents, cn, tree, tn, codes):
-    """q [d] float32 (int8-valued), groups [n_sub, dsub], cents [n_sub, K, dsub], cn [n_sub, K] squared norms,
-    tree [n_sub, K1, K2, dsub] (K2 = 0: flat), tn [n_sub, K1, K2] -> codes [n_sub]."""
+def pq_codes(q, tok, tq, groups, cents, cn, tree, tn, codes):
+    """q [d] float32 (int8-valued), tq [V, d] per-token mean (residual codes; shape [0, d]: none), groups [n_sub, dsub],
+    cents [n_sub, K, dsub], cn [n_sub, K] squared norms, tree [n_sub, K1, K2, dsub] (K2 = 0: flat), tn [n_sub, K1, K2]
+    -> codes [n_sub]."""
     for j in range(groups.shape[0]):
         x = np.empty(groups.shape[1], dtype=np.float32)
         for i in range(groups.shape[1]):
             x[i] = q[groups[j, i]]
+            if tq.shape[0] > 0:
+                x[i] -= tq[tok, groups[j, i]]
         a = _nearest(x, cents[j], cn[j])
         if tree.shape[2] > 0:
             a = a * tree.shape[2] + _nearest(x, tree[j, a], tn[j, a])
@@ -54,8 +57,9 @@ def pq_codes(q, groups, cents, cn, tree, tn, codes):
 
 
 @njit(cache=True)
-def nk_key(codes, tok, parts, bits, jbits, K):
-    """one level key from the sub-codes (same value as neural_key.code_keys). parts: -1 end, -2 token, -3 joint, j >= 0 sub-code."""
+def nk_key(codes, tok, prev, parts, bits, jbits, K):
+    """one level key from the sub-codes (same value as neural_key.code_keys).
+    parts: -1 end, -2 current token, -3 joint code, -4 previous token (prev < 0: no key), j >= 0 sub-code j."""
     key = np.uint64(0)
     for p in parts:
         if p == -1:
@@ -67,6 +71,10 @@ def nk_key(codes, tok, parts, bits, jbits, K):
             key = (key << np.uint64(jbits)) | joint
         elif p == -2:
             key = (key << np.uint64(14)) | np.uint64(tok)
+        elif p == -4:
+            if prev < 0:
+                return NOKEY
+            key = (key << np.uint64(14)) | np.uint64(prev)
         else:
             key = (key << np.uint64(bits[p])) | np.uint64(codes[p])
     return key
@@ -80,7 +88,7 @@ def generate_keyed(prompt, n_new, m, c, R, tail_mode,
                    xk, xn, xl, xc, xoff,
                    cls, pat_off, pat_kind, pat_start,
                    key_mode, k_emb, k_pos, k_n1w, k_n1b, k_qkv, k_ow, k_n2w, k_n2b, k_f1w, k_f1b, k_f2w, k_f2b, k_nfw, k_nfb,
-                   k_mem_in, k_mem_out, k_heads, mu, sig, groups, cents, cn, tree, tn, nk_parts, nk_bits, nk_jbits, nk_K):
+                   k_mem_in, k_mem_out, k_heads, mu, sig, tq, groups, cents, cn, tree, tn, nk_parts, nk_bits, nk_jbits, nk_K):
     """Greedy decoding of n_new tokens after `prompt`. Returns (tokens, number of tail evaluations)."""
     L, d, T = qkv.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
@@ -114,9 +122,9 @@ def generate_keyed(prompt, n_new, m, c, R, tail_mode,
         if t < len(prompt) - 1:
             continue
         if key_mode > 0:
-            pq_codes(_q8(hk if key_mode == 1 else h, mu, sig), groups, cents, cn, tree, tn, codes)
+            pq_codes(_q8(hk if key_mode == 1 else h, mu, sig), toks[t], tq, groups, cents, cn, tree, tn, codes)
             for l in range(n_nk):
-                qk[l] = nk_key(codes, toks[t], nk_parts[l], nk_bits, nk_jbits, nk_K)
+                qk[l] = nk_key(codes, toks[t], toks[t - 1] if t > 0 else -1, nk_parts[l], nk_bits, nk_jbits, nk_K)
         for l in range(n_pat):
             qk[n_nk + l] = _pat_key(toks, t, l, cls, pat_off, pat_kind, pat_start)
         _pos_keyed(toks, t, qk, m, c, R, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, xk, xn, xl, xc, xoff,
@@ -160,7 +168,9 @@ def pack_pq(pq):
     else:
         tree = np.zeros((cents.shape[0], 1, 0, cents.shape[2]), dtype=np.float32)
     tn = (tree * tree).sum(-1).astype(np.float32)
-    return groups, cents, cn, tree, tn
+    d = int(sum(len(g) for g in pq.groups))
+    tq = pq.tq.numpy().astype(np.float32) if pq.tq is not None else np.zeros((0, d), dtype=np.float32)
+    return np.ascontiguousarray(tq), groups, cents, cn, tree, tn
 
 
 def pack_levels(levels, K):
@@ -169,7 +179,7 @@ def pack_levels(levels, K):
     parts = np.full((len(levels), ml), -1, dtype=np.int64)
     for l, ps in enumerate(levels):
         for i, p in enumerate(ps):
-            parts[l, i] = -3 if p == "J" else (-2 if p == "t" else int(p[1:]))
+            parts[l, i] = {"J": -3, "t": -2, "p": -4}[p] if p in ("J", "t", "p") else int(p[1:])
     bits = np.array([int(np.ceil(np.log2(k))) for k in K], dtype=np.int64)
     jbits = int(np.ceil(np.log2(float(np.prod([float(k) for k in K])))))
     return parts, bits, jbits, np.asarray(K, dtype=np.int64)
@@ -198,7 +208,7 @@ def engine_args(model, key_mode=None):
         km, pq = nk[0].km, nk[0].pq
         kW, kheads = load({k: v for k, v in km.lm.state_dict().items()})
         mu, sig = km.mu.numpy().astype(np.float32), km.sig.numpy().astype(np.float32)
-        groups, cents, cn, tree, tn = pack_pq(pq)
+        tq, groups, cents, cn, tree, tn = pack_pq(pq)
         parts, bits, jbits, K = pack_levels(nk[0].levels, pq.K)
         mode = 1 if key_mode is None else key_mode
         if mode == 2:
@@ -206,9 +216,10 @@ def engine_args(model, key_mode=None):
     else:
         kW, kheads = _empty_core(d)
         mu, sig = np.zeros(d, np.float32), np.ones(d, np.float32)
+        tq = np.zeros((0, d), np.float32)
         groups = np.zeros((0, 1), np.int64); cents = np.zeros((0, 1, 1), np.float32); cn = np.zeros((0, 1), np.float32)
         tree = np.zeros((0, 1, 0, 1), np.float32); tn = np.zeros((0, 1, 0), np.float32)
         parts, bits, jbits, K = np.zeros((0, 1), np.int64), np.zeros(1, np.int64), 0, np.ones(1, np.int64)
         mode = 0
     return (*W, heads, np.ascontiguousarray(g("esc.weight")[0]), np.float32(g("esc.bias")[0]), np.float32(g("a")[0]), g("off"), g("wx"),
-            *model.IDX, *model.XL, cls, *pat, mode, *kW, kheads, mu, sig, groups, cents, cn, tree, tn, parts, bits, jbits, K)
+            *model.IDX, *model.XL, cls, *pat, mode, *kW, kheads, mu, sig, tq, groups, cents, cn, tree, tn, parts, bits, jbits, K)

@@ -48,12 +48,13 @@ class NeuralKeyFn:
     def codes(self, x):
         q8 = self.km.states(torch.as_tensor(x))                          # [B, T, d] int8
         B, T_, d = q8.shape
-        return self.pq.assign(q8.reshape(B * T_, d))                     # [B*T, n_sub]
+        return self.pq.assign(q8.reshape(B * T_, d), np.asarray(x).reshape(-1))      # [B*T, n_sub]
 
     def batch(self, x):
         x = np.ascontiguousarray(x)
         B, T_ = x.shape
-        return code_keys(self.codes(x), x.reshape(-1), self.levels, self.pq.K).reshape(B, T_, self.n_lev)
+        prev = np.concatenate([np.full((B, 1), -1, dtype=np.int64), x[:, :-1]], axis=1)      # nothing before the window start
+        return code_keys(self.codes(x), x.reshape(-1), self.levels, self.pq.K, prev.reshape(-1)).reshape(B, T_, self.n_lev)
 
 
 class CatKeyFn:

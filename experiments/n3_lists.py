@@ -4,7 +4,7 @@
   python experiments/n3_lists.py SRCID kind=nk key=K2 pq=pq4096 levels="J;c0;c1" index_frac=0.8 top=64
      pat    : levels separated by ';', each a list of t<offset> (token) / c<offset> (word class) with offset <= 0;
               t0 is the current token x[t]. "t-2,t0" = skip-gram (x[t-2], *, x[t]); "c-2,c-1,t0" = class context.
-     levels : 'J' = all sub-codes jointly, 'c<j>' = sub-code j, 't' = current token, parts joined by ','.
+     levels : 'J' = all sub-codes jointly, 'c<j>' = sub-code j, 't' = current token, 'p' = previous token, joined by ','.
      top    : rows kept per key (the head reads at most R <= top rows).
 The lists are counted on train[:n_index] only: position i (< n_index - 1) files token i+1 under the key of position i.
 Out: data/n3/xl_<SRCID>_<index_frac>.npz (+ meta), a line of statistics in results/n3_lists.json.
@@ -48,12 +48,14 @@ elif A["kind"] == "nk":
     assert len(codes) >= n_index - 1, "code the index stream first (n3_codes.py)"
     codes = np.asarray(codes[:n_index - 1])
     lv_spec = parse_levels(A["levels"])
+    prev = np.r_[-1, tok[:-2]]                           # the token before each position (none before the first)
     meta = {"kind": "nk", "key": A["key"], "pq": A["pq"], "levels": A["levels"]}
     for l, parts in enumerate(lv_spec):
-        K = code_keys(codes, tok[:-1], [parts], pq.K)[:, 0]
-        lv = build_keyed_lists(K, nxt, V, int(A["top"]))
+        K = code_keys(codes, tok[:-1], [parts], pq.K, prev)[:, 0]
+        ok = K != NOKEY
+        lv = build_keyed_lists(K[ok], nxt[ok], V, int(A["top"]))
         levels.append(lv)
-        stats.append({"level": ",".join(parts), "positions": int(len(K)), "keys": int(len(np.unique(lv[0]))), "rows": int(len(lv[0]))})
+        stats.append({"level": ",".join(parts), "positions": int(ok.sum()), "keys": int(len(np.unique(lv[0]))), "rows": int(len(lv[0]))})
         del K
 else:
     raise ValueError(A["kind"])

@@ -68,7 +68,8 @@ def kmeans(x, K, iters=15, seed=0, verbose=False):
 class PQ:
     """Product quantiser over int8 states. groups: list of index arrays (dimensions of each sub-quantiser)."""
 
-    def __init__(self, groups, cents, tree=None):
+    def __init__(self, groups, cents, tree=None, tq=None):
+        self.tq = None if tq is None else torch.as_tensor(tq, dtype=torch.float32)        # [V, d] per-token mean state (residual codes)
         self.groups = [np.asarray(g, dtype=np.int64) for g in groups]
         self.cents = [torch.as_tensor(c, dtype=torch.float32) for c in cents]      # flat: [K, dsub]; tree: [K1, dsub]
         self.tree = None if tree is None else [torch.as_tensor(c, dtype=torch.float32) for c in tree]   # [K1, K2, dsub]
@@ -77,14 +78,28 @@ class PQ:
                   for c, t in zip(self.cents, self.tree or self.cents)]
 
     @staticmethod
-    def fit(q8, n_sub=2, K=4096, iters=15, seed=0, tree=0, verbose=False, groups=None):
+    def token_means(q8, tok, V, shrink=5.0):
+        """per-token mean of the int8 states, shrunk towards 0 for rare tokens: sum / (count + shrink). [V, d] float32."""
+        tq = torch.zeros(V, q8.shape[1])
+        t = torch.as_tensor(np.asarray(tok).astype(np.int64))
+        tq.index_add_(0, t, torch.as_tensor(q8).float())
+        return tq / (torch.bincount(t, minlength=V).float()[:, None] + shrink)
+
+    @staticmethod
+    def fit(q8, n_sub=2, K=4096, iters=15, seed=0, tree=0, verbose=False, groups=None, tok=None, V=0):
         """q8 [N, d] int8 (gradient-split states). tree = K1 > 0: two-level tree with K1 top centroids and K // K1
-        children each; 0: flat k-means with K centroids."""
+        children each; 0: flat k-means with K centroids. tok [N] (the current token of each state) and V given:
+        RESIDUAL codes: the per-token mean state is subtracted before quantising, so the code describes what the
+        state says beyond the identity of the current token."""
         d = q8.shape[1]
         groups = groups if groups is not None else np.array_split(np.arange(d), n_sub)
         cents, trees = [], []
+        tq = PQ.token_means(q8, tok, V) if tok is not None else None
+        xall = torch.as_tensor(q8).float()
+        if tq is not None:
+            xall = xall - tq[torch.as_tensor(np.asarray(tok).astype(np.int64))]
         for j, gidx in enumerate(groups):
-            x = torch.from_numpy(np.ascontiguousarray(q8[:, gidx])).float()
+            x = xall[:, torch.from_numpy(np.asarray(gidx))].contiguous()
             if not tree:
                 cents.append(kmeans(x, K, iters, seed + j, verbose))
             else:
@@ -99,17 +114,22 @@ class PQ:
                     else:                                  # tiny top cluster: repeat its points (duplicates are harmless)
                         ch[k] = (xk if xk.shape[0] else top[k:k + 1])[torch.arange(K2) % max(1, xk.shape[0])]
                 cents.append(top); trees.append(ch)
-        return PQ(groups, cents, trees if tree else None)
+        return PQ(groups, cents, trees if tree else None, tq)
 
     @torch.no_grad()
-    def assign(self, q8, chunk=16384):
-        """q8 [N, d] int8 tensor or array -> codes [N, n_sub] int32 (numpy)."""
+    def assign(self, q8, tok=None, chunk=16384):
+        """q8 [N, d] int8 tensor or array (tok [N]: current tokens, needed by residual codes) -> codes [N, n_sub] int32."""
         q8 = torch.as_tensor(q8)
         out = np.empty((q8.shape[0], self.n_sub), dtype=np.int32)
+        if self.tq is not None:
+            assert tok is not None, "residual codes need the current token of every state"
+            tok = torch.as_tensor(np.asarray(tok).astype(np.int64))
         for j, gidx in enumerate(self.groups):
             gi = torch.from_numpy(gidx)
             for i in range(0, q8.shape[0], chunk):
                 x = q8[i:i + chunk][:, gi].float()
+                if self.tq is not None:
+                    x = x - self.tq[tok[i:i + chunk]][:, gi]
                 a, _ = _nearest(x, self.cents[j], chunk)
                 if self.tree is not None:
                     ch = self.tree[j][a]                                         # [n, K2, dsub]
@@ -125,7 +145,9 @@ class PQ:
         return int(sum((c.shape[0] + t.shape[1]) * c.shape[1] for c, t in zip(self.cents, self.tree)))
 
     def state(self):
-        s = {"n_sub": self.n_sub, "tree": self.tree is not None}
+        s = {"n_sub": self.n_sub, "tree": self.tree is not None, "resid": self.tq is not None}
+        if self.tq is not None:
+            s["tq"] = self.tq.numpy()
         for j in range(self.n_sub):
             s[f"g{j}"] = self.groups[j]; s[f"c{j}"] = self.cents[j].numpy()
             if self.tree is not None:
@@ -135,7 +157,8 @@ class PQ:
     @staticmethod
     def from_state(s):
         n = int(s["n_sub"]); tree = bool(s["tree"])
-        return PQ([s[f"g{j}"] for j in range(n)], [s[f"c{j}"] for j in range(n)], [s[f"t{j}"] for j in range(n)] if tree else None)
+        return PQ([s[f"g{j}"] for j in range(n)], [s[f"c{j}"] for j in range(n)], [s[f"t{j}"] for j in range(n)] if tree else None,
+                  s["tq"] if ("resid" in s and bool(s["resid"])) else None)
 
 
 class KeyModel:
@@ -166,12 +189,13 @@ class KeyModel:
         self.mu = torch.as_tensor(mu, dtype=torch.float32); self.sig = torch.as_tensor(sig, dtype=torch.float32)
 
 
-def code_keys(codes, tok, levels, K):
-    """Key templates built from the sub-codes and the current token. codes [N, n_sub] int, tok [N] (current token of
-    each position, only used by 't' parts), levels: list of tuples of parts: 'J' = all sub-codes jointly, 'c<j>' =
-    sub-code j, 't' = the current token x[t]; e.g. [('J',), ('c0',), ('c1',)] is the plain product code with its
-    sub-codes as back-off levels and [('t', 'J')] files the counts under (current token, code).
-    K: list of codebook sizes. Returns uint64 [N, n_lev]; all keys < 2**50 (small integers, no hashing)."""
+def code_keys(codes, tok, levels, K, prev=None):
+    """Key templates built from the sub-codes and literal tokens. codes [N, n_sub] int, tok [N] the current token of
+    each position, prev [N] the token before it (-1 = none; only needed by 'p' parts), levels: list of tuples of parts:
+    'J' = all sub-codes jointly, 'c<j>' = sub-code j, 't' = the current token x[t], 'p' = the previous token x[t-1];
+    e.g. [('J',), ('c0',), ('c1',)] is the plain product code with its sub-codes as back-off levels and [('t', 'J')]
+    files the counts under (current token, code). K: list of codebook sizes.
+    Returns uint64 [N, n_lev]; all keys < 2**50 (small integers, no hashing); NOKEY where a 'p' part has no token."""
     codes = np.asarray(codes)
     N, n_sub = codes.shape
     out = np.empty((N, len(levels)), dtype=np.uint64)
@@ -181,15 +205,22 @@ def code_keys(codes, tok, levels, K):
     jbits = int(np.ceil(np.log2(float(np.prod([float(k) for k in K])))))
     for l, parts in enumerate(levels):
         key = np.zeros(N, dtype=np.uint64); bits = 0
+        bad = None
         for p in parts:
             if p == "J":
                 key = (key << np.uint64(jbits)) | joint; bits += jbits
             elif p == "t":
                 key = (key << np.uint64(14)) | np.asarray(tok).astype(np.uint64); bits += 14
+            elif p == "p":
+                pv = np.asarray(prev).astype(np.int64)
+                bad = pv < 0
+                key = (key << np.uint64(14)) | np.where(bad, 0, pv).astype(np.uint64); bits += 14
             else:
                 j = int(p[1:]); b = int(np.ceil(np.log2(K[j])))
                 key = (key << np.uint64(b)) | codes[:, j].astype(np.uint64); bits += b
         assert bits <= 50
+        if bad is not None:
+            key[bad] = NOKEY
         out[:, l] = key
     return out
 

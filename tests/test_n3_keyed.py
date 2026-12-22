@@ -257,8 +257,17 @@ def test_kmeans_and_pq():
             assert pq.madds() == 2 * 16 * 4
         else:
             assert pq.madds() == 2 * (4 + 4) * 4
-    keys = code_keys(codes, np.arange(3000) % V, parse_levels("J;c0;c1;t,J;t,c1"), pq.K)
-    assert keys.shape == (3000, 5) and int(keys.max()) < (1 << 50)
+    prev = np.r_[-1, np.arange(2999) % V]
+    keys = code_keys(codes, np.arange(3000) % V, parse_levels("J;c0;c1;t,J;t,c1;p,t,c0"), pq.K, prev)
+    assert keys.shape == (3000, 6) and keys[0, 5] == NOKEY and int(keys[1:].max()) < (1 << 50) and int(keys[:, :5].max()) < (1 << 50)
+    assert np.array_equal(keys[1:, 5], (prev[1:].astype(np.uint64) << np.uint64(18)) | ((np.arange(1, 3000) % V).astype(np.uint64) << np.uint64(4)) | codes[1:, 0].astype(np.uint64))
+    # residual codes: the per-token mean is removed before quantising; assignment needs the tokens
+    tokr = np.arange(3000) % 11
+    pqr = PQ.fit(q8, n_sub=2, K=16, iters=8, seed=0, tok=tokr, V=11)
+    cr = pqr.assign(q8, tokr)
+    assert pqr.tq.shape == (11, 8) and np.array_equal(PQ.from_state(pqr.state()).assign(q8, tokr), cr)
+    xs = torch.from_numpy(q8[:200]).float() - pqr.tq[torch.from_numpy(tokr[:200])]
+    assert np.array_equal(torch.cdist(xs[:, pqr.groups[0]], pqr.cents[0]).argmin(1).numpy(), cr[:200, 0])
     assert np.array_equal(keys[:, 0], codes[:, 0].astype(np.uint64) * 16 + codes[:, 1].astype(np.uint64))
     assert np.array_equal(keys[:, 1], codes[:, 0].astype(np.uint64)) and np.array_equal(keys[:, 2], codes[:, 1].astype(np.uint64))
     assert np.array_equal(keys[:, 3] & np.uint64(255), keys[:, 0]) and np.array_equal(keys[:, 3] >> np.uint64(8), (np.arange(3000) % V).astype(np.uint64))
