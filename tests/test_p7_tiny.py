@@ -111,3 +111,25 @@ def test_rare_ids_become_unk():
     assert a.draft(8)[0].tolist() == b.draft(8)[0].tolist()
     a.accept([V + 3, 9]); b.accept([1, 9])
     assert a.draft(8)[0].tolist() == b.draft(8)[0].tolist()
+
+
+def test_alternative_draft_and_state_afterwards():
+    model, IDX, rng = make(4, 0.0)
+    a = TinyDrafter(model.state_dict(), IDX, M); fresh = TinyDrafter(model.state_dict(), IDX, M)
+    for trial in range(6):
+        prompt = rng.integers(2, V, size=6).tolist()
+        a.reset(prompt)
+        d, _, sec = a.draft(10)
+        alt = a.draft_alt(10).tolist()
+        assert alt[0] == int(sec[0]) and alt[0] != int(d[0])
+        fresh.reset(prompt + [alt[0]])                       # the continuation after the second-best token is greedy
+        if alt[0] != 0:
+            assert alt[1:] == fresh.draft(9)[0].tolist()
+        assert a.draft(10)[0].tolist() == d.tolist()         # the context is unchanged
+        a.draft_alt(10)
+        new = d[:2].tolist() + [int(rng.integers(2, V))]
+        if 0 in new:
+            continue
+        a.accept(new)                                        # and the cache bookkeeping still holds
+        fresh.reset(prompt + new)
+        assert a.draft(8)[0].tolist() == fresh.draft(8)[0].tolist()

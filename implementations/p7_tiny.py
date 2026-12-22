@@ -78,6 +78,7 @@ def _pick(toks, t, h, m, tail_mode, emb, esc_w, esc_b, a, off, ck2, nt2, ls2, ck
         zmax = z[tb]
         lse = zmax + np.log(np.exp(z - zmax).sum())
         if e + zmax - lse > bv:
+            sec = best                       # a tail token wins: the runner-up is the best head candidate
             best = tb
     return best, lp, sec, tail
 
@@ -150,6 +151,24 @@ class TinyDrafter:
         self.steps += (self.n - nc) + max(0, w - 1); self.tail_evals += tails
         self.n_cached = self.n + max(w, 1) - 1
         return self.toks[self.n:self.n + w].copy(), self.conf[:w].copy(), self.second[:w].copy()
+
+    def draft_alt(self, k):
+        """the second-best first token (second head candidate of the last draft() call) followed by the greedy
+        continuation after it: a second draft for verification in parallel. Call right after draft(); the cached draft
+        positions are dropped (the next draft() recomputes them), the context is unchanged."""
+        alt = int(self.second[0])
+        save = self.toks[self.n:].copy()
+        self.toks[self.n] = alt
+        out = [alt]
+        if alt != 0 and k > 1 and self.n + 1 <= self.T:
+            w, tails = draft_run(self.toks, self.n + 1, self.n, int(k) - 1, self.m, self.tail_mode, 0, *self.W, self.heads,
+                                 self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
+                                 self.cand, self.feat, self.lev, self.conf, self.second)
+            out += self.toks[self.n + 1:self.n + 1 + w].tolist()
+            self.steps += 1 + max(0, w - 1); self.tail_evals += tails
+        self.toks[self.n:] = save
+        self.n_cached = min(self.n_cached, self.n)
+        return np.asarray(out, dtype=np.int64)
 
     def accept(self, new_c):
         """append the tokens the target actually emitted (compact ids); keeps the part of the cache that is still valid."""

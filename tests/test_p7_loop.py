@@ -140,3 +140,14 @@ def test_conf_cut_table_matches_conf_keep():
         for i in range(40):
             keep = pr.conf_keep(conf[i, :D[i]], lt)
             assert Dc[i] == keep and Mc[i] == min(M[i], keep)
+
+
+def test_scan_multi_takes_the_longest_accepted_prefix():
+    off = np.array([0, 6])
+    M1 = np.array([0, 9, 9, 0, 1, 0]); D1 = np.full(6, 4)
+    M2 = np.array([2, 0, 0, 0, 0, 0]); D2 = np.full(6, 4)
+    Ts, Ps, Ds, Ls = pr.scan_multi([(M1, D1), (M2, D2)], off, k=4, max_new=6)
+    assert Ls.tolist() == [2, 0, 1] and Ps.tolist() == [3]
+    assert Ds.tolist() == [2 * 4 + 2 * 2 + 2 * 1]            # both drafts, each cut to max_new - t - 1
+    a = pr.scan_multi([(M1, D1)], off, 4, 6); b = pr.scan(M1, D1, off, 4, 6)
+    assert all(x.tolist() == y.tolist() for x, y in zip(a, b))

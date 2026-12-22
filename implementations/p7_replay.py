@@ -139,6 +139,10 @@ class TinyNetDrafter:
         out, cf = self.lay.to_T(d, k, conf)
         return out, 0, cf
 
+    def draft_alt(self, k):
+        """a second draft: the model's second-best first token and the greedy continuation after it (call after draft())."""
+        return self.lay.to_T(self.t.draft_alt(k), k)[0]
+
     def push(self, ng):
         new = self.lay.to_D(ng)
         if new:
@@ -201,10 +205,11 @@ def conf_keep(cf, log_tau):
     return int(bad[0]) if len(bad) else len(c)
 
 
-def build_table(items, drafter, K=K_MAX, want_conf=False):
+def build_table(items, drafter, K=K_MAX, want_conf=False, want_alt=False):
     """tabulate a drafter along the reference outputs. items: dicts with 'prompt' and 'gen' (GPT-2 ids).
-    returns flat arrays over all generated positions of all items (off[i]:off[i+1] = item i)."""
-    M, D, N, C = [], [], [], []
+    returns flat arrays over all generated positions of all items (off[i]:off[i+1] = item i).
+    want_alt: also tabulate the drafter's second draft (draft_alt) as M2, D2."""
+    M, D, N, C, M2, D2 = [], [], [], [], [], []
     off = [0]
     for it in items:
         pg, y = it["prompt"], it["gen"]
@@ -215,6 +220,12 @@ def build_table(items, drafter, K=K_MAX, want_conf=False):
             while m < len(d) and t + m < len(y) and d[m] == y[t + m]:
                 m += 1
             M.append(m); D.append(len(d)); N.append(n)
+            if want_alt:
+                d2 = drafter.draft_alt(K)
+                m = 0
+                while m < len(d2) and t + m < len(y) and d2[m] == y[t + m]:
+                    m += 1
+                M2.append(m); D2.append(len(d2))
             if want_conf:
                 row = np.full(K, np.nan, dtype=np.float32)
                 if cf is not None:
@@ -226,6 +237,8 @@ def build_table(items, drafter, K=K_MAX, want_conf=False):
          "off": np.asarray(off, dtype=np.int64)}
     if want_conf:
         T["conf"] = np.stack(C) if C else np.zeros((0, K), dtype=np.float32)
+    if want_alt:
+        T["M2"] = np.asarray(M2, dtype=np.int16); T["D2"] = np.asarray(D2, dtype=np.int16)
     return T
 
 
@@ -242,6 +255,26 @@ def scan(M, D, off, k, max_new=pc.MAX_NEW):
             L = min(int(Mk[a + t]), dr)
             Ls.append(L)
             t += min(L + 1, T - t); passes += 1; drafted += dr
+        Ts.append(T); Ps.append(passes); Ds.append(drafted)
+    return np.asarray(Ts), np.asarray(Ps), np.asarray(Ds), np.asarray(Ls)
+
+
+def scan_multi(rows, off, k, max_new=pc.MAX_NEW):
+    """several drafts verified in the same pass (a batch of rows behind the same cache): the pass accepts the longest
+    accepted prefix; every draft counts as drafted positions. rows: list of (M, D) tables."""
+    A = [(np.minimum(M, k), np.minimum(D, k)) for M, D in rows]
+    Ts, Ps, Ds, Ls = [], [], [], []
+    for i in range(len(off) - 1):
+        a, T = int(off[i]), int(off[i + 1] - off[i])
+        t = passes = drafted = 0
+        while t < T:
+            cap = max(0, max_new - t - 1)
+            L = 0
+            for Mk, Dk in A:
+                d = min(int(Dk[a + t]), cap)
+                L = max(L, min(int(Mk[a + t]), d)); drafted += d
+            Ls.append(L)
+            t += min(L + 1, T - t); passes += 1
         Ts.append(T); Ps.append(passes); Ds.append(drafted)
     return np.asarray(Ts), np.asarray(Ps), np.asarray(Ds), np.asarray(Ls)
 
