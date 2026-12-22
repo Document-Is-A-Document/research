@@ -246,3 +246,46 @@ def test_real_step_list(facts, quick, monkeypatch):
         assert act == "skip" and "CUDA" in why
     assert by["wt_timing"].threads == 1 and by["ts_timing"].threads == 1 and by["wt_full_timing"].threads == 1
     assert ("quick_prep" in by) == quick
+
+
+def test_max_minutes_stops_before_a_step_that_would_not_fit(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step("a", "short", writer(c, "results/nontarget_a.json"), ["results/nontarget_a.json"], 1),
+                run_all.Step("b", "long", writer(c, "results/nontarget_b.json"), ["results/nontarget_b.json"], 500)]
+    r = make(tmp_path, monkeypatch, steps, ["--max-minutes", "60"])
+    assert r.main() == 0
+    st, m = status(tmp_path)
+    assert st == {"a": "done", "b": "skipped"} and "--max-minutes" in m["steps"]["b"]["note"]
+
+
+def test_reference_is_regenerated_only_when_the_gpu_differs_from_the_cloud(tmp_path, monkeypatch):
+    """the conditional steps of EXP-03c: 03a test_only and the re-run happen only if plain greedy on the GPU differs
+    from the cloud reference on some prompt (real step list, laptop facts, a made-up GPU result file)."""
+    monkeypatch.setattr(run_all, "REAL_ROOT", str(tmp_path))
+    monkeypatch.setattr(kit, "machine_facts", lambda python=None: dict(LAPTOP))
+    os.makedirs(tmp_path / "results")
+    r = run_all.Runner(run_all.parse_args([]))
+    regen, again, gpu = r.by_name["spec_regen_135M"], r.by_name["spec_gpu_135M_ownref"], r.by_name["spec_gpu_135M"]
+    assert r.decide(gpu)[0] == "run"
+    act, why = r.decide(regen)
+    assert act == "skip"                                             # the GPU run has not happened yet
+    assert r.decide(regen, planned={"spec_gpu_135M"})[0] == "run"    # --list shows it as conditional
+    out = tmp_path / gpu.outputs[0][0]
+    res = {"machine": r.c.label + "; GPU fp32", "alpha_by_k": {}, "configs": {"greedy": {"prompts_differing_from_reference": 0}}}
+    out.write_text(json.dumps(res))
+    assert r.decide(gpu)[0] == "done"
+    act, why = r.decide(regen)
+    assert act == "skip" and "not needed" in why
+    assert r.decide(again)[0] == "skip"
+    res["configs"]["greedy"]["prompts_differing_from_reference"] = 3
+    out.write_text(json.dumps(res))
+    act, why = r.decide(regen)
+    assert act == "run" and "test_only=1" in regen.cmd and "device=cuda" in regen.cmd
+    assert r.decide(again)[0] == "skip"                              # needs the regenerated reference first
+    (tmp_path / regen.outputs[0][0]).parent.mkdir(exist_ok=True)
+    import gzip
+    with gzip.open(tmp_path / regen.outputs[0][0], "wt") as f:
+        json.dump({"machine": r.c.label + "; GPU fp32", "test_prompts_differing_from_reference_file": 3}, f)
+    assert r.decide(regen)[0] == "done"
+    act, why = r.decide(again)
+    assert act == "run" and any(a.startswith("ref=") and a.endswith(regen.outputs[0][0]) for a in again.cmd) and "configs=self+context" in again.cmd

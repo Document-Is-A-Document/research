@@ -5,9 +5,10 @@
 
 Needs the `llama_cpp` module (llama-cpp-python; the laptop has no C compiler, so only a prebuilt wheel works). If it
 cannot be imported the script writes a result that says so and exits 0: the step is skipped cleanly.
-For each model: a GGUF file is looked for under models/gguf/ and otherwise downloaded from the Hugging Face repository
-HuggingFaceTB/SmolLM2-<size>-Instruct-GGUF (highest-precision file available: f32 > f16 > q8_0 > ...; the file used is
-recorded). The first n_test test prompts of results/exp03_gen_<model>.json.gz are decoded greedily (token ids fed
+For each model: a GGUF file is looked for under models/gguf/SmolLM2-<size>-Instruct/ and otherwise downloaded from the
+first of these Hugging Face repositories that exists: HuggingFaceTB/, bartowski/, unsloth/SmolLM2-<size>-Instruct-GGUF
+(there is no HuggingFaceTB GGUF repository for the 135M model; checked 2026-12-22). The highest-precision file is
+taken (f32 > f16 > q8_0 > ...); repository and file are recorded. The first n_test test prompts of results/exp03_gen_<model>.json.gz are decoded greedily (token ids fed
 directly, <= 128 new tokens, repeat penalty off) with gpu_layers=0 (CPU) and, when the build supports it, with all
 layers on the GPU. Reported: new tokens/s (wall-clock, prompt processing included, as in 03c's greedy run) and the
 agreement of the outputs with the fp32 PyTorch reference (a quantised or fp16 file will not agree on every prompt).
@@ -48,11 +49,16 @@ def find_gguf(size):
     local = sorted(glob.glob(os.path.join(d, "*.gguf")))
     if not local:
         from huggingface_hub import hf_hub_download, list_repo_files
-        repo = f"HuggingFaceTB/SmolLM2-{size}-Instruct-GGUF"
-        files = [f for f in list_repo_files(repo) if f.lower().endswith(".gguf")]
-        assert files, f"no .gguf file in {repo}"
         rank = lambda f: next((i for i, p in enumerate(PREF) if p in f.lower()), len(PREF))
-        best = sorted(files, key=rank)[0]
+        found, errs = [], []
+        for order, owner in enumerate(("HuggingFaceTB", "bartowski", "unsloth")):
+            cand = f"{owner}/SmolLM2-{size}-Instruct-GGUF"
+            try:
+                found += [(rank(f), order, cand, f) for f in list_repo_files(cand) if f.lower().endswith(".gguf")]
+            except Exception as e:
+                errs.append(f"{owner}: {type(e).__name__}")
+        assert found, f"no GGUF repository found for SmolLM2-{size}-Instruct ({'; '.join(errs)})"
+        _, _, repo, best = sorted(found)[0]                         # highest precision first, then the order of the owners
         local = [hf_hub_download(repo, best, local_dir=d)]
         return local[0], f"https://huggingface.co/{repo} : {best}"
     rank = lambda f: next((i for i, p in enumerate(PREF) if p in os.path.basename(f).lower()), len(PREF))

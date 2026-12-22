@@ -179,7 +179,7 @@ def build_steps(c):
                   requires=["quick_prep"] if q else []))
     tr = [py, exp("04g_escape_softmax.py"), wt_name, "d=128", "L=2", "m=64", "prior=1"]
     tok_gpu, tok_cpu = ("2e7", "5e6") if not q else ("2e5", "2e5")
-    gpu_cmd = tr + [f"tokens={tok_gpu}", "device=cuda", "machine=" + lab("trained on the GPU, fp32")]
+    gpu_cmd = tr + [f"tokens={tok_gpu}", "device=cuda", "eval_bs=64", "machine=" + lab("trained on the GPU, fp32")]
     cpu_cmd = tr + [f"tokens={tok_cpu}", "device=cpu", "machine=" + lab("trained on the CPU (reduced budget)")]
     wt_out = [(res(f"exp04g_{wt_name}.json"), "test"), f"data/ckpt/{wt_name}.pt"]
     if c.cuda:
@@ -214,7 +214,7 @@ def build_steps(c):
                   4 if not q else 0.3, requires=["ts_tokenize"]))
     tr = [py, exp("06d_tinystories_escape.py"), ts_name, "d=128", "L=2", "m=64", "prior=1", f"tokens={ts_tokens}",
           f"n_index={n_index}", f"n_grad={n_grad}", f"threads={nthr}"]
-    gpu_cmd = tr + ["device=cuda", "machine=" + lab("trained on the GPU, fp32")]
+    gpu_cmd = tr + ["device=cuda", "eval_bs=64", "machine=" + lab("trained on the GPU, fp32")]
     cpu_cmd = tr + ["device=cpu", "machine=" + lab(f"trained on the CPU, {nthr} threads")]
     ts_out = [(res(f"exp06_ts_{ts_name}.json"), "eval"), f"data/ckpt/ts_{ts_name}.pt"]
     if c.cuda:
@@ -376,7 +376,9 @@ class Runner:
     def protect_before(self, step):
         for rel in step.protect:
             p = self.path(rel)
-            if os.path.exists(p):
+            if os.path.exists(p) and self.c.quick:
+                os.remove(p)                    # the sandbox has no committed references, only an earlier smoke run's file
+            elif os.path.exists(p):
                 os.makedirs(self.protect_dir, exist_ok=True)
                 shutil.copyfile(p, os.path.join(self.protect_dir, os.path.basename(p)))
 
@@ -422,10 +424,10 @@ class Runner:
         root = self.c.root
         os.makedirs(root, exist_ok=True)
         for d in ("experiments", "implementations", "benchmarks", "laptop", "tests"):
-            dst = os.path.join(root, d)
-            if os.path.isdir(dst):
-                shutil.rmtree(dst)
-            shutil.copytree(os.path.join(REAL_ROOT, d), dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            # copied over the old copies (not deleted first: a locked file on Windows must not stop the run, and
+            # unchanged sources keep their compiled numba cache, because copy2 preserves modification times)
+            shutil.copytree(os.path.join(REAL_ROOT, d), os.path.join(root, d), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for d in ("results", "logs", "data"):
             os.makedirs(os.path.join(root, d), exist_ok=True)
 
@@ -534,15 +536,17 @@ class Runner:
 
             th = threading.Thread(target=pump, daemon=True)
             th.start()
-            power, util, mem, cpu, last = [], [], [], None, 0.0
+            power, util, mem, cpu, last, last_cpu = [], [], [], None, 0.0, 0.0
             outcome = "ok"
             try:
                 while proc.poll() is None:
                     time.sleep(0.5)
-                    if time.time() - last >= 2.0:
-                        last = time.time()
+                    if time.time() - last_cpu >= 5.0:           # CPU seconds of the step's process tree (cheap, every 5 s)
+                        last_cpu = time.time()
                         cs = self.cpu_seconds(proc.pid)
                         cpu = cs if cs is not None else cpu
+                    if time.time() - last >= 2.0:
+                        last = time.time()
                         if device == "cuda" and self.c.facts.get("nvidia_smi"):
                             g = kit.gpu_sample()
                             if g:
@@ -589,6 +593,12 @@ class Runner:
                "outputs": [o for o, _ in step.outputs], "device": step.device, "machine_label": c.label, "run_because": why}
         if self.psutil is not None:
             rec["cpu_busy_percent_before"] = self.psutil.cpu_percent(interval=0.5)
+            try:
+                rec["cpu_mhz_before"] = round(self.psutil.cpu_freq().current)
+                b = self.psutil.sensors_battery()
+                rec["on_ac_power"] = None if b is None else bool(b.power_plugged)
+            except Exception:
+                pass
         self.manifest["steps"][step.name] = rec
         if rec_old.get("status") in BAD or self.a.force or step.skip == "always" or "ran again" in why:
             self.remove_outputs(step)
