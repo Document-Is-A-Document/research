@@ -5,6 +5,9 @@
       (2) own forward pass, same layout, compact vocabulary (must agree up to the dropped mass); (3) production
       layout (EOT NL prefix, SEP/NL mapping, top-K); probe statistics, error of the probe threshold, throughput.
       Out: results/n4_teacher_check_<MODEL>.json
+  python experiments/n4a_teacher_pass.py evalset MODEL [threads=1]
+      The teacher's bits/byte on the whole evaluation stream in student tokens, with the students' scoring code
+      (all stories and the strict subset). Out: results/n4_teacher_evalset_<MODEL>.json, data/n4/eval_teacher<MODEL>.npz
   python experiments/n4a_teacher_pass.py run MODEL START N [K=32 threads=4 budget=6000 block=512]
       Teacher distributions for the tokens that follow stream positions START .. START+N-1 of the compact train
       stream (START must be 0 or follow a separator). Resumable. Out: data/n4/teach_<MODEL>_<START>_<N>_*.{u16,f16,f32}
@@ -109,6 +112,49 @@ if MODE == "check":
                       "mean_mass_top4": float(np.concatenate([o["p"][:, :4].sum(-1) for o in ap]).mean())}
     print(json.dumps(R, indent=1))
     json.dump(R, open(os.path.join(ROOT, "results", f"n4_teacher_check_{MODEL}.json"), "w"), indent=1)
+    sys.exit(0)
+
+if MODE == "evalset":
+    # The teacher on the fixed evaluation stream, in student tokens and with the students' scoring code path
+    # (n4_common.bits_report): the reference the students are compared with. Nothing is tuned on it.
+    ev = nc.load_eval().astype(np.int64)
+    cm = nc.cmap().astype(np.int64)
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained("EleutherAI/gpt-neo-125M", cache_dir=os.path.join(ROOT, "models", "hf"))
+    st = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
+    ids = [np.asarray(tok(s_, add_special_tokens=False)["input_ids"], dtype=np.int64) for s_ in st]
+    seps = np.flatnonzero(ev == 0)
+    assert len(seps) == len(st) + 1 and all(seps[k + 1] - seps[k] - 1 == len(ids[k]) for k in range(len(st)))
+    lp = np.zeros(len(ev) - 1); top1 = np.zeros(len(ev) - 1, dtype=bool)
+    d0 = te.first_token_dist()
+    lens = [len(x) for x in ids]
+    t0 = time.time(); n_unk = 0
+    for b in batches_by_length(lens, int(A["budget"])):
+        out, _ = te.score_stories([ids[i] for i in b], K=K, probe_min=A["probe_min"])
+        for i, o in zip(b, out):
+            a = int(seps[i])                                 # the separator before story i; lp[j] is for ev[j + 1]
+            first_c = int(te.inv[ids[i][0]])
+            lp[a] = math.log(max(float(d0[first_c]), 1e-30)); top1[a] = int(d0.argmax()) == first_c
+            pt = o["p_true"].astype(np.float64).copy()
+            unk = np.flatnonzero(te.inv[ids[i][1:]] == 1)    # targets outside the compact vocabulary: full softmax of the HF module
+            if len(unk):
+                with torch.no_grad():
+                    lg = torch.log_softmax(hf(input_ids=torch.tensor([[EOT, NL] + ids[i].tolist()])).logits[0], -1)
+                for u in unk:
+                    pt[u] = float(lg[2 + u, ids[i][u + 1]].exp()); n_unk += 1
+            lp[a + 1:a + 1 + len(pt)] = np.log(np.maximum(pt, 1e-30))
+            top1[a + 1:a + 1 + len(pt)] = o["ids"][:, 0] == ev[a + 2:a + 2 + len(pt)]
+    sid, nbytes, flags = nc.eval_story_info()
+    R = {"model": MODEL, "machine": "cloud CPU child container (4 vCPU), not target hardware", "seconds": time.time() - t0,
+         "layout": "production layout of n4a (EOT NL prefix per story, SEP = NL EOT NL); UNK targets scored with the full softmax",
+         "unk_targets": n_unk, "eval": nc.bits_report(lp, ev, sid, nbytes, flags)}
+    tg, s_ = ev[1:], sid[1:]
+    for name, ks in (("all", np.ones(len(nbytes), dtype=bool)), ("strict", flags == 0)):
+        R["eval"][name]["top1_acc_content"] = float(top1[ks[s_] & (tg != 0)].mean())
+    os.makedirs(nc.D4, exist_ok=True)
+    np.savez(os.path.join(nc.D4, f"eval_teacher{MODEL}.npz"), lp=lp.astype(np.float32))
+    print(json.dumps(R, indent=1))
+    json.dump(R, open(os.path.join(ROOT, "results", f"n4_teacher_evalset_{MODEL}.json"), "w"), indent=1)
     sys.exit(0)
 
 # ---- run ----------------------------------------------------------------------------------------------------
