@@ -178,6 +178,16 @@ def _emit(H, heads, grp, bi, spans, stories, k, layout, first, res):
         o += nr
 
 
+def _trim():
+    """give freed heap pages back to the system (with MALLOC_TRIM_THRESHOLD_ set high, glibc never does it itself and
+    a shard's resident memory grew by ~0.3 GB per block)."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
 def tag_of(MODEL, SPLIT, n_grad, layout, k):
     return f"ts_gpt2c_{MODEL}_{SPLIT}_k{int(k)}" + (f"_n{int(n_grad)}" if SPLIT == "train" else "") + ("" if layout == "story" else "_" + layout)
 
@@ -324,6 +334,8 @@ if __name__ == "__main__":
             done_now += 1
             print(f"shard {A['shard']} block {b}/{n_blocks} positions {prog['positions']} {npos / (time.time() - t0):.0f} pos/s "
                   f"total {prog['seconds']:.0f} s", flush=True)
+            del res
+            _trim()
             if int(A["max_blocks"]) and done_now >= int(A["max_blocks"]):
                 break
     print("shard done" if prog["next_block_index"] >= len(mine) else "stopped early", prog, flush=True)

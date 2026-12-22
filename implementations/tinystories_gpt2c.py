@@ -56,22 +56,44 @@ def story_bounds(seg):
     return starts.astype(np.int64), (seps - starts).astype(np.int64)
 
 
-def cached_index(n_index, V):
-    """escape_lm.build_index over train[:n_index] of the gpt2c stream, cached as one .npy per array in
-    data/idx/ts_gpt2c_succ4_<n>/ and returned memory-mapped (read-only), so that several processes share one copy."""
+def _cached(d, make_tokens, V, label):
     from escape_lm import build_index
-    d = os.path.join(ROOT, "data", "idx", f"ts_gpt2c_succ4_{int(n_index)}")
     if not os.path.exists(os.path.join(d, "done")):
         t0 = time.time()
-        IDX = build_index(np.ascontiguousarray(train_stream()[:int(n_index)]), V)
+        IDX = build_index(np.ascontiguousarray(make_tokens()), V)
         os.makedirs(d, exist_ok=True)
         for i, a in enumerate(IDX):
             np.save(os.path.join(d, f"a{i}.npy"), a)
         open(os.path.join(d, "done"), "w").write(str(len(IDX)))
-        print("index built", n_index, "tokens", round(time.time() - t0), "s", round(sum(a.nbytes for a in IDX) / 1e9, 3), "GB", flush=True)
+        print("index built", label, "tokens", round(time.time() - t0), "s", round(sum(a.nbytes for a in IDX) / 1e9, 3), "GB", flush=True)
         del IDX
     n = int(open(os.path.join(d, "done")).read())
     return [np.load(os.path.join(d, f"a{i}.npy"), mmap_mode="r").view(np.ndarray) for i in range(n)]
+
+
+def cached_index(n_index, V):
+    """escape_lm.build_index over train[:n_index] of the gpt2c stream, cached as one .npy per array in
+    data/idx/ts_gpt2c_succ4_<n>/ and returned memory-mapped (read-only), so that several processes share one copy."""
+    return _cached(os.path.join(ROOT, "data", "idx", f"ts_gpt2c_succ4_{int(n_index)}"),
+                   lambda: train_stream()[:int(n_index)], V, n_index)
+
+
+def dedup_paths(a, b):
+    """files written by experiments/p6_dedup.py for the gradient slice [a, b)."""
+    return (os.path.join(TOK, f"ts_gpt2c_dedup_index_{int(a)}.npy"), os.path.join(TOK, f"ts_gpt2c_dedup_gradpos_{int(a)}_{int(b)}.npy"))
+
+
+def cached_index_dedup(a, V):
+    """the same index over the duplicate-free index stories of train[:a] (experiments/p6_dedup.py)."""
+    return _cached(os.path.join(ROOT, "data", "idx", f"ts_gpt2c_succ4_dedup_{int(a)}"),
+                   lambda: np.load(dedup_paths(a, 0)[0]), V, f"dedup {a}")
+
+
+def eval_story_of(ev):
+    """ev = SEP story SEP ... SEP. For every target ev[1:], the number (0-based) of the story it belongs to
+    (a story's tokens and the separator that ends it)."""
+    ev = np.asarray(ev)
+    return np.cumsum(ev[:-1] == 0) - 1
 
 
 def unk_extra_bits(V):

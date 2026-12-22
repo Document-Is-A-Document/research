@@ -6,7 +6,8 @@ In : data/ckpt/p6_NAME.pt, results/p6_NAME.json     Out: results/p6_cpu_inferenc
 Exact greedy (tail on demand), always-tail (same tokens, no shortcut), head-only (approximate).
 Single thread, KV cache, 100 new tokens after a 16-token prompt. The prompt is the separator plus the first 15
 tokens of an evaluation story; the stories are the first 50 (and, as a lower-noise repeat, 200) evaluation stories
-with >= 16 GPT-2 tokens, the selection rule of 06b (the tokens are the published models' tokens here). Best of 3.
+with >= 16 GPT-2 tokens (the selection rule of 06b; the tokens are the published models' tokens here) that are NOT in
+the raw train file (dup = 0 in results/tinystories_eval_v1_flags.json; contamination notice). Best of 3.
 Bytes/s = UTF-8 bytes of the decoded new tokens / seconds. Before timing, the engine's tokens are checked against
 the PyTorch model's exact greedy tokens (escape_lm.Head.logp) on 5 prompts.
 """
@@ -34,7 +35,9 @@ ev = tg.load_eval().astype(np.int64)
 SEP = 0
 story_starts = np.flatnonzero(ev[:-1] == SEP)                      # position of the separator before each story
 PROMPT, NEW = 16, 100
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev) - 1]) if e - s - 1 >= PROMPT][:200]
+flags = os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")     # prompts only from stories that are not in the train file
+dup = json.load(open(flags))["dup"] if os.path.exists(flags) else [0] * len(story_starts)
+starts = [int(s) for s, e, f in zip(story_starts, list(story_starts[1:]) + [len(ev) - 1], dup) if e - s - 1 >= PROMPT and not f][:200]
 
 
 def text(ids):
@@ -42,7 +45,8 @@ def text(ids):
 
 
 R = {"name": NAME, "machine": machine, "threads": 1, "m": m, "prompt_tokens": PROMPT, "new_tokens": NEW, "vocab": meta["vocab"],
-     "eval_bits_per_byte_excl_first_token": meta["eval"]["bits_per_byte_excl_first_token"], "core_params": meta["core_params"],
+     "prompts": "evaluation stories with >= 16 tokens and dup = 0" if os.path.exists(flags) else "evaluation stories with >= 16 tokens",
+     "eval_bits_per_byte_clean": meta["eval"].get("subsets", {}).get("clean", {}).get("bits_per_byte"), "core_params": meta["core_params"],
      "index_bytes": meta["shortlist_index_bytes"], "runs": {}}
 W, heads, ew, eb, a, off = ti.load_escape(state)
 IDX = [np.ascontiguousarray(x) for x in tg.cached_index(int(meta["index_tokens"]), W[0].shape[0])]   # in RAM for timing

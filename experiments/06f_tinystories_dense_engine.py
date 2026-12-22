@@ -106,6 +106,14 @@ W = (g("transformer.wte.weight"), g("transformer.wpe.weight"), st("ln_1.weight")
 heads = cfg.num_heads
 d, V = cfg.hidden_size, cfg.vocab_size
 stories = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
+# optional (worker p6, contamination notice): a third argument "clean" takes the prompts only from the evaluation
+# stories that are NOT in the raw train file (results/tinystories_eval_v1_flags.json, dup = 0); a fourth argument
+# names the output file (in results/). Without them the behaviour and the output file are unchanged.
+CLEAN = len(sys.argv) > 3 and sys.argv[3] == "clean"
+OUT_NAME = sys.argv[4] if len(sys.argv) > 4 else f"exp06_dense_engine_{MODEL}.json"
+if CLEAN:
+    _dup = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"]
+    stories = [s for s, f in zip(stories, _dup) if not f]
 PROMPT, NEW, NSEQ = 16, 100, 50
 assert PROMPT + NEW <= cfg.window_size
 prompts = []
@@ -160,4 +168,6 @@ first_div = [int(np.argmax(r[PROMPT:] != q)) if not s else NEW for r, q, s in zi
 R["check_greedy_sequences_identical_to_pytorch_of_20"] = int(sum(same))
 R["check_greedy_token_agreement_before_first_divergence"] = first_div
 print("greedy check", sum(same), "of", len(same), flush=True)
-json.dump(R, open(os.path.join(ROOT, "results", f"exp06_dense_engine_{MODEL}.json"), "w"), indent=1)
+if CLEAN:
+    R["prompts"] = "the first 50 evaluation stories with >= 16 tokens that are not in the raw train file (dup = 0)"
+json.dump(R, open(os.path.join(ROOT, "results", OUT_NAME), "w"), indent=1)

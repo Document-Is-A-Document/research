@@ -270,3 +270,24 @@ def test_grad_slice_is_whole_stories_after_the_index():
     seg = tr[a:b]
     assert (seg[starts + lens] == 0).all() and int((lens + 1).sum()) == b - a
     assert all((seg[s:s + l] != 0).all() for s, l in zip(starts, lens))
+
+
+# ---- duplicate-free slices and evaluation groups (contamination notice) ---------------------------------------
+def test_dedup_helpers_and_story_membership():
+    import p6_dedup as pd
+    assert pd.key("Once   upon\na Time.") == pd.key("once upon a time.") != pd.key("once upon a time")
+    assert pd.key("abc def ghi", 5) == pd.key("ABC DExyz", 5)
+    keys = [5, 7, 5, 9, 7, 5, 1]
+    first = pd.first_occurrence_flags(keys)
+    assert list(first) == [True, True, False, True, False, False, True]
+    lens = np.array([3, 1, 2, 0, 4, 1, 2])
+    stream = np.concatenate([np.r_[np.full(l, j + 2), 0] for j, l in enumerate(lens)])     # story j = tokens j+2, then SEP
+    mask = pd.token_mask(lens, first)
+    kept = stream[mask]
+    assert len(mask) == len(stream) and list(kept) == [2, 2, 2, 0, 3, 0, 0, 8, 8, 0]      # stories 0, 1, 3 (empty), 6
+    assert kept[-1] == 0 and (stream[np.flatnonzero(mask)] == kept).all()
+    ev = np.r_[0, stream]                                                                   # SEP story SEP ...
+    so = tg.eval_story_of(ev)
+    assert len(so) == len(stream) and so[0] == 0 and so[-1] == len(lens) - 1
+    for j, l in enumerate(lens):                                                            # a story's tokens and its separator
+        assert (so == j).sum() == l + 1

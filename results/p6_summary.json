@@ -1,61 +1,74 @@
 {
  "rows": [
   {
-   "model": "published TinyStories-1M (06b)",
-   "bits_per_byte": 0.7827024624213645,
-   "bits_per_token": 3.283820801438422,
-   "top1": 0.48931352129607625,
-   "tokens": 357695
+   "model": "published TinyStories-1M",
+   "kind": "published",
+   "clean": 0.7759487195640978,
+   "strict": 0.7888151869701707,
+   "all_contaminated": 0.7827051441000208,
+   "in_train_file": 0.7980626825779817,
+   "bits_per_token_clean": 3.2318244943850534,
+   "top1_clean": 0.496539156289464,
+   "bits_per_token_strict": 3.2909074044143414,
+   "top1_strict": 0.48799143059005856
   },
   {
-   "model": "published TinyStories-3M (06b)",
-   "bits_per_byte": 0.6269318483469668,
-   "bits_per_token": 2.6302866587606286,
-   "top1": 0.560768252281972,
-   "tokens": 357695
+   "model": "published TinyStories-3M",
+   "kind": "published",
+   "clean": 0.6196574108774415,
+   "strict": 0.6320565726540612,
+   "all_contaminated": 0.62693362698205,
+   "in_train_file": 0.6434726659672928,
+   "bits_per_token_clean": 2.5808715809544043,
+   "top1_clean": 0.5691409434595649,
+   "bits_per_token_strict": 2.6369163389784718,
+   "top1_strict": 0.5600428470497071
   },
   {
-   "model": "published TinyStories-8M (06b)",
-   "bits_per_byte": 0.5243405156163041,
-   "bits_per_token": 2.199865689563682,
-   "top1": 0.6111351850039839,
-   "tokens": 357695
-  },
-  {
-   "model": "published TinyStories-28M (06b)",
-   "bits_per_byte": 0.4610458570140264,
-   "bits_per_token": 1.9343135461666825,
-   "top1": 0.6450048225443464,
-   "tokens": 357695
-  },
-  {
-   "model": "published TinyStories-33M (06b)",
-   "bits_per_byte": 0.4669615267786393,
-   "bits_per_token": 1.959132682888675,
-   "top1": 0.6420218342442584,
-   "tokens": 357695
+   "model": "published TinyStories-28M",
+   "kind": "published",
+   "clean": 0.45764991043636755,
+   "strict": 0.46970218766905025,
+   "all_contaminated": 0.4610469211753718,
+   "in_train_file": 0.468768419855173,
+   "bits_per_token_clean": 1.906110743029844,
+   "top1_clean": 0.6524889300957527,
+   "bits_per_token_strict": 1.9595799279763928,
+   "top1_strict": 0.6429063062652415
   },
   {
    "model": "base_20M",
+   "kind": "student",
    "w": 0.0,
    "kd": "-",
+   "seed": 0,
+   "dedup": 0,
    "tokens_trained": 19996672,
    "pool": 19999796,
-   "bits_per_byte": 0.7406657363791908,
-   "bits_per_token": 3.107456113668544,
-   "top1": 0.5025901955576678,
-   "bits_per_byte_everything_charged": 0.7442191925033301,
-   "bits_end_of_story": 1.259221093159444,
-   "bits_first_token": 1.560817471744126,
-   "agree_teacher": 0.5752498637107033,
-   "kl_teacher_student_bits": 1.7172570566896375,
-   "in_list": 0.9325738408420582,
-   "needs_tail": 0.09510978568484302,
-   "p_escape": 0.07359104135776948,
+   "clean": 0.7692015542157651,
+   "strict": 0.7874463349931311,
+   "all_contaminated": 0.7406657363791908,
+   "in_train_file": 0.6758030389428161,
+   "bits_per_token_clean": 3.2037225674269716,
+   "top1_clean": 0.49531227520501303,
+   "bits_per_token_strict": 3.2851966052547947,
+   "top1_strict": 0.48519725596554003,
+   "everything_charged_clean": 0.7726837416204007,
+   "bits_end_of_story_clean": 1.2573778606710628,
+   "bits_first_token_clean": 1.5580854682069354,
+   "agree_teacher_clean": 0.5700281343414806,
+   "agree_teacher_strict": 0.5639036397201267,
+   "kl_clean": 1.7778779955680755,
+   "kl_strict": 1.7941460512851244,
+   "in_list_clean": 0.923230014227025,
+   "needs_tail_clean": 0.09526112185686654,
+   "p_escape_clean": 0.07309349719308622,
    "train_seconds": 4375.320016145706,
    "train_cpu_seconds": 3112.652190207,
    "threads": 1,
-   "madds_per_token_exact_greedy": 759014.8795967655,
+   "restarts": 1,
+   "prior_scale_a": 0.8584092855453491,
+   "madds_per_token_exact_greedy_clean": 759583.6905222437,
    "train_ce_bits_end": 3.221413683528345,
    "step0": {
     "train_bits_128_windows_all_positions": 5.166929244995117,
@@ -63,7 +76,7 @@
     "eval_first40k_bits": 4.7952209776588655,
     "eval_last40k_bits": 4.739017051185758
    },
-   "madds_per_byte_exact_greedy": 181868.48356352447
+   "madds_per_byte_exact_greedy_clean": 183312.60257310088
   }
  ]
 }

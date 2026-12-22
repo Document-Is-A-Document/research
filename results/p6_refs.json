@@ -1,0 +1,107 @@
+{
+ "convention": "bits of story tokens 2.. / UTF-8 bytes of the same stories; context = the story so far (06b)",
+ "models": {
+  "1M": {
+   "all_stories_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "tokens_2_onward": 357695,
+    "bits_per_byte": 0.7827051441000208,
+    "bits_per_token": 3.28383205239594,
+    "top1_over_compact_vocabulary": 0.48931352129607625
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "tokens_2_onward": 250228,
+    "bits_per_byte": 0.7759487195640978,
+    "bits_per_token": 3.2318244943850534,
+    "top1_over_compact_vocabulary": 0.496539156289464
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "tokens_2_onward": 219385,
+    "bits_per_byte": 0.7888151869701707,
+    "bits_per_token": 3.2909074044143414,
+    "top1_over_compact_vocabulary": 0.48799143059005856
+   },
+   "in_train_file": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "tokens_2_onward": 107467,
+    "bits_per_byte": 0.7980626825779817,
+    "bits_per_token": 3.4049273395626813,
+    "top1_over_compact_vocabulary": 0.47248922925177034
+   }
+  },
+  "3M": {
+   "all_stories_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "tokens_2_onward": 357695,
+    "bits_per_byte": 0.62693362698205,
+    "bits_per_token": 2.6302941210073505,
+    "top1_over_compact_vocabulary": 0.560768252281972
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "tokens_2_onward": 250228,
+    "bits_per_byte": 0.6196574108774415,
+    "bits_per_token": 2.5808715809544043,
+    "top1_over_compact_vocabulary": 0.5691409434595649
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "tokens_2_onward": 219385,
+    "bits_per_byte": 0.6320565726540612,
+    "bits_per_token": 2.6369163389784718,
+    "top1_over_compact_vocabulary": 0.5600428470497071
+   },
+   "in_train_file": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "tokens_2_onward": 107467,
+    "bits_per_byte": 0.6434726659672928,
+    "bits_per_token": 2.7453704081686987,
+    "top1_over_compact_vocabulary": 0.5412731350088864
+   }
+  },
+  "28M": {
+   "all_stories_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "tokens_2_onward": 357695,
+    "bits_per_byte": 0.4610469211753718,
+    "bits_per_token": 1.934318010845574,
+    "top1_over_compact_vocabulary": 0.6450048225443464
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "tokens_2_onward": 250228,
+    "bits_per_byte": 0.45764991043636755,
+    "bits_per_token": 1.906110743029844,
+    "top1_over_compact_vocabulary": 0.6524889300957527
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "tokens_2_onward": 219385,
+    "bits_per_byte": 0.46970218766905025,
+    "bits_per_token": 1.9595799279763928,
+    "top1_over_compact_vocabulary": 0.6429063062652415
+   },
+   "in_train_file": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "tokens_2_onward": 107467,
+    "bits_per_byte": 0.468768419855173,
+    "bits_per_token": 1.9999962954445158,
+    "top1_over_compact_vocabulary": 0.6275786985772377
+   }
+  }
+ }
+}

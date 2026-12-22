@@ -1,0 +1,36 @@
+{
+ "story_identity": "strip, collapse whitespace runs to one space, lower-case; exact match (as 06a0)",
+ "stream": "raw gpt2c stream of 06h",
+ "slice": [
+  200000178,
+  219999974
+ ],
+ "train_stories_in_file": 2119489,
+ "index_slice": {
+  "tokens": 200000178,
+  "stories": 910168,
+  "stories_kept_first_occurrence": 850611,
+  "repeated_stories_removed": 59557,
+  "tokens_kept": 186555452
+ },
+ "gradient_slice": {
+  "tokens": 19999796,
+  "stories": 91133,
+  "stories_also_in_index_slice": 10300,
+  "tokens_of_those": 2343546,
+  "stories_repeating_an_earlier_gradient_story_only": 1050,
+  "stories_kept": 79783,
+  "tokens_kept": 17434348,
+  "fraction_of_stories_also_in_index_slice": 0.1130216277308988
+ },
+ "evaluation_set": {
+  "stories": 1891,
+  "dup": 602,
+  "near_among_non_dup": 156,
+  "flags_equal_to_results_tinystories_eval_v1_flags": true,
+  "dup_stories_in_index_slice": 502,
+  "dup_stories_in_kept_gradient_stories": 50,
+  "clean_stories_in_index_or_gradient": 0
+ },
+ "seconds": 254.78613591194153
+}
