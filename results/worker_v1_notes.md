@@ -10,8 +10,8 @@ yet has not been run.
 | Item | State |
 |---|---|
 | 1. V-D256-MIX (two-level against a plain mixture at d = 256) | **done (seed 0, 2e7 tokens): the statement breaks at d = 256.** Extra runs: see the end of item 1 |
-| 2. AN3 (pass time against draft length) | script written (`experiments/v1_an3_pass_time.py`); runs when the machine is idle |
-| 3. AN5 (training loss above evaluation loss, TinyStories) | clean data built, reference model training; analysis code written and tested end to end on a 24-step run |
+| 2. AN3 (pass time against draft length) | **done: the step is real, it is a matrix-product kernel threshold at 4 positions (between k = 2 and k = 3), present with 1 thread, with the cache held fixed and on single matrices** |
+| 3. AN5 (training loss above evaluation loss, TinyStories) | reference model trained (0.761 / 0.783 bits/byte: p0's numbers reproduced); decomposition running |
 
 ## Setup
 
@@ -176,3 +176,156 @@ Reading:
    of the comparison there was the same); 2e7 gradient tokens = 0.74 pass over the gradient data, both models
    still improving; m = 64 only (m = 256 raises coverage to 86% and was worth 0.016 bit at d = 256 in w2's runs);
    the inside-span numbers rest on 20,466 tokens.
+
+## Item 2. AN3: the pass-time step between k = 2 and k = 4 is real; it is a kernel threshold at 4 positions
+
+**Answer.** With one process, everything interleaved, a fixed 200-token cache and medians of 40 repeats, a pass
+over 4 positions (k = 3 drafts) costs 31 ms more than a pass over 3 positions (k = 2) on one thread, where every
+other added position up to 13 costs 9-15 ms; with 4 threads it costs 12.4 ms more, where the neighbouring
+increments are 2 ms. The step does not move with the thread count, does not change when the cache is replaced
+by a fresh copy for every pass or has 50 or 400 tokens, and shows up in every single matrix product of the model
+timed by itself (input of 3 rows against 4 rows). **It is a threshold in the matrix-product kernel (PyTorch 2.16
+CPU build, Intel MKL 2026.2) at 4 rows, not drift, not thread scheduling, not the cache.** Consequence for
+lossless speculation on this CPU: only k = 2 sits below the step; it gained 1.16× (1 thread) and 1.20×
+(4 threads) in the real loop, k = 4 is break-even (0.88× / 1.03×), longer drafts lose.
+
+**Method** (`experiments/v1_an3_pass_time.py`, `experiments/v1_an3_report.py`; 09:11-09:34, 1,355 s;
+machine: cloud CPU child container, 4 vCPU Xeon 2.1 GHz, nothing else running; 1-minute load average 1.9-2.6
+during part A, which is this process alone: with 4 threads all four cores are busy, with 1 thread one):
+
+```
+python experiments/v1_an3_pass_time.py models/SmolLM2-135M-Instruct "<machine label>" rounds=40 loop_prompts=16 loop_ks=0,2,4,8,16   # -> results/v1_an3_pass_time.json (all raw samples)
+python experiments/v1_an3_report.py                                                                                           # -> results/v1_an3_summary.json
+```
+
+SmolLM2-135M-Instruct, fp32 (134.5 M parameters; 30 layers, width 576, vocabulary 49,152). A "pass at k" is what
+the loop of `implementations/spec_decode.py` does: the model runs over 1 + k new positions on top of the KV cache
+and the arg-max of every position is taken. Part A: 40 rounds; in each round, for 1 thread and for 4 threads
+(order alternating, thread count switched inside the process and asserted, one untimed pass after each switch),
+every k of 0..8, 12, 16 once, in an order rotated by one each round; four timings per (threads, k): the full pass
+with the cache cropped back afterwards (as the loop does), the full pass on a fresh deep copy of the pristine cache,
+the transformer stack alone, the output layer alone. Wall and process-CPU time per pass (CPU / wall = 1.00 with one
+thread, 3.93-4.00 with four at every k). Part B: the same on caches of 50 and 400 tokens (12 rounds). Part C: each
+weight matrix shape of the model by itself (`torch.nn.functional.linear`, input of 1..17 rows, 30 repeats,
+interleaved). Part D: the real loop on the first 16 Dolly test prompts (1,525 generated tokens; suffix store of
+EXP-03), every k and both thread counts interleaved per prompt, every model call recorded (positions fed, cache
+length, seconds). Intervals: bootstrap over rounds (2,000 resamples).
+
+**Pass time against k** (cache 200 tokens; milliseconds, median of 40 [95% interval]; ratio = break-even tokens per pass):
+
+| k (drafts) | positions | 1 thread: ms | ratio to a one-token pass | 4 threads: ms | ratio to a one-token pass |
+|---|---|---|---|---|---|
+| 0 | 1 | 78.6 [76.0, 79.8] | 1.000 | 35.6 [34.5, 37.3] | 1.000 |
+| 1 | 2 | 93.5 [91.9, 98.1] | 1.190 [1.165, 1.248] | 45.7 [43.0, 47.2] | 1.283 [1.208, 1.336] |
+| 2 | 3 | 106.4 [99.6, 110.9] | 1.353 [1.273, 1.436] | 47.8 [46.2, 52.0] | 1.342 [1.293, 1.435] |
+| **3** | **4** | **137.7 [134.8, 140.5]** | 1.752 [1.704, 1.819] | **60.2 [58.8, 63.0]** | 1.689 [1.619, 1.776] |
+| 4 | 5 | 148.5 [145.7, 153.7] | 1.889 [1.843, 1.978] | 62.0 [60.3, 63.6] | 1.739 [1.662, 1.814] |
+| 5 | 6 | 161.4 [155.5, 168.3] | 2.053 [1.975, 2.174] | 66.3 [64.2, 68.6] | 1.862 [1.768, 1.940] |
+| 6 | 7 | 176.3 [170.1, 180.5] | 2.243 [2.154, 2.340] | 68.2 [65.2, 70.7] | 1.913 [1.786, 2.016] |
+| 7 | 8 | 185.4 [180.6, 191.0] | 2.359 [2.282, 2.448] | 69.9 [67.7, 72.4] | 1.963 [1.864, 2.067] |
+| 8 | 9 | 197.9 [187.2, 204.4] | 2.518 [2.393, 2.645] | 73.2 [71.4, 80.5] | 2.055 [1.959, 2.240] |
+| 12 | 13 | 251.0 [243.2, 257.6] | 3.193 [3.094, 3.317] | 81.3 [80.6, 84.9] | 2.281 [2.181, 2.397] |
+| 16 | 17 | **181.6** [177.5, 188.7] | 2.311 [2.261, 2.404] | 83.1 [79.6, 86.4] | 2.331 [2.213, 2.429] |
+
+Cost of one added position between consecutive k (ms): 1 thread 14.9, 12.8, **31.3**, 10.8, 12.9, 15.0, 9.1, 12.5,
+13.3 (8→12), **−17.3** (12→16); 4 threads 10.1, 2.1, **12.4**, 1.8, 4.4, 1.8, 1.8, 3.3, 2.0, 0.5.
+t(4) / t(2) = 1.40 [1.34, 1.49] (1 thread), 1.30 [1.20, 1.34] (4 threads); the earlier files had 62.1 / 46.3 = 1.34.
+
+**Fitted fixed and per-position costs.** One straight line does not describe either curve (rms residual 27.9 ms
+with 1 thread, 5.7 ms with 4), so the costs are given per regime:
+
+| | 1 thread | 4 threads |
+|---|---|---|
+| one-token pass | 78.6 ms | 35.6 ms |
+| 1-3 positions: fixed + per position | 64.7 + 13.9 ms | first extra position +10.1 ms, the next +2.1 ms |
+| step at 4 positions (increment 3→4 minus the mean of its neighbours) | +19.5 ms | +10.4 ms |
+| 4-13 positions: per position | 12.6 ms | 2.3 ms (1.8 ms over 4-17) |
+| one line + one jump at k ≥ 3: jump | (poor fit, see k = 16) | +14.8 ms [12.6, 17.1], line 39.2 + 1.91 ms per position, rms residual 2.6 ms |
+| 17 positions | 181.6 ms: 69 ms LESS than 13 positions | 83.1 ms (no drop) |
+
+Single-line fit for the record (all k): 1 thread 97.9 ms [95.5, 100.3] + 8.55 ms [8.21, 8.97] per position;
+4 threads 43.7 ms [42.2, 45.5] + 2.83 ms [2.67, 3.04] per position. Marginal cost per drafted position relative
+to a one-token pass (alpha) by k = 1, 2, 3, 4, 8, 12, 16: 1 thread 0.190, 0.177, 0.251, 0.222, 0.190, 0.183, 0.082;
+4 threads 0.283, 0.171, 0.230, 0.185, 0.132, 0.107, 0.083.
+
+**Is it the cache, drift or threads? No.**
+- Same cache object cropped back (the loop's way) against a fresh deep copy of the pristine cache for every pass:
+  the two curves agree within their intervals at every k and both thread counts (step 2→3: 31.3 / 32.8 ms with
+  1 thread, 12.4 / 11.0 ms with 4).
+- Caches of 50 and 400 tokens (12 rounds): the step is at the same place (1 thread: 100.1 → 144.2 ms and
+  107.2 → 140.4 ms from k = 2 to 3; 4 threads: 49.4 → 57.1 and 49.3 → 60.8). A 400-token cache costs 1-3 ms more per pass than a 50-token one.
+- Interleaving over 40 rounds leaves the step with an interval far from zero, so it is not drift. It is there
+  with ONE thread (CPU / wall = 1.00), so it is not thread scheduling; the thread count changes its size
+  (19 ms against 10 ms) but not its place.
+- Where it is: both parts of the model. Stack alone, 1 thread: 92.7 → 115.7 ms from k = 2 to 3 (+23.0, neighbours
+  +12.9 and +5.9); output layer alone: 15.1 → 24.9 ms (+9.7, neighbours +2.6 and +2.7), and a second step of the
+  same size from 6 to 7 positions (29.7 → 39.8 ms).
+- **Single matrix products show it directly** (part C; one `linear` call on one weight matrix that stays in the
+  cache, so these are kernel timings, not pass costs; median microseconds for an input of 1 / 2 / 3 / **4** / 5 / 6 /
+  **7** / 9 / 13 / **17** rows):
+
+| Matrix (out × in), uses per pass | threads | 1 | 2 | 3 | **4** | 5 | 6 | **7** | 9 | 13 | **17** |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| output layer 49,152 × 576, ×1 | 1 | 8,387 | 10,603 | 12,772 | **21,331** | 21,396 | 24,229 | **32,318** | 37,757 | 59,675 | **27,123** |
+| output layer | 4 | 1,584 | 1,695 | 1,844 | **3,141** | 3,293 | 3,642 | **4,779** | 5,289 | 8,438 | 6,361 |
+| MLP gate 1,536 × 576, ×30 | 1 | 180 | 223 | 261 | **373** | 420 | 434 | **583** | 656 | 970 | **665** |
+| MLP down 576 × 1,536, ×30 | 1 | 134 | 133 | 138 | **243** | 276 | 280 | **389** | 397 | 626 | **488** |
+| attention query 576 × 576, ×30 | 1 | 46 | 41 | 44 | **59** | 68 | 76 | 89 | 120 | 157 | 218 |
+| attention query | 4 | 15 | 18 | 18 | **48** | 48 | 50 | 54 | 53 | 58 | 70 |
+
+  Summed over the matrices of one pass these in-cache products take 26.8 / 30.0 / 34.7 / **54.6** / 58.8 / 63.5 /
+  **83.4** / 94.4 / 144.1 / **96.6** ms with 1 thread: the +20 ms at 4 rows is the step of the full pass; a second
+  threshold at 7 rows and a faster kernel somewhere between 14 and 17 rows are visible too (in the full pass the
+  7-row threshold is weak, +4 ms, and the fast kernel at 17 rows is the 69 ms drop). What the library does
+  differently from 4 rows on (packing the matrix, another blocking) was not looked up: the statement is that the
+  cost is set by row-count thresholds of the kernel.
+- The loop agrees with the benchmark: in part D the median time of a pass over n positions is 0.92-1.00 (1 thread)
+  and 0.95-1.04 (4 threads) of the benchmark's median at the same n (5,025 passes per thread count; the loop's cache
+  averages 107 tokens instead of 200). Regression over all loop passes: 1 thread 80.1 ms + 7.2 ms per position
+  + 5.0 ms per 100 cache tokens; 4 threads 35.2 + 3.0 + 2.7.
+
+**Why the earlier microbenchmark looked non-monotonic.** `results/exp03c_loop_SmolLM2-135M-Instruct.json`
+(4 threads, blocks of 12 passes per k, k ascending): 39.8, 45.2, 46.3, 62.1, 73.7, 78.9 ms for k = 0, 1, 2, 4, 8, 16.
+For k ≥ 1 these agree with the table above within 5%; its one-token pass (39.8 ms, the first block of the run) is
+12% above the interleaved 35.6 ms. With 35.6 ms as the baseline the old pass times give alpha = 0.150, 0.186, 0.134,
+0.076 at k = 2, 4, 8, 16, which is this benchmark's curve (0.171, 0.185, 0.132, 0.083). So the "non-monotonic alpha"
+was the real step at 4 positions seen through a baseline that was measured first and came out slow.
+
+**What tokens per pass is needed to break even, and what that leaves.** A pass with k drafts costs
+t(k) / t(0) one-token passes, so speculation pays only above that many tokens per pass (column "ratio" above):
+1.19 / 1.28 at k = 1 (1 / 4 threads), **1.35 / 1.34 at k = 2**, 1.75 / 1.69 at k = 3, 1.89 / 1.74 at k = 4,
+2.52 / 2.06 at k = 8, 3.19 / 2.28 at k = 12, 2.31 / 2.33 at k = 16.
+
+| k | break-even, 1 thread | break-even, 4 threads | replay tokens per pass, 300 prompts, duplicates removed (a1) | predicted speed 1 / 4 threads | **measured in the loop, 16 prompts: tokens per pass** | **measured speed vs plain greedy, 1 / 4 threads** |
+|---|---|---|---|---|---|---|
+| 2 | 1.35 | 1.34 | 1.681 | 1.25 / 1.26 | 1.580 | **1.156 / 1.199** |
+| 4 | 1.89 | 1.74 | 1.850 | 0.99 / 1.07 | 1.698 | **0.877 / 1.032** |
+| 8 | 2.52 | 2.06 | 1.952 | 0.80 / 0.97 | 1.767 | **0.726 / 0.868** |
+| 16 | 2.31 | 2.33 | 2.001 | 0.76 / 0.87 | 1.786 | **0.771 / 0.824** |
+
+("Predicted" = replay tokens per pass ÷ the measured pass cost at the replay's mean number of drafted positions;
+a prediction, not a measurement. Measured: plain greedy 13.04 tok/s with 1 thread and 27.04 with 4; k = 2: 15.07 and
+32.43 tok/s; all ten loop runs reproduced the stored greedy reference token for token, 0 of 16 prompts differ.
+The 16 prompts yield fewer tokens per pass than the 300-prompt replay, 1.58 against 1.68 at k = 2, which is why
+the measured gain is below the predicted one.)
+
+Reading:
+
+1. **k = 2 is the only draft length that pays on this CPU, and it is below the step**: 1.16-1.20× measured on 16
+   prompts, about 1.25× predicted for the 300-prompt workload. The policy the replay predicted (k = 2) is real;
+   its size is closer to the replay's alpha = 0.2 column (1.21-1.23×) than to the alpha = 0.1 column (1.40×),
+   because the true marginal cost of a drafted position at k = 2 is 0.17-0.18 of a one-token pass, not 0.08.
+2. **The step takes k = 3 and 4 out of the game.** Without it (4 positions at the slope of the first three) a
+   k = 4 pass would cost about 1.5 one-token passes instead of 1.74-1.89 and k = 4 would be the better policy
+   (1.85 / 1.5 ≈ 1.2-1.25×); as measured it is break-even with 4 threads and a loss with 1.
+3. Draft lengths of 8-16 lose 13-27% even though they certify 1.77-1.79 tokens per pass: a pass over 9-17
+   positions costs 2.1-2.5 one-token passes. Lossless speculation with suffix-store drafts cannot reach 2× on this
+   CPU with this kernel; the ceiling measured here is 1.2×.
+4. Not a property of the method: the thresholds belong to the matrix-product library for inputs of 4-16 rows.
+   The one-thread pass over 17 positions runs at 6.9 ms per position beyond the fixed part, against 12.6 ms for
+   4-13 positions, so a kernel that treated 4-13 rows like 17 would roughly halve the marginal cost there. Not
+   tried here (no change of library or build was made); on the laptop the same benchmark (`laptop/` kit) will show
+   whether its BLAS has the same thresholds. A GPU has a different cost curve altogether.
+5. Scope: one model (135M; w5 saw the same step on the 360M: 68 → 99 ms), one machine, fp32, PyTorch + MKL as
+   installed by `setup_cloud.sh`; 16 prompts for the loop speeds (1,525 tokens), so the loop ratios carry a few
+   percent of prompt-sampling noise; the benchmark table does not depend on prompts.
