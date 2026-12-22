@@ -32,7 +32,7 @@ A = dict(arm="dense", d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs
          k=16, H=4, da=128, dff=0, kh=0, ka=0, strict=0, head="direct", de=128, pos_std=0.0,
          st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=0, out_bias=0, kf=0, relb_scale=1.0,
          anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0,
-         quant_eval=0)
+         quant_eval=0, fast_loss=0)
 for kv in sys.argv[2:]:
     k_, v_ = kv.split("=", 1)
     A[k_] = type(A[k_])(float(v_)) if isinstance(A[k_], (int, float)) else v_
@@ -105,6 +105,13 @@ train_t = torch.from_numpy(train.astype(np.int64))
 def logp(x, y):
     lp, in_sl, pesc, ht, et, need = model.logp(x, y)
     return lp, et, ht, in_sl.float(), pesc, need.float()
+
+
+def dense_train_logp(model, x, y):
+    """Training loss of the dense two-level model (escape_lm.Head), same values and gradients as model.logp(x, y)[0],
+    without the V-wide product where it cannot matter (fast_loss=1; implementations/dense_fast_loss.py)."""
+    from dense_fast_loss import head_train_logp
+    return head_train_logp(model, x, y)
 
 
 @torch.no_grad()
@@ -269,7 +276,12 @@ for s in range(s0, steps):
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
     # sparse arm: train_logp (same values and gradients as logp; the hybrid head computes its V-wide tail only at the
     # positions whose target is outside the short list)
-    loss = -(model.train_logp(x, y) if SPARSE else logp(x, y)[0]).mean()
+    if SPARSE:
+        loss = -model.train_logp(x, y).mean()
+    elif int(A["fast_loss"]):
+        loss = -dense_train_logp(model, x, y).mean()
+    else:
+        loss = -logp(x, y)[0].mean()                     # exactly the computation of 06d (stage-1 reference)
     opt.zero_grad(set_to_none=True)
     loss.backward()
     torch.nn.utils.clip_grad_norm_(params, 1.0)

@@ -308,3 +308,31 @@ def test_int8_engine_computes_the_dequantised_model():
     E = tf.prepare_index_escape(*IDX)
     out, _ = SI.generate_sparse(x[:5], 20, 6, 0, *Wq, *E)
     assert len(out) == 25 and (out[:5] == x[:5]).all()
+
+
+@pytest.mark.parametrize("mem_in", [0, 8])
+def test_dense_fast_training_loss_equals_head_logp(mem_in):
+    """dense two-level model: the fast training loss (V-wide product only where the target is outside the list)"""
+    from escape_lm import Head
+    from dense_fast_loss import head_train_logp
+    torch.manual_seed(3)
+    rng = np.random.default_rng(3)
+    V, d, L, T, m = 40, 64, 2, 32, 6
+    train = rng.integers(0, V, size=6000).astype(np.uint16)
+    IDX = build_index(train, V)
+    model = Head(V, d, L, T, m, IDX, mem_in=mem_in, prior=True)
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if p.dim() > 1 and not n.startswith("lm.min"):
+                p.mul_(3.0)
+    x = torch.from_numpy(rng.integers(0, V, size=(3, T)))
+    y = torch.from_numpy(rng.integers(0, V, size=(3, T)))
+    params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("lm.min")]
+    full = model.logp(x, y)
+    fast = head_train_logp(model, x, y)
+    assert 0.02 < (~full[1]).float().mean().item() < 0.98
+    assert torch.allclose(full[0], fast, rtol=1e-5, atol=1e-5)
+    g1 = torch.autograd.grad(-full[0].mean(), params)
+    g2 = torch.autograd.grad(-fast.mean(), params)
+    for (n, p), a, b in zip([(n, p) for n, p in model.named_parameters() if p.requires_grad and not n.startswith("lm.min")], g1, g2):
+        assert (a - b).abs().max().item() <= 1e-4 * max(a.abs().max().item(), 1e-3), n
