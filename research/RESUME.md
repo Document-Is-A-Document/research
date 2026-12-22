@@ -64,6 +64,8 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
 
+The parent session scheduled wake-up checks for itself at 05:00, 09:00, 13:00, 16:30 and 20:30 UTC on 2026-12-22 (it also wakes when a background poll or sub-agent returns). At each check: fetch, verify, merge, fold results into the research files, push.
+
 Two local sub-agents were also started at 02:15 UTC: an "invention hypotheses" report and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
 
 When a worker finishes: `git fetch origin <branch>`, read `results/worker_<id>_notes.md`, check the numbers against its JSON files, `git merge --no-edit origin/<branch>`, run the tests, then add the result to MATHEMATICAL_RESULTS.md / BENCHMARKS.csv / the graph. Do not repeat a claim from a worker's notes without that check.
