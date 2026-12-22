@@ -47,6 +47,8 @@ M15/M19 check (legacy chain through the tree harness, all 300 prompts): all iden
 | best-first, given longest match (bf1) | 1.985 | 2.260 | 2.486 | 2.692 | 2.891 | 3.056 | 3.212 |
 | best-first, given context & store match (bf2) | 2.008 | 2.294 | 2.526 | 2.735 | 2.936 | 3.102 | 3.256 |
 | bf2 + agreement of top level (bf3) | 2.014 | 2.297 | 2.524 | 2.739 | 2.924 | 3.076 | 3.219 |
+| bf2 + rank class of the previous token (bf4) | 2.004 | 2.289 | 2.516 | 2.723 | 2.913 | 3.077 | 3.227 |
+| bf2 + run of first-candidate hits (bf5) | 2.004 | 2.292 | 2.519 | 2.729 | 2.908 | 3.082 | 3.230 |
 | bf2, fitted level order | 2.026 | 2.317 | 2.538 | 2.751 | 2.962 | 3.127 | 3.291 |
 | bf2, context drafts only | 1.476 | 1.554 | 1.595 | 1.626 | 1.648 | 1.664 | 1.674 |
 | bf2, store drafts only | 1.555 | 1.700 | 1.813 | 1.934 | 2.023 | 2.091 | 2.177 |
@@ -74,6 +76,8 @@ Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.45
 | best-first, given longest match (bf1) | 2.040 | 2.309 | 2.567 | 2.795 | 2.990 | 3.183 | 3.344 |
 | best-first, given context & store match (bf2) | 2.057 | 2.351 | 2.599 | 2.845 | 3.046 | 3.221 | 3.363 |
 | bf2 + agreement of top level (bf3) | 2.058 | 2.363 | 2.622 | 2.847 | 3.034 | 3.208 | 3.358 |
+| bf2 + rank class of the previous token (bf4) | 2.055 | 2.346 | 2.603 | 2.828 | 3.029 | 3.196 | 3.361 |
+| bf2 + run of first-candidate hits (bf5) | 2.054 | 2.341 | 2.600 | 2.820 | 3.018 | 3.183 | 3.341 |
 | bf2, fitted level order | 2.080 | 2.381 | 2.639 | 2.876 | 3.075 | 3.259 | 3.415 |
 | bf2, context drafts only | 1.503 | 1.587 | 1.636 | 1.670 | 1.693 | 1.708 | 1.718 |
 | bf2, store drafts only | 1.575 | 1.702 | 1.827 | 1.945 | 2.034 | 2.116 | 2.183 |
@@ -101,6 +105,8 @@ Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.46
 | best-first, given longest match (bf1) | 2.013 | 2.284 | 2.527 | 2.744 | 2.941 | 3.120 | 3.278 |
 | best-first, given context & store match (bf2) | 2.032 | 2.323 | 2.563 | 2.790 | 2.992 | 3.162 | 3.310 |
 | bf2 + agreement of top level (bf3) | 2.036 | 2.330 | 2.573 | 2.793 | 2.979 | 3.142 | 3.288 |
+| bf2 + rank class of the previous token (bf4) | 2.030 | 2.318 | 2.560 | 2.776 | 2.971 | 3.137 | 3.294 |
+| bf2 + run of first-candidate hits (bf5) | 2.030 | 2.317 | 2.560 | 2.775 | 2.964 | 3.133 | 3.286 |
 | bf2, fitted level order | 2.053 | 2.349 | 2.589 | 2.813 | 3.019 | 3.193 | 3.353 |
 | bf2, context drafts only | 1.490 | 1.570 | 1.616 | 1.648 | 1.671 | 1.686 | 1.696 |
 | bf2, store drafts only | 1.565 | 1.701 | 1.820 | 1.940 | 2.029 | 2.104 | 2.180 |
@@ -117,6 +123,12 @@ bf2 on the finer grid: N=1: 1.485, N=2: 1.732, N=3: 1.907, N=4: 2.032, N=6: 2.20
 Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.46 tok/pass at 0.7 nodes/pass, θ=0.4: 1.56 tok/pass at 0.9 nodes/pass, θ=0.3: 1.74 tok/pass at 1.5 nodes/pass, θ=0.2: 1.90 tok/pass at 2.2 nodes/pass, θ=0.15: 1.97 tok/pass at 2.8 nodes/pass, θ=0.1: 2.10 tok/pass at 4.1 nodes/pass, θ=0.07: 2.20 tok/pass at 5.4 nodes/pass, θ=0.05: 2.31 tok/pass at 7.4 nodes/pass, θ=0.03: 2.48 tok/pass at 11.3 nodes/pass, θ=0.02: 2.58 tok/pass at 15.8 nodes/pass, θ=0.015: 2.66 tok/pass at 20.2 nodes/pass, θ=0.01: 2.78 tok/pass at 29.1 nodes/pass, θ=0.007: 2.86 tok/pass at 38.4 nodes/pass, θ=0.005: 2.94 tok/pass at 50.4 nodes/pass, θ=0.003: 3.05 tok/pass at 75.9 nodes/pass, θ=0.002: 3.12 tok/pass at 104.1 nodes/pass, θ=0.001: 3.24 tok/pass at 180.4 nodes/pass.
 
 Shape of the bf2 trees (half B): N=16: 5.3 nodes at depth 1, mean maximum depth 6.4, accepted tokens that were rank 1 / 2 / 3: 82% / 9% / 4%, passes accepting nothing 40%; N=64: 11.0 nodes at depth 1, mean maximum depth 14.1, accepted tokens that were rank 1 / 2 / 3: 77% / 9% / 4%, passes accepting nothing 34%; N=256: 12.5 nodes at depth 1, mean maximum depth 25.2, accepted tokens that were rank 1 / 2 / 3: 74% / 10% / 5%, passes accepting nothing 33%.
+
+Calibration of the bf2 path probabilities, N=16, half B: expected accepted tokens per pass under the fitted table 1.508, measured 1.533; by score bin (mean score → accepted fraction, nodes): 0.0008 → 0.0000 (43); 0.0039 → 0.0022 (459); 0.0078 → 0.0075 (1,476); 0.0162 → 0.0172 (16,074); 0.0317 → 0.0346 (33,735); 0.0678 → 0.0701 (16,357); 0.1313 → 0.1304 (10,071); 0.3111 → 0.3010 (8,401); 0.6680 → 0.6941 (3,413).
+
+Calibration of the bf2 path probabilities, N=64, half B: expected accepted tokens per pass under the fitted table 1.802, measured 1.946; by score bin (mean score → accepted fraction, nodes): 0.0014 → 0.0018 (7,149); 0.0038 → 0.0044 (70,683); 0.0070 → 0.0080 (88,235); 0.0140 → 0.0150 (64,057); 0.0307 → 0.0385 (42,713); 0.0677 → 0.0752 (16,398); 0.1314 → 0.1364 (9,741); 0.3066 → 0.3094 (7,528); 0.6288 → 0.6208 (1,767).
+
+Calibration of the bf2 path probabilities, N=256, half B: expected accepted tokens per pass under the fitted table 1.976, measured 2.267; by score bin (mean score → accepted fraction, nodes): 0.0011 → 0.0014 (636,954); 0.0031 → 0.0044 (241,634); 0.0069 → 0.0093 (98,933); 0.0139 → 0.0166 (60,362); 0.0307 → 0.0385 (38,499); 0.0677 → 0.0771 (14,494); 0.1305 → 0.1278 (8,418); 0.3043 → 0.3028 (6,183); 0.6089 → 0.5820 (1,189).
 
 By task, all 300 prompts, tokens per pass:
 
@@ -230,6 +242,8 @@ M15/M19 check (legacy chain through the tree harness, all 300 prompts): all iden
 | best-first, given longest match (bf1) | 1.922 | 2.171 | 2.377 | 2.564 | 2.711 | 2.871 | 2.980 |
 | best-first, given context & store match (bf2) | 1.942 | 2.194 | 2.408 | 2.593 | 2.748 | 2.896 | 3.009 |
 | bf2 + agreement of top level (bf3) | 1.954 | 2.200 | 2.423 | 2.589 | 2.752 | 2.882 | 2.994 |
+| bf2 + rank class of the previous token (bf4) | 1.932 | 2.190 | 2.407 | 2.572 | 2.729 | 2.874 | 2.989 |
+| bf2 + run of first-candidate hits (bf5) | 1.942 | 2.189 | 2.404 | 2.576 | 2.723 | 2.865 | 2.966 |
 | bf2, fitted level order | 1.940 | 2.189 | 2.407 | 2.564 | 2.721 | 2.854 | 2.951 |
 | bf2, context drafts only | 1.475 | 1.554 | 1.596 | 1.623 | 1.645 | 1.658 | 1.663 |
 | bf2, store drafts only | 1.477 | 1.596 | 1.701 | 1.785 | 1.854 | 1.912 | 1.960 |
@@ -257,6 +271,8 @@ Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.39
 | best-first, given longest match (bf1) | 1.859 | 2.080 | 2.288 | 2.457 | 2.612 | 2.738 | 2.851 |
 | best-first, given context & store match (bf2) | 1.869 | 2.106 | 2.310 | 2.485 | 2.622 | 2.744 | 2.860 |
 | bf2 + agreement of top level (bf3) | 1.891 | 2.111 | 2.311 | 2.478 | 2.610 | 2.725 | 2.823 |
+| bf2 + rank class of the previous token (bf4) | 1.867 | 2.103 | 2.307 | 2.466 | 2.603 | 2.731 | 2.841 |
+| bf2 + run of first-candidate hits (bf5) | 1.871 | 2.108 | 2.315 | 2.476 | 2.609 | 2.728 | 2.832 |
 | bf2, fitted level order | 1.887 | 2.131 | 2.334 | 2.509 | 2.638 | 2.768 | 2.883 |
 | bf2, context drafts only | 1.404 | 1.471 | 1.504 | 1.526 | 1.541 | 1.554 | 1.563 |
 | bf2, store drafts only | 1.494 | 1.615 | 1.717 | 1.813 | 1.886 | 1.953 | 2.007 |
@@ -284,6 +300,8 @@ Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.38
 | best-first, given longest match (bf1) | 1.889 | 2.124 | 2.331 | 2.509 | 2.660 | 2.802 | 2.913 |
 | best-first, given context & store match (bf2) | 1.905 | 2.149 | 2.358 | 2.538 | 2.683 | 2.817 | 2.932 |
 | bf2 + agreement of top level (bf3) | 1.922 | 2.154 | 2.365 | 2.532 | 2.678 | 2.801 | 2.905 |
+| bf2 + rank class of the previous token (bf4) | 1.899 | 2.145 | 2.356 | 2.517 | 2.664 | 2.800 | 2.913 |
+| bf2 + run of first-candidate hits (bf5) | 1.905 | 2.148 | 2.358 | 2.524 | 2.664 | 2.794 | 2.897 |
 | bf2, fitted level order | 1.913 | 2.160 | 2.369 | 2.536 | 2.679 | 2.810 | 2.916 |
 | bf2, context drafts only | 1.438 | 1.511 | 1.548 | 1.573 | 1.591 | 1.604 | 1.611 |
 | bf2, store drafts only | 1.485 | 1.606 | 1.709 | 1.799 | 1.870 | 1.932 | 1.983 |
@@ -300,6 +318,12 @@ bf2 on the finer grid: N=1: 1.440, N=2: 1.660, N=3: 1.804, N=4: 1.905, N=6: 2.05
 Variable-size trees (bf2, every node with path probability ≥ θ): θ=0.5: 1.39 tok/pass at 0.6 nodes/pass, θ=0.4: 1.48 tok/pass at 0.8 nodes/pass, θ=0.3: 1.61 tok/pass at 1.3 nodes/pass, θ=0.2: 1.76 tok/pass at 1.9 nodes/pass, θ=0.15: 1.82 tok/pass at 2.4 nodes/pass, θ=0.1: 1.90 tok/pass at 3.3 nodes/pass, θ=0.07: 2.02 tok/pass at 4.8 nodes/pass, θ=0.05: 2.12 tok/pass at 6.4 nodes/pass, θ=0.03: 2.24 tok/pass at 10.0 nodes/pass, θ=0.02: 2.34 tok/pass at 13.9 nodes/pass, θ=0.015: 2.41 tok/pass at 17.9 nodes/pass, θ=0.01: 2.49 tok/pass at 24.8 nodes/pass, θ=0.007: 2.56 tok/pass at 33.0 nodes/pass, θ=0.005: 2.62 tok/pass at 43.7 nodes/pass, θ=0.003: 2.70 tok/pass at 64.1 nodes/pass, θ=0.002: 2.76 tok/pass at 86.8 nodes/pass, θ=0.001: 2.85 tok/pass at 147.5 nodes/pass.
 
 Shape of the bf2 trees (half B): N=16: 5.7 nodes at depth 1, mean maximum depth 6.2, accepted tokens that were rank 1 / 2 / 3: 82% / 8% / 4%, passes accepting nothing 44%; N=64: 10.6 nodes at depth 1, mean maximum depth 13.8, accepted tokens that were rank 1 / 2 / 3: 77% / 9% / 5%, passes accepting nothing 40%; N=256: 11.5 nodes at depth 1, mean maximum depth 25.1, accepted tokens that were rank 1 / 2 / 3: 75% / 9% / 5%, passes accepting nothing 40%.
+
+Calibration of the bf2 path probabilities, N=16, half B: expected accepted tokens per pass under the fitted table 1.341, measured 1.420; by score bin (mean score → accepted fraction, nodes): 0.0009 → 0.0000 (74); 0.0038 → 0.0045 (663); 0.0080 → 0.0095 (3,988); 0.0154 → 0.0165 (16,529); 0.0316 → 0.0353 (27,041); 0.0706 → 0.0777 (13,401); 0.1363 → 0.1411 (6,223); 0.3090 → 0.3147 (6,667); 0.6851 → 0.7283 (2,378).
+
+Calibration of the bf2 path probabilities, N=64, half B: expected accepted tokens per pass under the fitted table 1.538, measured 1.767; by score bin (mean score → accepted fraction, nodes): 0.0014 → 0.0025 (16,793); 0.0034 → 0.0042 (78,232); 0.0070 → 0.0106 (69,783); 0.0140 → 0.0184 (44,999); 0.0307 → 0.0397 (31,720); 0.0705 → 0.0809 (13,407); 0.1367 → 0.1439 (6,040); 0.3019 → 0.3025 (5,799); 0.6667 → 0.6628 (1,121).
+
+Calibration of the bf2 path probabilities, N=256, half B: expected accepted tokens per pass under the fitted table 1.631, measured 2.030; by score bin (mean score → accepted fraction, nodes): 0.0009 → 0.0014 (637,908); 0.0031 → 0.0049 (169,131); 0.0069 → 0.0116 (74,593); 0.0140 → 0.0198 (42,277); 0.0306 → 0.0393 (28,248); 0.0707 → 0.0814 (11,837); 0.1366 → 0.1390 (4,915); 0.2979 → 0.2945 (4,829); 0.6434 → 0.6441 (694).
 
 By task, all 300 prompts, tokens per pass:
 
@@ -416,6 +440,25 @@ Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, 
 
 One-token pass: 49.9 ms.
 
+**p9c_tree_loop_SmolLM2-135M-Instruct_t1_rep3.json** — SmolLM2-135M-Instruct, 20 prompts, 1 thread(s), repeats 3, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 1919 | 1919 (replay 1919) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 16.50 | 1 | 59.1 | 0.00 / 0.04 / 0.05 | - |
+| bf2_N16 | 1919 | 817 (replay 817) | 2.349 | 15.7 | 0 | 0 | 0 | 0 | 16.19 | 0.981 (by repeat: 0.981, 0.980, 0.952) | 140.9 | 0.13 / 0.25 / 0.73 | 0.0883 / 0.0895 |
+| bf2_N64 | 1919 | 700 (replay 700) | 2.741 | 62.4 | 0 | 0 | 0 | 0 | 10.76 | 0.653 (by repeat: 0.609, 0.644, 0.656) | 249.2 | 0.34 / 0.33 / 1.03 | 0.0516 / 0.0520 |
+| bf2_thr0.1 | 1919 | 1009 (replay 1009) | 1.902 | 3.9 | 0 | 0 | 0 | 0 | 17.06 | 1.034 (by repeat: 1.034, 0.987, 1.021) | 108.4 | 0.07 / 0.21 / 0.36 | 0.2166 / 0.2194 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 68.5 | 75.2 | 98.2 | 127.5 | 127.0 | 155.8 | 217.3 | 364.6 | 733.6 |
+| tree mask: α | 0.2779 | 0.2019 | 0.2082 | 0.1723 | 0.0856 | 0.0596 | 0.0477 | 0.0453 | 0.0496 |
+| plain chain: α | 0.0954 | 0.1017 | 0.1647 | 0.1566 | 0.0635 | 0.0479 | 0.0432 | 0.0375 | 0.0408 |
+
+One-token pass: 53.6 ms.
+
 **p9c_tree_loop_SmolLM2-135M-Instruct_t4.json** — SmolLM2-135M-Instruct, 100 prompts, 4 thread(s), repeats 1, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
 
 | configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
@@ -435,4 +478,24 @@ Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, 
 | plain chain: α | 0.2320 | 0.2346 | 0.2258 | 0.1455 | 0.0792 | 0.0614 | 0.0489 | 0.0394 | 0.0385 |
 
 One-token pass: 22.5 ms.
+
+**p9c_tree_loop_SmolLM2-360M-Instruct_t4.json** — SmolLM2-360M-Instruct, 100 prompts, 4 thread(s), repeats 1, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 8100 | 8100 (replay 8100) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 18.39 | 1 | 51.8 | 0.00 / 0.04 / 0.05 | - |
+| bf2_N16 | 8100 | 3218 (replay 3218) | 2.517 | 15.6 | 0 | 0 | 0 | 0 | 19.27 | 1.048 | 124.4 | 0.12 / 0.22 / 0.73 | 0.0897 / 0.0911 |
+| bf2_N64 | 8100 | 2800 (replay 2800) | 2.893 | 62.0 | 0 | 0 | 0 | 0 | 12.96 | 0.705 | 216.1 | 0.30 / 0.31 / 1.03 | 0.0511 / 0.0517 |
+| legacy_chain16 | 8100 | 3981 (replay 3981) | 2.035 | 13.5 | 0 | 0 | 0 | 0 | 15.82 | 0.860 | 123.8 | 0.35 / 0.18 / 0.35 | 0.1025 / 0.1038 |
+| bf2_thr0.1 | 8100 | 3979 (replay 3979) | 2.036 | 3.6 | 0 | 0 | 0 | 0 | 23.48 | 1.277 | 81.5 | 0.07 / 0.20 / 0.31 | 0.1571 / 0.1602 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 62.5 | 65.0 | 91.9 | 112.3 | 121.2 | 143.4 | 234.8 | 350.2 | 629.8 |
+| tree mask: α | 0.1929 | 0.1200 | 0.1886 | 0.1428 | 0.0820 | 0.0543 | 0.0544 | 0.0444 | 0.0430 |
+| plain chain: α | 0.2419 | 0.1421 | 0.2421 | 0.1799 | 0.0880 | 0.0709 | 0.0589 | 0.0496 | 0.0421 |
+
+One-token pass: 52.4 ms.
 

@@ -93,10 +93,11 @@ for m in MODELS:
                 out.append(row([f"best {fam}(w,D) ≤ N nodes (picked on these prompts)"] + cells))
         for pol, lab in (("toppaths_independence_static", "N most probable rank paths, independence (fixed trie)"),
                          ("bf0", "best-first, independence (bf0)"), ("bf1", "best-first, given longest match (bf1)"),
-                         ("bf2", "best-first, given context & store match (bf2)"), ("bf3", "bf2 + agreement of top level (bf3)"),
+                         ("bf2", "best-first, given context & store match (bf2)"), ("bf3", "bf2 + agreement of top level (bf3)"), ("bf4", "bf2 + rank class of the previous token (bf4)"), ("bf5", "bf2 + run of first-candidate hits (bf5)"),
                          ("bf2_fitted_level_order", "bf2, fitted level order"), ("bf2_context_only", "bf2, context drafts only"),
                          ("bf2_store_only", "bf2, store drafts only")):
-            out.append(row([lab] + [f(F[str(N)][pol]["tokens_per_pass"]) for N in NS]))
+            if pol in F[str(NS[0])]:
+                out.append(row([lab] + [f(F[str(N)][pol]["tokens_per_pass"]) for N in NS]))
         out.append(row(["bf2: 95% interval over prompts"] + [f"{F[str(N)]['bf2']['tokens_per_pass_ci95'][0]:.2f}–{F[str(N)]['bf2']['tokens_per_pass_ci95'][1]:.2f}" for N in NS]))
         if tag == "cross_fitted_all_300":
             out.append(row(["bf2 ÷ M15 chain k=16, same prompts (paired 95%)"] + [
@@ -118,6 +119,12 @@ for m in MODELS:
         f"N={N}: {v['mean_nodes_at_depth_1']:.1f} nodes at depth 1, mean maximum depth {v['mean_max_depth']:.1f}, "
         f"accepted tokens that were rank 1 / 2 / 3: {100 * v['accepted_tokens_by_rank']['1']:.0f}% / {100 * v['accepted_tokens_by_rank']['2']:.0f}% / {100 * v['accepted_tokens_by_rank']['3']:.0f}%, "
         f"passes accepting nothing {100 * v['accepted_length_hist']['0']:.0f}%" for N, v in sh.items()) + ".\n")
+    if "calibration" in sh["16"]:
+        for N, v in sh.items():
+            c = v["calibration"]
+            out.append(f"Calibration of the bf2 path probabilities, N={N}, half B: expected accepted tokens per pass under the fitted table "
+                       f"{c['expected_accepted_per_pass_under_the_table']:.3f}, measured {c['measured_accepted_per_pass']:.3f}; by score bin (mean score → accepted fraction, nodes): "
+                       + "; ".join(f"{b['mean_score']:.4f} → {b['accepted_fraction']:.4f} ({b['nodes']:,})" for b in c["by_score_bin"]) + ".\n")
     ab, ba = B["fitted"]["fit_A_eval_B"], B["fitted"]["fit_B_eval_A"]
     cats = sorted(B["legacy_chain"]["all"]["16"]["by_category"])
 

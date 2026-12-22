@@ -15,8 +15,9 @@ candidates()  for a context (a prefix of one token array) the ORDERED list of up
 TreeDrafter   builds one draft tree per weight pass:
                 static     : a fixed prefix-closed set of rank paths (r1, r2, ...), as a trie
                 bestfirst  : the N nodes with the highest path score prod_i P[key_i, r_i], where key_i is a
-                             feature of the context of node i's parent (e.g. its match lengths) and P a table
-                             fitted elsewhere; optional score threshold (variable-size trees)
+                             feature of the context of node i's parent (its match lengths; optionally how many
+                             tokens in a row before it were first-candidate hits) and P a table fitted
+                             elsewhere; optional score threshold (variable-size trees)
                 legacy     : the single chain of M15 (suffix_store draft: copy the continuation of one match)
 accept()      longest path from the root whose tokens equal a given continuation.
 replay()      offline pass counting against known greedy outputs (hardware-independent).
@@ -28,7 +29,9 @@ MAXC = 16                     # candidates per context
 _P = np.uint64(0x9E3779B97F4A7C15)
 _M = np.uint64(0xBF58476D1CE4E5B9)
 BUCKET = np.array([0, 1, 2, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7], dtype=np.int64)   # match length -> 8 buckets
-KEY_SIZES = {0: 1, 1: 17, 2: 64, 3: 256}
+KEY_SIZES = {0: 1, 1: 17, 2: 64, 3: 256, 4: 192, 5: 384}
+RUN_CAP = 9
+RUNB = np.array([0, 1, 2, 3, 3, 4, 4, 4, 4, 5], dtype=np.int64)                         # run of first-candidate hits -> 6 classes
 
 
 def _mix_np(h):
@@ -243,8 +246,10 @@ def candidates(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk):
 
 
 @njit(cache=True)
-def feat_key(mode, mc, ms, nc, cnt0, tot0):
-    """Feature of a context used to condition the rank distribution of its candidate list."""
+def feat_key(mode, mc, ms, nc, cnt0, tot0, prev=2):
+    """Feature of a context used to condition the rank distribution of its candidate list.
+    prev (mode 4 only): how the context's last token ranked in the list of the context before it:
+    0 = it was the first candidate, 1 = a lower candidate, 2 = not in the list (or no earlier context)."""
     if mode == 0 or nc == 0:
         return 0
     if mode == 1:
@@ -252,6 +257,10 @@ def feat_key(mode, mc, ms, nc, cnt0, tot0):
     k2 = BUCKET[mc] * 8 + BUCKET[ms]
     if mode == 2:
         return k2
+    if mode == 4:
+        return k2 * 3 + prev
+    if mode == 5:                     # prev = number of tokens in a row, ending at the context's last token, that were
+        return k2 * 6 + RUNB[prev]    # the first candidate of their own context (capped at RUN_CAP)
     if tot0 <= 1:
         conf = 0                      # a single match
     elif cnt0 == tot0:
@@ -261,6 +270,31 @@ def feat_key(mode, mc, ms, nc, cnt0, tot0):
     else:
         conf = 3
     return k2 * 4 + conf
+
+
+@njit(cache=True)
+def prev_class(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk):
+    """class of the token seq[L-1] in the candidate list of seq[:L-1] (see feat_key)."""
+    if L < 2:
+        return 2
+    ctok = out[0]
+    nc, mc, ms = candidates(seq, L - 1, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
+    for r in range(nc):
+        if ctok[r] == seq[L - 1]:
+            return 0 if r == 0 else 1
+    return 2
+
+
+@njit(cache=True)
+def run_length(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk):
+    """number of consecutive tokens ending at seq[L-1] that were the first candidate of their own context (<= RUN_CAP)."""
+    r = 0
+    while r < RUN_CAP and L - r >= 2:
+        if prev_class(seq, L - r, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk) == 0:
+            r += 1
+        else:
+            break
+    return r
 
 
 @njit(cache=True)
@@ -311,7 +345,7 @@ def _pop(heap, hsc, size):
 
 @njit(cache=True)
 def build_bestfirst(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk,
-                    table, key_mode, N, max_depth, eos, min_score, nodes, hp):
+                    table, key_mode, N, max_depth, eos, min_score, nodes, hp, nrun):
     """The N highest-scoring candidate nodes, score = product over the path of table[key, rank]. seq[L:] is scratch.
     Returns the number of nodes; nodes = (parent (-1 = root), token, depth, rank, score, key of the parent context)."""
     npar, ntok, ndep, nrank, nscore, nkey = nodes
@@ -322,8 +356,14 @@ def build_bestfirst(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, w
     size = 0
     if N <= 0 or max_depth <= 0:
         return 0
+    prev = 2
+    if key_mode == 4:
+        prev = prev_class(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
+    elif key_mode == 5:
+        prev = run_length(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
+    root_aux = prev
     nc, mc, ms = candidates(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
-    key = feat_key(key_mode, mc, ms, nc, ccnt[0], ctot[0])
+    key = feat_key(key_mode, mc, ms, nc, ccnt[0], ctot[0], prev)
     for r in range(nc):
         s = table[key, r]
         if s > 0.0 and s >= min_score:
@@ -337,10 +377,18 @@ def build_bestfirst(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, w
         npar[n] = p; ntok[n] = htok[e]; ndep[n] = d; nrank[n] = hrank[e]; nscore[n] = hsc[e]; nkey[n] = hkey[e]
         i = n
         n += 1
+        aux = 0 if nrank[i] == 0 else 1
+        if key_mode == 5:                # run of first-candidate hits ending at this node
+            aux = 0
+            if nrank[i] == 0:
+                aux = (nrun[p] if p >= 0 else root_aux) + 1
+                if aux > RUN_CAP:
+                    aux = RUN_CAP
+            nrun[i] = aux
         if n < N and d < max_depth and ntok[i] != eos:
             _write_path(seq, L, npar, ntok, ndep, i)
             nc, mc, ms = candidates(seq, L + d, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
-            key = feat_key(key_mode, mc, ms, nc, ccnt[0], ctot[0])
+            key = feat_key(key_mode, mc, ms, nc, ccnt[0], ctot[0], aux)
             base = nscore[i]
             for r in range(nc):
                 s = base * table[key, r]
@@ -414,8 +462,11 @@ def accept(npar, ntok, n, y, t, T, path):
 def tf_stats(seq, P, y, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk, res):
     """Teacher-forced candidate statistics along y. res[t] = (rank 0-based or -1, n candidates, mc, ms,
     count of the top candidate at its level, matches at that level, source of the top candidate, its level n,
-    source of the hit candidate or -1, level n of the hit candidate or 0)."""
+    source of the hit candidate or -1, level n of the hit candidate or 0, class of the previous token, run of
+    first-candidate hits before the position (see feat_key))."""
     ctok, cn, csrc, ccnt, ctot = out
+    prev = prev_class(seq, P, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
+    run = run_length(seq, P, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
     for t in range(len(y)):
         L = P + t
         nc, mc, ms = candidates(seq, L, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk)
@@ -433,6 +484,10 @@ def tf_stats(seq, P, y, st, max_n, use_ctx, use_store, ctx_cap, prio, out, wk, r
             res[t, 8] = csrc[rank]; res[t, 9] = cn[rank]
         else:
             res[t, 8] = -1; res[t, 9] = 0
+        res[t, 10] = prev
+        res[t, 11] = run
+        prev = 2 if rank < 0 else (0 if rank == 0 else 1)
+        run = (run + 1 if run < RUN_CAP else RUN_CAP) if rank == 0 else 0
         seq[L] = y[t]
 
 
@@ -557,7 +612,7 @@ class TreeDrafter:
         if k == "bestfirst":
             return build_bestfirst(self.seq, self.L, self.st, self.max_n, self.use_ctx, self.use_store, self.ctx_cap,
                                    self.prio, self.out, self.wk, self._table, p["key_mode"], p["N"], max_depth,
-                                   self.eos, p.get("min_score", 0.0), self.nodes, self.hp)
+                                   self.eos, p.get("min_score", 0.0), self.nodes, self.hp, self.nstat)
         if k == "static":
             return build_static(self.seq, self.L, self.st, self.max_n, self.use_ctx, self.use_store, self.ctx_cap,
                                 self.prio, self.out, self.wk, self._trie, p["N"], max_depth, self.eos, self.nodes,
@@ -603,13 +658,13 @@ def replay(drafter, items, max_new, on_pass=None):
 
 
 def teacher_forced(drafter, items):
-    """Per item an array [T, 10] of candidate statistics (see tf_stats)."""
+    """Per item an array [T, 12] of candidate statistics (see tf_stats)."""
     out = []
     for it in items:
         y = np.asarray(it["gen"], dtype=np.int64)
         P = len(it["prompt"])
         drafter.seq[:P] = it["prompt"]
-        res = np.zeros((len(y), 10), dtype=np.int64)
+        res = np.zeros((len(y), 12), dtype=np.int64)
         tf_stats(drafter.seq, P, y, drafter.st, drafter.max_n, drafter.use_ctx, drafter.use_store, drafter.ctx_cap,
                  drafter.prio, drafter.out, drafter.wk, res)
         out.append(res)
@@ -628,24 +683,28 @@ def keys_of(res, mode):
         if mode == 3:
             conf = np.where(t0 <= 1, 0, np.where(c0 == t0, 1, np.where(2 * c0 >= t0, 2, 3)))
             k = k * 4 + conf
+        elif mode == 4:
+            k = k * 3 + res[:, 10]
+        elif mode == 5:
+            k = k * 6 + RUNB[res[:, 11]]
     return np.where(nc == 0, 0, k)
 
 
 def fit_tables(res_list, tau=4.0):
-    """Rank-probability tables P[key, r] (r = 0..15) for key modes 0..3, from teacher-forced statistics.
-    Smoothing: P = (count + tau * parent) / (n + tau); parents: mode 1, 2 -> unconditional; mode 3 -> mode 2."""
+    """Rank-probability tables P[key, r] (r = 0..15) for key modes 0..5, from teacher-forced statistics.
+    Smoothing: P = (count + tau * parent) / (n + tau); parents: mode 1, 2 -> unconditional; mode 3, 4, 5 -> mode 2."""
     res = np.concatenate(res_list)
     rank = res[:, 0]
     tabs = {}
     c0 = np.bincount(rank[rank >= 0], minlength=MAXC).astype(np.float64)
     tabs[0] = ((c0 + 0.5 / MAXC) / (len(res) + 0.5))[None, :]
-    for mode in (1, 2, 3):
+    for mode in (1, 2, 3, 4, 5):
         K = KEY_SIZES[mode]
         key = keys_of(res, mode)
         C = np.zeros((K, MAXC))
         hit = rank >= 0
         np.add.at(C, (key[hit], rank[hit]), 1.0)
         n = np.bincount(key, minlength=K).astype(np.float64)
-        parent = np.repeat(tabs[0], K, axis=0) if mode < 3 else np.repeat(tabs[2], 4, axis=0)
+        parent = np.repeat(tabs[0], K, axis=0) if mode < 3 else np.repeat(tabs[2], K // 64, axis=0)
         tabs[mode] = (C + tau * parent) / (n[:, None] + tau)
     return tabs

@@ -1,8 +1,6 @@
 # Worker p9 notes — multi-draft ("tree") lossless speculation with free index drafts
 
-Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → (in progress). Task brief: `experiments/tasks/p9.md`.
-
-**Status at this commit: steps 1, 2, 4 and step 3 on the 135M are complete; the 360M loop and the 20-prompt repeat run are still running, their places are marked PENDING.**
+Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → 06:15 UTC. Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
 
 **Every timing below is "cloud CPU child container, not target hardware"** (4 vCPU, 15 GB RAM, no GPU, torch 2.16.0+cu132 CPU path, transformers 5.27.1, numba 0.68.1). Token and pass counts are hardware-independent and are the primary result. Nothing is estimated: every number is read from a result file named beside it; the full tables are in `results/p9_tables.md`, printed from the result files by `experiments/p9d_summary.py`. Predictions and extrapolations are labelled as such.
 
@@ -26,18 +24,18 @@ Prior art treated as known and not claimed: SpecTr (2310.15141), Sequoia (2402.1
 - A tree of 16 nodes yields 1.25× the tokens per pass of the 16-token chain on the same prompts (paired 95% interval 1.24–1.26 on the 135M, 1.23–1.25 on the 360M); 64 nodes 1.46× / 1.41×; 256 nodes 1.61× / 1.54×. A 4-node tree equals the 16-token chain.
 - Each doubling of N adds about 0.2 tokens per pass, and the increment shrinks (135M: +0.29 from 4 to 8 nodes, +0.15 from 128 to 256). It cannot pass 4.4 (135M) or 3.7 (360M), because at 22% / 26% of positions the model's token is not among the drafter's 16 candidates at all.
 - Predicted wall-clock ratio to plain greedy (M7 with N nodes; a prediction, α not measured on the target GPU): α = 0.005 → 2.42× at N = 24; α = 0.01 → 2.22× at N = 16; α = 0.02 → 2.01× at N = 8; α = 0.05 → 1.70× at N = 6 (135M). The chain's own best at the same α: 1.93, 1.86, 1.75, 1.59. So the tree is worth +25%, +19%, +15%, +7% over the chain; it does not change the order of magnitude.
-- The real loop with a tree attention mask is exact: on 100 prompts, in every configuration and at 1 and 4 threads, the output equals plain greedy token for token and the pass counts equal the replay. On this CPU a 16-node tree runs at 1.07× (1 thread) and 1.18× (4 threads) of plain greedy, a 64-node tree at 0.70× / 0.86×.
+- The real loop with a tree attention mask is exact: on 100 prompts, for both models, in every configuration (135M at 1 and 4 threads, 360M at 4 threads), the output equals plain greedy token for token and the pass counts equal the replay. On this CPU a 16-node tree runs at 1.07× (1 thread) and 1.18× (4 threads) of plain greedy, a 64-node tree at 0.70× / 0.86× (135M); on the 360M at 4 threads 1.05× and 0.71×.
 - **Plain statement.** Free-drafter tree speculation takes lossless decoding of these models on chat answers from about 2 tokens per pass to 2.5–3 tokens per pass at 16–64 nodes, with a hard ceiling near 4 for these drafters. In wall-clock terms it is a 2× technique where an extra verified position costs 1–2% of a pass and a 1.6–1.7× technique where it costs 5%. It does not open a route to 10×.
 
 ## What was built
 
-`implementations/tree_draft.py` (numba; 9 unit tests in `tests/test_tree_draft.py`):
+`implementations/tree_draft.py` (numba; 10 unit tests in `tests/test_tree_draft.py`):
 
 - **`RankedStore`**: for n = 1..16, every n-gram of the store (same 64-bit hash and same store layout as `suffix_store.SuffixStore`: per store prompt the last 16 prompt tokens, the model's answer, a separator) → its successors by count, ties to the most recent occurrence, top 16. One binary search per n. 459 MB for the 135M store (931 k tokens), 251 MB for the 360M store; not optimised for memory (the M15 `SuffixStore` is 244 MB / 129 MB).
 - **`candidates()`**: for a context (prompt + output so far, or that plus a hypothetical continuation) the ordered list of up to 16 distinct candidate next tokens. A *level* is (source, n): the running context (successors of earlier occurrences whose preceding n tokens equal the current last n tokens; within a level by count, ties to the most recent) or the store. Levels are visited longest n first, context before store at equal n (the rule of M15); a priority table can replace that order. The list is a pure function of the tokens before the position, so trees are drafted for hypothetical continuations exactly as for real ones, and the offline replay and the real loop share the code. A lookup costs 2.4 µs on this machine (store + context; `microseconds_per_lookup_this_machine` in the p9a files).
 - **Trees** (`TreeDrafter`), one per weight pass:
   - `static`: a fixed prefix-closed set of rank paths as a trie (chains, `full(w,D)`, `comb(w,D)`, "the N most probable rank paths"). Rank paths whose candidate does not exist are simply missing.
-  - `bestfirst`: the N candidate nodes with the highest path score ∏ P[key, rank], built per pass with a heap over the candidates that exist. `key` is a feature of the context a candidate list belongs to: none (bf0, independence), the longest match length (bf1), the pair of context-match and store-match buckets, 8 × 8 (bf2), that plus the agreement of the top level's successors (bf3). P is a table of rank frequencies fitted by counting on teacher-forced positions (`fit_tables`, additive smoothing towards the unconditional table). Under such a model the expected number of accepted tokens is the sum of the node probabilities, so the N most probable nodes are the optimal N-node tree; this is the same objective as Sequoia's dynamic programme and is not claimed.
+  - `bestfirst`: the N candidate nodes with the highest path score ∏ P[key, rank], built per pass with a heap over the candidates that exist. `key` is a feature of the context a candidate list belongs to: none (bf0, independence), the longest match length (bf1), the pair of context-match and store-match buckets, 8 × 8 (bf2), that plus the agreement of the top level's successors (bf3), bf2 plus how the previous token ranked in its own list (first, lower, absent; bf4), or bf2 plus the number of tokens in a row before the context's end that were first-candidate hits (bf5). P is a table of rank frequencies fitted by counting on teacher-forced positions (`fit_tables`, additive smoothing towards the unconditional table). Under such a model the expected number of accepted tokens is the sum of the node probabilities, so the N most probable nodes are the optimal N-node tree; this is the same objective as Sequoia's dynamic programme and is not claimed.
   - `bestfirst` with a score threshold θ instead of a budget: variable-size trees (large when the context is predictable, small when it is not).
   - `legacy`: the M15 chain (calls `suffix_store` unchanged), used for the reproduction check.
   - No node is drafted below an end-of-sequence token or beyond the remaining token budget.
@@ -45,7 +43,7 @@ Prior art treated as known and not claimed: SpecTr (2310.15141), Sequoia (2402.1
 
 `implementations/tree_spec.py` (3 tests in `tests/test_tree_spec.py`, on a tiny randomly initialised Llama, no downloaded weights): the real loop. Input of a pass = [tokens not yet in the cache] + [all tree nodes]; a node sits at position prefix length + depth − 1 and attends to the cache, the uncached tail and its own ancestors (4-D boolean attention mask, which transformers 5.27 passes through unchanged; the per-layer rotary positions come from `position_ids`). After the pass the cache entries of the accepted path are gathered out of the tree block (`index_select` on every layer's keys and values; a plain crop when the path is a contiguous prefix), the rest are dropped. No recomputation of accepted entries was needed; the recompute fallback of the brief exists as `recompute_path=True` and is tested but was not used. Tests: a tree pass gives the same logits as separate sequential passes over every root path; changing one node changes the outputs of exactly that node and its descendants; the gathered cache equals a sequential cache; the loop reproduces plain greedy and the replay's passes, drafted nodes and accepted lengths for five policies.
 
-Experiments: `experiments/p9a_rank_stats.py` (step 1), `p9b_tree_replay.py` (step 2), `p9c_tree_loop.py` (step 3), `p9d_summary.py` (tables), `p9e_store_scaling.py` (extra), `p9_common.py` (shared loading, bootstrap).
+Experiments: `experiments/p9a_rank_stats.py` (step 1), `p9b_tree_replay.py` (step 2), `p9c_tree_loop.py` (step 3), `p9d_summary.py` (tables), `p9e_store_scaling.py` and `p9f_human_store.py` (extras), `p9_common.py` (shared loading, bootstrap).
 
 Fit / evaluation split: test prompts [150:300] are half A, [0:150] half B. Everything fitted (rank tables, the choice of the best fixed shape, level priorities) is fitted on one half and evaluated on the other; both directions were run and their pass counts added give the "cross-fitted, all 300 prompts" rows. Fixed shapes and chains need no fitting. Intervals are bootstrap 95% over prompts (1,000 resamples). The store prompts are disjoint from the test prompts (M15).
 
@@ -55,14 +53,15 @@ Fit / evaluation split: test prompts [150:300] are half A, [0:150] half B. Every
 |---|---|---|
 | Setup | `bash experiments/setup_cloud.sh` | 02:24 → 02:29 UTC, 94 tests passed |
 | 1 | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/p9a_rank_stats.py SmolLM2-135M-Instruct` (and `SmolLM2-360M-Instruct`) | 8 s, 5 s |
-| 2 | `... experiments/p9b_tree_replay.py <model>` | 317 s, 241 s |
+| 2 | `... experiments/p9b_tree_replay.py <model>` | 360 s, 265 s |
 | 3a | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 nohup .venv/bin/python experiments/p9c_tree_loop.py models/SmolLM2-135M-Instruct 100 1 "cloud CPU child container (4 vCPU), 1 thread, not target hardware" t1 greedy,bf2_N16,bf2_N64,legacy_chain16,bf2_thr0.1` | 3,184 s |
 | 3b | same with `OMP_NUM_THREADS=4`, third argument `4`, tag `t4` | 1,299 s |
-| 3c | same for `models/SmolLM2-360M-Instruct`, 4 threads, tag `t4` | PENDING_360_SECONDS |
-| 3d | 135M, 1 thread, first 20 prompts decoded 3 times (tag `t1_rep3`, last argument `3`) | PENDING_REP_SECONDS |
+| 3c | same for `models/SmolLM2-360M-Instruct`, 4 threads, tag `t4` | 2,456 s |
+| 3d | 135M, 1 thread, first 20 prompts decoded 3 times: `... p9c_tree_loop.py models/SmolLM2-135M-Instruct 20 1 "<label>" t1_rep3 greedy,bf2_N16,bf2_N64,bf2_thr0.1 3` | 1,744 s |
 | extra | `... experiments/p9e_store_scaling.py <model>` | 201 s, 157 s |
+| extra | `... experiments/p9f_human_store.py <model>` | about 1 min each |
 | tables | `.venv/bin/python experiments/p9d_summary.py > results/p9_tables.md` | 1 s |
-| tests | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q` | 106 passed |
+| tests | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q` | 107 passed (94 existing + 13 new) |
 
 Timed runs (3a–3d) ran alone on the machine, one at a time. Within a run the configurations are interleaved prompt by prompt, so drift of the shared machine affects all of them alike.
 
@@ -121,6 +120,8 @@ Other observations from the same files:
 | best-first, given the longest match (bf1) | 2.013 | 2.284 | 2.527 | 2.744 | 2.941 | 3.120 | 3.278 |
 | **best-first, given context and store match (bf2)** | **2.032** | **2.323** | **2.563** | **2.790** | **2.992** | **3.162** | **3.310** |
 | bf2 + agreement of the top level (bf3) | 2.036 | 2.330 | 2.573 | 2.793 | 2.979 | 3.142 | 3.288 |
+| bf2 + how the previous token ranked (bf4) | 2.030 | 2.318 | 2.560 | 2.776 | 2.971 | 3.137 | 3.294 |
+| bf2 + run of first-candidate hits before the context's end (bf5) | 2.030 | 2.317 | 2.560 | 2.775 | 2.964 | 3.133 | 3.286 |
 | bf2 with the fitted level order | 2.053 | 2.349 | 2.589 | 2.813 | 3.019 | 3.193 | 3.353 |
 | bf2, context drafts only (no store) | 1.490 | 1.570 | 1.616 | 1.648 | 1.671 | 1.686 | 1.696 |
 | bf2, store drafts only | 1.565 | 1.701 | 1.820 | 1.940 | 2.029 | 2.104 | 2.180 |
@@ -142,6 +143,8 @@ Evaluation half B alone (fitted on A; this is the split the brief asks for), bf2
 | best-first, given the longest match (bf1) | 1.889 | 2.124 | 2.331 | 2.509 | 2.660 | 2.802 | 2.913 |
 | **bf2** | **1.905** | **2.149** | **2.358** | **2.538** | **2.683** | **2.817** | **2.932** |
 | bf3 | 1.922 | 2.154 | 2.365 | 2.532 | 2.678 | 2.801 | 2.905 |
+| bf4 | 1.899 | 2.145 | 2.356 | 2.517 | 2.664 | 2.800 | 2.913 |
+| bf5 | 1.905 | 2.148 | 2.358 | 2.524 | 2.664 | 2.794 | 2.897 |
 | bf2 with the fitted level order | 1.913 | 2.160 | 2.369 | 2.536 | 2.679 | 2.810 | 2.916 |
 | bf2, context drafts only | 1.438 | 1.511 | 1.548 | 1.573 | 1.591 | 1.604 | 1.611 |
 | bf2, store drafts only | 1.485 | 1.606 | 1.709 | 1.799 | 1.870 | 1.932 | 1.983 |
@@ -153,7 +156,7 @@ Evaluation half B alone (fitted on A), bf2: 1.942 / 2.194 / 2.408 (2.23–2.61) 
 Readings:
 
 1. **Fitted trees beat every fixed shape at every size.** At 16 nodes on half B (135M): chain 2.10, best full tree 2.08, best comb 2.24, most probable paths under independence 2.39, bf2 2.53. The fixed shapes waste nodes on candidates that are rarely right at that depth; the comb is the best of them and its best width grows with N (2, 2, 2, 4, 8, 8, 16).
-2. **Conditioning on match length is worth about +0.1 tokens per pass** over independence (bf1 over bf0: +0.06 to +0.13, growing with N). The second match length adds 0.02–0.05 (bf2 over bf1). The agreement feature adds nothing (bf3 within ±0.03 of bf2, below it at large N on both models). The fitted level order adds 0.02–0.04 on the 135M and nothing on the 360M.
+2. **Conditioning on match length is worth about +0.1 tokens per pass** over independence (bf1 over bf0: +0.06 to +0.13, growing with N). The second match length adds 0.02–0.05 (bf2 over bf1). The agreement feature adds nothing (bf3 within ±0.03 of bf2, below it at large N on both models), and neither do the two features aimed at dependence along the path (bf4, bf5: equal to bf2 at small N, 0.01–0.04 below at N ≥ 64). The smoothing constant does not matter (τ = 16 instead of 4 changes bf2 by at most 0.007; not in a results file). The fitted level order adds 0.02–0.04 on the 135M and nothing on the 360M.
 3. **Shape of the bf2 trees** (135M, half B): N = 16: 5.3 nodes at depth 1, mean greatest depth 6.4; N = 64: 11.0 and 14.1; N = 256: 12.5 and 25.2. Of the accepted tokens 82% (N = 16) to 74% (N = 256) were rank-1 candidates, 9–10% rank 2, 4–5% rank 3.
 4. **Passes that accept nothing** fall from 63% (M15 chain) to 40% (N = 16), 34% (N = 64) and 33% (N = 256) on the 135M; 68% → 44–46% → 40–41% → 40–41% on the 360M. They stop falling well above the 22% / 26% of positions where the list misses the token: a pass starts right after a miss, and those positions are harder than average. Passes per token (the "decision fraction" of M15): 48.6% → 39.0% → 33.4% → 30.2% on the 135M; 52.6% → 42.4% → 37.3% → 34.1% on the 360M.
 5. **Limit of large N.** A full tree of width w and unlimited depth (a pass ends only when the token is not among the first w candidates): w = 1: 2.18, w = 2: 2.62, w = 4: 3.17, w = 8: 3.78, w = 16: 4.39 on the 135M; 2.00, 2.34, 2.77, 3.23, 3.65 on the 360M. With 256 nodes the trees reach 75% (135M) and 80% (360M) of the w = 16 limit.
@@ -161,11 +164,13 @@ Readings:
 7. **By task** (all 300 prompts, tokens per pass: M15 chain k = 16 → bf2 N = 16 → N = 64 → N = 256), 135M: information extraction 3.70 → 4.36 → 5.56 → 6.35; closed QA 3.24 → 3.98 → 4.90 → 5.56; summarisation 2.43 → 2.98 → 3.53 → 3.93; classification 1.98 → 2.52 → 2.89 → 3.18; brainstorming 1.83 → 2.30 → 2.62 → 2.89; general QA 1.80 → 2.26 → 2.65 → 2.91; creative writing 1.73 → 2.15 → 2.48 → 2.71; open QA 1.69 → 2.11 → 2.41 → 2.66. 360M: 3.54 → 4.16 → 5.17 → 5.84; 2.63 → 3.27 → 3.87 → 4.34; 2.04 → 2.52 → 2.91 → 3.20; 1.90 → 2.36 → 2.69 → 2.92; 1.84 → 2.25 → 2.53 → 2.77; 1.60 → 1.99 → 2.23 → 2.40; 1.54 → 1.96 → 2.21 → 2.35; 1.58 → 1.99 → 2.21 → 2.42. The relative gain is similar on every task (about 1.2× at 16 nodes, 1.4–1.5× at 64); copy-heavy tasks stay the best in absolute terms.
 8. **A drafter side result.** Re-querying the drafter after every drafted token instead of copying the continuation of one match is worth +0.07 on its own (16-node chain: 2.132 vs 2.056 on the 135M, 1.970 vs 1.903 on the 360M).
 
+**Calibration of the fitted path probabilities** (bf2, half B, tables from half A; `tree_shape_bf2_fit_A_eval_B.*.calibration`). Expected accepted tokens per pass under the table against measured: 135M: 1.51 vs 1.53 (N = 16), 1.80 vs 1.95 (N = 64), 1.98 vs 2.27 (N = 256); 360M: 1.34 vs 1.42, 1.54 vs 1.77, 1.63 vs 2.03. Nodes with a path probability above 0.1 are accepted as often as the table says (within about 6%); nodes below 0.05 are accepted more often than it says, by 5–12% in the 16-node trees and by 20–40% (135M) or 30–70% (360M) in the 256-node trees (135M, N = 256: mean score 0.0031 → accepted 0.0044; 0.031 → 0.039). So acceptance along a path is positively dependent beyond what the match lengths carry, and the product model is conservative for deep and low-ranked nodes. Three attempts to capture that dependence in the key (bf3, bf4, bf5) recovered nothing. A monotone recalibration would not change a fixed-budget tree (the N best nodes stay the same); it shifts the meaning of θ for threshold trees.
+
 **Variable-size trees** (bf2, every node whose path probability is at least θ; 135M, cross-fitted): θ = 0.1 → 2.10 tokens per pass at 4.1 nodes per pass; 0.05 → 2.31 at 7.4; 0.02 → 2.58 at 15.8; 0.01 → 2.78 at 29.1; 0.005 → 2.94 at 50.4; 0.002 → 3.12 at 104; 0.001 → 3.24 at 180. At equal mean size they are 0.01–0.05 tokens per pass above the fixed budget (2.58 at 15.8 nodes vs 2.563 at 15.7; 2.10 at 4.1 vs 2.03 at 3.9).
 
 ## Step 3. The real loop
 
-`results/p9c_tree_loop_<model>_<tag>.json`. First 100 test prompts (all in half B; rank tables fitted on half A). 135M: 9,607 tokens. Configurations: plain greedy through the same code path; bf2 with 16 and 64 nodes (the best fitted tree of step 2 that is not tuned further); the M15 chain k = 16 through the tree-mask path; bf2 with threshold θ = 0.1 (4.4 nodes per pass, the size the CPU's α favours).
+`results/p9c_tree_loop_<model>_<tag>.json`. First 100 test prompts (all in half B; rank tables fitted on half A). 135M: 9,607 tokens. Configurations: plain greedy through the same code path; bf2 with 16 and 64 nodes (the best tree of step 2 with the default level order; the fitted level order is 0.02–0.03 higher on the 135M at these sizes and not higher on the 360M, bf3–bf5 are not higher); the M15 chain k = 16 through the tree-mask path; bf2 with threshold θ = 0.1 (4.4 nodes per pass, the size the CPU's α favours).
 
 **Exactness and agreement with the replay, 135M, both runs (1 thread and 4 threads):**
 
@@ -191,7 +196,16 @@ The accepted length of every single pass also equals the replay in all configura
 
 "α in the loop" = (model seconds per pass after the prompt pass ÷ the same for greedy − 1) ÷ nodes per pass. Overheads per pass at N = 64, 1 thread: drafting the tree 0.32 ms, building inputs and mask 0.32 ms, cache gather or crop 1.06 ms, together 0.7% of the pass; at N = 16: 0.12 + 0.23 + 0.75 ms. One full run per thread count; the repeat on 20 prompts is below.
 
-PENDING_REPEAT_TABLE
+**Repeat (best-of-3 protocol), 135M, 1 thread, first 20 prompts (1,919 tokens) decoded three times** (`..._t1_rep3.json`; outputs and pass counts again identical to the reference and the replay in all three repeats):
+
+| Configuration | tokens/pass on these prompts | tok/s, repeats 1 / 2 / 3 | ratio to greedy of the same repeat, 1 / 2 / 3 | fastest repeat ÷ fastest greedy | the same 20 prompts in the full run 3a |
+|---|---|---|---|---|---|
+| greedy | 1.000 | 16.50 / 16.06 / 16.40 | 1 | 1 | 1 |
+| bf2, N = 16 | 2.349 | 16.19 / 15.73 / 15.61 | 0.981 / 0.980 / 0.952 | 0.981 | 0.977 |
+| bf2, N = 64 | 2.741 | 10.05 / 10.34 / 10.76 | 0.609 / 0.644 / 0.656 | 0.653 | 0.652 |
+| bf2, θ = 0.1 | 1.902 | 17.06 / 15.84 / 16.75 | 1.034 / 0.987 / 1.021 | 1.034 | 1.035 |
+
+Repeats differ by up to 5% in a ratio (2.7% in plain greedy); the fastest-repeat ratios agree with the first run on the same prompts to 0.5%. These 20 prompts accept less than the 100-prompt average (2.35 against 2.60 tokens per pass at N = 16), which is why their ratios are below the 100-prompt ones; the 100-prompt ratios above (1.065, 0.703, 1.123) are single runs, good to about ±5%.
 
 **Per-node cost α(N)** = (time of one pass over 1 + N positions ÷ time of a one-token pass − 1) ÷ N, on a 99-token cache, best of 4 round medians of 7, 135M:
 
@@ -206,7 +220,17 @@ PENDING_REPEAT_TABLE
 
 Readings: (a) the tree mask costs the same as a plain chain of the same number of positions, so on this CPU the tree is free relative to a chain of equal size; (b) α is not a constant: the first drafted position costs 0.2–0.4 of a pass, sixteen cost 1.6–1.8 passes in total, and beyond 32 positions the cost is linear at about 0.04–0.05 of a pass per position. The linear law c₀(1 + αN) of M7 holds only for N ≥ 32 on this machine, with an offset; (c) the 4-thread values at N = 16 and 32 (64.0 and 62.3 ms) are within the noise of each other.
 
-**SmolLM2-360M**: PENDING_360_TABLE
+**SmolLM2-360M, 4 threads, first 100 test prompts (8,100 tokens), same configurations** (`results/p9c_tree_loop_SmolLM2-360M-Instruct_t4.json`):
+
+| Configuration | passes in the loop | passes in the replay | tokens/pass | prompts ≠ 03a reference | ≠ greedy of this run | passes, nodes or accepted lengths ≠ replay | tok/s | ratio to greedy | model ms per pass | α in the loop |
+|---|---|---|---|---|---|---|---|---|---|---|
+| greedy | 8,100 | 8,100 | 1.000 | 0 | 0 | 0 | 18.39 | 1 | 51.8 | – |
+| bf2, N = 16 | 3,218 | 3,218 | 2.517 | 0 | 0 | 0 | 19.27 | 1.048 | 124.4 | 0.090 |
+| bf2, N = 64 | 2,800 | 2,800 | 2.893 | 0 | 0 | 0 | 12.96 | 0.705 | 216.1 | 0.051 |
+| M19 chain k = 16 | 3,981 | 3,981 (= M19's loop count) | 2.035 | 0 | 0 | 0 | 15.82 | 0.860 | 123.8 | 0.103 |
+| bf2, θ = 0.1 (3.6 nodes/pass) | 3,979 | 3,979 | 2.036 | 0 | 0 | 0 | 23.48 | 1.277 | 81.5 | 0.157 |
+
+The larger model is exact as well, and the chain reproduces M19 both in passes (3,981) and, roughly, in wall-clock (0.86× here, 0.88× in M19). α(N) for the 360M, 4 threads, tree mask (one-token pass 52.4 ms): N = 1: 0.193, 2: 0.120, 4: 0.189, 8: 0.143, 16: 0.082, 32: 0.054, 64: 0.054, 128: 0.044, 256: 0.043; plain chain: 0.242, 0.142, 0.242, 0.180, 0.088, 0.071, 0.059, 0.050, 0.042. Same picture as the 135M: the tree mask costs nothing extra, the first few positions are expensive, and beyond 32 positions each costs 4–5% of a pass. The 360M was not run at 1 thread.
 
 ## Step 4. Predicted wall-clock ratio for per-node costs α
 
@@ -267,16 +291,18 @@ SmolLM2-360M:
 
 1. **Accepted-length mismatch for the legacy chain in the 1-thread file** (`prompts_with_accept_lengths_unequal_replay = 5` for `legacy_chain16`; passes, drafted nodes and outputs all equal). Cause: the end-of-sequence token of these models is `<|im_end|>`, which also occurs inside every prompt, so a chain copied from the prompt or the store can continue past it ("`<|im_end|>` newline `<|im_start|>` assistant …"). In the last pass the model agreed with those tokens, the loop counted them as accepted nodes and then cut the output at the end token; the replay stops counting at the end of the reference. I changed the loop to count only accepted nodes whose tokens are emitted (`tree_spec.py`), and the 4-thread run, made after the change, shows 0. My own trees never draft below an end token, which is why they showed 0 from the start. No pass count or output was affected.
 2. **α on this CPU is strongly non-linear** (see the α(N) table): 0.2–0.4 for the first position, about 0.05 beyond 32. w5 saw the same step between k = 2 and k = 4. The M7 predictions with a single α therefore should not be read as predictions for this CPU; they are for hardware where a pass is bandwidth-bound and extra positions cost a small constant each.
-3. **Run-to-run drift.** One full run per thread count; ratios within a run are interleaved per prompt. See the repeat table for the spread.
+3. **Run-to-run drift.** One full 100-prompt run per thread count and model; ratios within a run are interleaved per prompt. The three-repeat run on 20 prompts puts the spread of a ratio at up to 5%.
 4. **The 4-thread microbenchmark is noisy** (pass time at N = 16 above N = 32; one-token pass 15% faster than in the loop). Its α values are good to perhaps ±30% at small N.
 5. **The successor tables are large** (459 MB for 931 k store tokens, 490 bytes per token, against 244 MB for the M15 `SuffixStore`): sixteen separate orders are stored. A suffix array with longest-common-prefix intervals would give the same lists in a tenth of the space; not done.
-6. **Selection effects in the tables.** The rank tables are fitted on teacher-forced positions of all kinds, but a tree's root is always a position right after a miss, where the list is worse than average (item 4 of step 2). The fitted trees are therefore slightly too optimistic at depth 1. A table fitted separately for roots was not tried.
+6. **Selection effects and dependence in the tables.** The rank tables are fitted on teacher-forced positions of all kinds, but a tree's root is always a position right after a miss, where the list is worse than average (item 4 of step 2). I tested whether this costs anything by adding to the key how the previous token ranked in its own candidate list (bf4: the root of a pass then gets its own rows). It does not help: bf4 is 0.00–0.03 tokens per pass below bf2 on both models. The match-length buckets already carry that information (after a miss the match is short), and the extra rows only thin the counts. The same holds for the run of consecutive first-candidate hits (bf5): in teacher-forced statistics it separates the hit rate strongly at a fixed match length (135M, match 5–8: 43% after a miss, 81% after 5–8 hits in a row), yet inside a tree a run of hits is already visible as a growing match length, and bf5 is no better than bf2. The measured under-prediction of low-probability nodes (calibration paragraph) is therefore still unexplained; variation between prompts (copy-heavy against open-ended) is my guess, untested.
 7. **Same distribution.** Store prompts, fit half and evaluation half are all Dolly-15k prompts. Rank tables fitted on one kind of prompt and used on another were not tested.
 8. **Candidate lists are cut at 16** as the brief says. The w = 16 limit (4.39 / 3.65) is a property of that cut and of these two drafters, not of tree speculation in general.
 
 ## Things tried that did not help, or helped little
 
 - Conditioning the rank table on the agreement of the top level (bf3): within ±0.03 of bf2, worse at large N.
+- Conditioning it on how the previous token ranked (bf4): 0.00–0.03 below bf2. On the run of consecutive first-candidate hits (bf5): 0.00–0.04 below.
+- Adding the human answers to the store (`results/p9f_human_store_<model>.json`; bf2, cross-fitted, N = 16 / 64 / 256): 135M own answers 2.563 / 2.992 / 3.310, own + human pooled 2.560 / 2.983 / 3.317 (nothing, as in M15); 360M 2.358 / 2.683 / 2.932 → 2.377 / 2.710 / 2.973 (+0.02 to +0.04; its own-answer store is half the size). Human answers alone, with the context: 2.137 / 2.397 / 2.586 (135M) and 2.022 / 2.238 / 2.388 (360M), against 1.694 and 1.625 for the M15 chain k = 16 with the same human store: without any self-generated text a 64-node tree still gives 2.2–2.4 tokens per pass.
 - Ordering levels by fitted precision: +0.02 to +0.04 tokens per pass on the 135M, −0.02 to +0.01 on the 360M.
 - Fixed tree shapes: every one is below the fitted trees; `full(w,D)` trees are below even the comb.
 - Static "N most probable rank paths" as a fixed trie: 0.01–0.03 below the per-pass best-first tree with the same independence model (the fixed trie wastes nodes on candidates that do not exist).
@@ -293,6 +319,6 @@ Level earned: none claimed. All speed ratios above are either token-count ratios
 
 ## Files
 
-- Code: `implementations/tree_draft.py`, `implementations/tree_spec.py`; tests `tests/test_tree_draft.py` (9), `tests/test_tree_spec.py` (3); experiments `experiments/p9_common.py`, `p9a_rank_stats.py`, `p9b_tree_replay.py`, `p9c_tree_loop.py`, `p9d_summary.py`, `p9e_store_scaling.py`.
-- Results: `results/p9a_rank_stats_<model>.json`, `results/p9b_tree_replay_<model>.json` (includes passes and drafted nodes per prompt for every configuration), `results/p9c_tree_loop_SmolLM2-135M-Instruct_t1.json`, `..._t4.json`, PENDING_FILES, `results/p9e_store_scaling_<model>.json`, `results/p9_tables.md`.
+- Code: `implementations/tree_draft.py`, `implementations/tree_spec.py`; tests `tests/test_tree_draft.py` (10), `tests/test_tree_spec.py` (3); experiments `experiments/p9_common.py`, `p9a_rank_stats.py`, `p9b_tree_replay.py`, `p9c_tree_loop.py`, `p9d_summary.py`, `p9e_store_scaling.py`, `p9f_human_store.py`.
+- Results: `results/p9a_rank_stats_<model>.json`, `results/p9b_tree_replay_<model>.json` (includes passes and drafted nodes per prompt for every configuration), `results/p9c_tree_loop_SmolLM2-135M-Instruct_t1.json`, `..._t4.json`, `..._t1_rep3.json`, `results/p9c_tree_loop_SmolLM2-360M-Instruct_t4.json`, `results/p9e_store_scaling_<model>.json`, `results/p9f_human_store_<model>.json`, `results/p9_tables.md`.
 - No existing code, results file or anything under `research/` was changed. `experiments/setup_cloud.sh` was run unchanged.

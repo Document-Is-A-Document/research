@@ -1,0 +1,40 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
+ "stores": {
+  "self": {
+   "store_tokens": 931245,
+   "p_rank1": 0.5448465907181503,
+   "p_rank_le4": 0.691467553852875,
+   "p_rank_le16": 0.7806566522162852,
+   "tokens_per_pass_bf2": {
+    "16": 2.563049095607235,
+    "64": 2.9915552427867698,
+    "256": 3.309642976309643
+   }
+  },
+  "self+human pooled": {
+   "store_tokens": 1519302,
+   "p_rank1": 0.5402762375239439,
+   "p_rank_le4": 0.6876029169607151,
+   "p_rank_le16": 0.7843196558792889,
+   "tokens_per_pass_bf2": {
+    "16": 2.5604026845637584,
+    "64": 2.982858861267041,
+    "256": 3.3166518056174765
+   }
+  },
+  "human": {
+   "store_tokens": 588057,
+   "p_rank1": 0.4369392075814094,
+   "p_rank_le4": 0.5702187720536345,
+   "p_rank_le16": 0.6754713176731525,
+   "tokens_per_pass_bf2": {
+    "16": 2.1371014076414823,
+    "64": 2.39743796326136,
+    "256": 2.5864406779661016
+   }
+  }
+ },
+ "seconds": 62.17654371261597
+}

@@ -303,8 +303,52 @@ def test_fit_tables_are_distributions():
     allr = np.concatenate(res)
     assert abs(tabs[0][0].sum() - (allr[:, 0] >= 0).mean()) < 1e-3
     # keys computed in numba during tree building equal keys_of on the same statistics
-    for mode in (1, 2, 3):
+    for mode in (1, 2, 3, 4, 5):
         k = td.keys_of(allr, mode)
         for i in rng.integers(0, len(allr), 50):
             r = allr[i]
-            assert td.feat_key(mode, r[2], r[3], r[1], r[4], r[5]) == k[i]
+            assert td.feat_key(mode, r[2], r[3], r[1], r[4], r[5], r[11] if mode == 5 else r[10]) == k[i]
+
+
+def test_previous_token_feature_matches_teacher_forcing():
+    """mode 4: the class of the previous token used while a tree is built (from the parent's rank, or by a lookup at
+    the root) is the class recorded by the teacher-forced statistics along the same tokens."""
+    rng = np.random.default_rng(8)
+    corp = corpus(rng, vocab=5)
+    store = td.RankedStore(corp, SEP, max_n=6)
+    d = td.TreeDrafter(store, max_n=6)
+    for _ in range(20):
+        prompt, gen = list(rng.integers(0, 5, 12)), list(rng.integers(0, 5, 30))
+        res = td.teacher_forced(d, [{"prompt": prompt, "gen": gen}])[0]
+        full = np.asarray(prompt + gen, dtype=np.int64)
+        for t in range(len(gen)):
+            d.seq[:len(full)] = full
+            pc = td.prev_class(d.seq, len(prompt) + t, d.st, d.max_n, d.use_ctx, d.use_store, d.ctx_cap, d.prio, d.out, d.wk)
+            assert pc == res[t, 10]
+            if t > 0:
+                assert pc == (2 if res[t - 1, 0] < 0 else (0 if res[t - 1, 0] == 0 else 1))
+            rl = td.run_length(d.seq, len(prompt) + t, d.st, d.max_n, d.use_ctx, d.use_store, d.ctx_cap, d.prio, d.out, d.wk)
+            assert rl == res[t, 11]                            # mode 5: the run of first-candidate hits, by lookups = by teacher forcing
+        # mode 5 inside a tree: a node's run is its parent's run + 1 if it is a first candidate, else 0, and the root
+        # starts from the run of the real context
+        table5 = rng.random((td.KEY_SIZES[5], td.MAXC)) * 0.9 + 0.05
+        d.set_policy({"kind": "bestfirst", "table": table5, "key_mode": 5, "N": 25})
+        d.start(np.asarray(prompt + gen[:10], dtype=np.int64))
+        n = d.build(5)
+        root_run = res[10, 11]
+        for i in range(n):
+            par_run = root_run if d.npar[i] < 0 else d.nstat[d.npar[i]]
+            assert d.nstat[i] == (min(par_run + 1, td.RUN_CAP) if d.nrank[i] == 0 else 0)
+        d.set_policy({"kind": "none"})
+    # with a table that only favours "previous token was the first candidate", every lower-ranked node of the
+    # tree below the root level hangs under a rank-1 node
+    table = np.full((td.KEY_SIZES[4], td.MAXC), 1e-6)
+    table[0::3, :] = 0.5
+    table[:, 0] = np.maximum(table[:, 0], 0.4)
+    d.set_policy({"kind": "bestfirst", "table": table, "key_mode": 4, "N": 30})
+    d.start(np.asarray(rng.integers(0, 5, 25), dtype=np.int64))
+    n = d.build(6)
+    assert n > 5
+    for i in range(n):
+        if d.npar[i] >= 0 and d.nrank[i] > 0:
+            assert d.nrank[d.npar[i]] == 0

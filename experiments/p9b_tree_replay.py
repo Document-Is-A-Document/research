@@ -12,7 +12,11 @@ Trees:
   toppaths       the N most probable rank paths under an independence model (a fixed trie)
   bf0..bf3       the N best nodes by path probability, built per pass over the candidates that exist:
                  bf0 independence; bf1 rank distribution conditioned on the longest match length; bf2 on
-                 (context match, store match) buckets; bf3 additionally on the agreement of the top level
+                 (context match, store match) buckets; bf3 additionally on the agreement of the top level;
+                 bf4 = bf2 additionally on how the previous token ranked in its own list (first / lower / absent),
+                 which separates the root of a pass (it follows a miss) from nodes below an accepted draft; bf5 = bf2
+                 additionally on the number of tokens in a row before the context's end that were first-candidate
+                 hits (0, 1, 2, 3-4, 5-8, 9+)
   thr            bf2 with a probability threshold instead of a node budget (variable-size trees)
 Everything fitted (rank tables, the choice of the best fixed shape, level priorities) is fitted on test prompts
 [150:300] and evaluated on [0:150]; the reverse direction is run too, and fixed shapes are also run on all 300.
@@ -125,7 +129,7 @@ for fit_h, ev_h in (("A", "B"), ("B", "A")):
         o["toppaths_independence_static"] = run(d_both, {"kind": "static", "trie": trie, "N": nn}, ev_items, N=N)
         depth = int(max(len(p) for p in td.top_paths(tabs[0][0], N, max_depth=MAX_NEW)))
         o["toppaths_independence_static"]["shape"] = {"max_depth": depth, "width_at_depth_1": int((trie[0] >= 0).sum())}
-        for mode in (0, 1, 2, 3):
+        for mode in (0, 1, 2, 3, 4, 5):
             o[f"bf{mode}"] = run(d_both, {"kind": "bestfirst", "table": tabs[mode], "key_mode": mode, "N": N}, ev_items, N=N,
                                  cats=(mode == 2))
         o["bf2_context_only"] = run(d_ctx, {"kind": "bestfirst", "table": tabs_ctx[2], "key_mode": 2, "N": N}, ev_items, N=N)
@@ -150,10 +154,12 @@ for fit_h, ev_h in (("A", "B"), ("B", "A")):
 
 # what the fitted trees look like (bf2, tables fitted on A, passes of the replay on B)
 R["tree_shape_bf2_fit_A_eval_B"] = {}
+EDGES = np.array([0.0, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0000001])
 d_both = td.TreeDrafter(S, eos=EOS)
 tabs = td.fit_tables(td.teacher_forced(d_both, halves["A"]))
 for N in (16, 64, 256):
-    acc_stats = {"w1": [], "maxdepth": [], "depth_hist": np.zeros(MAX_NEW + 1), "acc_rank_hist": np.zeros(td.MAXC), "acc_depth": []}
+    acc_stats = {"w1": [], "maxdepth": [], "depth_hist": np.zeros(MAX_NEW + 1), "acc_rank_hist": np.zeros(td.MAXC), "acc_depth": [],
+                 "pred": 0.0, "bin_n": np.zeros(len(EDGES) - 1), "bin_score": np.zeros(len(EDGES) - 1), "bin_acc": np.zeros(len(EDGES) - 1)}
 
     def on_pass(d, n, acc, path, a=acc_stats):
         if n:
@@ -163,6 +169,13 @@ for N in (16, 64, 256):
         for j in range(acc):
             a["acc_rank_hist"][d.nrank[path[j]]] += 1
         a["acc_depth"].append(acc)
+        if n:                                    # calibration of the path probabilities the tree was built from
+            sc = d.nscore[:n]
+            a["pred"] += float(sc.sum())
+            b = np.clip(np.searchsorted(EDGES, sc, "right") - 1, 0, len(EDGES) - 2)
+            hit = np.zeros(n)
+            hit[path[:acc]] = 1.0
+            np.add.at(a["bin_n"], b, 1.0); np.add.at(a["bin_score"], b, sc); np.add.at(a["bin_acc"], b, hit)
     d_both.set_policy({"kind": "bestfirst", "table": tabs[2], "key_mode": 2, "N": N})
     td.replay(d_both, halves["B"], MAX_NEW, on_pass=on_pass)
     dh = acc_stats["depth_hist"]
@@ -172,7 +185,14 @@ for N in (16, 64, 256):
                                                                                              "9+": float(dh[9:].sum() / dh.sum())},
         "accepted_tokens_by_rank": {str(r + 1): float(x / max(acc_stats["acc_rank_hist"].sum(), 1)) for r, x in enumerate(acc_stats["acc_rank_hist"][:8])},
         "accepted_length_hist": {str(k): float(np.mean(np.asarray(acc_stats["acc_depth"]) == k)) for k in range(0, 9)},
-        "accepted_length_ge_9": float(np.mean(np.asarray(acc_stats["acc_depth"]) >= 9))}
+        "accepted_length_ge_9": float(np.mean(np.asarray(acc_stats["acc_depth"]) >= 9)),
+        # a node is "accepted" when the whole path to it equals the model's tokens; its score is the model's probability of that
+        "calibration": {"expected_accepted_per_pass_under_the_table": acc_stats["pred"] / len(acc_stats["acc_depth"]),
+                        "measured_accepted_per_pass": float(np.mean(acc_stats["acc_depth"])),
+                        "by_score_bin": [{"score_from": float(EDGES[i]), "score_to": float(EDGES[i + 1]), "nodes": int(acc_stats["bin_n"][i]),
+                                          "mean_score": float(acc_stats["bin_score"][i] / max(acc_stats["bin_n"][i], 1)),
+                                          "accepted_fraction": float(acc_stats["bin_acc"][i] / max(acc_stats["bin_n"][i], 1))}
+                                         for i in range(len(EDGES) - 1) if acc_stats["bin_n"][i] > 0]}}
     print("shape", N, {k: v for k, v in R["tree_shape_bf2_fit_A_eval_B"][str(N)].items() if k.startswith("mean")}, flush=True)
 
 # cross-fitted totals over all 300 prompts (each prompt evaluated with tables fitted on the other half)
