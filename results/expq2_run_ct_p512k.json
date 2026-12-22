@@ -128,6 +128,12 @@
    "seconds": 2811.6769638061523,
    "eval_first_part_bits": 12.737705358540792,
    "eval_first_part_bits_per_byte": 0.9416928119928866
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": 11.718261389750433,
+   "seconds": 3399.0898983478546
   }
  ]
 }
