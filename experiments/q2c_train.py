@@ -3,6 +3,8 @@
   python experiments/q2c_train.py RUN tok=p32k tail=count d=128 L=2 m=64 order=4 T=128 tokens=4e7 [seed=0 lr=3e-3 bs=64
                                    threads=2 prior=1 eval_only=0 machine=...]
      tok    tokenizer name of experiments/q2a_tokenizers.py (w8k = the reference 8,192 vocabulary)
+     grad   grad (default: the text of reference tokens [2e8, 2.6e8)) or gradext ([2e8, 4e8), q2a2_gradext.py)
+     tail   class : implementations/class_tail.ClassTailHead (class-factored neural tail; an extension, see there)
      tail   count  : implementations/bigvocab.TailHeadN, learned ESCAPE + Kneser-Ney bigram tail (as w9); no
                      vocabulary-sized product in training, scoring or decoding
             neural : implementations/escape_lm.Head, unchanged (the tail is a softmax over the rest of the vocabulary:
@@ -25,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 RUN = sys.argv[1]
 A = dict(tok="w8k", tail="count", d=128, L=2, m=64, order=4, T=128, tokens=4e7, seed=0, lr=3e-3, bs=64, threads=2, prior=1,
-         eval_only=0, tailK=129, save_every=250, die_at=-1, C=0, machine="unlabelled")
+         eval_only=0, tailK=129, save_every=250, die_at=-1, C=0, grad="grad", machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -47,7 +49,9 @@ MT = qc.meta(A["tok"])
 V, SEP, NBYTES = MT["vocab"], MT["sep_id"], MT["eval"]["utf8_bytes_story_text"]
 BPT = MT["eval"]["bytes_per_content_token"]
 toklen = qc.toklen(A["tok"]).astype(np.int64)
-train = qc.stream(A["tok"], "grad")
+train = qc.stream(A["tok"], A["grad"])                      # "grad": the standard gradient text; "gradext": q2a2_gradext.py
+GRAD_BYTES = (MT["grad"]["utf8_bytes_story_text"] if A["grad"] == "grad" else
+              json.load(open(os.path.join(ROOT, "results", f"expq2_gradext_{A['tok']}.json")))["utf8_bytes_story_text"])
 ev = qc.stream(A["tok"], "eval").astype(np.int64)
 IDX = bv.load_index(qc.index_dir(A["tok"], ORDER))
 TAB = bv.load_tail(qc.ensure_tail(A["tok"], int(A["tailK"])))          # top-list length tailK >= m + 1
@@ -174,7 +178,7 @@ R = {"name": RUN, "args": A, "vocab": V, "tokenizer_kind": MT["kind"], "bytes_pe
                    "neural": "softmax over the rest of the vocabulary (V x d product)",
                    "class": "class-factored softmax mixed with the head (C x d + S x d per opened class)"}[A["tail"]],
      "index_tokens": MT["index"]["tokens_incl_separators"], "index_utf8_bytes": MT["index"]["utf8_bytes_story_text"],
-     "gradient_train_tokens_available": int(len(train_t)), "gradient_utf8_bytes_available": MT["grad"]["utf8_bytes_story_text"],
+     "gradient_train_tokens_available": int(len(train_t)), "gradient_utf8_bytes_available": GRAD_BYTES,
      "steps": steps, "threads": torch.get_num_threads(),
      "gradient_passes_over_the_gradient_text": steps * BS * T / len(train_t),
      "madds_per_token_core": int(L * 12 * d * d), "madds_per_token_head": int((M_ + 1) * d),

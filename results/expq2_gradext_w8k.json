@@ -1,0 +1,11 @@
+{
+ "name": "w8k",
+ "reference_token_range": [
+  200000000,
+  400000000
+ ],
+ "tokens_incl_separators": 200000000,
+ "utf8_bytes_story_text": 825769589,
+ "separators": 929996,
+ "seconds": 8.681373119354248
+}

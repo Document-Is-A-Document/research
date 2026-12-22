@@ -1,0 +1,11 @@
+{
+ "name": "p32k",
+ "reference_token_range": [
+  200000000,
+  400000000
+ ],
+ "tokens_incl_separators": 97292713,
+ "utf8_bytes_story_text": 825769589,
+ "separators": 929996,
+ "seconds": 80.81593108177185
+}
