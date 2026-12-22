@@ -142,7 +142,7 @@ n_cheap = sum(p.numel() for n, p in model.named_parameters() if n.startswith("c_
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_trainable_params": int(n_total),
      "cheap_exit_params": int(n_cheap), "embedding_params": int(V * d + T * d), "shortlist_index_bytes": int(index_bytes),
      "index_tokens": n_index, "stream_split": split, "gradient_train_tokens_available": int(len(train)), "steps": steps,
-     "threads": torch.get_num_threads(), "madds_per_token": gt.madds(d, L, M_, V, A["kv"] if A["kv"] != "mix" else "static", int(A["exit_layer"]), K, int(A["cmlp"])),
+     "threads": torch.get_num_threads(), "madds_per_token": gt.madds(d, L, M_, V, A["kv"] if A["kv"] != "mix" else "static", int(A["exit_layer"]), K, int(A["cmlp"]), int(A["cema"]) + int(A["fema"])),
      "exit_names": ["cheap", "full"] if K == 2 else ["full"], "curve": []}
 out_path = os.path.join(ROOT, "results", f"q1_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"q1_{NAME}.pt")

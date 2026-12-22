@@ -148,7 +148,7 @@ def run_summary(S, exit_names, sep_id=None, nbytes=0):
 
 
 # --------------------------------------------------------------------------------------------- cost model
-def madds(d, L, m, V, kv="std", exit_layer=0, exits=2, cmlp=0):
+def madds(d, L, m, V, kv="std", exit_layer=0, exits=2, cmlp=0, ema=0):
     """multiply-adds per token by path (attention over the cache ignored, as elsewhere in the repository).
       always : paid at every position (cheap head; layers below the exit layer)
       skip   : extra at a position that takes the cheap exit (keys/values owed to later positions)
@@ -157,8 +157,8 @@ def madds(d, L, m, V, kv="std", exit_layer=0, exits=2, cmlp=0):
     head = (m + 1) * d
     layer = 12 * d * d if kv == "std" else 10 * d * d          # static keys/values: no W_k, W_v product
     if exits == 1:
-        return {"always": L * layer + head, "skip": 0, "full": 0, "tail": V * d}
-    always = head + exit_layer * layer + 2 * d * cmlp          # cheap head, layers below the exit, the cheap exit's MLP
+        return {"always": L * layer + head + ema * d, "skip": 0, "full": 0, "tail": V * d}
+    always = head + exit_layer * layer + 2 * d * cmlp + ema * d   # cheap head, layers below the exit, the cheap exit's MLP, the decay of the trigger averages
     if kv == "std":
         skip = 2 * d * d * (1 if L > exit_layer else 0)        # keys/values of the first skipped layer (exact)
         if L - exit_layer > 1:
