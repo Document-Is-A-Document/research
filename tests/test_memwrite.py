@@ -168,3 +168,85 @@ def test_distribution_and_causality(mode):
     lp2 = mod.full_logprobs(x2)
     assert torch.allclose(lp[:, :t + 1], lp2[:, :t + 1], atol=1e-5)                # the future does not leak back
     assert not torch.allclose(lp[:, t + 1:], lp2[:, t + 1:], atol=1e-5)
+
+
+# ------------------------------------------------------------------------------------- count tail that is written too
+from escape_tail_lm import TailHead, build_tail_table  # noqa: E402
+
+
+def test_tail_table_from_pairs_is_build_tail_table_and_is_additive():
+    rng = np.random.default_rng(8)
+    V, K = 70, 13
+    old, new = _zipf(rng, V, 5000, hi=60), _zipf(rng, V, 1500, a=0.6)
+    ref = build_tail_table(old, V, "bigram", K)
+    P_old = mw.bigram_pairs(old, V)
+    for a, b in zip(ref, mw.tail_table_from_pairs(P_old, K)):
+        assert a.dtype == b.dtype and np.array_equal(a, b)
+    ref2 = build_tail_table(np.concatenate([old, new]), V, "bigram", K)        # writing = adding count matrices
+    P_new = mw.bigram_pairs(new, V, left_context=old)
+    for a, b in zip(ref2, mw.tail_table_from_pairs(P_old + P_new, K)):
+        assert np.array_equal(a, b)
+    for a, b in zip(ref, mw.tail_table_from_pairs(P_old + P_new - P_new, K)):  # and forgetting = subtracting them
+        assert np.array_equal(a, b)
+
+
+def _tail_model(V, m, IDX, TAB, seed=0):
+    torch.manual_seed(seed)
+    mod = mw.TailHeadMW(V, 32, 1, 48, m, IDX, TAB, 0, True)
+    with torch.no_grad():
+        mod.a.fill_(0.7); mod.off.copy_(torch.tensor([-1.0, 0.2, 0.5, 0.9]))
+    return mod.eval()
+
+
+def test_tailheadmw_equals_tailhead_and_written_memory_equals_rebuild():
+    rng = np.random.default_rng(9)
+    V, m = 80, 10
+    old, new = _zipf(rng, V, 6000), _zipf(rng, V, 2000, a=0.6)
+    IDX, CNT = mw.build_index_counts(old, V)
+    P_old = mw.bigram_pairs(old, V)
+    TAB = mw.tail_table_from_pairs(P_old, m + 1)
+    mod = _tail_model(V, m, IDX, TAB)
+    torch.manual_seed(0)
+    ref = TailHead(V, 32, 1, 48, m, IDX, TAB, 0, True).eval()
+    ref.load_state_dict(mod.state_dict())
+    x = torch.from_numpy(np.concatenate([old[:96], new[:96]]).astype(np.int64).reshape(4, 48))
+    y = torch.roll(x, -1, 1)
+    with torch.no_grad():
+        a, b = ref.logp(x, y), mod.logp(x, y)
+        for k in ("lp", "in_sl", "pesc", "exact_tok", "head_tok"):
+            assert torch.equal(a[k], b[k])
+        D = mw.DeltaIndex(IDX, CNT, V, m)
+        D.add(new, left_context=old)
+        mod.set_memory(IDX, D.overlay(), mw.tail_table_from_pairs(P_old + mw.bigram_pairs(new, V, left_context=old), m + 1))
+        cat = np.concatenate([old, new])
+        ref2 = TailHead(V, 32, 1, 48, m, build_index(cat, V), build_tail_table(cat, V, "bigram", m + 1), 0, True).eval()
+        ref2.load_state_dict(mod.state_dict())
+        a2, b2 = ref2.logp(x, y), mod.logp(x, y)
+        for k in ("lp", "in_sl", "pesc", "exact_tok", "head_tok"):
+            assert torch.equal(a2[k], b2[k])
+        assert not torch.equal(a2["lp"], a["lp"])
+        mod.set_memory(IDX, None, TAB)                           # forget: the original outputs, bit for bit
+        assert torch.equal(mod.logp(x, y)["lp"], a["lp"])
+
+
+@pytest.mark.parametrize("mode", ["main", "written"])
+def test_tail_model_distribution_and_causality(mode):
+    rng = np.random.default_rng(10)
+    V, m, T = 40, 8, 48
+    old, new = _zipf(rng, V, 4000), _zipf(rng, V, 1500, a=0.6)
+    IDX, CNT = mw.build_index_counts(old, V)
+    P = mw.bigram_pairs(old, V)
+    mod = _tail_model(V, m, IDX, mw.tail_table_from_pairs(P, m + 1), seed=2)
+    if mode == "written":
+        D = mw.DeltaIndex(IDX, CNT, V, m)
+        D.add(new, left_context=old)
+        mod.set_memory(IDX, D.overlay(), mw.tail_table_from_pairs(P + mw.bigram_pairs(new, V, left_context=old), m + 1))
+    x = torch.from_numpy(rng.integers(0, V, (2, T)).astype(np.int64))
+    lp = mod.full_distribution(x)                                # [B, T, V], one logp() call per token
+    assert torch.allclose(lp.exp().sum(-1), torch.ones(2, T, dtype=torch.float64), atol=1e-4)
+    t = 20
+    x2 = x.clone()
+    x2[:, t + 1:] = torch.from_numpy(rng.integers(0, V, (2, T - t - 1)).astype(np.int64))
+    lp2 = mod.full_distribution(x2)
+    assert torch.allclose(lp[:, :t + 1], lp2[:, :t + 1], atol=1e-5)
+    assert not torch.allclose(lp[:, t + 1:], lp2[:, t + 1:], atol=1e-5)

@@ -399,3 +399,104 @@ class HeadMW(Head):
         lt = torch.log_softmax(z.scatter(2, cand, float("-inf")), -1)
         out = head[..., self.m:] + lt
         return out.scatter(2, cand, head[..., :self.m])
+
+
+# ------------------------------------------------------------------ count tail that is written too ("memory-ready" model)
+# escape_tail_lm.TailHead replaces the network's own softmax over the tokens outside the short list by a Kneser-Ney
+# bigram distribution computed from the index text.  Then EVERY part of the output that is not the ranking of the m
+# candidates is a function of counts, and writing text updates all of it: successor lists (overlay above) and the tail
+# table (below).  The tail table is a function of the V x V matrix of bigram counts, which is additive over texts.
+
+def bigram_pairs(tokens, V, left_context=None):
+    """V x V matrix of raw bigram counts [context, word] of a token stream (int64).  left_context: the token before the
+    stream, so that pairs(old) + pairs(new, left_context=old) == pairs(old + new)."""
+    t = np.asarray(tokens)
+    if left_context is not None and len(left_context):
+        t = np.concatenate([np.asarray(left_context)[-1:].astype(t.dtype), t])
+    out = np.zeros(V * V, dtype=np.int64)
+    for i in range(0, len(t) - 1, 20_000_000):                # chunks: no multi-GB temporaries for 2e8 tokens
+        c = t[i:i + 20_000_001].astype(np.int64)
+        out += np.bincount(c[:-1] * V + c[1:], minlength=V * V)
+    return out.reshape(V, V)
+
+
+def tail_table_from_pairs(pair, K):
+    """escape_tail_lm.build_tail_table(tok, V, 'bigram', K) from the bigram count matrix instead of the tokens
+    (same arithmetic, same arrays; tested)."""
+    V = pair.shape[0]
+    K = min(int(K), V)
+    n1, n2 = int((pair == 1).sum()), int((pair == 2).sum())
+    D2 = n1 / (n1 + 2 * n2) if n1 + n2 > 0 else 0.5
+    c1 = (pair > 0).sum(0).astype(np.int64)
+    m1, m2 = int((c1 == 1).sum()), int((c1 == 2).sum())
+    D1 = m1 / (m1 + 2 * m2) if m1 + m2 > 0 else 0.5
+    T1, U1 = float(c1.sum()), float((c1 > 0).sum())
+    p1 = (np.maximum(c1 - D1, 0) + D1 * U1 / V) / T1
+    T2 = pair.sum(1).astype(np.float64); U2 = (pair > 0).sum(1).astype(np.float64)
+    seen = T2 > 0
+    bow = np.where(seen, D2 * U2 / np.maximum(T2, 1.0), 1.0)
+    rowptr = np.zeros(V + 1, dtype=np.int64); rowptr[1:] = np.cumsum(U2.astype(np.int64))
+    col = np.zeros(int(rowptr[-1]), dtype=np.int32); val = np.zeros(int(rowptr[-1]), dtype=np.float64)
+    top = np.zeros((V, K), dtype=np.int32)
+    for c in range(V):
+        row = pair[c]
+        nz = np.flatnonzero(row)
+        v = (row[nz] - D2) / T2[c] if len(nz) else np.zeros(0)
+        col[rowptr[c]:rowptr[c + 1]] = nz; val[rowptr[c]:rowptr[c + 1]] = v
+        q = bow[c] * p1
+        q[nz] += v
+        if K < V:
+            part = np.argpartition(-q, K - 1)[:K]
+        else:
+            part = np.arange(V)
+        top[c] = part[np.argsort(-q[part], kind="stable")]
+    return rowptr, col, val, bow, p1, top
+
+
+from escape_tail_lm import TailHead, batch_tail  # noqa: E402
+
+
+class TailHeadMW(TailHead):
+    """escape_tail_lm.TailHead (count tail, learned escape) with a replaceable memory:
+    set_memory(IDX, overlay=None, TAB=None).  logp() is TailHead.logp with that lookup."""
+
+    def set_memory(self, IDX, overlay=None, TAB=None):
+        self.IDX, self.OVL = IDX, overlay
+        if TAB is not None:
+            assert TAB[5].shape[1] >= min(self.m + 1, self.V)
+            self.TAB = TAB
+
+    def shortlists(self, x):
+        ovl = getattr(self, "OVL", None)
+        if ovl is None:
+            return batch_shortlists(x, self.m, self.V, *self.IDX)
+        uni, uls, OV = ovl
+        return batch_shortlists_ov(x, self.m, self.V, *self.IDX[:9], uni, uls, *OV)
+
+    def logp(self, x, y):
+        assert not self.fixed_mass
+        m = self.m
+        xn = x.numpy()
+        cand, feat, lev = self.shortlists(xn)
+        lqy, mass, ttok, lqt = batch_tail(xn, y.numpy(), cand, *self.TAB)
+        cand, feat, lev = torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
+        lqy, mass, ttok, lqt = (torch.from_numpy(v) for v in (lqy, mass, ttok, lqt))
+        tailmass = (1.0 - mass).clamp_min(1e-300)
+        h = self.lm.hidden(x)
+        zc = (self.lm.emb(cand) * h[:, :, None, :]).sum(-1) + self.a * feat + self.off[lev]
+        hit = cand == y[..., None]
+        in_sl = hit.any(-1)
+        head = torch.log_softmax(torch.cat([zc, self.esc(h)], -1), -1)
+        lc, lesc = head[..., :m], head[..., m]
+        ltm = tailmass.log()
+        lp_tail = lesc + (lqy - ltm).float()
+        tail_best = lesc + (lqt - ltm).float()
+        lp_in = (lc * hit).sum(-1)
+        lp = torch.where(in_sl, lp_in, lp_tail)
+        with torch.no_grad():
+            bh, bi = lc.max(-1)
+            head_tok = cand.gather(2, bi[..., None])[..., 0]
+            tail_wins = tail_best > bh
+            exact_tok = torch.where(tail_wins, ttok, head_tok)
+        return {"lp": lp, "in_sl": in_sl, "pesc": lesc.exp(), "head_tok": head_tok, "exact_tok": exact_tok,
+                "tail_wins": tail_wins, "lc": lc, "cand": cand, "lesc": lesc, "lp_tail_y": lp_tail}

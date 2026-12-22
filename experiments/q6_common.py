@@ -31,6 +31,23 @@ def main_index():
     return IDX, {k: z[k] for k in z.files}
 
 
+def main_pairs():
+    """V x V bigram count matrix of train[:2e8] (cached), the state behind the count tail table."""
+    p = os.path.join(ROOT, "data", "idx", f"ts_bpe8k_pairs_{N_INDEX}.npy")
+    if os.path.exists(p):
+        return np.load(p).astype(np.int64)
+    tr, _ = tc.load_train(N_INDEX)
+    P = mw.bigram_pairs(tr, V)
+    np.save(p, P.astype(np.uint32))
+    return P
+
+
+def base_tail(IDX, TAB, name="q6_tail"):
+    model = mw.TailHeadMW(V, D_, L_, T_, M_, IDX, TAB, 0, True)
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"ts_{name}.pt"), map_location="cpu"))
+    return model
+
+
 def domains():
     return json.load(open(os.path.join(ROOT, "results", "q6_domains.json")))
 
@@ -68,6 +85,12 @@ def logp_fn(model):
             lp = torch.log_softmax(z, -1).gather(2, y[..., None])[..., 0]
             zero = torch.zeros_like(lp)
             return lp, z.argmax(-1), zero, zero, zero
+        return f
+
+    if isinstance(model, mw.TailHeadMW):
+        def f(x, y):
+            r = model.logp(x, y)
+            return r["lp"], r["exact_tok"], r["in_sl"].float(), r["pesc"], r["tail_wins"].float()
         return f
 
     def f(x, y):
@@ -125,6 +148,17 @@ def summarize(E, D, two_level=True):
                  bits_per_token_when_in_tail=float(bits[~ins].mean()) if (~ins).any() else 0.0,
                  share_of_bits_from_tail_positions=float(bits[~ins].sum() / bits.sum()), mean_p_escape=float(E["pesc"].mean()),
                  greedy_needs_tail=float(E["need_tail"].mean()))
+        # where the bits go: P(w) = P(no escape) * P(w | list) inside the list, P(escape) * P(w | tail) outside
+        pe = np.clip(E["pesc"], 1e-300, 1.0)
+        e_bits, ne_bits = -np.log2(pe), -np.log2(np.clip(1.0 - pe, 1e-300, 1.0))
+        tail = ~ins
+        R["bits_per_token_split"] = {
+            "in_list_positions_no_escape": float(ne_bits[ins].sum() / len(bits)),
+            "in_list_positions_choice_within_list": float((bits[ins] - ne_bits[ins]).sum() / len(bits)),
+            "tail_positions_escape": float(e_bits[tail].sum() / len(bits)),
+            "tail_positions_choice_within_tail": float((bits[tail] - e_bits[tail]).sum() / len(bits)),
+            "mean_escape_bits_at_tail_positions": float(e_bits[tail].mean()) if tail.any() else 0.0,
+            "mean_within_tail_bits_at_tail_positions": float((bits[tail] - e_bits[tail]).mean()) if tail.any() else 0.0}
     if D.get("name_mask") is not None:
         mk = D["name_mask"][1:] > 0
         starts = mk & ~np.r_[False, mk[:-1]]
