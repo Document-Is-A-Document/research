@@ -4,6 +4,13 @@ Run 2026-12-22 from 02:20 UTC in a cloud container. Task brief: `experiments/tas
 
 **Aim.** For each of the nine ideas under test in round 2, find what is already published, so that no result is written up as new when it is not. The search was adversarial: it looked for the work that already did our variant, under other names and in other fields.
 
+**Result in brief** (the table, the consequences for the project and the limits of the sweep are in the "Summary" section at the end).
+- No idea came out as "no close match found". Ideas 1-8 are "published in parts; our combination is incremental"; idea 9 (certified int8 screen, escape test) is "already published".
+- The project's Level-1 claim, "better and faster than the same core with a full softmax", has a published precedent dated 17 Dec 2026: van den Bosch, arXiv:2612.28930 (section 1). The measurement stands; priority does not.
+- The speculative pipelined decoder of q5 is Predictive Pipelined Decoding, arXiv:2307.05908 (section 6). The int8 screen of w8 is in Song & Shah, arXiv:2612.18824, Appendix G.2 (section 9). Count-confidence gating as in q1 is Nacrith, arXiv:2602.19626, and Deoras et al., EMNLP 2011 (sections 4 and 10). The p5 architecture at our scale is TurboMamba, arXiv:2610.20682 (section 3).
+- What was not found for any idea is a combination or a regime (sub-million-parameter core, one CPU thread, a proper distribution), never a mechanism. Each section ends with the exact wording that remains defensible and the claims that must not be made.
+- Main weakness of the sweep: Semantic Scholar's keyword search refused most queries (HTTP 429), so coverage rests on arXiv search, citation-graph walks and web search; several relevant sources sit on hosts this container cannot open (listed in the summary).
+
 **Legend** (as in `research/PRIOR_ART.md`, extended to works that are not on arXiv)
 - **[V]** title, authors, year and abstract retrieved during this pass (arXiv abstract page, Semantic Scholar API record, or the publisher's page).
 - **[V-body]** statement or number taken from the paper body (PDF text) read during this pass.
@@ -966,9 +973,29 @@ No idea received the verdict "no close match found". For every idea the part tha
 7. **p7:** every component is published, three of them by one author in 2026; the combination may appear at any time. Published combinations of retrieval and neural drafts add a few percent on open-ended text.
 8. **Corrections for `research/PRIOR_ART.md`:** (i) arXiv:2605.26444 is "NanoSpec", not "MicroSpec" (section 10b); (ii) the MegaByte generation-speed figure marked [U] in section 4 is 93 s against 132 s for 8,192 bytes, 1.42x, with 4x the parameters (Table 6 of the paper, read in this pass); (iii) the gap statement of section 2, "Nobody reports the output-side cost in a tiny-core regime", no longer holds: StateSMix ("this projection ... is the per-token bottleneck") and van den Bosch ("two thirds of the cost of a step") report it; (iv) Leviathan et al.'s figure for a bigram drafter, 1.25x at c = 0, and their 97 M target with a 6 M drafter (alpha = 0.88) are confirmed from the body; (v) section 10b's leads Park et al. 2010 and Schwenk & Gauvain 2005 are now [V-body].
 
+### Search effort per idea (from the helper's log)
+
+The counts in each section's "Searches run" line were written by the sub-agent that searched it and do not all treat empty result pages the same way. This table is generated from the log and is the one to quote. An arXiv listing query that matched nothing is not counted as a search with results.
+
+| Idea | Semantic Scholar keyword searches answered | arXiv queries with results (of sent) | Web searches | Patent queries | Searches with results | Citation-graph walks | Abstract records fetched | Semantic Scholar keyword searches refused (HTTP 429) |
+|---|---|---|---|---|---|---|---|---|
+| 1 short-list head | 1 | 28 of 41 | 12 | 2 | 43 | 10 | 49 | 4 |
+| 2 context cache | 2 | 13 of 28 | 13 | 2 | 30 | 7 | 46 | 9 |
+| 3 trunk + local decoder | 3 | 28 of 47 | 14 | 2 | 47 | 7 | 65 | 4 |
+| 4 gated two-exit | 2 | 13 of 56 | 12 | 2 | 29 | 10 | 61 | 6 |
+| 5 very large vocabulary | 0 | 15 of 30 | 12 | 0 | 27 | 2 | 46 | 3 |
+| 6 pipelined decoding | 2 | 21 of 45 | 7 | 1 | 31 | 6 | 38 | 6 |
+| 7 tiny drafter | 3 | 19 of 32 | 4 | 1 | 27 | 6 | 69 | 3 |
+| 8 distillation | 3 | 19 of 40 | 7 | 2 | 31 | 6 | 57 | 7 |
+| 9 certified screen | 0 | 16 of 47 | 8 | 2 | 26 | 4 | 44 | 6 |
+| 10 compression (worker) | 1 | 1 of 2 | 4 | 0 | 6 | 0 | 8 | 1 |
+| **all** | 17 | 173 of 368 | 93 | 14 | 297 | 58 | 483 | 49 |
+
+Paper bodies: 135 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
+
 ### Limits of this sweep
 
-- **Semantic Scholar's relevance search was unavailable for most of the pass** (HTTP 429 from the unauthenticated pool; nine searches shared one address). Its citation, reference and recommendation endpoints worked. Coverage therefore rests on arXiv listing search (which requires every query term to match), citation-graph walks from the closest works, and the web-search tool for leads. Recall is weakest for pre-2015 speech-recognition, compression and database literature and for venues outside arXiv. A second pass with an API key should repeat the keyword searches listed as unanswered in sections 2, 4, 6 and 7.
+- **Semantic Scholar's relevance search was unavailable for most of the pass** (HTTP 429 from the unauthenticated pool; nine searches shared one address). Its citation, reference and recommendation endpoints worked. Coverage therefore rests on arXiv listing search (which requires every query term to match: 195 of the 368 queries sent matched nothing), citation-graph walks from the closest works, and the web-search tool for leads. Recall is weakest for pre-2015 speech-recognition, compression and database literature and for venues outside arXiv. A second pass with an API key should repeat the keyword searches listed as unanswered in sections 2, 4, 6 and 7.
 - **Hosts not reachable:** IEEE Xplore, ACM DL, GitHub, PyPI, author home pages, vendor documentation; openreview.net (browser check). Works known only from those are marked [S] or [U]. The most important unread items are the Mausberg preprint and the open-source certified-head implementations (section 9), the ICASSP papers of Schwenk & Gauvain 2002, Huang, Zweig, Dumoulin 2014 and Chen et al. 2015-2016 (sections 1 and 4), and FEXIPRO's primary text (section 9).
 - **Patents** were searched with one or two free-text Google Patents queries per idea; that is not a patent search. The only family noted is Salesforce's on the pointer sentinel (section 2) [S].
 - **Division of labour.** Each idea was searched and its section drafted by a separate sub-agent of this session working to the same written rules. The worker then checked every arXiv ID in every section against the retrieved abstract records (all present, titles matching) and re-read about a hundred of the quoted passages and numbers of the closest works in the extracted paper texts; all matched. Passages that were not re-read rest on the sub-agent's reading. Text extracted from PDFs can garble tables; a number that matters for a write-up should be checked in the PDF itself.

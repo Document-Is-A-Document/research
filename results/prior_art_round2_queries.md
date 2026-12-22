@@ -5,7 +5,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 1. Short-list / two-level output layer over n-gram successor candidates
 
-56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 10 citation-graph walks, 49 abstract pages, 4 other page or PDF fetches; 3 failed requests.
+56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 10 citation-graph walks, 49 abstract pages, 4 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `neural language model short list n-gram candidate words softmax restricted context-dependent` (3)
 - web search: `neural language model output layer restricted to n-gram successor candidates of the context "short list" learned escape probability faster than full softmax` (10)
@@ -593,7 +593,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea x. Cross-field check: lossless text compression (section 10), and the worker's own second-opinion searches
 
-7 searches (Semantic Scholar 1, arXiv 2, web 4, patents 0), 0 citation-graph walks, 7 abstract pages, 0 other page or PDF fetches; 1 failed requests.
+7 searches (Semantic Scholar 1, arXiv 2, web 4, patents 0), 0 citation-graph walks, 8 abstract pages, 0 other page or PDF fetches; 1 failed requests.
 
 - arXiv search: `context mixing lossless compression n-gram neural network mixer` (0)
 - arXiv search: `"context mixing" compression neural` (1)
