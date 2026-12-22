@@ -178,11 +178,11 @@ def cpu_seconds():
 def finetune(model, train, G, lr, seed=0, bs=64, T=T_, which="all", log=None):
     """AdamW fine-tuning on windows sampled from `train` (a numpy token array), G gradient tokens in total.
     Schedule as the base training (linear warm-up, cosine to 5%).  which: 'all' or 'scalars' (two-level only: the prior
-    scale, the 4 level offsets and the escape unit).  Returns timing and the loss of the first step (before any update)."""
+    scale, the 4 level offsets and the bias of the escape unit; 6 numbers).  Returns timing and the loss of the first step (before any update)."""
     model.train()
     f = logp_fn(model)
     if which == "scalars":
-        params = [model.a, model.off, *model.esc.parameters()]
+        params = [model.a, model.off, model.esc.bias]
     else:
         params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=lr, betas=(0.9, 0.98), weight_decay=0.01)

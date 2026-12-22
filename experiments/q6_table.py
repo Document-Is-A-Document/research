@@ -1,0 +1,131 @@
+"""Task q6: collect every finished run into tables (markdown on stdout and results/q6_tables.md) and
+results/q6_summary.json.  Missing runs are shown as "-".  No measurement is made here.
+
+  python experiments/q6_table.py
+Conditions (bits/byte on the domain's evaluation set; in brackets the ORIGINAL TinyStories evaluation set):
+  a  base model, nothing changed          b  new text written to the index (no gradient step)
+  c  index replaced by the new text only  d  gradient fine-tuning, index untouched (two-level model; same-core full softmax)
+  e  written, then fine-tuned (80% written, fine-tuned on the other 20%, then that 20% written too)
+"""
+import glob, json, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES = os.path.join(ROOT, "results")
+NAMES = {"d1": "D1 TinyStoriesV2-GPT4 (same genre, GPT-4 only)", "d2": "D2 WikiText-103 (far out of domain)",
+         "d3": "D3 TinyStories with invented character names"}
+SIZES = [100_000, 1_000_000, 10_000_000, 50_000_000]
+
+
+def load(name):
+    p = os.path.join(RES, name)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def f(x, nd=3):
+    return "-" if x is None else f"{x:.{nd}f}"
+
+
+def sz(n):
+    return {100_000: "1e5", 1_000_000: "1e6", 4_000_000: "4e6", 10_000_000: "1e7", 50_000_000: "5e7"}.get(int(n), f"{n:.0e}")
+
+
+def cell(r, key="bpb"):
+    """'domain (original; cost)' for a result dict with domain_eval / original_eval."""
+    if r is None:
+        return "-"
+    return f"{r['domain_eval'][key]:.3f} ({r['original_eval']['bpb']:.3f})"
+
+
+FT = {}
+for p in glob.glob(os.path.join(RES, "q6_ft_*.json")):
+    r = json.load(open(p))
+    FT[r["name"]] = r
+S = {"domains": {}}
+out = []
+P = out.append
+for dom in ("d1", "d2", "d3"):
+    M, MT = load(f"q6_memory_{dom}.json"), load(f"q6_memory_tail_{dom}.json")
+    if M is None:
+        continue
+    Sd = S["domains"][dom] = {"rows": []}
+    a = M["a_base"]
+    P(f"\n### {NAMES[dom]}\n")
+    P(f"Base two-level model (a): **{a['domain_eval']['bpb']:.3f}** bits/byte on this domain, {a['original_eval']['bpb']:.3f} on the original "
+      f"evaluation set; true token in the 64-candidate list {100 * a['domain_eval']['in_shortlist']:.1f}%.")
+    fa = None
+    full0 = load("q6_full_base_eval.json")
+    if full0 and dom in full0:
+        fa = full0[dom]
+        P(f"Base full-softmax model, same core: **{fa['domain_eval']['bpb']:.3f}** on this domain, {fa['original_eval']['bpb']:.3f} on the original set.")
+    Sd["a_two_level"] = a
+    Sd["a_full_softmax"] = fa
+    P("")
+    P("| added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (large) | e write + FT | e write + 6 scalars |")
+    P("|---|---|---|---|---|---|---|---|---|---|")
+    budgets = {100_000: (100_000, 1_000_000), 1_000_000: (1_000_000, 4_000_000), 10_000_000: (None, 10_000_000), 50_000_000: (None, None)}
+    eG = {100_000: 100_000, 1_000_000: 1_000_000, 10_000_000: 1_000_000}
+    runs = {r["added_tokens"]: r for r in M["runs"]}
+    for N in SIZES:
+        if N not in runs:
+            continue
+        r = runs[N]
+        g1, g2 = budgets[N]
+        d1 = FT.get(f"{dom}_d_two_N{sz(N)}_G{sz(g1)}") if g1 else None
+        d2 = FT.get(f"{dom}_d_two_N{sz(N)}_G{sz(g2)}") if g2 else None
+        f1 = FT.get(f"{dom}_d_full_N{sz(N)}_G{sz(g1)}") if g1 else None
+        f2 = FT.get(f"{dom}_d_full_N{sz(N)}_G{sz(g2)}") if g2 else None
+        e = FT.get(f"{dom}_e_two_N{sz(N)}_G{sz(eG[N])}") if N in eG else None
+        es = FT.get(f"{dom}_e_scalars_N{sz(N)}_G1e5") if N in eG else None
+        c = lambda x, k="final": cell(x[k]) if x and k in x else "-"
+        P(f"| {sz(N)} | {cell(r['b_added'])} | {cell(r['c_replaced'])} | {c(d1)} | {c(d2)} | {c(f1)} | {c(f2)} | {c(d2, 'final_then_write')} | {c(e)} | {c(es)} |")
+        row = {"added_tokens": N, "a": a["domain_eval"]["bpb"], "b": r["b_added"]["domain_eval"]["bpb"], "c": r["c_replaced"]["domain_eval"]["bpb"],
+               "b_original": r["b_added"]["original_eval"]["bpb"], "c_original": r["c_replaced"]["original_eval"]["bpb"],
+               "b_write_cpu_seconds": r["b_added"]["write_cpu_seconds"], "c_build_cpu_seconds": r["c_replaced"]["build_cpu_seconds"]}
+        for tag, x in (("d_two_small", d1), ("d_two_large", d2), ("d_full_small", f1), ("d_full_large", f2), ("e", e), ("e_scalars", es)):
+            if x:
+                row[tag] = x["final"]["domain_eval"]["bpb"]; row[tag + "_original"] = x["final"]["original_eval"]["bpb"]
+                row[tag + "_cpu_seconds"] = x["finetune"]["cpu_seconds"]; row[tag + "_gradient_tokens"] = x["finetune"]["gradient_tokens"]
+                if "final_then_write" in x:
+                    row[tag + "_then_write"] = x["final_then_write"]["domain_eval"]["bpb"]
+        Sd["rows"].append(row)
+    P("")
+    P("CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):")
+    P("")
+    P("| added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |")
+    P("|---|---|---|---|---|---|---|")
+    for row in Sd["rows"]:
+        g = lambda k: f(row.get(k), 0) if row.get(k) is not None else "-"
+        P(f"| {sz(row['added_tokens'])} | {row['b_write_cpu_seconds']:.1f} | {row['c_build_cpu_seconds']:.1f} | {g('d_two_small_cpu_seconds')} / {g('d_two_large_cpu_seconds')} "
+          f"| {g('d_full_small_cpu_seconds')} / {g('d_full_large_cpu_seconds')} | {g('e_cpu_seconds')} | {g('e_scalars_cpu_seconds')} |")
+    if MT is not None:
+        at = MT["a_base"]
+        P("")
+        P(f"Count-tail (\"memory-ready\") model, same core: base **{at['domain_eval']['bpb']:.3f}** on this domain, {at['original_eval']['bpb']:.3f} on the original set.")
+        P("")
+        P("| added tokens | b' write (index + tail) | c' replace (index + tail) | write CPU-s incl. tail |")
+        P("|---|---|---|---|")
+        Sd["tail_rows"] = []
+        for r in MT["runs"]:
+            P(f"| {sz(r['added_tokens'])} | {cell(r['b_added'])} | {cell(r['c_replaced'])} | {r['b_added'].get('write_incl_tail_cpu_seconds', 0):.1f} |")
+            Sd["tail_rows"].append({"added_tokens": r["added_tokens"], "b": r["b_added"]["domain_eval"]["bpb"], "c": r["c_replaced"]["domain_eval"]["bpb"],
+                                    "b_original": r["b_added"]["original_eval"]["bpb"], "c_original": r["c_replaced"]["original_eval"]["bpb"]})
+        Sd["a_tail"] = at
+    if dom == "d3":
+        P("")
+        P("Bits per occurrence of a character name (sum over the name's tokens); original names on the original evaluation set for reference:")
+        P("")
+        ref = a["original_eval"].get("bits_per_name_occurrence")
+        P(f"| added tokens | a base | b write | c replace | d two-level FT large | d full FT large | e write + FT | familiar names, base model, original set |")
+        P("|---|---|---|---|---|---|---|---|")
+        for N in SIZES:
+            if N not in runs:
+                continue
+            r = runs[N]
+            g2 = budgets[N][1]
+            x = lambda t: (FT.get(t) or {}).get("final", {}).get("domain_eval", {}).get("bits_per_name_occurrence")
+            P(f"| {sz(N)} | {f(a['domain_eval']['bits_per_name_occurrence'], 1)} | {f(r['b_added']['domain_eval']['bits_per_name_occurrence'], 1)} "
+              f"| {f(r['c_replaced']['domain_eval']['bits_per_name_occurrence'], 1)} | {f(x(f'{dom}_d_two_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} "
+              f"| {f(x(f'{dom}_d_full_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} | {f(x(f'{dom}_e_two_N{sz(N)}_G{sz(eG[N])}') if N in eG else None, 1)} | {f(ref, 1)} |")
+open(os.path.join(RES, "q6_tables.md"), "w").write("\n".join(out) + "\n")
+json.dump(S, open(os.path.join(RES, "q6_summary.json"), "w"), indent=1)
+print("\n".join(out))

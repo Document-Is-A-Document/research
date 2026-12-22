@@ -8,7 +8,7 @@
                           20% (so no training position is inside the index it reads: the leak of M17), then the last
                           20% is written too and the model is scored
     mem=added_leaky       control: all the new text written, fine-tuning on the same text (the M17 leak, on purpose)
-    which=scalars    only the 5 prior scalars and the escape unit are trained (two-level only)
+    which=scalars    only 6 numbers are trained: the prior scale, the 4 level offsets, the escape bias (two-level only)
     N: tokens of new text;  G: gradient tokens;  dev=1: score only on the dev slice (added[4.9e7 : 4.9e7 + 1e5]),
     used to choose the learning rate without touching an evaluation set.
 Out: results/q6_ft_<NAME>.json
