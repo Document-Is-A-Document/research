@@ -21,18 +21,22 @@ restart() {   # restart NAME ARGS...: save the running job (SIGUSR1), then conti
   echo "$(date -u +%H:%M:%S) restart $name $*"; nohup $PY $S $name "$@" resume=1 "$M" >> logs/p5_$name.log 2>&1 &
 }
 
-( waitend tiny_240M; restart k8_240M K=8 $A $LONG threads=2 ) &
+# Sixth version (07:50 UTC): the 40M ablations run as single-thread jobs, one per freed core. Reason: a 2-thread job
+# loses half its speed whenever any other process runs (even in SCHED_IDLE: its second OpenMP thread sleeps between
+# operations), single-thread jobs do not.
+# longest job first on the first free core
+( waitend tiny_240M; launch k2_40M K=2 $A tokens=4e7 threads=1 ) &
 # equal-cost controls: the same multiply-adds per token spent on local depth instead of a trunk (no trunk, T=128):
 # 4 local layers ~ the K=8 trunk model's cost, 6 local layers ~ the K=4 trunk model's cost
-( waitend k4_240M; launch tinyL4_40M K=0 L=4 T=128 tokens=4e7 threads=2 ) &
+( waitend k4_240M; launch tinyL4_40M K=0 L=4 T=128 tokens=4e7 threads=1; launch k4_L1_40M K=4 L=1 $A tokens=4e7 threads=1 ) &
+( waitend k8_240M; launch tinyL6_40M K=0 L=6 T=128 tokens=4e7 threads=1 ) &
 # the tiny model trained only on gradient stories that do NOT also occur in the index slice (11% of the gradient
 # stories do; at those positions the count features contain the target): how much does that flaw cost on clean text?
-( waitend tinyL4_40M; launch tiny_40M_graddedup K=0 T=128 tokens=4e7 grad_dedup=1 threads=2 ) &
-( waitend tiny_40M_graddedup; launch k2_40M K=2 $A tokens=4e7 threads=2 ) &
-( waitend k8_240M; launch k4_L1_40M K=4 L=1 $A tokens=4e7 threads=2 ) &
-( waitend k4_L1_40M; launch tinyL6_40M K=0 L=6 T=128 tokens=4e7 threads=2 ) &
+( waitend tinyL4_40M; launch tiny_40M_graddedup K=0 T=128 tokens=4e7 grad_dedup=1 threads=1 ) &
 # K=1 (the trunk at every token): the first 2,000 steps of the 40M schedule only (comparable with every other 40M run at
-# equal steps); the whole run would take about 5 thread-hours that are not left
-( waitend k2_40M; launch k1_first16M K=1 $A tokens=4e7 stop_after=2001 threads=2 ) &
-( waitend tinyL6_40M; until running k1_first16M; do sleep 15; done; echo 4 > logs/p5_k1_first16M.threads; echo "$(date -u +%H:%M:%S) k1_first16M -> 4 threads" ) &
+# equal steps); the whole run would take about 5 thread-hours that are not left. It takes over cores as they free up.
+( waitend k4_L1_40M; launch k1_first16M K=1 $A tokens=4e7 stop_after=2001 threads=1
+  waitend k2_40M; echo 2 > logs/p5_k1_first16M.threads; echo "$(date -u +%H:%M:%S) k1_first16M -> 2 threads"
+  waitend tiny_40M_graddedup; echo 3 > logs/p5_k1_first16M.threads; echo "$(date -u +%H:%M:%S) k1_first16M -> 3 threads"
+  waitend tinyL6_40M; echo 4 > logs/p5_k1_first16M.threads; echo "$(date -u +%H:%M:%S) k1_first16M -> 4 threads" ) &
 wait
