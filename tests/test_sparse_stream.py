@@ -242,6 +242,28 @@ def test_dense_tail_heads_engine_exact_greedy_tokens_match_pytorch(screen, head)
     assert len(out) == 15
 
 
+@pytest.mark.parametrize("st", [(1.0, 1.0, 1.0), (3.0, 2.0, 2.0)])
+def test_training_loss_of_the_hybrid_head_equals_the_full_computation(st):
+    """train_logp computes the tail only where the target is outside the short list: same values, same gradients"""
+    model, IDX, rng = _head(seed=9, head="hybrid", kf=8, extras=True, d=128, k=8)
+    model.train()
+    model.core.st_read, model.core.st_out, model.core.st_final = st
+    x = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
+    y = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
+    params = [p for p in model.parameters() if p.requires_grad]
+    lp_full = model.logp(x, y)[0]
+    lp_fast = model.train_logp(x, y)
+    in_list = model.logp(x, y)[1]
+    assert 0.02 < (~in_list).float().mean().item() < 0.98                 # both kinds of position are present
+    assert torch.allclose(lp_full, lp_fast, rtol=1e-5, atol=1e-5)
+    g_full = torch.autograd.grad(-lp_full.mean(), params, allow_unused=True)
+    g_fast = torch.autograd.grad(-lp_fast.mean(), params, allow_unused=True)
+    for (n, p), a, b in zip(model.named_parameters(), g_full, g_fast):
+        assert (a is None) == (b is None), n
+        if a is not None:
+            assert (a - b).abs().max().item() <= 1e-4 * max(a.abs().max().item(), 1e-3), n
+
+
 def test_candidate_scores_match_dense_product_forward_and_gradients():
     torch.manual_seed(0)
     N, d, V, K, Kall, m = 50, 96, 300, 6, 9, 11

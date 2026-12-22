@@ -1222,6 +1222,37 @@ class SparseHead(nn.Module):
             exact_tok = torch.where(need_tail & (head[..., m] + tail_best_lp > bh), tail_tok, head_tok)
         return lp, in_sl, head[..., m].exp(), head_tok, exact_tok, need_tail
 
+    def train_logp(self, x, y):
+        """log P(y | context) [B,T] for training: the same values and gradients as logp(x, y)[0]. With the hybrid
+        head the V-wide tail scores are computed only at the positions whose target is outside the short list:
+        at every other position the loss does not depend on them (their gradient is exactly zero), and they are
+        about 7% of the positions, so the largest dense product of a training step shrinks by an order of magnitude."""
+        if self.head != "hybrid":
+            return self.logp(x, y)[0]
+        from escape_lm import batch_shortlists
+        B, T = x.shape
+        N, m = B * T, self.m
+        cand, feat, lev = batch_shortlists(x.numpy(), m, self.V, *self.IDX)
+        cand, feat, lev = torch.from_numpy(cand).view(N, m), torch.from_numpy(feat).view(N, m), torch.from_numpy(lev).view(N, m)
+        yv = y.reshape(N)
+        i_f, v_f = self.core.hidden(x)
+        k = self.core.kfinal()
+        e = SparseLinearFn.apply(i_f, v_f, self.esc_w, _NOBIAS, k) + self.esc_b                  # [N, 1]
+        zc = CandFn.apply(i_f, v_f, self.EC, cand, k)
+        if self.bout is not None:
+            zc = zc + self.bout[cand]
+        head = torch.log_softmax(torch.cat([zc + self.a * feat + self.off[lev], e], -1), -1)     # [N, m+1]
+        hit = cand == yv[:, None]
+        lp = (head[:, :m] * hit).sum(-1)
+        t_idx = (~hit.any(-1)).nonzero()[:, 0]                                                    # targets in the tail
+        if len(t_idx):
+            h = self.lno(SparseLinearFn.apply(i_f[t_idx], v_f[t_idx], self.Wout, _NOBIAS, k))    # [Nt, de]
+            z = h @ self.Eout.t()                                                                # [Nt, V]
+            lt = torch.log_softmax(z.scatter(1, cand[t_idx], float("-inf")), -1)
+            lp_tail = head[t_idx, m] + lt.gather(1, yv[t_idx, None])[:, 0]
+            lp = lp.index_put((t_idx,), lp_tail)
+        return lp.view(B, T)
+
     @torch.no_grad()
     def full_logprobs(self, x):
         """log P(w | context) for every w in the vocabulary, [B,T,V] (for tests: sums to 1)."""

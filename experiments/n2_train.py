@@ -267,7 +267,9 @@ for s in range(s0, steps):
         core.set_k_scale(k_scale_at(s))
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
-    loss = -logp(x, y)[0].mean()
+    # sparse arm: train_logp (same values and gradients as logp; the hybrid head computes its V-wide tail only at the
+    # positions whose target is outside the short list)
+    loss = -(model.train_logp(x, y) if SPARSE else logp(x, y)[0]).mean()
     opt.zero_grad(set_to_none=True)
     loss.backward()
     torch.nn.utils.clip_grad_norm_(params, 1.0)
