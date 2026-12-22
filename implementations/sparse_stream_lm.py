@@ -12,7 +12,7 @@ ReLU, the k active units and their values):
     x2 = read(r; ln2, k)
     u  = top-kh( relu( b1 + sum_j x2_j W1[i_j] ) )         k rows of dff floats, then kh hidden units survive
     r  += b2 + sum_i u_i W2[i]                             kh rows of d floats
-  final:  xf = read(r; lnf, k);  logits = sum_j xf_j ET[i_j]  (k rows of V+1 floats: vocabulary + escape unit), or
+  final:  xf = read(r; lnf, k);  logits = sum_j xf_j ET[i_j]  (k rows of V floats; the escape unit is one more column), or
           through a low-rank output  h = LN(sum_j xf_j Wout[i_j])  (k rows of de floats), logits = E_out h.
 
 Multiply-adds per token and layer: 2*da*k + H*ka*d + k*dff + kh*d  (= 12*k*d with the defaults ka = k, dff = 4d,
@@ -693,17 +693,20 @@ class SparseStreamCore(nn.Module):
         s_in = 0.6 / (math.sqrt(k) * zbar)
         self.emb = nn.Parameter(torch.randn(V, d) * 0.02)
         self.pos = nn.Parameter(torch.randn(T, d) * pos_std)
-        P = lambda *s, std=1.0: nn.Parameter(torch.randn(*s) * std)
-        self.ln1w = nn.Parameter(torch.ones(L, d)); self.ln1b = nn.Parameter(torch.zeros(L, d))
-        self.ln2w = nn.Parameter(torch.ones(L, d)); self.ln2b = nn.Parameter(torch.zeros(L, d))
+        # one leaf parameter per layer and matrix (rows = units): no slice copies in the backward pass
+        PL = lambda *s, std=1.0: nn.ParameterList([nn.Parameter(torch.randn(*s) * std) for _ in range(L)])
+        ZL = lambda *s: nn.ParameterList([nn.Parameter(torch.zeros(*s)) for _ in range(L)])
+        OL = lambda *s: nn.ParameterList([nn.Parameter(torch.ones(*s)) for _ in range(L)])
+        self.ln1w = OL(d); self.ln1b = ZL(d)
+        self.ln2w = OL(d); self.ln2b = ZL(d)
         self.lnfw = nn.Parameter(torch.ones(d)); self.lnfb = nn.Parameter(torch.zeros(d))
-        self.Wqk = P(L, d, 2 * da, std=s_in)
-        self.relB = nn.Parameter(torch.zeros(L, H, T))
-        self.Wo = P(L, H * d, d, std=0.01 / (zbar * math.sqrt(H * self.ka)))
-        self.W1 = P(L, d, self.dff, std=s_in)
-        self.b1 = nn.Parameter(torch.zeros(L, self.dff))
-        self.W2 = P(L, self.dff, d, std=0.01 / (1.6 * math.sqrt(self.kh)))
-        self.b2 = nn.Parameter(torch.zeros(L, d))
+        self.Wqk = PL(d, 2 * da, std=s_in)
+        self.relB = ZL(H, T)
+        self.Wo = PL(H * d, d, std=0.01 / (zbar * math.sqrt(H * self.ka)))
+        self.W1 = PL(d, self.dff, std=s_in)
+        self.b1 = ZL(self.dff)
+        self.W2 = PL(self.dff, d, std=0.01 / (1.6 * math.sqrt(self.kh)))
+        self.b2 = ZL(d)
 
     # -- sparsity levels (annealing multiplies every k by k_scale >= 1)
     def set_k_scale(self, c):
@@ -798,7 +801,8 @@ class SparseStreamCore(nn.Module):
 class SparseHead(nn.Module):
     """Two-level short-list output layer (as escape_lm.Head: candidates from the count index, an escape unit, the
     rest of the vocabulary as the tail) on top of the sparse-stream core.
-    head='direct':  logits = sum_j xf_j ET[i_j]   (ET [d, V+1]; column V is the escape unit; untied from the input)
+    head='direct':  logits = sum_j xf_j ET[i_j], escape = sum_j xf_j esc_w[i_j] + esc_b   (ET [d, V], rows = units;
+                    untied from the input embedding)
     head='lowrank': h = LayerNorm(sum_j xf_j Wout[i_j]) in R^de, logits = E_out h, escape = esc(h)."""
 
     def __init__(self, V, d, L, T, m, IDX, k, prior=True, head="direct", de=128, **core_kw):
@@ -807,7 +811,8 @@ class SparseHead(nn.Module):
         self.core = SparseStreamCore(V, d, L, T, k, **core_kw)
         zbar = 2.6
         if head == "direct":
-            self.ET = nn.Parameter(torch.randn(d, V + 1) * (0.23 / (math.sqrt(k) * zbar)))
+            self.ET = nn.Parameter(torch.randn(d, V) * (0.23 / (math.sqrt(k) * zbar)))
+            self.esc_w = nn.Parameter(torch.randn(d, 1) * (0.23 / (math.sqrt(k) * zbar)))
             self.esc_b = nn.Parameter(torch.zeros(1))
         else:
             self.Wout = nn.Parameter(torch.randn(d, de) * (0.6 / (math.sqrt(k) * zbar)))
@@ -822,8 +827,8 @@ class SparseHead(nn.Module):
         B, T = x.shape
         i_f, v_f = self.core.hidden(x)
         if self.head == "direct":
-            za = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS).view(B, T, self.V + 1)
-            return za[..., :self.V], za[..., self.V:] + self.esc_b
+            z = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS).view(B, T, self.V)
+            return z, SparseLinearFn.apply(i_f, v_f, self.esc_w, _NOBIAS).view(B, T, 1) + self.esc_b
         h = self.lno(SparseLinearFn.apply(i_f, v_f, self.Wout, _NOBIAS)).view(B, T, -1)
         return h @ self.Eout.t(), self.esc(h)
 

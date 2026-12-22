@@ -30,7 +30,7 @@ A = dict(arm="dense", d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs
          threads=3, eval_every=2e7, eval_only=0, resume=1, machine="unlabelled", wd=0.01,
          # sparse arm
          k=16, H=4, da=128, dff=0, kh=0, ka=0, strict=0, head="direct", de=128, pos_std=0.0,
-         anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0)
+         anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0)
 for kv in sys.argv[2:]:
     k_, v_ = kv.split("=", 1)
     A[k_] = type(A[k_])(float(v_)) if isinstance(A[k_], (int, float)) else v_
@@ -79,7 +79,10 @@ else:
     core_named = [(n, p) for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n]
     madds_core = L * 12 * d * d
 params = [p for p in model.parameters() if p.requires_grad]
-opt = torch.optim.AdamW(params, lr=A["lr"], betas=(0.9, 0.98), weight_decay=A["wd"])
+# fused AdamW (one pass per tensor; same update rule) for the sparse arm, whose 15-43 M parameters make the plain
+# implementation a quarter of the step; the dense arm keeps the plain one so that it follows 06d exactly.
+FUSED = SPARSE if int(A["fused"]) < 0 else bool(int(A["fused"]))
+opt = torch.optim.AdamW(params, lr=A["lr"], betas=(0.9, 0.98), weight_decay=A["wd"], fused=FUSED)
 steps = int(A["tokens"] / (BS * T)); warm = min(500, steps // 10)
 lr_at = lambda s: A["lr"] * (s + 1) / warm if s < warm else A["lr"] * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm))))
 a_steps = int(A["anneal_frac"] * steps)
@@ -235,7 +238,8 @@ t0 = time.time(); last_save = time.time(); stopped_early = False
 if s0 == 0 and steps:
     if SPARSE:
         core.set_k_scale(k_scale_at(0))
-    i0 = evaluate(ev, 40000, split=False)["bits_per_token_all"]; d0 = evaluate(dev, 40000, split=False)["bits_per_token_all"]
+    i0 = evaluate(ev, 40000, split=False)["bits_per_token_all"] if not int(A["pilot"]) else float("nan")
+    d0 = evaluate(dev, 40000, split=False)["bits_per_token_all"]
     g0 = evaluate(train[:40000].astype(np.int64), split=False)["bits_per_token_all"]   # same protocol on gradient data
     R["step0"] = {"eval_first40k_bits": i0, "dev_first40k_bits": d0, "gradient_slice_first40k_bits": g0,
                   "note": "leak check (M17): before any update, loss on the gradient slice, on the dev slice and on the "
@@ -264,7 +268,8 @@ for s in range(s0, steps):
         if s % PE == 0 or s == steps - 1:
             if SPARSE:
                 core.set_k_scale(1.0)                       # progress numbers are always at the final sparsity
-            row["eval_first40k_bits"] = evaluate(ev, 40000, split=False)["bits_per_token_all"]     # progress only
+            if not int(A["pilot"]):
+                row["eval_first40k_bits"] = evaluate(ev, 40000, split=False)["bits_per_token_all"]     # progress only
             row["dev_first40k_bits"] = evaluate(dev, 40000, split=False)["bits_per_token_all"]
         R["curve"].append(row)
         print(row, f"{(s + 1 - s0) * BS * T / max(time.time() - t0, 1e-9):.0f} tok/s", flush=True)
@@ -293,6 +298,20 @@ R["machine"] = A["machine"]
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 if SPARSE:
     core.set_k_scale(1.0)
+if int(A["pilot"]):
+    # pilot runs (choice of variant): scored on the dev slice only; the evaluation set is not touched
+    if SPARSE:
+        core.usage = {}; core.track = True
+    D_ = evaluate(dev, split=False)
+    if SPARSE:
+        core.track = False
+        D_["unit_usage_on_dev_slice"] = usage_report()
+    R["dev"] = D_
+    print("DEV", NAME, {k_: (round(v_, 4) if isinstance(v_, float) else v_) for k_, v_ in D_.items() if k_ != "unit_usage_on_dev_slice"}, flush=True)
+    if SPARSE:
+        print("USAGE", NAME, json.dumps({k_: (v_.get("frac_ever_active", v_.get("frac_ever_active_by_head"))) for k_, v_ in D_["unit_usage_on_dev_slice"].items()}), flush=True)
+    json.dump(R, open(out_path, "w"), indent=1)
+    sys.exit(0)
 E = full_eval("final")
 if not SPARSE:
     E["expected_output_madds_exact_greedy"] = (M_ + 1) * d + E["frac_positions_greedy_needs_tail"] * V * d

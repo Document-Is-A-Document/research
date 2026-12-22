@@ -17,9 +17,10 @@ def _randomise(model, seed):
     g = torch.Generator().manual_seed(seed)
     with torch.no_grad():
         for n, p in model.named_parameters():
-            if n.endswith("Wo") or n.endswith("W2"):
+            parts = n.split(".")
+            if "Wo" in parts or "W2" in parts:
                 p.mul_(30.0)
-            elif n.split(".")[-1] in ("relB", "b1", "b2", "ln1b", "ln2b", "lnfb", "pos"):
+            elif any(q in parts for q in ("relB", "b1", "b2", "ln1b", "ln2b", "lnfb", "pos")):
                 p.copy_(torch.randn(p.shape, generator=g) * 0.3)
     return model
 
@@ -164,7 +165,7 @@ def test_int8_engine_computes_the_dequantised_model():
     x = rng.integers(0, 40, size=T).astype(np.int64)
     Wq = SI.load_sparse(model, quant="int8")
     assert Wq[9].dtype == np.int8 and Wq[12].dtype == np.int8 and Wq[16].dtype == np.int8 and Wq[19].dtype == np.int8
-    assert Wq[24].dtype == np.int8
+    assert Wq[24].dtype == np.int8 and Wq[26].dtype == np.float32
     FI, FV = SI.reads_sparse(x, *Wq)
     model.load_state_dict(SI.dequantised_state(model))
     with torch.no_grad():
