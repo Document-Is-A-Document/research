@@ -9,8 +9,8 @@ Stopped at the coordinator's request (message from the parent session, 10:29 UTC
 | run | index | index GB (trimmed to 64 per context) | bits/token all / strict | bits/byte all / strict | difference to H50, bits/token (95% bootstrap over stories) |
 |---|---|---|---|---|---|
 | H50 | hard, 50M tokens | 0.282 | 3.103 / 3.193 | 0.7451 / 0.7656 | - |
-| S50m | soft (0.8 teacher + 0.2 actual token), 50M tokens, pruned to the hard index's size | 0.272 | 3.086 / 3.176 | 0.7411 / 0.7615 | −0.016 [−0.020, −0.013] |
-| S50L | same, lightly pruned | 0.621 | 3.073 / 3.163 | 0.7379 / 0.7584 | −0.030 [−0.033, −0.026] |
+| S50m | soft (0.8 teacher + 0.2 actual token), 50M tokens, pruned to the hard index's size | 0.272 | 3.086 / 3.176 | 0.7411 / 0.7616 | −0.016 [−0.020, −0.013] |
+| S50L | same, lightly pruned | 0.621 | 3.073 / 3.163 | 0.7380 / 0.7584 | −0.030 [−0.033, −0.026] |
 | H200 | hard, 200M tokens | 0.703 | 3.043 / 3.133 | 0.7307 / 0.7514 | −0.060 |
 | teacher TinyStories-8M, same tokens and scoring code | - | - | 2.148 / 2.217 | 0.5159 / 0.5317 | - |
 
@@ -65,8 +65,8 @@ Same student (d=128, L=2, m=64, 29,364-token vocabulary), same 40M gradient toke
 | run | index | index GB (trimmed to 64 per context) | bits/token all | bits/byte all | bits/token strict | bits/byte strict | true token in list |
 |---|---|---|---|---|---|---|---|
 | H50 | hard, 50M tokens | 0.282 | 3.103 | 0.7451 | 3.193 | 0.7656 | 91.3% |
-| S50m | soft (0.8 teacher + 0.2 actual token), 50M tokens, pruned to the hard index's size | 0.272 | 3.086 | 0.7411 | 3.176 | 0.7615 | 91.9% |
-| S50L | same, lightly pruned | 0.621 | 3.073 | 0.7379 | 3.163 | 0.7584 | 92.2% |
+| S50m | soft (0.8 teacher + 0.2 actual token), 50M tokens, pruned to the hard index's size | 0.272 | 3.086 | 0.7411 | 3.176 | 0.7616 | 91.9% |
+| S50L | same, lightly pruned | 0.621 | 3.073 | 0.7380 | 3.163 | 0.7584 | 92.2% |
 | H200 | hard, 200M tokens | 0.703 | 3.043 | 0.7307 | 3.133 | 0.7514 | 92.4% |
 | teacher (TinyStories-8M) | - | - | 2.148 | 0.5159 | 2.217 | 0.5317 | - |
 
