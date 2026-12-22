@@ -128,6 +128,8 @@ All speed-up figures are the cited authors' own, on their baselines and hardware
 - Papers citing Bengio et al. 2003 (JMLR): Semantic Scholar counts 8,348 but its API returned only 546 of them; those were scanned for "short list", "shortlist", "out-of-shortlist", "candidate words", "candidate set", "vocabulary selection", "sub-vocabulary", "successor": two hits, both unrelated (an IPv6 address model and a Chinese input method). The walk the brief asked for could therefore not be completed, and the missing 7,800 citing papers are a gap [U].
 - Papers citing Schwenk & Gauvain, ICASSP 2002 (165, all scanned) and Schwenk & Gauvain, HLT/EMNLP 2005 (144, all scanned), filtered on short-list and candidate terms: no context-dependent short list among the hits. One further speed-related work came out of it:
   - **Fast Neural Network Language Model Lookups at N-Gram Speeds** — Huang, Sethy, Ramabhadran, Interspeech 2017, www.isca-archive.org/interspeech_2017/huang17b_interspeech.html [V-body]. Feed-forward neural LM probabilities made "comparable to the word n-gram model without any approximations" for a speech decoder by three means: unnormalised output scores trained with noise-contrastive estimation (so that only the requested word's output unit is computed), precomputed projection-layer products, and a cache of hidden-layer outputs per history. Table 4: 100x (Broadcast News) and 225x (Switchboard) faster LM look-ups. It scores words proposed by the recogniser and does not generate, so there is no candidate set to choose; it is the other classical way of removing the vocabulary product (no normalisation at all), and it belongs beside NN-grams above.
+- A fixed (context-independent) two-level head on TinyStories-size models is also published: **LLM Vocabulary Compression for Low-Compute Environments**, Vennam, Joishy, Kumaraguru, NeurIPS 2024 workshop, arXiv:2411.06371 [V-body; details in section 5]: groups of sqrt(V) tokens in BPE-merge order, 3x training throughput and 5x fewer FLOPs for an 8.1 M-parameter model at story-quality scores on par with the full-softmax models. It bears on M18(i): the 50k-vocabulary cost that explains most of our factor over TinyStories-1M can be removed without any index.
+- Four further targeted web searches by the worker for the exact remaining combination of this section, of section 4, of section 6 and of section 7 (trained-in n-gram-successor head with escape on a tiny CPU model; count first exit with a trained gate; CPU-thread speculation with n-gram guesses at microsecond steps; sub-million-parameter index-backed drafter) returned nothing closer than the works already listed.
 
 ---
 
@@ -513,6 +515,16 @@ What was NOT found in 80 searches, including the citation walks (CALM: 513 citin
 - Extreme multi-label classification with shortlisting (DeepXML, Parabel; the PIXAR authors' background), the general form of "millions of outputs behind a short list" [U: not searched].
 - SOUL / structured-output-layer neural language models (Le et al., 2011) for vocabularies of several hundred thousand words in speech recognition [U here; see section 1].
 - "Shorthand for Thought: Compressing LLM Reasoning via Entropy-Guided Supertokens" and "Defragmenting Language Models: An Interpretability-based Approach for Vocabulary Expansion" (both COLM 2026), "An Information-Theoretic Perspective on LLM Tokenizers" (arXiv:2601.09039): titles seen in citation and search listings, abstracts not read [S].
+
+**Added by the worker after the section was closed** (four targeted web searches on the remaining combination, then retrieval).
+- **LLM Vocabulary Compression for Low-Compute Environments** — Sreeram Vennam, Anish Joishy, Ponnurangam Kumaraguru, 2024, Machine Learning and Compression Workshop at NeurIPS 2024, arXiv:2411.06371. [V; V-body]
+  - *What it does (body, sections 2-5):* replaces the final linear layer by a two-step prediction: a softmax over G groups of tokens, then a softmax within the group, with the groups taken as consecutive token indices (i.e. the order of the BPE merges, no frequency pre-processing), one within-group matrix shared by all groups and a per-group scale and shift. With G = S = sqrt(V) the output arithmetic falls from V*d to about 2*sqrt(V)*d plus 2V. It extends Goodman's class-based factorisation (2001). Trained and evaluated on **TinyStories** with the GPT-2 tokenizer, 8 layers, hidden sizes 128 to 2,048.
+  - *Against our variant:* same: element (a) in its oldest form (a two-level output layer so that a small model can afford a large vocabulary), on the corpus and at the model sizes of M18(i), with throughput as the motive. Different: the groups are fixed and context-independent; no n-gram candidates, no count prior, no escape test; the whole distribution is still assembled at inference; GPU training throughput, not CPU decoding; quality is reported as GPT-graded story scores, not bits per byte.
+  - *Numbers that bear on ours (Table 3, one L40S GPU, training-loop throughput):* 8.1 M-parameter model (hidden size 128): 313,049 tokens/s against 108,373 (GPT-2) and 80,757 (GPT-Neo), and 0.83 against 4.10 and 4.64 GFLOPs per forward pass ("3x ... increase in throughput and a 5x ... decrease in FLOPs"); 19.3 M: 234,268 against 90,458 and 69,967 tokens/s; 152 M: 59,106 against 32,194; "the improvement decreases with increase in model size as the vocabulary layer becomes less of a bottleneck". Story-quality scores "on par with GPT-Neo and GPT-2" (Table 1). **Consequence for M18(i):** most of the 50,257-token output cost of the published TinyStories models can be removed by a published factorised head with no index at all, so a dense TinyStories model with such a head is a fair competitor for any bytes-per-second claim, next to the equal-vocabulary baselines of task p4.
+- **XLM-V: Overcoming the Vocabulary Bottleneck in Multilingual Masked Language Models** — Liang, Gonen, Mao et al., EMNLP 2023, arXiv:2301.10472 [V]. A masked language model with a one-million-token vocabulary that beats XLM-R on every task tested; per a web-search summary of the paper [S], vocabularies above 1M did worse. A 10^6-entry vocabulary in a trained model, three years ago, for an encoder.
+- **Dhir** — Ganesan et al., Dec 2026, arXiv:2612.09052 [V]: 2B and 5B edge models with a 131k tokenizer; per a web-search summary [S], the output layer takes 13% and 23% of per-token compute there. **Why do small language models underperform? Studying Language Model Saturation via the Softmax Bottleneck** — Godey, de la Clergerie, Sagot, 2024, arXiv:2404.07647 [V]: models with fewer than 1,000 hidden dimensions saturate because of the rank of the linear output head; a second reason, besides cost, why the output layer of a d = 128 core deserves attention.
+- "Factorised Output Layers Let Small Language Models Use a 131k Vocabulary at Equal Compute" (title and one sentence from a web-search result pointing to an alphaxiv listing dated Nov 2026: a two-level head trains at 1.98x (50k) and 4.29x (131k) the tokens per second of a flat head on a GPU) [S]. No arXiv record was found under that title in three arXiv queries and one more web search; if it exists it is the closest statement of q2's premise for small models, with a fixed two-level head instead of a short list.
+- The four web searches for the exact remaining combination (tiny model, 10^5-10^6 multi-word vocabulary, constant-cost candidate head with count tail, bytes per second on a CPU) returned nothing closer.
 
 ---
 
@@ -978,7 +990,8 @@ No idea received the verdict "no close match found". For every idea the part tha
 5. **p5:** the architecture at our scale is TurboMamba (Oct 2026). Published single-stream gains of global/local models are 1.16-2.2x, and Block Transformer needs several times the parameters for equal loss; its "10-20x" is maximum-batch GPU throughput. Block Transformer also found that adding the trunk state to the token embeddings (the p5 starting design) is worse than feeding it as prefix tokens.
 6. **q2:** merging across spaces without a staged curriculum is known to hurt (Dagan et al. 2024; SuperBPE's related work), and large output vocabularies are reported to hurt small models (Over-Tokenized Transformer 2025). A negative q2 result with a naive cross-space tokenizer would re-discover the first of these.
 7. **p7:** every component is published, three of them by one author in 2026; the combination may appear at any time. Published combinations of retrieval and neural drafts add a few percent on open-ended text.
-8. **Corrections for `research/PRIOR_ART.md`:** (i) arXiv:2605.26444 is "NanoSpec", not "MicroSpec" (section 10b); (ii) the MegaByte generation-speed figure marked [U] in section 4 is 93 s against 132 s for 8,192 bytes, 1.42x, with 4x the parameters (Table 6 of the paper, read in this pass); (iii) the gap statement of section 2, "Nobody reports the output-side cost in a tiny-core regime", no longer holds: StateSMix ("this projection ... is the per-token bottleneck") and van den Bosch ("two thirds of the cost of a step") report it; (iv) Leviathan et al.'s figure for a bigram drafter, 1.25x at c = 0, and their 97 M target with a 6 M drafter (alpha = 0.88) are confirmed from the body; (v) section 10b's leads Park et al. 2010 and Schwenk & Gauvain 2005 are now [V-body].
+8. **M18(i), the TinyStories comparison:** a published factorised output layer (Vennam et al., arXiv:2411.06371, NeurIPS 2024 workshop; section 5) gives an 8.1 M-parameter TinyStories model 3x the training throughput and 5x fewer FLOPs at story-quality scores on par with the full-softmax models, with no index. Since M18(i) attributes most of its 7.3x to the published models' 50,257-token output layer, a dense model with such a head is a fair competitor for the bytes-per-second claim, in addition to the equal-vocabulary baselines of p4. (That paper reports GPU training throughput and graded story scores, not CPU decoding or bits per byte.)
+9. **Corrections for `research/PRIOR_ART.md`:** (i) arXiv:2605.26444 is "NanoSpec", not "MicroSpec" (section 10b); (ii) the MegaByte generation-speed figure marked [U] in section 4 is 93 s against 132 s for 8,192 bytes, 1.42x, with 4x the parameters (Table 6 of the paper, read in this pass); (iii) the gap statement of section 2, "Nobody reports the output-side cost in a tiny-core regime", no longer holds: StateSMix ("this projection ... is the per-token bottleneck") and van den Bosch ("two thirds of the cost of a step") report it; (iv) Leviathan et al.'s figure for a bigram drafter, 1.25x at c = 0, and their 97 M target with a 6 M drafter (alpha = 0.88) are confirmed from the body; (v) section 10b's leads Park et al. 2010 and Schwenk & Gauvain 2005 are now [V-body].
 
 ### Search effort per idea (from the helper's log)
 
@@ -986,19 +999,19 @@ The counts in each section's "Searches run" line were written by the sub-agent t
 
 | Idea | Semantic Scholar keyword searches answered | arXiv queries with results (of sent) | Web searches | Patent queries | Searches with results | Citation-graph walks | Abstract records fetched | Semantic Scholar keyword searches refused (HTTP 429) |
 |---|---|---|---|---|---|---|---|---|
-| 1 short-list head | 1 | 28 of 41 | 12 | 2 | 43 | 16 | 51 | 7 |
+| 1 short-list head | 2 | 28 of 41 | 12 | 2 | 44 | 16 | 51 | 8 |
 | 2 context cache | 2 | 13 of 28 | 13 | 2 | 30 | 7 | 46 | 9 |
-| 3 trunk + local decoder | 3 | 28 of 47 | 14 | 2 | 47 | 7 | 65 | 4 |
-| 4 gated two-exit | 2 | 13 of 56 | 12 | 2 | 29 | 10 | 61 | 6 |
-| 5 very large vocabulary | 0 | 15 of 30 | 12 | 0 | 27 | 2 | 46 | 3 |
-| 6 pipelined decoding | 2 | 21 of 45 | 7 | 1 | 31 | 7 | 40 | 6 |
-| 7 tiny drafter | 3 | 19 of 32 | 4 | 1 | 27 | 6 | 69 | 3 |
-| 8 distillation | 3 | 19 of 40 | 7 | 2 | 31 | 6 | 57 | 7 |
+| 3 trunk + local decoder | 3 | 28 of 47 | 15 | 2 | 48 | 7 | 65 | 4 |
+| 4 gated two-exit | 2 | 13 of 56 | 13 | 2 | 30 | 10 | 61 | 6 |
+| 5 very large vocabulary | 0 | 15 of 35 | 15 | 0 | 30 | 2 | 50 | 3 |
+| 6 pipelined decoding | 2 | 21 of 45 | 8 | 1 | 32 | 7 | 40 | 6 |
+| 7 tiny drafter | 3 | 19 of 32 | 5 | 1 | 28 | 6 | 69 | 3 |
+| 8 distillation | 3 | 19 of 40 | 8 | 2 | 32 | 6 | 57 | 7 |
 | 9 certified screen | 0 | 16 of 47 | 8 | 2 | 26 | 4 | 44 | 6 |
 | 10 compression (worker) | 1 | 1 of 2 | 4 | 0 | 6 | 0 | 8 | 1 |
-| **all** | 17 | 173 of 368 | 93 | 14 | 297 | 65 | 487 | 52 |
+| **all** | 18 | 173 of 373 | 101 | 14 | 306 | 65 | 491 | 53 |
 
-Paper bodies: 136 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
+Paper bodies: 137 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
 
 ### Limits of this sweep
 

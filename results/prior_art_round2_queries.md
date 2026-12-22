@@ -5,7 +5,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 1. Short-list / two-level output layer over n-gram successor candidates
 
-56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 16 citation-graph walks, 51 abstract pages, 4 other page or PDF fetches; 7 failed requests.
+57 searches (Semantic Scholar 2, arXiv 41, web 12, patents 2), 16 citation-graph walks, 51 abstract pages, 4 other page or PDF fetches; 8 failed requests.
 
 - Semantic Scholar search: `neural language model short list n-gram candidate words softmax restricted context-dependent` (3)
 - web search: `neural language model output layer restricted to n-gram successor candidates of the context "short list" learned escape probability faster than full softmax` (10)
@@ -79,6 +79,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ACL:H05-1026 (paged, filter short list|shortlist|short-list|candidate|context-dependent|dynamic)` (144)
 - citations of: `DOI:10.1162/153244303322533223 (all pages, filter short list|shortlist|short-list|out-of-shortlist|candidate words|candidate set|vocabulary selection|sub-vocabulary|subset of the vocabulary|successor)` (546)
 - references of: `DOI:10.1109/TNN.2007.912312` (0)
+- Semantic Scholar search: `context-dependent shortlist output layer neural language model trigram candidates` (1)
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 
@@ -139,7 +140,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 3. Global network every K tokens + small local decoder
 
-66 searches (Semantic Scholar 3, arXiv 47, web 14, patents 2), 7 citation-graph walks, 65 abstract pages, 2 other page or PDF fetches; 4 failed requests.
+67 searches (Semantic Scholar 3, arXiv 47, web 15, patents 2), 7 citation-graph walks, 65 abstract pages, 2 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `global block decoder local token decoder language model fast inference` (15)
 - Semantic Scholar search: `hierarchical language model global model every K tokens local decoder retrieval n-gram` (5)
@@ -214,10 +215,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2505.20438` (6)
 - citations of: `ARXIV:2610.20682` (0)
 - references of: `ARXIV:2610.20682` (12)
+- web search: `block transformer OR global model local decoder language model with n-gram index OR retrieval candidates in local decoder output, single-thread CPU tokens per second, TinyStories` (10)
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 10 citation-graph walks, 61 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+73 searches (Semantic Scholar 2, arXiv 56, web 13, patents 2), 10 citation-graph walks, 61 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -301,10 +303,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - similar-paper recommendations for: `ARXIV:2602.19626` (40)
 - citations of: `ARXIV:2109.04212` (136)
 - references of: `ARXIV:2605.13190` (60)
+- web search: `language model with two exits where the first exit is an n-gram count predictor and a trained gate skips the transformer for easy tokens, bits per byte versus fraction of tokens, CPU` (9)
 
 ## Idea 5. Very large vocabularies through candidate-restricted output layers
 
-42 searches (Semantic Scholar 0, arXiv 30, web 12, patents 0), 2 citation-graph walks, 46 abstract pages, 0 other page or PDF fetches; 3 failed requests.
+50 searches (Semantic Scholar 0, arXiv 35, web 15, patents 0), 2 citation-graph walks, 50 abstract pages, 0 other page or PDF fetches; 3 failed requests.
 
 - arXiv search: `superword tokenizer` (5)
 - arXiv search: `"multi-word" tokenization language model vocabulary` (7)
@@ -350,10 +353,18 @@ Generated from the search helper's log. One line per query that returned a respo
 - web search: `vocabulary n-gram successor candidates next phrase prediction neural language model candidate set phrases keyboard on-device fast CPU` (10)
 - arXiv search: `"span vocabulary" language model` (3)
 - arXiv search: `chunk-distilled language modeling` (25)
+- web search: `tiny language model trained with output softmax restricted to n-gram successor candidates of the context plus learned escape to full vocabulary, CPU tokens per second, 2025 OR 2026` (9)
+- arXiv search: `"Factorised Output Layers" language models` (0)
+- arXiv search: `factorised output layer small language models 131k vocabulary` (0)
+- arXiv search: `factorised output small language models vocabulary` (0)
+- arXiv search: `two-level head 131k vocabulary equal compute` (0)
+- arXiv search: `"factorised output" (recent first)` (0)
+- web search: `"Factorised Output Layers Let Small Language Models Use a 131k Vocabulary at Equal Compute"` (10)
+- web search: `language model vocabulary 500k multi-word tokens tiny model constant-cost output layer candidate shortlist count-based tail bytes per second CPU bits per byte` (10)
 
 ## Idea 6. Speculative, multi-core pipelined decoding of one stream (exact)
 
-55 searches (Semantic Scholar 2, arXiv 45, web 7, patents 1), 7 citation-graph walks, 40 abstract pages, 2 other page or PDF fetches; 9 failed requests.
+56 searches (Semantic Scholar 2, arXiv 45, web 8, patents 1), 7 citation-graph walks, 40 abstract pages, 2 other page or PDF fetches; 9 failed requests.
 
 - Semantic Scholar search: `predictive pipelined decoding compute latency trade-off exact` (5)
 - citations of: `ARXIV:2307.05908` (50)
@@ -417,10 +428,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `pipeline speculation "n-gram" token source` (1)
 - web search: `speculative decoding verification one thread per position OR candidate CPU cores small model n-gram draft no GPU parallel verify tokens multithread` (10)
 - citations of: `ARXIV:2310.12072` (68)
+- web search: `exact speculative decoding of a small language model on multiple CPU threads: start computing next token for n-gram predicted candidates before current token finishes, microsecond steps, identical output` (9)
 
 ## Idea 7. Near-free tiny neural draft model for lossless speculative decoding
 
-40 searches (Semantic Scholar 3, arXiv 32, web 4, patents 1), 6 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 3 failed requests.
+41 searches (Semantic Scholar 3, arXiv 32, web 5, patents 1), 6 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 3 failed requests.
 
 - arXiv search: `speculative decoding n-gram draft` (29)
 - Semantic Scholar search: `n-gram and neural hybrid draft model speculative decoding` (5)
@@ -468,10 +480,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `IGTree OR TiMBL OR Olifant speculative decoding draft (recent first)` (25)
 - arXiv search: `van den Bosch memory-based next-token CPU (recent first)` (1)
 - similar-paper recommendations for: `ARXIV:2611.16714` (25)
+- web search: `sub-million parameter neural draft model with n-gram index for lossless speculative decoding, microseconds per token on CPU, tokens per target forward pass` (9)
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 57 abstract pages, 13 other page or PDF fetches; 7 failed requests.
+53 searches (Semantic Scholar 3, arXiv 40, web 8, patents 2), 6 citation-graph walks, 57 abstract pages, 13 other page or PDF fetches; 7 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
@@ -531,6 +544,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2508.09874` (20)
 - citations of: `ARXIV:2205.00479` (15)
 - references of: `ACL:2022.aacl-short.57` (22)
+- web search: `knowledge distillation into a tiny language model whose output layer is a shortlist of n-gram candidates with escape token, student with n-gram index, TinyStories teacher` (9)
 
 ## Idea 9. Exact output-layer acceleration with certificates
 
@@ -612,7 +626,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Paper bodies downloaded (all ideas)
 
-137 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
+138 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
 
 - `https://arxiv.org/pdf/2307.05908`
 - `https://arxiv.org/pdf/2406.02657`
@@ -751,3 +765,4 @@ Generated from the search helper's log. One line per query that returned a respo
 - `https://arxiv.org/pdf/1812.02646`
 - `https://www.isca-archive.org/interspeech_2015/aleksic15_interspeech.pdf`
 - `https://www.isca-archive.org/interspeech_2017/huang17b_interspeech.pdf`
+- `https://arxiv.org/pdf/2411.06371`

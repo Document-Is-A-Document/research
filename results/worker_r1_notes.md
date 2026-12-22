@@ -34,13 +34,14 @@ Nothing under `research/` was edited.
 4. q1 needs an equal-cost plain baseline at each operating point (Lawson & Aitchison, arXiv:2506.21103, negative result).
 5. p5: Block Transformer found adding the trunk state to token embeddings worse than feeding it as prefix tokens (its Appendix F); published single-stream gains of this architecture are 1.16-2.2x.
 6. q2: use a staged tokenizer curriculum (SuperBPE) if merging across spaces; removing pre-tokenisation outright is known to hurt (Dagan et al., arXiv:2402.01035).
-7. Corrections to `research/PRIOR_ART.md` are listed in the report's summary, item 8 (NanoSpec name, MegaByte speed figure, the section-2 gap statement, Leviathan's bigram figure, two leads upgraded to [V-body]).
+7. M18(i): add a dense TinyStories baseline with a factorised (two-level, class-based) output layer; Vennam et al., arXiv:2411.06371, report 3x training throughput and 5x fewer FLOPs for an 8.1 M-parameter TinyStories model that way, with no index (report section 5, worker's addendum).
+8. Corrections to `research/PRIOR_ART.md` are listed in the report's summary, item 9 (NanoSpec name, MegaByte speed figure, the section-2 gap statement, Leviathan's bigram figure, two leads upgraded to [V-body]).
 
 ## How it was done
 
 - One sub-agent of this session per idea, all with the same written rules (at least 10 differently-worded searches, citation walks in both directions on the closest hits, bodies of the 3-6 closest works read from PDF text, legend [V]/[V-body]/[S]/[U], adversarial aim). The worker searched the compression literature itself (section 10), assembled the report and wrote the summary.
 - Checks by the worker: all 373 distinct arXiv IDs cited in the report have a retrieved abstract record whose title or authors match the text beside the ID (`verify.py`, then a second pass on surnames, then by eye for the 59 short-name citations); about a hundred quoted passages and numbers from the closest works of every section were looked up again in the extracted paper texts, all matching. Non-arXiv works tagged [V-body] have their PDF text in the scratch directory (ISCA archive, ACL Anthology, NeurIPS proceedings, JMLR).
-- Counts from the helper's log: 297 searches with results (arXiv listing search 173 of 368 sent, web search 93, Semantic Scholar keyword search 17, patents 14), 65 citation-graph walks, 487 abstract records fetched, 136 PDFs converted to text. Per idea: 26 to 47 searches with results (table in the report's summary).
+- Counts from the helper's log at the time of the last commit are in the table "Search effort per idea" of the report's summary (about 300 searches with results, of which Semantic Scholar keyword searches fewer than 20; 65 citation-graph walks; about 490 abstract records; 137 PDFs converted to text; 26 to 47 searches with results per idea).
 
 ## Limits (also in the report)
 
