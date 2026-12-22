@@ -1,0 +1,5 @@
+# Task n2, STAGE 1 (4e7 tokens, n_grad = 6e7, same schedule as the dense reference). Recipe chosen on the dev slice
+# (pilot rounds 1 and 2): relative-position bias x16, hybrid output (64 units of the final read: direct rows at the 64
+# candidates, low-rank tail on demand), straight-through bands (4x on the reads, 2x on the attention mixture and the
+# hidden layer; training only). Restart-safe: run the same command again after a reboot.
+s1_d1024k16     | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=hybrid kf=64 st_read=4 st_out=2 tokens=4e7 n_grad=6e7 eval_every=1e7

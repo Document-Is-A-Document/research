@@ -1,0 +1,2 @@
+# Task n2: final-read width pilot of round 2 (hybrid head; (m+1)*kf = 8,320 scalar products at kf = 128: the dense head's count)
+p2_rb16_hybrid_kf128 | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=hybrid kf=128 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100

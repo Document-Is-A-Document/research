@@ -9,8 +9,8 @@ p2_rb16             | 2 | arm=sparse d=1024 k=16 relb_scale=16 tokens=3.2e6 n_gr
 p2_rb16_kf64        | 2 | arm=sparse d=1024 k=16 relb_scale=16 kf=64 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p2_rb16_st          | 2 | arm=sparse d=1024 k=16 relb_scale=16 st_read=4 st_out=2 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p2_rb16_hybrid_kf64 | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=hybrid kf=64 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
-p2_rb16_lowrank_kf64 | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=lowrank kf=64 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p2_rb16_lr6         | 2 | arm=sparse d=1024 k=16 relb_scale=16 lr=6e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p2_rb16_lowrank_kf64 | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=lowrank kf=64 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p2_d512k32_rb16     | 2 | arm=sparse d=512 k=32 relb_scale=16 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p2_rb16_lowrank     | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=lowrank tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p1_dense_lr6        | 2 | arm=dense d=128 lr=6e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100

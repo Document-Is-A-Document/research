@@ -1,0 +1,2 @@
+# Task n2: learning-rate pilot of round 2 (2 threads), run beside the first stage-1 arm
+p2_rb16_lr6         | 2 | arm=sparse d=1024 k=16 relb_scale=16 lr=6e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
