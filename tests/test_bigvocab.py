@@ -421,7 +421,7 @@ def _class_model(seed, order=4, V=60, d=64, L=2, T=32, m=6, C=8):
     import class_tail as ct
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    train = np.minimum(_zipf(rng, V, 6000), V - 3).astype(np.uint16)
+    train = np.minimum(_zipf(rng, V, 100 * V), V - 3).astype(np.uint16)
     IDX = bv.build_index_n(train, V, order)
     classes = ct.make_classes(np.bincount(train, minlength=V), C)
     model = ct.ClassTailHead(V, d, L, T, m, IDX, classes).eval()
@@ -508,3 +508,32 @@ def test_class_tail_engine_matches_brute_force_greedy(order):
     n = 8 * (T - 5)
     assert 0 < tot[0] < n and 0 < tot[2] < n                             # both branches exercised
     assert tot[1] < tot[0] * model.members.shape[0]                      # the bound prunes: not every class is opened
+
+
+def test_class_tail_engine_when_the_first_leader_loses_and_regains_the_lead():
+    """Regression test for a bug found on the trained 8k model (0.35% of generated tokens): a list token of an
+    opened class overtook the LOWER BOUND of the best head candidate, whose own class was then never opened although
+    its exact probability was the larger one. Many near-balanced positions are needed to hit that case."""
+    import class_tail as ct
+    model, IDX, classes, rng = _class_model(31, V=200, m=16, C=16, T=48)     # the first version of the engine fails here
+    V, T, m = model.V, 48, model.m
+    with torch.no_grad():
+        model.lm.emb.weight.mul_(0.2); model.cls.weight.mul_(1.5); model.a.fill_(0.1); model.off.mul_(0.2)
+    regained = 0
+    for trial in range(30):
+        with torch.no_grad():
+            model.esc.bias.fill_([1.0, 2.0, 3.0][trial % 3])
+        W, heads, ew, eb, a, off, cw, cb = ct.load_class_tail(model.state_dict())
+        prompt = rng.integers(0, V, size=4).astype(np.int64)
+        out, stats = ct.generate_class_tail(prompt, T - 4, m, 0, *W, heads, ew, eb, a, off, *IDX, cw, cb, classes[0], classes[2])
+        x = torch.from_numpy(out[None, :])
+        lp = model.full_distribution(x)[0]
+        am = lp.argmax(-1).numpy()
+        assert (am[3:-1] == out[4:]).all()
+        h, head, cand = model._head(x)
+        bh = cand[0].gather(1, head[0, :, :m].argmax(-1, keepdim=True))[:, 0].numpy()        # best head candidate
+        for t in range(3, T - 1):                                        # the case of the bug: the argmax is the best head
+            if am[t] == bh[t]:                                           # candidate although another token beats its head-only bound
+                p = lp[t].exp(); p[bh[t]] = 0
+                regained += int(p.max() > head[0, t, :m].max().exp())
+    assert regained > 0

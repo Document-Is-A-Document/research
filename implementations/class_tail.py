@@ -226,17 +226,24 @@ def generate_class_tail(prompt, n_new, m, mode, emb, pos, n1w, n1b, qkv, ow, n2w
                     pc[c] = np.exp(pc[c] - cm); tc += pc[c]
                 for c in range(C):
                     pc[c] /= tc; hc[c] = 0.0; opened[c] = 0
+                cb_ = class_of[cand[bi]]                    # class of the first leader (the best head candidate)
+                hb = 0.0                                    # best head probability in that class, the leader excepted
                 for i in range(m):
                     hp[_slot(hk, hs, t, cand[i])] = ph[i]
                     c = class_of[cand[i]]
-                    if i != bi and ph[i] > hc[c]:           # the leader itself does not have to be beaten
+                    if ph[i] > hc[c]:
                         hc[c] = ph[i]
+                    if c == cb_ and i != bi and ph[i] > hb:
+                        hb = ph[i]
                 lb = pb
                 while True:
                     cs, ub = -1, lb
                     for c in range(C):
                         if opened[c] == 0:
-                            u = hc[c] + pe * pc[c]
+                            # while the first leader still leads (its probability is only bounded below by pb), the
+                            # other members of its class are what could beat it; once it has lost the lead its class
+                            # is bounded like any other, so that its exact probability gets computed if it can win
+                            u = (hb if (c == cb_ and best == cand[bi]) else hc[c]) + pe * pc[c]
                             if u > ub:
                                 ub, cs = u, c
                     if cs < 0:
