@@ -288,8 +288,7 @@ Eight worker sessions, each in its own cloud container (4 vCPU, no GPU), ran the
 | Full softmax (gradient on the whole corpus) | 5.898 | 30.9% | 4,497 |
 | Count tier on the 50% index, order 4 / 5 | 5.901 / 5.814 | — | — |
 | Full softmax interpolated with the order-4 / order-5 count tier of the same 50% index (weight from the first half of test) | 5.331 / 5.268 | — | needs the full softmax |
-| Two-level head, m = 64 | 5.334 | 34.6% | 6,509 exact; 12,808 head-only |
-
+| Two-level head, m = 64 (index on the first 50%) | 5.334 | 34.6% | 6,509 exact; 12,808 head-only |
 | Two-level head, m = 64, index on the first 80%, gradient on the last 20% (27 M tokens, seen about twice) | 5.258 | 35.4% | 7,620 exact; 15,327 head-only |
 
 On identical positions (second half of the test set, mixture weight fitted on the first half): two-level 5.474 (50% index) and 5.429 (80% index); full softmax + order-4 / order-5 count tier of the same index 5.442 / 5.387 (50%) and 5.374 / 5.300 (80%); full softmax + order-5 tier of the whole corpus 5.273; full softmax alone 5.976.
