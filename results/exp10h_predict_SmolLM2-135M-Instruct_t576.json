@@ -1225,5 +1225,220 @@
    "head_alone_policy": "head conf>=0.5 k<=16",
    "head_alone_S_test": 1.082550603349751
   }
- ]
+ ],
+ "break_even": {
+  "per_emitted_token_cost_as_fraction_of_head_evaluation": 0.24732323520034014,
+  "rows": [
+   {
+    "alpha": 0.0,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.08027972332638456,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=64",
+      "S_test": 3.544108650434357,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "head tree N=32 + index chain 16",
+      "S_test": 3.0185494508961703,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "head tree N=16 + index chain 16",
+      "S_test": 2.798231082922456,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.5898620953210534,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.2515442313611014,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=16",
+      "S_test": 2.0084592982942726,
+      "index_only_S_test": 2.0084592982942726
+     }
+    ]
+   },
+   {
+    "alpha": 0.01,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.06740398485453625,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=32",
+      "S_test": 2.4362509020503667,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.315317569399312,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.2646159664918017,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.169594927529705,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 1.9270265602185994,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=8",
+      "S_test": 1.8236351067701022,
+      "index_only_S_test": 1.8236351067701022
+     }
+    ]
+   },
+   {
+    "alpha": 0.02,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.05224294664913032,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=6",
+      "S_test": 2.118872197611203,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused tree N=6",
+      "S_test": 2.0598586673724233,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused tree N=6",
+      "S_test": 2.004043281743996,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=4",
+      "S_test": 1.9301145673208682,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused k=4",
+      "S_test": 1.7336783441418118,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=4",
+      "S_test": 1.7228478676441723,
+      "index_only_S_test": 1.7228478676441723
+     }
+    ]
+   },
+   {
+    "alpha": 0.05,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.060188664523593616,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused k=4",
+      "S_test": 1.8815871953853498,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused k=4",
+      "S_test": 1.847574194613256,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused k=4",
+      "S_test": 1.8147690494509532,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=4",
+      "S_test": 1.7525337944904502,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused tree N=3",
+      "S_test": 1.5947192920081836,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=4",
+      "S_test": 1.5567552461082461,
+      "index_only_S_test": 1.5567552461082461
+     }
+    ]
+   },
+   {
+    "alpha": 0.1,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.07475082239761832,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused k=4",
+      "S_test": 1.6156038574591858,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused k=2",
+      "S_test": 1.591732195973281,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused k=2",
+      "S_test": 1.5759804476500126,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=2",
+      "S_test": 1.5453940731800064,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused k=2",
+      "S_test": 1.4603664058279007,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=2",
+      "S_test": 1.4093799720712523,
+      "index_only_S_test": 1.4093799720712523
+     }
+    ]
+   }
+  ]
+ }
 }

@@ -61,7 +61,38 @@ for alpha in (0.0, 0.01, 0.02, 0.05, 0.1):
                         "best_tokens_per_pass_test": POL[best]["test"]["tokens_per_pass"],
                         "head_alone_policy": bh, "head_alone_S_test": S(POL[bh]["test"], alpha, ch, ct, c0)})
             R["table"].append(row)
+# break-even: the largest cost of one head evaluation, as a fraction of a target pass, at which the policy chosen on
+# held-out still uses the head (per-emitted-token cost taken as the measured ratio to the per-evaluation cost)
+ratio_t = (H["fast_1thread_us"]["per_true_position_added"] / H["fast_1thread_us"]["per_drafted_token_total"]) if "fast_1thread_us" in H else 0.0
+if "shortlist4096_1thread_us" in H:
+    ratio_t = H["fast_1thread_us"]["per_true_position_added"] / H["shortlist4096_1thread_us"]["fast_per_drafted_token_total"]
+R["break_even"] = {"per_emitted_token_cost_as_fraction_of_head_evaluation": ratio_t, "rows": []}
+for alpha in (0.0, 0.01, 0.02, 0.05, 0.1):
+    def chosen(r):
+        return max(POL, key=lambda n: S(POL[n]["val"], alpha, 0 if is_index(n) else r, 0 if is_index(n) else r * ratio_t, 1.0))
+    lo, hi = 0.0, 2.0
+    if is_index(chosen(lo)):
+        be = 0.0
+    else:
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if is_index(chosen(mid)):
+                hi = mid
+            else:
+                lo = mid
+        be = lo
+    row = {"alpha": alpha, "break_even_head_evaluation_cost_fraction_of_pass": be, "points": []}
+    for r in (0.0, 0.005, 0.01, 0.02, 0.05, 0.1):
+        n = chosen(r)
+        bi = max((m for m in POL if is_index(m)), key=lambda m: S(POL[m]["val"], alpha, 0, 0, 1.0))
+        row["points"].append({"head_evaluation_cost_fraction_of_pass": r, "policy": n,
+                              "S_test": S(POL[n]["test"], alpha, 0 if is_index(n) else r, 0 if is_index(n) else r * ratio_t, 1.0),
+                              "index_only_S_test": S(POL[bi]["test"], alpha, 0, 0, 1.0)})
+    R["break_even"]["rows"].append(row)
 json.dump(R, open(os.path.join(ROOT, "results", f"exp10h_predict_{name}_{tag}.json"), "w"), indent=1)
+for row in R["break_even"]["rows"]:
+    print("alpha", row["alpha"], "break-even head evaluation cost / pass:", round(row["break_even_head_evaluation_cost_fraction_of_pass"], 4),
+          [(p_["head_evaluation_cost_fraction_of_pass"], p_["policy"], round(p_["S_test"], 2)) for p_ in row["points"]])
 for r in R["table"]:
     if r["c0"].startswith("c_0 = 10") or "cloud" in r["c0"]:
         print(r["alpha"], r["c0"][:22], "|", r["head_cost"][:38], "|", r["best_policy"], round(r["best_S_test"], 3), "| head", r["head_alone_policy"],
