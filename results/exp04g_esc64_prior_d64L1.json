@@ -52,6 +52,56 @@
    "tokens": 12296192,
    "train_bits": 5.743848162730683,
    "seconds": 844.5251045227051
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 5.673343260210175,
+   "seconds": 1113.4330909252167
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 5.658258070289626,
+   "seconds": 1344.2716372013092,
+   "valid_bits": 5.5738651198890174
   }
- ]
+ ],
+ "train_seconds": 1346.0989644527435,
+ "machine": "cloud CPU Xeon 2.1GHz, not target hardware",
+ "prior_scale_a": 0.9577038884162903,
+ "prior_offsets_by_context_order_0_to_3": [
+  -2.923053741455078,
+  -0.31302496790885925,
+  -0.14251497387886047,
+  0.12519057095050812
+ ],
+ "valid": {
+  "bits_per_token": 5.6061608571611075,
+  "perplexity": 48.71049899209678,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7644266486167908,
+  "mean_p_escape": 0.23203496634960175,
+  "top1_acc_exact_greedy": 0.3379039466381073,
+  "top1_acc_head_only_greedy": 0.3378612995147705,
+  "frac_positions_greedy_needs_tail": 0.38931283354759216,
+  "bits_per_byte": 1.3780719534711172,
+  "expected_output_madds_exact_greedy": 208272.046875,
+  "expected_output_madds_sampling": 125813.1484375,
+  "full_softmax_madds": 524288
+ },
+ "test": {
+  "bits_per_token": 5.603217635227238,
+  "perplexity": 48.61122668222433,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.764909565448761,
+  "mean_p_escape": 0.22643715143203735,
+  "top1_acc_exact_greedy": 0.33559998869895935,
+  "top1_acc_head_only_greedy": 0.3355533182621002,
+  "frac_positions_greedy_needs_tail": 0.38052457571029663,
+  "bits_per_byte": 1.3990855716593769,
+  "expected_output_madds_exact_greedy": 203664.46875,
+  "expected_output_madds_sampling": 122878.28125,
+  "full_softmax_madds": 524288
+ }
 }

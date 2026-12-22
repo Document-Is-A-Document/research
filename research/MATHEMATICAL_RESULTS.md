@@ -274,3 +274,87 @@ This is a proper distribution over the vocabulary (an adaptive softmax whose hea
 - A larger head (m = 256) buys 0.06 bit and fewer tail evaluations, but its head costs 4× more and the candidate loop is slower: fewer tokens/s than m = 64 in both modes.
 - Hashed input memory on top of the index makes the model worse (5.605 vs 5.477; training loss was lower, 5.33 vs 5.56 at 16 M tokens): with only 27 M gradient tokens the tables overfit, and the index already supplies what they would learn (consistent with M16).
 - Further variants (m = 16, core sizes L = 0, 1, 4, d = 64) and the worker runs (longer training, d = 256, index-size scaling, context cache) are in the next section when finished.
+
+## M18. What the two-level shortlist model does and does not scale to [MEASURED by parallel worker sessions]
+
+Eight worker sessions, each in its own cloud container (4 vCPU, no GPU), ran the experiments below on 2026-12-21/22; their notes with exact commands are `results/worker_w*_notes.md`. Every timing is a cloud CPU container, NOT the laptop, and containers differ by up to ±20%, so only same-container ratios are compared. Prior art: the head is Bengio et al.'s short list (PRIOR_ART.md 10b); nothing here is claimed as a new idea.
+
+**(a) Run-to-run noise (w4).** Seeds 0 and 1 of the main configuration: 5.477 and 5.482 bits/token (standard deviation 0.004). Differences ≥ 0.03 bit are real at this scale.
+
+**(b) Longer training, d = 128 (w1), 60 M tokens.** Index on the first 50% of the corpus, gradient on the second 50%.
+
+| Model | Test bits/token | Top-1 | tok/s, 1 thread |
+|---|---|---|---|
+| Full softmax (gradient on the whole corpus) | 5.898 | 30.9% | 4,497 |
+| Count tier on the 50% index, order 4 / 5 | 5.901 / 5.814 | — | — |
+| Full softmax interpolated with the order-4 / order-5 count tier of the same 50% index (weight from the first half of test) | 5.331 / 5.268 | — | needs the full softmax |
+| Two-level head, m = 64 | 5.334 | 34.6% | 6,509 exact; 12,808 head-only |
+
+The gap to the full softmax shrank from 0.98 bit (20 M tokens) to 0.56 bit (60 M) because the plain network improved faster (6.46 → 5.90) than the two-level model (5.48 → 5.33). **The two-level head is as good as linear interpolation with the count model it is built on (5.334 vs 5.331) and not better; its advantage is that it gets there without the full-vocabulary product** (1.45× exact, 2.85× head-only in that container).
+
+**(c) Larger core, d = 256, 2 layers, 1.58 M core parameters, 30 M tokens (w2, w3).** Same seed, learning rate and budget for both.
+
+| Model | Test bits/token | Top-1 | tok/s, 1 thread |
+|---|---|---|---|
+| Full softmax, gradient on whole corpus / on second half only | 5.682 / 5.688 | 32.2% | 1,292 |
+| Full softmax interpolated with a 5-gram tier on the whole corpus (second half of test) | 5.175 | — | — |
+| Count tier on the 50% index, order 4 / 5 | 5.901 / 5.814 | — | — |
+| Two-level head, m = 64 / m = 256 (index 50%) | 5.384 / 5.368 | 34.3% | 1,896 / 2,399 exact; 2,859 / 2,711 head-only |
+
+- Restricting gradient data to half the corpus costs the baseline nothing measurable (0.006 bit), so the comparison is clean.
+- The core's contribution over counts grows with the core: 0.43–0.52 bit over the count tier here, against 0.13–0.25 at d = 128.
+- **The speed advantage shrinks as the core grows.** Core cost grows as d², the output product as d: at d = 256 the shortlist is worth 2.2× at most (1,292 → 2,870 tok/s on an existing model) and the two-level model 1.2–1.9× over computing its own tail every time. No output-layer change reaches 10,000 tok/s at this width on one CPU thread.
+
+**(d) Index-size scaling (w4).** d = 128, L = 2, m = 64, 20 M gradient tokens from the last 20% of the corpus; only the index changes, from 3.4 M to 107.8 M tokens (1.5 decades).
+
+| Index tokens | Two-level bits/token | Count tier order 4 | Order 5 | True token in head |
+|---|---|---|---|---|
+| 3.4 M | 6.151 | 7.165 | 7.150 | 66.5% |
+| 13.5 M | 5.921 | 6.537 | 6.508 | 70.6% |
+| 53.9 M | 5.641 | 5.994 | 5.925 | 74.5% |
+| 107.8 M | 5.477 | 5.723 | 5.606 | 76.5% |
+
+Slopes per decade of index: two-level −0.44 (rms residual 0.015), count tier −0.95 (order 4) and −1.01 (order 5). **The two-level model gains half as much per decade as raw counts**: the core supplies what a small index lacks, so the two curves converge (naive extrapolation: they meet near 3×10⁸ tokens). Reaching 3.9 bits/token (the level of SmolLM2-135M on this text, M14) by index growth alone would take 3.6 more decades, about 4×10¹¹ tokens of in-domain text [EXTRAPOLATION, not a measurement; slopes usually flatten]. **A bigger index does not turn the tiny model into a strong one.**
+
+**(e) Core-size ablation (parent session), same index, 20 M tokens, m = 64.**
+
+| Core | Core params | Test bits/token | Top-1 | head-only tok/s (reference engine) |
+|---|---|---|---|---|
+| none (embeddings only, L = 0) | 256 | 6.056 | 31.5% | 169,195 |
+| d = 64, 1 layer | 49,856 | 5.603 | 33.6% | 58,654 |
+| d = 128, 1 layer | 198,016 | 5.508 | 34.1% | 34,214 |
+| d = 128, 2 layers | 395,776 | 5.477 | 34.2% | 11,308 (timed with another job running) |
+| d = 128, 4 layers | 791,296 | 5.485 | 34.3% | 4,448 |
+| Count index alone, greedy from counts | 0 | 5.72 (order-4 tier) | 31.5% | ~2.8 M (lookup path only) |
+
+One layer of width 64 already takes most of what the network adds (0.45 of the 0.58 bit between no core and two layers); more depth adds nothing at this training budget. Other variants: m = 16 gives 5.594 bits; a Kneser–Ney smoothed prior feature instead of the raw share (`prior=2`) gives 5.440 (−0.037, small but above noise).
+
+**(f) Count-model tail: exact decoding with no vocabulary product at all (w9).** Replacing the neural tail by a Kneser–Ney bigram renormalised outside the list costs 0.216 bit at m = 64 (5.692 vs 5.477; the loss is entirely on the 23.5% of positions whose token is in the tail, 12.7 vs 11.8 bits each) and 0.16 bit at m = 256 (5.580). Exact greedy decoding then runs at head-only speed: 12,081 tok/s against 5,910 for the neural tail in the same session (2.0×), and training is 1.7× faster. A unigram tail costs 0.62 bit. Fixing the list mass to the count model's mass instead of learning the escape (Bengio's original form) costs 0.51 bit: the learned escape unit matters.
+
+**(g) Context cache in the head (w6).** Up to 16 of the 64 slots filled with tokens that followed the current token or 2-gram earlier in the 128-token window, plus five cache features with learned scalar weights: 5.321 bits/token (−0.156 vs 5.477); with a recent-token source as well: 5.304. Features only: 5.402; cache candidates without features: 5.404. Final numbers and the seed check are in `results/worker_w6_notes.md`.
+
+**(h) Faster exact engine (w8).** `implementations/tiny_infer_fast.py`: no allocation per token, column-form products, polynomial erf/exp, bucket-directory lookups, and an int8-screened full-vocabulary product with a proven error bound (the selected token is bit-identical to the float32 product's). Same tokens as the reference engine in all 537,600 benchmark tokens and 50 new tests. With random weights of the right shapes: d = 128, 2 layers head-only 69 → 39 µs/token (26,000 tok/s); d = 128, 1 layer 30 → 16 µs (62,000 tok/s); d = 64, 1 layer 14 → 6.2 µs (161,000 tok/s); full softmax at d = 128 273 → 125 µs (2.2×). Timings of the trained models with this engine: `results/exp05e_fast_engine_real_models.json`.
+
+**(i) Matched-quality comparison against published dense models on TinyStories (w7).** Same evaluation bytes for every model (1,891 validation stories, 1.5 MB); bytes/s because tokenizers differ; the published models were re-implemented in the same compiled engine and verified against PyTorch.
+
+| Model | Core / total params | Index | bits/byte | bytes/s, same engine | multiply-adds per byte |
+|---|---|---|---|---|---|
+| Count tier order 5 (200 M tokens) | 0 | 2.65 GB | 0.815 | — | — |
+| TinyStories-1M (published) | 0.40 M / 3.75 M | — | 0.783 | 4,730–4,866 | 865 k |
+| TinyStories-3M (published) | 1.58 M / 8.28 M | — | 0.627 | 2,588–2,590 | 1,918 k |
+| TinyStories-8M / -28M / -33M (published) | 6.3 M / 25 M / 28 M | — | 0.524 / 0.461 / 0.467 | 715 / 242 / 183 | 4.6 M / 12.2 M / 16.0 M |
+| Same core as ours, full softmax, 20 M tokens | 0.40 M / 1.46 M | — | 0.831 | 16,936 | 341 k |
+| **Two-level, d = 128, 2 layers, 20 M tokens** | 0.40 M / 1.46 M | 0.81 GB | **0.735** | 36,799–40,335 exact | 118 k |
+| Two-level, same, 40 M tokens | 0.40 M / 1.46 M | 0.81 GB | 0.701 | 48,201 exact | 119 k |
+| Two-level, d = 256, 2 layers, 20 M tokens | 1.58 M / 3.71 M | 0.81 GB | 0.709 | 9,289–10,497 exact | 421 k |
+
+- **The two-level tiny model, trained for under an hour on a CPU, is better than the published 1M model (0.735 vs 0.783 bits/byte; 0.701 with 40 M tokens) while decoding 7.6–8.5× faster in the same engine (9.9–10.2× for the 40 M-token model, one timing run) and using 7.3× fewer multiply-adds per generated byte.** It does not reach the 3M model (0.627).
+- On this corpus the head covers the true token 93% of the time and exact greedy needs the tail on only 5–9% of tokens, so exact decoding is within 3–19% of head-only speed.
+- **Caveats that bound the claim:** (1) most of the factor is the published models' 50,257-token output layer (89% of the 1M model's arithmetic); a 1M-style core with an 8,192-token output would be about 1.8× ours analytically, not 7.3×, and its quality is unknown. On an equal vocabulary the measured comparison is against our own same-core full-softmax model: 2.2–2.4× faster and 0.096 bits/byte better, with that baseline under-trained. (2) The model carries a 0.81 GB index, 54× the 1M model's weights. (3) Context is 128 tokens against the whole story. (4) One seed; no equal-quality pair, ours sits between the 1M and 3M models. (5) Doubling the training budget beat quadrupling the core.
+- **Level:** Level 1 (≥ 2×) on "decoding speed at equal or better bits/byte than the nearest published dense model on TinyStories": 7.3× in multiply-adds per byte, 7.6–10× measured in the same engine on a cloud CPU. The 10× of Level 2 is touched by one timing run of one configuration and is not claimed.
+
+**Summary of M17–M18.** A count index read through a short-list output layer makes a sub-million-parameter core both better and several times faster, and on an easy corpus that is enough to beat a published 1M-parameter model at 7–10× its speed. The advantage belongs to tiny cores on in-domain text: it shrinks as the core grows (output cost ∝ d, core cost ∝ d²), index growth is worth only 0.44 bit per decade, and the quality reached (1.33–1.37 bits/byte on WikiText-103; between the 1M and 3M models on TinyStories) is far from a model of useful general ability.
+
+## M19. Lossless speculation replicated on SmolLM2-360M [MEASURED by worker w5]
+
+`results/worker_w5_notes.md`, `results/exp03*_SmolLM2-360M-Instruct*.json`. 300 test prompts (23,992 tokens), store of 4,999 prompts (492 k tokens of own answers). Every M15 finding replicates: tokens per pass with own answers + context 1.90 (95% CI 1.80–2.02; the 135M model at a comparable store size: 1.98); own answers accept 1.8× what human answers do (0.398 vs 0.224); scaling +0.150 tokens/pass per decade of store (0.161 for 135M); unverified emission never exact with useful coverage; the real loop reproduced greedy on 100/100 prompts for k = 16 and k = 4 with pass counts equal to the replay. On the cloud CPU the larger model makes speculation worse in wall-clock: 0.88× with the store at k = 16, 1.15× with context only (α ≈ 0.10–0.13 per verified position).
