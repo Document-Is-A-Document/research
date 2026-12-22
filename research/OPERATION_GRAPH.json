@@ -357,365 +357,6 @@
  },
  "runs": [
   {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "evaluate",
-   "triggered_by": "user",
-   "arguments": {
-    "outcome": "supports",
-    "file": "results/worker_r2_notes.md",
-    "note": "finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC",
-    "status": "done",
-    "decisive": false,
-    "id": "IMPL-r2"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "the evidence file"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "node": "IMPL-r2",
-    "status": "done"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "evaluate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "generate",
-   "triggered_by": "user",
-   "arguments": {
-    "type": "implementation",
-    "path": "none",
-    "title": "Worker v1: d=256 mixture comparison, pass-time step, train/eval loss gap",
-    "summary": "Experiment of worker v1 (branch main-io9rgj-v1, session_0173x55wU5guqYxd7TbTcgzL); deadline 16:00 Dec 22 UTC. Brief: experiments/tasks/v1.md.",
-    "status": "running",
-    "classification": "none",
-    "id": "IMPL-v1"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "node": "IMPL-v1"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "validate",
-   "triggered_by": "generate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "propagate",
-   "triggered_by": "generate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "select",
-   "triggered_by": "generate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "render",
-   "triggered_by": "generate",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:38Z",
-   "operation": "generate",
-   "triggered_by": "user",
-   "arguments": {
-    "type": "implementation",
-    "path": "none",
-    "title": "Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification",
-    "summary": "Experiment of worker r3 (branch main-io9rgj-r3, session_0173x55wrckpbBwDL5sggh2e); deadline 15:00 Dec 22 UTC. Brief: experiments/tasks/r3.md.",
-    "status": "running",
-    "classification": "none",
-    "id": "IMPL-r3"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "node": "IMPL-r3"
-   }
-  },
-  {
    "at": "2026-12-22T08:15:38Z",
    "operation": "validate",
    "triggered_by": "generate",
@@ -4916,6 +4557,347 @@
    "at": "2026-12-22T10:16:50Z",
    "operation": "render",
    "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "generate",
+   "triggered_by": "user",
+   "arguments": {
+    "type": "implementation",
+    "path": "A",
+    "title": "Worker m1: speculative cascades with the project's tiny draft models",
+    "summary": "Experiment of worker m1 (branch main-io9rgj-m1, session_0173x55zkPHmfsfpYzDYCZqL); deadline 23:00 Dec 22 UTC. Brief: experiments/tasks/m1.md. Exact speculative sampling, mixture targets and context-dependent weights with two-level draft models against the published 8M / 28M critics; generation judged by a third model.",
+    "status": "running",
+    "classification": "none",
+    "id": "IMPL-m1"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "node": "IMPL-m1"
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "validate",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "propagate",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "select",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE",
+     "A5"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "render",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "edge",
+   "triggered_by": "user",
+   "arguments": {
+    "from": "IMPL-m1",
+    "to": "CI-TINY-DRAFTER",
+    "type": "derived_from"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "from": "IMPL-m1",
+    "to": "CI-TINY-DRAFTER",
+    "type": "derived_from"
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "validate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "propagate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "select",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE",
+     "A5"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "render",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "edge",
+   "triggered_by": "user",
+   "arguments": {
+    "from": "IMPL-m1",
+    "to": "R-M25",
+    "type": "derived_from"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "from": "IMPL-m1",
+    "to": "R-M25",
+    "type": "derived_from"
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "validate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "propagate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "select",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE",
+     "A5"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:23:13Z",
+   "operation": "render",
+   "triggered_by": "edge",
    "arguments": {},
    "reads": [
     "research/RESEARCH_GRAPH.json",

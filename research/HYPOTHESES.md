@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-153 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 20 result, 1 verified_discovery), 219 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+154 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 37 implementation, 9 negative_result, 7 proposition, 5 question, 20 result, 1 verified_discovery), 221 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -161,6 +161,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | CE-M24 | counterexample | C | stands | experimental observation | 6 | M24: bits/byte parity with TinyStories-1M does not carry over to generated text |
 | R-M25 | result | A | stands | experimental observation | 6 | M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy |
 | R-M26 | result | A | stands | experimental observation | 6 | M26: tree-shaped free drafts on SmolLM2: 2.5-2.9 tokens per pass at 16-64 nodes, ceiling near 4 |
+| IMPL-m1 | implementation | A | running | none | 0 | Worker m1: speculative cascades with the project's tiny draft models |
 
 ## Track A — Exact computational acceleration
 
@@ -1545,6 +1546,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Status:** running; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-x1 derived_from A2-REP
 
+### IMPL-m1 — Worker m1: speculative cascades with the project's tiny draft models
+
+- **Type / path:** implementation / A (Exact execution)
+- **Summary:** Experiment of worker m1 (branch main-io9rgj-m1, session_0173x55zkPHmfsfpYzDYCZqL); deadline 23:00 Dec 22 UTC. Brief: experiments/tasks/m1.md. Exact speculative sampling, mixture targets and context-dependent weights with two-level draft models against the published 8M / 28M critics; generation judged by a third model.
+- **Assumptions:** (none stated)
+- **Evidence:** (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Edges:** IMPL-m1 derived_from CI-TINY-DRAFTER; IMPL-m1 derived_from R-M25
+
 
 ## Nodes of type result
 
@@ -1730,7 +1740,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** M25: `results/exp08f_critic_generation_T0.7.json` (EXP-08e/f/g (parent); also results/exp08g_veto_likelihood_3M_28M.json, exp08e_sampling_acceptance_3M_28M.json)
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
-- **Edges:** R-M25 supports A1; R-M25 supports CI-TINY-DRAFTER; R-M25 derived_from BN3
+- **Edges:** R-M25 supports A1; R-M25 supports CI-TINY-DRAFTER; R-M25 derived_from BN3; IMPL-m1 derived_from R-M25
 
 ### R-M26 — M26: tree-shaped free drafts on SmolLM2: 2.5-2.9 tokens per pass at 16-64 nodes, ceiling near 4
 
@@ -2032,7 +2042,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** task brief: `experiments/tasks/p7.md`
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
 - **Selection priors (judgment):** p = 0.35, impact = 4/10, cost = 15.5 container-hours, information gain = 0.5; allocation class existing_generalisation; after propagation p = 0.4025, impact = 4. Basis: judgment of worker c1
-- **Edges:** CI-TINY-DRAFTER derived_from A1; CI-TINY-DRAFTER derived_from ALG-2LEVEL; IMPL-p7 derived_from CI-TINY-DRAFTER; R-M25 supports CI-TINY-DRAFTER
+- **Edges:** CI-TINY-DRAFTER derived_from A1; CI-TINY-DRAFTER derived_from ALG-2LEVEL; IMPL-p7 derived_from CI-TINY-DRAFTER; R-M25 supports CI-TINY-DRAFTER; IMPL-m1 derived_from CI-TINY-DRAFTER
 
 ### CI-BIGVOCAB-COUNTTAIL — Very large vocabulary made free by the short-list head and a count tail
 

@@ -6242,6 +6242,25 @@
      ]
     }
    ]
+  },
+  {
+   "id": "IMPL-m1",
+   "type": "implementation",
+   "path": "A",
+   "title": "Worker m1: speculative cascades with the project's tiny draft models",
+   "summary": "Experiment of worker m1 (branch main-io9rgj-m1, session_0173x55zkPHmfsfpYzDYCZqL); deadline 23:00 Dec 22 UTC. Brief: experiments/tasks/m1.md. Exact speculative sampling, mixture targets and context-dependent weights with two-level draft models against the published 8M / 28M critics; generation judged by a third model.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [],
+   "status": "running",
+   "classification": "none",
+   "stage": 0,
+   "history": [
+    {
+     "at": "2026-12-22T10:23:13Z",
+     "op": "generate"
+    }
+   ]
   }
  ],
  "edges": [
@@ -7339,6 +7358,16 @@
    "from": "R-M26",
    "to": "A1",
    "type": "supports"
+  },
+  {
+   "from": "IMPL-m1",
+   "to": "CI-TINY-DRAFTER",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-m1",
+   "to": "R-M25",
+   "type": "derived_from"
   }
  ]
 }
