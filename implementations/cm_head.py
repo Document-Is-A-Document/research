@@ -39,19 +39,19 @@ from tiny_infer import _key
 from cm_index import LPQ, QMAX, NCB, NTU
 
 NSKIP = 3
-EXPTAB = np.exp(-(np.arange(4096) * 16 + 7.5) / LPQ).astype(np.float64)       # exp(-q / LPQ) for q >> 4
 LOGTAB = np.log1p(np.arange(1024)).astype(np.float32)
 _ILPQ = np.float32(1.0 / LPQ)
 
 # cfg layout (int64 array)
-C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN = range(11)
+C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN, C_TAIL = range(12)
 
 
-def make_cfg(m=64, N=5, cc1=0, cc2=0, cache=0, skip=0, h2bits=16, h3bits=18, cpol=0, cthr=0, cmin=1):
+def make_cfg(m=64, N=5, cc1=0, cc2=0, cache=0, skip=0, h2bits=16, h3bits=18, cpol=0, cthr=0, cmin=1, tail=1):
     """cc1: cache candidates that followed x_t earlier in the window; cc2: further window tokens chosen by cpol
     (0: rarest first, 1: most recent first, 2: most frequent in the window first, skipping tokens whose q(-log p1) is
-    below cthr and stopping below cmin occurrences)."""
-    return np.array([m, N, cc1, cc2, cache, skip, h2bits, h3bits, cpol, cthr, cmin], dtype=np.int64)
+    below cthr and stopping below cmin occurrences). tail: 1 = the order-N count model outside the candidates wherever
+    every candidate's counts are known exactly (else the level-2 model), 0 = always the level-2 model."""
+    return np.array([m, N, cc1, cc2, cache, skip, h2bits, h3bits, cpol, cthr, cmin, tail], dtype=np.int64)
 
 
 def dims(N):
@@ -155,13 +155,113 @@ def cache_push(toks, t, w0, cpol, lq1, wst, wcnt, lastp, prevocc, wlist, wpl, ct
 
 
 @njit(cache=True)
-def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+def _row_counts(ent, j, n, N, cy):
+    """exact counts of the successor in row j of a level-n list: cy[k - 1] for k = 2..N (0 above n)."""
+    for k in range(2, N + 1):
+        if k > n:
+            cy[k - 1] = 0
+        elif k == N:
+            cy[k - 1] = np.int64(ent[j, n]) | (np.int64(ent[j, n + 1]) << 16)
+        elif n == N:
+            cy[k - 1] = ent[j, n + 2 + (n - 1 - k)]
+        else:
+            cy[k - 1] = ent[j, n + (n - k)]
+
+
+@njit(cache=True)
+def _pN(cy, p1w, N, wk, Dk):
+    """exact level-N Kneser-Ney probability of a token from its exact counts cy[k - 1] (k = 2..N), its unigram
+    probability and the statistics of the current contexts (wk: per order lo, hi, -, -, T)."""
+    p = p1w
+    for k in range(2, N + 1):
+        if wk[1, k] > wk[0, k]:
+            c = np.float64(cy[k - 1])
+            d = Dk[k]
+            p = ((c - d if c > 0 else 0.0) + d * np.float64(wk[1, k] - wk[0, k]) * p) / np.float64(wk[4, k])
+    return p
+
+
+@njit(cache=True)
+def tail_target(ttype, y, xt, ntr, N, ents, wk, p1, T2, U2, C2, Dk, cy):
+    """probability of the token y (not a candidate) under the tail distribution of this position (not yet divided
+    by the tail mass). ttype 1: the order-N model; y is looked for in the unread part of the list that filled the
+    candidate set, then in the shorter contexts' lists. ttype 0: the level-2 model."""
+    if ttype == 0:
+        t2 = T2[xt]
+        if t2 > 0:
+            c = np.float64(C2[xt, y]) - Dk[2]
+            if c < 0:
+                c = 0.0
+            return (c + Dk[2] * U2[xt] * p1[y]) / t2
+        return p1[y]
+    for k in range(2, N + 1):
+        cy[k - 1] = 0
+    found = False
+    for n in range(ntr, 2, -1):
+        ent = ents[n - 2]
+        j = wk[5, n] if n == ntr else wk[0, n]
+        hi = wk[1, n]
+        while j < hi:
+            if ent[j, 0] == y:
+                _row_counts(ent, j, n, N, cy)
+                found = True
+                break
+            j += 1
+        if found:
+            break
+    if not found and T2[xt] > 0:
+        cy[1] = C2[xt, y]
+    return _pN(cy, p1[y], N, wk, Dk)
+
+
+@njit(cache=True)
+def tail_best(ttype, xt, ntr, N, ents, wk, uni, p1, Dk, top, topq, stamp, sid, cy):
+    """(most probable token outside the candidate set under the tail distribution, that probability before the
+    division by the tail mass). ttype 0: first entry of top[x_t] that is not a candidate. ttype 1: the best of the
+    first non-candidate entry of each list from the one that filled the set down to level 2, and the first
+    non-candidate unigram (each list is in order of its own level's probability; see the notes for the proof)."""
+    if ttype == 0:
+        for i in range(top.shape[1]):
+            w = top[xt, i]
+            if stamp[w] != sid:
+                return np.int64(w), topq[xt, i]
+        return np.int64(-1), 0.0
+    bw = np.int64(-1); bp = -1.0
+    for n in range(ntr, 1, -1):
+        ent = ents[n - 2]
+        j = wk[5, n] if n == ntr else wk[0, n]
+        hi = wk[1, n]
+        while j < hi:
+            w = np.int64(ent[j, 0])
+            if stamp[w] != sid:
+                _row_counts(ent, j, n, N, cy)
+                p = _pN(cy, p1[w], N, wk, Dk)
+                if p > bp or (p == bp and w < bw):
+                    bp = p; bw = w
+                break
+            j += 1
+    for i in range(uni.shape[0]):
+        w = np.int64(uni[i])
+        if stamp[w] != sid:
+            for k in range(2, N + 1):
+                cy[k - 1] = 0
+            p = _pN(cy, p1[w], N, wk, Dk)
+            if p > bp or (p == bp and w < bw):
+                bp = p; bw = w
+            break
+    return bw, bp
+
+
+@njit(cache=True)
+def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
                 sk_first, sk_keys, sk_ent, sk_dir,
                 stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
-                cand, disc, lq, cb, c2, src, X, codes, sel, escf, out):
+                cand, disc, lq, cnt, src, X, codes, sel, escf, out):
     """Candidates, mixer inputs and tail mass for the token after position t, from toks[w0..t] only.
-    y >= 0: also the target slot (out[2]; m = ESCAPE) and, for a tail target, out[3] = log(q2(y) / Z2).
-    out[0] = Z2 (tail mass of the level-2 count model), out[1] = n_tr (order of the list that filled S; 1 = none)."""
+    y >= 0: also the target slot (out[2]; m = ESCAPE) and, for a tail target, out[3] = log(q(y) / Z).
+    out[0] = Z (mass of the tail distribution outside the candidates), out[1] = n_tr (order of the list that filled
+    the candidate set; 1 = none), out[4] = tail type (1: order-N count model, 0: level-2 count model).
+    wk [6, 8] per order n: first entry, end, q(-log backoff), tu code, T, index of the first unread entry."""
     m = cfg[C_M]; N = cfg[C_N]
     ctr[0] += 1
     sid = ctr[0]; wid = ctr[1]
@@ -218,7 +318,7 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
     h2 = np.uint64(0); h3 = np.uint64(0)
     for n in range(N, 1, -1):
         L = n - 1
-        wk[0, n] = 0; wk[1, n] = 0; wk[2, n] = 0; wk[3, n] = 0
+        wk[0, n] = 0; wk[1, n] = 0; wk[2, n] = 0; wk[3, n] = 0; wk[4, n] = 0; wk[5, n] = 0
         if t - L + 1 >= w0:
             q = _key(toks, t, L)
             if L == 2:
@@ -231,8 +331,8 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
             i = _find(keys[n - 2], drs[n - 2], shifts[n - 2], q)
             if i >= 0:
                 mt = metas[n - 2]
-                wk[0, n] = mt[i, 0]; wk[1, n] = mt[i + 1, 0]
-                pk = np.int64(mt[i, 1])
+                wk[0, n] = mt[i, 0]; wk[1, n] = mt[i + 1, 0]; wk[4, n] = mt[i, 1]
+                pk = np.int64(mt[i, 2])
                 wk[2, n] = pk & 0xFFFF; wk[3, n] = pk >> 16
     if N < 3 and t - 1 >= w0:
         h2 = _key(toks, t, 2)
@@ -261,33 +361,32 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
                 fill = disc[s] == 0
             if fill:
                 disc[s] = n
-                nib = np.int64(ent[j, n])
-                for k in range(2, N + 1):
-                    if k <= n:
-                        lq[s, k - 1] = ent[j, 1 + n - k]
-                        cb[s, k - 1] = (nib >> (4 * (k - 2))) & 15
-                    else:
-                        cb[s, k - 1] = 0
-                c2[s] = np.int64(ent[j, n + 1]) | (np.int64(ent[j, n + 2]) << 16)
+                for k in range(2, n + 1):
+                    lq[s, k - 1] = ent[j, 1 + n - k]
+                _row_counts(ent, j, n, N, cnt[s])
             j += 1
+        wk[5, n] = j
         if full:
             ntr = n
             break
-    # ---- cache candidates that the scan did not meet: exact level-2 statistics from the dense table
+    # ---- cache candidates that the scan did not meet: exact level-2 statistics from the dense table; their counts
+    #      at the levels 3..n_tr are then unknown when a list of level >= 3 was not read to its end
     t2 = T2[xt]; u2 = U2[xt]
+    D2 = Dk[2]
+    unres = 0
     for s in range(c0):
         if disc[s] == 0:
+            unres += 1
             w = cand[s]
-            cnt = np.int64(C2[xt, w]) if t2 > 0 else np.int64(0)
-            c2[s] = cnt
+            cn2 = np.int64(C2[xt, w]) if t2 > 0 else np.int64(0)
             for k in range(2, N + 1):
-                cb[s, k - 1] = 0
-            if cnt > 0:
+                cnt[s, k - 1] = 0
+            cnt[s, 1] = cn2
+            if cn2 > 0:
                 disc[s] = 2
-                pp = (cnt - D2 + D2 * u2 * p1[w]) / t2
+                pp = (cn2 - D2 + D2 * u2 * p1[w]) / t2
                 v = np.int64(-np.log(pp) * LPQ + 0.5)
                 lq[s, 1] = v if v < QMAX else QMAX
-                cb[s, 1] = _cbucket(cnt)
             else:
                 disc[s] = 1
     # ---- unigram fill (only reached when every list was consumed: these tokens have no count at any level >= 2)
@@ -296,12 +395,12 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
         w = uni[i]
         i += 1
         if stamp[w] != sid:
-            stamp[w] = sid; slot_of[w] = c; cand[c] = w; src[c] = 0; disc[c] = 1; c2[c] = 0
+            stamp[w] = sid; slot_of[w] = c; cand[c] = w; src[c] = 0; disc[c] = 1
             for k in range(2, N + 1):
-                cb[c, k - 1] = 0
+                cnt[c, k - 1] = 0
             c += 1
-    # ---- level log probabilities above the discovery order (backoff), inputs, codes, tail mass
-    sc2 = np.int64(0); npos = 0; sp1 = 0.0; qn = 0.0
+    # ---- level log probabilities above the discovery order (backoff), inputs, codes, sums for the tail mass
+    sp1 = 0.0
     for s in range(m):
         w = cand[s]; d = disc[s]
         lq[s, 0] = lq1[w]
@@ -328,23 +427,36 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
             codes[s, N + 2 + k] = 0
         codes[s, 0] = w
         for k in range(2, N + 1):
-            codes[s, k - 1] = wk[3, k] * 16 + cb[s, k - 1]
-        codes[s, N] = d * 16 + (cb[s, d - 1] if d >= 2 else 0)
+            codes[s, k - 1] = wk[3, k] * 16 + _cbucket(cnt[s, k - 1])
+        codes[s, N] = d * 16 + (_cbucket(cnt[s, d - 1]) if d >= 2 else 0)
         codes[s, N + 1] = dc + 9 * src[s]
-        if c2[s] > 0:
-            sc2 += c2[s]; npos += 1
         sp1 += p1[w]
-        qn += exptab[lq[s, N - 1] >> 4]
     if cfg[C_SKIP] != 0:
         _skip_features(toks, t, w0, N, sk_first, sk_keys, sk_ent, sk_dir, stamp, sid, slot_of, X, codes)
-    if t2 > 0:
-        Z2 = ((t2 - sc2) - D2 * (u2 - npos)) / t2 + (D2 * u2 / t2) * (1.0 - sp1)
-    else:
-        Z2 = 1.0 - sp1
-    out[0] = Z2; out[1] = ntr; out[4] = qn
-    escf[0] = np.log(Z2)
-    r = 1.0 - qn
-    escf[1] = np.log(r if r > 1e-6 else 1e-6)
+    # ---- tail mass: sum over the tokens outside the candidate set of the tail distribution, from exact counts
+    ttype = 1 if (cfg[C_TAIL] != 0 and not (ntr >= 3 and unres > 0)) else 0
+    Z1 = 1.0 - sp1
+    Z = Z1
+    if ttype == 1:
+        for k in range(2, N + 1):
+            if wk[1, k] > wk[0, k]:
+                sc = np.int64(0); npos = 0
+                for s in range(m):
+                    ck_ = cnt[s, k - 1]
+                    if ck_ > 0:
+                        sc += ck_; npos += 1
+                T = np.float64(wk[4, k]); U = np.float64(wk[1, k] - wk[0, k])
+                Z = ((T - sc) - Dk[k] * (U - npos)) / T + (Dk[k] * U / T) * Z
+    elif t2 > 0:
+        sc = np.int64(0); npos = 0
+        for s in range(m):
+            ck_ = cnt[s, 1]
+            if ck_ > 0:
+                sc += ck_; npos += 1
+        Z = ((t2 - sc) - D2 * (u2 - npos)) / t2 + (D2 * u2 / t2) * Z1
+    out[0] = Z; out[1] = ntr; out[4] = ttype
+    escf[0] = np.log(Z)
+    escf[1] = np.log(Z1)
     for k in range(2, N + 1):
         escf[k] = -np.float32(wk[2, k]) * _ILPQ
         sel[3 + k - 2] = wk[3, k]
@@ -361,14 +473,7 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
             out[2] = slot_of[y]; out[3] = 0.0
         else:
             out[2] = m
-            if t2 > 0:
-                cy = np.float64(C2[xt, y]) - D2
-                if cy < 0:
-                    cy = 0.0
-                q2y = (cy + D2 * u2 * p1[y]) / t2
-            else:
-                q2y = p1[y]
-            out[3] = np.log(q2y) - np.log(Z2)
+            out[3] = np.log(tail_target(ttype, y, xt, ntr, N, ents, wk, p1, T2, U2, C2, Dk, lq[m])) - np.log(Z)
 
 
 @njit(cache=True)
@@ -423,12 +528,48 @@ NO_SKIP = (tuple(np.zeros(2, dtype=np.uint32) for _ in range(NSKIP)), tuple(np.z
            tuple(np.zeros((1, 2), dtype=np.uint16) for _ in range(NSKIP)), tuple(np.zeros(2, dtype=np.uint32) for _ in range(NSKIP)))
 
 
+@njit(cache=True)
+def dense_tail(toks, t, w0, ttype, N, keys, metas, ents, drs, shifts, p1, T2, U2, Dk, C2, out):
+    """Reference (slow, independent of the candidate machinery): the tail distribution of the position over the WHOLE
+    vocabulary, out[w] = p_N(w | toks[..t]) for ttype 1 (the Kneser-Ney model, by the dense level recursion) or the
+    level-2 model for ttype 0. For tests and for checking the decoder."""
+    V = p1.shape[0]
+    xt = toks[t]
+    for w in range(V):
+        out[w] = p1[w]
+    if ttype == 0:
+        if T2[xt] > 0:
+            for w in range(V):
+                c = np.float64(C2[xt, w]) - Dk[2]
+                out[w] = ((c if c > 0 else 0.0) + Dk[2] * U2[xt] * p1[w]) / T2[xt]
+        return
+    for n in range(2, N + 1):
+        L = n - 1
+        if t - L + 1 < w0:
+            break
+        i = _find(keys[n - 2], drs[n - 2], shifts[n - 2], _key(toks, t, L))
+        if i < 0:
+            continue
+        mt = metas[n - 2]; ent = ents[n - 2]
+        lo = np.int64(mt[i, 0]); hi = np.int64(mt[i + 1, 0])
+        T = np.float64(mt[i, 1]); U = np.float64(hi - lo)
+        d = Dk[n]
+        for w in range(V):
+            out[w] = d * U * out[w] / T
+        for j in range(lo, hi):
+            if n == N:
+                c = np.float64(np.int64(ent[j, n]) | (np.int64(ent[j, n + 1]) << 16))
+            else:
+                c = np.float64(ent[j, n])
+            out[ent[j, 0]] += (c - d) / T
+
+
 @njit(parallel=True, cache=True)
-def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
              sk_first, sk_keys, sk_ent, sk_dir, top, topq, Xb, codesb, selb, escfb, candb, tgtb, auxb):
     """Windows arr[s : s + T + 1] for s in starts; position p of a window (token index s + p) predicts arr[s + p + 1]
     from arr[s .. s + p]; positions p >= score_from are written to the output arrays [B, T - score_from, ...].
-    auxb[b, i] = (Z2, n_tr, log(q2(y) / Z2) for a tail target else 0, sum_S p_N, best tail token, log q2 of it)."""
+    auxb[b, i] = (Z, n_tr, log(q(y) / Z) for a tail target else 0, tail type, best tail token, log q of it)."""
     B = starts.shape[0]
     m = cfg[C_M]; N = cfg[C_N]
     V = lq1.shape[0]
@@ -438,9 +579,9 @@ def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, un
         stamp = np.zeros(V, dtype=np.int64); slot_of = np.zeros(V, dtype=np.int32); wst = np.zeros(V, dtype=np.int64)
         wcnt = np.zeros(V, dtype=np.int32); lastp = np.zeros(V, dtype=np.int32); prevocc = np.zeros(T + 1, dtype=np.int32)
         wlist = np.zeros(T + 1, dtype=np.int32); fst = np.zeros(V, dtype=np.int64); fc1 = np.zeros(V, dtype=np.int32)
-        fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((4, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
-        disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m, N), dtype=np.int64); cb = np.zeros((m, N), dtype=np.int64)
-        c2 = np.zeros(m, dtype=np.int64); src = np.zeros(m, dtype=np.int32); out = np.zeros(8, dtype=np.float64)
+        fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((6, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
+        disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m + 1, N), dtype=np.int64); cnt = np.zeros((m, N), dtype=np.int64)
+        src = np.zeros(m, dtype=np.int32); out = np.zeros(8, dtype=np.float64)
         wpl = np.zeros(V, dtype=np.int32)
         cache_reset(ctr)
         for p in range(T):
@@ -450,19 +591,14 @@ def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, un
             if p < score_from:
                 continue
             i = p - score_from
-            cm_position(arr, t, s0, arr[t + 1], cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+            cm_position(arr, t, s0, arr[t + 1], cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
                         sk_first, sk_keys, sk_ent, sk_dir,
                         stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
-                        candb[b, i], disc, lq, cb, c2, src, Xb[b, i], codesb[b, i], selb[b, i], escfb[b, i], out)
+                        candb[b, i], disc, lq, cnt, src, Xb[b, i], codesb[b, i], selb[b, i], escfb[b, i], out)
             tgtb[b, i] = np.int64(out[2])
             auxb[b, i, 0] = out[0]; auxb[b, i, 1] = out[1]; auxb[b, i, 2] = out[3]; auxb[b, i, 3] = out[4]
-            xt = arr[t]
-            sid = ctr[0]
-            for j in range(top.shape[1]):                   # the best tail token: first entry of top[x_t] outside S
-                w = top[xt, j]
-                if stamp[w] != sid:
-                    auxb[b, i, 4] = w; auxb[b, i, 5] = np.log(topq[xt, j])
-                    break
+            bw, bp = tail_best(np.int64(out[4]), arr[t], np.int64(out[1]), N, ents, wk, uni, p1, Dk, top, topq, stamp, ctr[0], lq[m])
+            auxb[b, i, 4] = bw; auxb[b, i, 5] = np.log(bp)
 
 
 class Features:
@@ -475,8 +611,8 @@ class Features:
         assert self.N == idx["N"], "the mixer's top order must be the index's order (p_N is the model probability)"
         self.L = pack_levels(idx)
         self.tab = (np.ascontiguousarray(idx["uni"]), np.ascontiguousarray(idx["lq1"]), np.ascontiguousarray(idx["p1"]),
-                    np.ascontiguousarray(idx["T2"]), np.ascontiguousarray(idx["U2"]), float(idx["D"][2]),
-                    np.ascontiguousarray(idx["C2"]), EXPTAB, LOGTAB)
+                    np.ascontiguousarray(idx["T2"]), np.ascontiguousarray(idx["U2"]), np.array(idx["D"], dtype=np.float64),
+                    np.ascontiguousarray(idx["C2"]), LOGTAB)
         self.top, self.topq = np.ascontiguousarray(idx["top"]), np.ascontiguousarray(idx["topq"])
         assert self.top.shape[1] >= min(self.m + 1, self.V), "the tail's top list must be longer than the candidate set"
         self.skip = skip if skip is not None else NO_SKIP
@@ -496,6 +632,13 @@ class Features:
         cm_batch(arr, np.asarray(starts, dtype=np.int64), T, score_from, *self.args(), self.top, self.topq,
                  o["X"], o["codes"], o["sel"], o["escf"], o["cand"], o["tgt"], o["aux"])
         return o
+
+    def dense_tail(self, toks, t, w0, ttype):
+        """reference tail distribution over the whole vocabulary at position t (see dense_tail)."""
+        out = np.zeros(self.V, dtype=np.float64)
+        dense_tail(np.asarray(toks, dtype=np.int64), t, w0, ttype, self.N, *self.L[:5], self.tab[2], self.tab[3], self.tab[4],
+                   self.tab[5], self.tab[6], out)
+        return out
 
 
 # --------------------------------------------------------------------------------------------- the mixer
@@ -526,8 +669,8 @@ class CMHead(nn.Module):
         emb = lambda n, d, sparse=False: nn.Embedding(n, d, sparse=sparse)
         self.w0 = nn.Parameter(torch.zeros(F)); self.u0 = nn.Parameter(torch.zeros(FE + 1))
         with torch.no_grad():
-            self.w0[N - 1] = 1.0                       # start as the count model: z = log p_N, e = log(1 - sum_S p_N)
-            self.u0[1] = 1.0
+            self.w0[N - 1] = 1.0                       # start as the count model: z = log p_N(w), e = log(tail mass)
+            self.u0[0] = 1.0
         self.Wtok, self.Utok = emb(V, F, True), emb(V, FE + 1, True)
         self.Wh2, self.Uh2 = emb(1 << h2bits, F, True), emb(1 << h2bits, FE + 1, True)
         self.Wh3, self.Uh3 = emb(1 << h3bits, F, True), emb(1 << h3bits, FE + 1, True)
@@ -678,3 +821,59 @@ def export_weights(model):
          "R": g(model.R) * float(model.bias_rank),
          "G": (g(model.V2.weight) + 1.0) if model.layers == 2 else np.ones(((N + 1) * NTU, 2 * model.n_fam))}
     return {k: np.ascontiguousarray(v) for k, v in W.items()}
+
+
+def reference_greedy(model, feat, idx, toks, P):
+    """exact greedy token of the PyTorch reference model at every generated position of toks (teacher forced along
+    toks; the first P tokens are the prompt). The best tail token is found by brute force over the vocabulary from the
+    dense reference tail distribution (Features.dense_tail). Returns a list of
+    (head-only token, exact token, |log P(best tail token) - log P(best candidate)|, log P(best tail token), tail type)."""
+    n = len(toks)
+    arr = np.concatenate([np.asarray(toks, dtype=np.int64), [0]])
+    b = feat.batch(arr, np.array([0]), n, P - 1)
+    with torch.no_grad():
+        r = model.logp(b)
+    out = []
+    for i in range(n - P + 1):
+        cand = b["cand"][0, i]
+        ttype = int(b["aux"][0, i, 3])
+        q = feat.dense_tail(arr, P - 1 + i, 0, ttype)
+        q[cand] = -1
+        tt = int(np.argmax(q))
+        ptail = float(r["lesc"][i]) + np.log(q[tt]) - np.log(b["aux"][0, i, 0])
+        bh = float(r["best_head_lp"][i])
+        out.append((int(r["head_tok"][i]), tt if ptail > bh else int(r["head_tok"][i]), abs(ptail - bh), ptail, ttype))
+    return out
+
+
+def reference_check(model, feat, idx, toks, P, head_only=False):
+    """number of generated positions of toks (a compiled decoder's output, prompt = first P tokens) whose token is NOT
+    the PyTorch reference model's greedy token. A position passes when the token equals the reference token, when the
+    best tail token and the best candidate are tied within 1e-9 nat, or when the emitted tail token has the same tail
+    probability as the brute-force maximum within 1e-12 (an exact tie between two tail tokens)."""
+    n = len(toks)
+    arr = np.concatenate([np.asarray(toks, dtype=np.int64), [0]])
+    b = feat.batch(arr, np.array([0]), n, P - 1)
+    with torch.no_grad():
+        r = model.logp(b)
+    bad = 0
+    for i in range(n - P):
+        tok = int(toks[P + i])
+        ht = int(r["head_tok"][i])
+        if head_only:
+            bad += int(tok != ht)
+            continue
+        cand = b["cand"][0, i]
+        q = feat.dense_tail(arr, P - 1 + i, 0, int(b["aux"][0, i, 3]))
+        qs = q.copy()
+        qs[cand] = -1
+        tt = int(np.argmax(qs))
+        ptail = float(r["lesc"][i]) + np.log(qs[tt]) - np.log(b["aux"][0, i, 0])
+        bh = float(r["best_head_lp"][i])
+        ref = tt if ptail > bh else ht
+        if tok == ref or abs(ptail - bh) < 1e-9:
+            continue
+        if ptail > bh and tok not in cand.tolist() and q[tok] >= qs[tt] * (1 - 1e-12):
+            continue
+        bad += 1
+    return bad

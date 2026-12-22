@@ -24,7 +24,7 @@ import cm_train as cmt  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(data="wt103", N=5, m=64, tokens=2e7, index_frac=0.8, grad_from=-1.0, n_index=2e8, n_grad=6e7, T=128, cache=0, cc1=0, cc2=0,
-         cpol=0, cthr=0, cmin=1, skip=0, use="tok,h2,tu,ntr,candw", layers=1, h2bits=16, h3bits=18, bias_tok=1, bias_rank=1, lr=0.02, acc0=1.0,
+         cpol=0, cthr=0, cmin=1, tail=1, skip=0, use="tok,h2,tu,ntr,candw", layers=1, h2bits=16, h3bits=18, bias_tok=1, bias_rank=1, lr=0.02, acc0=1.0,
          lr_final=1.0, seed=0, eval_only=0, valid_every=20, chunk=1024, machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -43,7 +43,7 @@ if int(A["skip"]):
     import cm_skip
     skip = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
 cfg = ch.make_cfg(m=M_, N=N, cc1=int(A["cc1"]), cc2=int(A["cc2"]), cache=int(A["cache"]), skip=int(A["skip"]),
-                  h2bits=int(A["h2bits"]), h3bits=int(A["h3bits"]), cpol=int(A["cpol"]), cthr=int(A["cthr"]), cmin=int(A["cmin"]))
+                  h2bits=int(A["h2bits"]), h3bits=int(A["h3bits"]), cpol=int(A["cpol"]), cthr=int(A["cthr"]), cmin=int(A["cmin"]), tail=int(A["tail"]))
 feat = ch.Features(idx, cfg, skip)
 USE = tuple(u for u in A["use"].split(",") if u)
 fl = cmt.make_flags(use=USE, layers=int(A["layers"]), skip=bool(int(A["skip"])), bias_tok=bool(int(A["bias_tok"])),
@@ -52,7 +52,7 @@ W = cmt.init_weights(V, M_, N, int(A["h2bits"]), int(A["h3bits"]))
 AC = cmt.init_acc(W, float(A["acc0"]))
 print("index loaded", round(time.time() - t0), "s", round(ci.index_bytes(idx) / 1e9, 2), "GB", flush=True)
 BITS = 1.0 / math.log(2)
-SKEYS = ("lp", "in_head", "pesc", "head_ok", "exact_ok", "need_tail", "tail_emitted", "ntr")
+SKEYS = ("lp", "in_head", "pesc", "head_ok", "exact_ok", "need_tail", "tail_emitted", "ntr", "ttype")
 
 
 def eval_groups(name, n_tok):
@@ -89,7 +89,8 @@ def summarise(c, sel=None):
           "top1_acc_exact_greedy": float(c["exact_ok"][s].mean()), "top1_acc_head_only_greedy": float(c["head_ok"][s].mean()),
           "frac_positions_tail_compared": float(c["need_tail"][s].mean()), "frac_positions_tail_token_is_argmax": float(c["tail_emitted"][s].mean()),
           "bits_per_position_true_token_in_head": float(-lp[ih].mean() * BITS) if ih.any() else None,
-          "bits_per_position_true_token_in_tail": float(-lp[~ih].mean() * BITS) if (~ih).any() else None}
+          "bits_per_position_true_token_in_tail": float(-lp[~ih].mean() * BITS) if (~ih).any() else None,
+          "frac_positions_with_order_N_tail": float(c["ttype"][s].mean())}
     return R_
 
 

@@ -11,12 +11,12 @@ cm_infer.cm_generate and can be loaded into the PyTorch reference model (cm_head
   fl = make_flags(use=("tok", "h2", "tu", "ntr", "candw"), layers=1, skip=False, bias_tok=True, bias_rank=True)
   stats = run_pass(1, arr, starts, T, score_from, feat, W, fl, AC, lr)          # train; AC = init_acc(W, acc0)
   stats = run_pass(0, arr, starts, T, score_from, feat, W, fl)                 # evaluate
-stats [n_scored, 8]: log P(y) (nat), y in head, P(ESC), head argmax == y, exact argmax == y, tail compared,
-                     tail token is the argmax, n_tr.
+stats [n_scored, 9]: log P(y) (nat), y in head, P(ESC), head argmax == y, exact argmax == y, tail compared,
+                     tail token is the argmax, n_tr, tail type (1 = order-N count model, 0 = level-2 count model).
 """
 import numpy as np
 from numba import njit
-from cm_head import cm_position, cache_push, cache_reset, NSKIP, C_M, C_N, C_CACHE, C_CPOL, dims
+from cm_head import cm_position, cache_push, cache_reset, tail_best, NSKIP, C_M, C_N, C_CACHE, C_CPOL, dims
 from cm_infer import position_weights, score_candidates
 from cm_index import NTU
 
@@ -38,8 +38,8 @@ def init_weights(V, m, N, h2bits=16, h3bits=18):
          "Wh3": z(1 << h3bits, F), "Uh3": z(1 << h3bits, FE + 1), "Wtu": z(N - 1, NTU, F), "Utu": z(N - 1, NTU, FE + 1),
          "Wntr": z(N + 1, F), "Untr": z(N + 1, FE + 1), "Wc": z((N + 1) * 16, F), "Btok": z(V), "A": z(N - 1, NTU * 16),
          "Bd": z((N + 1) * 16), "Bc": z(27), "Bs": z(NSKIP, 8), "R": z(m), "G": np.ones(((N + 1) * NTU, 2 * nf)), "Wcw": z(V, 3)}
-    W["w0"][N - 1] = 1.0          # start as the count model: z = log p_N(w), e = log(1 - sum_S p_N)
-    W["u0"][1] = 1.0
+    W["w0"][N - 1] = 1.0          # start as the count model: z = log p_N(w), e = log(mass outside the candidates)
+    W["u0"][0] = 1.0
     return W
 
 
@@ -108,7 +108,7 @@ def _dotv(a, b):
 
 
 @njit(cache=True)
-def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
               sk_first, sk_keys, sk_ent, sk_dir, top, topq, fl,
               w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, Wc, Btok, A, Bd, Bc, Bs, R, G, Wcw,
               a_w0, a_u0, a_Wtok, a_Utok, a_Wh2, a_Uh2, a_Wh3, a_Uh3, a_Wtu, a_Utu, a_Wntr, a_Untr, a_Wc, a_Btok, a_A, a_Bd,
@@ -120,10 +120,10 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
     stamp = np.zeros(V, dtype=np.int64); slot_of = np.zeros(V, dtype=np.int32); wst = np.zeros(V, dtype=np.int64)
     wcnt = np.zeros(V, dtype=np.int32); lastp = np.zeros(V, dtype=np.int32); prevocc = np.zeros(T + 1, dtype=np.int32)
     wlist = np.zeros(T + 1, dtype=np.int32); fst = np.zeros(V, dtype=np.int64); fc1 = np.zeros(V, dtype=np.int32)
-    fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((4, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
+    fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((6, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
     wpl = np.zeros(V, dtype=np.int32)
-    cand = np.zeros(m, dtype=np.int32); disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m, N), dtype=np.int64)
-    cb = np.zeros((m, N), dtype=np.int64); c2 = np.zeros(m, dtype=np.int64); src = np.zeros(m, dtype=np.int32)
+    cand = np.zeros(m, dtype=np.int32); disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m + 1, N), dtype=np.int64)
+    cnt = np.zeros((m, N), dtype=np.int64); src = np.zeros(m, dtype=np.int32)
     X = np.zeros((m, F), dtype=np.float32); codes = np.zeros((m, NC), dtype=np.int32); sel = np.zeros(NS, dtype=np.int32)
     escf = np.zeros(FE, dtype=np.float32); out = np.zeros(8, dtype=np.float64)
     wpos = np.zeros(F, dtype=np.float64); upos = np.zeros(FE + 1, dtype=np.float64); z = np.zeros(m, dtype=np.float64)
@@ -132,7 +132,6 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
     use_cache = cfg[C_CACHE] != 0
     candw = fl[5] != 0
     gate = fl[6] != 0
-    K = top.shape[1]
     row = 0
     gw = 0.0; gu = 0.0
     for b in range(starts.shape[0]):
@@ -145,10 +144,10 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
             if p < score_from:
                 continue
             y = arr[t + 1]
-            cm_position(arr, t, s0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+            cm_position(arr, t, s0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
                         sk_first, sk_keys, sk_ent, sk_dir,
                         stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
-                        cand, disc, lq, cb, c2, src, X, codes, sel, escf, out)
+                        cand, disc, lq, cnt, src, X, codes, sel, escf, out)
             position_weights(sel, N, fl, w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, G, wpos, upos)
             bs = score_candidates(m, N, fl, use_cache, X, codes, wpos, Wc, Btok, A, Bd, Bc, Bs, R, Wcw, z)
             e = upos[FE]
@@ -164,16 +163,13 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
             # ---- statistics
             xt = arr[t]
             sid = ctr[0]
-            head_tok = cand[bs]
+            head_tok = np.int64(cand[bs])
             exact_tok = head_tok
             need = e > z[bs]
             if need:
-                for i in range(K):
-                    w = top[xt, i]
-                    if stamp[w] != sid:
-                        if e + np.log(topq[xt, i]) - np.log(out[0]) > z[bs]:
-                            exact_tok = w
-                        break
+                bw, bp = tail_best(np.int64(out[4]), xt, np.int64(out[1]), N, ents, wk, uni, p1, Dk, top, topq, stamp, sid, lq[m])
+                if bw >= 0 and e + np.log(bp) - np.log(out[0]) > z[bs]:
+                    exact_tok = bw
             stats[row, 0] = lph + out[3]
             stats[row, 1] = 1.0 if tgt < m else 0.0
             stats[row, 2] = np.exp(e - lse)
@@ -182,6 +178,7 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
             stats[row, 5] = 1.0 if need else 0.0
             stats[row, 6] = 1.0 if exact_tok != head_tok else 0.0
             stats[row, 7] = out[1]
+            stats[row, 8] = out[4]
             row += 1
             if mode == 0:
                 continue
@@ -287,7 +284,7 @@ def n_scored(n_windows, T, score_from):
 def run_pass(mode, arr, starts, T, score_from, feat, W, fl, AC=None, lr=0.0):
     """mode 1: train (updates W and AC in place), mode 0: evaluate. Returns stats [scored positions, 8]."""
     starts = np.asarray(starts, dtype=np.int64)
-    stats = np.zeros((n_scored(len(starts), T, score_from), 8), dtype=np.float64)
+    stats = np.zeros((n_scored(len(starts), T, score_from), 9), dtype=np.float64)
     if AC is None:
         assert mode == 0
         AC = W

@@ -8,13 +8,17 @@ first, therefore gives complete multi-order count statistics for every candidate
 
 Per order n = 2..N (context length n-1), one "level":
   keys  uint64 [C]        sorted context keys (ngram.keys_at of the n-1 context tokens)
-  meta  uint32 [C+1, 2]   [i, 0] = first entry of context i (row C = number of entries);
-                          [i, 1] = q(-log backoff weight) | tu << 16     (tu = 8 * bucket(T) + bucket(U), see tu_code)
-  ent   uint16 [E, n+3]   one row per (context, successor), contexts in key order, inside a context sorted by col 1:
+  meta  uint32 [C+1, 3]   [i, 0] = first entry of context i (row C = number of entries; U = number of successors
+                          = [i+1, 0] - [i, 0]);  [i, 1] = T, the exact total count of the context at this level;
+                          [i, 2] = q(-log backoff weight) | tu << 16     (tu = 8 * bucket(T) + bucket(U), see tu_code)
+  ent   uint16 [E, W]     one row per (context, successor), contexts in key order, inside a context by decreasing
+                          exact p_n (ties: token id), W = row_width(n, N):
                           col 0        successor token
                           col 1..n-1   q(-log p_k(w | k-1 context tokens)) for k = n, n-1, ..., 2
-                          col n        count buckets of w at levels 2..n, 4 bits each (level 2 in the low bits)
-                          col n+1,n+2  exact level-2 count of w after the current token (low, high 16 bits)
+                          then         the EXACT level-k counts of w for k = n, ..., 2 (cnt_col(n, k, N); one column
+                                       each, the raw count of level N takes two: low, high 16 bits). Continuation
+                                       counts (levels < N) are at most V. With them the Kneser-Ney probability of every
+                                       candidate, and the mass outside any candidate set, are exact.
   dr, shift               bucket directory over the top bits of the keys (tiny_infer_fast.build_dir)
 q(x) = min(round(x * 2048), 65535): natural-log values in steps of 1/2048.
 p_k is the level-k distribution of the Kneser-Ney model (raw counts at level N, continuation counts below), i.e.
@@ -37,6 +41,18 @@ from ngram import KneserNey, keys_at
 
 LPQ = 2048.0
 QMAX = 65535
+VERSION = 2
+
+
+def row_width(n, N):
+    return 2 * n if n == N else 2 * n - 1
+
+
+def cnt_col(n, k, N):
+    """column of the exact level-k count (2 <= k <= n) in a level-n row (the level-N count: this column and the next)."""
+    if n == N:
+        return n if k == n else n + 2 + (n - 1 - k)
+    return n + (n - k)
 _CB_EDGES = np.array([1, 2, 3, 4, 5, 7, 9, 13, 17, 33, 65, 129, 257, 1025, 4097], dtype=np.int64)
 _TB_EDGES = np.array([1, 2, 3, 5, 9, 17, 65, 257, 4097], dtype=np.int64)
 _UB_EDGES = np.array([1, 2, 3, 5, 9, 17, 65], dtype=np.int64)
@@ -129,6 +145,12 @@ def build_cm_index(train, V, N=5, K=65, chunk=4_000_000, dir_bits=None, verbose=
         on_kn(kn)
     if out_dir is not None:
         os.makedirs(out_dir, exist_ok=True)
+    for n in range(2, N + 1):                                 # shrink what the model keeps (values unchanged)
+        kn.T[n] = kn.T[n].astype(np.uint32) if kn.T[n].max() < 2 ** 32 else kn.T[n]
+        kn.U[n] = kn.U[n].astype(np.uint32)
+        kn.succ_pos[n] = kn.succ_pos[n].astype(np.uint32) if len(tok) < 2 ** 32 else kn.succ_pos[n]
+        if 2 < n < N:
+            kn.succ[n] = (kn.succ[n][0], kn.succ[n][1], None)
     tokv = np.arange(V).astype(tok.dtype)
     k1 = keys_at(tokv, np.arange(V), 1)
     i, ok = _lookup(kn.G[1], k1)
@@ -141,20 +163,25 @@ def build_cm_index(train, V, N=5, K=65, chunk=4_000_000, dir_bits=None, verbose=
         ck, nt, cn = kn.succ[n]
         pos = kn.succ_pos[n]
         E = len(ck)
-        ent = np.zeros((E, n + 3), dtype=np.uint16)
+        ent = np.zeros((E, row_width(n, N)), dtype=np.uint16)
         ent[:, 0] = nt
+        lpn = np.empty(E, dtype=np.float64)
         for a in range(0, E, chunk):
             lps, cs = level_values(kn, tok, pos[a:a + chunk], n)
-            nib = np.zeros(lps.shape[1], dtype=np.uint16)
+            lpn[a:a + chunk] = lps[n - 1]
             for k in range(n, 1, -1):
                 ent[a:a + chunk, 1 + n - k] = quant(-lps[k - 1])
-                nib |= count_bucket(cs[k - 1]).astype(np.uint16) << np.uint16(4 * (k - 2))
-            ent[a:a + chunk, n] = nib
-            ent[a:a + chunk, n + 1] = (cs[1] & 0xFFFF).astype(np.uint16)
-            ent[a:a + chunk, n + 2] = (cs[1] >> 16).astype(np.uint16)
+                c = cs[k - 1]
+                col = cnt_col(n, k, N)
+                if k == N:
+                    ent[a:a + chunk, col] = (c & 0xFFFF).astype(np.uint16)
+                    ent[a:a + chunk, col + 1] = (c >> 16).astype(np.uint16)
+                else:
+                    assert c.max() < 65536, "a continuation count does not fit 16 bits"
+                    ent[a:a + chunk, col] = c.astype(np.uint16)
             if n == N:
                 assert (cs[n - 1] == cn[a:a + chunk]).all()
-            del lps, cs, nib
+            del lps, cs
         del pos
         kn.succ_pos.pop(n)
         if n == 2:                                            # dense level-2 counts and per-token context statistics
@@ -163,10 +190,11 @@ def build_cm_index(train, V, N=5, K=65, chunk=4_000_000, dir_bits=None, verbose=
             C2 = np.zeros((V, V), dtype=np.uint32)
             C2[ctok, nt] = cn
             jj, okk = _lookup(kn.C[2], k1)
-            T2 = np.where(okk, kn.T[2][jj], 0.0); U2 = np.where(okk, kn.U[2][jj], 0.0)
+            T2 = np.where(okk, kn.T[2][jj], 0.0).astype(np.float64); U2 = np.where(okk, kn.U[2][jj], 0.0).astype(np.float64)
             idx.update(C2=C2, T2=T2, U2=U2)
         del nt, cn
-        o = np.lexsort((ent[:, 1], ck)).astype(np.uint32)     # by context, then most probable successor first (stable)
+        o = np.lexsort((ent[:, 0], -lpn, ck)).astype(np.uint32)   # by context, then decreasing exact p_n, then token id
+        del lpn
         new = np.r_[True, ck[1:] != ck[:-1]]
         first = np.flatnonzero(new)
         keys = np.ascontiguousarray(ck[first])
@@ -184,11 +212,13 @@ def build_cm_index(train, V, N=5, K=65, chunk=4_000_000, dir_bits=None, verbose=
         del o
         j, okc = _lookup(kn.C[n], keys)
         assert okc.all()
-        T, U = kn.T[n][j], kn.U[n][j]
+        T, U = kn.T[n][j].astype(np.float64), kn.U[n][j].astype(np.float64)
         assert (U == np.diff(np.r_[first, E])).all()
-        meta = np.zeros((len(keys) + 1, 2), dtype=np.uint32)
+        assert T.max() < 2 ** 32
+        meta = np.zeros((len(keys) + 1, 3), dtype=np.uint32)
         meta[:-1, 0] = first; meta[-1, 0] = E
-        meta[:-1, 1] = quant(-np.log(kn.D[n] * U / T)).astype(np.uint32) | (tu_code(T, U) << np.uint32(16))
+        meta[:-1, 1] = T.astype(np.uint32)
+        meta[:-1, 2] = quant(-np.log(kn.D[n] * U / T)).astype(np.uint32) | (tu_code(T, U) << np.uint32(16))
         del first, T, U, j, okc
         dr, shift = build_dir(keys, dir_bits)
         if out_dir is not None:
@@ -234,7 +264,7 @@ def index_bytes(idx, levels_only=False):
 
 def save_cm_index(idx, path, levels=True):
     os.makedirs(path, exist_ok=True)
-    meta = {"N": idx["N"], "V": idx["V"], "K": idx["K"], "D": idx["D"], "index_tokens": idx["index_tokens"],
+    meta = {"N": idx["N"], "V": idx["V"], "K": idx["K"], "D": idx["D"], "index_tokens": idx["index_tokens"], "version": VERSION,
             "shift": {str(n): int(lv["shift"]) for n, lv in idx["levels"].items()}}
     for k in ("p1", "lq1", "uni", "T2", "U2", "C2", "top", "topq"):
         np.save(os.path.join(path, k + ".npy"), idx[k])
@@ -249,6 +279,7 @@ def load_cm_index(path, mmap=False):
     """mmap=True: the level arrays are memory-mapped (shared between processes through the page cache; use for
     training runs side by side). mmap=False: private copies in RAM (use for timing)."""
     meta = json.load(open(os.path.join(path, "meta.json")))
+    assert meta.get("version") == VERSION, "index built by an older layout: rebuild with experiments/n7a_cm_index.py"
     idx = {"N": meta["N"], "V": meta["V"], "K": meta["K"], "D": meta["D"], "index_tokens": meta["index_tokens"], "levels": {}}
     for k in ("p1", "lq1", "uni", "T2", "U2", "C2", "top", "topq"):
         idx[k] = np.load(os.path.join(path, k + ".npy"))

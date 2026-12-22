@@ -1,0 +1,152 @@
+"""n7c: single-thread greedy decoding speed of the context-mixing head next to the two-level models trained in the
+same container, all in ONE process with the configurations interleaved round by round (shared cloud machines vary by
+10-25% between runs, so only same-session numbers are compared).
+
+  OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 python experiments/n7c_cm_timing.py OUT "machine label" rounds=7 \
+        cm=NAME1,NAME2,... two=n7_esc64_prior_L0,n7_esc64_prior_d64L1,n7_esc64_prior_L1 [data=wt103]
+Protocol of EXP-05/05b/05e: greedy, 200 prompts of 16 test tokens, 112 new tokens each; per round every configuration
+decodes all 200 prompts; best and median over the rounds. Two-level models: implementations/tiny_infer_fast.py
+(exact greedy and head-only). Context-mixing models: implementations/cm_infer.py (exact greedy and head-only).
+Checks stored in the output: the compiled context-mixing decoder against the PyTorch reference model on every
+generated token of the first `check` prompts; the fast two-level engine against the reference engine likewise.
+Out: results/n7_timing_<OUT>.json. Timings are of the machine it ran on (cloud CPU, not target hardware).
+"""
+import json, os, sys, time
+import numpy as np
+import torch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+import cm_data  # noqa: E402
+import cm_index as ci  # noqa: E402
+import cm_head as ch  # noqa: E402
+import cm_train as cmt  # noqa: E402
+import cm_infer as cinf  # noqa: E402
+import tiny_infer as ti  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+
+OUT, machine = sys.argv[1], sys.argv[2]
+A = dict(rounds=7, cm="", two="n7_esc64_prior_L0,n7_esc64_prior_d64L1,n7_esc64_prior_L1", data="wt103", check=20, index_frac=0.8,
+         n_index=2e8, nseq=200)
+for kv in sys.argv[3:]:
+    k, v = kv.split("=", 1)
+    A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
+torch.set_num_threads(1)
+PROMPT, NEW, NSEQ, ROUNDS, CHECK = 16, 112, int(A["nseq"]), int(A["rounds"]), int(A["check"])
+D = cm_data.load(A["data"], index_frac=float(A["index_frac"]), n_index=int(A["n_index"]), n_grad=0, need_index=False)
+V = D["V"]
+ename = "test" if A["data"] == "wt103" else "eval"
+test = D["evals"][ename]
+starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
+prompts = [np.ascontiguousarray(test[s:s + PROMPT]) for s in starts]
+R = {"machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "rounds": ROUNDS, "args": A,
+     "configs": {}, "checks": {}}
+configs = []                                                  # (label, callable(prompt) -> tokens[, extra])
+
+# ---- two-level models (their order-4 successor index, cached)
+two = [n for n in A["two"].split(",") if n]
+if two:
+    if A["data"] == "wt103":
+        cache = os.path.join(ROOT, "data", f"idx_cache_bpe8k_{float(A['index_frac']):g}.npz")
+        if os.path.exists(cache):
+            z = np.load(cache)
+            IDX = [z[f"a{i}"] for i in range(len(z.files))]
+        else:
+            from escape_lm import build_index
+            train = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_train.npy"), mmap_mode="r")
+            IDX = build_index(np.ascontiguousarray(train[:D["n_index"]]), V)
+            np.savez(cache, **{f"a{i}": a for i, a in enumerate(IDX)})
+        res = lambda n: os.path.join(ROOT, "results", f"exp04g_{n}.json")
+        ck = lambda n: os.path.join(ROOT, "data", "ckpt", f"{n}.pt")
+    else:
+        import tinystories_common as tc
+        IDX = tc.cached_index(D["n_index"], V)
+        res = lambda n: os.path.join(ROOT, "results", f"exp06_ts_{n}.json")
+        ck = lambda n: os.path.join(ROOT, "data", "ckpt", f"ts_{n}.pt")
+    R["two_level_index_bytes"] = int(sum(a.nbytes for a in IDX))
+    E = tf.prepare_index_escape(*IDX)
+    for n in two:
+        meta = json.load(open(res(n)))
+        m = int(meta["args"]["m"])
+        Wt, heads, ew, eb, a, off = ti.load_escape(torch.load(ck(n), map_location="cpu"))
+        FW = tf.prepare(Wt); SC = tf.prepare_screen(FW[0])
+        tf.generate_escape_fast(prompts[0], 4, m, 0, *FW, heads, ew, eb, a, off, *E, *SC)
+        ti.generate_escape(prompts[0], 4, m, 0, *Wt, heads, ew, eb, a, off, *IDX)
+        same = True
+        for p in prompts[:CHECK]:
+            for mode in (0, 2):
+                x = tf.generate_escape_fast(p, NEW, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)[0]
+                y = ti.generate_escape(p, NEW, m, mode, *Wt, heads, ew, eb, a, off, *IDX)[0]
+                same = same and bool((x == y).all())
+        t = meta.get("test", meta.get("eval", {}))
+        R["checks"][n] = {"fast_engine_equals_reference_engine": same}
+        info = {"kind": "two-level", "d": int(meta["args"]["d"]), "L": int(meta["args"]["L"]), "m": m, "core_params": meta.get("core_params"),
+                "bits_per_token": t.get("bits_per_token", t.get("bits_per_token_all"))}
+        for mode, label in ((0, "exact_greedy"), (2, "head_only")):
+            f = (lambda p, FW=FW, heads=heads, ew=ew, eb=eb, a=a, off=off, SC=SC, m=m, mode=mode:
+                 tf.generate_escape_fast(p, NEW, m, mode, *FW, heads, ew, eb, a, off, *E, *SC))
+            configs.append((f"{n}|{label}", f, dict(info, mode=label)))
+
+# ---- context-mixing models
+cms = [n for n in A["cm"].split(",") if n]
+loaded = {}
+for n in cms:
+    meta = json.load(open(os.path.join(ROOT, "results", f"n7_cm_{n}.json")))
+    a = meta["args"]
+    key = (int(a["N"]), int(a["skip"]))
+    if key not in loaded:
+        idx = ci.load_cm_index(cm_data.index_dir(D["tag"], key[0]))          # private copy in RAM
+        skip = None
+        if key[1]:
+            import cm_skip
+            skip = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
+        loaded[key] = (idx, skip)
+    idx, skip = loaded[key]
+    z = np.load(os.path.join(ROOT, "data", "ckpt", f"n7_cm_{n}.npz"))
+    W = {k: z[k] for k in cmt.WKEYS}; fl = z["fl"]; cfg = z["cfg"]
+    feat = ch.Features(idx, cfg, skip)
+    WT = cmt.to_decoder(W, fl)
+    args = feat.args() + (feat.top, feat.topq) + WT
+    cinf.cm_generate(prompts[0], 4, 0, *args)
+    model = ch.from_arrays(W, fl, V, int(a["m"]), int(a["N"]), int(a["h2bits"]), int(a["h3bits"]), bool(int(a["cache"])), bool(int(a["skip"])))
+    ok = tot = okh = 0
+    for p in prompts[:CHECK]:
+        toks = cinf.cm_generate(p, NEW, 0, *args)[0]
+        head = cinf.cm_generate(p, NEW, 2, *args)[0]
+        ref = ch.reference_greedy(model, feat, idx, toks, PROMPT); refh = ch.reference_greedy(model, feat, idx, head, PROMPT)
+        for i in range(NEW):
+            tot += 1
+            ok += int(ref[i][2] < 1e-9 or toks[PROMPT + i] == ref[i][1]); okh += int(head[PROMPT + i] == refh[i][0])
+    R["checks"][n] = {"generated_tokens_checked": tot, "exact_greedy_equals_pytorch_reference": ok, "head_only_equals_pytorch_reference": okh}
+    t = meta.get("test", meta.get("eval", {}))
+    info = {"kind": "context mixing", "m": int(a["m"]), "N": int(a["N"]), "cache": int(a["cache"]), "skip": int(a["skip"]),
+            "bits_per_token": t.get("bits_per_token"), "index_bytes": meta["index_bytes"], "mixer_params": meta["mixer_params"]}
+    for mode, label in ((0, "exact_greedy"), (2, "head_only")):
+        f = lambda p, args=args, mode=mode: cinf.cm_generate(p, NEW, mode, *args)
+        configs.append((f"{n}|{label}", f, dict(info, mode=label)))
+print("checks", R["checks"], flush=True)
+
+# ---- interleaved timing
+times = {c[0]: [] for c in configs}
+extra = {}
+for r in range(ROUNDS):
+    for label, f, info in configs:
+        t0 = time.perf_counter()
+        outs = [f(p) for p in prompts]
+        times[label].append(time.perf_counter() - t0)
+        if r == 0:
+            extra[label] = (sum(int(o[1]) for o in outs) / (NSEQ * NEW), [o[0] for o in outs])
+    print("round", r, {k: round(NSEQ * NEW / v[-1]) for k, v in times.items()}, flush=True)
+for label, f, info in configs:
+    ts = times[label]
+    row = dict(info, tok_per_s_best=NSEQ * NEW / min(ts), tok_per_s_median=NSEQ * NEW / float(np.median(ts)),
+               us_per_token_best=1e6 * min(ts) / (NSEQ * NEW), seconds_all_rounds=ts,
+               tail_evaluations_or_comparisons_per_new_token=extra[label][0])
+    name, mode = label.split("|")
+    if mode == "head_only":
+        ex = extra[f"{name}|exact_greedy"][1]
+        row["sequences_identical_to_exact_greedy"] = float(np.mean([(x == y).all() for x, y in zip(extra[label][1], ex)]))
+    R["configs"][label] = row
+json.dump(R, open(os.path.join(ROOT, "results", f"n7_timing_{OUT}.json"), "w"), indent=1)
+for k, v in R["configs"].items():
+    print(k, round(v["tok_per_s_best"]), round(v["tok_per_s_median"]), v.get("bits_per_token"), flush=True)

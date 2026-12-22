@@ -1,0 +1,25 @@
+{
+ "args": {
+  "data": "wt103",
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "K": 64,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "tag": "wt103_f0.8",
+ "index_tokens": 107764627,
+ "K": 64,
+ "contexts_by_type": [
+  8192,
+  10050102,
+  4530991
+ ],
+ "entries_by_type": [
+  512656,
+  35688585,
+  26643506
+ ],
+ "bytes": 368158832,
+ "seconds": 32.12627649307251,
+ "peak_rss_gb": 5.10484
+}

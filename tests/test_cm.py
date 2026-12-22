@@ -8,6 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import cm_index as ci  # noqa: E402
 import cm_head as ch  # noqa: E402
 import cm_infer as cinf  # noqa: E402
+import cm_infer_fast as cfast  # noqa: E402
+import cm_skip  # noqa: E402
 from ngram import KneserNey  # noqa: E402
 
 V = 60
@@ -29,17 +31,18 @@ def setup(request):
     N = request.param
     train = _stream(0, 30000).astype(np.uint16)
     idx = ci.build_cm_index(train, V, N=N, K=17, chunk=7000)
+    idx["_skip"] = cm_skip.build_skip(train, V, K=6)
     kn = KneserNey(train, N, V)
     return N, train, idx, kn
 
 
 def _feat(idx, N, m=16, **kw):
-    return ch.Features(idx, ch.make_cfg(m=m, N=N, h2bits=6, h3bits=7, **kw))
+    return ch.Features(idx, ch.make_cfg(m=m, N=N, h2bits=6, h3bits=7, **kw), idx["_skip"] if kw.get("skip") else None)
 
 
-def _rand_model(N, m, seed, cache=False, layers=1, use=("tok", "h2", "h3", "tu", "ntr", "candw"), esc_bias=0.0):
+def _rand_model(N, m, seed, cache=False, layers=1, use=("tok", "h2", "h3", "tu", "ntr", "candw"), esc_bias=0.0, skip=False):
     torch.manual_seed(seed)
-    model = ch.CMHead(V, m, N, h2bits=6, h3bits=7, use=use, cache=cache, layers=layers)
+    model = ch.CMHead(V, m, N, h2bits=6, h3bits=7, use=use, cache=cache, layers=layers, skip=skip)
     with torch.no_grad():
         for p in model.parameters():
             p.add_(0.3 * torch.randn_like(p))
@@ -71,7 +74,7 @@ def test_index_structure(setup):
             assert len(set(ent[a:b, 0].tolist())) == b - a
     # level 2: nested counts equal the dense table, context statistics consistent
     lv = idx["levels"][2]
-    c2 = lv["ent"][:, 3].astype(np.int64) | (lv["ent"][:, 4].astype(np.int64) << 16)
+    c2 = lv["ent"][:, ci.cnt_col(2, 2, N)].astype(np.int64)
     assert c2.sum() == C2.sum() and (c2 > 0).all()
     assert np.allclose(C2.sum(1), idx["T2"]) and ((C2 > 0).sum(1) == idx["U2"]).all()
     assert abs(idx["p1"].sum() - 1) < 1e-12
@@ -125,9 +128,10 @@ def test_causal(setup):
     N, train, idx, kn = setup
     ev = _stream(4, 600)
     T = 96
-    for kw in (dict(), dict(cache=1, cc1=3, cc2=2), dict(cache=1, cc1=2, cc2=3, cpol=1), dict(cache=1, cc1=2, cc2=4, cpol=2, cthr=4000, cmin=2)):
+    for kw in (dict(), dict(cache=1, cc1=3, cc2=2), dict(cache=1, cc1=2, cc2=3, cpol=1), dict(cache=1, cc1=2, cc2=4, cpol=2, cthr=4000, cmin=2),
+               dict(skip=1), dict(skip=1, cache=1, cc1=3, tail=0)):
         f = _feat(idx, N, m=16, **kw)
-        model = _rand_model(N, 16, 0, cache=bool(kw))
+        model = _rand_model(N, 16, 0, cache=bool(kw.get("cache")), skip=bool(kw.get("skip")))
         a = f.batch(ev, np.array([5, 300]), T, 0)
         la = model.forward(*[torch.from_numpy(a[k].reshape((-1,) + a[k].shape[2:])) for k in ("X", "codes", "sel", "escf")]).reshape(2, T, -1)
         for t0 in (0, 1, 2, 7, 40, T - 2):
@@ -144,13 +148,15 @@ def test_causal(setup):
             assert not (a["X"][:, t0 + 1:] == b["X"][:, t0 + 1:]).all()          # the test can see a change
 
 
-@pytest.mark.parametrize("kw", [dict(), dict(cache=1, cc1=3, cc2=2), dict(cache=1, cc1=0, cc2=4, cpol=1), dict(cache=1, cc1=2, cc2=5, cpol=2)])
+@pytest.mark.parametrize("kw", [dict(), dict(cache=1, cc1=3, cc2=2), dict(cache=1, cc1=0, cc2=4, cpol=1), dict(cache=1, cc1=2, cc2=5, cpol=2),
+                                dict(tail=0), dict(skip=1, cache=1, cc1=2), dict(m=4, cache=1, cc1=2, cc2=1, cpol=1)])
 def test_probabilities_sum_to_one(setup, kw):
     N, train, idx, kn = setup
     ev = _stream(5, 400)
-    m = 16
+    kw = dict(kw)
+    m = kw.pop("m", 16)
     f = _feat(idx, N, m=m, **kw)
-    model = _rand_model(N, m, 1, cache=bool(kw), layers=2)
+    model = _rand_model(N, m, 1, cache=bool(kw.get("cache")), layers=2, skip=bool(kw.get("skip")))
     rng = np.random.default_rng(0)
     for trial in range(12):
         s = int(rng.integers(0, 200)); T = int(rng.integers(1, 80))
@@ -166,35 +172,20 @@ def test_probabilities_sum_to_one(setup, kw):
         assert abs(tot - 1) < 1e-9, tot
 
 
-def _torch_greedy(model, f, idx, toks, P):
-    """exact greedy token of the PyTorch model at every generated position of toks (teacher forced along toks)."""
-    n = len(toks)
-    arr = np.concatenate([toks, [0]])
-    b = f.batch(arr, np.array([0]), n, P - 1)
-    r = model.logp(b)
-    m = model.m
-    out = []
-    for i in range(n - P + 1):
-        cand = b["cand"][0, i]
-        xt = int(toks[P - 1 + i])
-        q = ci.q2_row(xt, idx["C2"], idx["T2"], idx["U2"], idx["D"][2], idx["p1"])
-        q[cand] = -1
-        tt = int(np.argmax(q))
-        ptail = float(r["lesc"][i]) + np.log(q[tt]) - np.log(b["aux"][0, i, 0])
-        out.append((int(r["head_tok"][i]), tt if ptail > float(r["best_head_lp"][i]) else int(r["head_tok"][i]),
-                    abs(ptail - float(r["best_head_lp"][i]))))
-    return out
-
-
 @pytest.mark.parametrize("kw,layers,esc", [(dict(), 1, 0.0), (dict(), 1, 3.0), (dict(cache=1, cc1=3, cc2=2), 1, 2.0),
                                            (dict(cache=1, cc1=2, cc2=2, cpol=1), 2, 2.0), (dict(), 2, 6.0),
-                                           (dict(cache=1, cc1=2, cc2=4, cpol=2, cthr=3000), 1, 2.0)])
+                                           (dict(cache=1, cc1=2, cc2=4, cpol=2, cthr=3000), 1, 2.0),
+                                           (dict(skip=1), 1, 2.0), (dict(skip=1, cache=1, cc1=3, cc2=1), 2, 3.0),
+                                           (dict(tail=0, cache=1, cc1=3), 1, 3.0), (dict(m=4, cache=1, cc1=2, cc2=1, cpol=1), 1, 1.0)])
 def test_decoder_equals_pytorch(setup, kw, layers, esc):
     N, train, idx, kn = setup
-    m = 16
+    kw = dict(kw)
+    m = kw.pop("m", 16)
     f = _feat(idx, N, m=m, **kw)
-    model = _rand_model(N, m, 2, cache=bool(kw), layers=layers, esc_bias=esc)
-    WT = cinf.pack_weights(ch.export_weights(model), model)
+    model = _rand_model(N, m, 2, cache=bool(kw.get("cache")), layers=layers, esc_bias=esc, skip=bool(kw.get("skip")))
+    Wd = ch.export_weights(model)
+    WT = cinf.pack_weights(Wd, model)
+    FX = cfast.prepare_fast(f, Wd)
     ev = _stream(6, 3000)
     P, NEW = 8, 56
     n_tail = n_chk = n_tok = 0
@@ -202,11 +193,11 @@ def test_decoder_equals_pytorch(setup, kw, layers, esc):
         prompt = ev[s:s + P]
         toks, nchk, ntail = cinf.cm_generate(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], *WT)
         head, _, _ = cinf.cm_generate(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], *WT)
-        ref = _torch_greedy(model, f, idx, toks, P)
-        refh = _torch_greedy(model, f, idx, head, P)
-        for i in range(NEW):
-            assert ref[i][2] < 1e-9 or toks[P + i] == ref[i][1], (s, i)
-            assert head[P + i] == refh[i][0], (s, i)
+        ft, fchk, ftail = cfast.cm_generate_fast(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], *WT, *FX)
+        fh, _, _ = cfast.cm_generate_fast(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], *WT, *FX)
+        assert (ft == toks).all() and (fh == head).all() and (fchk, ftail) == (nchk, ntail), s      # the fast decoder
+        assert ch.reference_check(model, f, idx, toks, P) == 0, s
+        assert ch.reference_check(model, f, idx, head, P, head_only=True) == 0, s
         n_tail += ntail; n_chk += nchk; n_tok += NEW
     if esc >= 2.0:
         assert n_tail > 0 and n_chk > n_tail               # both branches of the tail test are exercised
@@ -239,18 +230,20 @@ def _rand_arrays(N, m, seed, h2bits=6, h3bits=7):
     return W
 
 
-@pytest.mark.parametrize("kw,layers", [(dict(), 1), (dict(cache=1, cc1=3, cc2=2), 2), (dict(cache=1, cc1=1, cc2=3, cpol=1), 1)])
+@pytest.mark.parametrize("kw,layers", [(dict(), 1), (dict(cache=1, cc1=3, cc2=2), 2), (dict(cache=1, cc1=1, cc2=3, cpol=1), 1),
+                                       (dict(skip=1, cache=1, cc1=2), 1), (dict(skip=1, tail=0), 2)])
 def test_compiled_evaluation_and_gradient_equal_pytorch(setup, kw, layers):
     """cm_train's log-probabilities equal the PyTorch reference model's, and one compiled update step moves every
     parameter along the autograd gradient of the same loss."""
     N, train, idx, kn = setup
     m = 16
     f = _feat(idx, N, m=m, **kw)
-    fl = cmt.make_flags(use=("tok", "h2", "h3", "tu", "ntr", "candw"), layers=layers, cache=bool(kw))
+    cache, skip = bool(kw.get("cache")), bool(kw.get("skip"))
+    fl = cmt.make_flags(use=("tok", "h2", "h3", "tu", "ntr", "candw"), layers=layers, cache=cache, skip=skip)
     W = _rand_arrays(N, m, 3)
     if layers == 1:
         W["G"][:] = 1.0                                         # no second layer: the gates are the constant 1
-    model = ch.from_arrays(W, fl, V, m, N, 6, 7, bool(kw), False)
+    model = ch.from_arrays(W, fl, V, m, N, 6, 7, cache, skip)
     ev = _stream(7, 1500)
     starts = np.array([0, 200, 777])
     T, sf = 96, 40
@@ -274,15 +267,17 @@ def test_compiled_evaluation_and_gradient_equal_pytorch(setup, kw, layers):
     d = lambda k: (W[k] - W2[k]) * 1e6
     gr = lambda p: (p.grad.to_dense() if p.grad.is_sparse else p.grad).numpy() if p.grad is not None else 0.0
     F = model.F
-    on = np.r_[np.ones(N), np.full(3, float(bool(kw))), np.zeros(3)]           # inputs that are ever non-zero
+    on = np.r_[np.ones(N), np.full(3, float(cache)), np.full(3, float(skip))]  # inputs that are ever non-zero
     pairs = [(d("w0"), gr(model.w0)), (d("u0"), gr(model.u0)), (d("Wtok"), gr(model.Wtok.weight)), (d("Utok"), gr(model.Utok.weight)),
              (d("Wh2"), gr(model.Wh2.weight)), (d("Uh3"), gr(model.Uh3.weight)), (d("Wntr"), gr(model.Wntr.weight)),
              (d("Wc"), gr(model.Wc.weight)), (d("Btok"), gr(model.Btok.weight)[:, 0]), (d("Bd"), gr(model.Bd.weight)[:, 0]),
              (d("R"), gr(model.R)), (d("Wtu")[1], gr(model.Wtu[1].weight)), (d("Utu")[0], gr(model.Utu[0].weight)),
              (d("A")[0], gr(model.A[0].weight)[:, 0]), (d("A")[N - 2], gr(model.A[N - 2].weight)[:, 0])]
-    if kw:
+    if cache:
         pairs.append((d("Bc"), gr(model.Bc.weight)[:, 0]))
         pairs.append((d("Wcw"), gr(model.Wcw.weight)))
+    if skip:
+        pairs.append((d("Bs")[1], gr(model.Bs[1].weight)[:, 0]))
     if layers == 2:
         pairs.append((d("G"), gr(model.V2.weight)))
     for a, g in pairs:
@@ -308,5 +303,49 @@ def test_compiled_training_reduces_loss(setup):
     # the trained arrays decode: compiled greedy == PyTorch greedy
     model = ch.from_arrays(W, fl, V, m, N, 6, 7, True, False)
     toks, _, _ = cinf.cm_generate(held[:8], 40, 0, *f.args(), idx["top"], idx["topq"], *cmt.to_decoder(W, fl))
-    ref = _torch_greedy(model, f, idx, toks, 8)
-    assert all(r[2] < 1e-9 or toks[8 + i] == r[1] for i, r in enumerate(ref[:40]))
+    assert ch.reference_check(model, f, idx, toks, 8) == 0
+
+
+@pytest.mark.parametrize("kw", [dict(), dict(tail=0), dict(cache=1, cc1=4, cc2=3), dict(cache=1, cc1=3, cc2=4, cpol=2, tail=0),
+                                dict(m=3, cache=1, cc1=2, cc2=1, cpol=1), dict(m=5)])
+def test_tail_is_the_count_model_outside_the_candidates(setup, kw):
+    """dense reference tail == Kneser-Ney (order N) resp. its level-2 distribution; the tail mass, the tail target term
+    and the best tail token of the fast path agree with the dense reference."""
+    N, train, idx, kn = setup
+    ev = _stream(10, 1200)
+    kw = dict(kw)
+    m = kw.pop("m", 16)
+    f = _feat(idx, N, m=m, **kw)
+    T = 100
+    starts = np.array([3, 400, 900])
+    b = f.batch(ev, starts, T, 0)
+    n1 = n0 = n_tail = 0
+    for bi, s in enumerate(starts):
+        for p in list(range(0, 8)) + list(range(20, T, 7)):
+            t = s + p
+            ttype = int(b["aux"][bi, p, 3])
+            n1 += ttype; n0 += 1 - ttype
+            q = f.dense_tail(ev, t, s, ttype)
+            assert abs(q.sum() - 1) < 1e-11 and (q > 0).all()
+            if p >= N:                                          # full context inside the window: compare with ngram.py
+                e2 = np.tile(ev[t - N + 1:t + 2], (V, 1)); e2[:, -1] = np.arange(V)
+                flat = e2.reshape(-1)
+                ref = kn.logprob(flat, np.arange(N, len(flat), N + 1), order=N if ttype == 1 else 2)[0]
+                assert np.abs(np.log(q) - ref).max() < 1e-10
+            cand = b["cand"][bi, p]
+            Z = q.sum() - q[cand].sum()
+            assert abs(b["aux"][bi, p, 0] - Z) < 1e-11 * max(1.0, 1 / Z), (p, ttype)
+            y = int(ev[t + 1])
+            if b["tgt"][bi, p] == m:
+                n_tail += 1
+                assert abs(b["aux"][bi, p, 2] - np.log(q[y] / Z)) < 1e-9
+            qs = q.copy(); qs[cand] = -1
+            bw = int(b["aux"][bi, p, 4])
+            assert bw not in cand.tolist() and abs(np.exp(b["aux"][bi, p, 5]) - qs.max()) < 1e-13 and q[bw] >= qs.max() * (1 - 1e-12)
+    assert n_tail > 20
+    if kw.get("tail", 1) == 0:
+        assert n1 == 0
+    else:
+        assert n1 > 0 and (n0 == 0 or bool(kw.get("cache")))    # only unresolved cache candidates force the level-2 tail
+        if m == 3:
+            assert n0 > 0                                       # ... and with a tiny candidate set that does happen

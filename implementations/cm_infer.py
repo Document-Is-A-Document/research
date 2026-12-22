@@ -11,7 +11,7 @@ mode 0: exact greedy; mode 2: head only (never a tail token). Checked against th
 """
 import numpy as np
 from numba import njit
-from cm_head import cm_position, cache_push, cache_reset, NSKIP, C_M, C_N, C_CACHE, C_CPOL
+from cm_head import cm_position, cache_push, cache_reset, tail_best, NSKIP, C_M, C_N, C_CACHE, C_CPOL
 from cm_index import NTU
 
 
@@ -95,7 +95,7 @@ def score_candidates(m, N, fl, use_cache, X, codes, wpos, Wc, Btok, A, Bd, Bc, B
 
 
 @njit(cache=True)
-def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
                 sk_first, sk_keys, sk_ent, sk_dir, top, topq,
                 fl, w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, Wc, Btok, A, Bd, Bc, Bs, R, G, Wcw):
     """greedy continuation of `prompt` by n_new tokens. Returns (tokens, tail comparisons, tail tokens emitted)."""
@@ -109,15 +109,14 @@ def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, l
     stamp = np.zeros(V, dtype=np.int64); slot_of = np.zeros(V, dtype=np.int32); wst = np.zeros(V, dtype=np.int64)
     wcnt = np.zeros(V, dtype=np.int32); lastp = np.zeros(V, dtype=np.int32); prevocc = np.zeros(n + 1, dtype=np.int32)
     wlist = np.zeros(n + 1, dtype=np.int32); fst = np.zeros(V, dtype=np.int64); fc1 = np.zeros(V, dtype=np.int32)
-    fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((4, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
+    fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((6, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
     wpl = np.zeros(V, dtype=np.int32)
-    cand = np.zeros(m, dtype=np.int32); disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m, N), dtype=np.int64)
-    cb = np.zeros((m, N), dtype=np.int64); c2 = np.zeros(m, dtype=np.int64); src = np.zeros(m, dtype=np.int32)
+    cand = np.zeros(m, dtype=np.int32); disc = np.zeros(m, dtype=np.int32); lq = np.zeros((m + 1, N), dtype=np.int64)
+    cnt = np.zeros((m, N), dtype=np.int64); src = np.zeros(m, dtype=np.int32)
     X = np.zeros((m, F), dtype=np.float32); codes = np.zeros((m, NC), dtype=np.int32); sel = np.zeros(NS, dtype=np.int32)
     escf = np.zeros(FE, dtype=np.float32); out = np.zeros(8, dtype=np.float64)
     wpos = np.zeros(F, dtype=np.float64); upos = np.zeros(FE + 1, dtype=np.float64); z = np.zeros(m, dtype=np.float64)
     use_cache = cfg[C_CACHE] != 0
-    K = top.shape[1]
     nchk = 0; ntail = 0
     cache_reset(ctr)
     for t in range(n - 1):
@@ -125,10 +124,10 @@ def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, l
             cache_push(toks, t, 0, cfg[C_CPOL], lq1, wst, wcnt, lastp, prevocc, wlist, wpl, ctr)
         if t < P - 1:
             continue
-        cm_position(toks, t, 0, -1, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, D2, C2, exptab, logtab,
+        cm_position(toks, t, 0, -1, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
                     sk_first, sk_keys, sk_ent, sk_dir,
                     stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
-                    cand, disc, lq, cb, c2, src, X, codes, sel, escf, out)
+                    cand, disc, lq, cnt, src, X, codes, sel, escf, out)
         position_weights(sel, N, fl, w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, G, wpos, upos)
         bs = score_candidates(m, N, fl, use_cache, X, codes, wpos, Wc, Btok, A, Bd, Bc, Bs, R, Wcw, z)
         best = np.int64(cand[bs])
@@ -138,14 +137,10 @@ def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, l
                 e += upos[j] * escf[j]
             if e > z[bs]:                                   # only then can a tail token be the argmax
                 nchk += 1
-                xt = toks[t]
-                sid = ctr[0]
-                for i in range(K):
-                    w = top[xt, i]
-                    if stamp[w] != sid:
-                        if e + np.log(topq[xt, i]) - np.log(out[0]) > z[bs]:
-                            best = np.int64(w)
-                            ntail += 1
-                        break
+                bw, bp = tail_best(np.int64(out[4]), toks[t], np.int64(out[1]), N, ents, wk, uni, p1, Dk, top, topq,
+                                   stamp, ctr[0], lq[m])
+                if bw >= 0 and e + np.log(bp) - np.log(out[0]) > z[bs]:
+                    best = bw
+                    ntail += 1
         toks[t + 1] = best
     return toks, nchk, ntail

@@ -1,0 +1,65 @@
+{
+ "args": {
+  "data": "wt103",
+  "N": 5,
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "K": 65,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "tag": "wt103_f0.8",
+ "N": 5,
+ "vocab": 8192,
+ "index_tokens": 107764627,
+ "machine": "cloud CPU child container, not target hardware",
+ "kn": {
+  "validation": {
+   "order": 5,
+   "bits_per_token_positions_5_to_end": 5.59424268781445,
+   "positions": 281267
+  },
+  "test": {
+   "order": 5,
+   "bits_per_token_positions_5_to_end": 5.605821608809126,
+   "positions": 321514
+  }
+ },
+ "kn_build_seconds": 188.70300221443176,
+ "kn_table_bytes": 4333779828,
+ "build_seconds": 478.48937797546387,
+ "levels": {
+  "5": {
+   "contexts": 60297866,
+   "entries": 81602774,
+   "bytes": 2287187468
+  },
+  "4": {
+   "contexts": 28344880,
+   "entries": 60297867,
+   "bytes": 1314465446
+  },
+  "3": {
+   "contexts": 4530991,
+   "entries": 28344880,
+   "bytes": 429411644
+  },
+  "2": {
+   "contexts": 8111,
+   "entries": 4530991,
+   "bytes": 45472466
+  }
+ },
+ "index_bytes_total": 4350526656,
+ "index_bytes_levels": 4076537024,
+ "index_bytes_dense_level2_table": 268435456,
+ "discounts": [
+  0.0,
+  0.32038834951456313,
+  0.6337704498338563,
+  0.7749432154105089,
+  0.8652563841870184,
+  0.8629800456470886
+ ],
+ "peak_rss_gb": 11.80392,
+ "seconds": 478.489462852478
+}
