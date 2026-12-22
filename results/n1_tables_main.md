@@ -4,7 +4,7 @@ Fast lane alone 0.7324 bits/byte (strict 0.7531); heavy model 0.4591 (strict 0.4
 
 | K | S: staleness | S: bits/byte all / strict | S: rho all [95% CI] | S: rho strict [95% CI] | P: staleness | P: bits/byte all / strict | P: rho all [95% CI] | P: rho strict [95% CI] |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 1-1 | 0.5225 / 0.5409 | 0.768 [0.760, 0.776] | 0.761 [0.754, 0.769] |  | not finished |  |  |
+| 1 | 1-1 | 0.5225 / 0.5409 | 0.768 [0.760, 0.776] | 0.761 [0.754, 0.769] | 2-2 | 0.6331 / 0.6522 | 0.363 [0.358, 0.368] | 0.362 [0.357, 0.367] |
 | 2 |  | not finished |  |  |  | not finished |  |  |
 | 4 |  | not finished |  |  |  | not finished |  |  |
 | 8 | 1-8 | 0.7089 / 0.7291 | 0.086 [0.082, 0.090] | 0.086 [0.082, 0.090] | 9-16 | 0.7293 / 0.7499 | 0.011 [0.008, 0.015] | 0.012 [0.008, 0.015] |
@@ -15,6 +15,7 @@ Fast lane alone 0.7324 bits/byte (strict 0.7531); heavy model 0.4591 (strict 0.4
 
 | run | tokens 2.. without a heavy state | rho on the tokens that have one | rho on the validation slice (bits/token) | top-1 (fast lane alone 51.1%) | train time, s (1 thread) |
 |---|---|---|---|---|---|
+| P1_s0 | 0.5% | 0.363 | 0.363 | 55.9% | 9133 |
 | P8_s0 | 7.9% | 0.009 | 0.013 | 51.0% | 7423 |
 | S1_s0 | 0.0% | 0.768 | 0.856 | 62.1% | 7432 |
 | S8_s0 | 3.7% | 0.085 | 0.090 | 52.0% | 7419 |
@@ -25,6 +26,7 @@ Each cell: rho = (fast - lagged)/(fast - heavy) on the evaluation tokens predict
 
 | run | 1 | 2 | 3 | 4 | 5-6 | 7-8 | 9-12 | 13-16 | 17-24 | 25-32 | 33-48 | 49-64 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P1_s0 |  | 0.363 |  |  |  |  |  |  |  |  |  |  |
 | P8_s0 |  |  |  |  |  |  | 0.015 | 0.003 |  |  |  |  |
 | S1_s0 | 0.768 |  |  |  |  |  |  |  |  |  |  |  |
 | S8_s0 | 0.411 | 0.150 | 0.094 | 0.050 | 0.015 | -0.027 |  |  |  |  |  |  |
@@ -57,4 +59,25 @@ Fast lane alone: fast_s0 (seed 0): 0.7324 all / 0.7531 strict; fast_s1 (seed 1):
 | session1 | S8_s0 (S, K=8) | 0.7089 | 7,608 / 6,347 | 28,568 | 0.056 | 700 | 29.6 | 234 |
 | session1 | S1_s0 (S, K=1) | 0.5225 | 8,355 / 7,633 | 31,885 | 0.055 | 5749 | 12.6 | 69 |
 | session1 | heavy model alone (PyTorch, own forward, key/value cache, full output layer) | | 43.1 | | | | | |
+
+### Laptop throughput: ESTIMATE (modelled from the constants of M0; nothing here was measured on the laptop)
+
+Fast lane rate used: 6,947 tok/s (median over the d=128 models of n1_decode_timing_session1.json (median of rounds; cloud CPU, 1 thread, exact greedy)).
+
+Dense published models alone on the GPU, one token per pass [ESTIMATE]: 1M 6,110 tok/s, 3M 3,818 tok/s, 8M 1,957 tok/s, 28M 819 tok/s, 33M 634 tok/s.
+
+Published models, measured clean bits/byte (this container) and estimated tok/s alone on the GPU: 28M: 0.4591 bits/byte, 819 tok/s; 8M: 0.5159 bits/byte, 1,957 tok/s; 3M: 0.6172 bits/byte, 3,818 tok/s; 1M: 0.7729 bits/byte, 6,110 tok/s.
+
+Fast lane alone: 0.7324 bits/byte at 6,947 tok/s on one CPU thread (cloud CPU measurement); a dense model of equal bits/byte alone on the GPU: 5,406 tok/s [ESTIMATE, interpolated].
+
+Heavy lane TinyStories-28M (alone on the GPU: 819 tok/s [ESTIMATE]). 'dense, equal quality' = tok/s [ESTIMATE] of a published-style dense model of the same measured bits/byte alone on the same GPU; ratio = two-lane tok/s / that.
+
+| K | heavy pass, microseconds | P: tok/s (limited by) | P: bits/byte measured (rho) | P: dense, equal quality; ratio | S: tok/s | S: bits/byte measured (rho) | S: dense, equal quality; ratio |
+|---|---|---|---|---|---|---|---|
+| 1 | 645 | 1,550 (heavy lane (GPU)) | 0.6331 (0.363) | 4,007; 0.39x | 1,267 | 0.5225 (0.768) | 2,044; 0.62x |
+| 2 | 645 | 3,099 (heavy lane (GPU)) | - | - | 2,143 | - | - |
+| 4 | 645 | 6,198 (heavy lane (GPU)) | - | - | 3,276 | - | - |
+| 8 | 645 | 6,947 (fast lane (CPU)) | 0.7293 (0.011) | 5,356; 1.30x | 4,452 | 0.7089 (0.086) | 5,036; 0.88x |
+| 16 | 645 | 6,947 (fast lane (CPU)) | - | - | 5,426 | - | - |
+| 32 | 988 | 6,947 (fast lane (CPU)) | - | - | 5,720 | - | - |
 
