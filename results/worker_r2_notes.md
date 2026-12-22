@@ -2,6 +2,21 @@
 
 Branch `main-io9rgj-r2`. Nothing in this file is a target-hardware measurement: the kit was built and tested in a **cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware**. No file under `research/` was edited and no existing result file was changed.
 
+## State at stop (2026-12-22 10:33 UTC, on the coordinator's request to wrap up)
+
+**Finished and checked**
+- The kit: `laptop/run_all.py`, `laptop/README.md`, `laptop/run_all.bat` and its helper scripts; the backward-compatible changes to existing scripts listed below. 248 tests pass on this branch in the cloud environment and in the laptop-like one (Python 3.12, torch 2.6.0, transformers 4.48.3).
+- Smoke run (`--quick`) with the audited step list: all 21 CPU-path steps completed (13 minutes, cloud environment, 07:05-07:18 UTC); the steps added after that (`ts_score`, `ts_score_full`) and the label-guard correction were each verified by a smoke run of the affected steps.
+- Two full-size passes on this container; every committed result file comes from a step that finished. By-products: the clean 4e7-token two-level TinyStories model (0.7233 all / 0.7439 strict bits/byte), the same core with a full softmax (0.7657 / 0.7849), and their one-process timings (two-level exact over full softmax 1.5-1.9x teacher-forced on identical bytes, 2.0-2.2x free-running; cloud CPU, one seed).
+
+**Partial or not done**
+- `main-io9rgj` moved on at 10:25 UTC (p9 and r3 merged, 290 tests there). That state is NOT merged into this branch: the merge was about to start when the stop arrived. This branch contains `main-io9rgj` as of 06:38 UTC plus its own work; whether the newer merges touch files the kit runs is unchecked.
+- A last regression smoke run on the final code (started 10:28 UTC) was stopped at its fourth step: `quick_prep`, `env_check` (248 tests) and `spec_cpu_135M` had finished, `spec_cpu_360M` was running. The only change it would have covered for the first time is the 7-round setting of p0's harness, which applies to the full run only.
+- The WikiText like-for-like steps (`wt_full_train`, `wt_like_for_like`) were run at smoke-run size and with the Windows fallbacks simulated, not at full size here.
+- Nothing was run on Windows or on a GPU (see "What could not be tested").
+
+**Running at the stop:** only that smoke run; it was stopped, and nothing it wrote is a result (sandbox `data/quick_root/`, git-ignored).
+
 **State of the branches:** `main-io9rgj` merged this branch at commit `bd256bd` (05:12 UTC) and renamed the engine module. This branch merged `main-io9rgj` back at 06:38 UTC (no conflicts; 248 tests pass on the merged tree in the cloud environment and in the laptop-like one) and has changed a great deal since, so **one more merge of `main-io9rgj-r2` is needed before the laptop pulls**. What `main-io9rgj` does not have yet:
 
 1. **The kit now follows the audit (M20, M22), which reached this worker only through the merge:** TinyStories is built from de-duplicated data (`ts_dedup`), the same core with a full softmax is trained as the equal-vocabulary opponent on both corpora, the two audited one-process timing harnesses (a1's for WikiText, p0's for TinyStories) are steps of the kit and were made to run on Windows, and the EXP-03c store is cleared of entries that hold a test prompt (`dedup_prompts=1`). The version on `main-io9rgj` would have measured the withdrawn comparison on contaminated data.
@@ -12,7 +27,7 @@ Branch `main-io9rgj-r2`. Nothing in this file is a target-hardware measurement: 
 
 ```
 git fetch origin main-io9rgj && git merge origin/main-io9rgj            (after the parent has merged this branch once more; see above)
-laptop\run_all.bat --quick        smoke run of every step in a sandbox, about 10 minutes; nothing it writes is a measurement
+laptop\run_all.bat --quick        smoke run of every step in a sandbox, 15 to 20 minutes; nothing it writes is a measurement
 laptop\run_all.bat                the real run; interrupted? run it again, finished steps are skipped
 git add results && git add -f logs/laptop_*.log && git commit -m "Laptop measurements" && git push origin HEAD:refs/heads/laptop-results
 ```
@@ -48,7 +63,7 @@ Estimates are for the laptop and are guesses wherever a GPU is involved (nothing
 | 7 | `llama_cpp` | `laptop/llama_baseline.py`, only if `import llama_cpp` works (skipped cleanly otherwise): f16 GGUF of both SmolLM2 models, greedy on 30 test prompts, CPU and (if the build can) GPU | `results/laptop_llama_cpp.json` | 10 | CPU / GPU |
 | 8 | `summary` | `laptop/summarize.py`: `results/laptop_summary.md` and `.json`, one page with the key numbers of whatever finished | always refreshed | 0 | - |
 
-Total about 4 hours with the GPU working (`--list` adds up the estimates); the first 50 minutes give the EXP-03c GPU answer for both models (the measurement NEXT_ACTIONS ranks first). The step list follows the audit (M20, M22): TinyStories on de-duplicated data, an equal-vocabulary full-softmax opponent on both corpora, the two audited one-process timing harnesses, and no duplicate prompts in the speculation store.
+Total about 5 hours with the GPU working (the estimates add up to 289 minutes; `--list` shows them); the first 50 minutes give the EXP-03c GPU answer for both models (the measurement NEXT_ACTIONS ranks first). The step list follows the audit (M20, M22): TinyStories on de-duplicated data, an equal-vocabulary full-softmax opponent on both corpora, the two audited one-process timing harnesses, and no duplicate prompts in the speculation store.
 
 ## How the runner behaves (`laptop/run_all.py`, standard library only)
 
