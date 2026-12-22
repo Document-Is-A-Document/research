@@ -6,9 +6,12 @@
 | Two-level, no transformer layer (d=128, L=0) (trained here, 04g) | 20.0M (sampled windows) | 1,065,216 | 6.056 | 6.216 | 3.703 | 5.883 / 6.229 | 31.5% | 76.5% |
 | Two-level, d=64, 1 layer (trained here, 04g) | 20.0M (sampled windows) | 582,336 | 5.603 | 5.751 | 3.433 | 5.431 / 5.776 | 33.6% | 76.5% |
 | Two-level, d=128, 1 layer (trained here, 04g) | 20.0M (sampled windows) | 1,262,976 | 5.508 | 5.652 | 3.383 | 5.334 / 5.681 | 34.1% | 76.5% |
+| Context mixing: ORDER-4 index (2.24 GB), orders 1-4 only (`w4_base`) | 20.0M (one pass) | 113,692 | **5.665** | 5.808 | 3.557 | 5.501 / 5.829 | 32.3% | 77.0% |
+| Context mixing: ORDER-4 index, + cache + skip contexts (`w4_c8s`) | 20.0M (one pass) | 189,397 | **5.414** | 5.548 | 3.451 | 5.258 / 5.571 | 35.6% | 78.4% |
 | Context mixing: orders 1-5 only (`w_base`) | 20.0M (one pass) | 133,134 | **5.532** | 5.737 | 2.508 | 5.340 / 5.724 | 34.5% | 77.3% |
 | Context mixing: orders 1-5, + hashed 2-token weight sets (`w_base_h2`) | 20.0M (one pass) | 1,050,638 | **5.531** | 5.737 | 2.508 | 5.339 / 5.723 | 34.5% | 77.3% |
 | Context mixing: orders 1-5, lean (one count input) (`w_base_lean`) | 20.0M (one pass) | 93,578 | **5.553** | 5.759 | 2.519 | 5.361 / 5.745 | 34.3% | 77.3% |
+| Context mixing: orders 1-5 + skip contexts (no cache) (`w_bases`) | 20.0M (one pass) | 158,985 | **5.514** | 5.719 | 2.509 | 5.322 / 5.707 | 34.7% | 77.3% |
 | Context mixing: + window cache (`w_c8`) | 20.0M (one pass) | 183,564 | **5.301** | 5.496 | 2.429 | 5.116 / 5.486 | 37.4% | 78.6% |
 | Context mixing: + cache, + hashed 2-token weight sets (`w_c8_h2`) | 20.0M (one pass) | 1,297,676 | **5.299** | 5.495 | 2.427 | 5.115 / 5.484 | 37.4% | 78.6% |
 | Context mixing: + cache, per-order state weight sets only (`w_c8_min`) | 20.0M (one pass) | 43,532 | **5.330** | 5.527 | 2.438 | 5.145 / 5.515 | 37.1% | 78.6% |
@@ -20,9 +23,12 @@
 
 | Context-mixing model | validation bits/token | step 0 train / held-out (first 40k validation tokens) | bits per position: true token in head / in tail | P(ESC) mean | positions where ESCAPE > best candidate | positions where a tail token is the argmax | positions with the order-5 tail | train seconds (1 thread, shared machine) |
 |---|---|---|---|---|---|---|---|---|
+| `w4_base` | 5.636 | 5.802 / 5.675 | 3.685 / 12.309 | 0.229 | 45.8% | 0.1% | 100.0% | 404 |
+| `w4_c8s` | 5.425 | 5.857 / 5.728 | 3.448 / 12.535 | 0.215 | 41.7% | 0.1% | 81.1% | 643 |
 | `w_base` | 5.527 | 5.695 / 5.600 | 3.540 / 12.307 | 0.228 | 44.4% | 0.1% | 100.0% | 570 |
 | `w_base_h2` | 5.527 | 5.695 / 5.600 | 3.539 / 12.306 | 0.228 | 44.3% | 0.1% | 100.0% | 578 |
 | `w_base_lean` | 5.548 | 5.695 / 5.600 | 3.566 / 12.311 | 0.228 | 44.4% | 0.1% | 100.0% | 297 |
+| `w_bases` | 5.508 | 5.695 / 5.600 | 3.518 / 12.305 | 0.228 | 44.2% | 0.1% | 100.0% | 581 |
 | `w_c8` | 5.335 | 5.745 / 5.651 | 3.334 / 12.519 | 0.214 | 41.0% | 0.0% | 81.0% | 599 |
 | `w_c8_h2` | 5.333 | 5.745 / 5.651 | 3.332 / 12.521 | 0.215 | 40.8% | 0.1% | 81.0% | 549 |
 | `w_c8_min` | 5.363 | 5.745 / 5.651 | 3.370 / 12.524 | 0.215 | 41.4% | 0.0% | 81.0% | 470 |
@@ -75,5 +81,25 @@
 | `w_c8_min` exact greedy reference decoder (context mixing, cm_infer) | 5.330 | yes | 100,290 | 74,695 | 9.97 | 0.176 | - |
 | `w_c8_min` replay real text exact (context mixing, cm_infer_fast) | 5.330 | yes | 265,538 | 188,963 | 3.77 | 0.404 | - |
 
-Checks in that session: `n7_esc64_prior_L0`: {'fast_engine_equals_reference_engine': True}; `n7_esc64_prior_d64L1`: {'fast_engine_equals_reference_engine': True}; `n7_esc64_prior_L1`: {'fast_engine_equals_reference_engine': True}; `w_base`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_bases`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_base_lean`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_c8`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_c8_lean`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_c8s`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_c8s_lean`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}; `w_c8_min`: {'generated_tokens_checked_against_pytorch': 2240, 'exact_greedy_tokens_not_equal_to_pytorch_reference': 0, 'head_only_tokens_not_equal_to_pytorch_reference': 0, 'fast_decoder_identical_to_reference_decoder_on_all_prompts': True}
+Same-session speed ratios, context mixing (exact greedy) over each two-level configuration: median of the per-round ratios [minimum - maximum over the rounds].
+
+| Context mixing (bits/token) | `2L_L0` exact greedy (6.056) | `2L_L0` head only (6.056) | `2L_d64L1` exact greedy (5.603) | `2L_d64L1` head only (5.603) | `2L_L1` exact greedy (5.508) | `2L_L1` head only (5.508) |
+|---|---|---|---|---|---|---|
+| `w_base` (5.532) | 18.7x [11.7 - 31.3] | 0.8x [0.4 - 1.1] | 11.4x [5.9 - 14.6] | 2.9x [1.5 - 3.8] | 23.5x [13.8 - 34.5] | 6.6x [5.4 - 9.6] |
+| `w_bases` (5.514) | 12.6x [8.8 - 24.4] | 0.5x [0.3 - 0.9] | 7.1x [4.5 - 12.5] | 1.7x [1.2 - 3.3] | 14.6x [10.7 - 24.1] | 4.1x [3.0 - 7.5] |
+| `w_base_lean` (5.553) | 30.0x [22.4 - 56.6] | 1.2x [0.7 - 2.0] | 15.9x [11.3 - 24.3] | 3.8x [3.0 - 6.3] | 38.5x [24.0 - 50.6] | 10.4x [7.5 - 17.3] |
+| `w_c8` (5.301) | 13.9x [10.5 - 26.7] | 0.6x [0.4 - 1.0] | 8.3x [5.6 - 11.4] | 2.2x [1.5 - 2.6] | 17.9x [11.3 - 23.8] | 4.4x [3.6 - 8.8] |
+| `w_c8_lean` (5.320) | 23.5x [17.5 - 38.0] | 0.9x [0.6 - 1.4] | 13.8x [9.3 - 16.3] | 3.6x [2.6 - 4.1] | 29.2x [19.9 - 34.6] | 7.7x [5.9 - 13.2] |
+| `w_c8s` (5.286) | 11.3x [8.2 - 14.0] | 0.4x [0.3 - 0.5] | 6.4x [4.3 - 7.1] | 1.6x [1.1 - 1.8] | 12.5x [9.7 - 17.2] | 3.6x [2.8 - 6.5] |
+| `w_c8s_lean` (5.302) | 15.8x [8.4 - 25.1] | 0.6x [0.4 - 0.9] | 9.0x [6.1 - 10.7] | 2.3x [1.7 - 2.6] | 19.3x [12.7 - 22.4] | 5.5x [2.9 - 8.3] |
+| `w_c8_min` (5.330) | 16.3x [11.7 - 26.3] | 0.7x [0.4 - 1.0] | 9.2x [6.2 - 14.4] | 2.4x [1.6 - 3.5] | 20.9x [14.9 - 23.5] | 5.7x [4.0 - 8.4] |
+
+Checks in that session (ALL PASSED): two-level fast engine = reference engine on the first 20 prompts; context-mixing reference decoder = PyTorch reference model on every generated token of the first 20 prompts (exact greedy and head-only); fast decoder = reference decoder on all 200 prompts, both modes.
+
+## TinyStories (CLEAN data), 8,192-token BPE, index = first 200M tokens of the clean train stream, gradient tokens from 200M-260M
+
+bits/byte: bits of story tokens 2.. divided by the UTF-8 bytes of all text of the stories of the group (the convention of results/reference_table_clean.md).
+
+| Model | bits/byte, all clean evaluation stories | bits/byte, strict (no near-duplicates) | bits/token (tokens 2..) all / strict | top-1 (tokens 2..) all / strict | true token among 64 candidates all / strict |
+|---|---|---|---|---|---|
 

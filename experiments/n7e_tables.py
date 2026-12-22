@@ -13,7 +13,9 @@ pct = lambda x: "-" if x is None else f"{100 * x:.1f}%"
 k = lambda x: "-" if x is None else f"{x:,.0f}"
 
 # ------------------------------------------------------------------------------------------- WikiText-103 quality
-WT = [("w_base", "orders 1-5 only"), ("w_base_h2", "orders 1-5, + hashed 2-token weight sets"), ("w_base_lean", "orders 1-5, lean (one count input)"),
+WT = [("w4_base", "ORDER-4 index (2.24 GB), orders 1-4 only"), ("w4_c8s", "ORDER-4 index, + cache + skip contexts"),
+      ("w_base", "orders 1-5 only"), ("w_base_h2", "orders 1-5, + hashed 2-token weight sets"), ("w_base_lean", "orders 1-5, lean (one count input)"),
+      ("w_bases", "orders 1-5 + skip contexts (no cache)"),
       ("w_c8", "+ window cache"), ("w_c8_h2", "+ cache, + hashed 2-token weight sets"), ("w_c8_min", "+ cache, per-order state weight sets only"),
       ("w_c8_lean", "+ cache, lean"), ("w_c8s", "+ cache + skip contexts"), ("w_c8s_h2", "+ cache + skip, + hashed 2-token weight sets"),
       ("w_c8s_l2", "+ cache + skip, second mixing layer"), ("w_c8s_lean", "+ cache + skip, lean")]
@@ -68,7 +70,25 @@ def timing(name, title):
         P(f"| `{n}` {mode.replace('_', ' ')} ({c['kind']}{', ' + c['engine'] if 'engine' in c else ''}) | {f3(c.get('bits_per_token'))} | {exact} | {k(c['tok_per_s_best'])} | {k(c['tok_per_s_median'])} | "
           f"{c['us_per_token_best']:.2f} | {c['tail_evaluations_or_comparisons_per_new_token']:.3f} | {pct(c.get('sequences_identical_to_exact_greedy')) if 'sequences_identical_to_exact_greedy' in c else '-'} |")
     P("")
-    P("Checks in that session: " + "; ".join(f"`{n}`: {v}" for n, v in T["checks"].items()) + "\n")
+    cmx = [(l, c) for l, c in T["configs"].items() if c["kind"] == "context mixing" and l.endswith("|exact_greedy")]
+    twl = [(l, c) for l, c in T["configs"].items() if c["kind"] == "two-level"]
+    if cmx and twl:
+        P("Same-session speed ratios, context mixing (exact greedy) over each two-level configuration: median of the per-round ratios [minimum - maximum over the rounds].\n")
+        P("| Context mixing (bits/token) | " + " | ".join(f"`{l.split('|')[0].replace('n7_esc64_prior', '2L')}` {l.split('|')[1].replace('_', ' ')} ({f3(c.get('bits_per_token'))})" for l, c in twl) + " |")
+        P("|---|" + "---|" * len(twl))
+        import numpy as np
+        for l, c in cmx:
+            row = []
+            for l2, c2 in twl:
+                r = np.array(c["tok_per_s_all_rounds"]) / np.array(c2["tok_per_s_all_rounds"])
+                row.append(f"{np.median(r):.1f}x [{r.min():.1f} - {r.max():.1f}]")
+            P(f"| `{l.split('|')[0]}` ({f3(c.get('bits_per_token'))}) | " + " | ".join(row) + " |")
+        P("")
+    ok = all((v.get("fast_engine_equals_reference_engine", True) and v.get("exact_greedy_tokens_not_equal_to_pytorch_reference", 0) == 0
+              and v.get("head_only_tokens_not_equal_to_pytorch_reference", 0) == 0 and v.get("fast_decoder_identical_to_reference_decoder_on_all_prompts", True))
+             for v in T["checks"].values())
+    P(f"Checks in that session ({'ALL PASSED' if ok else 'SOME FAILED'}): two-level fast engine = reference engine on the first {T['args']['check']} prompts; context-mixing reference decoder = PyTorch "
+      f"reference model on every generated token of the first {int(T['args']['check'])} prompts (exact greedy and head-only); fast decoder = reference decoder on all {T['sequences']} prompts, both modes.\n")
 
 
 for name, title in (("wt103_sessionA", "WikiText-103 decoding speed, session A"), ("wt103_sessionB", "WikiText-103 decoding speed, session B (repeat)")):
