@@ -9,6 +9,7 @@
   a+b+c              longest suffix match among the listed suffix drafters (ties: first listed)
   a+b>=N|f           the longest suffix match if its order is >= N, else drafter f
   a+b>=N@C|f         ... and only if f's confidence in its first token is below C (else f)
+  par:a;b^;...       several drafts verified in one pass (rows of a batch); '^' adds the drafter's second-choice draft
 """
 import json, os
 import numpy as np
@@ -37,6 +38,9 @@ def _tiny(name, tail_mode):
 
 def make(name, target):
     cmap, inv = _cache.setdefault("maps", pc.compact_maps())
+    if name.startswith("par:"):                      # par:<drafter>;<drafter>^;...   ("^": also its second-choice draft)
+        parts = [(make(x.rstrip("^"), target), x.endswith("^")) for x in name[4:].split(";")]
+        return pr.ParallelDrafter(parts, name)
     if "|" in name or "+" in name or ">=" in name:
         left, fb = (name.split("|") + [None])[:2]
         n0, c0 = 1, 1.0

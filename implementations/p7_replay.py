@@ -183,6 +183,50 @@ class RuleDrafter:
             d.push(ng)
 
 
+class ParallelDrafter:
+    """several drafts for one verification pass (a batch of rows behind the same cache). parts: list of
+    (drafter, with_alt): with_alt adds the drafter's second draft (draft_alt) as one more row."""
+
+    def __init__(self, parts, name="parallel"):
+        self.parts, self.name = parts, name
+        self.rows = sum(2 if alt else 1 for _, alt in parts)
+
+    def start(self, pg):
+        for d, _ in self.parts:
+            d.start(pg)
+
+    def drafts(self, k):
+        out = []
+        for d, alt in self.parts:
+            out.append(d.draft(k)[0])
+            if alt:
+                out.append(d.draft_alt(k))
+        return out
+
+    def push(self, ng):
+        for d, _ in self.parts:
+            d.push(ng)
+
+
+def build_table_multi(items, pdrafter, K=K_MAX):
+    """per-row tables [(M, D), ...] of a ParallelDrafter along the reference outputs, and off."""
+    R = pdrafter.rows
+    M = [[] for _ in range(R)]; D = [[] for _ in range(R)]
+    off = [0]
+    for it in items:
+        y = it["gen"]
+        pdrafter.start(it["prompt"])
+        for t in range(len(y)):
+            for r, d in enumerate(pdrafter.drafts(K)):
+                m = 0
+                while m < len(d) and t + m < len(y) and d[m] == y[t + m]:
+                    m += 1
+                M[r].append(m); D[r].append(len(d))
+            pdrafter.push([y[t]])
+        off.append(len(M[0]))
+    return [(np.asarray(m, dtype=np.int16), np.asarray(d, dtype=np.int16)) for m, d in zip(M, D)], np.asarray(off, dtype=np.int64)
+
+
 class ConfCut:
     """wraps a drafter that reports confidences: the draft is cut before the first token at which the cumulative
     log-confidence falls below log(tau) (fewer wasted verification positions when a verified position is not free)."""

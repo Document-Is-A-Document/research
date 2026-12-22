@@ -173,3 +173,49 @@ def test_training_documents_in_file_layout_round_trip():
         doc = [int(inv[g]) for g in t]                           # compact ids in the target's layout
         assert pc.to_file_layout(doc, ended, lay.nl_c, 6) == s + ([0] if ended else [])
     assert pc.to_file_layout([4, 5, 3, 3, 4], False, 3, 5) == [4, 1, 3, 4]      # ids >= VT become UNK
+
+
+class TwoNoisyOracles:
+    """a ParallelDrafter stand-in: two independent corrupted copies of the truth per pass."""
+    rows = 2
+
+    def __init__(self, truth, seed):
+        self.a, self.b = NoisyOracle(truth, seed, 0.3), NoisyOracle(truth, seed + 1, 0.3)
+
+    def start(self, pg):
+        self.a.start(pg); self.b.start(pg)
+
+    def drafts(self, k):
+        return [self.a.draft(k)[0], self.b.draft(k)[0]]
+
+    def push(self, ng):
+        self.a.push(ng); self.b.push(ng)
+
+
+def test_parallel_drafts_loop_is_lossless_and_takes_the_better_row():
+    model = tiny_gptneo(1)
+    rng = np.random.default_rng(5)
+    multi = single = 0
+    for trial in range(5):
+        prompt = rng.integers(2, V - 1, size=8).tolist()
+        ref = plain_greedy(model, prompt)
+        for k in (3, 7):
+            dr = TwoNoisyOracles(ref, 10 * trial + k)
+            g, passes, drafted, _, _, Ls = pl.decode_multi(model, prompt, dr, k, max_new=MAX_NEW, prefix=(0, 1), eot=EOT)
+            assert g == ref
+            da, db = dict(dr.a.log), dict(dr.b.log)
+            t = 0
+            for L in Ls:                                       # accepted length = the better of the two rows
+                best = 0
+                for d in (da.get(t, []), db.get(t, [])):
+                    m = 0
+                    while m < len(d) and t + m < len(ref) and d[m] == ref[t + m]:
+                        m += 1
+                    best = max(best, m)
+                assert best == L or (best > L and ref[t + L] == EOT)
+                t += min(best + 1, len(ref) - t)
+            assert t == len(ref) and len(Ls) == passes
+            multi += passes
+            one = NoisyOracle(ref, 10 * trial + k, 0.3)        # the first row alone needs at least as many passes
+            single += pl.decode(model, prompt, one, k, max_new=MAX_NEW, prefix=(0, 1), eot=EOT)[1]
+    assert multi < single

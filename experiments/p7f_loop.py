@@ -2,6 +2,8 @@
 
   python experiments/p7f_loop.py TARGET DRAFTER [ks=4,8,16 n_time=100 rounds=3 tag= set=test check=1 machine=...]
      DRAFTER: a name understood by implementations/p7_factory.py, e.g.  tiny   tinyA   "self+context>=6|tinyA"
+              "par:self+context;tinyA^"  = several drafts verified in one pass as rows of a batch (replay-identical
+              pass counts are checked against p7_replay.scan_multi; drafted positions there count duplicate rows too)
 Checks on ALL prompts of the set, for every k:
   (1) the output equals the plain greedy reference of p7a token for token (losslessness); a prompt that differs is
       listed with the position and the reference's top-1/top-2 logit margin there (a numerical near-tie or a bug);
@@ -33,8 +35,16 @@ G = json.load(gzip.open(os.path.join(ROOT, "results", f"p7_ref_{TARGET}_{A['set'
 items = G["items"]
 model = pc.load_target(TARGET)
 drafter = pf.make(DRAFTER, TARGET)
+MULTI = DRAFTER.startswith("par:")                  # several drafts per pass (rows of a batch)
 if A["tau"] > 0:
+    assert not MULTI
     drafter = pr.ConfCut(drafter, np.log(A["tau"]))
+
+
+def spec(prompt, k):
+    return pl.decode_multi(model, prompt, drafter, k) if MULTI else pl.decode(model, prompt, drafter, k)
+
+
 R = {"target": f"roneneldan/TinyStories-{TARGET}", "drafter": DRAFTER, "confidence_cut_tau": A["tau"], "set": A["set"],
      "machine": A["machine"], "threads": torch.get_num_threads(), "torch": torch.__version__, "prompts": len(items),
      "reference_tokens": sum(len(it["gen"]) for it in items), "exactness": {}, "timing": {}}
@@ -68,13 +78,16 @@ if int(A["check"]):
                                    "seconds_all_prompts_not_a_timing": time.time() - t0}
     print("exact greedy", len(diff), diff[:5], flush=True)
     t0 = time.time()
-    tab = pr.build_table(items, drafter, K=max(KS))
+    if MULTI:
+        rows_tab, off_tab = pr.build_table_multi(items, drafter, K=max(KS))
+    else:
+        tab = pr.build_table(items, drafter, K=max(KS))
     R["replay_table_seconds"] = time.time() - t0
     for k in KS:
-        Ts, Ps, Ds, Ls = pr.scan(tab["M"], tab["D"], tab["off"], k)
+        Ts, Ps, Ds, Ls = pr.scan_multi(rows_tab, off_tab, k) if MULTI else pr.scan(tab["M"], tab["D"], tab["off"], k)
         T = P = Dr = 0; diff = []; pass_mismatch = 0; t0 = time.time(); tm = td = 0.0
         for i, it in enumerate(items):
-            g, p, dr, a, b, _ = pl.decode(model, it["prompt"], drafter, k)
+            g, p, dr, a, b, _ = spec(it["prompt"], k)
             T += len(g); P += p; Dr += dr; tm += a; td += b
             if g != it["gen"]:
                 diff.append(diagnose(i, g))
@@ -93,12 +106,12 @@ if int(A["check"]):
 sub = items[:int(A["n_time"])]
 cfgs = [0] + KS
 runs = {k: [] for k in cfgs}
-pl.decode(model, sub[0]["prompt"], drafter, KS[0]); pl.decode(model, sub[0]["prompt"], None, 0)        # warm up
+spec(sub[0]["prompt"], KS[0]); pl.decode(model, sub[0]["prompt"], None, 0)        # warm up
 for rnd in range(int(A["rounds"])):
     for k in cfgs:
         T = P = Dr = 0; tm = td = 0.0; t0 = time.perf_counter()
         for it in sub:
-            g, p, dr, a, b, _ = pl.decode(model, it["prompt"], drafter if k else None, k)
+            g, p, dr, a, b, _ = spec(it["prompt"], k) if k else pl.decode(model, it["prompt"], None, 0)
             T += len(g); P += p; Dr += dr; tm += a; td += b
         wall = time.perf_counter() - t0
         runs[k].append({"tokens": T, "passes": P, "drafted_positions": Dr, "wall_seconds": wall, "target_seconds": tm,

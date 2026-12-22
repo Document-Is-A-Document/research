@@ -57,6 +57,68 @@ def decode(model, prompt_g, drafter, k, max_new=pc.MAX_NEW, prefix=(pc.EOT, pc.N
 
 
 @torch.no_grad()
+def decode_multi(model, prompt_g, pdrafter, k, max_new=pc.MAX_NEW, prefix=(pc.EOT, pc.NL), eot=pc.EOT):
+    """the same loop with SEVERAL drafts per pass (p7_replay.ParallelDrafter): the drafts are the rows of one batch
+    behind the same KV cache; the pass accepts the longest accepted prefix among the rows and keeps that row's cache.
+    The prompt (all but its last token) is put into the cache by one single-row forward call first, which emits no
+    token and is not counted as a pass. Returns (generated ids, passes, drafted positions summed over rows, seconds in
+    the target, seconds in drafting, accepted lengths)."""
+    full = list(prefix) + [int(x) for x in prompt_g]
+    td = tm = 0.0
+    t0 = time.perf_counter()
+    pdrafter.start([int(x) for x in prompt_g])
+    t1 = time.perf_counter()
+    cache = model.transformer(torch.tensor([full[:-1]]), use_cache=True).past_key_values
+    c = len(full) - 1
+    td += t1 - t0; tm += time.perf_counter() - t1
+    gen, passes, drafted, Ls = [], 0, 0, []
+    while len(gen) < max_new and (not gen or gen[-1] != eot):
+        t0 = time.perf_counter()
+        rem = max_new - len(gen)
+        rows = []
+        if rem > 1:
+            for d in pdrafter.drafts(min(k, rem - 1)):
+                d = [int(x) for x in d]
+                if d and d not in rows:
+                    rows.append(d)
+        if not rows:
+            rows = [[]]
+        t1 = time.perf_counter()
+        B, ml = len(rows), max(len(r) for r in rows)
+        tail = full[c:]
+        inp = torch.tensor([tail + r + [r[-1] if r else 0] * (ml - len(r)) for r in rows])   # right padding: causal, harmless
+        if B > 1:
+            cache.batch_repeat_interleave(B)
+        out = model.transformer(inp, past_key_values=cache, use_cache=True)
+        pred = model.lm_head(out.last_hidden_state[:, len(tail) - 1:]).argmax(-1).tolist()   # [B][1 + ml]
+        best, L = 0, -1
+        for i, r in enumerate(rows):
+            l = 0
+            while l < len(r) and pred[i][l] == r[l]:
+                l += 1
+            if l > L:
+                best, L = i, l
+        new = rows[best][:L] + [pred[best][L]]
+        if eot in new:
+            new = new[:new.index(eot) + 1]
+        cache = out.past_key_values
+        if B > 1:
+            cache.batch_select_indices(torch.tensor([best]))
+        keep = c + len(tail) + min(L, len(new))
+        fed = c + len(tail) + ml
+        if fed > keep:
+            cache.crop(keep - fed)
+        c = keep
+        full += new; gen += new
+        passes += 1; drafted += sum(len(r) for r in rows); Ls.append(L)
+        t2 = time.perf_counter()
+        pdrafter.push(new)
+        t3 = time.perf_counter()
+        td += (t1 - t0) + (t3 - t2); tm += t2 - t1
+    return gen, passes, drafted, tm, td, Ls
+
+
+@torch.no_grad()
 def pass_cost(model, ctx, ks=(0, 1, 2, 4, 8, 16, 32), reps=15, fill=262):
     """median seconds of one verification pass over 1 + k positions behind a cache of len(ctx) tokens; alpha(k) is the
     marginal cost of a verified position relative to the one-position pass."""
