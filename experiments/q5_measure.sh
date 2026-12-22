@@ -1,10 +1,14 @@
 #!/bin/bash
 # Task q5: measure one trained model on a quiet machine. Waits until results/exp06_ts_<NAME>.json has its final
 # evaluation, pauses a running training job (SIGSTOP), runs the hit-rate script and the timing harness, resumes it.
-#   bash experiments/q5_measure.sh NAME [NSEQ=200] [ROUNDS=9] [TAG=] [PRED=] [ONLY=]
+#   bash experiments/q5_measure.sh NAME [NSEQ=200] [ROUNDS=11] [PRED=] [WARM=2000]
+# Prompt sets (DATA CONTAMINATION NOTICE, COMMON.md): clean = evaluation stories that are not in the train file (the
+# headline: full configuration list, then a repeat and a pass over ALL distinct clean prompts with the reduced list);
+# strict and memorised with the reduced list. Every run checks every output against the single-thread engine.
 cd "$(dirname "$0")/.."
-name=$1; nseq=${2:-200}; rounds=${3:-9}; tag=${4:-}; pred=${5:-}; only=${6:-}
+name=$1; nseq=${2:-200}; rounds=${3:-11}; pred=${4:-}; warm=${5:-2000}
 MACH="machine=cloud CPU child container (4 vCPU Xeon 2.8 GHz model 85, 1 MB L2/core, 33 MB L3, 15 GB, shared host), training job paused, nothing else running; not target hardware"
+RED="spec:chain2:index:gt+s16,spec:chain3:index:gt+s16,spec:chain4:index:gt+s16,spec:mixed4:index:gt+s16,spec:chain2:index:lt+s16,spec:chain3:index:lt+s16,spec:chain4:index:lt+s16,spec:chain4:index:ltcold+s16,spec:chain4:index:ltfrozen+s16"
 until .venv/bin/python -c "import json,sys; sys.exit(0 if 'eval' in json.load(open('results/exp06_ts_$name.json')) else 1)" 2>/dev/null; do sleep 30; done
 sleep 45                                             # let a following training job start, so that it can be paused
 PIDS=$(pgrep -f "q5_train_resumable.py")
@@ -12,12 +16,13 @@ PIDS=$(pgrep -f "q5_train_resumable.py")
 sleep 2
 extra=()
 [ -n "$pred" ] && extra+=("pred=$pred")
-[ -n "$only" ] && extra+=("only=$only")
-if [ -z "$tag" ]; then
-  .venv/bin/python experiments/q5a_hit_rates.py $name nseq=200 "${extra[@]:0:1}" "machine=cloud CPU child container (counts only: hardware-independent)" > logs/q5a_$name.log 2>&1
-fi
-.venv/bin/python experiments/q5b_spec_timing.py $name rounds=1 nseq=8 ref_rounds=0 tag=_warm "${extra[@]}" "machine=warm-up" > /dev/null 2>&1
-rm -f results/q5_spec_timing_${name}_warm.json
-.venv/bin/python experiments/q5b_spec_timing.py $name rounds=$rounds nseq=$nseq ref_rounds=2 "tag=$tag" "${extra[@]}" "$MACH" > logs/q5b_${name}${tag}.log 2>&1
+run() { .venv/bin/python experiments/q5b_spec_timing.py $name "warm_prompts=$warm" "$@" "$MACH"; }
+.venv/bin/python experiments/q5a_hit_rates.py $name nseq=$nseq "warm_prompts=$warm" "${extra[@]}" "machine=cloud CPU child container (counts only: hardware-independent)" > logs/q5a_$name.log 2>&1
+run rounds=1 nseq=8 ref_rounds=0 tag=_warmup "only=$RED" > /dev/null 2>&1; rm -f results/q5_spec_timing_${name}_warmup.json
+run rounds=$rounds nseq=$nseq ref_rounds=2 "${extra[@]}" > logs/q5b_${name}.log 2>&1
+run rounds=7 nseq=$nseq ref_rounds=0 set=strict "only=$RED" > logs/q5b_${name}_strict.log 2>&1
+run rounds=7 nseq=$nseq ref_rounds=0 set=memorised "only=$RED" > logs/q5b_${name}_memorised.log 2>&1
+run rounds=7 nseq=$nseq ref_rounds=0 tag=_repeat "only=$RED" > logs/q5b_${name}_repeat.log 2>&1
+run rounds=5 nseq=100000 ref_rounds=0 tag=_allprompts "only=$RED" > logs/q5b_${name}_allprompts.log 2>&1
 [ -n "$PIDS" ] && kill -CONT $PIDS
-echo "measured $name $tag $(date -u)"
+echo "measured $name $(date -u)"

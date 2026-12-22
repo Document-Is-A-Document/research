@@ -484,3 +484,42 @@ def test_learned_guess_table_is_exact_and_guesses_better():
     gtab[:] = 0
     cold = sum(int((ss.trace_ranks_learned(gtab, 14, 1, 0, r[0], r[0][P:], P, m, E, 1)[0] == 0).sum()) for r in refs)
     assert cold == idx_first                        # without learning the table returns the index order
+
+
+def test_a_thread_that_computed_with_other_tokens_than_assigned_is_never_accepted():
+    """Regression test for the one exactness bug found in the timing runs (about 1 sequence in 150,000 differed):
+    the assignment words of a slot have two writers (its parent thread, and the main thread when it hands out whole
+    paths), and a parent that is late by a cycle could overwrite them between the child's look at the tag and its
+    read of the tokens; the main thread then accepted a result computed on another path. Now every thread reports
+    the tokens it computed with and the main thread checks them. Fault injection (debug_corrupt_every=n): every
+    n-th assignment a thread picks up is computed with one wrong assumed token while the assignment words stay
+    right. The tokens must still be those of the single-thread engine, and results must have been rejected."""
+    V, d, L, T, m, P = V_SMALL, 64, 2, 44, 12, 5
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=31, esc_bias=1.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    prompts = [train[s * 700:s * 700 + P].astype(np.int64) for s in range(10)]
+    refs = [tf.generate_escape_fast(p, T - P, m, 0, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+    rejected = accepted = 0
+    for scheme, every, kw in (("chain4", 2, {}), ("chain4", 3, dict(strict=True)), ("chain4", 1, {}), ("chain3", 2, dict(guess_bits=10, learn=True)),
+                              ("mixed4", 3, {}), ("fork4", 2, dict(guess_bits=8)), ("wide4", 2, {}), ("chain2", 2, dict(pipeline_prompt=False)),
+                              ("chain4", 5, dict(guess_bits=12, guess_orders=3, learn=True, strict=True))):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, yield_after=YIELD, debug_corrupt_every=every, **kw) as dec:
+            for rep in range(2):
+                for p, r in zip(prompts, refs):
+                    out, tails = dec.generate(p, T - P)
+                    assert list(out) == list(r[0]) and tails == r[1], (scheme, every, kw)
+            st = dec.stats()
+            assert st["positions_committed"] == 2 * len(prompts) * (T - 1)
+            rejected += st["results_rejected_assumed_tokens_not_the_committed_ones"]
+            accepted += st["accepted_speculative_steps"]
+            if every == 1:                          # every speculative step is computed on a wrong path: none may be used
+                assert st["accepted_speculative_steps"] == 0 and st["results_rejected_assumed_tokens_not_the_committed_ones"] > 0
+    assert rejected > 0 and accepted > 0
+    # without injection nothing is rejected on a quiet path (the check costs a few loads per accepted step)
+    with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="chain4", yield_after=YIELD, strict=True) as dec:
+        for p, r in zip(prompts, refs):
+            assert list(dec.generate(p, T - P)[0]) == list(r[0])
+        assert dec.stats()["accepted_speculative_steps"] > 0

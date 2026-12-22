@@ -1,0 +1,1800 @@
+{
+ "name": "q5_d128L2_40M",
+ "args": {
+  "pred": "",
+  "nseq": 200,
+  "machine": "cloud CPU child container (counts only: hardware-independent)",
+  "R": 4,
+  "warm_prompts": 2000
+ },
+ "m": 64,
+ "d": 128,
+ "L": 2,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 200,
+ "eval_bits_per_byte_content": 0.703029059509494,
+ "training_finished": true,
+ "predictor_model": null,
+ "note": "hardware-independent counts; one model, one seed, these prompts only",
+ "learned_table": {
+  "bits": 18,
+  "warm_training_prompts": 2000,
+  "known_fraction": {
+   "last3_cold": 0.76425,
+   "last53_cold": 0.7643,
+   "last853_cold": 0.7643,
+   "last853_warm500": 0.7946,
+   "last853_warm": 0.82485,
+   "last853_warm_frozen": 0.8251,
+   "last3_warm": 0.82345
+  },
+  "note": "the decoder's guess table code replayed over the 200 prompts in order (the table carries over from one prompt to the next, as in a session); cold = empty at the first prompt; warm = filled with the model's greedy continuations of training prompts first; frozen = no learning while decoding"
+ },
+ "greedy_continuations": {
+  "positions": 20000,
+  "choice_in_short_list_at_index_position_1_2_3_4": [
+   0.62785,
+   0.13375,
+   0.0618,
+   0.03505
+  ],
+  "choice_in_short_list_first_8_16_64": [
+   0.92365,
+   0.9646,
+   0.9925
+  ],
+  "choice_is_tail_token": 0.0075,
+  "tail_evaluations_per_position": 0.0418,
+  "predictors": {
+   "index": {
+    "q_rank_1_2_3_4": [
+     0.62785,
+     0.13375,
+     0.0618,
+     0.03505
+    ],
+    "q_any_of_first_2_3_4": [
+     0.7616,
+     0.8234,
+     0.85845
+    ],
+    "p_hit_given_previous_hit": 0.6218067531630268,
+    "p_hit_given_previous_miss": 0.6323907455012854,
+    "mean_run_of_first_guess_hits": 1.6429412534345151,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.6118633139909735,
+      "positions_per_cycle_incl_pipelined_prompt": 1.6590925485104235,
+      "independent_formula": 1.62785,
+      "accepted_by_slot_incl_prompt": [
+       9137
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2408
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.037489812550937,
+      "positions_per_cycle_incl_pipelined_prompt": 2.1264792899408285,
+      "independent_formula": 2.0220456225000003,
+      "accepted_by_slot_incl_prompt": [
+       7227,
+       4957
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.4724
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.2338880822070815,
+      "positions_per_cycle_incl_pipelined_prompt": 2.3677166975499278,
+      "independent_formula": 2.2695413440866252,
+      "accepted_by_slot_incl_prompt": [
+       6352,
+       4149,
+       2785
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7906
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.765536723163842,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7875184580710344,
+      "independent_formula": 1.7616,
+      "accepted_by_slot_incl_prompt": [
+       8692,
+       1441
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6992
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8309988098507737,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8453145057766367,
+      "independent_formula": 1.8234,
+      "accepted_by_slot_incl_prompt": [
+       8442,
+       1439,
+       655
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.1846
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1836445026749645,
+      "positions_per_cycle_incl_pipelined_prompt": 2.264002362437248,
+      "independent_formula": 2.1557956225000003,
+      "accepted_by_slot_incl_prompt": [
+       6864,
+       4702,
+       1275
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8318
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1190930281839373,
+      "positions_per_cycle_incl_pipelined_prompt": 2.2034872580954206,
+      "independent_formula": 2.10602056,
+      "accepted_by_slot_incl_prompt": [
+       7002,
+       4826,
+       734
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8876
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.4801587301587302,
+      "positions_per_cycle_incl_pipelined_prompt": 2.706200729497588,
+      "independent_formula": 2.5224932629217136,
+      "accepted_by_slot_incl_prompt": [
+       5599,
+       3736,
+       2317,
+       1628,
+       1221
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.4192
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 2.5290844714213456,
+      "positions_per_cycle_incl_pipelined_prompt": 2.7794561933534743,
+      "independent_formula": 2.622205802029481,
+      "accepted_by_slot_incl_prompt": [
+       5312,
+       3331,
+       2029,
+       1439,
+       1040,
+       818,
+       756
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 3.1632
+     }
+    }
+   },
+   "prior": {
+    "q_rank_1_2_3_4": [
+     0.62785,
+     0.13375,
+     0.06175,
+     0.03515
+    ],
+    "q_any_of_first_2_3_4": [
+     0.7616,
+     0.82335,
+     0.8585
+    ],
+    "p_hit_given_previous_hit": 0.6218067531630268,
+    "p_hit_given_previous_miss": 0.6323907455012854,
+    "mean_run_of_first_guess_hits": 1.6429412534345151,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.6118633139909735,
+      "positions_per_cycle_incl_pipelined_prompt": 1.6590925485104235,
+      "independent_formula": 1.62785,
+      "accepted_by_slot_incl_prompt": [
+       9137
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2408
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.037489812550937,
+      "positions_per_cycle_incl_pipelined_prompt": 2.1264792899408285,
+      "independent_formula": 2.0220456225000003,
+      "accepted_by_slot_incl_prompt": [
+       7227,
+       4957
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.4724
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.2338880822070815,
+      "positions_per_cycle_incl_pipelined_prompt": 2.3677166975499278,
+      "independent_formula": 2.2695413440866252,
+      "accepted_by_slot_incl_prompt": [
+       6352,
+       4149,
+       2785
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7906
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.765536723163842,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7875184580710344,
+      "independent_formula": 1.7616,
+      "accepted_by_slot_incl_prompt": [
+       8692,
+       1441
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6992
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8308311973636031,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8451664661050942,
+      "independent_formula": 1.82335,
+      "accepted_by_slot_incl_prompt": [
+       8443,
+       1438,
+       654
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.1848
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1836445026749645,
+      "positions_per_cycle_incl_pipelined_prompt": 2.264002362437248,
+      "independent_formula": 2.1557956225000003,
+      "accepted_by_slot_incl_prompt": [
+       6864,
+       4702,
+       1275
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8318
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1190930281839373,
+      "positions_per_cycle_incl_pipelined_prompt": 2.2034872580954206,
+      "independent_formula": 2.10602056,
+      "accepted_by_slot_incl_prompt": [
+       7002,
+       4826,
+       734
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8876
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.4801587301587302,
+      "positions_per_cycle_incl_pipelined_prompt": 2.706200729497588,
+      "independent_formula": 2.5224932629217136,
+      "accepted_by_slot_incl_prompt": [
+       5599,
+       3736,
+       2317,
+       1628,
+       1221
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.4192
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 2.5290844714213456,
+      "positions_per_cycle_incl_pipelined_prompt": 2.7794561933534743,
+      "independent_formula": 2.622205802029481,
+      "accepted_by_slot_incl_prompt": [
+       5312,
+       3331,
+       2029,
+       1439,
+       1040,
+       818,
+       756
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 3.1632
+     }
+    }
+   },
+   "self0": {
+    "q_rank_1_2_3_4": [
+     0.27855,
+     0.125,
+     0.08315,
+     0.0559
+    ],
+    "q_any_of_first_2_3_4": [
+     0.40355,
+     0.4867,
+     0.5426
+    ],
+    "p_hit_given_previous_hit": 0.2897973950795948,
+    "p_hit_given_previous_miss": 0.2689882286995516,
+    "mean_run_of_first_guess_hits": 0.3808189213206644,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.2683916793505834,
+      "positions_per_cycle_incl_pipelined_prompt": 1.3355786539689913,
+      "independent_formula": 1.27855,
+      "accepted_by_slot_incl_prompt": [
+       5779
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5768
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.3550135501355014,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4593908629441625,
+      "independent_formula": 1.3561401025,
+      "accepted_by_slot_incl_prompt": [
+       4996,
+       2244
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.214
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.3768415255404103,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5077023926581448,
+      "independent_formula": 1.377752825551375,
+      "accepted_by_slot_incl_prompt": [
+       4705,
+       1966,
+       1074
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.9052
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.3893713094824591,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4509210194297248,
+      "independent_formula": 1.40355,
+      "accepted_by_slot_incl_prompt": [
+       5339,
+       1809
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.15925
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.4598540145985401,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5106732348111658,
+      "independent_formula": 1.4867,
+      "accepted_by_slot_incl_prompt": [
+       5056,
+       1711,
+       1008
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.74
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.478743068391867,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5834767641996557,
+      "independent_formula": 1.4811401025,
+      "accepted_by_slot_incl_prompt": [
+       4559,
+       2180,
+       1736
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.705
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.3848497438027974,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4894443724906101,
+      "independent_formula": 1.3909588525,
+      "accepted_by_slot_incl_prompt": [
+       4882,
+       2238,
+       438
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.8884
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 1.381692573402418,
+      "positions_per_cycle_incl_pipelined_prompt": 1.54476459130902,
+      "independent_formula": 1.3854499829541957,
+      "accepted_by_slot_incl_prompt": [
+       4413,
+       1749,
+       871,
+       583,
+       495
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 4.3425
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 1.3819789939192924,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5538440751249831,
+      "independent_formula": 1.3860472061860394,
+      "accepted_by_slot_incl_prompt": [
+       4300,
+       1563,
+       672,
+       453,
+       405,
+       403,
+       402
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 5.7888
+     }
+    }
+   },
+   "last3_cold": {
+    "q_rank_1_2_3_4": [
+     0.7136,
+     0.1319,
+     0.05055,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.8455,
+     0.89605,
+     0.89605
+    ],
+    "p_hit_given_previous_hit": 0.7427256637168141,
+    "p_hit_given_previous_miss": 0.6359471365638767,
+    "mean_run_of_first_guess_hits": 2.407557354925776,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.6926201760324984,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7268563705983933,
+      "independent_formula": 1.7136,
+      "accepted_by_slot_incl_prompt": [
+       9681
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.1816
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.1781746896101066,
+      "positions_per_cycle_incl_pipelined_prompt": 2.2588882341386762,
+      "independent_formula": 2.22282496,
+      "accepted_by_slot_incl_prompt": [
+       7316,
+       5502
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.3773
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.5100401606425704,
+      "positions_per_cycle_incl_pipelined_prompt": 2.6367075547403416,
+      "independent_formula": 2.586207891456,
+      "accepted_by_slot_incl_prompt": [
+       6165,
+       4596,
+       3516
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5936
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8321729571271528,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8509576694028649,
+      "independent_formula": 1.8455,
+      "accepted_by_slot_incl_prompt": [
+       9157,
+       1417
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6374
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8864365214110546,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8973766705164163,
+      "independent_formula": 1.89605,
+      "accepted_by_slot_incl_prompt": [
+       8931,
+       1397,
+       550
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.1204
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.327475852438031,
+      "positions_per_cycle_incl_pipelined_prompt": 2.3975815698947147,
+      "independent_formula": 2.35472496,
+      "accepted_by_slot_incl_prompt": [
+       6953,
+       5293,
+       1161
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7186
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.277385561375541,
+      "positions_per_cycle_incl_pipelined_prompt": 2.3512574115722757,
+      "independent_formula": 2.3169488,
+      "accepted_by_slot_incl_prompt": [
+       7088,
+       5352,
+       778
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7564
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.879355024474518,
+      "positions_per_cycle_incl_pipelined_prompt": 3.0988951765022903,
+      "independent_formula": 3.030561610078366,
+      "accepted_by_slot_incl_prompt": [
+       5122,
+       3703,
+       2760,
+       2194,
+       1799
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.0838
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.0859435272334514,
+      "positions_per_cycle_incl_pipelined_prompt": 3.359626059012562,
+      "independent_formula": 3.2568376146696916,
+      "accepted_by_slot_incl_prompt": [
+       4629,
+       3235,
+       2356,
+       1877,
+       1536,
+       1361,
+       1160
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.5924
+     }
+    }
+   },
+   "last53_cold": {
+    "q_rank_1_2_3_4": [
+     0.7501,
+     0.11005,
+     0.04345,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.86015,
+     0.9036,
+     0.9036
+    ],
+    "p_hit_given_previous_hit": 0.7893071173658339,
+    "p_hit_given_previous_miss": 0.628005657708628,
+    "mean_run_of_first_guess_hits": 2.886110042323971,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.724435247456458,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7557251908396947,
+      "independent_formula": 1.7501,
+      "accepted_by_slot_incl_prompt": [
+       9900
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.1598
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.249718785151856,
+      "positions_per_cycle_incl_pipelined_prompt": 2.3255813953488373,
+      "independent_formula": 2.3127500100000002,
+      "accepted_by_slot_incl_prompt": [
+       7376,
+       5734
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.3335
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.610625244746117,
+      "positions_per_cycle_incl_pipelined_prompt": 2.735164704483292,
+      "independent_formula": 2.734793782501,
+      "accepted_by_slot_incl_prompt": [
+       6119,
+       4691,
+       3781
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5322
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8446781036709095,
+      "positions_per_cycle_incl_pipelined_prompt": 1.861443832955649,
+      "independent_formula": 1.86015,
+      "accepted_by_slot_incl_prompt": [
+       9476,
+       1168
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6263
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8948365703458077,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9030282972033759,
+      "independent_formula": 1.9036,
+      "accepted_by_slot_incl_prompt": [
+       9290,
+       1154,
+       470
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.111
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.384358607534573,
+      "positions_per_cycle_incl_pipelined_prompt": 2.449936088623775,
+      "independent_formula": 2.42280001,
+      "accepted_by_slot_incl_prompt": [
+       7101,
+       5562,
+       949
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6776
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.3369946249123625,
+      "positions_per_cycle_incl_pipelined_prompt": 2.4063611634233104,
+      "independent_formula": 2.395298515,
+      "accepted_by_slot_incl_prompt": [
+       7161,
+       5610,
+       671
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7116
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 3.0609121518212428,
+      "positions_per_cycle_incl_pipelined_prompt": 3.27355536578423,
+      "independent_formula": 3.2888317490721257,
+      "accepted_by_slot_incl_prompt": [
+       4959,
+       3657,
+       2864,
+       2417,
+       2077
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.9602
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.3129037601457676,
+      "positions_per_cycle_incl_pipelined_prompt": 3.59318856428683,
+      "independent_formula": 3.600561216503749,
+      "accepted_by_slot_incl_prompt": [
+       4428,
+       3171,
+       2400,
+       2008,
+       1691,
+       1520,
+       1381
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.4148
+     }
+    }
+   },
+   "last853_cold": {
+    "q_rank_1_2_3_4": [
+     0.7668,
+     0.09755,
+     0.0397,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.8643500000000001,
+     0.90405,
+     0.90405
+    ],
+    "p_hit_given_previous_hit": 0.8129776021080369,
+    "p_hit_given_previous_miss": 0.611038961038961,
+    "mean_run_of_first_guess_hits": 3.1529605263157894,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.7364125716270187,
+      "positions_per_cycle_incl_pipelined_prompt": 1.768006764547621,
+      "independent_formula": 1.7668,
+      "accepted_by_slot_incl_prompt": [
+       9991
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.1518
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.2807617744326607,
+      "positions_per_cycle_incl_pipelined_prompt": 2.354386324086396,
+      "independent_formula": 2.35478224,
+      "accepted_by_slot_incl_prompt": [
+       7364,
+       5867
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.31535
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.6641800985746635,
+      "positions_per_cycle_incl_pipelined_prompt": 2.786527744124061,
+      "independent_formula": 2.805647021632,
+      "accepted_by_slot_incl_prompt": [
+       6087,
+       4755,
+       3904
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5014
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8504811250925242,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8649152679802157,
+      "independent_formula": 1.86435,
+      "accepted_by_slot_incl_prompt": [
+       9623,
+       1044
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6212
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8959143046734288,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9031857674803476,
+      "independent_formula": 1.90405,
+      "accepted_by_slot_incl_prompt": [
+       9465,
+       1014,
+       436
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.1098
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.4052916416115453,
+      "positions_per_cycle_incl_pipelined_prompt": 2.4691358024691357,
+      "independent_formula": 2.45233224,
+      "accepted_by_slot_incl_prompt": [
+       7121,
+       5709,
+       855
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.663
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.359882005899705,
+      "positions_per_cycle_incl_pipelined_prompt": 2.4274406332453826,
+      "independent_formula": 2.42958358,
+      "accepted_by_slot_incl_prompt": [
+       7179,
+       5758,
+       588
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.695
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 3.1318509238960224,
+      "positions_per_cycle_incl_pipelined_prompt": 3.3532584924916167,
+      "independent_formula": 3.4164706204285125,
+      "accepted_by_slot_incl_prompt": [
+       4857,
+       3643,
+       2910,
+       2507,
+       2224
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.9158
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.4036759700476513,
+      "positions_per_cycle_incl_pipelined_prompt": 3.6906290115532734,
+      "independent_formula": 3.775624048293747,
+      "accepted_by_slot_incl_prompt": [
+       4308,
+       3105,
+       2363,
+       2022,
+       1779,
+       1650,
+       1541
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.3504
+     }
+    }
+   },
+   "last853_warm500": {
+    "q_rank_1_2_3_4": [
+     0.80145,
+     0.08795,
+     0.0344,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.8894,
+     0.9238,
+     0.9238
+    ],
+    "p_hit_given_previous_hit": 0.84630411494108,
+    "p_hit_given_previous_miss": 0.6166369880437548,
+    "mean_run_of_first_guess_hits": 3.842963318149125,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.7670966601873122,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7961733697774307,
+      "independent_formula": 1.80145,
+      "accepted_by_slot_incl_prompt": [
+       10195
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.1318
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.3629489603024574,
+      "positions_per_cycle_incl_pipelined_prompt": 2.430262045646661,
+      "independent_formula": 2.4437721025,
+      "accepted_by_slot_incl_prompt": [
+       7398,
+       6138
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2696
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.7991602519244227,
+      "positions_per_cycle_incl_pipelined_prompt": 2.914343639128231,
+      "independent_formula": 2.9585611515486248,
+      "accepted_by_slot_incl_prompt": [
+       5998,
+       4913,
+       4197
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.429
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8749414080809974,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8857096007214889,
+      "independent_formula": 1.8894,
+      "accepted_by_slot_incl_prompt": [
+       9862,
+       941
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.60005
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.9146084625694046,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9179452968645765,
+      "independent_formula": 1.9238,
+      "accepted_by_slot_incl_prompt": [
+       9706,
+       929,
+       373
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.0892
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.4743288383026103,
+      "positions_per_cycle_incl_pipelined_prompt": 2.532203016624463,
+      "independent_formula": 2.5317221025,
+      "accepted_by_slot_incl_prompt": [
+       7160,
+       5987,
+       770
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6166
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.4354603019970775,
+      "positions_per_cycle_incl_pipelined_prompt": 2.496743378202345,
+      "independent_formula": 2.5142596299999997,
+      "accepted_by_slot_incl_prompt": [
+       7234,
+       6020,
+       534
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6424
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 3.3944331296673456,
+      "positions_per_cycle_incl_pipelined_prompt": 3.610675039246468,
+      "independent_formula": 3.7017992192375337,
+      "accepted_by_slot_incl_prompt": [
+       4656,
+       3693,
+       3094,
+       2742,
+       2445
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7676
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.755868544600939,
+      "positions_per_cycle_incl_pipelined_prompt": 4.047870468145019,
+      "independent_formula": 4.179197457533511,
+      "accepted_by_slot_incl_prompt": [
+       4046,
+       3113,
+       2509,
+       2210,
+       1952,
+       1800,
+       1688
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.13
+     }
+    }
+   },
+   "last853_warm": {
+    "q_rank_1_2_3_4": [
+     0.82955,
+     0.08085,
+     0.0279,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.9104,
+     0.9383,
+     0.9383
+    ],
+    "p_hit_given_previous_hit": 0.8654408183146615,
+    "p_hit_given_previous_miss": 0.6522511848341233,
+    "mean_run_of_first_guess_hits": 4.597118315322804,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.8001800180018002,
+      "positions_per_cycle_incl_pipelined_prompt": 1.825251964129831,
+      "independent_formula": 1.82955,
+      "accepted_by_slot_incl_prompt": [
+       10399
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.111
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.4434941967012827,
+      "positions_per_cycle_incl_pipelined_prompt": 2.5040827436037016,
+      "independent_formula": 2.5177032025,
+      "accepted_by_slot_incl_prompt": [
+       7457,
+       6358
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.22775
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.938151902453357,
+      "positions_per_cycle_incl_pipelined_prompt": 3.0463576158940397,
+      "independent_formula": 3.088560691633875,
+      "accepted_by_slot_incl_prompt": [
+       5983,
+       5051,
+       4416
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.3614
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8964536317087046,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9049196620838165,
+      "independent_formula": 1.9104,
+      "accepted_by_slot_incl_prompt": [
+       10070,
+       856
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5819
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.9290123456790123,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9311502938706968,
+      "independent_formula": 1.9383,
+      "accepted_by_slot_incl_prompt": [
+       9946,
+       837,
+       307
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.0736
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.551671344730799,
+      "positions_per_cycle_incl_pipelined_prompt": 2.602398732744965,
+      "independent_formula": 2.5985532024999998,
+      "accepted_by_slot_incl_prompt": [
+       7253,
+       6216,
+       693
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5676
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.5141420490257698,
+      "positions_per_cycle_incl_pipelined_prompt": 2.568397543271915,
+      "independent_formula": 2.58477232,
+      "accepted_by_slot_incl_prompt": [
+       7316,
+       6222,
+       507
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.591
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 3.652300949598247,
+      "positions_per_cycle_incl_pipelined_prompt": 3.859060402684564,
+      "independent_formula": 3.954952931063466,
+      "accepted_by_slot_incl_prompt": [
+       4579,
+       3763,
+       3225,
+       2878,
+       2595
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6428
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 4.105933073290905,
+      "positions_per_cycle_incl_pipelined_prompt": 4.400229577195332,
+      "independent_formula": 4.551163525248086,
+      "accepted_by_slot_incl_prompt": [
+       3907,
+       3131,
+       2615,
+       2323,
+       2076,
+       1920,
+       1801
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.9484
+     }
+    }
+   },
+   "last853_warm_frozen": {
+    "q_rank_1_2_3_4": [
+     0.82085,
+     0.0841,
+     0.02815,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.9049499999999999,
+     0.9330999999999999,
+     0.9330999999999999
+    ],
+    "p_hit_given_previous_hit": 0.8603076923076923,
+    "p_hit_given_previous_miss": 0.6371830985915493,
+    "mean_run_of_first_guess_hits": 4.339677504625958,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.7889087656529516,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8160284247927359,
+      "independent_formula": 1.82085,
+      "accepted_by_slot_incl_prompt": [
+       10335
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.118
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.4160425223483935,
+      "positions_per_cycle_incl_pipelined_prompt": 2.4789825393403753,
+      "independent_formula": 2.4946447225,
+      "accepted_by_slot_incl_prompt": [
+       7429,
+       6293
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2417
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.8926815157651142,
+      "positions_per_cycle_incl_pipelined_prompt": 3.011259492013616,
+      "independent_formula": 3.047729120464125,
+      "accepted_by_slot_incl_prompt": [
+       5997,
+       5027,
+       4338
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.3828
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8898233015213077,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8975332068311195,
+      "independent_formula": 1.90495,
+      "accepted_by_slot_incl_prompt": [
+       9973,
+       906
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.58745
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.9238168526356292,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9262981574539364,
+      "independent_formula": 1.9331,
+      "accepted_by_slot_incl_prompt": [
+       9840,
+       893,
+       327
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.0792
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.525571410531633,
+      "positions_per_cycle_incl_pipelined_prompt": 2.578764435474829,
+      "independent_formula": 2.5787447224999998,
+      "accepted_by_slot_incl_prompt": [
+       7227,
+       6149,
+       705
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5838
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.4925224327018944,
+      "positions_per_cycle_incl_pipelined_prompt": 2.548758865248227,
+      "independent_formula": 2.5636782074999998,
+      "accepted_by_slot_incl_prompt": [
+       7287,
+       6186,
+       503
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6048
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 3.5618878005342833,
+      "positions_per_cycle_incl_pipelined_prompt": 3.7766830870279144,
+      "independent_formula": 3.8743937969782936,
+      "accepted_by_slot_incl_prompt": [
+       4582,
+       3728,
+       3188,
+       2847,
+       2565
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6845
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.9682539682539684,
+      "positions_per_cycle_incl_pipelined_prompt": 4.280662572119859,
+      "independent_formula": 4.431396093290711,
+      "accepted_by_slot_incl_prompt": [
+       3958,
+       3129,
+       2558,
+       2265,
+       2039,
+       1898,
+       1780
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.016
+     }
+    }
+   },
+   "last3_warm": {
+    "q_rank_1_2_3_4": [
+     0.72525,
+     0.1348,
+     0.05055,
+     0.0
+    ],
+    "q_any_of_first_2_3_4": [
+     0.86005,
+     0.9106,
+     0.9106
+    ],
+    "p_hit_given_previous_hit": 0.75424909445528,
+    "p_hit_given_previous_miss": 0.6443791329904482,
+    "mean_run_of_first_guess_hits": 2.546971027216857,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.7029972752043596,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7367665936721286,
+      "independent_formula": 1.72525,
+      "accepted_by_slot_incl_prompt": [
+       9757
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.1744
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 2.2045855379188715,
+      "positions_per_cycle_incl_pipelined_prompt": 2.283558379666402,
+      "independent_formula": 2.2512375625,
+      "accepted_by_slot_incl_prompt": [
+       7331,
+       5597
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.3608
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.5536261491317673,
+      "positions_per_cycle_incl_pipelined_prompt": 2.679403541472507,
+      "independent_formula": 2.632710042203125,
+      "accepted_by_slot_incl_prompt": [
+       6126,
+       4659,
+       3631
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5664
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.8487705675725643,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8653690186536902,
+      "independent_formula": 1.86005,
+      "accepted_by_slot_incl_prompt": [
+       9204,
+       1466
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6227
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.901863826550019,
+      "positions_per_cycle_incl_pipelined_prompt": 1.9104576792092367,
+      "independent_formula": 1.9106,
+      "accepted_by_slot_incl_prompt": [
+       8957,
+       1454,
+       550
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.1032
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.360160490913382,
+      "positions_per_cycle_incl_pipelined_prompt": 2.4276968545492927,
+      "independent_formula": 2.3860375625,
+      "accepted_by_slot_incl_prompt": [
+       6962,
+       5379,
+       1185
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6948
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.3030861354214647,
+      "positions_per_cycle_incl_pipelined_prompt": 2.375051631557208,
+      "independent_formula": 2.3490012625,
+      "accepted_by_slot_incl_prompt": [
+       7104,
+       5451,
+       761
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.7368
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.9682398337785694,
+      "positions_per_cycle_incl_pipelined_prompt": 3.188687092749203,
+      "independent_formula": 3.1100227378676935,
+      "accepted_by_slot_incl_prompt": [
+       5058,
+       3757,
+       2859,
+       2273,
+       1840
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.0214
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 3.188267176789415,
+      "positions_per_cycle_incl_pipelined_prompt": 3.465943339361061,
+      "independent_formula": 3.3610832792106042,
+      "accepted_by_slot_incl_prompt": [
+       4548,
+       3271,
+       2445,
+       1948,
+       1578,
+       1388,
+       1186
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.5092
+     }
+    }
+   }
+  },
+  "index_confidence": {
+   "buckets_of_top_share": [
+    {
+     "share_from": 0,
+     "share_to": 0.2,
+     "fraction_of_positions": 0.24365,
+     "p_first_guess_right": 0.3410630002052124,
+     "p_second_guess_right": 0.17627744715780833,
+     "p_third_guess_right": 0.10219577262466653
+    },
+    {
+     "share_from": 0.2,
+     "share_to": 0.4,
+     "fraction_of_positions": 0.35025,
+     "p_first_guess_right": 0.5416131334760885,
+     "p_second_guess_right": 0.1763026409707352,
+     "p_third_guess_right": 0.0833690221270521
+    },
+    {
+     "share_from": 0.4,
+     "share_to": 0.6,
+     "fraction_of_positions": 0.1605,
+     "p_first_guess_right": 0.7451713395638629,
+     "p_second_guess_right": 0.13862928348909656,
+     "p_third_guess_right": 0.0367601246105919
+    },
+    {
+     "share_from": 0.6,
+     "share_to": 0.8,
+     "fraction_of_positions": 0.1013,
+     "p_first_guess_right": 0.9072063178677197,
+     "p_second_guess_right": 0.06416584402764067,
+     "p_third_guess_right": 0.014807502467917079
+    },
+    {
+     "share_from": 0.8,
+     "share_to": 0.95,
+     "fraction_of_positions": 0.0867,
+     "p_first_guess_right": 0.9936562860438293,
+     "p_second_guess_right": 0.002306805074971165,
+     "p_third_guess_right": 0.0034602076124567475
+    },
+    {
+     "share_from": 0.95,
+     "share_to": 1.0,
+     "fraction_of_positions": 0.0576,
+     "p_first_guess_right": 0.9965277777777778,
+     "p_second_guess_right": 0.001736111111111111,
+     "p_third_guess_right": 0.0
+    }
+   ],
+   "positions_per_cycle_chain4_if_share_at_least_theta_else_mixed4": {
+    "0.0": 2.2338880822070815,
+    "0.3": 2.2494657518839274,
+    "0.4": 2.2552999548940007,
+    "0.5": 2.2601423889705052,
+    "0.6": 2.2634676324128566,
+    "1.01": 2.1836445026749645
+   },
+   "note": "theta 0.0 = always chain4, 1.01 = always mixed4; counts only, such a decoder was not built"
+  }
+ },
+ "real_text_teacher_forced": {
+  "positions": 20000,
+  "choice_in_short_list_at_index_position_1_2_3_4": [
+   0.59305,
+   0.1613,
+   0.0705,
+   0.0413
+  ],
+  "choice_in_short_list_first_8_16_64": [
+   0.92905,
+   0.96125,
+   0.98865
+  ],
+  "choice_is_tail_token": 0.01135,
+  "tail_evaluations_per_position": 0.06145,
+  "predictors": {
+   "index": {
+    "q_rank_1_2_3_4": [
+     0.59305,
+     0.1613,
+     0.0705,
+     0.0413
+    ],
+    "q_any_of_first_2_3_4": [
+     0.75435,
+     0.82485,
+     0.86615
+    ],
+    "p_hit_given_previous_hit": 0.5923404255319149,
+    "p_hit_given_previous_miss": 0.5880745341614907,
+    "mean_run_of_first_guess_hits": 1.4223528000959347,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.5826541109440533,
+      "positions_per_cycle_incl_pipelined_prompt": 1.630165142816642,
+      "independent_formula": 1.5930499999999999,
+      "accepted_by_slot_incl_prompt": [
+       8891
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2637
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.9387359441644048,
+      "positions_per_cycle_incl_pipelined_prompt": 2.032520325203252,
+      "independent_formula": 1.9447583025,
+      "accepted_by_slot_incl_prompt": [
+       7063,
+       4621
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5474
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1356113187399894,
+      "positions_per_cycle_incl_pipelined_prompt": 2.276326207442597,
+      "independent_formula": 2.1533389112976247,
+      "accepted_by_slot_incl_prompt": [
+       6241,
+       4005,
+       2650
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.873
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.7471826679479339,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7763361136855114,
+      "independent_formula": 1.75435,
+      "accepted_by_slot_incl_prompt": [
+       8218,
+       1834
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.71705
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8142235123367199,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8372074446840803,
+      "independent_formula": 1.82485,
+      "accepted_by_slot_incl_prompt": [
+       7968,
+       1759,
+       754
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.2048
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.110149820637265,
+      "positions_per_cycle_incl_pipelined_prompt": 2.195075396067952,
+      "independent_formula": 2.1060583025,
+      "accepted_by_slot_incl_prompt": [
+       6633,
+       4368,
+       1521
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8956
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.0308692120227456,
+      "positions_per_cycle_incl_pipelined_prompt": 2.120206489675516,
+      "independent_formula": 2.0404172674999996,
+      "accepted_by_slot_incl_prompt": [
+       6795,
+       4461,
+       896
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.9696
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.3342670401493932,
+      "positions_per_cycle_incl_pipelined_prompt": 2.5465013286093887,
+      "independent_formula": 2.3503971731996858,
+      "accepted_by_slot_incl_prompt": [
+       5526,
+       3540,
+       2284,
+       1537,
+       1081
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.5704
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 2.383506137528304,
+      "positions_per_cycle_incl_pipelined_prompt": 2.6279707495429614,
+      "independent_formula": 2.41970419998686,
+      "accepted_by_slot_incl_prompt": [
+       5308,
+       3306,
+       2054,
+       1352,
+       933,
+       699,
+       596
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 3.3564
+     }
+    }
+   },
+   "prior": {
+    "q_rank_1_2_3_4": [
+     0.59305,
+     0.16145,
+     0.0706,
+     0.0413
+    ],
+    "q_any_of_first_2_3_4": [
+     0.7545,
+     0.8251,
+     0.8664
+    ],
+    "p_hit_given_previous_hit": 0.5923404255319149,
+    "p_hit_given_previous_miss": 0.5880745341614907,
+    "mean_run_of_first_guess_hits": 1.4223528000959347,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.5826541109440533,
+      "positions_per_cycle_incl_pipelined_prompt": 1.630165142816642,
+      "independent_formula": 1.5930499999999999,
+      "accepted_by_slot_incl_prompt": [
+       8891
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.2637
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.9387359441644048,
+      "positions_per_cycle_incl_pipelined_prompt": 2.032520325203252,
+      "independent_formula": 1.9447583025,
+      "accepted_by_slot_incl_prompt": [
+       7063,
+       4621
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.5474
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.1356113187399894,
+      "positions_per_cycle_incl_pipelined_prompt": 2.276326207442597,
+      "independent_formula": 2.1533389112976247,
+      "accepted_by_slot_incl_prompt": [
+       6241,
+       4005,
+       2650
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.873
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.7471826679479339,
+      "positions_per_cycle_incl_pipelined_prompt": 1.7763361136855114,
+      "independent_formula": 1.7545,
+      "accepted_by_slot_incl_prompt": [
+       8218,
+       1834
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.71705
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.8143880976140796,
+      "positions_per_cycle_incl_pipelined_prompt": 1.8373542099376898,
+      "independent_formula": 1.8251,
+      "accepted_by_slot_incl_prompt": [
+       7969,
+       1759,
+       754
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.2046
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.110595187842972,
+      "positions_per_cycle_incl_pipelined_prompt": 2.1954944635357005,
+      "independent_formula": 2.1062083025,
+      "accepted_by_slot_incl_prompt": [
+       6634,
+       4368,
+       1522
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.8952
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 2.031075454453133,
+      "positions_per_cycle_incl_pipelined_prompt": 2.1204019544574537,
+      "independent_formula": 2.0405062249999997,
+      "accepted_by_slot_incl_prompt": [
+       6795,
+       4461,
+       897
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.9694
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 2.3342670401493932,
+      "positions_per_cycle_incl_pipelined_prompt": 2.5465013286093887,
+      "independent_formula": 2.3503971731996858,
+      "accepted_by_slot_incl_prompt": [
+       5526,
+       3540,
+       2284,
+       1537,
+       1081
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.5704
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 2.383506137528304,
+      "positions_per_cycle_incl_pipelined_prompt": 2.6279707495429614,
+      "independent_formula": 2.41970419998686,
+      "accepted_by_slot_incl_prompt": [
+       5308,
+       3306,
+       2054,
+       1352,
+       933,
+       699,
+       596
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 3.3564
+     }
+    }
+   },
+   "self0": {
+    "q_rank_1_2_3_4": [
+     0.2546,
+     0.12405,
+     0.08265,
+     0.0548
+    ],
+    "q_any_of_first_2_3_4": [
+     0.37865,
+     0.4613,
+     0.5161
+    ],
+    "p_hit_given_previous_hit": 0.2781746031746032,
+    "p_hit_given_previous_miss": 0.24119241192411925,
+    "mean_run_of_first_guess_hits": 0.33703997881916864,
+    "schemes": {
+     "chain2": {
+      "threads": 2,
+      "positions_per_cycle_generated_tokens": 1.2416961569503941,
+      "positions_per_cycle_incl_pipelined_prompt": 1.3097204031661067,
+      "independent_formula": 1.2546,
+      "accepted_by_slot_incl_prompt": [
+       5439
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 1.6107
+     },
+     "chain3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.3164823591363877,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4204545454545454,
+      "independent_formula": 1.31942116,
+      "accepted_by_slot_incl_prompt": [
+       4708,
+       2100
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.2788
+     },
+     "chain4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.3318239328760737,
+      "positions_per_cycle_incl_pipelined_prompt": 1.460688428807316,
+      "independent_formula": 1.335924627336,
+      "accepted_by_slot_incl_prompt": [
+       4425,
+       1815,
+       1014
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 3.0034
+     },
+     "wide3": {
+      "threads": 3,
+      "positions_per_cycle_generated_tokens": 1.3611924045463826,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4235315962121682,
+      "independent_formula": 1.37865,
+      "accepted_by_slot_incl_prompt": [
+       5068,
+       1775
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.20395
+     },
+     "wide4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.4423770373575653,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4969085584119752,
+      "independent_formula": 1.4613,
+      "accepted_by_slot_incl_prompt": [
+       4854,
+       1669,
+       1112
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.7732
+     },
+     "mixed4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.4387454139989928,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5435205690893228,
+      "independent_formula": 1.44347116,
+      "accepted_by_slot_incl_prompt": [
+       4365,
+       2021,
+       1713
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.7802
+     },
+     "fork4": {
+      "threads": 4,
+      "positions_per_cycle_generated_tokens": 1.3467106592148677,
+      "positions_per_cycle_incl_pipelined_prompt": 1.4510125544129708,
+      "independent_formula": 1.35100429,
+      "accepted_by_slot_incl_prompt": [
+       4617,
+       2087,
+       445
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 2.9702
+     },
+     "chain6": {
+      "threads": 6,
+      "positions_per_cycle_generated_tokens": 1.3363624214887078,
+      "positions_per_cycle_incl_pipelined_prompt": 1.495448634590377,
+      "independent_formula": 1.3411961840164872,
+      "accepted_by_slot_incl_prompt": [
+       4125,
+       1598,
+       812,
+       583,
+       502
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 4.4898
+     },
+     "chain8": {
+      "threads": 8,
+      "positions_per_cycle_generated_tokens": 1.336809036829089,
+      "positions_per_cycle_incl_pipelined_prompt": 1.5041527696030346,
+      "independent_formula": 1.3415378924355221,
+      "accepted_by_slot_incl_prompt": [
+       4010,
+       1411,
+       612,
+       455,
+       415,
+       404,
+       402
+      ],
+      "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": 5.9844
+     }
+    }
+   }
+  },
+  "model_exact_choice_equals_true_token": 0.5463,
+  "model_head_only_choice_equals_true_token": 0.542,
+  "index_first_candidate_equals_true_token": 0.4256
+ },
+ "seconds": 43.47172427177429,
+ "machine": "cloud CPU child container (counts only: hardware-independent)"
+}

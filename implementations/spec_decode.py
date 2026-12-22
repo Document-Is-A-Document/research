@@ -37,12 +37,19 @@ Exactness. Every thread runs the same compiled kernels as step_fast on a private
 that holds exactly the rows the single-thread engine would have at that position, so the floating-point
 operations and their order are identical; the hidden states are bit-identical (tests/test_spec_decode.py).
 
-Synchronisation: no locks, no queues. One int64 control block; every word that is polled has one writer (the
-claims of the tail blocks use compare-and-swap) and sits on its own cache line; writers publish data first and then a
-cycle-tagged word with an atomic store, readers spin on atomic loads (PAUSE, optionally sched_yield after a
-number of spins). A value read under a tag of cycle c is only used while the main thread is still in cycle c;
-the main thread ends a cycle only when it no longer needs anything in flight, so a stale reader can at worst
-compute garbage that carries a dead tag. Threads write only their own buffers and their own published rows.
+Synchronisation: no locks, no queues. One int64 control block; a word that is polled sits on its own cache line;
+writers publish data first and then a cycle-tagged word with an atomic store, readers spin on atomic loads (PAUSE,
+optionally sched_yield after a number of spins). A value read under a tag of cycle c is only used while the main
+thread is still in cycle c; the main thread ends a cycle only when it no longer needs anything in flight, so a
+stale reader can at worst compute garbage that carries a dead tag. Threads write only their own buffers, their
+own result words and their own published rows (one writer each; the claims of the tail blocks use
+compare-and-swap), WITH ONE EXCEPTION: the assignment words of a slot are written by its parent thread or by
+the main thread (which hands out whole paths at once when the guess table knows them), and a parent that is
+late by a cycle can overwrite them after the child has seen the tag and before it has read the tokens. The
+assignment words are therefore a hint only. Every thread reports, in its own words and under its own "done"
+tag, the assumed tokens it actually computed with, and the main thread accepts a result only if all of them
+equal the committed tokens (results_rejected_... in stats()). Found the hard way: before this check about one
+sequence in 150,000 came out different from the single-thread engine (results/worker_q5_notes.md).
 
 Needs: numba only (llvmlite atomics and the PAUSE / RDTSC / prefetch intrinsics of x86-64); no C compiler. Developed
 and tested on Linux. The target laptop runs Windows: the compiled part is OS-independent; thread pinning and the
@@ -81,11 +88,13 @@ A_SEQ, A_TSC, A_TOK = 0, 1, 2                        # lines 0-1: assignment, wr
 S_PROG = 16                                          # line 2: cycle * 256 + layers whose rows are published
 S_START = 24                                         # line 3: cycle whose assignment was picked up
 S_DONE, S_BEST, S_TAIL = 32, 33, 34                  # line 4: cycle whose result is published, the result
+S_ATOK, S_ATOK2 = 35, 48                             # line 4 (+ line 6 from the 6th on): the assumed tokens the thread
+#                                                      ACTUALLY computed with, published with S_DONE
 S_READY = 40                                         # line 5: the worker thread is in its loop
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND, G_NS, G_EXPAND, G_GORD, G_LEARN = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND, G_NS, G_EXPAND, G_GORD, G_LEARN, G_DEBUG = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 CFG_WORDS = 24
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
@@ -94,13 +103,13 @@ PF_NSTART, PF_NDONE, PF_NABORT, PF_HOFF, PF_NHOFF, PF_NCYC, PF_NNOWORK, PF_NLATE
 PF_NCHUNK, PF_NSYNC, PF_QPART, PF_GHIT, PF_GMISS, PF_NEXP = 16, 17, 18, 19, 20, 21
 PF_WORDS = 32
 # ---- main-thread statistics (int64 [64]) -------------------------------------------------------------------------
-M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN, M_EARLY = 0, 2, 3, 4, 5, 11, 12, 14
+M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN, M_EARLY, M_REJECT = 0, 2, 3, 4, 5, 11, 12, 14, 15
 M_TSC_TOTAL, M_TSC_TAIL, M_TSC_WCHILD, M_TSC_COMMIT, M_TSC_OWN, M_TSC_JOB = 6, 7, 8, 9, 10, 13
 M_ACC_SLOT = 16                                      # + slot: accepted results of that slot
 M_HIST = 32                                          # + k: cycles that committed k + 1 positions
 M_WORDS = 64
 # ---- private state of a thread (int64 [16]) ----------------------------------------------------------------------
-T_ROWS, T_STAMP, T_SEQ, T_LASTC, T_LASTBASE, T_TOKS, T_PB, T_PATH = 0, 1, 2, 3, 4, 5, 6, 7
+T_ROWS, T_STAMP, T_SEQ, T_LASTC, T_LASTBASE, T_TOKS, T_PB, T_PATH, T_DBG = 0, 1, 2, 3, 4, 5, 6, 7, 8
 
 
 # --------------------------------------------------------------------------------------------------- primitives
@@ -986,6 +995,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 _relax(k, cfg)
             t2 = _rdtsc()
             prof[slot, PF_WASG] += t2 - t1
+            if _aload(ctl, C_CYC) != c:                 # the assignment was there, but the cycle is over: do not start
+                return 1
             if k > 0:                                   # we were waiting: publish -> pick-up is a pure hand-off
                 prof[slot, PF_HOFF] += t2 - ctl[sb + A_TSC]
                 prof[slot, PF_NHOFF] += 1
@@ -997,6 +1008,11 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             st[T_TOKS] = t + 1
             for j in range(dpt):
                 mytoks[t + 1 + j] = ctl[sb + A_TOK + j]
+            if cfg[G_DEBUG] != 0:                       # fault injection (tests only): every n-th pick-up computes with a
+                st[T_DBG] += 1                          # wrong assumed token while the assignment words stay right
+                if st[T_DBG] % cfg[G_DEBUG] == 0:
+                    jj = st[T_DBG] % dpt
+                    mytoks[t + 1 + jj] = (mytoks[t + 1 + jj] + 1) % V
             t1 = t2
         prof[slot, PF_NSTART] += 1
         # (b) guesses for the children, published before anything else: from the guess table if it knows this
@@ -1036,6 +1052,10 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             if todo > 0 and slot == 0 and cfg[G_EXPAND] != 0:
                 expand(c, t, P, nend)
             elif todo > 0:
+                if slot != 0 and _aload(ctl, C_CYC) != c:   # late: the children's words belong to a newer cycle by now
+                    prof[slot, PF_LOOK] += _rdtsc() - t1
+                    prof[slot, PF_NABORT] += 1
+                    return 1
                 for ci in range(nch):
                     ch = sch_child[slot, ci]
                     cb = SLOT0 + SLOTSZ * ch
@@ -1092,6 +1112,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     candpub[slot, i] = cand[i]
             ctl[sb + S_BEST] = best
             ctl[sb + S_TAIL] = nt
+        for j in range(dpt):                            # the assumed tokens this step was computed with, as this thread read them
+            ctl[sb + (S_ATOK + j if j < 5 else S_ATOK2 + j - 5)] = mytoks[t + 1 + j]
         st[T_LASTC] = c
         st[T_LASTBASE] = t
         _astore(ctl, sb + S_DONE, c)
@@ -1200,6 +1222,16 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 mstat[M_TSC_WCHILD] += w1 - w0
                 if not ok:
                     mstat[M_GIVEUP_TO] += 1
+                    break
+                # The thread reports the assumed tokens it computed with (its own words, covered by its S_DONE tag);
+                # they must be the committed tokens of positions t+1 .. pn. The assignment words are NOT proof of
+                # what the thread ran (two writers; see "Synchronisation" in the module docstring).
+                good = True
+                for j in range(sch_depth[found]):
+                    if ctl[fb + (S_ATOK + j if j < 5 else S_ATOK2 + j - 5)] != ctoks[t + 1 + j]:
+                        good = False
+                if not good:
+                    mstat[M_REJECT] += 1
                     break
                 if pn >= P - 1:
                     nx2 = resolve(found)
@@ -1383,6 +1415,9 @@ class SpecDecoder:
                                      (weights, index directory, screen) are shared instead of built again
     early_tail                     : stop the tail's log-sum-exp as soon as a prefix of it proves that the tail loses
                                      (same decision as the fast engine; see _tail)
+    debug_corrupt_every            : fault injection for the tests (0 in use): every n-th assignment a thread picks up is
+                                     computed with one wrong assumed token while its assignment words stay right, as after
+                                     an overwrite by a late parent; the output must not change
     prefetch                       : ask early for the rows another core committed (software prefetch)
     demote                         : CLDEMOTE published rows (only where the CPU has the instruction)
     strict                         : always wait for the thread that holds the right guess, even if it has not
@@ -1393,7 +1428,7 @@ class SpecDecoder:
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
                  strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None,
-                 guess_bits=0, screen_bits=8, prefetch_cand=False, expand=True, guess_orders=1, learn=False):
+                 guess_bits=0, screen_bits=8, prefetch_cand=False, expand=True, guess_orders=1, learn=False, debug_corrupt_every=0):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
@@ -1453,6 +1488,7 @@ class SpecDecoder:
         self.cfg[G_PFCAND] = int(bool(prefetch_cand))
         self.cfg[G_NS] = self.n
         self.cfg[G_EXPAND] = int(bool(expand))
+        self.cfg[G_DEBUG] = int(debug_corrupt_every)
         self.gtab = self.SH[8]
         self._gtab0 = None
         self.prof = self.SH[6]
@@ -1569,6 +1605,7 @@ class SpecDecoder:
              "tails_needing_float32_product": int(self.TB[1][1]), "tails_decided_early_as_lost": int(ms[M_EARLY]),
              "tail_rows_evaluated_exactly": int(self.TB[1][2]),
              "giveups_child_not_started": int(ms[M_GIVEUP_NS]), "giveups_timeout": int(ms[M_GIVEUP_TO]),
+             "results_rejected_assumed_tokens_not_the_committed_ones": int(ms[M_REJECT]),
              "main_us_total": float(ms[M_TSC_TOTAL] * us), "main_us_own_work": float(ms[M_TSC_OWN] * us),
              "main_us_tails": float(ms[M_TSC_TAIL] * us), "main_us_tail_products": float(ms[M_TSC_JOB] * us),
              "main_us_waiting_for_children": float(ms[M_TSC_WCHILD] * us),

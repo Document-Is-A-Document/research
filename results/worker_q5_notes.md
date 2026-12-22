@@ -1,5 +1,19 @@
 # Worker q5 — speculative pipelined decoding of one stream on several cores
 
+> **07:45 UTC, 2026-12-22 — THIS FILE IS BEING REWRITTEN. Two things invalidate the numbers below:**
+> 1. **Contaminated data, superseded** (DATA CONTAMINATION NOTICE, COMMON.md; it reached this worker at 06:05 UTC): the prompts of
+>    every table below mixed stories that are verbatim in the train file with clean ones. All hit rates and timings are being
+>    re-measured on clean prompts (stories with dup = 0), with strict and memorised beside them. Old files: `results/superseded_contaminated/`.
+> 2. **The decoder was not exact.** The first clean runs (06:21-06:38 UTC) failed the equality check: about 1 sequence in 150,000
+>    differed from the single-thread engine (3 of 507,522 in a dedicated run of the old decoder,
+>    `results/q5_exactness_stress_q5_d128L1_40M_BEFORE_FIX.json`). Cause: the assignment words of a thread have two writers and a
+>    parent thread that is late by one cycle could overwrite them between the child's look at the tag and its read of the tokens.
+>    Fixed in `implementations/spec_decode.py` (every thread reports the tokens it computed with; the main thread checks them),
+>    with a fault-injection regression test. The claim "0 differences in every results file" below was true of those runs and is
+>    withdrawn as a statement about the decoder. Old files: `results/superseded_before_exactness_fix/`.
+>
+> Sections 1-13 below are the text of 05:45 UTC, kept until the rewrite lands.
+
 Branch `main-io9rgj-q5`. **Status: IN PROGRESS — L=1 measured; L=2 and d=256 are training, their entries say PENDING.**
 
 Every timing in this file: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware.**

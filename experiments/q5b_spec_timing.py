@@ -1,12 +1,19 @@
 """Task q5, step 2: single-stream decoding speed with 1-4 threads (speculative pipelined decoder), same session,
 interleaved, with the token-for-token equality check on every prompt in every round.
 
-  python experiments/q5b_spec_timing.py NAME [pred=NAME0] [rounds=9] [nseq=200] [cpus=0,1,2,3] [ref_rounds=2] [machine=...]
-In : data/ckpt/ts_NAME.pt + results/exp06_ts_NAME.json; optionally NAME0 (a two-level model with L=0: the predictor)
-Out: results/q5_spec_timing_NAME.json
+  python experiments/q5b_spec_timing.py NAME [set=clean] [pred=NAME0] [rounds=9] [nseq=200] [cpus=0,1,2,3] [ref_rounds=2]
+                                         [only=conf,conf,...] [tag=_x] [warm_prompts=2000] [machine=...]
+In : data/ckpt/ts_NAME.pt + results/exp06_ts_NAME.json; optionally NAME0 (a two-level model with L=0: the predictor);
+     results/tinystories_eval_v1_flags.json (which evaluation stories are verbatim in the train file)
+Out: results/q5_spec_timing_NAME[_set-SET][tag].json      (no set suffix for the headline set, clean)
 
-Protocol of 06e: the first `nseq` evaluation stories of >= 40 tokens, prompt = separator + 15 tokens, 100 new tokens,
-exact greedy (tail on demand), batch 1; the clock runs around the Python loop over the prompts, as in 06e.
+Protocol of 06e: evaluation stories of >= 40 tokens, prompt = separator + 15 tokens, 100 new tokens, exact greedy
+(tail on demand), batch 1; the clock runs around the Python loop over the prompts, as in 06e.
+PROMPT SETS (DATA CONTAMINATION NOTICE in experiments/tasks/COMMON.md: 602 of the 1,891 evaluation stories are
+verbatim in the train file, hence in the n-gram index): set=clean (stories that are not in the train file; the
+headline), set=strict (clean, and not sharing the first 120 normalised characters with a train story), set=memorised
+(the stories that ARE in the train file; only to show the difference). The first `nseq` DISTINCT prompts of the set
+are used, and the training prompts whose continuations fill the learned guess table exclude every evaluation prompt.
 Every round runs every configuration once (order rotated); best and median over rounds are reported; the time of
 the first 50 prompts is taken inside the same pass. RUN WITH NOTHING ELSE ON THE MACHINE.
 Configurations:
@@ -47,7 +54,7 @@ import spec_decode as sd  # noqa: E402
 import spec_sim as ss  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(pred="", rounds=9, nseq=200, cpus="0,1,2,3", ref_rounds=2, machine="unlabelled", only="", tag="", warm_prompts=2000)
+A = dict(pred="", rounds=9, nseq=200, cpus="0,1,2,3", ref_rounds=2, machine="unlabelled", only="", tag="", warm_prompts=2000, set="clean")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
@@ -74,8 +81,11 @@ ev = tc.load_eval().astype(np.int64)
 IDX = tc.cached_index(int(meta["index_tokens"]), W[0].shape[0])
 FW = tf.prepare(W); E = tf.prepare_index_escape(*IDX); SC = tf.prepare_screen(FW[0])
 HD = (ew, np.float32(eb), np.float32(a), off)
-story_starts = np.flatnonzero(ev[:-1] == SEP)
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]
+flags = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))
+SETS, ALL_PROMPTS, SET_INFO = ss.eval_story_sets(ev, SEP, flags, PROMPT)
+assert A["set"] in ("clean", "strict", "memorised"), "set= clean | strict | memorised"
+starts = SETS[A["set"]][:NSEQ]
+NSEQ = len(starts)
 prompts = [np.ascontiguousarray(ev[s:s + PROMPT]) for s in starts]
 PREDS = {"index": ("index", None), "self0": ("self0", None)}      # name -> (SpecDecoder predictor, pred_m)
 own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
@@ -110,15 +120,13 @@ warm_tokens = _train[:GT_WARM].astype(np.int64)
 SC16 = tf.prepare_screen(FW[0], 16)
 # the model's own greedy continuations of TRAINING prompts (stories of the gradient split, same shape as the timed
 # prompts), for the learned guess table; generated here with the fast engine
-warm_seqs = []
+warm_seqs, WARM_EXCLUDED = [], 0
 if any(":lt" in c for c in CONF) and int(A["warm_prompts"]) > 0:
-    n_idx = int(meta["index_tokens"])
-    seg = np.asarray(_train[n_idx:n_idx + 400 * int(A["warm_prompts"])]).astype(np.int64)
-    ws = np.flatnonzero(seg[:-1] == SEP)
-    ws = [int(x) for x, y in zip(ws, list(ws[1:]) + [len(seg)]) if y - x >= 40][:int(A["warm_prompts"])]
     t_w = time.time()
-    warm_seqs = [tf.generate_escape_fast(np.ascontiguousarray(seg[x:x + PROMPT]), NEW, m, 0, *FW, heads, *HD, *E, *SC16)[0] for x in ws]
-    print("warm material:", len(warm_seqs), "training prompts,", round(time.time() - t_w, 1), "s", flush=True)
+    wp, WARM_EXCLUDED = ss.training_prompts(_train, int(meta["index_tokens"]), SEP, int(A["warm_prompts"]), ALL_PROMPTS, PROMPT)
+    warm_seqs = [tf.generate_escape_fast(p, NEW, m, 0, *FW, heads, *HD, *E, *SC16)[0] for p in wp]
+    print("warm material:", len(warm_seqs), "training prompts (", WARM_EXCLUDED, "skipped: equal to an evaluation prompt ),",
+          round(time.time() - t_w, 1), "s", flush=True)
 DEC = {}
 first = None
 for name in CONF:
@@ -167,13 +175,19 @@ for dec in DEC.values():
     with dec:
         dec.generate(prompts[0], NEW)
 R = {"name": NAME, "machine": A["machine"], "d": d, "L": L, "m": m, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
+     "prompt_set": A["set"], "prompt_set_meaning": {"clean": "evaluation stories that are NOT in the train file (dup = 0): the headline set",
+                                                    "strict": "clean, and not sharing the first 120 normalised characters with a train story",
+                                                    "memorised": "evaluation stories that are verbatim in the train file, hence in the index: "
+                                                                 "NOT a result, shown beside the clean numbers only"}[A["set"]],
+     "prompt_sets": SET_INFO, "prompts": "the first `sequences` distinct prompts of the set",
      "warm_training_prompts_for_the_learned_guess_table": len(warm_seqs),
-     "rounds": ROUNDS, "cpus": CPUS, "eval_bits_per_byte_content": meta.get("eval", {}).get("bits_per_byte_content"),
+     "training_prompts_skipped_because_equal_to_an_evaluation_prompt": WARM_EXCLUDED,
+     "rounds": ROUNDS, "cpus": CPUS,
      "predictor_model": A["pred"] or None, "generated_utf8_bytes": NB, "generated_utf8_bytes_first_50": NB50,
      "tsc_hz": sd.tsc_hz(0.2), "have_cldemote": sd.HAVE_CLDEMOTE,
      "note": "cloud CPU child container, not target hardware; shared host: compare only numbers of this file",
      "configs": {}}
-out_path = os.path.join(ROOT, "results", f"q5_spec_timing_{NAME}{A['tag']}.json")
+out_path = os.path.join(ROOT, "results", f"q5_spec_timing_{NAME}{'' if A['set'] == 'clean' else '_set-' + A['set']}{A['tag']}.json")
 
 # hand-off of one word between two spinning threads ------------------------------------------------------------------
 R["handoff_round_trip_ns"] = {"pause": sorted(sd.handoff_ns(200000, True, (CPUS[0], CPUS[1])) for _ in range(5)),

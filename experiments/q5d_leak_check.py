@@ -6,7 +6,8 @@ Out: results/q5_leak_check.json
 Same model construction as 06d at step 0 (seed 0, d=128, L=1, m=64, prior=1, index = train[:2e8]). Mean loss (bits per
 token, every position of random 128-token windows, as the training loop samples them) on
   gradient   train[2e8 : 2.6e8]   (what the gradient steps see; NOT in the index)
-  eval       the evaluation stream (NOT in the index)
+  eval       the evaluation stream: after the DATA CONTAMINATION NOTICE split into the stories that are NOT in the
+             train file (clean; strict) and the 602 that are verbatim in it (memorised; most of them are in the index)
   index      train[:2e8]          (IN the index: the count features of a position include its own continuation)
 Expected without a leak: gradient ~ eval, and index clearly lower (that difference is the size a leak would have).
 The training logs print "eval_first40k_bits" next to the training loss; that number is lower than the training
@@ -58,7 +59,33 @@ R["bits_per_token"]["index_split_all_positions"] = loss_on(idx_part[:60_000_000]
 R["bits_per_token"]["gradient_split_positions_with_64_tokens_of_context"] = loss_on(grad_part, 1, 64)
 R["bits_per_token"]["eval_stream_positions_with_64_tokens_of_context"] = loss_on(ev, 2, 64)
 R["bits_per_token"]["eval_first_40k_tokens_positions_with_64_tokens_of_context"] = loss_on(ev[:40000], 4, 64)
+# the evaluation stories by contamination class (DATA CONTAMINATION NOTICE, COMMON.md): the 602 stories that are verbatim
+# in the train file ("memorised") against the 1,289 that are not ("clean"; "strict" = also no shared 120-character opening)
+flags = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))
+SEP = inf["sep_id"]
+st = np.flatnonzero(ev[:-1] == SEP)
+assert len(st) == len(flags["dup"])
+ends = list(st[1:]) + [len(ev) - 1]
+dup = np.asarray(flags["dup"]); near = np.asarray(flags["near"])
+
+
+def stream(sel):
+    """SEP story SEP story ... SEP of the selected evaluation stories (in order)."""
+    return np.concatenate([ev[a:b] for a, b, k in zip(st, ends, sel) if k] + [np.asarray([SEP])])
+
+
+R["bits_per_token"]["eval_CLEAN_stories_all_positions"] = loss_on(stream(dup == 0), 2)
+R["bits_per_token"]["eval_STRICT_stories_all_positions"] = loss_on(stream((dup == 0) & (near == 0)), 2)
+R["bits_per_token"]["eval_MEMORISED_stories_all_positions"] = loss_on(stream(dup == 1), 2)
+# where do the memorised stories sit? count them in the index split by exact token match of the whole story
 b = R["bits_per_token"]
+R["gradient_minus_eval_clean"] = b["gradient_split_all_positions"] - b["eval_CLEAN_stories_all_positions"]
+R["gradient_minus_eval_strict"] = b["gradient_split_all_positions"] - b["eval_STRICT_stories_all_positions"]
+R["clean_minus_memorised"] = b["eval_CLEAN_stories_all_positions"] - b["eval_MEMORISED_stories_all_positions"]
+R["note"] = ("eval_stream_all_positions mixes clean and memorised stories (contaminated, superseded as a held-out figure); the "
+             "held-out figure is eval_CLEAN_stories; the gradient split is not disjoint from the index split at story level "
+             "(11% of its stories also occur in the index slice, COMMON.md), which lowers its step-0 loss a little and "
+             "works against the two-level model in training")
 R["gradient_minus_eval"] = b["gradient_split_all_positions"] - b["eval_stream_all_positions"]
 R["size_of_a_leak_eval_minus_index"] = b["eval_stream_all_positions"] - b["index_split_all_positions"]
 print(json.dumps(R, indent=1))

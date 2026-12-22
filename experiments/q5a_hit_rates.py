@@ -1,12 +1,19 @@
 """Task q5, step 1 (no threads): how often is the model's exact greedy token known BEFORE the network runs?
 
-  python experiments/q5a_hit_rates.py NAME [pred=NAME0] [nseq=200] [machine=...]
+  python experiments/q5a_hit_rates.py NAME [pred=NAME0] [nseq=200] [tag=_x] [warm_prompts=2000] [machine=...]
 In : data/ckpt/ts_NAME.pt + results/exp06_ts_NAME.json (two-level model of 06d); optionally the same for NAME0, a
      two-level model WITHOUT transformer layers (L=0) used as the cheap predictor ("zero-layer head")
-Out: results/q5_hit_rates_NAME.json
+Out: results/q5_hit_rates_NAME[tag].json
 
-Protocol of 06e: the prompt is the separator plus the first 15 tokens of an evaluation story (the first `nseq`
-stories of >= 40 tokens), 100 new tokens, exact greedy decoding (tail on demand), fast engine.
+Protocol of 06e: the prompt is the separator plus the first 15 tokens of an evaluation story (stories of >= 40
+tokens), 100 new tokens, exact greedy decoding (tail on demand), fast engine.
+PROMPT SETS (DATA CONTAMINATION NOTICE, experiments/tasks/COMMON.md): 602 of the 1,891 evaluation stories are
+verbatim in the train file, hence in the n-gram index. results/tinystories_eval_v1_flags.json flags them. Sets:
+  clean      stories not in the train file (dup = 0): THE HEADLINE, also copied to the top level of the output
+  strict     clean and not sharing the first 120 normalised characters with a train story (near = 0)
+  memorised  stories that are verbatim in the train file (dup = 1): reported beside the others, labelled as such
+In every set the first `nseq` DISTINCT prompts are used (21% of the clean stories begin with the same 16 tokens as
+an earlier one), and the training prompts that fill the learned table exclude every evaluation prompt.
 Measured at every generated position t (the token after t is the engine's exact choice):
   * where that token sits in the index's short list (1st, 2nd, 3rd, ..., not in the list = tail token);
   * its rank among the guesses of each cheap predictor (all computed from the tokens up to t only):
@@ -36,7 +43,7 @@ import spec_decode as sd  # noqa: E402
 import spec_sim as ss  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(pred="", nseq=200, machine="unlabelled", R=4, warm_prompts=2000)
+A = dict(pred="", nseq=200, machine="unlabelled", R=4, warm_prompts=2000, tag="")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
@@ -60,8 +67,8 @@ ev = tc.load_eval().astype(np.int64)
 IDX = tc.cached_index(int(meta["index_tokens"]), W[0].shape[0])
 FW = tf.prepare(W); E = tf.prepare_index_escape(*IDX); SC = tf.prepare_screen(FW[0])
 HD = (ew, np.float32(eb), np.float32(a), off)
-story_starts = np.flatnonzero(ev[:-1] == SEP)
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:int(A["nseq"])]
+flags = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))
+SETS, ALL_PROMPTS, SET_INFO = ss.eval_story_sets(ev, SEP, flags, 16)
 own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
 PRED = {"index": (0, own, 0), "prior": (3, own, 0), "self0": (1, own, 0)}
 if A["pred"]:
@@ -75,7 +82,8 @@ if A["pred"]:
 
 t0 = time.time()
 R_ = {"name": NAME, "args": A, "m": m, "d": int(W[0].shape[1]), "L": int(W[4].shape[0]), "prompt_tokens": PROMPT, "new_tokens": NEW,
-      "sequences": len(starts), "eval_bits_per_byte_content": meta.get("eval", {}).get("bits_per_byte_content"),
+      "eval_bits_per_byte_content_ALL_STORIES_CONTAMINATED": meta.get("eval", {}).get("bits_per_byte_content"),
+      "prompt_sets": SET_INFO,
       "training_finished": "eval" in meta,
       "predictor_model": ({"name": A["pred"], "d": int(W0[0].shape[1]),
                            "eval_bits_per_byte_content": meta0.get("eval", {}).get("bits_per_byte_content"),
@@ -153,70 +161,91 @@ def summarise(ranks, inlists, tails, P):
     return out
 
 
-# ---- free-running greedy text (what decoding sees) -----------------------------------------------------------------
-ranks = {k: [] for k in PRED}
-inlists, tails, n_tail_engine, seqs = [], [], 0, []
-for s in starts:
-    prompt = ev[s:s + PROMPT]
-    out, nt, _ = tf.generate_escape_fast(prompt, NEW, m, 0, *FW, heads, *HD, *E, *SC)
-    choice, tail, inlist, head = ss.trace_sequence(out, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
-    assert (choice == out[PROMPT:]).all() and tail.sum() == nt, "the trace must reproduce the engine"
-    inlists.append(inlist); tails.append(tail); n_tail_engine += nt; seqs.append(out)
-    for k, (pc, PR, pm) in PRED.items():
-        ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pc, PR, R, pm))
-# ---- the "last choice" predictor: the decoder's learned guess table, replayed position by position ----------------
-# warm material: the model's own greedy continuations of TRAINING prompts (stories of the gradient split)
+# ---- warm material for the learned table: the model's own greedy continuations of TRAINING prompts -----------------
 n_idx = int(meta["index_tokens"])
 _train = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
-seg = np.asarray(_train[n_idx:n_idx + 400 * int(A["warm_prompts"])]).astype(np.int64)
-ws = np.flatnonzero(seg[:-1] == SEP)
-ws = [int(x) for x, y in zip(ws, list(ws[1:]) + [len(seg)]) if y - x >= 40][:int(A["warm_prompts"])]
-warm_seqs = [tf.generate_escape_fast(np.ascontiguousarray(seg[x:x + PROMPT]), NEW, m, 0, *FW, heads, *HD, *E, *SC)[0] for x in ws]
+warm_prompts, n_excl = ss.training_prompts(_train, n_idx, SEP, int(A["warm_prompts"]), ALL_PROMPTS, PROMPT)
+warm_seqs = [tf.generate_escape_fast(p, NEW, m, 0, *FW, heads, *HD, *E, *SC)[0] for p in warm_prompts]
 GB = 18
 LEARNED = {"last3_cold": (1, 1, 0), "last53_cold": (2, 1, 0), "last853_cold": (3, 1, 0),      # name: (orders, learn, warm prompts)
            "last853_warm500": (3, 1, 500), "last853_warm": (3, 1, len(warm_seqs)), "last853_warm_frozen": (3, 0, len(warm_seqs)),
            "last3_warm": (1, 1, len(warm_seqs))}
-R_["learned_table"] = {"bits": GB, "warm_training_prompts": len(warm_seqs), "known_fraction": {},
-                       "note": "the decoder's guess table code replayed over the 200 prompts in order (the table carries over "
+R_["learned_table"] = {"bits": GB, "warm_training_prompts": len(warm_seqs),
+                       "training_prompts_skipped_because_equal_to_an_evaluation_prompt": n_excl,
+                       "note": "the decoder's guess table code replayed over the prompts of a set in order (the table carries over "
                                "from one prompt to the next, as in a session); cold = empty at the first prompt; warm = filled "
-                               "with the model's greedy continuations of training prompts first; frozen = no learning while decoding"}
-for name, (nord, learn, nwarm) in LEARNED.items():
-    gt = np.zeros((len(sd.GORD), 1 << GB), dtype=np.uint64)
-    for q in warm_seqs[:nwarm]:
-        sd._gt_learn_sequence(gt, GB, nord, q, PROMPT, W[0].shape[0])
-    ranks[name] = []
-    known = 0
-    for o in seqs:
-        rk, kn = ss.trace_ranks_learned(gt, GB, nord, learn, o, o[PROMPT:], PROMPT, m, E, 3)
-        ranks[name].append(rk); known += kn
-    R_["learned_table"]["known_fraction"][name] = known / (len(seqs) * NEW)
-R_["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
-R_["greedy_continuations"]["index_confidence"] = confidence(ranks["index"], [ss.trace_top_share(o, PROMPT, NEW, m, E) for o in seqs])
-print("greedy:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["greedy_continuations"]["predictors"].items()}), flush=True)
+                               "with the model's greedy continuations of distinct TRAINING prompts first (none equal to an "
+                               "evaluation prompt); frozen = no learning while decoding"}
 
-# ---- real text, teacher-forced: the model's choice after the true prefix -----------------------------------------
-ranks_tf = {k: [] for k in PRED}
-inl_tf, tails_tf = [], []
-n_pos = n_model_right = n_index_right = n_head_right = 0
-for s in starts:
-    seq = ev[s:s + PROMPT + NEW]
-    if len(seq) < PROMPT + NEW:
-        continue
-    choice, tail, inlist, head = ss.trace_sequence(seq, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
-    inl_tf.append(inlist); tails_tf.append(tail)
-    truth = seq[PROMPT:]
-    n_pos += len(truth); n_model_right += int((choice == truth).sum()); n_head_right += int((head == truth).sum())
-    for k, (pc, PR, pm) in PRED.items():
-        ranks_tf[k].append(ss.trace_ranks(seq, choice, PROMPT, m, E, pc, PR, R, pm))
-    n_index_right += int((ss.trace_ranks(seq, truth, PROMPT, m, E, 0, own, 1) == 0).sum())
-R_["real_text_teacher_forced"] = summarise(ranks_tf, inl_tf, tails_tf, PROMPT)
-R_["real_text_teacher_forced"].update(model_exact_choice_equals_true_token=n_model_right / n_pos,
-                                      model_head_only_choice_equals_true_token=n_head_right / n_pos,
-                                      index_first_candidate_equals_true_token=n_index_right / n_pos)
-print("real text:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["real_text_teacher_forced"]["predictors"].items()}), flush=True)
-for part in ("greedy_continuations", "real_text_teacher_forced"):
-    for pn, d in R_[part]["predictors"].items():
-        print(part, pn, {k: (round(v["positions_per_cycle_generated_tokens"], 3), round(v["independent_formula"], 3)) for k, v in d["schemes"].items()}, flush=True)
+
+def measure(starts):
+    """all statistics for one prompt set."""
+    out = {"sequences": len(starts)}
+    # ---- free-running greedy text (what decoding sees) ----
+    ranks = {k: [] for k in PRED}
+    inlists, tails, seqs = [], [], []
+    for s in starts:
+        o, nt, _ = tf.generate_escape_fast(ev[s:s + PROMPT], NEW, m, 0, *FW, heads, *HD, *E, *SC)
+        choice, tail, inlist, head = ss.trace_sequence(o, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
+        assert (choice == o[PROMPT:]).all() and tail.sum() == nt, "the trace must reproduce the engine"
+        inlists.append(inlist); tails.append(tail); seqs.append(o)
+        for k, (pc, PR, pm) in PRED.items():
+            ranks[k].append(ss.trace_ranks(o, o[PROMPT:], PROMPT, m, E, pc, PR, R, pm))
+    known = {}
+    for name, (nord, learn, nwarm) in LEARNED.items():           # the "last choice" predictor
+        gt = np.zeros((len(sd.GORD), 1 << GB), dtype=np.uint64)
+        for q in warm_seqs[:nwarm]:
+            sd._gt_learn_sequence(gt, GB, nord, q, PROMPT, W[0].shape[0])
+        ranks[name] = []
+        kn_all = 0
+        for o in seqs:
+            rk, kn = ss.trace_ranks_learned(gt, GB, nord, learn, o, o[PROMPT:], PROMPT, m, E, 3)
+            ranks[name].append(rk); kn_all += kn
+        known[name] = kn_all / (len(seqs) * NEW)
+    out["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
+    out["greedy_continuations"]["index_confidence"] = confidence(ranks["index"], [ss.trace_top_share(o, PROMPT, NEW, m, E) for o in seqs])
+    out["greedy_continuations"]["learned_table_knew_the_context"] = known
+    # how repetitive are the continuations themselves: tokens of a continuation covered by a 5-gram that already
+    # occurred in an EARLIER continuation of the set
+    seen, rep, tot = set(), 0, 0
+    for o in seqs:
+        g5 = [tuple(int(v) for v in o[t - 4:t + 1]) for t in range(PROMPT + 4, len(o))]
+        rep += sum(1 for x in g5 if x in seen); tot += len(g5)
+        seen.update(g5)
+    out["greedy_continuations"]["fraction_of_5grams_seen_in_an_earlier_continuation"] = rep / max(1, tot)
+    # ---- real text, teacher-forced: the model's choice after the true prefix ----
+    ranks_tf = {k: [] for k in PRED}
+    inl_tf, tails_tf = [], []
+    n_pos = n_model_right = n_index_right = n_head_right = 0
+    for s in starts:
+        seq = ev[s:s + PROMPT + NEW]
+        if len(seq) < PROMPT + NEW:
+            continue
+        choice, tail, inlist, head = ss.trace_sequence(seq, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
+        inl_tf.append(inlist); tails_tf.append(tail)
+        truth = seq[PROMPT:]
+        n_pos += len(truth); n_model_right += int((choice == truth).sum()); n_head_right += int((head == truth).sum())
+        for k, (pc, PR, pm) in PRED.items():
+            ranks_tf[k].append(ss.trace_ranks(seq, choice, PROMPT, m, E, pc, PR, R, pm))
+        n_index_right += int((ss.trace_ranks(seq, truth, PROMPT, m, E, 0, own, 1) == 0).sum())
+    out["real_text_teacher_forced"] = summarise(ranks_tf, inl_tf, tails_tf, PROMPT)
+    out["real_text_teacher_forced"].update(model_exact_choice_equals_true_token=n_model_right / n_pos,
+                                           model_head_only_choice_equals_true_token=n_head_right / n_pos,
+                                           index_first_candidate_equals_true_token=n_index_right / n_pos)
+    return out
+
+
+R_["by_set"] = {}
+for sname in ("clean", "strict", "memorised"):
+    R_["by_set"][sname] = measure(SETS[sname][:int(A["nseq"])])
+    g = R_["by_set"][sname]["greedy_continuations"]["predictors"]
+    print(sname, "greedy, first guess right:", json.dumps({k: round(v["q_rank_1_2_3_4"][0], 4) for k, v in g.items()}), flush=True)
+    print(sname, "chain4 positions/cycle:", json.dumps({k: round(v["schemes"]["chain4"]["positions_per_cycle_generated_tokens"], 3) for k, v in g.items()}), flush=True)
+# the headline set at the top level (what experiments/q5c_tables.py and the notes quote)
+R_["headline_set"] = "clean"
+R_["sequences"] = R_["by_set"]["clean"]["sequences"]
+R_["greedy_continuations"] = R_["by_set"]["clean"]["greedy_continuations"]
+R_["real_text_teacher_forced"] = R_["by_set"]["clean"]["real_text_teacher_forced"]
 R_["seconds"] = time.time() - t0
 R_["machine"] = A["machine"]
-json.dump(R_, open(os.path.join(ROOT, "results", f"q5_hit_rates_{NAME}.json"), "w"), indent=1)
+json.dump(R_, open(os.path.join(ROOT, "results", f"q5_hit_rates_{NAME}{A['tag']}.json"), "w"), indent=1)

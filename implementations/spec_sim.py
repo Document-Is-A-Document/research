@@ -189,6 +189,68 @@ def trace_ranks_learned(gtab, gbits, nord, learn, toks, target, P, m, E, R):
     return rank, known
 
 
+def eval_story_sets(ev, sep, flags, prompt_tokens=16, min_tokens=40):
+    """Prompts of the timing protocol, by contamination class (DATA CONTAMINATION NOTICE in experiments/tasks/COMMON.md):
+    602 of the 1,891 evaluation stories are verbatim in the train file, hence in the n-gram index.
+    ev: evaluation token stream (SEP story SEP ...); flags: results/tinystories_eval_v1_flags.json (dup, near per story).
+    Returns {set: [start positions]} for
+        clean      dup = 0                      (the headline set)
+        strict     dup = 0 and near = 0         (does not share its first 120 normalised characters with a train story)
+        memorised  dup = 1                      (verbatim in the index: reported beside the others, never as a result)
+        all_v1     every story                  (the mixed set used before the notice; superseded)
+    Only stories of >= min_tokens tokens (as 06e); a prompt (SEP + the first prompt_tokens-1 tokens) that repeats an
+    earlier prompt of the same set is dropped, so that nothing can be learned from an identical prompt. Also returns
+    the set of all evaluation prompts (as bytes) and counts."""
+    st = np.flatnonzero(ev[:-1] == sep)
+    assert len(st) == len(flags["dup"]), "the evaluation stream must be the original 1,891 stories"
+    ends = list(st[1:]) + [len(ev)]
+    sets = {"clean": [], "strict": [], "memorised": [], "all_v1": []}
+    seen = {k: set() for k in sets}
+    dropped = {k: 0 for k in sets}
+    all_prompts = set()
+    for i, (a, b) in enumerate(zip(st, ends)):
+        if b - a < min_tokens:
+            continue
+        key = np.ascontiguousarray(ev[a:a + prompt_tokens]).astype(np.int64).tobytes()
+        all_prompts.add(key)
+        dup, near = int(flags["dup"][i]), int(flags["near"][i])
+        for name, ok in (("clean", dup == 0), ("strict", dup == 0 and near == 0), ("memorised", dup == 1), ("all_v1", True)):
+            if not ok:
+                continue
+            if key in seen[name]:
+                dropped[name] += 1
+            else:
+                seen[name].add(key)
+                sets[name].append(int(a))
+    info = {"eligible_stories": {k: len(v) + dropped[k] for k, v in sets.items()}, "distinct_prompts": {k: len(v) for k, v in sets.items()},
+            "repeated_prompts_dropped": dropped}
+    return sets, all_prompts, info
+
+
+def training_prompts(train, n_index, sep, n, exclude, prompt_tokens=16, min_tokens=40, span=400):
+    """n prompts from TRAINING stories (the gradient split, train[n_index:]), same shape as the timed prompts:
+    distinct, and none equal to an evaluation prompt (`exclude`: bytes of every evaluation prompt), so that a table
+    filled from their continuations has never seen a timed prompt. Returns (list of prompt arrays, count excluded)."""
+    seg = np.asarray(train[n_index:n_index + span * n]).astype(np.int64)
+    st = np.flatnonzero(seg[:-1] == sep)
+    ends = list(st[1:]) + [len(seg)]
+    out, seen, excl = [], set(), 0
+    for a, b in zip(st, ends):
+        if b - a < min_tokens:
+            continue
+        key = seg[a:a + prompt_tokens].tobytes()
+        if key in exclude:
+            excl += 1
+            continue
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(np.ascontiguousarray(seg[a:a + prompt_tokens]))
+        if len(out) >= n:
+            break
+    return out, excl
+
+
 def path_ranks(scheme):
     """for every slot s > 0 of the scheme: the ranks of the guesses on the path root -> s."""
     (depth, nchild, child, rank, anc, R, _), n, parent = sd.scheme_arrays(scheme)

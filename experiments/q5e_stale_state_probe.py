@@ -8,7 +8,8 @@ When a thread at position t has to guess the token after t, the final hidden sta
 teacher-forced windows of the GRADIENT split (not evaluation text),
     [h_final(t - lag), E[tok_(t-lag+1)], ..., E[tok_t], 1]  ->  h_final(t),          lag = 1, 2, 3,
 then the model's own head on the predicted state ranks the 64 candidates of position t. Measured on the greedy
-continuations of the timing protocol (200 prompts x 100 tokens): how often the first / second guess is the model's
+continuations of the timing protocol (200 distinct prompts x 100 tokens; prompt sets clean = headline, strict,
+memorised as in q5a_hit_rates.py: evaluation stories that are / are not verbatim in the train file): how often the first / second guess is the model's
 exact greedy token, against the index order. Cost if it were used (not measured in a decoder): a d x (lag+1)d
 matrix-vector product plus 64 dot products per guess, i.e. as much as a quarter of a d=128 one-layer step.
 """
@@ -54,38 +55,48 @@ for lag in LAGS:
     Wm[lag] = np.linalg.lstsq(X, Y, rcond=None)[0]
     res = Y - X @ Wm[lag]
     R["lags"][str(lag)] = {"inputs": int(X.shape[1]), "explained_variance_of_the_state_on_fit_data": float(1 - res.var() / Y.var())}
-ss_ = np.flatnonzero(ev[:-1] == SEP)
-starts = [int(s) for s, e in zip(ss_, list(ss_[1:]) + [len(ev)]) if e - s >= 40][:200]
+import spec_sim as ss  # noqa: E402
+flags = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))
+SETS, _, SET_INFO = ss.eval_story_sets(ev, SEP, flags, 16)
+R["prompt_sets"] = SET_INFO
 stamp = np.full(V, -1, dtype=np.int64)
 cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
 keys = ["index_order"] + [f"lag{l}" for l in LAGS] + ["true_state_head_only"]
-hit = {k: 0 for k in keys}; hit2 = {k: 0 for k in keys}
-n = sid = 0
-for s in starts:
-    out = tf.generate_escape_fast(ev[s:s + 16], 100, m, 0, *FW, heads, *HD, *E, *SC)[0]
-    H = tf.hidden_states_fast(out[:-1], *FW, heads)
-    for t in range(15, len(out) - 1):
-        sid += 1                                           # the short-list builder needs an id it has not seen
-        tf._cands_fast(out, t, m, *E, stamp, sid, cand, feat, lev)
-        prior = HD[2] * feat + off[lev]
+sid = 0
 
-        def top2(h):
-            o = np.argsort(-(emb[cand] @ h + prior), kind="stable")[:2]
-            return cand[o[0]], cand[o[1]]
-        g = {"index_order": (cand[0], cand[1]), "true_state_head_only": top2(H[t])}
-        for lag in LAGS:
-            x = np.concatenate([H[t - lag]] + [emb[out[t - j]] for j in range(lag)] + [np.ones(1, dtype=np.float32)]).astype(np.float64)
-            g[f"lag{lag}"] = top2((x @ Wm[lag]).astype(np.float32))
-        n += 1
-        for k, (g0, g1) in g.items():
-            hit[k] += int(g0 == out[t + 1]); hit2[k] += int(g1 == out[t + 1])
-R["positions"] = n
-R["first_guess_right"] = {k: hit[k] / n for k in keys}
-R["second_guess_right"] = {k: hit2[k] / n for k in keys}
-q = R["first_guess_right"]
-R["chain4_positions_per_cycle_if_independent"] = {
-    "index_order": 1 + q["index_order"] + q["index_order"] ** 2 + q["index_order"] ** 3,
-    "lag1_then_lag2_then_lag3": 1 + q["lag1"] + q["lag1"] * q["lag2"] + q["lag1"] * q["lag2"] * q["lag3"]}
+
+def probe(starts):
+    global sid
+    hit = {k: 0 for k in keys}; hit2 = {k: 0 for k in keys}
+    n = 0
+    for s in starts:
+        out = tf.generate_escape_fast(ev[s:s + 16], 100, m, 0, *FW, heads, *HD, *E, *SC)[0]
+        H = tf.hidden_states_fast(out[:-1], *FW, heads)
+        for t in range(15, len(out) - 1):
+            sid += 1                                           # the short-list builder needs an id it has not seen
+            tf._cands_fast(out, t, m, *E, stamp, sid, cand, feat, lev)
+            prior = HD[2] * feat + off[lev]
+
+            def top2(h):
+                o = np.argsort(-(emb[cand] @ h + prior), kind="stable")[:2]
+                return cand[o[0]], cand[o[1]]
+            g = {"index_order": (cand[0], cand[1]), "true_state_head_only": top2(H[t])}
+            for lag in LAGS:
+                x = np.concatenate([H[t - lag]] + [emb[out[t - j]] for j in range(lag)] + [np.ones(1, dtype=np.float32)]).astype(np.float64)
+                g[f"lag{lag}"] = top2((x @ Wm[lag]).astype(np.float32))
+            n += 1
+            for k, (g0, g1) in g.items():
+                hit[k] += int(g0 == out[t + 1]); hit2[k] += int(g1 == out[t + 1])
+    q = {k: hit[k] / n for k in keys}
+    return {"sequences": len(starts), "positions": n, "first_guess_right": q, "second_guess_right": {k: hit2[k] / n for k in keys},
+            "chain4_positions_per_cycle_if_independent": {
+                "index_order": 1 + q["index_order"] + q["index_order"] ** 2 + q["index_order"] ** 3,
+                "lag1_then_lag2_then_lag3": 1 + q["lag1"] + q["lag1"] * q["lag2"] + q["lag1"] * q["lag2"] * q["lag3"]}}
+
+
+R["by_set"] = {k: probe(SETS[k][:200]) for k in ("clean", "strict", "memorised")}
+R["headline_set"] = "clean"
+R.update(R["by_set"]["clean"])
 R["seconds"] = time.time() - t0
-print(json.dumps({k: R[k] for k in ("positions", "first_guess_right", "second_guess_right", "chain4_positions_per_cycle_if_independent")}, indent=1))
+print(json.dumps({k: {x: v[x] for x in ("positions", "first_guess_right", "chain4_positions_per_cycle_if_independent")} for k, v in R["by_set"].items()}, indent=1))
 json.dump(R, open(os.path.join(ROOT, "results", f"q5_stale_state_probe_{NAME}.json"), "w"), indent=1)
