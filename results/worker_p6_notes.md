@@ -1,7 +1,28 @@
-# Worker p6 — distilling TinyStories-28M into the tiny two-level model (IN PROGRESS, interim notes of 07:00 UTC)
+# Worker p6 — distilling TinyStories-28M into the tiny two-level model (IN PROGRESS: 20M-token results in, 40M running)
 
 Branch `main-io9rgj-p6`. All timings: **cloud CPU child container (4 vCPU, 16 GB, no GPU), not target hardware**.
-This file is rewritten when the runs finish; until then it records what is done and how.
+One seed per run unless stated. Nothing was tuned on the evaluation set (w = 0.5 and 0.9 were fixed by the task).
+Interim state at 08:55 UTC; the final version replaces this file.
+
+## Interim answer (20M training tokens, duplicate-free data, evaluation stories that are NOT in the train file)
+
+| Model | bits/byte clean | strict | all 1,891 (contaminated) | bits/token clean | top-1 clean | same greedy token as teacher | KL(teacher‖student), bits |
+|---|---|---|---|---|---|---|---|
+| Published TinyStories-1M | 0.776 | 0.789 | 0.783 | 3.232 | 49.7% | | |
+| Published TinyStories-3M | 0.620 | 0.632 | 0.627 | 2.581 | 56.9% | | |
+| Published TinyStories-28M (teacher) | 0.458 | 0.470 | 0.461 | 1.906 | 65.2% | | |
+| Two-level d=128 L=2 m=64, plain, 20M tokens | **0.767** | 0.785 | 0.741 | 3.196 | 49.6% | 57.0% | 1.764 |
+| Same, distilled, w = 0.5 | **0.743** | 0.761 | 0.720 | 3.095 | 50.1% | 59.1% | 1.502 |
+| Same, distilled, w = 0.9 | **0.742** | 0.759 | 0.720 | 3.091 | 50.1% | 59.7% | 1.453 |
+
+- At equal training tokens distillation is worth **0.024–0.025 bits/byte** (0.10 bits/token), on clean and on strict
+  stories alike. It closes about one sixth of the gap to the 3M model (0.147 → 0.122); the student stays between the
+  published 1M and 3M models, much nearer the 1M one.
+- Cost: the teacher scored 20.0M positions in 41,758 one-thread shard-seconds (about 35,000 CPU-seconds at the
+  uncontended rate), and a distillation step costs 2.75x a plain step (7,250 vs 2,637 CPU-seconds for 20M tokens)
+  because every position needs the 29,364 x 128 output product. A plain run with twice the tokens (raw slice, 40M:
+  0.732 clean) already beats the distilled 20M run at a small fraction of that CPU. Duplicate-free 40M and 80M plain
+  runs and the 40M distillation runs are in progress.
 
 ## Contamination notice: what I did about it
 
@@ -28,7 +49,8 @@ be redone):
    count features never contain a training story. The teacher rows of the dropped stories are simply not used.
    The teacher scoring itself (per story, context = the story so far) is unaffected.
 3. The two plain runs that had finished on the raw slice (`base_20M`, `base_40M`) are kept, re-scored on the groups, and
-   labelled **raw slice, superseded**.
+   labelled **raw slice, superseded**: 0.769 / 0.787 / 0.741 (clean / strict / all) at 20M tokens, 0.732 / 0.750 / 0.709
+   at 40M. The duplicate-free 20M run gives 0.767 / 0.785 / 0.741: removing the leaked 11% changed little here.
 4. Decoding prompts come from stories with dup = 0.
 5. Reference numbers of the published models were recomputed here on the same groups (`p6_refs.py`) and agree with
    worker p0's table ("old evaluation set, not in train": 1M 0.776, 3M 0.620, 28M 0.458).
@@ -38,23 +60,14 @@ Remaining flaws, stated: the teacher was trained on the whole raw train file, so
 the 200M tokens of the reference runs (186.6M after removing repeats); near-duplicates (same opening, different
 continuation) between gradient stories and index stories are not removed.
 
-## Done so far (numbers on the clean / strict / all-contaminated groups, bits per byte)
-
-| Model | clean | strict | all (contaminated) |
-|---|---|---|---|
-| Published TinyStories-1M, scored here (06b protocol) | 0.776 | 0.789 | 0.783 |
-| Published TinyStories-3M | 0.620 | 0.632 | 0.627 |
-| Published TinyStories-28M (the teacher) | 0.458 | 0.470 | 0.461 |
-| Two-level d=128 L=2 m=64, GPT-2 compact tokens, 20M tokens, RAW slice (superseded) | 0.769 | 0.787 | 0.741 |
-| Same, 40M tokens, RAW slice (superseded) | 0.732 | 0.750 | 0.709 |
+## Checks done so far
 
 - Setup: `bash experiments/setup_tinystories.sh` printed **"TinyStories data identical to the reference"** (raw files).
-- 06h run here and checked: compact vocabulary **29,364**, **7 UNK tokens** on the evaluation set (3 stories, all three in the clean and
-  strict groups), 361,478 evaluation tokens incl. separators, texts round-trip exactly. Nothing had to be fixed.
-- Teacher scorer verified: 1.934318 bits/token and top-1 0.6450048 on story tokens 2.. of all 1,891 stories (06b:
-  1.934314, 0.6450048); raw-file prefix, first 300 stories: 1.571666 (w7: 1.571664).
-- Teacher scoring of the gradient slice: 19,999,796 positions, top-64 + remainder, 41,758 shard-seconds on one thread
-  each (4 to 6 processes sharing 4 cores; uncontended rate measured on the evaluation set: 573 positions per CPU-second).
-- Running since 06:18 UTC on the duplicate-free data: plain 20M, distillation w=0.5 and w=0.9 at 20M and 40M tokens;
-  plain 40M follows. One container restart (03:15 UTC) and one out-of-memory kill (06:09, a helper script) so far;
-  teacher blocks and training runs resume from disk.
+- 06h run here and checked: compact vocabulary **29,364**, **7 UNK tokens** on the evaluation set (3 stories, all three in
+  the clean and strict groups), 361,478 evaluation tokens incl. separators, texts round-trip exactly. Nothing had to be fixed.
+- Teacher scorer: 1.934318 bits/token and top-1 0.6450048 on story tokens 2.. of all 1,891 stories (06b: 1.934314,
+  0.6450048); raw-file prefix, first 300 stories: 1.571666 (w7: 1.571664).
+- Leak check with the untrained model (count prior only), bits/token: gradient windows 5.37, clean evaluation stories
+  5.24, strict 5.34, evaluation stories that are in the train file 4.74 (that is what a leak looks like).
+- 109 tests pass (94 existing + 15 new: exact student distribution sums to 1, loss and gradients equal brute force,
+  causality, teacher row alignment, compiled engine = PyTorch greedy after distillation steps, dedup helpers).
