@@ -22,8 +22,8 @@
    "utf8_bytes_in_tokenize_log": 1287656
   }
  },
- "kn4_build_and_score_seconds": 84.7,
- "kn5_build_and_score_seconds": 134.3,
+ "kn4_build_and_score_seconds": 81.7,
+ "kn5_build_and_score_seconds": 136.7,
  "splits": {
   "valid": {
    "all": {

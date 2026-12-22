@@ -321,3 +321,77 @@ Level 2: 4 more test prompts share their context passage with 10 (135M) / 9 (360
   equal some store answer although the prompts differ: six are one-line answers to "Identify which instrument is
   string or percussion: ..." questions with different instruments, one (91 tokens) is a different question about
   the same Twitter passage (removed at level 2).
+
+## Item 5. Fixed-mass ablation done properly (audit finding 6, M18(f))
+
+```
+python experiments/04j_count_tail.py a1_tail_bi64_fixedmass tail=bigram m=64 prior=1 tokens=2e7 index_frac=0.8 grad_from=0.8 seed=0 fixed_mass=1
+python experiments/04j_count_tail.py a1_tail_bi64           tail=bigram m=64 prior=1 tokens=2e7 index_frac=0.8 grad_from=0.8 seed=0
+python experiments/a1_fixed_mass_kn4.py        # -> results/a1_fixed_mass_kn4.json   (count model + index 130 s, validation 97 s, test 110 s)
+```
+
+Code: `implementations/bengio_fixed_mass.py`, `tests/test_bengio_fixed_mass.py` (7 tests: count quantities against
+brute force; every form sums to 1 over the vocabulary; the two forms `escape_tail_lm.TailHead` already implements
+are reproduced; causality). Nothing in `04j_count_tail.py` or `escape_tail_lm.py` was changed.
+
+**Design.** S(c) = the 64 candidates from the order-4 successor index; the network scores them.
+Bengio's form: P(w) = M(c)·softmax over the list for w in the list, (1 − M(c))·tail(w) outside, with the list mass
+M(c) NOT learned but taken from a count model. The earlier arm (`04j fixed_mass=1`, w9) took M from a Kneser-Ney
+**bigram** although the list comes from 3-token contexts. Here M(c) = Σ over the list of p4(s | c), p4 = the
+interpolated Kneser-Ney model of order 4 on the index data, i.e. **the very count model whose successor lists are
+the short list**. Learned escape: softmax over list + ESC, P(ESC)·tail(w) outside. The tail is the SAME count
+distribution in both arms, renormalised outside the list: the Kneser-Ney bigram (as `04j tail=bigram`) or the
+order-4 model itself. With the order-4 mass AND the order-4 tail the fixed-mass arm is Bengio, Ducharme &
+Vincent's model exactly: one count model supplies the list, its mass and everything outside it (P(w) = p4(w | c)
+outside the list), and the network only redistributes the list's mass inside the list.
+
+**No new training is needed for a new mass or tail, and none was done.** In the fixed-mass form mass and tail are
+constants of the position, so the network gets gradient only through log softmax over the list at positions whose
+token is in the list; a learned-escape model with a count tail gets gradient only through its head. One trained
+network per arm therefore serves every mass / tail, and the variants are exact evaluations of the same two
+networks (retrained here: fixed-mass 5.98852, learned escape + bigram tail 5.69214 bits/token, identical to w9's
+`exp04j_tail_bi64_fixedmass` / `exp04j_tail_bi64` to 8 digits). Cross-check: `a1_fixed_mass_kn4.py` reproduces both
+04j numbers from the checkpoints to 1e-9 bit.
+
+**Test bits/token, same 321,472 positions** (clean = outside the n = 32 overlap spans):
+
+| Model | List mass | Tail | All | Clean | From in-list positions | From tail positions |
+|---|---|---|---|---|---|---|
+| Fixed mass, the earlier arm (w9, M18(f)) | bigram | bigram | 5.989 | 6.123 | 3.168 | 2.821 |
+| **Fixed mass, corrected** | **order-4 model** | bigram | **5.707** | 5.867 | 2.664 | 3.043 |
+| Learned escape | learned | bigram | 5.692 | 5.847 | 2.702 | 2.990 |
+| **Fixed mass = Bengio's original** | order-4 model | order-4 model | **5.605** | 5.763 | 2.664 | 2.940 |
+| Learned escape | learned | order-4 model | 5.589 | 5.743 | 2.702 | 2.887 |
+| Learned escape, neural tail (the M17 model, item 2) | learned | neural | 5.477 | 5.618 | 2.699 | 2.778 |
+| Order-4 count model alone | — | — | 5.723 | 5.880 | 2.783 | 2.940 |
+
+Mean list mass on test: true token in the list 76.5%; order-4 model 0.803; bigram 0.555; learned (1 − P(ESC)) 0.770.
+
+**What the learned escape is worth over Bengio's fixed list mass, at equal tail** (bits/token, 95% interval from
+a paired block bootstrap over test; the value is the same for either tail, because with a common tail the
+difference is only lc − log M − r on in-list positions and log P(ESC) − log(1 − M) on tail positions):
+
+| List mass taken from | All tokens | Clean tokens | Validation |
+|---|---|---|---|
+| **the order-4 model that supplies the list** | **0.015 [0.011, 0.019]** | 0.020 [0.016, 0.023] | 0.013 [0.010, 0.017] |
+| a bigram (the earlier arm) | 0.296 [0.282, 0.312] | 0.276 [0.264, 0.288] | 0.301 |
+
+Reading:
+
+1. **M18(f)'s sentence does not survive: the learned escape is worth 0.015 bit, not 0.30 (and not 0.51).** The
+   0.30 was almost entirely the mis-specified mass: a bigram gives the list 0.555 on average when the true token
+   is in it 76.5% of the time. The order-4 model's own list mass (0.803, slightly over-confident) costs 0.015 bit
+   against learning it: it is better on in-list positions (2.664 against 2.702 bits/token) and worse on tail
+   positions (3.043 against 2.990). The audit's suspicion that the "Bengio" arm was a strawman is confirmed.
+2. **Bengio's original short-list model, built from this index, scores 5.605**: 0.119 bit better than the order-4
+   count model alone (the network's re-ranking inside the list), 0.128 bit behind the project's two-level model
+   (5.477), and it needs neither an escape unit nor any vocabulary product, in training or decoding.
+3. **Where the two-level model's remaining advantage comes from:** not the escape (0.015) but the tail:
+   neural tail 5.477, order-4 count tail 5.589, bigram tail 5.692. A count tail of the right order therefore costs
+   0.11 bit, half of the 0.216 that M18(f) reports for the bigram tail, and keeps exact decoding free of the
+   vocabulary product. (A decoding path for an order-4 tail does not exist; `tiny_infer_tail.py` implements the
+   bigram and unigram tails. The best tail token under p4 outside the list is not a table lookup.)
+4. Inside the overlap spans the fixed order-4 mass is BETTER than the learned escape (by 0.05 bit): the count
+   model knows a copied passage is in its list. On clean tokens the learned escape's gain is 0.020.
+5. Scope: one seed, m = 64, d = 128, 2 layers, 2e7 tokens, this index. The count prior (a·log share + offsets) is
+   in both arms' candidate logits.
