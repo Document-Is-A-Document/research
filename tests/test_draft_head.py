@@ -172,3 +172,30 @@ def test_ridge_init_is_the_linear_predictor():
         if rows != (0,):                         # depth 2 goes through the separate map for predicted positions
             X2 = torch.cat([g1[:, :-1], emb[tok[:, 1:]] * head.emb_scale, torch.ones(2, 6, 1)], -1)
             assert torch.allclose(G[:, :-1, 1], X2 @ Bp, atol=1e-4)
+
+
+def test_shortlist_with_priors_matches_masked_full_vocabulary():
+    """shortlisted runner + exact scoring of index candidates == full-vocabulary runner whose non-shortlisted,
+    non-candidate tokens are masked out (chain and tree)"""
+    head, _ = make(CONFIGS[0])
+    feats, tok = data(head, B=1, S=9)
+    idx = torch.arange(0, V, 2)
+    cands = {1: [(5, 2.0), (4, 1.5)], 2: [(7, 50.0)], 3: [(6, 0.5), (6, 0.7)]}       # some in, some out of the shortlist
+    prior = lambda j, out: cands.get(j, [])
+    short = HeadRunner(head, vocab_idx=idx); short.add_true(feats[0, :6], tok[0, :6])
+    full = HeadRunner(head); full.add_true(feats[0, :6], tok[0, :6])
+    allowed = torch.zeros(V, dtype=torch.bool); allowed[idx] = True
+
+    def masked_prior(j, out):
+        c = cands.get(j, [])
+        keep = allowed.clone()
+        for t, _ in c:
+            keep[t] = True
+        return c + [(int(t), -1e9) for t in torch.nonzero(~keep)[:, 0]]
+    assert short.draft(5, prior=prior) == full.draft(5, prior=masked_prior)
+    shape = [(0,), (1,), (2,), (0, 0), (0, 1), (1, 0), (0, 0, 0), (0, 0, 1)]
+    tp = lambda path: cands.get(len(path) + 1, [])
+
+    def tp_masked(path):
+        return masked_prior(len(path) + 1, path)
+    assert short.draft_tree(shape, prior=tp) == full.draft_tree(shape, prior=tp_masked)

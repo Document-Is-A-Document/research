@@ -187,14 +187,15 @@ class DraftHead(nn.Module):
         return m
 
     # ---- batched teacher-forced rollout (training, offline replay) ----------------------------------------
-    def tf_rollout(self, feats, tok_next, bases, depth, detach=True, dense=True, free=False):
+    def tf_rollout(self, feats, tok_next, bases, depth, detach=True, dense=True, free=False, allow=None):
         """feats [B,S,n_true,d_feat] raw true states; tok_next [B,S] the token that follows each position;
         bases [B,nq] positions the rollouts start from; depth >= 1.
         Returns (g1, G): g1 [B,S,d_feat] depth-1 predictions for every position (None if dense=False),
         G [B,nq,depth,d_feat] with G[:, :, j-1] = prediction of the state at position base + j, made from true states
         up to `base`, the true tokens, and the head's own predictions for positions base+1 .. base+j-1.
         free=True: instead of the true tokens the head is fed its OWN argmax tokens (a real draft chain); then
-        (g1, G, tokens [B,nq,depth], top-1 probability [B,nq,depth]) is returned."""
+        (g1, G, tokens [B,nq,depth], top-1 probability [B,nq,depth]) is returned; allow [B,V] bool optionally
+        restricts the free-running choices to a token shortlist per sequence."""
         B, S = tok_next.shape
         pos = torch.arange(S, device=tok_next.device)
         U1 = self.u_true(feats, tok_next)
@@ -211,7 +212,10 @@ class DraftHead(nn.Module):
         ftok, fp = [], []
 
         def pick(gg):
-            pr = F.softmax(self.logits(gg), -1).max(-1)
+            lg = self.logits(gg)
+            if allow is not None:
+                lg = lg.masked_fill(~allow[:, None, :], float("-inf"))
+            pr = F.softmax(lg, -1).max(-1)
             ftok.append(pr.indices); fp.append(pr.values)
             return pr.indices
 
@@ -243,11 +247,20 @@ class HeadRunner:
 
     def __init__(self, head, vocab_idx=None):
         self.h = head.eval()
-        self.vocab_idx = vocab_idx                         # optional LongTensor: restrict drafted tokens to a shortlist
-        W = head.emb.float() if vocab_idx is None else head.emb[vocab_idx].float()
-        self.Wd = (W * head.std[0]).contiguous()           # logits = g @ Wd.T + b
-        self.bd = W @ head.mean[0]
+        W = head.emb.float()
+        self.Wd_full = (W * head.std[0]).contiguous()      # logits = g @ Wd.T + b
+        self.bd_full = W @ head.mean[0]
+        self.set_shortlist(vocab_idx)
         self.reset()
+
+    def set_shortlist(self, vocab_idx=None):
+        """restrict the head's own choices to a token shortlist (LongTensor of ids; None = the full vocabulary).
+        Index candidates passed through `prior` are always scored exactly, shortlisted or not."""
+        self.vocab_idx = vocab_idx
+        if vocab_idx is None:
+            self.Wd, self.bd = self.Wd_full, self.bd_full
+        else:
+            self.Wd, self.bd = self.Wd_full[vocab_idx].contiguous(), self.bd_full[vocab_idx]
 
     def reset(self):
         self.K = self.V = None
@@ -266,13 +279,30 @@ class HeadRunner:
         self.n += u.shape[1]
         self.u_last = u[:, -1:]
 
-    def _token(self, g, cands=None):
-        lg = g.view(-1) @ self.Wd.T + self.bd
+    def _scores(self, g, cands=None):
+        """(scores, token ids): the head's logits over its (short)list; index candidates get their logit bias, and
+        candidates outside the shortlist are appended with their exact logit + bias."""
+        gv = g.view(-1)
+        lg = gv @ self.Wd.T + self.bd
+        ids = self.vocab_idx
         if cands:
-            for t, b in cands:                              # logit prior on index candidates (full vocabulary only)
-                lg[t] += b
+            agg = {}
+            for t, b in cands:
+                agg[t] = agg.get(t, 0.0) + b
+            if ids is None:
+                for t, b in agg.items():
+                    lg[t] += b
+            else:
+                ct = torch.tensor(list(agg))
+                ex = self.Wd_full[ct] @ gv + self.bd_full[ct] + torch.tensor(list(agg.values()))
+                # a candidate that is also in the shortlist appears twice; its boosted copy scores at least as high
+                lg = torch.cat([lg, ex]); ids = torch.cat([ids, ct])
+        return lg, ids
+
+    def _token(self, g, cands=None):
+        lg, ids = self._scores(g, cands)
         j = int(lg.argmax())
-        return j if self.vocab_idx is None else int(self.vocab_idx[j])
+        return j if ids is None else int(ids[j])
 
     @torch.no_grad()
     def draft(self, k, prior=None):
@@ -347,14 +377,17 @@ class HeadRunner:
                 state[p] = (g, Kx, Vx, path + [t])
             g, _, _, path = state[p]
             self.tree_head_evals += 1
-            lg = g.view(-1) @ self.Wd.T + self.bd
-            if prior is not None:
-                for t, b in prior(path):
-                    lg[t] += b
-            top = lg.topk(max(kids[p]) + 1).indices
+            lg, ids = self._scores(g, prior(path) if prior is not None else None)
+            need = max(kids[p]) + 1
+            if ids is not None and len(ids) > len(self.vocab_idx):
+                # boosted candidates were appended: drop the unboosted copy of a candidate that is in the shortlist
+                extra = ids[len(self.vocab_idx):]
+                dup = torch.isin(ids[:len(self.vocab_idx)], extra)
+                lg = lg.clone(); lg[:len(self.vocab_idx)][dup] = float("-inf")
+            top = lg.topk(min(need, len(lg))).indices
             for r in kids[p]:
-                j = int(top[r])
-                tokens[index[p + (r,)]] = j if self.vocab_idx is None else int(self.vocab_idx[j])
+                j = int(top[min(r, len(top) - 1)])
+                tokens[index[p + (r,)]] = j if ids is None else int(ids[j])
         return tokens, parents
 
 

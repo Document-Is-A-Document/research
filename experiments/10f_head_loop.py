@@ -43,7 +43,14 @@ for d in G["store"]:
 store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=MAX_N)
 model = AutoModelForCausalLM.from_pretrained(os.path.join(ROOT, "models", name), dtype=torch.float32).eval()
 emb = model.lm_head.weight.detach()
-head, ck = load_head(os.path.join(D, f"head_{tag}.pt"), emb)
+head, ck = load_head(os.path.join(D, f"head_{tag.split('@')[0]}.pt"), emb)
+SL = int(tag.split("@sl")[1]) if "@sl" in tag else 0        # "<head>@sl4096": the head chooses among 4,096 frequent tokens + the prompt's
+shortlist = None
+if SL:
+    fq = np.zeros(G["vocab"], np.int64)
+    for d in G["store"]:
+        np.add.at(fq, d["gen"], 1)
+    shortlist = torch.from_numpy(np.sort(np.argsort(-fq)[:SL]).copy())
 feat_names = ck["extra"]["feat_names"]
 grab = {}
 extra_state = None
@@ -106,6 +113,9 @@ def make(c):
 
 
 drafters = {c: make(c) for c in configs}
+for c in configs:
+    if hasattr(drafters[c][0], "shortlist"):
+        drafters[c][0].shortlist = shortlist
 tests = G["test"][:n_test]
 acc = {c: dict(tokens=0, passes=0, drafted=0, mism=0, tm=0.0, td=0.0, wall=0.0, passes_per_prompt=[]) for c in configs}
 t_start = time.time()

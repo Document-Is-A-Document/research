@@ -92,12 +92,15 @@ class HeadDrafter(IndexDrafter):
         super().__init__(k, store, use_ctx, max_n)
         self.runner, self.mode, self.Bc, self.Bs, self.n_thr = runner, mode, Bc, Bs, n_thr
         self.head_steps = 0
+        self.shortlist = None            # optional LongTensor: static token shortlist; the prompt's tokens are added
 
     def start(self, prompt):
         self.cs = JournaledContextStore(max_n=self.max_n, min_n=2)
         if self.use_ctx:
             self.cs.extend(prompt)
         self.runner.reset()
+        if self.shortlist is not None:
+            self.runner.set_shortlist(torch.unique(torch.cat([self.shortlist, torch.tensor(prompt, dtype=torch.long)])))
 
     def draft(self, full, budget):
         k = min(self.k, budget)

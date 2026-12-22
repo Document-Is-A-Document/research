@@ -14,6 +14,9 @@ determine exactly what any chain or tree draft of the head would have had accept
   python experiments/10c_replay.py <head tag> <split: test|val> [model] [depth] [free-running chains: 1|0]
 split val = the 300 held-out store prompts (suffix store built WITHOUT them); test = the 300 test prompts
 (suffix store = all 7,712 store prompts, as in M15).
+A tag of the form <head>@sl<N> restricts the head's own choices to the N most frequent answer tokens of the store
+plus the tokens of the prompt (the cheap output stage of 10g); the true token's logit and the index candidates'
+logits stay exact, as in the real loop.
 Out: data/p10/<model>/replay_<tag>_<split>.npz ; results/exp10c_replay_<model>_<tag>_<split>.json (summary)
 """
 import gzip, json, os, sys, time
@@ -39,8 +42,9 @@ t00 = time.time()
 from safetensors.torch import load_file  # noqa: E402
 emb = load_file(os.path.join(ROOT, "models", name, "model.safetensors"))["model.embed_tokens.weight"].float()
 head = ck = None
+SL = int(tag.split("@sl")[1]) if "@sl" in tag else 0        # tag "<head>@sl4096": cheap output stage, see below
 if tag != "none":
-    head, ck = load_head(os.path.join(D, f"head_{tag}.pt"), emb)
+    head, ck = load_head(os.path.join(D, f"head_{tag.split('@')[0]}.pt"), emb)
     feat_names = ck["extra"]["feat_names"]
 
 hold = json.load(open(os.path.join(D, "heldout_split.json")))
@@ -93,6 +97,12 @@ if head is not None:
     order = np.argsort([npos[j] for j in doc_ids], kind="stable")
     t0 = time.time(); bs = 8
     W = emb
+    V = emb.shape[0]
+    if SL:
+        fq = np.zeros(V, np.int64)
+        for dd in store_docs:
+            np.add.at(fq, dd["gen"], 1)
+        base_allow = torch.zeros(V, dtype=torch.bool); base_allow[torch.from_numpy(np.argsort(-fq)[:SL].copy())] = True
     with torch.no_grad():
         for b in range(0, len(order), bs):
             sel = order[b:b + bs]
@@ -105,11 +115,17 @@ if head is not None:
                     feats[r, :n, c] = f[a:a + n]
                 tn[r, :n] = M["tok_next"][a:a + n].clip(0)
             bases = torch.arange(S)[None].expand(B, S)
+            allow = None
+            if SL:
+                allow = base_allow[None].repeat(B, 1)
+                for r, i in enumerate(sel):
+                    allow[r, torch.tensor(docs[i]["prompt"])] = True
             _, Gh = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False)
             for j in range(1, K + 1):
-                lg = head.raw(Gh[:, :, j - 1]) @ W.T                       # [B,S,V]
-                tv, ti = torch.topk(lg, TOPB, dim=-1)
-                ls = torch.logsumexp(lg, -1)
+                lg = head.raw(Gh[:, :, j - 1]) @ W.T                       # [B,S,V] exact logits
+                lgm = lg if allow is None else lg.masked_fill(~allow[:, None, :], float("-inf"))
+                tv, ti = torch.topk(lgm, TOPB, dim=-1)
+                ls = torch.logsumexp(lgm, -1)
                 for r, i in enumerate(sel):
                     T = int(Ts[i]); fa = int(first_ans[doc_ids[i]])
                     if T - j < 1:
@@ -122,7 +138,10 @@ if head is not None:
                     lr = lg[r, bl]                                         # [n,V]
                     yt = torch.from_numpy(y[tau].astype(np.int64))
                     lt = lr.gather(1, yt[:, None])[:, 0]
-                    rank[rows, j - 1] = (lr > lt[:, None]).sum(-1).clamp(max=30000).numpy()
+                    rk_ = (lgm[r, bl] > lt[:, None]).sum(-1).clamp(max=30000)
+                    if allow is not None:
+                        rk_ = torch.where(allow[r, yt], rk_, torch.full_like(rk_, 30000))
+                    rank[rows, j - 1] = rk_.numpy()
                     l_true[rows, j - 1] = lt.numpy(); lse[rows, j - 1] = ls[r, bl].numpy()
                     top_id[rows, j - 1] = ti[r, bl].numpy(); top_l[rows, j - 1] = tv[r, bl].numpy()
                     cc = torch.from_numpy(c_ctx[tau].astype(np.int64)); m = cc >= 0
@@ -131,7 +150,7 @@ if head is not None:
                     l_st[rows[m.numpy()], j - 1] = lr[m].gather(1, cc[m][:, None])[:, 0].numpy()
             # free-running chains (the head fed its own tokens): exact draft tokens and confidences
             if FREE:
-                _, _, ftok, fpr = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False, free=True)
+                _, _, ftok, fpr = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False, free=True, allow=allow)
             for r, i in enumerate(sel):
                 T = int(Ts[i]); fa = int(first_ans[doc_ids[i]])
                 if T < 2 or not FREE:
