@@ -23,7 +23,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | C2 | proposed | low-medium | Can product-quantised lookup replace matrix multiplication in the core? |
 | C3 | proposed | low | Can tree-routed feed-forward layers cut MLP cost to log time? |
 | C4 | proposed | medium | Is a constant-state recurrent core better than attention at the 1-5M parameter scale? |
-| C5 | proposed | medium | Can a large model run once per K tokens with a tiny decoder emitting the K tokens? |
+| C5 | selected | medium | Can a large model run once per K tokens with a tiny decoder emitting the K tokens? |
 | C6 | proposed | low | Can binary hypervector algebra (XOR/popcount) carry language modelling? |
 | D1 | supported | proven identity | How many tokens can be sampled in parallel without changing the distribution? |
 | D2 | proposed | medium | Can a small autoregressive head emit k tokens from one trunk state? |
@@ -34,13 +34,13 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 | E3 | partially_supported | high that it fails for pretrained models; medium that the trained-in form scales | Can the vocabulary softmax be restricted to candidates proposed by memory? |
 | E4 | proposed | medium | How often is the final greedy token already decided at an intermediate layer? |
 | E5 | proposed | medium | Can attention over very long contexts be replaced by index lookups? |
-| F1 | proposed | low-medium | Can a large model's behaviour be distilled into core + memory rather than into a small dense net? |
+| F1 | selected | low-medium | Can a large model's behaviour be distilled into core + memory rather than into a small dense net? |
 | F2 | proposed | medium for code/JSON only | Can regular behaviour be compiled into explicit programs? |
 | F3 | selected | low | Do facts and skills separate, so that a small core holds skills and memory holds facts? |
 | G1 | selected | medium | Can TB-scale parameters live on SSD and be paged sparsely at interactive rates? |
 | G2 | supported | high (arithmetic from measured constants; count-tier cost estimated) | How large a RAM-resident memory can be consulted at 10k tok/s? |
 | G3 | supported | high at small scale | How much does a count-based infinity-gram tier add to a neural core? |
-| G4 | proposed | medium | Can learning be done by writing to memory instead of gradient descent? |
+| G4 | selected | medium | Can learning be done by writing to memory instead of gradient descent? |
 | G5 | proposed | medium | Can the context itself be indexed so that 1M-token contexts cost O(log T) per token? |
 | H1 | refuted | medium (one small model, 0.9M-token store) | Is generated text 'decision-sparse'? |
 | H2 | deferred | low | Can hidden-state computation be memoised across contexts? |
@@ -60,7 +60,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Leviathan 2023 speculative decoding; REST; prompt-lookup decoding; SAM-decoding; Token Recycling.
 - **Predicted failure conditions:** alpha not small (compute-bound GPU, or tiny models where per-position compute dominates); low p on novel text.
 - **Experiment:** EXP-03: SmolLM2 greedy with suffix-store drafts; measure alpha, E[L], wall-clock, exact match.
-- **Results:** EXP-03 (M15), SmolLM2-135M, 300 Dolly test prompts: one weight pass certifies 2.06 tokens on average with own-answer store + context drafts (95% CI 1.96-2.15); 1.45 with context only. Real loop reproduces greedy exactly on 100/100 prompts. Wall-clock on cloud CPU only: 1.02x (store+context, k=16), 1.22x (context). GPU wall-clock on the laptop not measured. Prediction S in 1.5-3x holds for the token count; S > 5x not seen (best category 3.7).
+- **Results:** EXP-03 (M15), SmolLM2-135M, 300 Dolly test prompts: one weight pass certifies 2.06 tokens on average with own-answer store + context drafts (95% CI 1.96-2.15); 1.45 with context only. Real loop reproduces greedy exactly on 100/100 prompts. Wall-clock on cloud CPU only: 1.02x (store+context, k=16), 1.22x (context). GPU wall-clock on the laptop not measured. Prediction S in 1.5-3x holds for the token count; S > 5x not seen (best category 3.7). Replicated on SmolLM2-360M (w5, M19): 1.90 tokens/pass (CI 1.80-2.02), exact loop 100/100 at k=16 and k=4; CPU wall-clock 0.88x-1.15x. Tree-shaped multi-draft speculation is being measured (worker p9, p7).
 - **Confidence:** high (one model, one prompt set)
 - **Status:** partially_supported
 - **Edges:** H1 generalises A1; A2 depends_on A1; A6 alternative_to A1; D3 shares_structure_with A1; H6 contradicts A1
@@ -74,7 +74,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** REST (corpus store), Token Recycling (recycles own candidates online), infini-gram scaling.
 - **Predicted failure conditions:** Slope c too small: a 10x gain would need more store than fits on disk.
 - **Experiment:** EXP-03: stores of 10^4..10^6+ self-generated tokens vs equal-size human text; fit slope; test on held-out prompts.
-- **Results:** EXP-03b: store of the model's own answers gives accepted length 0.48 vs 0.24 for human answers to the same prompts, slope +0.13 vs +0.065 accepted tokens per decade of store. Scaling is logarithmic: tokens/pass = 1.05 + 0.161 log10(store tokens) with context. 10x is unreachable by store growth (log law: never; power law N^0.22: ~5e11 tokens). Prior art (SuffixDecoding, SSSD) already uses own outputs; the equal-prompt self-vs-human comparison and the fitted law are the new measurements.
+- **Results:** EXP-03b: store of the model's own answers gives accepted length 0.48 vs 0.24 for human answers to the same prompts, slope +0.13 vs +0.065 accepted tokens per decade of store. Scaling is logarithmic: tokens/pass = 1.05 + 0.161 log10(store tokens) with context. 10x is unreachable by store growth (log law: never; power law N^0.22: ~5e11 tokens). Prior art (SuffixDecoding, SSSD) already uses own outputs; the equal-prompt self-vs-human comparison and the fitted law are the new measurements. Replicated on SmolLM2-360M: own answers accept 1.8x what human answers do; +0.150 tokens/pass per decade.
 - **Confidence:** high for the direction; scaling law measured over 2.4 decades only
 - **Status:** supported
 - **Edges:** A2 depends_on A1
@@ -275,9 +275,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** MegaByte, Block Transformer, Byte Latent Transformer, Large Concept Models.
 - **Predicted failure conditions:** Local decoder too weak; quality loss at K > 4-8.
 - **Experiment:** Not scheduled this session (needs long training).
-- **Results:** (none yet)
+- **Results:** In progress: worker p5 (global trunk once every K tokens + tiny local decoder with the short-list head) on TinyStories.
 - **Confidence:** medium
-- **Status:** proposed
+- **Status:** selected
 - **Edges:** C5 shares_structure_with D2; C5 shares_structure_with H4
 
 ### C6 — Can binary hypervector algebra (XOR/popcount) carry language modelling?
@@ -364,7 +364,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Cascades, Big-Little decoders, BLT entropy patching.
 - **Predicted failure conditions:** Skipped tokens still must be absorbed into the big model's state, so cost is deferred not removed (unless batched).
 - **Experiment:** EXP-03: agreement vs confidence curves.
-- **Results:** EXP-03b: the model must still be consulted on 48.6% of tokens with the best store (63% of passes accept nothing). Surprisal-proportional compute via memory saves about half the passes, not an order of magnitude. EXP-04c: count-tier confidence does not identify positions where the model can be skipped (59% agreement at the confident 19% of positions).
+- **Results:** EXP-03b: the model must still be consulted on 48.6% of tokens with the best store (63% of passes accept nothing). Surprisal-proportional compute via memory saves about half the passes, not an order of magnitude. EXP-04c: count-tier confidence does not identify positions where the model can be skipped (59% agreement at the confident 19% of positions). Trained-in gating (two-exit model) is being tested by worker q1.
 - **Confidence:** medium
 - **Status:** partially_supported
 - **Edges:** H1 generalises E1; H4 generalises E1
@@ -391,7 +391,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** NMT candidate lists (Jean 2015), adaptive softmax, kNN-LM.
 - **Predicted failure conditions:** Rare/novel tokens missed; recall drops out of domain.
 - **Experiment:** EXP-04: shortlist recall and resulting greedy-agreement.
-- **Results:** EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64. In-domain tiny cores (EXP-04e/05, M16): shortlist at m=64 keeps top-1 accuracy (29.9% vs 29.5%) and gives 3.4x tokens/s on one cloud CPU thread. Trained-in two-level form (EXP-04g, M17): head = 64 successors + escape, tail only after escape: 5.48 vs 6.46 bits/token for the same core, 1.38x (exact greedy) to 3.07x (head-only) faster; exact greedy needs the tail on 42% of tokens.
+- **Results:** EXP-04c (M14): order-4 successor shortlist from 126M tokens of WikiText-103 contains the argmax of SmolLM2-135M on 86.6% of positions at m=64, 92.1% at m=256, 95.7% at m=1024 (360M model: 85.7/91.6/95.4%). Restricting the softmax changes 13% of greedy decisions at m=64. Recall grows ~4.8 points per decade of index. A frequency-only list reaches 47.9% at m=64. In-domain tiny cores (EXP-04e/05, M16): shortlist at m=64 keeps top-1 accuracy (29.9% vs 29.5%) and gives 3.4x tokens/s on one cloud CPU thread. Trained-in two-level form (EXP-04g, M17): head = 64 successors + escape, tail only after escape: 5.48 vs 6.46 bits/token for the same core, 1.38x (exact greedy) to 3.07x (head-only) faster; exact greedy needs the tail on 42% of tokens. Round-1 workers (M18): the two-level head equals interpolation with the same count model in quality (5.334 vs 5.331 at 60M tokens), keeps a 0.56-bit lead over the full softmax at d=128/60M and 0.30 at d=256/30M; speed advantage shrinks with core size; count-model tail gives exact decoding at head-only speed for +0.16-0.22 bit; on TinyStories the model beats the published 1M model at 7.6-10x its speed (vocabulary confound). Prior art: Bengio et al. 2000 short list.
 - **Confidence:** high that it fails for pretrained models; medium that the trained-in form scales
 - **Status:** partially_supported
 - **Edges:** C1 combines_with E3; E3 alternative_to A5
@@ -436,9 +436,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** Standard distillation; residual n-gram learning (Li 2022).
 - **Predicted failure conditions:** Residual is dominated by reasoning that tables cannot hold.
 - **Experiment:** Follow-up to EXP-04 if C1 is supported.
-- **Results:** (none yet)
+- **Results:** In progress: worker p6 (distillation of TinyStories-28M into the two-level model in shared GPT-2-compact tokens).
 - **Confidence:** low-medium
-- **Status:** proposed
+- **Status:** selected
 - **Edges:** F1 depends_on C1
 
 ### F2 — Can regular behaviour be compiled into explicit programs?
@@ -480,7 +480,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** DiskANN, SCONE offloaded embeddings, infini-gram on disk.
 - **Predicted failure conditions:** QD1 latency (about 50-100 us) caps serial dependent lookups at ~1 per token at 10k tok/s.
 - **Experiment:** EXP-01 measures IOPS; table-on-disk prototype if C1 is supported.
-- **Results:** Not run. M13 gives the read cost of a count tier (about 10 random reads per token); a disk-resident version would need ~10 SSD reads per token, i.e. ~5,000 tok/s at the measured 49k IOPS (estimate from M0, not measured).
+- **Results:** Not run. M13 gives the read cost of a count tier (about 10 random reads per token); a disk-resident version would need ~10 SSD reads per token, i.e. ~5,000 tok/s at the measured 49k IOPS (estimate from M0, not measured). Index-size scaling measured (w4, M18 d): 0.44 bit/token per decade for the two-level model, so a TB-scale index would not by itself give a strong model.
 - **Confidence:** medium
 - **Status:** selected
 - **Edges:** B4 supports G1; G1 combines_with C1
@@ -522,9 +522,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/graph_tool.py render`. 
 - **Existing research:** kNN-LM datastore growth, neural cache, RETRO.
 - **Predicted failure conditions:** Only surface statistics are learned.
 - **Experiment:** EXP-04 add-on: insert domain text into the count tier.
-- **Results:** (none yet)
+- **Results:** In progress: worker q6 (adding text to the index versus gradient fine-tuning, domain shift and new names).
 - **Confidence:** medium
-- **Status:** proposed
+- **Status:** selected
 - **Edges:** G4 depends_on G3
 
 ### G5 — Can the context itself be indexed so that 1M-token contexts cost O(log T) per token?
