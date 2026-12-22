@@ -35,6 +35,12 @@ def index_tokens(r):
     return json.load(open(j))["index_tokens"] if os.path.exists(j) else None
 
 
+def count_head(r):
+    """network-free bits/token of the run's index on the held-out stream tokens (n4b), if recorded."""
+    j = os.path.join(ROOT, "results", f"n4_index_{r['index']}.json")
+    return json.load(open(j))["heldout"].get("count_head_bits_per_token") if os.path.exists(j) else None
+
+
 def kind(r):
     ix = r["index"]
     k = "hard" if ix.startswith("hard_") else "raw" if ix.startswith("raw_") else "soft"
@@ -47,7 +53,8 @@ for n, r in runs.items():
     rows.append({"name": n, "kind": kind(r), "index": r["index"], "index_tokens": index_tokens(r), "seed": int(r["args"]["seed"]),
                  "kd_w": float(r["args"]["kd_w"]), "train_tokens": int(r["steps"]) * int(r["args"]["bs"]) * int(r["args"]["T"]),
                  "index_bytes": r["index_stats"]["bytes"], "index_bytes_trimmed": r["index_bytes_trimmed_to_m_per_context"],
-                 "index_entries": sum(r["index_stats"]["entries"]),
+                 "index_entries": sum(r["index_stats"]["entries"]), "count_head_bits_per_token_heldout": count_head(r),
+                 "heldout_stream_40k_bits_after_training": r.get("heldout_stream_40k_bits_after_training"),
                  **{f"{k}_{sub}": E[sub][k] for sub in ("all", "strict") for k in
                     ("bits_per_token_excl_first_token", "bits_per_byte_excl_first_token", "bits_per_byte_incl_end_of_story",
                      "top1_acc_exact_greedy_content", "true_token_in_shortlist", "frac_positions_greedy_needs_tail", "mean_p_escape")},
@@ -94,6 +101,32 @@ for sub in ("all", "strict"):
                          "equivalent_hard_index_bytes_trimmed": float(10 ** eb),
                          "bytes_multiplier_trimmed": float(10 ** eb / x["index_bytes_trimmed"]), "bytes_multiplier_extrapolated": bool(ex_b)})
     S[f"multipliers_{sub}"] = mult
+
+# ---- the same multipliers without a network (count head on held-out stream tokens) ---------------------------------
+hc = []                                                       # every hard index that was built, whether or not a run used it
+for f in glob.glob(os.path.join(ROOT, "results", "n4_index_hard_*.json")):
+    j = json.load(open(f))
+    if "count_head_bits_per_token" in j["heldout"]:
+        hc.append({"index_tokens": j["index_tokens"], "index_bytes_trimmed": j["bytes_trimmed_to_64_per_context"],
+                   "count_head_bits_per_token_heldout": j["heldout"]["count_head_bits_per_token"]})
+hc.sort(key=lambda x: x["index_tokens"])
+if len(hc) >= 2:
+    lt = np.log10([x["index_tokens"] for x in hc]); cb = np.array([x["count_head_bits_per_token_heldout"] for x in hc])
+    lbm = np.log10([x["index_bytes_trimmed"] for x in hc])
+
+    def eq(xl, bits):
+        for i in range(len(cb) - 1):
+            if min(cb[i], cb[i + 1]) <= bits <= max(cb[i], cb[i + 1]):
+                return xl[i] + (bits - cb[i]) * (xl[i + 1] - xl[i]) / (cb[i + 1] - cb[i])
+        j = (0, 1) if bits > cb[0] else (len(cb) - 2, len(cb) - 1)
+        return xl[j[0]] + (bits - cb[j[0]]) * (xl[j[1]] - xl[j[0]]) / (cb[j[1]] - cb[j[0]])
+    S["count_head_multipliers"] = [
+        {"name": x["name"], "index": x["index"], "count_head_bits": x["count_head_bits_per_token_heldout"],
+         "gain_over_hard_same_tokens": next((h["count_head_bits_per_token_heldout"] for h in hc if h["index_tokens"] == x["index_tokens"]), float("nan")) - x["count_head_bits_per_token_heldout"],
+         "corpus_multiplier": float(10 ** eq(lt, x["count_head_bits_per_token_heldout"]) / x["index_tokens"]),
+         "bytes_multiplier_trimmed": float(10 ** eq(lbm, x["count_head_bits_per_token_heldout"]) / x["index_bytes_trimmed"])}
+        for x in rows if x["kind"] in ("soft", "raw") and x["seed"] == 0 and x["count_head_bits_per_token_heldout"]]
+    S["count_head_hard_curve"] = {"index_tokens": [x["index_tokens"] for x in hc], "bits_per_token": cb.tolist()}
 
 # ---- paired bootstrap over stories -----------------------------------------------------------------------------
 LP = {}
@@ -159,6 +192,11 @@ for sub in ("all", "strict"):
             L.append(f"| {m_['name']} | {m_['bits_per_token']:.3f} | {f3(m_['gain_bits_over_hard_same_tokens'])} | {m_['equivalent_hard_index_tokens'] / 1e6:.1f}M"
                      f"{' (extrapolated)' if m_['corpus_multiplier_extrapolated'] else ''} | {m_['corpus_multiplier']:.2f} | {m_['bytes_multiplier_trimmed']:.2f}"
                      f"{' (extrapolated)' if m_['bytes_multiplier_extrapolated'] else ''} |")
+if "count_head_multipliers" in S:
+    L += ["", "Without a network (count head on 200k held-out stream tokens; hard curve " + ", ".join(f"{t / 1e6:g}M: {b:.3f}" for t, b in zip(S["count_head_hard_curve"]["index_tokens"], S["count_head_hard_curve"]["bits_per_token"])) + "):", "",
+          "| run | index | count-head bits/token | gain over hard index of the same tokens | corpus multiplier | bytes multiplier (trimmed) |", "|---|---|---|---|---|---|"]
+    for m_ in S["count_head_multipliers"]:
+        L.append(f"| {m_['name']} | {m_['index']} | {m_['count_head_bits']:.3f} | {m_['gain_over_hard_same_tokens']:.3f} | {m_['corpus_multiplier']:.2f} | {m_['bytes_multiplier_trimmed']:.2f} |")
 L += ["", "Paired differences (bits/token, story tokens 2.., bootstrap over stories):", "", "| a | b | subset | a - b | 95% interval |", "|---|---|---|---|---|"]
 for p in pairs:
     L.append(f"| {p['a']} | {p['b']} | {p['subset']} | {p['diff_bits_per_token_a_minus_b']:+.4f} | [{p['ci95'][0]:+.4f}, {p['ci95'][1]:+.4f}] |")
