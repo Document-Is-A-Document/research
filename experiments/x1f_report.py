@@ -42,7 +42,13 @@ for w, title in WL:
     rows = [("context only (prompt + own output so far)", R["sources"]["context"]), ("own-answer store only", R["sources"]["self"]),
             ("own-answer store + context", R["sources"]["self+context"]), ("reference-answer store + context", R["sources"]["human+context"])]
     for a, v in (R.get("edit_policies") or {}).items():
-        rows.append((f"policy `{a}` (its k replaced)", v["by_k"]))
+        if v["params"].get("mode") == "sync":          # the two "longest" arms are the context / store + context rows above (checked equal)
+            rows.append((f"policy `{a}` (its k replaced)", v["by_k"]))
+        else:
+            src = R["sources"]["self+context" if v["params"].get("use_store") else "context"]
+            assert all(src[k]["passes"] == v["by_k"][k]["passes"] for k in ks), a
+    if R.get("oracle_copy_bound"):
+        rows.append(("oracle copy bound (NOT a policy: best context position chosen knowing the future)", R["oracle_copy_bound"]["by_k"]))
     for lab, d in rows:
         ci = lambda k: "{:.2f}-{:.2f}".format(*d[k]["speed_ratio_alpha0_ci95"]) if k in d else ""
         P(f"| {lab} | " + " | ".join(f"{d[k]['speed_ratio_alpha0']:.2f}" for k in ks) + f" | {ci('16')} | {ci('64')} | "
@@ -53,6 +59,7 @@ for w, title in WL:
                     "self+context_ci95": {k: sc[k]["speed_ratio_alpha0_ci95"] for k in ks},
                     "share_of_prompts_at_or_below_2.5_tokens_per_pass_self+context": {k: sc[k].get("share_of_prompts_at_or_below_2.5") for k in ks}}
     if R.get("edit_policies"):
+        Sw["replay"]["oracle_copy_bound"] = {k: R["oracle_copy_bound"]["by_k"][k]["speed_ratio_alpha0"] for k in ks}
         Sw["replay"]["policies"] = {a: {k: v["by_k"][k]["speed_ratio_alpha0"] for k in ks} for a, v in R["edit_policies"].items()}
         Sw["replay"]["policies_ci95"] = {a: {k: v["by_k"][k]["speed_ratio_alpha0_ci95"] for k in ks} for a, v in R["edit_policies"].items()}
     P("\nAcceptance-length distribution, own-answer store + context (share of passes / share of emitted tokens):\n")
@@ -107,8 +114,8 @@ for w, title in WL:
                                                            "wall_clock_speedup_vs_greedy", "wall_clock_speedup_ci95", "speedup_excluding_the_prompt_pass")}
     if qual and w in qual["workloads"]:
         Q = qual["workloads"][w]
-        P("\nWhat the tokens are (automatic checks, `results/x1_quality.json`): " + "; ".join(
-            f"{k.replace('_', ' ')} {v['mean']:.2f} (mean)" if isinstance(v, dict) else f"{k.replace('_', ' ')} {v}" for k, v in Q.items()) + ".")
+        P("\nWhat the tokens are (automatic checks over all test outputs, `results/x1_quality.json`; counts are numbers of prompts): " + "; ".join(
+            f"{k.replace('_', ' ')} {v['mean']:.2f} (mean)" if isinstance(v, dict) else f"{k.replace('_', ' ')} {v if isinstance(v, int) else round(v, 3)}" for k, v in Q.items()) + ".")
     Sw["falsifier_tokens_per_pass_at_or_below_2.5"] = {
         "self+context_k16": sc["16"]["speed_ratio_alpha0"] <= 2.5, "self+context_k64": sc["64"]["speed_ratio_alpha0"] <= 2.5,
         "upper_ci_k16_at_or_below_2.5": sc["16"]["speed_ratio_alpha0_ci95"][1] <= 2.5, "lower_ci_k16_above_2.5": sc["16"]["speed_ratio_alpha0_ci95"][0] > 2.5}
