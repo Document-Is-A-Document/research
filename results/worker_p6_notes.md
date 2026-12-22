@@ -3,22 +3,20 @@
 Branch `main-io9rgj-p6`. All timings: **cloud CPU child container (4 vCPU, 16 GB, no GPU), not target hardware**.
 One seed per run unless stated. Nothing was tuned on the evaluation set (w = 0.5 and 0.9 were fixed by the task).
 
-## State at stop (10:35 UTC, 22 Dec; wrap-up request from the parent session received 10:31)
+## State at stop (final, 10:55 UTC, 22 Dec; wrap-up request from the parent session received 10:31)
 
-- **Finished and checked**: setup and 06h; teacher scorer verified against 06b; teacher scoring of 19,999,796 gradient
-  positions; contamination handling (duplicate-free index and gradient stories; clean / strict / all groups); plain runs
-  at 20M and 40M tokens (duplicate-free data), a second seed of the plain 20M run; distillation at 20M tokens with
-  w = 0.5 and w = 0.9; head-only distillation at 20M (w = 0.9); published 1M / 3M / 28M re-scored on the same groups;
-  110 tests pass.
-- **Finishing as this is written** (about 10 minutes of training left when the request arrived; the core of the task):
-  distillation at 40M tokens, w = 0.5 and w = 0.9 (`d_kd05_40M`, `d_kd09_40M`). If they complete, their numbers and the
-  decoding-speed measurement of the best student are added in ONE further push (about 11:05 UTC); if that push is
-  missing, they did not finish and the 40M distillation rows and the decoding speed do not exist.
-- **Stopped, partial, NOT results** (files kept, no `eval` block, not in any table): `results/p6_d_base_80M.json`
-  (plain, 80M tokens on a 4x larger duplicate-free slice: stopped at about 0.6k of 9.8k steps),
-  `results/p6_d_kdheadesc09_20M.json` (head-only distillation with an escape cell: stopped at about 1.4k of 2.4k
-  steps); `d_kdheadesc05_20M` never started. A second seed of a distillation run and a count-only baseline in these
-  tokens were planned and not run.
+- **Finished and checked** (all in the tables below): setup and 06h; teacher scorer verified against 06b; teacher scoring
+  of 19,999,796 gradient positions; contamination handling (duplicate-free index and gradient stories; clean / strict /
+  all groups); plain runs at 20M and 40M tokens and a second seed at 20M; distillation with w = 0.5 and w = 0.9 at 20M
+  and at 40M tokens (the two 40M runs were 10 minutes from the end when the request arrived and were allowed to
+  finish); head-only distillation at 20M; decoding speed of the best student with the published 1M and 3M models
+  timed in the same session; published 1M / 3M / 28M re-scored on the same groups; 110 tests pass.
+- **Stopped at the request, partial, NOT results** (files kept, no `eval` block, in no table):
+  `results/p6_d_base_80M.json` (plain, 80M tokens on a 4x larger duplicate-free slice: stopped at about 0.6k of 9.8k
+  steps), `results/p6_d_kdheadesc09_20M.json` (head-only distillation with an escape cell: stopped at about 1.4k of
+  2.4k steps). Never started: `d_kdheadesc05_20M`, a second seed of a distillation run, a count-only baseline in
+  these tokens, decoding speed of the plain student.
+- Nothing is running in this container.
 
 ## Answer
 
@@ -41,22 +39,25 @@ positions, 0.40M core / 4.17M trainable parameters, 0.80 GB index.
 | Student, distilled, w = 0.9 | 20M | **0.742** | 0.759 | 0.720 | 3.091 | 50.1% | 59.7% | 1.453 | 7,242 + teacher |
 | Student, head-only distillation, w = 0.9 | 20M | 0.810 | 0.831 | 0.774 | 3.375 | 50.0% | 59.3% | 1.771 | 2,668 + teacher |
 | Student, plain | 40M | **0.731** | 0.748 | 0.709 | 3.044 | 51.0% | 58.8% | 1.627 | 4,579 |
-| Student, distilled, w = 0.5 / 0.9 | 40M | see the last section if present | | | | | | | |
+| Student, distilled, w = 0.5 | 40M | **0.709** | 0.726 | 0.690 | 2.954 | 51.5% | 60.9% | 1.366 | 14,445 + teacher |
+| Student, distilled, w = 0.9 | 40M | **0.709** | 0.725 | 0.690 | 2.952 | 51.5% | 61.7% | 1.316 | 14,326 + teacher |
 
 1. **Does distillation move the tiny model toward the 3M model's 0.620?** A little. At 20M training tokens it lowers
    the student from 0.767 to 0.742–0.743 bits/byte on clean stories (0.785 → 0.759–0.761 strict): **−0.024 to −0.025
-   bits/byte, −0.10 bits/token**, about 25 times the difference between two seeds of the plain run (0.001). That is one
-   sixth of the distance to the 3M model (0.147 → 0.122). The distilled student is better than the published 1M model
-   by 0.034 (plain: 0.009) and still 0.12 worse than the 3M model. w = 0.5 and w = 0.9 are indistinguishable on the
-   headline (0.0009 apart).
+   bits/byte, −0.10 bits/token**, about 25 times the difference between two seeds of the plain run (0.001). At 40M
+   tokens: 0.731 → 0.709 (0.748 → 0.725–0.726 strict), **−0.022 bits/byte, −0.09 bits/token**. That is one sixth of the
+   distance to the 3M model at 20M tokens (0.147 → 0.122) and one fifth at 40M (0.111 → 0.089). The best student
+   (distilled, 40M tokens, 0.709) is 0.067 better than the published 1M model and 0.089 worse than the 3M model; no
+   run reached the 3M model. w = 0.5 and w = 0.9 are indistinguishable on the headline (0.0009 and 0.0005 apart).
 2. **At equal training tokens** distillation wins; **at equal CPU it loses clearly here.** The plain student trained on
    40M tokens reaches 0.731, better than the distilled 20M student (0.742), for 4,579 CPU-seconds in total, against
-   7,250 CPU-seconds of distillation training plus the teacher scoring.
+   7,250 CPU-seconds of distillation training plus the teacher scoring. Doubling the tokens of the plain run was
+   worth 0.036 bits/byte, distillation 0.022–0.025; the two gains add (0.767 → 0.709 with both).
 3. **What the teacher scoring cost**: 19,999,796 positions took **41,758 one-thread shard-seconds** (4 shards, with 1–2
    other jobs on the 4 cores; the uncontended rate measured on the evaluation set was 573 positions per CPU-second,
    which would be 34,900 CPU-seconds). That is 13–16 times the whole plain 20M-token training run (2,637 CPU-s). Only
    17,434,348 of the scored positions are used after removing duplicated stories. In addition a distillation step
-   costs 2.75x a plain step, because the exact student probability of the teacher's tokens needs the 29,364 x 128
+   costs 2.75x (20M runs) to 3.1x (40M runs) a plain step, because the exact student probability of the teacher's tokens needs the 29,364 x 128
    output product at every position (plain training needs it only where the true token is outside the 64
    candidates, 7.7% of positions). In plain-training terms the teacher scoring alone equals roughly 300–365M tokens of
    training at the measured 8,700 tokens per CPU-second (not run: an estimate from the two measured rates). The scoring is a one-off (reused by all four distillation
@@ -69,13 +70,45 @@ positions, 0.40M core / 4.17M trainable parameters, 0.80 GB index.
    that assigns the teacher's out-of-list mass to the escape unit (`kd=headesc`, tested) was started and stopped by the
    wrap-up; untested as a result.
 
+## Decoding speed of the best student (distilled, w = 0.9, 40M tokens; 0.709 clean)
+
+06e protocol on the compiled reference engine (`implementations/tiny_infer.py`, unchanged; `experiments/p6_decode.py`):
+one thread, nothing else running, greedy, KV cache, 100 new tokens after a 16-token prompt, first 50 evaluation
+stories with >= 16 tokens that are not in the train file, best of 3, the whole set of models timed twice in one
+session (10:44–10:49 UTC), interleaved. Cloud CPU child container, not target hardware.
+
+| Model | bits/byte clean | new tokens/s (two runs) | bytes/s (two runs) | multiply-adds per byte |
+|---|---|---|---|---|
+| Student, exact greedy (tail on demand) | 0.709 | 6,185 / 6,536 | 21,778 / 23,012 | 199k |
+| Student, tail at every token (same tokens) | 0.709 | 1,304 / 1,361 | 4,593 / 4,792 | 1,004k |
+| Student, head only (approximate) | | 13,039 / 12,053 | 48,823 / 45,133 | 97k |
+| Published TinyStories-1M, same kind of engine (06f) | 0.776 | 1,324 / 1,358 | 4,825 / 4,951 | 871k |
+| Published TinyStories-3M | 0.620 | 670 / 649 | 2,499 / 2,422 | 1,933k |
+
+- The student decodes **4.4–4.8x faster in bytes/s than the published 1M model** at 0.067 bits/byte better quality, and
+  8.7–9.5x faster than the 3M model at 0.089 worse (extreme combinations of the two runs). Multiply-adds per byte:
+  4.4x and 9.7x fewer (core 393,216 + head 8,320 + 11.2% x 3,758,592 per token, teacher-forced tail rate on clean
+  stories, 4.14 bytes/token; published models as in worker p0's table).
+- With the published models' 29,364-token vocabulary the tail product is 3.6x larger than with the 8,192-token BPE of
+  the reference runs, so exact greedy is only about half as fast as head-only here (it was within 3–19% on the
+  8,192-token vocabulary). Free-running, the tail was needed at 10.9% of the new tokens (50 prompts) and 15.7% (200
+  prompts: 5,172–5,510 tokens/s).
+- Head-only decoding is not a usable shortcut for this model: only 0.5% of 200 head-only continuations are identical to
+  exact greedy over 100 tokens.
+- Checks in each run: the engine's tokens equal the PyTorch model's exact greedy tokens (5 prompts x 40 tokens); exact
+  greedy and tail-at-every-token emit identical tokens; the dense engine matches PyTorch on 20 of 20 continuations.
+- The decoding speed of the plain student was not measured (stopped by the wrap-up); its teacher-forced tail rate is
+  lower (9.9% against 11.2%), so it should be slightly faster per token.
+
 ## Side effects and things that looked suspicious
 
-- **First token and end of story get worse with w** (clean stories, bits): first token of a story 1.54 (plain) → 1.85
-  (w = 0.5) → 2.43 (w = 0.9); end-of-story token 1.27 → 1.33 → 1.59. The teacher has no context for a first token (its
+- **First token and end of story get worse with w** (clean stories, bits, 20M tokens; the 40M runs show the same: 1.50
+  → 1.80 → 2.41 and 1.08 → 1.34 → 1.55): first token of a story 1.54 (plain) → 1.85 (w = 0.5) → 2.43 (w = 0.9);
+  end-of-story token 1.27 → 1.33 → 1.59. The teacher has no context for a first token (its
   target there is one fixed distribution, 3.2 bits on these stories, while the student sees the previous story), and
   the end-of-story target is a composition (below). These tokens are not charged in the headline; with everything
-  charged the clean numbers are 0.7708 (plain), 0.7470 (w = 0.5), 0.7472 (w = 0.9). The obvious fix, weight 0 for the
+  charged the clean numbers are 0.7708 (plain), 0.7470 (w = 0.5), 0.7472 (w = 0.9) at 20M tokens and 0.7340, 0.7131,
+  0.7136 at 40M: there w = 0.5 is the better choice by a hair. The obvious fix, weight 0 for the
   distillation term on those two kinds of position, was not run.
 - **Distilled students need the tail more often in exact greedy decoding**: 10.8% / 11.2% of clean positions (w = 0.5 /
   0.9) against 9.9% plain; mean escape probability 0.082 / 0.088 against 0.076.
@@ -87,8 +120,9 @@ positions, 0.40M core / 4.17M trainable parameters, 0.80 GB index.
 - **Untrained model**: its loss depends on the seed through the randomly initialised escape unit (gradient windows
   5.37 bits/token with seed 0, 4.87 with seed 1). One optimiser step at the warm-up rate already moves the held-out
   loss by 0.08 bits.
-- The KL after distillation is still 1.45 bits/token: the student is limited by its size and its 128-token window, not
-  by its labels. Its training cross-entropy at the end is 3.19–3.21 (distilled) against 3.27 (plain).
+- The KL after distillation is still 1.45 bits/token at 20M tokens and 1.32 at 40M: the student is limited by its size
+  and its 128-token window, not by its labels. Its training cross-entropy at the end is 3.19–3.21 (distilled) against
+  3.27 (plain) at 20M tokens, 3.05–3.07 against 3.12 at 40M.
 
 ## Contamination notice: what I did about it
 
@@ -180,11 +214,12 @@ bash experiments/p6_run_stageB.sh                                      # d_base_
 bash experiments/p6_run_extras.sh ; bash experiments/p6_run_extras2.sh # d_kdhead09_20M, d_base_20M_s1, (stopped: d_base_80M, d_kdheadesc*)
 .venv/bin/python experiments/p6_train.py untrained_d w=0 tokens=0 dedup=1 n_grad=2e7 threads=1
 .venv/bin/python experiments/p6_teacher.py 1M eval k=8 ... ; same for 3M ; .venv/bin/python experiments/p6_refs.py 1M:8 3M:8 28M:64
+bash experiments/p6_run_timing.sh d_kd09_40M dense:1M dense:3M         # 4 min, idle machine
 .venv/bin/python experiments/p6_table.py                               # results/p6_summary.json
 ```
 
 Wall-clock: teacher scoring 03:04–06:15 UTC with interruptions; plain 20M 59 min, plain 40M 77 min (1 thread, sharing
-the machine); distillation 20M 2 h 20 min each (1 thread, four at once). Environment variables `MALLOC_MMAP_MAX_=0
+the machine); distillation 20M 2 h 20 min each, 40M 4 h 20 min each (1 thread, four at once). Environment variables `MALLOC_MMAP_MAX_=0
 MALLOC_TRIM_THRESHOLD_=100000000000` were set for teacher and training jobs from 03:39 on.
 
 New files: `implementations/distill_lm.py`, `implementations/tinystories_gpt2c.py`, `experiments/p6_*.py`,

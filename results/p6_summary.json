@@ -412,7 +412,13 @@
     "eval_first40k_bits": 4.791645748409869,
     "eval_last40k_bits": 4.724615944718123
    },
-   "madds_per_byte_exact_greedy_clean": 198849.2796490727
+   "madds_per_byte_exact_greedy_clean": 198849.2796490727,
+   "tok_per_s": 6535.743848495067,
+   "bytes_per_s": 23012.35409055113,
+   "bytes_per_s_head_only": 45132.925421096,
+   "tok_per_s_run1": 6185.30895920951,
+   "bytes_per_s_run1": 21778.472845376687,
+   "bytes_per_s_head_only_run1": 48823.213602368756
   },
   {
    "model": "d_kdhead09_20M",
