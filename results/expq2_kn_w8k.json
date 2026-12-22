@@ -123,5 +123,24 @@
    "peak_rss_gb": 6.54016
   }
  },
- "seconds_last_call": 143.7317590713501
+ "seconds_last_call": 143.7317590713501,
+ "tail_table": {
+  "bigram_types": 1709313,
+  "bigram_types_seen_once": 624754,
+  "bigram_types_seen_twice": 255396,
+  "discount_bigram": 0.5501793850711464,
+  "tokens_with_one_left_neighbour": 129,
+  "tokens_with_two_left_neighbours": 131,
+  "discount_unigram": 0.329923273657289,
+  "tokens_seen_as_successor": 8017,
+  "smallest_unigram_probability": 1.8889188355902318e-07,
+  "contexts_seen": 8017,
+  "top_list_length": 129,
+  "equals_the_table_on_disk": true,
+  "seconds": 5.227821588516235,
+  "bytes": 24935444,
+  "note": "statistics recomputed after the first run of q2b was killed by the memory limit before it wrote them; the table on disk is the one from that first run",
+  "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+  "kn_check_positions": 20000
+ }
 }

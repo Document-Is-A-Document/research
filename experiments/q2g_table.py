@@ -110,6 +110,7 @@ for o, D in decs.items():
                "tail_consultations_per_token": ex["tail_consultations_per_new_token"], "tail_tokens_emitted_per_token": ex["tail_tokens_emitted_per_new_token"],
                "engine_equals_pytorch": r.get("engine_tokens_equal_pytorch_exact_greedy"), "madds_per_generated_byte": r["madds_per_generated_byte_exact"],
                "madds_per_new_token": r["madds_per_new_token_exact"], "classes_opened_per_token": ex.get("classes_opened_per_new_token"),
+               "madds_per_byte_at_eval_bytes_per_token": r["madds_per_byte_at_eval_bytes_per_token"],
                "distinct_word_4gram_share": r.get("greedy_text_distinct_word_4gram_share_mean"),
                "eval_bits_per_byte_content": r["eval_bits_per_byte_content"], "new_tokens": r["new_tokens"]}
         S["decode"][o][n] = row
@@ -126,9 +127,13 @@ print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
 for n, row in S["runs"].items():
     t = S["tokenizers"].get(row["tok"], {})
     bs = [S["decode"][o][n]["bytes_per_s_exact"] if n in S.get("decode", {}).get(o, {}) else None for o in dsess]
+    mb = [S["decode"][o][n]["madds_per_byte_at_eval_bytes_per_token"] for o in dsess if n in S.get("decode", {}).get(o, {})]
+    if mb and row["tail"] != "count":                          # class / neural tail: tail costs as counted by the engine, free-running
+        row["madds_per_byte_with_tail_costs_free_running"] = mb[0]
     print(f"| {n} | {row['vocab']:,} | {f(row['bytes_per_token'], 2)} | {f(t.get('kn4_bits_per_byte_content'))} / {f(t.get('kn5_bits_per_byte_content'))} | {f(t.get('kn4_bits_per_byte_not_copies'))} | "
           f"{f(row['bits_per_byte_content'])} | **{f(row['bits_per_byte_not_copies'])}** | {f(row['bits_per_byte_copies'])} | "
           f"{f(100 * row['token_top1_not_copies'] if row['token_top1_not_copies'] is not None else None, 1)}% | {f(row['matched_bytes_per_step_not_copies'], 2)} | "
-          f"{100 * row['true_token_in_list']:.1f}% | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | {row['index_bytes'] / 1e9:.2f} | {row['madds_per_byte'] / 1e3:.1f}k | "
+          f"{100 * row['true_token_in_list']:.1f}% | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | {row['index_bytes'] / 1e9:.2f} | "
+          f"{row.get('madds_per_byte_with_tail_costs_free_running', row['madds_per_byte']) / 1e3:.1f}k | "
           + " | ".join("-" if b is None else f"{b:,.0f}" for b in bs) + " |")
 json.dump(S, open(os.path.join(R, "expq2_summary.json"), "w"), indent=1)
