@@ -1,0 +1,196 @@
+{
+ "name": "p1_d1024k16",
+ "args": {
+  "arm": "sparse",
+  "d": 1024,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 3200000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 2,
+  "eval_every": 1000000000000.0,
+  "eval_only": 0,
+  "resume": 1,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; 2 thread(s), other jobs on the other cores",
+  "wd": 0.01,
+  "k": 16,
+  "H": 4,
+  "da": 128,
+  "dff": 0,
+  "kh": 0,
+  "ka": 0,
+  "strict": 0,
+  "head": "direct",
+  "de": 128,
+  "pos_std": 0.0,
+  "anneal": 1.0,
+  "anneal_frac": 0.3,
+  "dev_tokens": 400000,
+  "progress_every": 100,
+  "max_seconds": 0.0,
+  "fused": -1,
+  "pilot": 1
+ },
+ "vocab": 8192,
+ "core_params": 25711616,
+ "total_trainable_params": 42620934,
+ "shortlist_index_bytes": 850906632,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "dev_slice": [
+  380000000,
+  380400000
+ ],
+ "steps": 390,
+ "threads": 2,
+ "madds_per_token_core": 393216,
+ "eval_stories": 1888,
+ "eval_stories_strict": 1641,
+ "eval_bytes": 1500161,
+ "eval_bytes_strict": 1305076,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.060064954553012,
+   "seconds": 21.9614520072937,
+   "k_scale": 1.0,
+   "dev_first40k_bits": 4.12642214381254
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.160905463124324,
+   "seconds": 576.1920642852783,
+   "k_scale": 1.0
+  },
+  {
+   "step": 389,
+   "tokens": 3194880,
+   "train_bits": 4.079501998914114,
+   "seconds": 894.8929650783539,
+   "k_scale": 1.0,
+   "dev_first40k_bits": 3.482235411777632
+  }
+ ],
+ "evals": [],
+ "sparse": {
+  "k": 16,
+  "ka_per_head": 16,
+  "kh": 60,
+  "dff": 4096,
+  "H": 4,
+  "da": 128,
+  "madds_breakdown_per_layer": {
+   "qk": 4096,
+   "attention_out": 65536,
+   "ffn_in": 65536,
+   "ffn_out": 61440
+  },
+  "head_madds_candidates": 1040,
+  "tail_madds": 131072
+ },
+ "step0": {
+  "eval_first40k_bits": NaN,
+  "dev_first40k_bits": 4.422377237515114,
+  "gradient_slice_first40k_bits": 4.690306030427629,
+  "note": "leak check (M17): before any update, loss on the gradient slice, on the dev slice and on the evaluation set under the same windowed protocol",
+  "train_bits_first_batch": 5.060064954553012
+ },
+ "train_seconds": 903.6298017501831,
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; 2 thread(s), other jobs on the other cores",
+ "prior_scale_a": 1.015095591545105,
+ "prior_offsets_by_context_order_0_to_3": [
+  -0.5737442374229431,
+  -0.4986487329006195,
+  -0.31942468881607056,
+  0.3687364459037781
+ ],
+ "dev": {
+  "bits_per_token_all": 3.9238520818664626,
+  "tokens_scored": 399999,
+  "top1_acc_exact_greedy_all": 0.42700106750266875,
+  "true_token_in_shortlist": 0.9252973132432831,
+  "frac_positions_greedy_needs_tail": 0.10020275050687627,
+  "unit_usage_on_dev_slice": {
+   "read1.0": {
+    "units": 1024,
+    "frac_ever_active": 1.0,
+    "effective_units": 616.5517047141351,
+    "frac_active_above_tenth_of_uniform": 0.89453125
+   },
+   "attn.0": {
+    "units_per_head": 1024,
+    "frac_ever_active_by_head": [
+     0.9970703125,
+     0.9990234375,
+     0.9970703125,
+     0.9990234375
+    ],
+    "effective_units_by_head": [
+     333.62447296875195,
+     271.6150394970559,
+     329.93651128663674,
+     284.21045160616995
+    ]
+   },
+   "read2.0": {
+    "units": 1024,
+    "frac_ever_active": 0.8984375,
+    "effective_units": 224.3599155332482,
+    "frac_active_above_tenth_of_uniform": 0.46484375
+   },
+   "hidden.0": {
+    "units": 4096,
+    "frac_ever_active": 0.999755859375,
+    "effective_units": 1437.0096092981123,
+    "frac_active_above_tenth_of_uniform": 0.63818359375
+   },
+   "read1.1": {
+    "units": 1024,
+    "frac_ever_active": 0.943359375,
+    "effective_units": 139.19260755923716,
+    "frac_active_above_tenth_of_uniform": 0.4775390625
+   },
+   "attn.1": {
+    "units_per_head": 1024,
+    "frac_ever_active_by_head": [
+     0.7607421875,
+     0.8125,
+     0.80078125,
+     0.7890625
+    ],
+    "effective_units_by_head": [
+     55.00860687492326,
+     70.44299472047913,
+     71.24222186503296,
+     64.23477663915473
+    ]
+   },
+   "read2.1": {
+    "units": 1024,
+    "frac_ever_active": 0.9365234375,
+    "effective_units": 156.87497269391548,
+    "frac_active_above_tenth_of_uniform": 0.5458984375
+   },
+   "hidden.1": {
+    "units": 4096,
+    "frac_ever_active": 0.945556640625,
+    "effective_units": 673.3787829645058,
+    "frac_active_above_tenth_of_uniform": 0.36962890625
+   },
+   "readf": {
+    "units": 1024,
+    "frac_ever_active": 0.9208984375,
+    "effective_units": 147.59985707810176,
+    "frac_active_above_tenth_of_uniform": 0.5361328125
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+# Task n2, pilot round 1: which sparse-stream variant goes to stage 1. 3.2e6 tokens each, scored on the DEV slice only
+# (pilot=1: the evaluation set is not read). Two at a time, 2 threads each.
+p1_d1024k16         | 2 | arm=sparse d=1024 k=16 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d512k32          | 2 | arm=sparse d=512 k=32 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_an4     | 2 | arm=sparse d=1024 k=16 anneal=4 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_strict  | 2 | arm=sparse d=1024 k=16 strict=1 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_lr1     | 2 | arm=sparse d=1024 k=16 lr=1e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_lowrank | 2 | arm=sparse d=1024 k=16 head=lowrank tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_dense            | 2 | arm=dense d=128 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_pos     | 2 | arm=sparse d=1024 k=16 pos_std=0.02 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
