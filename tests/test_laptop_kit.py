@@ -245,7 +245,8 @@ def test_real_step_list(facts, quick, monkeypatch, tmp_path):
         if s.name in data_steps:
             assert s.protect, s.name
         else:
-            assert any(c.label in arg for arg in s.cmd), f"{s.name}: the machine label is not passed to the script"
+            # the label is passed to the script, or the script copies it from an earlier result of the kit (p0's scoring)
+            assert any(c.label in arg for arg in s.cmd) or (s.label_from and tag + "_" in s.label_from), f"{s.name}: no machine label"
             if s.fallback:
                 assert any(c.label in arg for arg in s.fallback["cmd"])
         if s.device == "cuda":

@@ -96,12 +96,13 @@ def output_complete(path, key=None):
 
 class Step:
     def __init__(self, name, title, cmd, outputs, minutes, gpu="no", threads=None, requires=(), when=None, protect=(),
-                 fallback=None, device="cpu", keep_outputs=False, skip=None, timeout_min=None, data_ref=None):
+                 fallback=None, device="cpu", keep_outputs=False, skip=None, timeout_min=None, data_ref=None, label_from=None):
         self.name, self.title, self.cmd, self.minutes = name, title, cmd, minutes
         self.outputs = [(o, None) if isinstance(o, str) else o for o in outputs]     # (relative path, required JSON key)
         self.gpu, self.threads, self.requires, self.when, self.protect = gpu, threads, tuple(requires), when, tuple(protect)
         self.fallback, self.device, self.keep_outputs, self.skip, self.timeout_min = fallback, device, keep_outputs, skip, timeout_min
         self.data_ref = data_ref        # this machine's tokenisation record: a difference from the reference is noted on the step
+        self.label_from = label_from    # the script takes no label and copies it from this earlier result of the kit (documented per step)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -245,11 +246,16 @@ def build_steps(c):
                   [py, exp("p0_evalsets.py"), f"n_index={n_index}", f"n_grad={n_grad}"],
                   ["data/p0/evalsets.json", "data/tok/ts_bpe8k_evalold.npy", res(f"{tag}_exp06clean_evalsets.json")], 6 if not q else 0.5,
                   protect=[res("exp06clean_evalsets.json")], requires=["ts_tokenize"]))
+    for step, name in (("ts_score", ts_name), ("ts_score_full", tsf_name)):
+        S.append(Step(step, f"p0's scoring of {name} per group of stories (all / strict subset): the quality that goes with the timings",
+                      [py, lap("run_portable.py"), exp("p0_score_stream.py"), "model", name, f"threads={nthr}"],
+                      [(res(f"exp06clean_ts_{name}.json"), "clean")], 5 if not q else 0.5,
+                      requires=["ts_train" if step == "ts_score" else "ts_train_full", "ts_evalsets"], label_from=res(f"exp06_ts_{name}.json")))
     S.append(Step("ts_timing_p0", "p0's audited timing harness: teacher-forced over identical bytes and free-running, all models in one process",
                   [py, lap("run_portable.py"), exp("p0_timing.py"), f"{tag}_run", f"esc={ts_name}", f"full={tsf_name}", "dense=1M,3M",
                    "machine=" + lab("1 CPU thread")] + (["rounds=1", "tf_stories=8", "fr_prompts=4"] if q else ["rounds=11"]),
                   [(res(f"exp06clean_timing_{tag}_run.json"), "configs")], 20 if not q else 2, threads=1,
-                  requires=["ts_train", "ts_train_full", "ts_evalsets"]))
+                  requires=["ts_train", "ts_train_full", "ts_evalsets", "ts_score", "ts_score_full"]))
 
     # 6. hardware calibration (M0) again
     S.append(Step("hw_calibration", "hardware calibration re-run (confirms M0 on the day)",
