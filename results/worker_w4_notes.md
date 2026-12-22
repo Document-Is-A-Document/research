@@ -39,7 +39,7 @@ OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/04i_count_bas
 | w4_idx_0p2 | 0.2 | 0 | 64 | 2,296 | 2,211 | 28 s, 0.49 GB |
 | w4_idx_0p05 | 0.05 | 0 | 64 | 2,345 | 2,286 | 7 s, 0.15 GB |
 | w4_idx_0p8_seed1 | 0.8 | 1 | 64 | 2,540 | 2,377 | 107 s, 1.49 GB |
-| w4_idx_0p8_seed2 | 0.8 | 2 | 64 | not finished when these notes were written | | |
+| w4_idx_0p8_seed2 | 0.8 | 2 | 64 | 2,181 | 2,031 | 105 s, 1.49 GB |
 | w4_idx_0p8_m128 | 0.8 | 0 | 128 | not finished when these notes were written | | |
 
 Count baselines: 12 models, 447 s of build time in total on one thread (largest: order 5 on 107.8 M tokens, 139 s, 4.3 GB of tables).
@@ -65,8 +65,9 @@ Other measured columns are in `results/w4_index_scaling.json` (validation bits, 
 |---|---|---|---|---|---|---|---|---|---|---|
 | esc64_prior (parent) | 0 | 64 | 5.477 | 5.476 | 34.25% | 76.49% | 0.229 | 37.9% | -0.246 | -0.129 |
 | w4_idx_0p8_seed1 | 1 | 64 | 5.482 | 5.479 | 34.21% | 76.49% | 0.236 | 39.0% | -0.240 | -0.123 |
+| w4_idx_0p8_seed2 | 2 | 64 | 5.483 | 5.484 | 34.20% | 76.49% | 0.232 | 38.6% | -0.239 | -0.123 |
 
-**Run-to-run noise:** 2 seeds at m = 64 give 5.4766, 5.4823 bits/token: range 0.0057, sample standard deviation 0.0040 (two values only). The seed changes the network initialisation and the batch order; the index and the data are identical. Top-1 accuracy, shortlist coverage and the escape statistics move by a few hundredths of a point to about half a point across seeds (table).
+**Run-to-run noise:** 3 seeds at m = 64 give 5.4766, 5.4823, 5.4832 bits/token: range 0.0066, sample standard deviation 0.0036. The seed changes the network initialisation and the batch order; the index and the data are identical. The seed-0 value is the parent's run in its own container; seeds 1 and 2 are mine. The other columns move by at most about one point across seeds (table).
 
 The m = 128 run had not finished when these notes were written.
 
@@ -82,7 +83,7 @@ Least-squares line through the six seed-0 points (3.4 M to 107.8 M tokens, 1.5 d
 
 Same fit on the upper decade only (F ≥ 0.1, four points): two-level −0.488 (rms 0.007), order 4 −0.898 (rms 0.005), order 5 −0.992 (rms 0.008).
 
-**Plain answer: the two-level model's slope is flatter than the count tier's — about half.** Each tenfold increase of the index buys the two-level model 0.44–0.49 bit/token and buys the count tier 0.90–1.01. The difference (≈0.5 bit/decade) is far larger than the fit residuals (≤ 0.04) and than the seed-to-seed spread measured at F = 0.8 (standard deviation 0.004 bit over 2 seeds).
+**Plain answer: the two-level model's slope is flatter than the count tier's — about half.** Each tenfold increase of the index buys the two-level model 0.44–0.49 bit/token and buys the count tier 0.90–1.01. The difference (≈0.5 bit/decade) is far larger than the fit residuals (≤ 0.04) and than the seed-to-seed spread measured at F = 0.8 (standard deviation 0.004 bit over 3 seeds).
 
 Two details of the shape:
 - The two-level curve is not quite straight: its residuals are negative at both ends and positive in the middle, and the neighbour slopes steepen from about −0.38 at the small end to −0.55 for the last doubling. So the slope at the large end is somewhat steeper than the whole-range fit says, but still well short of the count tier's −0.9 to −1.06 over the same doubling.
@@ -106,7 +107,7 @@ For the two-level model that is 1,700 to 4,000 times the largest index measured,
 2. **Where the two-level model is strong is the small-index end.** With a 3.4 M-token index (85 MB) it reaches 6.15 bits/token, a full bit better than counts on the same data, and the 0.4 M-parameter core is carrying most of the prediction there.
 3. **Likely cause of the flat slope (hypothesis, not isolated by these runs):** the shortlist's coverage grows slowly. The true token is in the 64-candidate shortlist 66.5% of the time at 3.4 M tokens and 76.5% at 107.8 M, about +2 points per doubling; mean P(escape) falls only from 0.33 to 0.23. Every token outside the shortlist is priced by the tiny core's softmax over the remaining ~8,100 tokens, which does not improve with the index. Kneser–Ney, by contrast, puts smoothed count mass on every token, uses order 5, and discounts; the two-level model sees raw order-4 successor shares for 64 candidates only. The m = 128 run is the direct test of the coverage explanation; it had not finished when these notes were written.
 4. **Speed side-effect:** the fraction of positions where exact greedy decoding needs the full tail product falls from 56.5% to 37.9% across the sweep (−0.124 per decade), so a larger index makes exact decoding cheaper as well as better. Not timed here.
-5. **Limits of this evidence:** one seed per index size (the 2 seeds at F = 0.8 span 0.006 bit, so differences of a few hundredths of a bit between neighbouring rows are resolved, but a single doubling's slope is uncertain by roughly ±0.03 bit/decade-equivalent per 0.01 bit of noise); one core size; 20 M gradient tokens (0.74 pass over the 26.9 M available), so the core is under-trained and a better-trained or larger core could change both the level and the slope; one corpus, and the index always comes from the start of the corpus while gradient data comes from the end. The comparison across F is clean (same seed, same gradient data, same code); the comparison with a 135 M-parameter model's 3.9 bits/token is only a target line.
+5. **Limits of this evidence:** one seed per index size (the 3 seeds at F = 0.8 span 0.007 bit with standard deviation 0.0036; if every point has that noise, the difference between two neighbouring rows is resolved, and the slope over a single doubling carries a standard error of about 0.017 bit/decade); one core size; 20 M gradient tokens (0.74 pass over the 26.9 M available), so the core is under-trained and a better-trained or larger core could change both the level and the slope; one corpus, and the index always comes from the start of the corpus while gradient data comes from the end. The comparison across F is clean (same seed, same gradient data, same code); the comparison with a 135 M-parameter model's 3.9 bits/token is only a target line.
 
 ## Failures and oddities
 
