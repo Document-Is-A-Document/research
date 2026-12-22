@@ -1,0 +1,22 @@
+{
+ "args": {
+  "data": "ts",
+  "N": 5,
+  "code": "freq",
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0
+ },
+ "index_tokens": 200000000,
+ "bit_index_bytes": 754257850,
+ "entries_by_order": {
+  "2": 1759532,
+  "3": 12844709,
+  "4": 38573411,
+  "5": 72521063
+ },
+ "context_tables_bytes_shared_with_form_A": 1105689412,
+ "seconds": 47.3914577960968,
+ "peak_rss_gb": 5.867264,
+ "machine": "cloud CPU child container, not target hardware"
+}

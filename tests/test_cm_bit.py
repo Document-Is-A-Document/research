@@ -200,11 +200,19 @@ def test_fast_decoder_equals_reference_decoder(setup, cache):
     for seed, kw in ((31, {}), (32, {"use": cb.FAMILIES}), (33, {"use": ("st", "top"), "DN": 2}), (None, {})):
         m = _model(idx, bidx, cache, seed=seed, **kw)
         ws = cbf.workspace(m, max_len=64)
+        fx = cbf.prepare_fast(m, D0=(3 if seed == 31 else 6 if seed == 32 else 2), L0=(4 if seed != 33 else 10 ** 6))
+        assert (seed == 33) == (cbf.fast_bytes(fx) < 2000)                      # seed 33: no list is long enough for a table
         for s0 in range(0, 3900, 130):
             prompt = ev[s0:s0 + 5 + s0 % 7]
             for mode in (0, 1):
                 out, st = m.generate(prompt, 40, mode)
-                outf, stf = cbf.generate_fast(m, ws, prompt, 40, mode)          # the workspace is reused between calls
+                outf, stf = cbf.generate_fast(m, fx, ws, prompt, 40, mode)          # the workspace is reused between calls
                 assert outf.tolist() == out.tolist()
                 assert stf[1] == 40 and (mode == 0 or stf[0] == st[0])
         assert not ws[0].any()                                                  # window counts restored
+        if seed == 31:                                                          # replay = one-step predictions
+            seq = ev[100:140]
+            out, st = cbf.generate_fast(m, fx, ws, seq, 30, 4)
+            hits = sum(int(cbf.generate_fast(m, fx, ws, seq[:k], 1, 0)[0][-1] == seq[k]) for k in range(10, 40))
+            assert out.tolist() == seq.tolist() and st[3] == hits and st[1] == 30
+            assert cb.reference_check(m, m.generate(seq[:6], 12, 0)[0], 6) == 0

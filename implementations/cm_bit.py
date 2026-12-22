@@ -867,3 +867,14 @@ class BitRef:
             sl = slice(1 << d, 2 << d)
             lp = torch.stack([lp + ll[sl], lp + lr[sl]], 1).reshape(-1)
         return lp[:V][torch.as_tensor(m.bidx["code_of"])]
+
+
+def reference_check(model, toks, P):
+    """number of positions >= P whose token is not the argmax (lowest token id among ties) of the dense PyTorch
+    reference given the tokens before it (one window from position 0)."""
+    ref = BitRef(model)
+    toks = np.asarray(toks, dtype=np.int64)
+    bad = 0
+    for t in range(P - 1, len(toks) - 1):
+        bad += int(np.argmax(ref.logp(toks, t, 0).numpy())) != int(toks[t + 1])
+    return bad

@@ -7,13 +7,18 @@ cm_bit.bit_generate; what differs is bookkeeping:
   * an open node carries, per order, its part of the successor list AND the cumulative counts at its two ends, and
     the highest order that still has a successor inside it (successor sets are nested: orders above it are skipped);
   * the search follows the better child directly while it stays ahead of the heap (no pop / push pair per node);
-  * work arrays live in a workspace that is reused between calls (no allocation per sequence).
+  * work arrays live in a workspace that is reused between calls (no allocation per sequence);
+  * successor lists with more than L0 entries get a small table (prepare_fast): for each of the 2^D0 - 1 tree nodes of
+    depth < D0 the position of the node's split point in the list and the cumulative count there (the result of the
+    binary search and of the read of the cumulative-count array, precomputed), in heap order, so that the nodes near
+    the root, where the list parts are long and every probe is a cache miss, cost a few reads of one small table.
 The logit of a node is the same sum of products in a different order, so it can differ from cm_bit.node_logit in the
 last bits; tests and every timing run check that the generated tokens are identical.
 
-  ws = workspace(model);  toks, st = generate_fast(model, ws, prompt, n_new, mode)
-mode 0: exact greedy (best-first search); mode 1: descent (approximate: the more probable branch at every node).
-st[0] = nodes evaluated, st[1] = tokens generated, st[2] = heap pops.
+  fx = prepare_fast(model);  ws = workspace(model);  toks, st = generate_fast(model, fx, ws, prompt, n_new, mode)
+mode 0: exact greedy (best-first search); mode 1: descent (approximate: the more probable branch at every node);
+mode 4 / 5: replay (prompt = a real sequence; its last n_new tokens are each predicted from the true history, by the
+exact search / by descent). st[0] = nodes evaluated, st[1] = tokens predicted, st[2] = heap pops, st[3] = replay hits.
 """
 import math
 import numpy as np
@@ -31,7 +36,7 @@ E_W = 23
 
 
 @njit(cache=True)
-def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv):
+def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv, auxt, auxid, gfirst, D0):
     """evaluate an open node; fill its children (cl, cr). Returns (1, 0.0) if the right subtree holds no token
     (only cl is valid), else (0, logit of the right branch)."""
     N = cfg[K_N]; V = cfg[K_V]; B = cfg[K_B]
@@ -75,15 +80,20 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
     for n in range(2, tope + 1):
         b = E_LV + 4 * (n - 2)
         lo = row[b]; hi = row[b + 1]; ga = row[b + 2]; gb = row[b + 3]
-        sk = stoks[n - 2]
-        x = lo; y = hi
-        while x < y:
-            m_ = (x + y) >> 1
-            if sk[m_] < mid:
-                x = m_ + 1
-            else:
-                y = m_
-        gm = np.int64(gcums[n - 2][x])
+        if d < D0 and auxid[n] >= 0:
+            e = auxt[n - 2][auxid[n], h]
+            x = cx[n, 0] + np.int64(e >> np.uint64(32))
+            gm = gfirst[n] + np.int64(e & np.uint64(0xFFFFFFFF))
+        else:
+            sk = stoks[n - 2]
+            x = lo; y = hi
+            while x < y:
+                m_ = (x + y) >> 1
+                if sk[m_] < mid:
+                    x = m_ + 1
+                else:
+                    y = m_
+            gm = np.int64(gcums[n - 2][x])
         nL = gm - ga; nR = gb - gm
         D = fx[n, 2]
         PL = (nL - D * (x - lo)) * fx[n, 0] + fx[n, 1] * PL
@@ -154,7 +164,8 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
 
 
 @njit(cache=True)
-def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, root):
+def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, root,
+              gcums, hks, hvs, hbits, auxid, gfirst, L0):
     """contexts, follower lists, position-level weight sums and the root node for the token after position t."""
     N = cfg[K_N]; B = cfg[K_B]
     F = N + 3
@@ -187,19 +198,87 @@ def _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt,
             top = n
     root[E_TOP] = top
     root[E_F] = 0; root[E_F + 1] = pn[0]; root[E_F + 2] = 0; root[E_F + 3] = pn[1]
-
-
-@njit(cache=True)
-def _root_cums(root, cfg, gcums):
-    N = cfg[K_N]
-    for n in range(2, root[E_TOP] + 1):
+    for n in range(2, top + 1):
         b = E_LV + 4 * (n - 2)
         g = gcums[n - 2]
-        root[b + 2] = np.int64(g[root[b]]); root[b + 3] = np.int64(g[root[b + 1]])
+        f = root[b]; e = root[b + 1]
+        g0 = np.int64(g[f])
+        root[b + 2] = g0; root[b + 3] = np.int64(g[e])
+        gfirst[n] = g0
+        auxid[n] = -1
+        if e - f > L0:                                 # a long list: its table of split points
+            hk = hks[n - 2]
+            i = np.int64((np.uint64(f) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(64 - hbits[n - 2]))
+            msk = hk.shape[0] - 1
+            while hk[i] != f and hk[i] >= 0:
+                i = (i + 1) & msk
+            if hk[i] == f:
+                auxid[n] = hvs[n - 2][i]
 
 
 @njit(cache=True)
-def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res):
+def _build_aux(first, stok, gcum, B, D0, L0, hbits):
+    """tables of the long lists of one order: aux [n_long, 2^D0] (for the tree node with heap id h < 2^D0:
+    (split position - first) << 32 | (cumulative count at the split - cumulative count at first)), and an open-addressing
+    hash table first -> row (hk, hv)."""
+    C = first.shape[0] - 1
+    n_long = 0
+    for i in range(C):
+        if first[i + 1] - first[i] > L0:
+            n_long += 1
+    aux = np.zeros((max(n_long, 1), 1 << D0), dtype=np.uint64)
+    H = 1 << hbits
+    hk = np.full(H, -1, dtype=np.int64); hv = np.zeros(H, dtype=np.int32)
+    k = 0
+    for i in range(C):
+        f = first[i]; e = first[i + 1]
+        if e - f <= L0:
+            continue
+        g0 = np.int64(gcum[f])
+        for h in range(1, 1 << D0):
+            d = 0
+            while (h >> (d + 1)) > 0:
+                d += 1
+            p = h - (1 << d)
+            mid = (p << (B - d)) + (1 << (B - d - 1))
+            x = f; y = e
+            while x < y:
+                m_ = (x + y) >> 1
+                if stok[m_] < mid:
+                    x = m_ + 1
+                else:
+                    y = m_
+            aux[k, h] = (np.uint64(x - f) << np.uint64(32)) | np.uint64(np.int64(gcum[x]) - g0)
+        j = np.int64((np.uint64(f) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(64 - hbits))
+        while hk[j] >= 0:
+            j = (j + 1) & (H - 1)
+        hk[j] = f; hv[j] = k
+        k += 1
+    return aux, hk, hv, n_long
+
+
+def prepare_fast(model, D0=6, L0=64):
+    """split-point tables for the successor lists with more than L0 entries (see the module docstring)."""
+    D0 = int(min(D0, model.B))
+    auxt, hks, hvs, hb, nl = [], [], [], [], []
+    for n in range(2, model.N + 1):
+        first = np.ascontiguousarray(model.idx["levels"][n]["meta"][:, 0]).astype(np.int64)
+        U = np.diff(first)
+        n_long = int((U > L0).sum())
+        hbits = max(4, int(np.ceil(np.log2(max(2 * n_long, 2)))))
+        aux, hk, hv, k = _build_aux(first, model.ix[6][n - 2], model.ix[7][n - 2], model.B, D0, int(L0), hbits)
+        assert k == n_long
+        auxt.append(aux); hks.append(hk); hvs.append(hv); hb.append(hbits); nl.append(n_long)
+    return (tuple(auxt), tuple(hks), tuple(hvs), np.array(hb, dtype=np.int64), np.array([D0, L0], dtype=np.int64))
+
+
+def fast_bytes(fx):
+    return int(sum(a.nbytes for part in fx[:3] for a in part))
+
+
+@njit(cache=True)
+def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
+            auxt, auxid, gfirst, D0):
     """PI[0] holds the root. mode 0: exact argmax (lowest token id among exact ties); mode 1: descent."""
     B = cfg[K_B]
     leaf0 = 1 << B
@@ -222,7 +301,8 @@ def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn
                 break
             nxt = -1                                   # pop the best open node
         else:
-            fo, z = _eval(row, PI[npool], PI[npool + 1], cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv)
+            fo, z = _eval(row, PI[npool], PI[npool + 1], cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, ws, a, wv,
+                          auxt, auxid, gfirst, D0)
             nexp += 1
             if fo == 1:
                 PLP[npool] = curlp
@@ -291,18 +371,21 @@ def _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn
 
 @njit(cache=True)
 def bit_generate_fast(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shifts, Dk, c1, stoks, gcums, code_of, tok_of, Wt,
-                      wn, lastp, lst, ctr, prevocc, fcode, f2code, PI, PLP, heap):
+                      auxt, hks, hvs, hbits, dl, wn, lastp, lst, ctr, prevocc, fcode, f2code, PI, PLP, heap):
     N = cfg[K_N]; B = cfg[K_B]
     F = N + 3
     use_cache = cfg[K_CACHE] != 0
-    n0 = prompt.shape[0]
+    replay = mode >= 4
+    n0 = prompt.shape[0] - n_new if replay else prompt.shape[0]      # tokens given before the first prediction
     T = n0 + n_new
-    assert T + 1 <= prevocc.shape[0]
+    assert T + 1 <= prevocc.shape[0] and n0 >= 1
     toks = np.zeros(T, dtype=np.int64)
     cx = np.zeros((8, 4), dtype=np.int64); fx = np.zeros((8, 3), dtype=np.float64)
     pn = np.zeros(2, dtype=np.int64)
     ws = np.zeros((NDC, F + 1), dtype=np.float64); a = np.zeros(F, dtype=np.float64); wv = np.zeros(F + 1, dtype=np.float64)
     res = np.zeros(3, dtype=np.float64); st = np.zeros(4, dtype=np.float64)
+    auxid = np.full(8, -1, dtype=np.int64); gfirst = np.zeros(8, dtype=np.int64)
+    D0 = dl[0]; L0 = dl[1]
     ctr[0] += 1
     wid = ctr[0]
     for t in range(T - 1):
@@ -317,9 +400,19 @@ def bit_generate_fast(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shif
             lastp[xt] = t
         if t + 1 < n0:
             continue
-        _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, PI[0])
-        _root_cums(PI[0], cfg, gcums)
-        toks[t + 1] = _search(mode, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res)
+        _position(toks, t, cfg, off, lam, keys, metas, drs, shifts, Dk, code_of, Wt, prevocc, cx, fx, fcode, f2code, pn, ws, PI[0],
+                  gcums, hks, hvs, hbits, auxid, gfirst, L0)
+        tk = -1
+        res[1] = 0.0; res[2] = 0.0
+        if (mode & 2) == 0:                    # mode 6: replay without the search (the per-position set-up alone; profiling)
+            tk = _search(mode & 1, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2code, pn, Wt, tok_of, ws, PI, PLP, heap, a, wv, res,
+                         auxt, auxid, gfirst, D0)
+        if replay:
+            toks[t + 1] = prompt[t + 1]
+            if tk == prompt[t + 1]:
+                st[3] += 1
+        else:
+            toks[t + 1] = tk
         st[0] += res[1]; st[1] += 1; st[2] += res[2]
     if use_cache:
         for t in range(T - 1):
@@ -336,6 +429,6 @@ def workspace(model, max_len=4096):
             np.zeros((npool, E_W), dtype=np.int64), np.zeros(npool, dtype=np.float64), np.zeros(npool, dtype=np.int64))
 
 
-def generate_fast(model, ws, prompt, n_new, mode=0):
+def generate_fast(model, fx, ws, prompt, n_new, mode=0):
     assert model.N <= 5
-    return bit_generate_fast(np.asarray(prompt, dtype=np.int64), int(n_new), int(mode), *model.args(), model.Wt, *ws)
+    return bit_generate_fast(np.asarray(prompt, dtype=np.int64), int(n_new), int(mode), *model.args(), model.Wt, *fx, *ws)
