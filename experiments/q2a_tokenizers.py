@@ -230,6 +230,10 @@ if __name__ == "__main__":
     assert info["eval"]["sum_token_byte_lengths"] == nbytes, "token byte lengths do not add up to the story bytes"
     assert bad == 0 and info["eval"]["stories"] == RI["eval"]["stories"], "tokenizer does not round-trip"
     print("eval", info["eval"], flush=True)
+    if int(A["streams"]) == 2:                               # streams=2: evaluation stream and bytes per token only
+        info["seconds"] = time.time() - t0
+        json.dump(info, open(meta_path(NAME), "w"), indent=1, ensure_ascii=False)
+        sys.exit(0)
 
     # ---- index and gradient streams -------------------------------------------------------------------------------
     tr = np.load(os.path.join(TOK, "ts_bpe8k_train.npy"), mmap_mode="r")
