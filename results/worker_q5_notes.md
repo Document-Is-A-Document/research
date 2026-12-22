@@ -147,7 +147,16 @@ Had step 5 not happened the stale tag would have made the main thread reject the
 **Fix** (`implementations/spec_decode.py`, commit 8b98f5d):
 - every thread publishes, in its own result words and under its own "done" tag, the assumed tokens it actually computed with; the main thread accepts a result only if all of them equal the committed tokens (`results_rejected_assumed_tokens_not_the_committed_ones` in `stats()`). The assignment words are no longer evidence of anything. This closes the hole whatever the interleaving: an accepted thread computed on the committed path, and so did each of its ancestors, whose rows it used.
 - a thread does not start an assignment, and a parent does not publish to its children, once the cycle is over (two atomic loads); this makes the overwrite itself rare, the check above is what guarantees the result.
-- I went through every other shared word again for a second writer (rows, results, commit log, tokens, tail blocks, header): each has one writer, or a compare-and-swap claim; a late thread's writes to its own words always precede its valid ones.
+- I went through every other shared word again for a second writer (rows, results, commit log, tokens, tail blocks, header): each has one writer, or a compare-and-swap claim; a late thread's writes to its own words always precede its valid ones. The guess table has several writers by design and is only a source of guesses.
+
+**Why the output is exact — the argument after the fix** ("committed" = decided by the main thread):
+1. *Tokens.* A thread computes position t+j from its private token array: positions up to t are copies of the committed tokens, positions t+1..t+j are the assumed tokens, which it reports. The main thread uses the result only if the reported tokens equal the committed tokens of t+1..t+j.
+2. *Rows of committed positions.* A thread takes them from the commit log (written by the main thread alone, from the rows of accepted threads, and read only after the "committed up to" word covers them) or from the rows accepted threads published in the previous cycle (nobody overwrites those before the cycle after the current one begins; the reader re-reads the cycle id after copying and discards the copy if it changed).
+3. *Rows of this cycle's ancestors.* Taken from the ancestor's published rows under the ancestor's own progress word of this cycle. The main thread walks down the tree, so the ancestors of an accepted thread are accepted, hence computed on committed tokens by 1.
+4. *Same kernels, same order, same rows*: the hidden state of an accepted position is bit-identical to the single-thread engine's (tested), so are its candidate scores, and the tail is evaluated for committed positions only, by the main thread, with w8's decision (tested).
+5. Every word used in 2–4 has one writer, and a late thread's stale writes to its own words precede its valid ones in its own program order; the cycle header is re-validated by each reader; the assignment words, the only ones with two writers, are no longer evidence.
+
+The argument assumes x86 store ordering (data stored before a tagged atomic store is visible to whoever sees the tag) and that the compiler does not move a plain load above the atomic load that guards it. Nothing in numba promises the second; I did not inspect the machine code, and the evidence that it holds with numba 0.68.1 / llvmlite 0.50.0 (LLVM 22.1) is the runs below. A C implementation would mark the guarded data and use acquire/release explicitly.
 
 **Regression test.** `test_a_thread_that_computed_with_other_tokens_than_assigned_is_never_accepted`: with the fault injection the tokens stay exact for 9 scheme/option combinations and results are rejected; run against a copy of the decoder with the check disabled, the same injection produces wrong sequences (4 to 10 of 10), so the test would have caught the bug.
 
@@ -325,7 +334,7 @@ Speed-ups in this section are (best / median / per-prompt minima) against the fa
 - **The learned table on the L=1 model**: 19% more positions per cycle, no more tokens per second on this host (section 9).
 - **Software prefetch of the rows another core committed**, **CLDEMOTE of published rows** (first host only; the second has no CLDEMOTE), **prefetching the candidates' embedding rows after the lookup**: no gain within noise in development runs (console only, before the fix, mixed prompts). The last one moves 2 µs from the scoring to the lookup and slows the step.
 - **Handing out the chunks of the tail product dynamically** (first version): 3–4× slower than one thread. Cause, found by isolating the kernel: my range kernel was not vectorised when its lower bound is a variable (numba/LLVM vectorise `for i in range(lo, hi)` over a 2-D array only for constant `lo`; row views starting at `lo` fix it, 9× faster). I had first blamed the matrix travelling between caches; the isolation test showed otherwise. The final version gives each thread a fixed block.
-- **Aligning or packing the threads' private buffers** (as w8 packs the weights): ±3% in either direction in an interleaved test on the quiet machine (100 prompts, 12 rounds, per-prompt minima; L=1: aligned 1.004, packed 0.962 of the fast engine against 0.970 as allocated; L=2: 0.925 and 0.949 against 0.898). Not adopted.
+- **Aligning or packing the threads' private buffers** (as w8 packs the weights): ±3% in either direction in an interleaved test on the quiet machine (console output only; 100 prompts, 12 rounds, per-prompt minima; L=1: aligned 1.004, packed 0.962 of the fast engine against 0.970 as allocated; L=2: 0.925 and 0.949 against 0.898). Not adopted.
 - **Speculating through the tail** (assume the head candidate, which stands in most tail evaluations, and check later) was considered and not built: while a tail is evaluated on all four threads nobody can speculate, and the estimate was a few % for a rollback mechanism.
 
 ## 12. Commands, wall-clock, failures
@@ -357,6 +366,8 @@ Q5_SPEC_DECODE_DIR=<directory holding `git show 139b49e:implementations/spec_dec
 .venv/bin/python experiments/q5c_tables.py                  # Appendix A
 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q
 ```
+
+**Software.** Python 3.13.18, numba 0.68.1 (llvmlite 0.50.0, LLVM 22.1), numpy 2.5.5; PyTorch 2.16.0 for training, re-scoring and the tests' references.
 
 **Training.** Same recipe as 06d (seed 0, lr 3e-3, batch 64 × 128, index = train[:2·10⁸], gradient windows from train[2·10⁸ : 2.6·10⁸], m=64, prior=1), 4 threads, raw (not de-duplicated) files. The L=2 model is w7's "same, 40M gradient tokens" recipe and reproduces its all-stories figure (0.701 bits/byte in the tokens-2.. convention). The wall-clock column is elapsed time and includes the pauses for measurements (the training process was stopped with SIGSTOP during every timing session), so it overstates the training time of the L=2 and d=256 models.
 
