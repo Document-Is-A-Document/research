@@ -490,3 +490,14 @@ Two models of equal quality (28M, 33M) agree on only 80% of greedy choices: a si
 **(d) By token type** (1M -> 28M): ordinary word starts are 70.8% of tokens and hold 85% of the gap; capitalised word starts 7.6% / 6.6%; word continuations 6.9% / 3.6%; punctuation and other 14.7% / 5.2%. The larger model's advantage is word choice throughout the story, not a few identifiable hard spots.
 
 Layout caveat (worker p7, measured on the old evaluation set only, not yet merged): the published models write paragraph breaks as two newlines while the text files have one; in their own layout they score about 0.02 bits/byte better (1M 0.764 instead of 0.783). The ratios and concentrations above do not depend on it; the clean table of M22(e) should be read with it ("level with the 1M model" = within 0.01-0.02 either way).
+
+**(e) What a LENIENT verifier would add (proxy, `experiments/08d_lenient_acceptance.py`, `results/exp08d_lenient_acceptance.json`).** Exact greedy speculation accepts a drafted token only if it is the target's best token. If the target instead accepts the draft model's token whenever it gives it at least tau times the probability of its own best token (tau = 1 is exact), tokens per target pass with 16-token drafts and the target's log-probability given up per token (teacher-forced on human text; no text was generated, so output quality is NOT measured here) are:
+
+| Draft -> target | tau = 1 (exact) | 0.7 | 0.5 | 0.3 | 0.1 |
+|---|---|---|---|---|---|
+| 1M -> 28M | 2.47 | 2.74 (0.010 bit) | 3.03 (0.037) | 3.52 (0.102) | 4.72 (0.293) |
+| 3M -> 28M | 3.29 | 3.84 (0.012) | 4.44 (0.040) | 5.46 (0.104) | 7.81 (0.266) |
+| 8M -> 28M | 4.36 | 5.43 (0.013) | 6.59 (0.041) | 8.38 (0.097) | 11.57 (0.210) |
+| 28M -> 33M | 4.80 | 6.07 (0.012) | 7.41 (0.040) | 9.41 (0.092) | 12.57 (0.188) |
+
+A draft model with about 70% exact agreement (the 3M model here; worker p7's agreement-trained tiny model is at 68-70%) would go from 3.3 to 4.4-5.5 tokens per pass at tau = 0.5-0.3. Lenient ("typical") acceptance is published (Medusa; lenience in Leviathan et al. 2023; judge decoding); the open question for this project is the quality of the text it produces, measured by generation (EXP-08f).
