@@ -102,6 +102,22 @@
    "tokens_in_unigram_list": 16209,
    "seconds": 75.18351936340332,
    "peak_rss_gb": 5.94918
+  },
+  "5": {
+   "order": 5,
+   "builder": "bigvocab.build_index_lean",
+   "index_bytes": 3756055952,
+   "bytes_per_index_token": 33.532649516138484,
+   "bytes_per_index_text_byte": 4.5537502217434795,
+   "successor_entries_by_context_length": [
+    8341924,
+    48983606,
+    82002735,
+    95417125
+   ],
+   "tokens_in_unigram_list": 16209,
+   "seconds": 227.4530267715454,
+   "peak_rss_gb": 6.703324
   }
  },
  "tail_table": {

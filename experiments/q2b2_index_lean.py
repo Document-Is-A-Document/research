@@ -21,7 +21,8 @@ IDX = bv.build_index_lean(tr, M["vocab"], order)
 bv.save_index(qc.index_dir(NAME, order), IDX)
 b = IDX[3]
 out_path = os.path.join(ROOT, "results", f"expq2_kn_{NAME}.json")
-R = json.load(open(out_path))
+R = json.load(open(out_path)) if os.path.exists(out_path) else {"name": NAME, "vocab": M["vocab"], "index_tokens": len(tr), "kn": {}, "index": {},
+                                                                 "note": "no count-only baseline was run for this vocabulary"}
 R["index"][str(order)] = {"order": order, "builder": "bigvocab.build_index_lean", "index_bytes": bv.index_nbytes(IDX),
                           "bytes_per_index_token": bv.index_nbytes(IDX) / len(tr),
                           "bytes_per_index_text_byte": bv.index_nbytes(IDX) / M["index"]["utf8_bytes_story_text"],
