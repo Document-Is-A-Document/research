@@ -1,0 +1,241 @@
+"""Draft policies for edit workloads (implementations/edit_drafts.py, task x1).
+
+  - OccIndex returns exactly the earlier occurrences of the current suffix (brute force comparison);
+  - mode="longest" proposes the same drafts as the EXP-03 baseline (ContextStore + SuffixStore, the logic of
+    spec_decode.decode / 03b replay), so pass counts are the same;
+  - the "sync" policy on synthetic edits (copy, replacement, insertion, deletion, a repeated block): expected pass
+    counts, and never more passes than the baseline on these cases;
+  - a drafter is causal: tokens after position t cannot change any draft proposed before the pass that reaches t;
+  - the real loop with any drafter reproduces plain greedy token for token on a tiny random Llama model, with the
+    same number of passes and accepted lengths as the offline replay; mode="longest" reproduces spec_decode.decode.
+"""
+import os, sys
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+from suffix_store import SuffixStore, ContextStore  # noqa: E402
+import edit_drafts as ed  # noqa: E402
+
+SEP = 10_000
+
+
+def baseline_replay(prompt, y, k, store=None, use_ctx=True, max_n=16):
+    """the replay loop of experiments/03b_replay.py (context min order 2), plus the loop's truncation at the end"""
+    T, full = len(y), list(prompt) + list(y)
+    cs = ContextStore(max_n=max_n, min_n=2)
+    if use_ctx:
+        cs.extend(prompt)
+    t, passes, drafted, Ls = 0, 0, 0, []
+    while t < T:
+        best, bn = [], 0
+        if use_ctx:
+            d, n = cs.draft(k)
+            if n > bn and len(d):
+                best, bn = d, n
+        if store is not None:
+            d, n, _, _ = store.draft(full[max(0, len(prompt) + t - max_n):len(prompt) + t], k)
+            if n > bn and len(d):
+                best, bn = d, n
+        best = [int(x) for x in best][:max(T - t - 1, 0)]
+        L = 0
+        while L < len(best) and t + L < T and best[L] == y[t + L]:
+            L += 1
+        adv = min(L + 1, T - t)
+        if use_ctx:
+            cs.extend(y[t:t + adv])
+        t += adv; passes += 1; drafted += len(best); Ls.append(L)
+    return passes, drafted, Ls
+
+
+def rand_case(rng, vocab=30, n_src=120, edits=4):
+    """prompt = header + source + trailer; y = source with a few random edits + end token"""
+    src = [int(x) for x in rng.integers(3, vocab, size=n_src)]
+    y, i = [], 0
+    cuts = sorted(int(x) for x in rng.integers(5, n_src - 5, size=edits))
+    for c in cuts:
+        if c <= i:
+            continue
+        y += src[i:c]; i = c
+        kind = int(rng.integers(0, 3))
+        if kind == 0:
+            y += [int(x) for x in rng.integers(vocab, vocab + 10, size=int(rng.integers(1, 6)))]      # insertion
+        elif kind == 1:
+            i += int(rng.integers(1, 6))                                                             # deletion
+        else:
+            m = int(rng.integers(1, 4)); y += [int(x) for x in rng.integers(vocab, vocab + 10, size=m)]; i += m   # replacement
+    y += src[i:] + [2]
+    return [1, 50, 51] + src + [60, 61, 62], y
+
+
+def test_occindex_matches_brute_force():
+    rng = np.random.default_rng(0)
+    toks = [int(x) for x in rng.integers(0, 4, size=300)]
+    ix = ed.OccIndex(max_n=6)
+    ix.extend(toks)
+    L = len(toks)
+    for n in range(1, 7):
+        brute = [e for e in range(n - 1, L - 1) if toks[e - n + 1:e + 1] == toks[L - n:]]
+        assert list(ix.occurrences(n)) == brute
+
+
+def test_longest_mode_equals_baseline_replay():
+    rng = np.random.default_rng(1)
+    cases = [rand_case(rng, vocab=12, n_src=90) for _ in range(12)]
+    seq = []
+    for p, y in cases[6:]:
+        seq += p[-16:] + y + [SEP]
+    store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=16)
+    for p, y in cases[:6]:
+        for k in (2, 8, 32):
+            for st, uc in ((None, True), (store, True), (store, False)):
+                a = baseline_replay(p, y, k, st, uc)
+                b = ed.replay(p, y, ed.EditDrafter(p, k=k, store=st, use_ctx=uc, mode="longest"))
+                assert a == b
+
+
+def test_sync_on_synthetic_edits():
+    src = list(range(100, 300))                                   # 200 distinct tokens: every match is unique
+    hdr, trl = [1, 7, 8, 9], [7, 8, 9, 5]
+    p = hdr + src + trl
+    k = 16
+
+    def passes(y, **kw):
+        return ed.replay(p, y, ed.EditDrafter(p, k=k, mode="sync", **kw))[0]
+
+    def base(y):
+        return ed.replay(p, y, ed.EditDrafter(p, k=k, mode="longest"))[0]
+
+    copy = [7, 8, 9] + src + [7, 8, 9, 2]
+    n_copy = passes(copy)
+    assert n_copy <= 3 + -(-len(copy) // (k + 1))                # a few passes to find the copy, then k+1 tokens per pass
+    assert n_copy <= base(copy)
+    rep = [7, 8, 9] + src[:80] + [999] + src[81:] + [7, 8, 9, 2]            # one token replaced
+    ins = [7, 8, 9] + src[:80] + [990, 991, 992] + src[80:] + [7, 8, 9, 2]  # three tokens inserted
+    dele = [7, 8, 9] + src[:80] + src[90:] + [7, 8, 9, 2]                   # ten tokens deleted
+    for y, extra in ((rep, 3), (ins, 4), (dele, 3)):
+        assert passes(y) <= n_copy + extra
+        assert passes(y) <= base(y)
+    assert passes(rep, first="rep") <= passes(rep)               # "one token was replaced" tried first: no extra pass
+    # a 24-token block occurs twice in the source: the baseline's most-recent rule jumps to the wrong copy
+    block = list(range(400, 424))
+    src2 = src[:50] + block + src[50:100] + block + src[100:]
+    p2 = hdr + src2 + trl
+    y2 = [7, 8, 9] + src2 + [7, 8, 9, 2]
+    s = ed.replay(p2, y2, ed.EditDrafter(p2, k=k, mode="sync"))[0]
+    b = ed.replay(p2, y2, ed.EditDrafter(p2, k=k, mode="longest"))[0]
+    assert s <= 3 + -(-len(y2) // (k + 1)) and s <= b
+
+
+def test_sync_never_proposes_more_than_k_and_kweak_limits_weak_drafts():
+    rng = np.random.default_rng(3)
+    for _ in range(20):
+        p, y = rand_case(rng)
+        d = ed.EditDrafter(p, k=32, kweak=4, mode="sync", first="rep")
+        t, T = 0, len(y)
+        while t < T:
+            dr = d.propose(T - t - 1)
+            assert len(dr) <= 32 and (d.kind in ("ptr", "ngram") or len(dr) <= 4)
+            L = 0
+            while L < len(dr) and t + L < T and dr[L] == y[t + L]:
+                L += 1
+            adv = min(L + 1, T - t)
+            d.accept(L, y[t:t + adv]); t += adv
+
+
+@pytest.mark.parametrize("kw", [dict(mode="longest"), dict(mode="sync"), dict(mode="sync", first="rep", kweak=4, glob2=False)])
+def test_drafter_is_causal(kw):
+    """drafts proposed before the pass that reaches position t do not depend on tokens at positions >= t"""
+    rng = np.random.default_rng(4)
+    for _ in range(15):
+        p, y = rand_case(rng)
+        t_change = int(rng.integers(10, len(y) - 5))
+        y2 = y[:t_change] + [int(x) for x in rng.integers(70, 80, size=len(y) - t_change)]
+
+        def trace(yy):
+            d, out, t, T = ed.EditDrafter(p, k=8, **kw), [], 0, len(yy)
+            while t < T:
+                dr = list(d.propose(T - t - 1))
+                out.append((t, dr))
+                L = 0
+                while L < len(dr) and t + L < T and dr[L] == yy[t + L]:
+                    L += 1
+                adv = min(L + 1, T - t)
+                d.accept(L, yy[t:t + adv]); t += adv
+            return out
+        a, b = trace(y), trace(y2)
+        n = 0
+        for (ta, da), (tb, db) in zip(a, b):
+            if ta > t_change or tb > t_change:
+                break
+            assert ta == tb and da == db                         # same pass start, same proposal
+            n += 1
+            # a pass that started at ta <= t_change may accept differently only at positions >= t_change
+        assert n >= 1
+
+
+# ------------------------------------------------------------------------------------------ with a model
+torch = pytest.importorskip("torch")
+transformers = pytest.importorskip("transformers")
+from transformers import LlamaConfig, LlamaForCausalLM  # noqa: E402
+import spec_decode  # noqa: E402
+
+V, EOS, MAX_NEW = 48, 2, 40
+
+
+@pytest.fixture(scope="module")
+def setup():
+    torch.manual_seed(0)
+    cfg = LlamaConfig(vocab_size=V, hidden_size=32, intermediate_size=64, num_hidden_layers=2, num_attention_heads=4,
+                      num_key_value_heads=2, max_position_embeddings=256, bos_token_id=1, eos_token_id=EOS, pad_token_id=EOS)
+    model = LlamaForCausalLM(cfg).to(torch.float64).eval()
+    rng = np.random.default_rng(0)
+    prompts = [[1] + [int(x) for x in rng.integers(3, V, size=int(rng.integers(4, 12)))] for _ in range(14)]
+    refs = [spec_decode.decode(model, p, 0, eos=EOS, max_new=MAX_NEW)[0] for p in prompts]
+    seq = []
+    for p, g in zip(prompts[6:], refs[6:]):
+        seq += p[-16:] + g + [SEP]
+    store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=16)
+    # prompts that contain the model's own answer with small edits: the copy policies have something to accept
+    edits = []
+    for p, g in zip(prompts[:6], refs[:6]):
+        src = list(g[:-1])
+        if len(src) > 12:
+            src[len(src) // 2] = 3 + (src[len(src) // 2] - 2) % (V - 3)
+            del src[5:7]
+        edits.append(p + src + p[-3:])
+    erefs = [spec_decode.decode(model, p, 0, eos=EOS, max_new=MAX_NEW)[0] for p in edits]
+    return model, prompts[:6] + edits, refs[:6] + erefs, store
+
+
+CONFIGS = [dict(mode="longest"), dict(mode="longest", kweak=2), dict(mode="sync"), dict(mode="sync", first="rep", kweak=3),
+           dict(mode="sync", glob2=False, fallback="none"), dict(mode="sync", w1=2, w2=4, n_glob=5, store_min_n=2, expire=3)]
+
+
+@pytest.mark.parametrize("kw", CONFIGS)
+@pytest.mark.parametrize("k", [1, 4, 16])
+@pytest.mark.parametrize("with_store", [False, True])
+def test_real_loop_is_lossless_and_equals_replay(setup, kw, k, with_store):
+    model, prompts, refs, store = setup
+    acc = 0
+    for p, r in zip(prompts, refs):
+        mk = lambda: ed.EditDrafter(p, k=k, store=store if with_store else None, **kw)
+        g, passes, drafted, _, _, Ls = ed.decode(model, p, mk(), eos=EOS, max_new=MAX_NEW)
+        assert g == r                                            # the model's exact greedy tokens
+        rp, rd, rL = ed.replay(p, r, mk(), max_new=MAX_NEW)
+        assert (passes, drafted) == (rp, rd)
+        assert len(Ls) == len(rL) and all(a >= b for a, b in zip(Ls, rL))   # equal except past an accepted EOS
+        acc += sum(rL)
+    assert acc > 0                                               # drafts were actually accepted
+
+
+def test_longest_mode_equals_spec_decode(setup):
+    model, prompts, refs, store = setup
+    for p, r in zip(prompts, refs):
+        for k in (2, 16):
+            for use_store in (False, True):
+                g0, p0, d0, _, _ = spec_decode.decode(model, p, k, store=store, use_store=use_store, eos=EOS, max_new=MAX_NEW)
+                g1, p1, d1, _, _, _ = ed.decode(model, p, ed.EditDrafter(p, k=k, store=store if use_store else None, mode="longest"),
+                                                eos=EOS, max_new=MAX_NEW)
+                assert g0 == g1 == r and (p0, d0) == (p1, d1)

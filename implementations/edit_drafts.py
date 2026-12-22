@@ -1,0 +1,228 @@
+"""Draft policies for lossless speculation on outputs that repeat their input (task x1: code edits, rewriting).
+
+Every policy only PROPOSES tokens; the verification pass of the loop accepts the longest prefix that equals the
+model's own greedy tokens, so the output is the plain greedy output whatever the policy does (tests/test_edit_drafts.py).
+
+EditDrafter(prompt, k, store=None, mode=...)
+  mode="longest"  the EXP-03 baseline: longest suffix match (order 16..2) in the running context, most recent
+                  occurrence; the static store's draft wins if its match order is larger (ties go to the context).
+                  Identical drafts to implementations/spec_decode.py::decode and experiments/03b_replay.py::replay.
+  mode="sync"     copy-pointer policy for edits:
+                  * while the model keeps copying, the draft is simply the next k tokens after the copy position
+                    ("prefer the match that continues the current copy position": no n-gram lookup, so a repeated
+                    block elsewhere in the file or in the output so far cannot hijack the draft);
+                  * when the model's token differs from the source (an edit), the position is kept as an ANCHOR and
+                    the policy re-synchronises: the longest suffix match is looked up with ALL occurrences known and
+                    the occurrence nearest AFTER the anchor is preferred; matches of order < n_glob are only trusted
+                    inside a forward window (order 1: w1 tokens, order 2..n_glob-1: w2 tokens);
+                  * with no usable match it drafts the source again from the anchor ("the model inserted something and
+                    will come back": fallback="ins"), optionally trying "one source token was replaced" on the very
+                    first pass after the divergence (first="rep");
+                  * adaptive draft length: drafts backed by weak evidence (order < n_glob, hypotheses) are kweak
+                    tokens long, drafts that continue an established copy are k tokens long.
+
+replay(prompt, y, drafter, max_new)        pass-by-pass replay against the known greedy output y (no model)
+decode(model, prompt, drafter, ...)        the real loop (same accept / crop logic as spec_decode.decode)
+"""
+import bisect
+import time
+import numpy as np
+from suffix_store import ContextStore
+
+
+class OccIndex:
+    """n-gram index (n = 1..max_n) over a growing token list that keeps ALL end positions, ascending.
+    As in ContextStore, an n-gram ending at e is registered once its continuation token e+1 exists."""
+
+    def __init__(self, max_n=16):
+        self.max_n = max_n
+        self.toks = []
+        self.idx = [dict() for _ in range(max_n + 1)]
+
+    def extend(self, new):
+        toks, idx = self.toks, self.idx
+        for x in new:
+            toks.append(int(x))
+            e = len(toks) - 2
+            if e < 0:
+                continue
+            for n in range(1, self.max_n + 1):
+                if e - n + 1 < 0:
+                    break
+                idx[n].setdefault(tuple(toks[e - n + 1:e + 1]), []).append(e)
+
+    def occurrences(self, n):
+        L = len(self.toks)
+        return self.idx[n].get(tuple(self.toks[L - n:]), ()) if 0 < n <= L else ()
+
+
+class EditDrafter:
+    def __init__(self, prompt, k=16, store=None, use_ctx=True, mode="longest", max_n=16, kweak=None, n_glob=3,
+                 w1=8, w2=64, fallback="ins", first=None, glob2=True, store_min_n=1, expire=None):
+        assert mode in ("longest", "sync") and fallback in ("ins", "none") and first in (None, "rep", "ins")
+        self.k, self.kweak = int(k), (int(kweak) if kweak else None)
+        self.store, self.use_ctx, self.mode, self.max_n = store, use_ctx, mode, max_n
+        self.n_glob, self.w1, self.w2, self.fallback, self.first, self.glob2 = n_glob, w1, w2, fallback, first, glob2
+        self.store_min_n, self.expire = store_min_n, expire
+        self.ptr = self.anchor = None
+        self.since = 0                    # passes since the anchor was set
+        self.kind, self.pos, self.last_len = "none", None, 0
+        self.kinds = {}                   # kind -> [drafts, drafted tokens, accepted tokens]
+        if mode == "longest":
+            self.cs = ContextStore(max_n=max_n, min_n=2)
+            self.toks = self.cs.toks
+            if use_ctx:
+                self.cs.extend(prompt)
+            else:
+                self.toks.extend(int(x) for x in prompt)
+        else:
+            self.ix = OccIndex(max_n=max_n)
+            self.toks = self.ix.toks
+            self.ix.extend(prompt)
+
+    # ---------------------------------------------------------------- proposing
+    def _klen(self, strong):
+        return self.k if (strong or self.kweak is None) else min(self.k, self.kweak)
+
+    def _pick(self, occ, n):
+        """which occurrence (end position) of the matched n-gram supplies the draft; None = do not use this order"""
+        a = self.anchor
+        if a is not None:
+            i = bisect.bisect_left(occ, a)
+            if i < len(occ):
+                w = None if n >= self.n_glob else (self.w2 if n >= 2 else self.w1)
+                if w is None or occ[i] - a < w:
+                    return occ[i]
+        if n >= self.n_glob or (n >= 2 and self.glob2):
+            return occ[-1]                                # as the baseline: most recent occurrence
+        return None
+
+    def propose(self, room=None):
+        """the draft for the next pass, at most `room` tokens (room = tokens that may still be drafted)"""
+        d, self.kind, self.pos = self._propose()
+        if room is not None:
+            d = d[:max(room, 0)]
+        self.last_len = len(d)
+        return d
+
+    def _propose(self):
+        toks, L = self.toks, len(self.toks)
+        if self.mode == "longest":
+            best, bn, kind, pos = [], 0, "none", None
+            if self.use_ctx:
+                for n in range(min(self.max_n, L), 1, -1):
+                    e = self.cs.idx[n].get(tuple(toks[L - n:]))
+                    if e is not None:
+                        best, bn, kind, pos = toks[e + 1:e + 1 + self._klen(n >= self.n_glob)], n, "ngram", e + 1
+                        break
+            if self.store is not None:
+                d, n, _, _ = self.store.draft(toks[-self.max_n:], self.k)
+                if n > bn and len(d):
+                    if self.kweak is not None and n < self.n_glob:
+                        d = d[:self.kweak]
+                    best, kind, pos = [int(x) for x in d], "store", None
+            return best, kind, pos
+        # ---- sync
+        if self.ptr is not None:
+            d = toks[self.ptr:self.ptr + self.k]
+            if d:
+                return d, "ptr", self.ptr
+            self.ptr = None
+        if self.expire is not None and self.anchor is not None and self.since > self.expire:
+            self.anchor = None
+        cn, cq = 0, None
+        for n in range(min(self.max_n, L), 0, -1):
+            occ = self.ix.occurrences(n)
+            if occ:
+                q = self._pick(occ, n)
+                if q is not None:
+                    cn, cq = n, q
+                    break
+        sd, sn = [], 0
+        if self.store is not None:
+            sd, sn, _, _ = self.store.draft(toks[-self.max_n:], self.k)
+            if sn < self.store_min_n or not len(sd):
+                sd, sn = [], 0
+        if cn and cn >= sn:
+            return toks[cq + 1:cq + 1 + self._klen(cn >= self.n_glob)], "ngram", cq + 1
+        if sn:
+            return [int(x) for x in sd[:self._klen(sn >= self.n_glob)]], "store", None
+        if self.anchor is not None and self.fallback == "ins":
+            p = self.anchor + 1 if (self.first == "rep" and self.since == 0) else self.anchor
+            return toks[p:p + self._klen(False)], ("rep" if p != self.anchor else "ins"), p
+        return [], "none", None
+
+    # ---------------------------------------------------------------- feedback from the verification pass
+    def accept(self, L, emitted):
+        """L = accepted draft tokens of the last proposal; emitted = draft[:L] + [the model's own token] (possibly cut
+        at EOS). Must be called once after every propose()."""
+        st = self.kinds.setdefault(self.kind, [0, 0, 0])
+        st[0] += 1; st[1] += self.last_len; st[2] += L
+        if self.mode == "sync":
+            n0 = len(self.toks)
+            y = emitted[L] if len(emitted) > L else None
+            p = self.pos
+            if p is not None and (L > 0 or self.kind == "ptr"):
+                nxt = p + L                                   # source position that faces the model's own token
+                if y is not None and nxt < n0 and self.toks[nxt] == y:
+                    self.ptr, self.anchor = nxt + 1, None     # still copying
+                else:
+                    self.ptr, self.anchor, self.since = None, nxt, 0
+            elif self.anchor is not None:
+                self.since += 1
+            self.ix.extend(emitted)
+        elif self.use_ctx:
+            self.cs.extend(emitted)
+        else:
+            self.toks.extend(int(x) for x in emitted)
+
+
+def replay(prompt, y, drafter, max_new=None):
+    """Replay of the real loop against the known greedy output y. Returns (passes, drafted positions, [L per pass]).
+    Emits exactly what decode() would: a pass with L accepted draft tokens emits min(L + 1, remaining) tokens."""
+    T = len(y)
+    max_new = T if max_new is None else max_new
+    t, passes, drafted, Ls = 0, 0, 0, []
+    while t < T:
+        d = drafter.propose(max_new - t - 1)
+        L = 0
+        while L < len(d) and t + L < T and d[L] == y[t + L]:
+            L += 1
+        adv = min(L + 1, T - t)
+        drafter.accept(L, y[t:t + adv])
+        t += adv; passes += 1; drafted += len(d); Ls.append(L)
+    return passes, drafted, Ls
+
+
+def decode(model, prompt, drafter, dev="cpu", eos=None, max_new=128):
+    """The real lossless loop with a drafter object (KV cache, one verification pass per step).
+    Returns (generated tokens, passes, drafted positions, seconds in the model, seconds in drafting, [L per pass])."""
+    import torch
+    from hf_compat import crop_cache
+    with torch.no_grad():
+        full = list(prompt)
+        cache, c = None, 0
+        gen, passes, drafted, tm, td, Ls = [], 0, 0, 0.0, 0.0, []
+        while len(gen) < max_new and (not gen or gen[-1] != eos):
+            t0 = time.perf_counter()
+            best = [int(x) for x in drafter.propose(max_new - len(gen) - 1)]
+            t1 = time.perf_counter()
+            tail = full[c:]
+            out = model(torch.tensor([tail + best], device=dev), past_key_values=cache, use_cache=True)
+            pred = out.logits[0, len(tail) - 1:].argmax(-1).tolist()
+            L = 0
+            while L < len(best) and pred[L] == best[L]:
+                L += 1
+            new = best[:L] + [pred[L]]
+            if eos in new:
+                new = new[:new.index(eos) + 1]
+            keep = c + len(tail) + min(L, len(new))
+            cache = crop_cache(out.past_key_values, c + len(tail) + len(best) - keep)
+            c = keep
+            full += new; gen += new
+            t2 = time.perf_counter()
+            drafter.accept(min(L, len(new)), new)
+            passes += 1; drafted += len(best); Ls.append(L)
+            t3 = time.perf_counter()
+            td += (t1 - t0) + (t3 - t2); tm += t2 - t1
+    return gen, passes, drafted, tm, td, Ls
