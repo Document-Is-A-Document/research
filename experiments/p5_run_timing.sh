@@ -21,8 +21,10 @@ dense() {  # dense MODEL k
   mv results/exp06_dense_engine_$1.json results/p5_dense_engine_$1_${TAG}_$2.json
   cp $KEEP/$1.json results/exp06_dense_engine_$1.json
 }
-ours() {   # ours k
-  $PY experiments/p5_trunk_cpu_inference.py ${TAG}_$1 "$LABEL" "${NAMES[@]}" > logs/p5_timing_${TAG}_$1.log 2>&1
+ours() {   # ours k [extra options]; the PyTorch token check is done in round a only
+  k=$1; shift
+  $PY experiments/p5_trunk_cpu_inference.py ${TAG}_$k "$LABEL" "${NAMES[@]}" "$@" > logs/p5_timing_${TAG}_$k.log 2>&1
+  grep -E "^50 .*(ref_exact|fast_exact)|PyTorch check" logs/p5_timing_${TAG}_$k.log | cut -c1-170
 }
 densefast() {  # densefast MODEL k
   $PY experiments/p5_dense_fast_engine.py $1 ${TAG}_$2 "$LABEL" > logs/p5_dense_fast_$1_${TAG}_$2.log 2>&1
@@ -34,7 +36,7 @@ dense 3M a
 ours a
 densefast 3M a
 densefast 1M a
-ours b
+ours b check=0 n200=0
 densefast 3M b
 densefast 1M b
 dense 1M a

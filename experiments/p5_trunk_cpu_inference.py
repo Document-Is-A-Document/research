@@ -1,7 +1,7 @@
 """Task p5: single-stream CPU decoding speed of the trunk + local models (implementations/trunk_infer.py) on the 06e
 protocol, several models INTERLEAVED in one session so that their timings can be compared.
 
-  python experiments/p5_trunk_cpu_inference.py OUT "machine label" NAME [NAME ...] [reps=3] [check=5]
+  python experiments/p5_trunk_cpu_inference.py OUT "machine label" NAME [NAME ...] [reps=3] [check=5] [n200=1]
 In : results/p5_ts_<NAME>.json, data/ckpt/p5_<NAME>.pt        Out: results/p5_cpu_inference_<OUT>.json
 Protocol (06e): one thread, greedy, KV cache, 100 new tokens after a 16-token prompt (the separator plus the first 15
 tokens of an evaluation story), the first 50 evaluation stories with >= 40 tokens, best of `reps`; the same with 200
@@ -34,7 +34,7 @@ from trunk_lm import TrunkHead  # noqa: E402
 
 OUT, machine = sys.argv[1], sys.argv[2]
 names = [a for a in sys.argv[3:] if "=" not in a]
-opts = dict(reps=3, check=5)
+opts = dict(reps=3, check=5, n200=1)
 opts.update({a.split("=")[0]: int(a.split("=")[1]) for a in sys.argv[3:] if "=" in a})
 torch.set_num_threads(1)
 inf = tc.info()
@@ -101,7 +101,7 @@ for name in names:
         del model
 
 outs = {}
-for nseq in (50, 200):
+for nseq in ((50, 200) if opts["n200"] else (50,)):
     best = {(n, c): 1e9 for n, c, _ in jobs}
     alls = {(n, c): [] for n, c, _ in jobs}
     for rep in range(opts["reps"]):
