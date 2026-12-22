@@ -15,10 +15,13 @@ done_run () { [ -f results/q1_$1.json ] && grep -q '"eval_seconds"' results/q1_$
 run () { name=$1; shift
          while pgrep -f "q1a_train.py $name " > /dev/null; do sleep 5; done          # a run started by an earlier copy of this script
          if ! done_run $name; then echo "$(date -u +%H:%M:%S) start $name"; $P experiments/q1a_train.py $name $C "$@" "$M" >> logs/q1_$name.log 2>&1; echo "$(date -u +%H:%M:%S) end $name"; fi
+         grep -q '"eval_clean"' results/q1_$name.json || $P experiments/q1g_rescore.py $name >> logs/q1_rescore.log 2>&1   # runs started before the contamination notice
          done_run $name && bash experiments/q1_commit.sh "Q1 run $name" results/q1_$name.json; }
-curve () { [ -f results/q1_curve_$1.json ] && return; done_run $1 || return; done_run $2 || return
-           $P experiments/q1b_curves.py $1 ref=$2 threads=2 > logs/q1_curve_$1.log 2>&1
-           bash experiments/q1_commit.sh "Q1 curve $1" results/q1_curve_$1.json; }
+# curves: every point on clean / strict / all evaluation stories (data contamination notice); a curve file written before the notice is redone
+curve () { [ -f results/q1_curve_$1.json ] && grep -q '"headline_subset"' results/q1_curve_$1.json && return; done_run $1 || return; done_run $2 || return
+           echo "$(date -u +%H:%M:%S) curve $1"
+           $P experiments/q1b_curves.py $1 ref=$2 threads=2 thetas=0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.01 > logs/q1_curve_$1.log 2>&1
+           bash experiments/q1_commit.sh "Q1 curve $1 (clean / strict / all)" results/q1_curve_$1.json; }
 if [ "$1" = "A" ]; then
   run ref_L1  L=1 exits=1                              # plain two-level reference, 1 layer
   # 6M-token check of the trigger features (compare with results/q1_mini_c.json: same configuration without them)
@@ -27,6 +30,8 @@ if [ "$1" = "A" ]; then
   curve g_is ref_L1
   run g_isS2E L=1 $G kv=static exit_layer=0 summ=2 cema=3   # static k/v + read-only cached summary + trigger features in the cheap exit
   curve g_isS2E ref_L1
+  run g_isEM  L=1 $G kv=static exit_layer=0 cema=3 cmlp=128   # static k/v + trigger features + a small MLP (d -> 128 -> d) in the cheap exit
+  curve g_isEM ref_L1
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
   run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
@@ -34,12 +39,12 @@ if [ "$1" = "A" ]; then
 else
   run ref_L0  L=0 exits=1                              # plain two-level reference, no core
   run g_isS   L=1 $G kv=static exit_layer=0 summ=1     # static k/v + cached summary of the last full state in the cheap exit
-  curve g_isS ref_L1
   # 6M-token check of a small MLP in the cheap exit on top of the trigger features (compare with results/q1_mini_e3.json)
   done_run mini_e3m || $P experiments/q1a_train.py mini_e3m d=128 L=1 tokens=6e6 n_held=5e5 dump=0 threads=2 $G cema=3 cmlp=128 "$M" > logs/q1_mini_e3m.log 2>&1
   run g_isE   L=1 $G kv=static exit_layer=0 cema=3     # static k/v + trigger features (exponential averages over the context)
   curve g_isE ref_L1
-  run g_L0E   L=0 $G cema=3                            # no core at all: "full" exit = plain zero-layer model, cheap exit = the same + trigger features
+  curve g_isS ref_L1
+  run g_L0EM  L=0 $G cema=3 cmlp=128                   # no core at all: "full" exit = plain zero-layer model, cheap exit = trigger features + small MLP
   run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
