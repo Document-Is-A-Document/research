@@ -36,7 +36,7 @@ TAIL, TOPK = (10 ** 9 if split == "store_all" else 16), 16
 src = "test" if split.startswith("test") else "store"
 batched = split != "test"
 FIELD = "human" if split == "store_human" else "gen"
-SAVE_PEN = split in ("test", "test_batched", "store")
+SAVE_PEN = split in ("test", "test_batched", "store") and os.environ.get("P10_NO_PEN", "0") != "1"
 
 G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
 docs = [{"prompt": x["prompt"], "gen": x[FIELD], "row": x["row"]} for x in G[src]]

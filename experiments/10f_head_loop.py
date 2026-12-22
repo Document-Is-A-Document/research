@@ -62,9 +62,13 @@ if "pen" in feat_names:
 
 # policies of the offline replay (boost tables, switch threshold) and its per-prompt pass counts
 spec = importlib.util.spec_from_file_location("pol", os.path.join(ROOT, "experiments", "10d_policies.py"))
-sys.argv = ["10d", tag, name]
+# with a shortlist tag the replay of that tag is used if it exists, otherwise the policy settings of the base head
+# are used and the comparison with the replay is skipped
+rtag = tag if os.path.exists(os.path.join(D, f"replay_{tag}_test.npz")) else tag.split("@")[0]
+HAVE_REPLAY = rtag == tag
+sys.argv = ["10d", rtag, name]
 pol = importlib.util.module_from_spec(spec); spec.loader.exec_module(pol)
-PJ = json.load(open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{tag}.json")))
+PJ = json.load(open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{rtag}.json")))
 Bc, Bs = pol.table(PJ["fused"]["bias_context"]), pol.table(PJ["fused"]["bias_store"])
 n_sw = PJ["switch"][str(K)]["n_chosen_on_val"] if str(K) in PJ["switch"] else PJ["switch"]["16"]["n_chosen_on_val"]
 rep = pol.Rep("test")
@@ -143,7 +147,7 @@ for i, it in enumerate(tests):
     if i % 10 == 0:
         print(i, {c: (acc[c]["passes"], round(acc[c]["tokens"] / acc[c]["wall"], 1)) for c in configs}, f"{time.time() - t_start:.0f}s", flush=True)
 
-R = {"model": name, "head": tag, "machine": machine, "threads": threads, "head_path": "numpy (folded)" if FAST else "pytorch", "k": K, "n_test": len(tests), "store_tokens": len(seq),
+R = {"model": name, "head": tag, "policy_settings_from": rtag, "machine": machine, "threads": threads, "head_path": "numpy (folded)" if FAST else "pytorch", "k": K, "n_test": len(tests), "store_tokens": len(seq),
      "switch_n": n_sw, "bias_context": PJ["fused"]["bias_context"], "bias_store": PJ["fused"]["bias_store"], "configs": {}}
 for c in configs:
     A = acc[c]
@@ -151,7 +155,7 @@ for c in configs:
          "tokens_per_pass": A["tokens"] / A["passes"], "target_seconds": A["tm"], "drafter_seconds": A["td"], "wall_seconds": A["wall"],
          "tok_per_s": A["tokens"] / A["wall"], "target_ms_per_pass": 1e3 * A["tm"] / A["passes"],
          "drafter_ms_per_pass": 1e3 * A["td"] / A["passes"]}
-    if drafters[c][1] is not None:
+    if drafters[c][1] is not None and HAVE_REPLAY:
         rp = replay_passes(drafters[c][1])
         e["replay_passes"] = int(sum(rp))
         e["prompts_with_pass_count_different_from_replay"] = int(sum(x != y for x, y in zip(rp, A["passes_per_prompt"])))
