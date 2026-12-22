@@ -1,0 +1,184 @@
+{
+ "dense": {
+  "p4_full_d128L8": {
+   "label": "B3 dense d=128 L=8",
+   "d": 128,
+   "L": 8,
+   "core_params": 1582336,
+   "total_params": 2647296,
+   "budget_tokens": 219996160,
+   "finished": false,
+   "lr": 0.003,
+   "madds_per_token": 2621440,
+   "madds_per_token_core": 1572864,
+   "madds_per_token_output": 1048576,
+   "madds_per_byte": 620772.3974182818,
+   "bytes_per_token": 4.222868173427581,
+   "train_seconds": null,
+   "resumed_at_steps": [
+    1221,
+    1221
+   ],
+   "curve": [
+    {
+     "tokens": 10002432,
+     "seconds": 1074.7651884555817,
+     "lr": 0.00299475486149583,
+     "bits_per_byte_excl_first_token": 0.8863852625470283,
+     "bits_per_byte_content": 0.8884798462722551,
+     "bits_per_byte_incl_end_of_story": 0.890575875323038,
+     "bits_per_token_content": 3.7519332655549356,
+     "top1_acc_exact_greedy_content": 0.4379305299176084,
+     "holdout_bits_per_token": 3.5729044235990575,
+     "train_bits": 3.846806752506547,
+     "final": null
+    }
+   ],
+   "speed": {}
+  }
+ },
+ "two_level": {
+  "esc64_prior": {
+   "label": "two-level 20M (w7's run, w7's container)",
+   "bpb": 0.7349336442631197,
+   "bpb_content": 0.7369522938369896,
+   "bpb_incl_eos": 0.738298006569806,
+   "top1": 0.4983594840394399,
+   "madds_per_token": 497610.0476562347,
+   "madds_per_byte": 117836.98359031155,
+   "tail_rate_teacher_forced": 0.0916233517229411,
+   "speed": {
+    "06e/exact_greedy_tail_on_demand": [
+     [
+      10727.44313018196,
+      40335.18616948417
+     ],
+     [
+      9787.008179200979,
+      36799.15075379568
+     ]
+    ],
+    "06e/always_tail": [
+     [
+      3002.914996851804,
+      11290.960388162785
+     ],
+     [
+      2245.914325527444,
+      8444.63786398319
+     ]
+    ],
+    "06e/head_only_never_tail": [
+     [
+      12770.150425167476,
+      48033.643809224945
+     ],
+     [
+      11555.982487998748,
+      43466.67253035849
+     ]
+    ],
+    "06e200/exact_greedy_tail_on_demand": [
+     [
+      10648.49090236837,
+      40303.47321637405
+     ],
+     [
+      9840.808566017273,
+      37246.47634151878
+     ]
+    ],
+    "06e200/always_tail": [
+     [
+      2784.787321465558,
+      10540.141533014988
+     ],
+     [
+      2666.3206063372795,
+      10091.75686292597
+     ]
+    ],
+    "06e200/head_only_never_tail": [
+     [
+      14786.715684717732,
+      56005.424991652646
+     ],
+     [
+      11844.192530145236,
+      44860.471417551584
+     ]
+    ]
+   }
+  },
+  "esc64_prior_40M": {
+   "label": "two-level 40M (w7's run, w7's container)",
+   "bpb": 0.7010382470236066,
+   "bpb_content": 0.7030290572604968,
+   "bpb_incl_eos": 0.7045219501468298,
+   "top1": 0.5116637026698483,
+   "madds_per_token": 502760.95966322103,
+   "madds_per_byte": 119056.7498239341,
+   "tail_rate_teacher_forced": 0.09653564421007257,
+   "speed": {
+    "06e/exact_greedy_tail_on_demand": [
+     [
+      12493.077523296099,
+      48200.79170038101
+     ]
+    ],
+    "06e/always_tail": [
+     [
+      3651.3979340855835,
+      14087.823509288999
+     ]
+    ],
+    "06e/head_only_never_tail": [
+     [
+      12849.093520454377,
+      49504.98751560663
+     ]
+    ],
+    "06e200/exact_greedy_tail_on_demand": [
+     [
+      11830.463593522682,
+      45462.697020368636
+     ]
+    ],
+    "06e200/always_tail": [
+     [
+      3842.3399786534014,
+      14765.536186968224
+     ]
+    ],
+    "06e200/head_only_never_tail": [
+     [
+      14590.454126968312,
+      56102.48468631221
+     ]
+    ]
+   }
+  }
+ },
+ "matched": [
+  {
+   "two_level": "esc64_prior",
+   "target_bpb": 0.7349336442631197,
+   "dense": "p4_full_d128L8",
+   "first_point_tokens": null,
+   "first_point_bpb": null,
+   "interpolated_crossing_tokens": null,
+   "dense_last_bpb": 0.8863852625470283,
+   "dense_last_tokens": 10002432
+  },
+  {
+   "two_level": "esc64_prior_40M",
+   "target_bpb": 0.7010382470236066,
+   "dense": "p4_full_d128L8",
+   "first_point_tokens": null,
+   "first_point_bpb": null,
+   "interpolated_crossing_tokens": null,
+   "dense_last_bpb": 0.8863852625470283,
+   "dense_last_tokens": 10002432
+  }
+ ]
+}
