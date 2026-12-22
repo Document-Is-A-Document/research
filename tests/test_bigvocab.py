@@ -414,3 +414,97 @@ def test_phrase_bpe_is_a_lossless_coarsening_and_truncation_equals_training(tmp_
     assert np.array_equal(a, b)
     lens = pt.token_byte_lengths(big, np.arange(V0))                     # "byte length" i for base token i
     assert int(lens[pt.encode_stream(big, stream, sep, np.uint32)].sum()) == int(stream.sum())
+
+
+# ------------------------------------------------------------------------- class-factored neural tail
+def _class_model(seed, order=4, V=60, d=64, L=2, T=32, m=6, C=8):
+    import class_tail as ct
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    train = np.minimum(_zipf(rng, V, 6000), V - 3).astype(np.uint16)
+    IDX = bv.build_index_n(train, V, order)
+    classes = ct.make_classes(np.bincount(train, minlength=V), C)
+    model = ct.ClassTailHead(V, d, L, T, m, IDX, classes).eval()
+    for n, p in model.named_parameters():
+        torch.nn.init.normal_(p, std=0.4)
+    return model, IDX, classes, rng
+
+
+def test_frequency_classes_partition_the_vocabulary():
+    import class_tail as ct
+    rng = np.random.default_rng(0)
+    for V, C in ((60, 8), (64, 8), (1000, 31), (7, 3)):
+        cnt = rng.integers(0, 50, size=V)
+        class_of, pos_of, members = ct.make_classes(cnt, C)
+        assert members.shape[0] <= C and members.shape[0] * members.shape[1] >= V
+        assert sorted(members[members >= 0].tolist()) == list(range(V))
+        assert (members[class_of, pos_of] == np.arange(V)).all()
+        flat = members[members >= 0]                                     # class order = decreasing count
+        assert (np.diff(cnt[flat]) <= 0).all()
+
+
+@pytest.mark.parametrize("V,C", [(60, 8), (64, 8)])
+def test_class_tail_model_is_a_proper_distribution(V, C):
+    model, IDX, classes, rng = _class_model(21, V=V, C=C)
+    x = torch.from_numpy(rng.integers(0, V, size=(2, 12)).astype(np.int64))
+    for bias in (-3.0, 3.0):
+        with torch.no_grad():
+            model.esc.bias.fill_(bias)
+        lp = model.full_distribution(x)
+        assert torch.isfinite(lp).all() and (lp.exp().sum(-1) - 1).abs().max() < 1e-6
+        for w in (0, 5, V - 1):                                          # logp (no V-sized tensor) agrees with it
+            with torch.no_grad():
+                got = model.logp(x, torch.full_like(x, w))["lp"].double()
+            assert torch.allclose(got, lp[..., w], atol=1e-4, rtol=1e-5)
+        g = model.greedy(x)
+        assert (g["exact_tok"] == lp.argmax(-1)).all()
+
+
+def test_class_tail_causality_and_gradients_reach_every_part():
+    model, IDX, classes, rng = _class_model(22, order=5)
+    V = model.V
+    x = torch.from_numpy(rng.integers(0, V, size=(2, 24)).astype(np.int64)); y = torch.roll(x, -1, 1)
+    t = 13
+    x2 = x.clone(); x2[:, t + 1:] = torch.from_numpy(rng.integers(0, V, size=(2, 24 - t - 1)).astype(np.int64))
+    y2 = torch.roll(x2, -1, 1); y2[:, :t + 1] = y[:, :t + 1]
+    with torch.no_grad():
+        a, b = model.logp(x, y), model.logp(x2, y2)
+        fa, fb = model.full_distribution(x), model.full_distribution(x2)
+    assert not torch.equal(a["lp"][:, t + 1:], b["lp"][:, t + 1:])
+    for k in ("lp", "cand", "lc", "lesc", "lp_cf"):
+        assert torch.equal(a[k][:, :t + 1], b[k][:, :t + 1]), k
+    assert torch.equal(fa[:, :t + 1], fb[:, :t + 1])
+    model.zero_grad()
+    (-model.logp(x, y)["lp"].mean()).backward()
+    for n, p in model.named_parameters():
+        assert p.grad is not None and torch.isfinite(p.grad).all() and p.grad.abs().sum() > 0, n
+
+
+@pytest.mark.parametrize("order", [4, 5])
+def test_class_tail_engine_matches_brute_force_greedy(order):
+    import class_tail as ct
+    model, IDX, classes, rng = _class_model(23, order=order)
+    V, T, m = model.V, 32, model.m
+    tot = np.zeros(3, dtype=np.int64)
+    for trial in range(8):
+        with torch.no_grad():
+            model.esc.bias.fill_([-12.0, 0.0, 4.0, 12.0][trial % 4])     # head always wins ... tail usually wins
+        W, heads, ew, eb, a, off, cw, cb = ct.load_class_tail(model.state_dict())
+        prompt = rng.integers(0, V, size=5).astype(np.int64)
+        out, stats = ct.generate_class_tail(prompt, T - 5, m, 0, *W, heads, ew, eb, a, off, *IDX, cw, cb, classes[0], classes[2])
+        tot += stats
+        ref = list(prompt); n_out = 0
+        with torch.no_grad():
+            for _ in range(T - 5):
+                g = model.greedy(torch.tensor([ref]))
+                ref.append(int(g["exact_tok"][0, -1])); n_out += int(g["tail_wins"][0, -1])
+        assert list(out) == ref and stats[2] == n_out
+        out2, st2 = ct.generate_class_tail(prompt, T - 5, m, 2, *W, heads, ew, eb, a, off, *IDX, cw, cb, classes[0], classes[2])
+        ref2 = list(prompt)
+        with torch.no_grad():
+            for _ in range(T - 5):
+                ref2.append(int(model.greedy(torch.tensor([ref2]))["head_tok"][0, -1]))
+        assert list(out2) == ref2 and st2.sum() == 0
+    n = 8 * (T - 5)
+    assert 0 < tot[0] < n and 0 < tot[2] < n                             # both branches exercised
+    assert tot[1] < tot[0] * model.members.shape[0]                      # the bound prunes: not every class is opened

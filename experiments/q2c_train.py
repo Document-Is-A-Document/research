@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 RUN = sys.argv[1]
 A = dict(tok="w8k", tail="count", d=128, L=2, m=64, order=4, T=128, tokens=4e7, seed=0, lr=3e-3, bs=64, threads=2, prior=1,
-         eval_only=0, tailK=129, save_every=250, die_at=-1, machine="unlabelled")
+         eval_only=0, tailK=129, save_every=250, die_at=-1, C=0, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -38,8 +38,8 @@ from escape_lm import Head  # noqa: E402
 from escape_tail_lm import tail_q  # noqa: E402
 
 d, L, T, BS, M_, ORDER = int(A["d"]), int(A["L"]), int(A["T"]), int(A["bs"]), int(A["m"]), int(A["order"])
-COUNT = A["tail"] == "count"
-assert A["tail"] in ("count", "neural") and (COUNT or ORDER == 4)
+COUNT, CLASS = A["tail"] == "count", A["tail"] == "class"
+assert A["tail"] in ("count", "neural", "class") and (COUNT or CLASS or ORDER == 4)
 torch.set_num_threads(int(A["threads"]))
 numba.set_num_threads(min(int(A["threads"]), numba.config.NUMBA_NUM_THREADS))
 torch.manual_seed(int(A["seed"])); np.random.seed(int(A["seed"]))
@@ -55,6 +55,11 @@ assert TAB[5].shape[1] >= min(M_ + 1, V), "tailK must be at least m + 1"
 index_bytes = bv.index_nbytes(IDX)
 if COUNT:
     model = bv.TailHeadN(V, d, L, T, M_, IDX, TAB, prior=bool(int(A["prior"])))
+elif CLASS:                                                 # class-factored neural tail (implementations/class_tail.py)
+    import class_tail as ct
+    NC = int(A["C"]) or 1 << int(math.ceil(math.log2(math.sqrt(V))))     # default: the power of two >= sqrt(V)
+    classes = ct.make_classes(np.bincount(qc.stream(A["tok"], "index", mmap=True), minlength=V), NC)
+    model = ct.ClassTailHead(V, d, L, T, M_, IDX, classes, prior=bool(int(A["prior"])))
 else:
     model = Head(V, d, L, T, M_, bv.as_ref_layout(IDX), 0, bool(int(A["prior"])))
 core_named = [(n, p) for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n]
@@ -85,6 +90,8 @@ def tail_const(x, y, cand, in_sl, rowptr, col, val, bow, p1):
 
 def train_loss(x, y):
     """mean negative log P(y) (nats). Count tail: the gradient comes from the head only (the tail term is constant)."""
+    if CLASS:
+        return -model.logp(x, y)["lp"].mean()
     if not COUNT:
         return -model.logp(x, y)[0].mean()
     head, cand = model.head(x)
@@ -101,6 +108,9 @@ def logp(x, y):
     if COUNT:
         r = model.logp(x, y)
         return r["lp"], r["exact_tok"], r["head_tok"], r["in_sl"].float(), r["pesc"], (r["lesc"] > r["lc"].max(-1)[0]).float(), r["tail_wins"].float()
+    if CLASS:                                               # "needs tail" = the class probabilities must be computed
+        r, g_ = model.logp(x, y), model.greedy(x)
+        return r["lp"], g_["exact_tok"], g_["head_tok"], r["in_sl"].float(), r["pesc"], g_["need"].float(), g_["tail_wins"].float()
     lp, in_sl, pesc, ht, et, need = model.logp(x, y)
     return lp, et, ht, in_sl.float(), pesc, need.float(), (et != ht).float()
 
@@ -119,7 +129,7 @@ def evaluate(arr, limit=0):
     if covered < n:                                         # tail: one more window, only the uncovered positions scored
         starts.append(n - T); lo_of[n - T] = covered - (n - T)
     outs = [np.zeros(n) for _ in range(7)]
-    EB = 128 if COUNT else max(8, 128 * 8192 // V)          # the neural tail forms [windows, T, V] tensors
+    EB = 128 if (COUNT or CLASS) else max(8, 128 * 8192 // V)   # the neural tail forms [windows, T, V] tensors
     for b in range(0, len(starts), EB):
         st = starts[b:b + EB]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
@@ -160,6 +170,9 @@ n_total = sum(p.numel() for p in model.parameters() if p.requires_grad)
 R = {"name": RUN, "args": A, "vocab": V, "tokenizer_kind": MT["kind"], "bytes_per_content_token_eval": BPT,
      "core_params": int(n_core), "total_trainable_params": int(n_total), "embedding_params": int(V * d + T * d),
      "shortlist_index_bytes": int(index_bytes), "tail_table_bytes": int(sum(a.nbytes for a in TAB)) if COUNT else 0,
+     "tail_note": {"count": "Kneser-Ney bigram table, no vocabulary-sized product",
+                   "neural": "softmax over the rest of the vocabulary (V x d product)",
+                   "class": "class-factored softmax mixed with the head (C x d + S x d per opened class)"}[A["tail"]],
      "index_tokens": MT["index"]["tokens_incl_separators"], "index_utf8_bytes": MT["index"]["utf8_bytes_story_text"],
      "gradient_train_tokens_available": int(len(train_t)), "gradient_utf8_bytes_available": MT["grad"]["utf8_bytes_story_text"],
      "steps": steps, "threads": torch.get_num_threads(),
@@ -237,8 +250,14 @@ R["machine"] = A["machine"]
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_length"] = model.off.tolist()
 t1 = time.time()
 E = evaluate(ev)
-E["madds_per_token_exact_greedy"] = (L * 12 * d * d + (M_ + 1) * d
-                                     + (0 if COUNT else E["frac_positions_p_escape_exceeds_best_candidate"] * V * d))
+if CLASS:                                                   # + S x d per opened class: counted by the engine (q2d)
+    R["classes"], R["class_size"] = int(model.members.shape[0]), int(model.members.shape[1])
+    E["madds_per_token_exact_greedy"] = (L * 12 * d * d + (M_ + 1) * d
+                                         + E["frac_positions_p_escape_exceeds_best_candidate"] * R["classes"] * d)
+    E["note_madds"] = "excludes the S x d of each opened class (free-running count in the decoding benchmark)"
+else:
+    E["madds_per_token_exact_greedy"] = (L * 12 * d * d + (M_ + 1) * d
+                                         + (0 if COUNT else E["frac_positions_p_escape_exceeds_best_candidate"] * V * d))
 E["madds_per_byte_exact_greedy"] = E["madds_per_token_exact_greedy"] / E["bytes_per_content_token"]
 R["eval"] = E; R["eval_seconds"] = time.time() - t1
 print("eval", E, flush=True)
