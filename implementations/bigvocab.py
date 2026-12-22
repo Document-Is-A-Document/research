@@ -609,3 +609,30 @@ def load_kn(path, mmap=True):
         if n > 1:
             kn.C[n], kn.T[n], kn.U[n] = ld(f"C{n}.npy"), ld(f"T{n}.npy"), ld(f"U{n}.npy")
     return kn
+
+
+@njit(cache=True)
+def head_cost_probe(toks, m, mode, emb, ck, nt, ls, bounds, uni, uls, rowptr, col, val, bow, p1, top):
+    """Timing probe for everything in a decoding step that is NOT the core network, replayed over a token sequence:
+    mode 0: the index lookups (cands_n);  mode 1: + the m candidate products with a fixed vector (the embedding rows
+    are fetched);  mode 2: + the count mass of the list under the bigram tail table at EVERY position (in decoding it
+    is needed only where P(ESC) exceeds the best candidate). Returns a checksum (so that nothing is optimised away)."""
+    d = emb.shape[1]
+    S = 4
+    while S < 4 * m:
+        S *= 2
+    hk = np.zeros(S, dtype=np.int64); hs = np.full(S, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    h = np.full(d, np.float32(0.01), dtype=np.float32)
+    acc = 0.0
+    for t in range(len(toks) - 1):
+        cands_n(toks, t, m, ck, nt, ls, bounds, uni, uls, hk, hs, t, cand, feat, lev)
+        acc += cand[0] + feat[m - 1]
+        if mode >= 1:
+            for i in range(m):
+                acc += np.dot(emb[cand[i]], h)
+        if mode >= 2:
+            c = toks[t]
+            for i in range(m):
+                acc += tail_q(c, cand[i], rowptr, col, val, bow, p1)
+    return acc

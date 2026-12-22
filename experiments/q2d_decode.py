@@ -169,6 +169,20 @@ for run in RUNS:
         rr["engine_tokens_equal_pytorch_exact_greedy"] = float(agree.float().mean())
         rr["engine_tokens_checked"] = int(agree.numel())
         del model
+    if m_["count"]:                                                    # what the tables cost per token, without the core
+        seqs_ = [np.ascontiguousarray(r[0]) for r in ex]
+        emb_ = np.ascontiguousarray(m_["state"]["lm.emb.weight"].numpy())
+        probe = {}
+        for mode, nm in ((0, "index_lookups"), (1, "lookups_and_candidate_rows"), (2, "lookups_rows_and_tail_mass_every_token")):
+            bv.head_cost_probe(seqs_[0], m_["m"], mode, emb_, *m_["IDX"], *m_["TAB"])
+            best = 1e9
+            for _ in range(5):
+                t0 = time.perf_counter()
+                for sq in seqs_:
+                    bv.head_cost_probe(sq, m_["m"], mode, emb_, *m_["IDX"], *m_["TAB"])
+                best = min(best, time.perf_counter() - t0)
+            probe[nm + "_microseconds_per_token"] = 1e6 * best / sum(len(sq) - 1 for sq in seqs_)
+        rr["non_core_cost_probe"] = probe
     dec = qc.decoder(m_["tok"])
     rr["sample_continuation"] = dec(ex[0][0][:PROMPT]) + " || " + dec(ex[0][0][PROMPT:])
     # how repetitive the greedy text is, measured on the text (words), not on tokens: share of distinct word 4-grams
