@@ -12,52 +12,52 @@
   "50": {
    "exact_greedy_tail_on_demand": {
     "sequences": 50,
-    "seconds_best_of_3": 0.4660942909995356,
-    "new_tokens_per_s": 10727.44313018196,
+    "seconds_best_of_3": 0.510881355001402,
+    "new_tokens_per_s": 9787.008179200979,
     "generated_utf8_bytes": 18800,
-    "generated_bytes_per_s": 40335.18616948417,
+    "generated_bytes_per_s": 36799.15075379568,
     "tail_evaluations_per_new_token": 0.0522
    },
    "always_tail": {
     "sequences": 50,
-    "seconds_best_of_3": 1.6650487960005194,
-    "new_tokens_per_s": 3002.914996851804,
+    "seconds_best_of_3": 2.2262647970001126,
+    "new_tokens_per_s": 2245.914325527444,
     "generated_utf8_bytes": 18800,
-    "generated_bytes_per_s": 11290.960388162785,
+    "generated_bytes_per_s": 8444.63786398319,
     "tail_evaluations_per_new_token": 1.0
    },
    "head_only_never_tail": {
     "sequences": 50,
-    "seconds_best_of_3": 0.39153806600006646,
-    "new_tokens_per_s": 12770.150425167476,
+    "seconds_best_of_3": 0.4326763219996792,
+    "new_tokens_per_s": 11555.982487998748,
     "generated_utf8_bytes": 18807,
-    "generated_bytes_per_s": 48033.643809224945,
+    "generated_bytes_per_s": 43466.67253035849,
     "tail_evaluations_per_new_token": 0.0
    }
   },
   "200": {
    "exact_greedy_tail_on_demand": {
     "sequences": 200,
-    "seconds_best_of_3": 1.8782004119993871,
-    "new_tokens_per_s": 10648.49090236837,
+    "seconds_best_of_3": 2.0323533240007237,
+    "new_tokens_per_s": 9840.808566017273,
     "generated_utf8_bytes": 75698,
-    "generated_bytes_per_s": 40303.47321637405,
+    "generated_bytes_per_s": 37246.47634151878,
     "tail_evaluations_per_new_token": 0.04785
    },
    "always_tail": {
     "sequences": 200,
-    "seconds_best_of_3": 7.181876994999584,
-    "new_tokens_per_s": 2784.787321465558,
+    "seconds_best_of_3": 7.500973420999799,
+    "new_tokens_per_s": 2666.3206063372795,
     "generated_utf8_bytes": 75698,
-    "generated_bytes_per_s": 10540.141533014988,
+    "generated_bytes_per_s": 10091.75686292597,
     "tail_evaluations_per_new_token": 1.0
    },
    "head_only_never_tail": {
     "sequences": 200,
-    "seconds_best_of_3": 1.3525653990000137,
-    "new_tokens_per_s": 14786.715684717732,
+    "seconds_best_of_3": 1.6885912609996012,
+    "new_tokens_per_s": 11844.192530145236,
     "generated_utf8_bytes": 75751,
-    "generated_bytes_per_s": 56005.424991652646,
+    "generated_bytes_per_s": 44860.471417551584,
     "tail_evaluations_per_new_token": 0.0
    }
   }
