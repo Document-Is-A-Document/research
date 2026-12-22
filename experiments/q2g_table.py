@@ -14,6 +14,21 @@ kns = {os.path.basename(p)[len("expq2_kn_"):-5]: ld(p) for p in glob.glob(os.pat
 runs = {os.path.basename(p)[len("expq2_run_"):-5]: ld(p) for p in glob.glob(os.path.join(R, "expq2_run_*.json"))}
 decs = {o: ld(os.path.join(R, f"expq2_decode_{o}.json")) for o in sys.argv[1:]}
 order = sorted((n for n in toks if "eval" in toks[n]), key=lambda n: (toks[n]["kind"] != "ref", toks[n]["kind"], toks[n]["vocab"]))
+# evaluation stories that are verbatim copies of an index-text story (results/expq2_eval_duplicates.json) and the
+# per-story bits of each run (q2i_per_story.py): bits/byte on the copies and on the other stories
+dupf = os.path.join(R, "expq2_eval_duplicates.json")
+DUP = ld(dupf)["copy_of_index_text_story"] if os.path.exists(dupf) else None
+
+
+def split(run):
+    pth = os.path.join(R, f"expq2_perstory_{run}.json")
+    if DUP is None or not os.path.exists(pth):
+        return None, None
+    P = ld(pth)
+    num = [0.0, 0.0]; den = [0.0, 0.0]
+    for b, nb, dflag in zip(P["story_bits"], P["story_bytes"], DUP):
+        num[int(dflag)] += b; den[int(dflag)] += nb
+    return num[0] / den[0], num[1] / den[1]
 S = {"tokenizers": {}, "runs": {}}
 f = lambda v, n=3: "-" if v is None else f"{v:.{n}f}"
 
@@ -38,7 +53,7 @@ for n in order:
           f"{f(row['kn5_bits_per_byte_content'])} | {f(row['kn5_bits_per_token_content'], 2)} | {f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {row['eval_tokens_unseen_in_index_text']} |")
 
 print("\n### Two-level models\n")
-hdr = ["run", "tokenizer", "V", "tail", "m", "index order", "T", "gradient tokens", "bytes/token", "bits/byte (all story tokens)", "incl. end marker",
+hdr = ["run", "tokenizer", "V", "tail", "m", "index order", "T", "gradient tokens", "bytes/token", "bits/byte (all story tokens)", "stories that are NOT copies", "copies", "incl. end marker",
        "bits/token", "top-1 (token)", "top-1 (byte-weighted)", "true token in list", "mean P(ESC)", "P(ESC) > best candidate", "exact token from tail",
        "bits/byte from list / tail positions", "index GB", "madds/token", "madds/byte", "train s"]
 print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
@@ -61,9 +76,11 @@ for n in sorted(runs, key=lambda n: (order.index(runs[n]["args"]["tok"]) if runs
            "index_bytes": r["shortlist_index_bytes"], "tail_table_bytes": r["tail_table_bytes"], "madds_per_token": e["madds_per_token_exact_greedy"],
            "madds_per_byte": e["madds_per_byte_exact_greedy"], "train_seconds": r.get("train_seconds"), "threads": r["threads"],
            "gradient_passes": r["gradient_passes_over_the_gradient_text"]}
+    row["bits_per_byte_not_copies"], row["bits_per_byte_copies"] = split(n)
+    row["layers"] = int(a["L"])
     S["runs"][n] = row
     print(f"| {n} | {row['tok']} | {row['vocab']:,} | {row['tail']} | {row['m']} | {row['order']} | {row['T']} | {row['gradient_tokens'] / 1e6:.0f}M | {f(row['bytes_per_token'], 2)} | "
-          f"**{f(row['bits_per_byte_content'], 4)}** | {f(row['bits_per_byte_incl_end_of_story'], 4)} | {f(row['bits_per_token_content'])} | {100 * row['top1_token']:.1f}% | "
+          f"{f(row['bits_per_byte_content'], 4)} | **{f(row['bits_per_byte_not_copies'], 4)}** | {f(row['bits_per_byte_copies'], 4)} | {f(row['bits_per_byte_incl_end_of_story'], 4)} | {f(row['bits_per_token_content'])} | {100 * row['top1_token']:.1f}% | "
           f"{100 * row['top1_byte_weighted']:.1f}% | {100 * row['true_token_in_list']:.1f}% | {f(row['mean_p_escape'])} | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | "
           f"{100 * row['frac_exact_token_from_tail']:.2f}% | {f(row['bits_per_byte_from_list_positions'])} / {f(row['bits_per_byte_from_tail_positions'])} | "
           f"{row['index_bytes'] / 1e9:.2f} | {row['madds_per_token'] / 1e3:.0f}k | {row['madds_per_byte'] / 1e3:.1f}k | {f(row['train_seconds'], 0)} |")

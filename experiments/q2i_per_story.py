@@ -55,15 +55,23 @@ V, SEP = MT["vocab"], MT["sep_id"]
 IDX = bv.load_index(qc.index_dir(tok, order))
 if a["tail"] == "count":
     model = bv.TailHeadN(V, d, L, T, m, IDX, bv.load_tail(qc.tail_dir(tok, int(a.get("tailK", 129))))).eval()
-    lp_of = lambda x, y: model.logp(x, y)["lp"]
+
+    def lp_of(x, y):
+        r = model.logp(x, y)
+        return r["lp"], r["in_sl"]
 elif a["tail"] == "class":
     import class_tail as ct
     NC = int(a.get("C", 0)) or 1 << int(math.ceil(math.log2(math.sqrt(V))))
     model = ct.ClassTailHead(V, d, L, T, m, IDX, ct.make_classes(np.bincount(qc.stream(tok, "index", mmap=True), minlength=V), NC)).eval()
-    lp_of = lambda x, y: model.logp(x, y)["lp"]
+
+    def lp_of(x, y):
+        r = model.logp(x, y)
+        return r["lp"], r["in_sl"]
 else:
     model = Head(V, d, L, T, m, bv.as_ref_layout(IDX), 0, True).eval()
-    lp_of = lambda x, y: model.logp(x, y)[0]
+    def lp_of(x, y):
+        r = model.logp(x, y)
+        return r[0], r[1]
 model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q2_{RUN}.pt"), map_location="cpu"))
 ev = qc.stream(tok, "eval").astype(np.int64)
 toklen = qc.toklen(tok).astype(np.int64)
@@ -75,15 +83,16 @@ covered = starts[-1] + T
 lo_of = {s: (0 if s == 0 else half) for s in starts}
 if covered < n:
     starts.append(n - T); lo_of[n - T] = covered - (n - T)
-lp = np.zeros(n)
+lp = np.zeros(n); inl = np.zeros(n, dtype=bool)
 EB = 128 if a["tail"] != "neural" else max(8, 128 * 8192 // V)
 with torch.no_grad():
     for b in range(0, len(starts), EB):
         st = starts[b:b + EB]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
-        r = lp_of(x, y).double().numpy()
+        r, q = lp_of(x, y)
+        r, q = r.double().numpy(), q.numpy()
         for i, s in enumerate(st):
-            lp[s + lo_of[s]:s + T] = r[i, lo_of[s]:]
+            lp[s + lo_of[s]:s + T] = r[i, lo_of[s]:]; inl[s + lo_of[s]:s + T] = q[i, lo_of[s]:]
 tg = ev[1:]
 bits = -lp / math.log(2)
 story = np.cumsum(ev[:-1] == SEP) - 1                         # story index of every target (the marker ends its story)
@@ -91,7 +100,11 @@ ns = int(story.max()) + 1
 cont = tg != SEP
 R = {"run": RUN, "stories": ns, "story_bits": np.bincount(story[cont], weights=bits[cont], minlength=ns).tolist(),
      "story_bytes": np.bincount(story[cont], weights=toklen[tg[cont]], minlength=ns).astype(np.int64).tolist(),
-     "end_marker_bits": bits[~cont].tolist()}
+     "end_marker_bits": bits[~cont].tolist(),
+     # the same, restricted to the positions whose true token is OUTSIDE the shortlist, and token counts
+     "story_bits_tail_positions": np.bincount(story[cont & ~inl], weights=bits[cont & ~inl], minlength=ns).tolist(),
+     "story_tokens": np.bincount(story[cont], minlength=ns).tolist(),
+     "story_tokens_tail_positions": np.bincount(story[cont & ~inl], minlength=ns).tolist()}
 R["bits_per_byte_content"] = float(sum(R["story_bits"]) / sum(R["story_bytes"]))
 assert abs(R["bits_per_byte_content"] - meta["eval"]["bits_per_byte_content"]) < 1e-6, (R["bits_per_byte_content"], meta["eval"]["bits_per_byte_content"])
 print(RUN, ns, "stories", R["bits_per_byte_content"], flush=True)
