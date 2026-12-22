@@ -21,6 +21,26 @@ Code: `implementations/trunk_lm.py` (model), `implementations/trunk_infer.py` (c
 
 K=0 equals `Head` bit for bit; every K starts as the tiny model (P=0); training loss and its gradients equal `Head.logp`; the distribution sums to 1 over the vocabulary; **causality**: changing every token after position t leaves the trunk states of complete blocks, the injected vectors, the hidden states and the whole distribution at positions ≤ t unchanged (K=1,2,4,8, with whole and ragged windows), and the injection does react to a token K positions back; **compiled decoding**: both engines reproduce the PyTorch model's exact greedy tokens (K=1,2,4,8; prompts of 1, 5, 8 tokens; escape firing almost always / almost never; with and without the int8 tail screen), their teacher-forced hidden states match PyTorch at every position and differ from the trunk-less pass from the first complete block on; K=0 engines return the tokens of `generate_escape`; re-decoding from any prefix of a greedy continuation continues identically.
 
+## How the trunk's vector has to enter the local decoder (found the hard way; costs nothing at decoding)
+
+The first design added `P_r·G` directly (P zero at the start), with the trunk trained at the local model's learning rate 3e-3 or at 1e-3 / 5e-4, and the trunk reading E with gradient. **All five such runs were worse than the model without a trunk** and were stopped (their curves and step-499 checkpoints are kept: `results/p5_ts_*_aborted.json`). Cause, measured on the step-499 checkpoints (`results/p5_diag_lr_failure.json`): Adam moves every entry of the zero-initialised P by about one learning rate per step whatever the gradient's size, so the injected vector reached rms 1.62 (K=4, 3e-3) against 0.031 for a token embedding and carried no information (dev bits/token 3.994 as trained, 3.995 with the injection zeroed, 3.994 with the trunk states of another window).
+
+Pilots, first 1,000 steps of the 40M-token schedule, identical batches (seed 0, 32 windows of 256 tokens), running training loss in bits/token at steps 250 / 500 / 750 / 1000 and dev loss (first 100k dev tokens) at step 1000:
+
+| Variant (K=4, D=256, 4 layers) | 250 | 500 | 750 | 1000 | dev @1000 |
+|---|---|---|---|---|---|
+| no trunk, T=256 (`tinyT256_40M`) | 4.078 | 3.820 | 3.652 | 3.548 | 3.677 |
+| P zero-init, scale 1, trunk lr 3e-3 (stopped) | 4.214 | 4.176 | – | – | – |
+| same, trunk lr 1e-3 (stopped at 1,250) | 4.157 | 4.063 | 3.973 | 3.895 | 4.063 |
+| same, trunk lr 5e-4 (stopped) | 4.142 | 4.025 | – | – | – |
+| **A: fixed scale 1/16 on the injection, trunk reads E without gradient, trunk lr 1e-3** | 4.082 | 3.814 | 3.636 | 3.528 | **3.645** |
+| B: learned scalar gate (starts at 0) on a normally initialised P, otherwise as A | 4.072 | 3.814 | 3.647 | 3.545 | 3.676 |
+| C: as A with trunk lr 3e-3 (stopped) | 4.137 | 3.890 | – | – | – |
+| D: as A + trunk-only auxiliary loss (weight 0.5; training only) | 4.077 | 3.815 | 3.635 | 3.525 | 3.643 |
+| E: as A with scale 1/4 (stopped) | 4.135 | 3.926 | – | – | – |
+
+Variant A is used for every trunk run below (`inj_scale=0.0625 detach_in=1 lr_trunk=1e-3`; the local decoder keeps lr 3e-3 as in 06d). With Adam, the fixed scale is the same as a 16 times smaller learning rate for P alone. The auxiliary loss (D) changed nothing measurable in 1,000 steps and was not used. Not tested: scale 1/16 with gradient into E; scales below 1/16. These choices were made on training loss and the dev slice (the last 400k tokens of the train stream, in neither the index nor the gradient data), never on the evaluation set.
+
 ## Results
 
 (filled in below as runs finish)
