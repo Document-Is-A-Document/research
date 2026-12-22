@@ -20,8 +20,10 @@ Use:  W = load_sparse(model)                      # or load_sparse(model, quant=
 import math
 import numpy as np
 from numba import njit
-from sparse_stream_lm import _topk, _read_one, _axpy_rows, _scores, _softmax, _mix, _affine
-from tiny_infer_fast import _cands_fast, _argmax, _tail_wins
+from sparse_stream_lm import _topk, _read_one, _read_scores, _axpy_rows, _scores, _softmax, _mix, _affine
+from tiny_infer_fast import _cands_fast, _argmax, _tail_wins, _dot, _full_logits, _tail_screened, NO_SCREEN, prepare_screen
+
+N_CORE = 27          # number of leading entries of a load_sparse tuple that describe the core (the rest is the head)
 
 _F0 = np.float32(0.0)
 _NEG = np.float32(-1e30)
@@ -148,8 +150,9 @@ def _alloc(L, H, T, d, da, dff, k, ka, kh, kf):
 
 @njit
 def reads_sparse(toks, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
-                 W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off):
-    """final sparse read of every position of toks: (FI [n, kf] int32, FV [n, kf]) (for tests and for scoring)."""
+                 W2, s2, b2, lnfw, lnfb):
+    """final sparse read of every position of toks: (FI [n, kf] int32, FV [n, kf]) (for tests and for scoring).
+    Arguments: the core part of a load_sparse tuple, W[:N_CORE]."""
     L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
     Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
         L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh, kf)
@@ -239,6 +242,69 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict, emb, 
     return toks, tails
 
 
+@njit
+def generate_sparse_lowrank(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm,
+                            Wo, so, ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb,
+                            Wout, sWout, lnow, lnob, Eout, EoutT, esc_w, esc_b, a_, off,
+                            ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
+    """As generate_sparse, for head='lowrank': the final read's kf rows of Wout (de floats each) are summed and
+    normalised into a dense de-vector h, and the two-level head is the dense one of tiny_infer_fast: (m + 1) * de
+    multiply-adds for the candidates and the escape, the V x de product only when the escape can win (Qt, sw, cw:
+    tiny_infer_fast.prepare_screen(Eout) for the int8-screened product, or *NO_SCREEN)."""
+    L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
+    V, de = Eout.shape
+    P = len(prompt)
+    toks = np.zeros(P + n_new, dtype=np.int64)
+    toks[:P] = prompt
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh, kf)
+    fi = np.zeros(kf, dtype=np.int32); fv = np.zeros(kf, dtype=np.float32)
+    hraw = np.zeros(de, dtype=np.float32); hf = np.zeros(de, dtype=np.float32)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    z = np.zeros(V, dtype=np.float32); w64 = np.zeros(V, dtype=np.float64); ep = np.zeros(V, dtype=np.float32)
+    stats = np.zeros(3, dtype=np.int64)
+    screen = Qt.shape[1] == V
+    cwmax = _F0
+    for i in range(cw.shape[0]):
+        if cw[i] > cwmax:
+            cwmax = cw[i]
+    tails = 0
+    for t in range(P + n_new - 1):
+        step_sparse(toks, t, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    ih, vh, vq, fi, fv)
+        if t < P - 1 or tail_mode == 3:
+            continue
+        for i in range(de):
+            hraw[i] = _F0
+        _rows(Wout, sWout, fi, fv, kf, hraw, vq)
+        _read_scores(hraw, lnow, lnob, hf)                    # LayerNorm with gain and bias
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        best, bv = cand[0], _NEG
+        for c in range(m):
+            v = _dot(Eout[cand[c]], hf) + a_ * feat[c] + off[lev[c]]
+            if v > bv:
+                bv, best = v, cand[c]
+        e = _dot(esc_w, hf) + esc_b
+        if (e > bv and tail_mode == 0) or tail_mode == 1:
+            tails += 1
+            if screen:
+                win, tb = _tail_screened(Eout, EoutT, Qt, sw, cw, cwmax, hf, z, ep, cand, m, e, bv, w64, stats, False)
+                if win:
+                    best = tb
+            else:
+                _full_logits(EoutT, hf, z)
+                for c in range(m):
+                    z[cand[c]] = _NEG
+                tb = _argmax(z)
+                if _tail_wins(z, e, bv, z[tb], w64, stats, False):
+                    best = tb
+        toks[t + 1] = best
+    return toks, tails
+
+
 # ------------------------------------------------------------------------------------------ preparation
 def _quant_rows(W):
     """per-row int8 quantisation: (Q int8, s float32) with W ~ s[:, None] * Q, s = max|row| / 127."""
@@ -250,16 +316,19 @@ def _quant_rows(W):
 
 
 def load_sparse(model, quant=None):
-    """SparseHead (head='direct') -> the weight arguments of generate_sparse / reads_sparse, in order.
-    quant=None: float32 rows. quant='int8': every row-gathered matrix (Wqk, Wo, W1, W2, ET) as int8 rows with a
-    float32 scale per row; embeddings, LayerNorm parameters, biases and the escape vector stay float32."""
-    assert model.head == "direct"
+    """SparseHead -> the weight arguments of the engine, in order: W[:N_CORE] the core (reads_sparse takes these),
+    then the head: for head='direct' the arguments of generate_sparse, for head='lowrank' those of
+    generate_sparse_lowrank (without the screen: append *prepare_screen(W[N_CORE + 4]) or *NO_SCREEN).
+    quant=None: float32 rows. quant='int8': every row-gathered matrix (Wqk, Wo, W1, W2 and ET or Wout) as int8
+    rows with a float32 scale per row; embeddings, LayerNorm parameters, biases, the escape vector and the dense
+    output embedding of the low-rank head stay float32."""
     c = model.core
     g = lambda p: np.ascontiguousarray(p.detach().cpu().numpy().astype(np.float32))
     st = lambda pl: np.ascontiguousarray(np.stack([g(p) for p in pl]))          # per-layer parameters -> [L, ...]
     L = c.L
     noscale = lambda n: np.zeros((n, 0), dtype=np.float32)
-    mats = {"Wqk": st(c.Wqk), "Wo": st(c.Wo), "W1": st(c.W1), "W2": st(c.W2), "ET": g(model.ET)}
+    mats = {"Wqk": st(c.Wqk), "Wo": st(c.Wo), "W1": st(c.W1), "W2": st(c.W2),
+            "ET": g(model.ET) if model.head == "direct" else g(model.Wout)}
     if quant == "int8":
         q = {n: _quant_rows(W) for n, W in mats.items()}
         Wqk, sqk = q["Wqk"]; Wo, so = q["Wo"]; W1, s1 = q["W1"]; W2, s2 = q["W2"]; ET, sE = q["ET"]
@@ -269,10 +338,15 @@ def load_sparse(model, quant=None):
         sqk, so, s1, s2, sE = noscale(L), noscale(L), noscale(L), noscale(L), np.zeros(0, dtype=np.float32)
     gm = st(c.gm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     cm = st(c.cm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
-    bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
-    return (int(c.k), int(c.ka), int(c.kh), int(c.kf), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
-            st(c.relB), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb), ET, sE,
-            bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+    core = (int(c.k), int(c.ka), int(c.kh), int(c.kf), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
+            st(c.relB), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb))
+    assert len(core) == N_CORE
+    if model.head == "direct":
+        bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
+        return core + (ET, sE, bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+    Eout = g(model.Eout)
+    return core + (ET, sE, g(model.lno.weight), g(model.lno.bias), Eout, np.ascontiguousarray(Eout.T),
+                   g(model.esc.weight)[0].copy(), np.float32(model.esc.bias.item()), np.float32(model.a.item()), g(model.off))
 
 
 def dequantised_state(model):
@@ -281,7 +355,7 @@ def dequantised_state(model):
     import torch
     sd = {n: v.clone() for n, v in model.state_dict().items()}
     for n in sd:
-        if n == "ET" or n.split(".")[:2] in (["core", "Wqk"], ["core", "Wo"], ["core", "W1"], ["core", "W2"]):
+        if n in ("ET", "Wout") or n.split(".")[:2] in (["core", "Wqk"], ["core", "Wo"], ["core", "W1"], ["core", "W2"]):
             Q, s = _quant_rows(sd[n].numpy())
             sd[n] = torch.from_numpy(Q.astype(np.float32) * s[..., None])
     return sd

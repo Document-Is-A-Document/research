@@ -31,7 +31,8 @@ A = dict(arm="dense", d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs
          # sparse arm
          k=16, H=4, da=128, dff=0, kh=0, ka=0, strict=0, head="direct", de=128, pos_std=0.0,
          st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=0, out_bias=0, kf=0,
-         anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0)
+         anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0,
+         quant_eval=0)
 for kv in sys.argv[2:]:
     k_, v_ = kv.split("=", 1)
     A[k_] = type(A[k_])(float(v_)) if isinstance(A[k_], (int, float)) else v_
@@ -216,6 +217,14 @@ if int(A["eval_only"]):
     if os.path.exists(out_path):
         old = json.load(open(out_path)); R["curve"] = old.get("curve", []); R["evals"] = old.get("evals", [])
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
+    if int(A["quant_eval"]):
+        # quality of the int8-row model of the decoding engine: every row-gathered matrix replaced by scale * int8
+        import sparse_stream_infer as SI
+        model.load_state_dict(SI.dequantised_state(model))
+        out_path = os.path.join(ROOT, "results", f"n2_{NAME}_int8rows.json")
+        R["note"] = ("eval_only=1 quant_eval=1: the checkpoint with the rows of Wqk, Wo, W1, W2 and ET rounded to int8 with one "
+                     "float32 scale per row (what sparse_stream_infer.load_sparse(quant='int8') decodes with)")
+        R["curve"], R["evals"] = [], []
     s0 = steps
 elif int(A["resume"]) and os.path.exists(state_path):
     st = torch.load(state_path, map_location="cpu", weights_only=False)

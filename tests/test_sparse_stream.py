@@ -29,13 +29,16 @@ def _randomise(model, seed):
     return model
 
 
-def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000, extras=False, kf=None):
+def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000, extras=False, kf=None, head="direct"):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     train = rng.integers(0, V, size=n_train).astype(np.uint16)
     IDX = build_index(train, V)
-    model = S.SparseHead(V, d, L, T, m, IDX, k, True, head="direct", H=H, da=da, strict=strict, pos_std=0.02,
+    model = S.SparseHead(V, d, L, T, m, IDX, k, True, head=head, de=24, H=H, da=da, strict=strict, pos_std=0.02,
                          out_bias=extras, mix_affine=extras, kf=kf)
+    if head == "lowrank":
+        with torch.no_grad():
+            model.Eout.mul_(20.0); model.esc.weight.mul_(3.0)
     return _randomise(model, seed).eval(), IDX, rng
 
 
@@ -173,7 +176,7 @@ def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg, extras
     x = rng.integers(0, 40, size=T).astype(np.int64)
     with torch.no_grad():
         i_f, v_f = model.core.hidden(torch.from_numpy(x)[None])
-    FI, FV = SI.reads_sparse(x, *SI.load_sparse(model))
+    FI, FV = SI.reads_sparse(x, *SI.load_sparse(model)[:SI.N_CORE])
     assert (FI == i_f.numpy()).all()
     assert (FV == v_f.numpy()).all()                                     # exact equality, not allclose
 
@@ -205,13 +208,41 @@ def test_engine_exact_greedy_tokens_match_pytorch(strict, extras):
     assert 0 < n_tail < 6 * (T - 5)                                      # both branches exercised
 
 
+@pytest.mark.parametrize("screen", [False, True])
+def test_lowrank_head_engine_exact_greedy_tokens_match_pytorch(screen):
+    model, IDX, rng = _head(seed=8, head="lowrank", kf=8)
+    E = tf.prepare_index_escape(*IDX)
+    V, T, m = 40, 32, 6
+    n_tail = 0
+    for trial in range(6):
+        with torch.no_grad():
+            model.esc.bias.fill_(6.0 if trial % 2 else -6.0)
+        W = SI.load_sparse(model)
+        SC = tf.prepare_screen(W[SI.N_CORE + 4]) if screen else tf.NO_SCREEN
+        prompt = rng.integers(0, V, size=5).astype(np.int64)
+        out, tails = SI.generate_sparse_lowrank(prompt, T - 5, m, 0, *W, *E, *SC)
+        n_tail += tails
+        ref = list(prompt)
+        with torch.no_grad():
+            for _ in range(T - 5):
+                xx = torch.tensor([ref]); yy = torch.zeros_like(xx)
+                ref.append(int(model.logp(xx, yy)[4][0, -1]))
+        assert list(out) == ref
+        out2, tails2 = SI.generate_sparse_lowrank(prompt, T - 5, m, 1, *W, *E, *SC)
+        assert list(out2) == ref and tails2 == T - 5
+    assert 0 < n_tail < 6 * (T - 5)
+    Wq = SI.load_sparse(model, quant="int8")
+    out, _ = SI.generate_sparse_lowrank(prompt, 10, m, 0, *Wq, *E, *tf.NO_SCREEN)
+    assert len(out) == 15
+
+
 def test_int8_engine_computes_the_dequantised_model():
     model, IDX, rng = _head(d=256, k=8, H=4, da=32, seed=7)
     T = 32
     x = rng.integers(0, 40, size=T).astype(np.int64)
     Wq = SI.load_sparse(model, quant="int8")
     assert [i for i, a in enumerate(Wq) if isinstance(a, np.ndarray) and a.dtype == np.int8] == [10, 15, 19, 22, 27]
-    FI, FV = SI.reads_sparse(x, *Wq)
+    FI, FV = SI.reads_sparse(x, *Wq[:SI.N_CORE])
     model.load_state_dict(SI.dequantised_state(model))
     with torch.no_grad():
         i_f, v_f = model.core.hidden(torch.from_numpy(x)[None])

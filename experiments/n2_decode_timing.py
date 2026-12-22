@@ -78,7 +78,8 @@ for name in names:
         for nm in ("dff", "kh", "ka", "kf"):
             if int(A.get(nm, 0)):
                 kw[nm] = int(A[nm])
-        model = ssl.SparseHead(V, int(A["d"]), int(A["L"]), int(A["T"]), m, IDX, int(A["k"]), bool(int(A["prior"])), head=A["head"], **kw)
+        model = ssl.SparseHead(V, int(A["d"]), int(A["L"]), int(A["T"]), m, IDX, int(A["k"]), bool(int(A["prior"])), head=A["head"],
+                               de=int(A.get("de", 128)), **kw)
         model.load_state_dict(state); model.eval()
         models[name] = model
         Wf = SI.load_sparse(model); Wq = SI.load_sparse(model, quant="int8")
@@ -89,14 +90,18 @@ for name in names:
                     rows_gathered_per_token_core=c.L * (c.k + c.H * c.ka + c.k + c.kh),
                     bytes_of_rows_read_per_token_core_float32=4 * c.madds_per_token(),
                     bytes_of_rows_read_per_token_core_int8=c.madds_per_token())
-        mk = lambda mode, W, m=m: (lambda p: SI.generate_sparse(p, NEW, m, mode, *W, *E))
+        if A["head"] == "direct":
+            mk = lambda mode, W, m=m: (lambda p: SI.generate_sparse(p, NEW, m, mode, *W, *E))
+        else:                                                            # low-rank head: dense two-level head with the int8 screen
+            SCs = tf.prepare_screen(Wf[SI.N_CORE + 4])
+            mk = lambda mode, W, m=m, SCs=SCs: (lambda p: SI.generate_sparse_lowrank(p, NEW, m, mode, *W, *E, *SCs))
         cells[f"{name}|sparse engine, float32 rows|exact greedy"] = mk(0, Wf)
         cells[f"{name}|sparse engine, float32 rows|tail at every token"] = mk(1, Wf)
         cells[f"{name}|sparse engine, float32 rows|head only (approximate)"] = mk(2, Wf)
         cells[f"{name}|sparse engine, int8 rows|exact greedy"] = mk(0, Wq)
         cells[f"{name}|sparse engine, int8 rows|head only (approximate)"] = mk(2, Wq)
-        core_cells[f"{name}|sparse engine, float32 rows|core only"] = (lambda s, W=Wf, m=m: SI.generate_sparse(s, 0, m, 3, *W, *E))
-        core_cells[f"{name}|sparse engine, int8 rows|core only"] = (lambda s, W=Wq, m=m: SI.generate_sparse(s, 0, m, 3, *W, *E))
+        core_cells[f"{name}|sparse engine, float32 rows|core only"] = (lambda s, mk=mk, W=Wf: mk(3, W)(s))
+        core_cells[f"{name}|sparse engine, int8 rows|core only"] = (lambda s, mk=mk, W=Wq: mk(3, W)(s))
     R["models"][name] = info
 
 prompts = [ev[s:s + PROMPT] for s in starts]
@@ -240,13 +245,16 @@ for name, model in models.items():
         _bench_mix, rng.integers(0, d, (n_ctx, k)).astype(np.int32), rng.random((n_ctx, k)).astype(np.float32),
         rng.random(n_ctx).astype(np.float32), n_ctx, d)
     for tag, W in (("float32", Wf), ("int8", Wq)):
-        Wqk, Wo, W1, W2, ET = W[10][0], W[15][0], W[19][0], W[22][0], W[27]
+        Wqk, Wo, W1, W2, ET = W[10][0], W[15][0], W[19][0], W[22][0], W[SI.N_CORE]
         r_ = lambda rows, K: (rng.integers(0, rows, (512, K)).astype(np.int32), rng.random((512, K)).astype(np.float32))
         P[f"rows {tag}: k={k} rows of 2*da={2 * da} (queries, keys; xL)"] = bench(_bench_rows, Wqk, *r_(d, k), np.zeros(2 * da, np.float32))
         P[f"rows {tag}: H*ka={H * ka} rows of d={d} (attention output; xL)"] = bench(_bench_rows, Wo, *r_(H * d, H * ka), np.zeros(d, np.float32))
         P[f"rows {tag}: k={k} rows of dff={dff} (feed-forward in; xL)"] = bench(_bench_rows, W1, *r_(d, k), np.zeros(dff, np.float32))
         P[f"rows {tag}: kh={kh} rows of d={d} (feed-forward out; xL)"] = bench(_bench_rows, W2, *r_(dff, kh), np.zeros(d, np.float32))
-        P[f"rows {tag}: k={k} rows of V={V} (tail, only when the escape can win)"] = bench(_bench_rows, ET, *r_(d, k), np.zeros(V, np.float32), reps=500)
+        if model.head == "direct":
+            P[f"rows {tag}: kf={c.kf} rows of V={V} (tail, only when the escape can win)"] = bench(_bench_rows, ET, *r_(d, c.kf), np.zeros(V, np.float32), reps=500)
+        else:
+            P[f"rows {tag}: kf={c.kf} rows of de={ET.shape[1]} (output projection)"] = bench(_bench_rows, ET, *r_(d, c.kf), np.zeros(ET.shape[1], np.float32))
     R["primitives_ns"][name] = P
     for kk, vv in P.items():
         print(f"   {vv:10.0f} ns  {kk}", flush=True)
