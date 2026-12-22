@@ -43,7 +43,9 @@ def _mix_np(h):
 class RankedStore:
     """Successor tables of a token corpus whose documents are separated by the id `sep`."""
 
-    def __init__(self, tokens, sep, max_n=16, topk=MAXC):
+    def __init__(self, tokens, sep, max_n=16, topk=MAXC, ahead=1):
+        """ahead = 1: the successors of every n-gram. ahead = 2: the tokens two positions after it (a lookup that
+        treats the token in between as a wildcard; used only by the p9h diagnostic)."""
         tok = np.asarray(tokens, dtype=np.int64)
         self.n_tokens, self.sep, self.max_n = len(tok), int(sep), max_n
         t = (tok + 1).astype(np.uint64)
@@ -60,9 +62,10 @@ class RankedStore:
                 h = h + shifted * pw              # h[i] = sum_{j<n} t[i-j] * P^j
                 pw = pw * _P
                 hm = _mix_np(h + np.uint64(n))
-                valid = np.arange(n - 1, N - 1)
-                valid = valid[tok[valid + 1] != self.sep]
-                hv, nx = hm[valid], tok[valid + 1]
+                valid = np.arange(n - 1, N - ahead)
+                for a in range(1, ahead + 1):
+                    valid = valid[tok[valid + a] != self.sep]
+                hv, nx = hm[valid], tok[valid + ahead]
                 if len(hv) == 0:
                     klo[n], khi[n] = nk, nk
                     continue

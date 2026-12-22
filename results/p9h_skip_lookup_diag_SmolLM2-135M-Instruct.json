@@ -1,0 +1,32 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "note": "token statistics only; teacher-forced on all 300 test prompts",
+ "counts": {
+  "positions": 29757,
+  "skip_first_right": 6507,
+  "regular_absent": 6527,
+  "absent_and_skip_first_right": 172,
+  "absent_and_skip_le4": 404,
+  "absent_and_skip_le16": 741,
+  "regular_first_wrong": 13544,
+  "first_wrong_and_skip_first_right": 605,
+  "after_a_miss": 13376,
+  "after_a_miss_skip_first_right": 1396,
+  "after_a_miss_skip_first_right_and_regular_first_wrong": 512,
+  "after_a_miss_regular_first_right": 4790
+ },
+ "skip_first_candidate_precision": 0.21867123701986088,
+ "of_positions_the_regular_list_misses": {
+  "skip_first_right": 0.026352075992033094,
+  "skip_le4": 0.06189673663244982,
+  "skip_le16": 0.11352842040753792
+ },
+ "of_positions_where_the_regular_first_candidate_is_wrong": {
+  "skip_first_right": 0.04466922622563497
+ },
+ "after_a_miss": {
+  "skip_first_right": 0.10436602870813397,
+  "skip_first_right_and_regular_first_wrong": 0.03827751196172249,
+  "regular_first_right": 0.35810406698564595
+ }
+}
