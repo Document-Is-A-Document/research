@@ -464,7 +464,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 57 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 57 abstract pages, 13 other page or PDF fetches; 7 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
