@@ -54,11 +54,11 @@ def _truncate(r, k, oi, ov, wk, ci, cv, fl, hint):
 
 
 @njit
-def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+def step_sparse(toks, t, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                 W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                 ih, vh, vq, fi, fv):
     """process toks[t]: updates the caches Kt [L, H, dh, T], Xi/Xv [L, T, k] and writes the final sparse read to
-    fi/fv [k]. Work buffers: r, delta, scb, abuf [d]; wk, cv (float32), ci (int32), fl (uint8) [max(d, dff)];
+    fi/fv [kf]. Work buffers: r, delta, scb, abuf [d]; wk, cv (float32), ci (int32), fl (uint8) [max(d, dff)];
     qk [2*da]; sc [T]; u [dff]; ia/va [H*ka]; oi/ov [max(k, ka)]; i2/v2 [k]; ih/vh [kh]; vq [max(H*ka, kh, k)];
     hints [L + 1, H + 6, 1]: the selection thresholds of the previous token, one per selection site (speed only)."""
     L = Wqk.shape[0]
@@ -125,14 +125,14 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
             r[i] += delta[i]
         if strict:
             _truncate(r, k, oi, ov, wk, ci, cv, fl, hints[l, 4])
-    _read_one(r, lnfw, lnfb, k, scb, wk, ci, cv, fl, hints[L, 0], fi, fv)
+    _read_one(r, lnfw, lnfb, kf, scb, wk, ci, cv, fl, hints[L, 0], fi, fv)
     if strict:
-        for j in range(k):
+        for j in range(kf):
             fv[j] *= cs
 
 
 @njit
-def _alloc(L, H, T, d, da, dff, k, ka, kh):
+def _alloc(L, H, T, d, da, dff, k, ka, kh, kf):
     dh = da // H
     n = max(d, dff)
     return (np.zeros((L, H, dh, T), dtype=np.float32), np.zeros((L, T, k), dtype=np.int32), np.zeros((L, T, k), dtype=np.float32),
@@ -143,20 +143,20 @@ def _alloc(L, H, T, d, da, dff, k, ka, kh):
             np.zeros(dff, dtype=np.float32), np.zeros(H * ka, dtype=np.int32), np.zeros(H * ka, dtype=np.float32),
             np.zeros(max(k, ka), dtype=np.int32), np.zeros(max(k, ka), dtype=np.float32),
             np.zeros(k, dtype=np.int32), np.zeros(k, dtype=np.float32), np.zeros(kh, dtype=np.int32), np.zeros(kh, dtype=np.float32),
-            np.zeros(max(H * ka, kh, k), dtype=np.float32))
+            np.zeros(max(H * ka, kh, k, kf), dtype=np.float32))
 
 
 @njit
-def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+def reads_sparse(toks, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                  W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off):
-    """final sparse read of every position of toks: (FI [n, k] int32, FV [n, k]) (for tests and for scoring)."""
+    """final sparse read of every position of toks: (FI [n, kf] int32, FV [n, kf]) (for tests and for scoring)."""
     L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
     Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
-        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh, kf)
     n = len(toks)
-    FI = np.zeros((n, k), dtype=np.int32); FV = np.zeros((n, k), dtype=np.float32)
+    FI = np.zeros((n, kf), dtype=np.int32); FV = np.zeros((n, kf), dtype=np.float32)
     for t in range(n):
-        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+        step_sparse(toks, t, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                     W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, FI[t], FV[t])
     return FI, FV
@@ -186,11 +186,11 @@ def _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq):
 
 
 @njit
-def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so,
+def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so,
                     ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off,
                     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls):
     """Greedy decoding of the two-level sparse-stream model (same conventions as tiny_infer_fast.generate_escape_fast).
-    tail_mode 0: exact greedy, the k vocabulary-length rows are summed only when the escape logit exceeds the best
+    tail_mode 0: exact greedy, the kf vocabulary-length rows are summed only when the escape logit exceeds the best
     candidate's score; 1: at every token (same tokens); 2: never (head-only, approximate);
     3: TIMING HOOK, core only: no candidates, no head; pass the whole sequence as the prompt with n_new = 0 (the
        core then processes its first len(prompt) - 1 tokens).
@@ -201,8 +201,8 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
     toks = np.zeros(P + n_new, dtype=np.int64)
     toks[:P] = prompt
     Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
-        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
-    fi = np.zeros(k, dtype=np.int32); fv = np.zeros(k, dtype=np.float32)
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh, kf)
+    fi = np.zeros(kf, dtype=np.int32); fv = np.zeros(kf, dtype=np.float32)
     stamp = np.full(V, -1, dtype=np.int64)
     cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
     zc = np.zeros(m, dtype=np.float32)
@@ -210,14 +210,14 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
     stats = np.zeros(3, dtype=np.int64)
     tails = 0
     for t in range(P + n_new - 1):
-        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+        step_sparse(toks, t, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                     W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, fi, fv)
         if t < P - 1 or tail_mode == 3:
             continue
         _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                     stamp, t, cand, feat, lev)
-        e = _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq) + esc_b
+        e = _head_scores(ET, sE, esc_w, fi, fv, kf, cand, m, zc, vq) + esc_b
         best, bv = cand[0], _NEG
         for c in range(m):
             v = (zc[c] + bout[cand[c]]) + a_ * feat[c] + off[lev[c]]
@@ -227,7 +227,7 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
             tails += 1
             for i in range(V):
                 z[i] = _F0
-            _axpy_rows(ET, fi, vq, k, z)
+            _axpy_rows(ET, fi, vq, kf, z)
             for i in range(V):
                 z[i] += bout[i]
             for c in range(m):
@@ -270,7 +270,7 @@ def load_sparse(model, quant=None):
     gm = st(c.gm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     cm = st(c.cm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
-    return (int(c.k), int(c.ka), int(c.kh), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
+    return (int(c.k), int(c.ka), int(c.kh), int(c.kf), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
             st(c.relB), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb), ET, sE,
             bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
 

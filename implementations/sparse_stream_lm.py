@@ -846,12 +846,15 @@ class SparseStreamCore(nn.Module):
     """see the module docstring. hidden(x [B,T]) -> (idx_f [B*T, k], val_f [B*T, k]): the final sparse read."""
 
     def __init__(self, V, d, L, T, k, H=4, da=128, dff=None, kh=None, ka=None, strict=False, pos_std=0.0,
-                 st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=False):
+                 st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=False, kf=None):
         super().__init__()
         self.V, self.d, self.L, self.T, self.k, self.H, self.da = V, d, L, T, k, H, da
         self.dff = dff or 4 * d
         self.kh = kh or default_kh(d, k, da)
         self.ka = ka or k
+        # number of units of the FINAL read, which feeds only the output layer (kf rows read at the m candidates:
+        # m*kf scalar reads; kf rows of V floats when the tail is needed). Not part of the core's multiply-adds.
+        self.kf = kf or k
         self.strict = bool(strict)
         # straight-through bands (training only): a selection of k units also returns the next (st - 1) * k units,
         # which are not used in the forward pass but receive the gradient they would get if they were passed.
@@ -897,14 +900,18 @@ class SparseStreamCore(nn.Module):
         kh = min(self.dff // 2, int(round(self.kh * c)))
         return k, ka, kh
 
+    def kfinal(self):
+        return min(self.d // 2, int(round(self.kf * self.k_scale)))
+
     def bands(self):
         """(kb, kab, khb, kbf): selection widths including the straight-through bands (equal to ks() when the model
         is in eval mode or the multipliers are 1)."""
         k, ka, kh = self.ks()
         if not self.training:
-            return k, ka, kh, k
+            return k, ka, kh, self.kfinal()
         w = lambda n, m, D: max(n, min(D // 2, int(round(n * m))))
-        return w(k, self.st_read, self.d), w(ka, self.st_out, self.d), w(kh, self.st_out, self.dff), w(k, self.st_final, self.d)
+        return (w(k, self.st_read, self.d), w(ka, self.st_out, self.d), w(kh, self.st_out, self.dff),
+                w(self.kfinal(), self.st_final, self.d))
 
     def madds_per_token(self):
         """multiply-adds of the matrix products of the core for one token (at k_scale = 1)."""
@@ -928,11 +935,12 @@ class SparseStreamCore(nn.Module):
         return float(np.float32(2.6 * math.sqrt(k / self.d)))
 
     def hidden(self, x):
-        """the final sparse read (idx_f, val_f) [B*T, kbf]: the first ks()[0] columns are the read, the rest (only in
+        """the final sparse read (idx_f, val_f) [B*T, kbf]: the first kfinal() columns are the read, the rest (only in
         training with st_final > 1) its straight-through band."""
         B, T = x.shape
         d, H = self.d, self.H
         k, ka, kh = self.ks()
+        kf = self.kfinal()
         kb, kab, khb, kbf = self.bands()
         r = (self.emb[x] + self.pos[:T][None]).reshape(B * T, d)
         if self.strict:
@@ -954,10 +962,10 @@ class SparseStreamCore(nn.Module):
             ih, vh = HiddenFn.apply(i2, v2, self.W1[l], self.b1[l], kh, khb, k)
             self._use(f"hidden.{l}", ih[:, :kh], self.dff)
             r = self._write(r, SparseLinearFn.apply(ih, vh, self.W2[l], self.b2[l], kh), k)
-        i_f, v_f = ReadFn.apply(r, self.lnfw, self.lnfb, k, kbf)
+        i_f, v_f = ReadFn.apply(r, self.lnfw, self.lnfb, kf, kbf)
         if self.strict:
             v_f = v_f * self.read_scale(k)
-        self._use("readf", i_f[:, :k], d)
+        self._use("readf", i_f[:, :kf], d)
         return i_f, v_f
 
     # -- plain PyTorch reference of hidden() with dense products (slow; for tests): returns the dense final read
@@ -968,6 +976,7 @@ class SparseStreamCore(nn.Module):
         dh = da // H
         k, ka, kh = self.ks()
         kb, kab, khb, kbf = self.bands()
+        kfin = self.kfinal()
 
         def sel(n, kf, kband):
             """relu(n) on the top-kf entries; gradient also to the next kband - kf entries (straight-through)."""
@@ -978,9 +987,9 @@ class SparseStreamCore(nn.Module):
             mb = torch.zeros_like(n).scatter(-1, n.topk(kband, dim=-1)[1], 1.0)
             return (nr * mf).detach() + nr * mb - (nr * mb).detach()
 
-        def read(r, w, b, kband=None):
+        def read(r, w, b, kband=None, kread=None):
             n = F.layer_norm(r, (d,), w, b, 1e-5)
-            return sel(n, k, kb if kband is None else kband) * (self.read_scale(k) if self.strict else 1.0)
+            return sel(n, kread or k, kb if kband is None else kband) * (self.read_scale(k) if self.strict else 1.0)
 
         def trunc(r):
             if not self.strict:
@@ -1006,7 +1015,7 @@ class SparseStreamCore(nn.Module):
             xs = read(r, self.ln2w[l], self.ln2b[l])
             us = sel(xs @ self.W1[l] + self.b1[l], kh, khb)
             r = trunc(r + us @ self.W2[l] + self.b2[l])
-        return read(r, self.lnfw, self.lnfb, kbf)
+        return read(r, self.lnfw, self.lnfb, kbf, kfin)
 
 
 class SparseHead(nn.Module):
@@ -1023,13 +1032,14 @@ class SparseHead(nn.Module):
         # without it a constant logit profile can only come from a unit that is active at every position
         self.bout = nn.Parameter(torch.zeros(V)) if out_bias else None
         self.core = SparseStreamCore(V, d, L, T, k, **core_kw)
-        zbar = 2.6
+        kf = self.core.kf
+        zbar = 2.6 if kf * 32 <= d else 2.0                  # typical selected value (smaller when more units are read)
         if head == "direct":
-            self.ET = nn.Parameter(torch.randn(d, V) * (0.23 / (math.sqrt(k) * zbar)))
-            self.esc_w = nn.Parameter(torch.randn(d, 1) * (0.23 / (math.sqrt(k) * zbar)))
+            self.ET = nn.Parameter(torch.randn(d, V) * (0.23 / (math.sqrt(kf) * zbar)))
+            self.esc_w = nn.Parameter(torch.randn(d, 1) * (0.23 / (math.sqrt(kf) * zbar)))
             self.esc_b = nn.Parameter(torch.zeros(1))
         else:
-            self.Wout = nn.Parameter(torch.randn(d, de) * (0.6 / (math.sqrt(k) * zbar)))
+            self.Wout = nn.Parameter(torch.randn(d, de) * (0.6 / (math.sqrt(kf) * zbar)))
             self.lno = nn.LayerNorm(de)
             self.Eout = nn.Parameter(torch.randn(V, de) * 0.02)
             self.esc = nn.Linear(de, 1)
@@ -1040,7 +1050,7 @@ class SparseHead(nn.Module):
         """(z [B,T,V], e [B,T,1])"""
         B, T = x.shape
         i_f, v_f = self.core.hidden(x)
-        k = self.core.ks()[0]
+        k = self.core.kfinal()
         if self.head == "direct":
             z = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS, k).view(B, T, self.V)
             if self.bout is not None:

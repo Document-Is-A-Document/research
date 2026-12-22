@@ -29,13 +29,13 @@ def _randomise(model, seed):
     return model
 
 
-def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000, extras=False):
+def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000, extras=False, kf=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     train = rng.integers(0, V, size=n_train).astype(np.uint16)
     IDX = build_index(train, V)
     model = S.SparseHead(V, d, L, T, m, IDX, k, True, head="direct", H=H, da=da, strict=strict, pos_std=0.02,
-                         out_bias=extras, mix_affine=extras)
+                         out_bias=extras, mix_affine=extras, kf=kf)
     return _randomise(model, seed).eval(), IDX, rng
 
 
@@ -82,12 +82,13 @@ def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg, st, af
     units through an identity (forward value unchanged), and the kernels must give the same gradients."""
     V, d, L, T, k, H, da = cfg
     torch.manual_seed(1)
-    core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02, mix_affine=aff), 1)
+    core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02, mix_affine=aff,
+                                         kf=3 * k if aff else None), 1)
     x = torch.randint(0, V, (3, T))
     Wr = torch.randn(d, 7)
     core.st_read, core.st_out, core.st_final = st
     i_f, v_f = core.hidden(x)
-    kf = core.ks()[0]
+    kf = core.kfinal()
     y = S.SparseLinearFn.apply(i_f, v_f, Wr, S._NOBIAS, kf)
     lk = (y ** 2).sum() + y.sum()
     xs = core.hidden_reference(x).reshape(-1, d)
@@ -164,7 +165,8 @@ def test_two_level_probabilities_sum_to_one(strict, extras):
 
 @pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
-@pytest.mark.parametrize("cfg", [dict(d=64, k=4, H=2, da=16), dict(d=256, k=8, H=4, da=32), dict(d=512, k=32, H=4, da=128, L=1)])
+@pytest.mark.parametrize("cfg", [dict(d=64, k=4, H=2, da=16), dict(d=256, k=8, H=4, da=32), dict(d=512, k=32, H=4, da=128, L=1),
+                                 dict(d=256, k=8, H=4, da=32, kf=24)])
 def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg, extras):
     model, IDX, rng = _head(strict=strict, seed=5, extras=extras, **cfg)
     T = 32
@@ -179,7 +181,7 @@ def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg, extras
 @pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
 def test_engine_exact_greedy_tokens_match_pytorch(strict, extras):
-    model, IDX, rng = _head(strict=strict, seed=6, extras=extras)
+    model, IDX, rng = _head(strict=strict, seed=6, extras=extras, kf=12 if extras else None)
     E = tf.prepare_index_escape(*IDX)
     V, T, m = 40, 32, 6
     n_tail = 0
@@ -208,7 +210,7 @@ def test_int8_engine_computes_the_dequantised_model():
     T = 32
     x = rng.integers(0, 40, size=T).astype(np.int64)
     Wq = SI.load_sparse(model, quant="int8")
-    assert [i for i, a in enumerate(Wq) if isinstance(a, np.ndarray) and a.dtype == np.int8] == [9, 14, 18, 21, 26]
+    assert [i for i, a in enumerate(Wq) if isinstance(a, np.ndarray) and a.dtype == np.int8] == [10, 15, 19, 22, 27]
     FI, FV = SI.reads_sparse(x, *Wq)
     model.load_state_dict(SI.dequantised_state(model))
     with torch.no_grad():

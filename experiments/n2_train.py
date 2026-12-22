@@ -30,7 +30,7 @@ A = dict(arm="dense", d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs
          threads=3, eval_every=2e7, eval_only=0, resume=1, machine="unlabelled", wd=0.01,
          # sparse arm
          k=16, H=4, da=128, dff=0, kh=0, ka=0, strict=0, head="direct", de=128, pos_std=0.0,
-         st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=0, out_bias=0,
+         st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=0, out_bias=0, kf=0,
          anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0)
 for kv in sys.argv[2:]:
     k_, v_ = kv.split("=", 1)
@@ -70,7 +70,7 @@ if SPARSE:
     kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]),
               st_read=float(A["st_read"]), st_out=float(A["st_out"]), st_final=float(A["st_final"]),
               mix_affine=bool(int(A["mix_affine"])), out_bias=bool(int(A["out_bias"])))
-    for nm in ("dff", "kh", "ka"):
+    for nm in ("dff", "kh", "ka", "kf"):
         if int(A[nm]):
             kw[nm] = int(A[nm])
     model = ssl.SparseHead(V, d, L, T, M_, IDX, int(A["k"]), bool(int(A["prior"])), head=A["head"], de=int(A["de"]), **kw)
@@ -202,8 +202,9 @@ if SPARSE:
     R["sparse"] = {"k": core.k, "ka_per_head": core.ka, "kh": core.kh, "dff": core.dff, "H": core.H, "da": core.da,
                    "madds_breakdown_per_layer": {"qk": 2 * core.da * core.k, "attention_out": core.H * core.ka * core.d,
                                                  "ffn_in": core.k * core.dff, "ffn_out": core.kh * core.d},
-                   "head_madds_candidates": (M_ + 1) * core.k if A["head"] == "direct" else core.k * int(A["de"]) + (M_ + 1) * int(A["de"]),
-                   "tail_madds": core.k * V if A["head"] == "direct" else V * int(A["de"])}
+                   "kf_final_read": core.kf,
+                   "head_madds_candidates": (M_ + 1) * core.kf if A["head"] == "direct" else core.kf * int(A["de"]) + (M_ + 1) * int(A["de"]),
+                   "tail_madds": core.kf * V if A["head"] == "direct" else V * int(A["de"])}
 out_path = os.path.join(ROOT, "results", f"n2_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"n2_{NAME}.pt")
 state_path = os.path.join(ROOT, "data", "ckpt", f"n2_{NAME}.state.pt")

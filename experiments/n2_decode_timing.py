@@ -75,8 +75,8 @@ for name in names:
     else:
         kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]),
                   mix_affine=bool(int(A.get("mix_affine", 0))), out_bias=bool(int(A.get("out_bias", 0))))
-        for nm in ("dff", "kh", "ka"):
-            if int(A[nm]):
+        for nm in ("dff", "kh", "ka", "kf"):
+            if int(A.get(nm, 0)):
                 kw[nm] = int(A[nm])
         model = ssl.SparseHead(V, int(A["d"]), int(A["L"]), int(A["T"]), m, IDX, int(A["k"]), bool(int(A["prior"])), head=A["head"], **kw)
         model.load_state_dict(state); model.eval()
@@ -84,7 +84,7 @@ for name in names:
         Wf = SI.load_sparse(model); Wq = SI.load_sparse(model, quant="int8")
         torch.save(SI.dequantised_state(model), os.path.join(ROOT, "data", "ckpt", f"n2_{name}_int8.pt"))
         c = model.core
-        info.update(k=c.k, ka_per_head=c.ka, kh=c.kh, dff=c.dff, strict=c.strict,
+        info.update(k=c.k, ka_per_head=c.ka, kh=c.kh, kf_final_read=c.kf, dff=c.dff, strict=c.strict,
                     weight_bytes_float32=SI.weight_bytes(Wf), weight_bytes_int8_rows=SI.weight_bytes(Wq),
                     rows_gathered_per_token_core=c.L * (c.k + c.H * c.ka + c.k + c.kh),
                     bytes_of_rows_read_per_token_core_float32=4 * c.madds_per_token(),
@@ -240,7 +240,7 @@ for name, model in models.items():
         _bench_mix, rng.integers(0, d, (n_ctx, k)).astype(np.int32), rng.random((n_ctx, k)).astype(np.float32),
         rng.random(n_ctx).astype(np.float32), n_ctx, d)
     for tag, W in (("float32", Wf), ("int8", Wq)):
-        Wqk, Wo, W1, W2, ET = W[9][0], W[14][0], W[18][0], W[21][0], W[26]
+        Wqk, Wo, W1, W2, ET = W[10][0], W[15][0], W[19][0], W[22][0], W[27]
         r_ = lambda rows, K: (rng.integers(0, rows, (512, K)).astype(np.int32), rng.random((512, K)).astype(np.float32))
         P[f"rows {tag}: k={k} rows of 2*da={2 * da} (queries, keys; xL)"] = bench(_bench_rows, Wqk, *r_(d, k), np.zeros(2 * da, np.float32))
         P[f"rows {tag}: H*ka={H * ka} rows of d={d} (attention output; xL)"] = bench(_bench_rows, Wo, *r_(H * d, H * ka), np.zeros(d, np.float32))
