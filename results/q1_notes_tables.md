@@ -15,6 +15,7 @@
 | g_iiisEM | 2 layers static + trigger features + MLP(128) | 41.5k / 377.5k | 0.7564 / 0.7750 / 0.7315 | 0.7073 / 0.7241 / 0.6847 | 48.6% / 51.1% | 8.9% / 9.1% | 4576 |
 | g_isEc | g_isE with the combined head at full positions | 8.7k / 180.9k | 0.7872 / 0.8060 / 0.7598 | 0.7368 / 0.7545 / 0.7115 | 47.3% / 49.7% | 8.4% / 9.0% | 4076 |
 | g_isEMc | g_isEM with the combined head at full positions | 41.5k / 213.6k | 0.7576 / 0.7761 / 0.7328 | 0.7324 / 0.7501 / 0.7076 | 48.6% / 49.9% | 9.0% / 9.2% | 3595 |
+| g_iiisEMc | g_iiisEM with the combined head at full positions | 41.5k / 377.5k | 0.7564 / 0.7750 / 0.7315 | 0.7042 / 0.7211 / 0.6817 | 48.6% / 51.2% | 8.9% / 9.2% | 4576 |
 
 For the two models with a cached summary the cheap exit's number depends on the gate pattern; the table gives it for the top-probability gate at 0.5 (56–57% of the tokens full).
 
@@ -36,6 +37,8 @@ For the two models with a cached summary the cheap exit's number depends on the 
 | g_isEc | mlptok | 0.7872 (0.00) | 0.7739 (0.09) | 0.7654 (0.18) | 0.7588 (0.28) | 0.7533 (0.38) | 0.7490 (0.49) | 0.7453 (0.59) | 0.7423 (0.69) | 0.7397 (0.79) | 0.7379 (0.90) | 0.7368 (1.00) |
 | g_isEMc | top | 0.7576 (0.00) | 0.7521 (0.09) | 0.7484 (0.19) | 0.7452 (0.28) | 0.7424 (0.38) | 0.7399 (0.48) | 0.7377 (0.58) | 0.7356 (0.68) | 0.7339 (0.79) | 0.7328 (0.89) | 0.7324 (1.00) |
 | g_isEMc | mlptok | 0.7576 (0.00) | 0.7486 (0.09) | 0.7444 (0.18) | 0.7414 (0.28) | 0.7392 (0.38) | 0.7374 (0.48) | 0.7358 (0.58) | 0.7346 (0.69) | 0.7337 (0.79) | 0.7330 (0.89) | 0.7324 (1.00) |
+| g_iiisEMc | top | 0.7564 (0.00) | 0.7452 (0.09) | 0.7378 (0.19) | 0.7313 (0.28) | 0.7253 (0.38) | 0.7197 (0.48) | 0.7148 (0.58) | 0.7108 (0.68) | 0.7074 (0.79) | 0.7051 (0.89) | 0.7042 (1.00) |
+| g_iiisEMc | mlptok | 0.7564 (0.00) | 0.7402 (0.09) | 0.7315 (0.18) | 0.7248 (0.28) | 0.7196 (0.38) | 0.7149 (0.49) | 0.7114 (0.59) | 0.7086 (0.69) | 0.7065 (0.79) | 0.7051 (0.89) | 0.7042 (1.00) |
 
 ### Curves on the strict stories: bits/byte (fraction of tokens that take the full exit)
 
@@ -55,6 +58,8 @@ For the two models with a cached summary the cheap exit's number depends on the 
 | g_isEc | mlptok | 0.8060 (0.00) | 0.7921 (0.09) | 0.7833 (0.19) | 0.7767 (0.29) | 0.7712 (0.39) | 0.7668 (0.49) | 0.7630 (0.59) | 0.7600 (0.69) | 0.7574 (0.80) | 0.7556 (0.90) | 0.7545 (1.00) |
 | g_isEMc | top | 0.7761 (0.00) | 0.7704 (0.09) | 0.7665 (0.19) | 0.7631 (0.29) | 0.7602 (0.39) | 0.7576 (0.49) | 0.7554 (0.59) | 0.7533 (0.69) | 0.7515 (0.79) | 0.7504 (0.89) | 0.7501 (1.00) |
 | g_isEMc | mlptok | 0.7761 (0.00) | 0.7666 (0.09) | 0.7622 (0.19) | 0.7592 (0.29) | 0.7569 (0.39) | 0.7551 (0.49) | 0.7535 (0.59) | 0.7523 (0.69) | 0.7514 (0.79) | 0.7507 (0.90) | 0.7501 (1.00) |
+| g_iiisEMc | top | 0.7750 (0.00) | 0.7631 (0.09) | 0.7555 (0.19) | 0.7487 (0.29) | 0.7425 (0.39) | 0.7368 (0.49) | 0.7318 (0.59) | 0.7277 (0.69) | 0.7242 (0.79) | 0.7219 (0.89) | 0.7211 (1.00) |
+| g_iiisEMc | mlptok | 0.7750 (0.00) | 0.7577 (0.09) | 0.7486 (0.19) | 0.7417 (0.29) | 0.7365 (0.39) | 0.7318 (0.49) | 0.7283 (0.59) | 0.7254 (0.69) | 0.7234 (0.79) | 0.7219 (0.90) | 0.7211 (1.00) |
 
 ### Speed-up in multiply-adds per token over the plain model of the same depth at equal and near-equal bits/byte, clean stories
 
@@ -82,6 +87,9 @@ head-only cost / with the tail at its measured teacher-forced rate (fraction of 
 | g_isEMc | ref_L1 (0.7451) | top | 2.25× / 1.64× (0.29) | 3.09× / 1.92× (0.14) | 4.41× / 2.14× (0.03) | 4.94× / 2.20× (0.00) |
 | g_isEMc | ref_L1 (0.7451) | mlptok | 2.92× / 1.83× (0.17) | 3.91× / 2.05× (0.06) | 4.68× / 2.17× (0.01) | 4.94× / 2.20× (0.00) |
 | g_isEMc | ref_L1 (0.7451) | oracle (not a valid gate) | 4.65× / 2.15× (0.02) | 4.76× / 2.17× (0.01) | 4.88× / 2.19× (0.00) | 4.94× / 2.20× (0.00) |
+| g_iiisEMc | ref_L2 (0.7248) | top | 2.32× / 1.89× (0.39) | 2.77× / 2.14× (0.31) | 3.40× / 2.44× (0.23) | 5.44× / 3.16× (0.10) |
+| g_iiisEMc | ref_L2 (0.7248) | mlptok | 2.96× / 2.21× (0.28) | 3.63× / 2.50× (0.21) | 4.52× / 2.82× (0.14) | 6.77× / 3.37× (0.05) |
+| g_iiisEMc | ref_L2 (0.7248) | oracle (not a valid gate) | 7.37× / 3.36× (0.04) | 7.81× / 3.44× (0.03) | 8.31× / 3.51× (0.02) | 8.94× / 3.61× (0.01) |
 
 ### Speed-up in multiply-adds per token over the plain model of the same depth at equal and near-equal bits/byte, strict stories
 
@@ -109,6 +117,9 @@ head-only cost / with the tail at its measured teacher-forced rate (fraction of 
 | g_isEMc | ref_L1 (0.7628) | top | 2.19× / 1.59× (0.30) | 2.96× / 1.86× (0.16) | 4.20× / 2.08× (0.04) | 4.94× / 2.15× (0.00) |
 | g_isEMc | ref_L1 (0.7628) | mlptok | 2.86× / 1.79× (0.18) | 3.80× / 1.99× (0.07) | 4.60× / 2.11× (0.02) | 4.94× / 2.15× (0.00) |
 | g_isEMc | ref_L1 (0.7628) | oracle (not a valid gate) | 4.63× / 2.10× (0.02) | 4.74× / 2.12× (0.01) | 4.86× / 2.14× (0.00) | 4.94× / 2.15× (0.00) |
+| g_iiisEMc | ref_L2 (0.7424) | top | 2.32× / 1.88× (0.39) | 2.75× / 2.11× (0.31) | 3.35× / 2.40× (0.23) | 5.27× / 3.05× (0.10) |
+| g_iiisEMc | ref_L2 (0.7424) | mlptok | 2.97× / 2.19× (0.28) | 3.64× / 2.47× (0.20) | 4.50× / 2.76× (0.14) | 6.62× / 3.26× (0.06) |
+| g_iiisEMc | ref_L2 (0.7424) | oracle (not a valid gate) | 7.36× / 3.28× (0.04) | 7.80× / 3.35× (0.03) | 8.30× / 3.42× (0.02) | 8.90× / 3.51× (0.01) |
 
 ### The same against the model's OWN full exit (no plain model involved): cost of always running the core / cost at a loss of X bits/byte, clean stories
 
@@ -130,6 +141,8 @@ head-only multiply-adds / with the tail (fraction of tokens taking the full exit
 | g_isEc | 0.7368 | mlptok | 1.39× / 1.23× (0.71) | 1.76× / 1.41× (0.54) | 2.86× / 1.81× (0.32) |
 | g_isEMc | 0.7324 | top | 1.48× / 1.29× (0.60) | 1.99× / 1.54× (0.38) | 3.80× / 2.12× (0.09) |
 | g_isEMc | 0.7324 | mlptok | 1.72× / 1.42× (0.48) | 2.56× / 1.76× (0.24) | 4.52× / 2.20× (0.03) |
+| g_iiisEMc | 0.7042 | top | 1.32× / 1.24× (0.73) | 1.56× / 1.40× (0.60) | 2.14× / 1.77× (0.40) |
+| g_iiisEMc | 0.7042 | mlptok | 1.43× / 1.32× (0.66) | 1.79× / 1.55× (0.50) | 2.71× / 2.05× (0.29) |
 
 ### Where the gain of the core sits (clean stories)
 
@@ -141,6 +154,7 @@ head-only multiply-adds / with the tail (fraction of tokens taking the full exit
 | g_iiisEM | 0.206 | 45% | 32% | 77% | 57% / 79% | 0.12 / 0.14 | 45% / 11% |
 | g_isEc | 0.212 | 48% | 27% | 82% | 54% / 75% | 0.13 / 0.17 | 43% / 9% |
 | g_isEMc | 0.106 | 39% | 29% | 86% | 59% / 81% | 0.09 / 0.11 | 45% / 11% |
+| g_iiisEMc | 0.219 | 45% | 28% | 81% | 57% / 78% | 0.14 / 0.16 | 45% / 11% |
 
 ### The core's gain by the cheap head's confidence (clean stories)
 
@@ -164,6 +178,9 @@ head-only multiply-adds / with the tail (fraction of tokens taking the full exit
 | g_isEMc | 0.0–0.5 | 55.0% | 4.360 | 4.214 | 0.146 | 75.6% |
 | g_isEMc | 0.5–0.9 | 34.2% | 2.149 | 2.079 | 0.070 | 98.3% |
 | g_isEMc | 0.9–1.0 | 10.8% | 0.400 | 0.387 | 0.013 | 100.0% |
+| g_iiisEMc | 0.0–0.5 | 54.9% | 4.348 | 4.043 | 0.305 | 67.6% |
+| g_iiisEMc | 0.5–0.9 | 34.2% | 2.157 | 2.017 | 0.140 | 96.2% |
+| g_iiisEMc | 0.9–1.0 | 10.9% | 0.417 | 0.385 | 0.032 | 99.9% |
 
 ### Decoding, session L1 (cloud CPU child container (4 vCPU; host after the 03:29 restart reports Xeon 2.80 GHz, 1 MiB L2 per core), not target hardware; training queues paused; 1 thread; 50 prompts of 16 tokens from clean stories, 100 new tokens; best of 5 in each of two passes)
 

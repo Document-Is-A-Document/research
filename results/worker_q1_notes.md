@@ -1,10 +1,30 @@
 # Worker q1 — surprisal-gated computation: spend the core only where the counts are unsure
 
-Branch `main-io9rgj-q1`. **IN PROGRESS: this file is rewritten as runs finish; sections marked "pending" have no numbers yet.** All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**, one thread. One seed per model. Nothing was tuned on the evaluation set.
+Branch `main-io9rgj-q1`. All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**, one thread. One seed per model. Nothing was tuned on the evaluation set.
+
+## State at stop (10:32 UTC, 2026-12-22; stopped on the coordinator's wrap-up request, about 9.5 hours before the deadline)
+
+**Finished and checked**
+- Code and tests (see "What was built"): two-exit model, fast exact loss, compiled gated engine, gates, scoring on clean / strict / all stories. `tests/` passed in full (156 tests) at 08:08 UTC; three tests were added to `tests/test_gated.py` after that (read-only summary, combined head) and passed when run on their own; the last run of that whole file, after the jobs were stopped (10:35 UTC): **65 passed** in 159 s. The other test files of `tests/` were not re-run after 08:08; nothing they cover was changed.
+- Runs with a final evaluation (d=128, 40M gradient tokens, TinyStories raw stream, scored on clean / strict / all): plain references `ref_L0`, `ref_L1`, `ref_L2` (reproduces w7's 40M-token run on all stories to four decimals), `ref_L1F`; two-exit models `g_is` (option (iii), 1 layer, the brief's cheap exit), `g_isS`, `g_isE`, `g_isS2E`, `g_isEM`, `g_L0EM`, `g_iiisEM` (2 layers); combined heads `g_isEc`, `g_isEMc`, `g_iiisEMc`; the curve of each two-exit model; 6M-token design runs `mini_*`.
+- Decoding: sessions `s0`, `s1` (short) and `L1` (22 configurations of the 1-layer family), every configuration checked token for token against the reference decoders.
+- The data contamination notice is applied to everything above (clean = headline).
+
+**Partial (kept, labelled in the file, not used anywhere in these notes)**
+- `results/q1_g_i.json`: option (i) (1 layer, standard keys/values, the brief's cheap exit), training stopped near step 2,500 of 4,882; no evaluation.
+- `results/q1_g_isFEM.json`: two-exit model whose core also reads the trigger features, stopped near step 4,000 of 4,882; no evaluation.
+
+**Not started (were queued in `experiments/q1_queue_main.sh`)**
+- Option (ii) (`g_ii`: 2 layers, exit after layer 1) and option (iii) at 2 layers with the brief's cheap exit (`g_iiis`). So of the three attention-cache options only (iii) has a measured curve; (i) and (ii) are implemented, tested (engine = PyTorch) and costed, not measured.
+- Step 4 of the brief: d=256 (`g256FEM`, `ref256_L2F`) and the longer budget (`g_isEM_80M`).
+- WikiText-103 (`wt_*`; only the test-overlap mask was computed: 6.4% of test tokens inside 32-token spans that are verbatim in train).
+- A smaller plain model as the alternative way to spend less (`ref_d64L1`), the literal option (iii) with mixed keys/values (`kv=mix`, implemented and tested), decoding timings of the 2-layer and combined-head models, a second seed.
+
+**To continue:** `nohup bash experiments/q1_queue_main.sh A >> logs/q1_queue_A.log 2>&1 &` and the same with `B` (finished runs are skipped; the two partial runs resume from their saved state only in this container, since `data/ckpt` is not in git).
 
 Headline numbers are on the **clean** evaluation stories (the 1,289 of w7's 1,891 evaluation stories that are not in the train file; see "Data contamination"); the strict subset and the contaminated all-stories number are beside them in every table of `results/q1_tables.md`.
 
-## Answer so far (10:00 UTC; d=128, 40M gradient tokens; clean stories)
+## Answer at stop (d=128, 40M gradient tokens; clean stories)
 
 Plain two-level references in this container (bits/byte clean; multiply-adds per token without the tail): no core 0.9611 (8.3k); 1 layer 0.7451 (205k); 2 layers 0.7248 (402k; reproduces w7's run: 0.7010 on all stories, as w7).
 
@@ -25,11 +45,11 @@ Plain two-level references in this container (bits/byte clean; multiply-adds per
 2. **A gate on cheap features cannot find the tokens that need the core.** Rank correlation between a gate's score and the realised gain of the full exit: 0.28 (top probability) to 0.35 (learned gate); with the stronger cheap exits 0.06–0.14. The learned gate is nevertheless worth having: it reaches the same bits/byte with 0.1–0.25 fewer tokens in the core than the top-probability threshold.
 3. **What moves the curve is a better cheap exit**, and two additions that need no attention do most of it: three exponential averages over the context of per-token table rows ("trigger features": rows and adds only), and a small MLP (2·d·128 multiply-adds, what option (i) pays at a skipped position just for keys/values). With both, the cheap exit alone is 0.013 bits/byte behind the plain 1-layer model at one fifth of its multiply-adds, and **a model with no core at all trained the same way (`g_L0EM`) reaches 0.7579**.
 4. **The cheap head is not wasted where the core runs**: averaging its scores with the full exit's (the "combined head", chosen weight 0.6, no retraining, 65 multiply-adds) lowers the loss at full positions from 0.7410 to 0.7324.
-5. **The trigger features also help the core itself**: a plain 1-layer model with them in its input (`ref_L1F`) reaches 0.7155, better than the plain 2-layer model (0.7248) at half the multiply-adds. A two-exit model on that core is running (`g_isFEM`).
+5. **The trigger features also help the core itself**: a plain 1-layer model with them in its input (`ref_L1F`) reaches 0.7155, better than the plain 2-layer model (0.7248) at half the multiply-adds. So the fractions above are measured against plain models that are not the best 1-layer model available; a two-exit model on the better core (`g_isFEM`) was stopped before its evaluation, and how many tokens need THAT core is not known (its cheap exit would be about 0.04 bits/byte behind, three times the gap of `g_isEM`).
 6. The cached summary of the last full state (the brief's optional input) helps the brief's cheap exit a lot (at 30% full tokens 0.785 instead of 0.848) but is dominated by the trigger features and adds little on top of them.
 7. **Which tokens go to the core** (`g_isEM`, learned gate at the equal-bits/byte point, 25%): two thirds of the tokens that follow a sentence end, nearly all that follow "the", "The", "But" or a closing quote; almost none after "in", "up", "time", "play", "found". The core is needed where the next token is a content word chosen by the story so far.
 8. **Measured decoding (one session, this host, clean prompts, every configuration checked token for token against the reference decoders; `g_isEM`, 1-layer core):** head-only greedy, equal bits/byte: 42.4k tok/s against 23.8k for the plain 1-layer model (1.8×); at +0.005: 72.3k (3.0×); no core: 130k (5.4×, +0.013). **Exact greedy gains much less: 24.7k against 21.1k at equal bits/byte (1.2×), 31.9k at +0.005 (1.5×)**, because once the core is skipped the full-vocabulary tail product (needed on 5–6% of generated tokens, 150–350 µs each on this host) is most of the time. Pass-to-pass variation on this host is ±20–40%.
-9. Still running: the brief's options (i) and (ii), d=256, a longer budget, WikiText, the final timing session.
+9. Not answered (see "State at stop"): whether the same holds at d=256, with a longer budget and on WikiText; options (i) and (ii). My expectation for harder text, not a measurement: the brief's cheap exit would do worse still on WikiText (the counts are right on 34% of tokens there instead of 41–50%, and no core cost 0.58 bit/token in M18e), while trigger features should matter at least as much, since Wikipedia articles are topical; whether a small MLP closes the gap to the core there is open.
 
 ## Status log (UTC, 2026-12-22)
 
@@ -61,7 +81,8 @@ Checked in this container at the token level (`experiments/q1f_dups.py` → `res
 | `experiments/q1c_decode.py`, `q1_timing.sh` | one timing session, plain and gated models interleaved, training queues paused |
 | `experiments/q1d_table.py` | all tables → `results/q1_tables.md`, `results/q1_summary.json` |
 | `experiments/q1f_dups.py`, `q1g_rescore.py`, `q1h_wt_overlap.py` | duplicate statistics, re-scoring on clean stories, WikiText test tokens outside 32-token spans that are verbatim in train |
-| `tests/test_gated.py` | 62 tests (100–180 s): plain mode equals `escape_lm.Head`; every exit and the gated mixture sum to 1 over the vocabulary; causality of distributions and gate decisions; the compiled engine reproduces the PyTorch model's teacher-forced predictions, gate decisions and free-running exact greedy tokens for every option; the compiled gate scan equals the PyTorch one |
+| `experiments/q1i_combine.py`, `q1j_which_tokens.py`, `q1e_notes.py` | combined head at full positions for a trained model (no retraining), description of the tokens a gate sends to the core, compact tables of these notes (`results/q1_notes_tables.md`) |
+| `tests/test_gated.py` | 65 tests (100–180 s): plain mode equals `escape_lm.Head`; every exit and the gated mixture sum to 1 over the vocabulary; causality of distributions and gate decisions; the compiled engine reproduces the PyTorch model's teacher-forced predictions, gate decisions and free-running exact greedy tokens for every option; the compiled gate scan equals the PyTorch one |
 
 No existing file was changed; nothing under `research/` was touched. `results/tinystories_eval_v1_flags.json` is the parent's file, copied from `origin/main-io9rgj`.
 
