@@ -1,6 +1,6 @@
 # Worker r3 notes: prior art for the round-3 ideas, and re-verification of citations
 
-Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 07:43 to about 08:55 UTC, cloud container (no training, no heavy computation, setup scripts not run). Deadline 15:00 UTC met. Nothing under `research/` was edited.
+Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 07:43 to about 09:00 UTC, cloud container (no training, no heavy computation, setup scripts not run). Deadline 15:00 UTC met. Nothing under `research/` was edited.
 
 ## Deliverables
 
@@ -31,7 +31,7 @@ Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 0
 ## For the parent session: things to act on
 
 1. **Cite arXiv:2612.08392 (Wang, Brunswic, Sengupta, 4 Dec 2026) wherever an index result is reported, and report seen and unseen text separately.** It publishes the caveat the audit found: count-filled memories cut perplexity by 39-84% on text seen verbatim in training and by at most 4.4% on the rest. `PRIOR_ART.md` lists it as "not read". Details: report, "What this changes", item 1.
-2. **N1 (worker n1):** say that the synchronous schedule is Tandem Transformers with block length K and that Tandem's section 5 has the same input injection; what is new is the curve rho(K) for text. The pipelined schedule has precedents with staleness curves in robot and driving control (cite HiRT). Do not write "first off the critical path". Section A1.
+2. **N1 (worker n1):** say that the synchronous schedule is Tandem Transformers with block length K and that Tandem's section 5 has the same input injection; what is new is the curve rho(K) for text. The pipelined schedule has precedents with staleness curves in robot and driving control (cite HiRT). Do not write "first off the critical path". Section A1. n1's first results (pushed at 08:35 UTC: rho 0.086 and 0.011 at K = 8, falsifier triggered) agree with the published text evidence (Mixture of Attentions Table 4; "patch lag" in Scratchpad Patching, arXiv:2605.09630); cite both when the negative result is written up.
 3. **N3, N4, N7:** the negative or weak results are in the literature (Xu et al. 2023 App. C; Adel et al. 2014 and Krishnan et al. 2023; Goodman 2001 and Neubig & Dyer 2016). Report them as agreeing with those, with the citations. Sections A3, A4, A6.
 4. **p9:** cite CalTree-LR (18 Dec 2026) and Goose (App. D.10) for the allocation rule, SMART (2604.09731) for the size rule. The defensible part is the measurement below 1B and beyond 32-60 nodes. Section A9.
 5. **b1 (lookup-table core):** add MemoryFormer (arXiv:2411.12992, NeurIPS 2024) to the brief's reading list; it is a whole decoder-only core in lookup form (FLOPs only, no timing) and is the closest work. LookupFFN's 2.51x is against PyTorch; the same paper gives 123 ms for the dense layer under TF+XLA against 160 ms for the lookup layer. Section A10.
@@ -46,7 +46,7 @@ Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 0
 - **Part B:** by the worker itself. Every one of the 39 identifiers of 2026 in `PRIOR_ART.md` and all 49 identifiers of `IDEAS_ROUND3.md` were fetched from arxiv.org; the three papers of B.3 were read in the body (2612.28930 in full); the Hugging Face threads and model cards were read through huggingface.co; r1's five corrections were each looked up in the source.
 - **Checks by the worker on the whole report:**
   - `verify.py`: 325 distinct arXiv identifiers are cited; every one has a retrieved abstract record (six were missing after assembly and were fetched then; all matched).
-  - `quotecheck.py`: 215 quoted passages occur verbatim in a retrieved text (paper body, abstract record, Hugging Face page or worker notes). The 83 quoted strings it did not find were read one by one: they are the report's own wording (defensible sentences, claims not to make, wording of `PRIOR_ART.md`, titles) or spans mis-paired by nested quotation marks; none is presented as a quotation from a paper.
+  - `quotecheck.py`: 216 quoted passages occur verbatim in a retrieved text (paper body, abstract record, Hugging Face page or worker notes). The 84 quoted strings it did not find were read one by one: they are the report's own wording (defensible sentences, claims not to make, wording of `PRIOR_ART.md`, titles) or spans mis-paired by nested quotation marks; none is presented as a quotation from a paper.
   - By hand, in the extracted texts: for each idea section, the numbers the verdict rests on (for example Tandem's training block length; Mixture of Attentions Table 4; HiRT Table 4; Q-Sparse's 45.58%; TopK LMs 14.96 / 11.76; Xu & Jelinek's table; Adel et al. Table 4; Suresh et al. Table 2; Seymore & Rosenfeld; Moore & Lewis; SNM and Neubig & Dyer tables; Peng et al. Table 5; Bhardwaj et al.; EAGLE-3; Mainardi et al. Table 1; CalTree-LR; Goose; SuffixDecoding; Sequoia; MemoryFormer; LookupFFN; LUT-NN; SCONE Tables 3 and 5; Kim et al. Table 4; DCOCO Table 18; DiffAR) and the workers' own numbers quoted from their notes. All matched. What was not re-read rests on the reader's reading.
   - One identifier that the worker gave a reader from memory was wrong (DySpec is arXiv:2410.11744, not 2409.11744); the reader caught it from the retrieved record and it never entered the report. This is the reason for the rule "nothing from memory".
 - **Search effort** (from the helper's log; per-tag table at the top of `results/prior_art_round3_queries.md`): 480 searches sent, 366 with results (arXiv listing search 312, of which 219 with results; web 93; citation-graph walks 50; patents 12; Semantic Scholar keyword search 1 answered, 7 refused); 539 abstract pages and records; 161 PDFs converted to text. Every idea has at least 24 searches with results, except the memoised local stack (17), where the closest work was known from `PRIOR_ART.md` (SCONE) and read in full.
@@ -55,7 +55,7 @@ Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 0
 
 - Semantic Scholar keyword search was refused throughout (HTTP 429); its other endpoints answered part of the time. Coverage rests on arXiv listing search, reference lists read in the PDFs, and web search for leads.
 - Not reachable: openreview.net (browser check), github.com (other repositories), proceedings.mlr.press, dl.acm.org, ieeexplore.ieee.org, author and vendor sites. Works that live only there are listed per section.
-- The workers' notes were read as of 07:45 UTC; six were in progress. Numbers quoted from them may have moved since.
+- The workers' notes were read as of 07:45 UTC, when most were in progress, and again at 08:48 UTC; results that appeared in between (n1, n4, q6, p9) are added to the sections as marked updates. Numbers quoted from the notes may have moved since.
 - Many closest works are unreviewed 2026 preprints.
 - Sections were drafted by sub-agents; the worker's checks are listed above.
 
