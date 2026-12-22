@@ -7,6 +7,10 @@ same core with a full softmax (implementations/tiny_lm.py; full=1) as the same-c
      device=cpu|cuda|auto (default cpu = the behaviour before worker r2 added the option); the candidate lookup
               stays on the CPU. eval_bs: evaluation windows per batch (default 128). GPU and CPU runs are not
               bit-identical.
+     steplog=1 (worker v1, anomaly AN5; default 0 = unchanged behaviour): also write, for EVERY training step, the
+              mean loss at each of the T window positions (natural log, mean over the batch) and the window start
+              indices of the batch (relative to the gradient slice) to data/dump/exp06_ts_<NAME>_steplog.npz
+              (arrays pos_loss [steps, T] float32, ix [steps, bs] int64). The training trajectory is not changed.
 Out: results/exp06_ts_<NAME>.json, data/ckpt/ts_<NAME>.pt
 Evaluation: the fixed TinyStories evaluation stream (SEP story SEP ... SEP), every token after the leading separator
 is scored once (windows of T, stride T/2, second half scored, so each scored token has >= T/2 tokens of context
@@ -28,7 +32,7 @@ from gpu_info import cuda_memory  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled", device="cpu", eval_bs=128)
+         eval_only=0, machine="unlabelled", device="cpu", eval_bs=128, steplog=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -125,13 +129,19 @@ if int(A["eval_only"]):
         R["curve"] = json.load(open(out_path)).get("curve", [])
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
+STEPLOG = bool(int(A["steplog"])) and steps > 0
+if STEPLOG:                                                  # worker v1: per-step, per-position training loss and batch indices
+    SL_loss = np.zeros((steps, T), dtype=np.float32); SL_ix = np.zeros((steps, BS), dtype=np.int64)
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
 for s in range(steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
-    loss = -logp(x.to(dev), y.to(dev))[0].mean()
+    lp_batch = logp(x.to(dev), y.to(dev))[0]
+    loss = -lp_batch.mean()
+    if STEPLOG:
+        SL_loss[s] = (-lp_batch.detach().mean(0)).cpu().numpy(); SL_ix[s] = ix.numpy()
     opt.zero_grad(set_to_none=True)
     loss.backward()
     torch.nn.utils.clip_grad_norm_(dense, 1.0)
@@ -148,6 +158,9 @@ for s in range(steps):
     if s % 1000 == 999:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ckpt)                # so a run cut short by the deadline can still be evaluated
+if STEPLOG:
+    os.makedirs(os.path.join(ROOT, "data", "dump"), exist_ok=True)
+    np.savez_compressed(os.path.join(ROOT, "data", "dump", f"exp06_ts_{NAME}_steplog.npz"), pos_loss=SL_loss, ix=SL_ix)
 if steps:
     R["train_seconds"] = time.time() - t0
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
