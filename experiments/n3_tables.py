@@ -30,3 +30,22 @@ if what == "coverage":
     b = [x for x in d.get("cov_base", {}).get("rows", []) if x["split"] == "valid"]
     if b:
         print(f"\nliteral index alone, m=64, index 0.8: {100 * b[0]['true_token_in_shortlist']:.2f}% of validation targets")
+
+if what == "main":
+    # python experiments/n3_tables.py main BASE RUN1 RUN2 ...   (differences are against BASE on identical tokens)
+    names = sys.argv[2:]
+    R = {n: json.load(open(os.path.join(ROOT, "results", f"n3_{n}.json"))) for n in names}
+    b = R[names[0]]["test"]
+    print("| run | keyed source | slots c | seed | index | test bits/token | Δ vs baseline | outside overlap | Δ | inside overlap | coverage | top-1 | exact greedy needs tail | keyed lists |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for n in names:
+        r = R[n]; t = r["test"]; a = r["args"]
+        src = "; ".join((m.get("pat") or f"codes {m.get('key')}/{m.get('pq')}: {m.get('levels')}") + (f" [{m['cls']}]" if m.get("cls") else "") for m in r.get("sources", [])) or "(none)"
+        if a.get("aux"):
+            src += " + logits of the frozen dense model"
+        if int(a.get("freeze_core", 0)):
+            src += " [frozen core]"
+        d = lambda x, y: f"{x - y:+.4f}"
+        print(f"| {n} | {src} | {r.get('keyed_slots_c', 0)} | {int(a['seed'])} | {a['index_frac']} | {t['bits_per_token']:.4f} | {d(t['bits_per_token'], b['bits_per_token'])} | "
+              f"{t['outside_overlap32']['bits_per_token']:.4f} | {d(t['outside_overlap32']['bits_per_token'], b['outside_overlap32']['bits_per_token'])} | {t['inside_overlap32']['bits_per_token']:.3f} | "
+              f"{100 * t['true_token_in_shortlist']:.2f}% | {100 * t['top1_acc_exact_greedy']:.2f}% | {100 * t['frac_positions_greedy_needs_tail']:.1f}% | {r.get('keyed_lists_bytes', 0) / 1e9:.2f} GB |")

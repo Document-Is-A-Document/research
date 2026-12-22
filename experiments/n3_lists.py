@@ -6,6 +6,7 @@
               t0 is the current token x[t]. "t-2,t0" = skip-gram (x[t-2], *, x[t]); "c-2,c-1,t0" = class context.
      levels : 'J' = all sub-codes jointly, 'c<j>' = sub-code j, 't' = current token, 'p' = previous token, joined by ','.
      top    : rows kept per key (the head reads at most R <= top rows).
+     lag    : (neural keys) key position i by the code of position i - lag instead of its own
      minc   : rows with a smaller count are not stored (one value, or one per level "2,2,1"); shares use full totals.
 The lists are counted on train[:n_index] only: position i (< n_index - 1) files token i+1 under the key of position i.
 Out: data/n3/xl_<SRCID>_<index_frac>.npz (+ meta), a line of statistics in results/n3_lists.json.
@@ -20,7 +21,7 @@ from n3_common import DN3, V, load_classes, load_pq, load_tokens, save_xl, xl_pa
 from neural_key import code_keys, parse_levels  # noqa: E402
 
 SRC = sys.argv[1]
-A = dict(kind="pat", pat="", cls="", key="", pq="", levels="J;c0;c1", index_frac=0.8, top=64, minc="1")
+A = dict(kind="pat", pat="", cls="", key="", pq="", levels="J;c0;c1", index_frac=0.8, top=64, minc="1", lag=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -59,10 +60,14 @@ elif A["kind"] == "nk":
     pq = load_pq(A["key"], A["pq"])
     codes = np.load(os.path.join(DN3, f"codes_{A['key']}_{A['pq']}.npy"), mmap_mode="r")
     assert len(codes) >= n_index - 1, "code the index stream first (n3_codes.py)"
-    codes = np.asarray(codes[:n_index - 1])
+    LAG = int(A["lag"])                                   # position i is keyed by the code of position i - lag
+    codes = np.asarray(codes[:n_index - 1 - LAG])
+    first_prev = -1 if LAG == 0 else int(tok[LAG - 1])
+    tok = tok[LAG:]; nxt = tok[1:]
     lv_spec = parse_levels(A["levels"])
-    prev = np.r_[-1, tok[:-2].astype(np.int64)] if "p" in A["levels"].replace(";", ",").split(",") else None   # token before each position
-    meta = {"kind": "nk", "key": A["key"], "pq": A["pq"], "levels": A["levels"]}
+    prev = (np.r_[first_prev, tok[:-2].astype(np.int64)]
+            if "p" in A["levels"].replace(";", ",").split(",") else None)                                     # token before each position
+    meta = {"kind": "nk", "key": A["key"], "pq": A["pq"], "levels": A["levels"], "lag": LAG}
     for l, parts in enumerate(lv_spec):
         K, nx = valid_part(code_keys(codes, tok[:-1], [parts], pq.K, prev)[:, 0], nxt)
         mc = MINC[l] if len(MINC) > 1 else MINC[0]

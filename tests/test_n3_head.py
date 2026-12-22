@@ -156,6 +156,21 @@ def test_no_keyed_source_is_escape_lm_head(idx):
         assert torch.equal(u, v)
 
 
+def test_lagged_neural_keys(neural_source):
+    """lag = 2: the key of position t is built from the code of position t - 2 and the current token; no key before."""
+    keyfn, _ = neural_source
+    lagged = NeuralKeyFn(keyfn.km, keyfn.pq, keyfn.levels, lag=2)
+    x = _windows(21)
+    q0, q2 = keyfn.batch(x), lagged.batch(x)
+    assert (q2[:, :2] == NOKEY).all() and (q2[:, 2:] != NOKEY).all()
+    assert np.array_equal(q2[:, 2:, 0], q0[:, :-2, 0]) and np.array_equal(q2[:, 2:, 1], q0[:, :-2, 1])     # levels J, c0: pure codes
+    c = keyfn.codes(x).reshape(x.shape[0], T, 2)
+    exp = (x[:, 2:].astype(np.uint64) << np.uint64(4)) | c[:, :-2, 1].astype(np.uint64)                    # level (t, c1): current token, old code
+    assert np.array_equal(q2[:, 2:, 2], exp)
+    x2 = x.copy(); x2[:, 30:] = (x2[:, 30:] + 1) % V                                                        # causal
+    assert np.array_equal(lagged.batch(x2)[:, :30], q2[:, :30])
+
+
 def test_neural_keys_of_windows_match_stream_pass(stream, neural_source):
     """the key of a position computed inside a training/evaluation window equals the key filed for that position when
     the same window layout is used for the index pass (same states -> same int8 rounding -> same code)."""

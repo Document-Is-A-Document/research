@@ -22,7 +22,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from keyed_index import NXF, batch_keyed_shortlists, make_patterns, no_levels, pattern_keys_batch
+from keyed_index import NOKEY, NXF, batch_keyed_shortlists, make_patterns, no_levels, pattern_keys_batch
 from neural_key import code_keys
 from tiny_lm import LM
 
@@ -39,11 +39,12 @@ class PatternKeyFn:
 
 
 class NeuralKeyFn:
-    """codes of the frozen key model's states. Position t of a window is coded from the key model's state at t, which
-    reads tokens 0..t of the same window."""
+    """codes of the frozen key model's states. Position t of a window is coded from the key model's state at t - lag
+    (lag = 0: the current state), which reads tokens 0..t-lag of the same window. Token parts of a key ('t', 'p')
+    always are the current / previous token."""
 
-    def __init__(self, key_model, pq, levels):
-        self.km, self.pq, self.levels = key_model, pq, levels
+    def __init__(self, key_model, pq, levels, lag=0):
+        self.km, self.pq, self.levels, self.lag = key_model, pq, levels, int(lag)
         self.n_lev = len(levels)
 
     def codes(self, x):
@@ -55,7 +56,14 @@ class NeuralKeyFn:
         x = np.ascontiguousarray(x)
         B, T_ = x.shape
         prev = np.concatenate([np.full((B, 1), -1, dtype=np.int64), x[:, :-1]], axis=1)      # nothing before the window start
-        return code_keys(self.codes(x), x.reshape(-1), self.levels, self.pq.K, prev.reshape(-1)).reshape(B, T_, self.n_lev)
+        codes = self.codes(x)
+        if self.lag:                                                     # position t is keyed by the code of position t - lag
+            c3 = codes.reshape(B, T_, -1)
+            codes = np.concatenate([np.zeros_like(c3[:, :self.lag]), c3[:, :T_ - self.lag]], axis=1).reshape(B * T_, -1)
+        qk = code_keys(codes, x.reshape(-1), self.levels, self.pq.K, prev.reshape(-1)).reshape(B, T_, self.n_lev)
+        if self.lag:
+            qk[:, :self.lag] = NOKEY                                     # no state that old inside the window
+        return qk
 
 
 class CatKeyFn:

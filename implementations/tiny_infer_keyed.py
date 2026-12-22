@@ -206,6 +206,7 @@ def engine_args(model, key_mode=None):
         cls, pat = np.zeros(1, dtype=np.int32), make_patterns([])
     d = W[0].shape[1]
     if nk:
+        assert nk[0].lag == 0, "lagged keys have no compiled decoding path"
         km, pq = nk[0].km, nk[0].pq
         kW, kheads = load({k: v for k, v in km.lm.state_dict().items()})
         mu, sig = km.mu.numpy().astype(np.float32), km.sig.numpy().astype(np.float32)

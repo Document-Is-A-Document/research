@@ -108,7 +108,7 @@ def make_keyfn(meta):
     if meta["kind"] == "pat":
         return PatternKeyFn(load_classes(meta.get("cls", "")), parse_patterns(meta["pat"]))
     if meta["kind"] == "nk":
-        return NeuralKeyFn(load_key_model(meta["key"]), load_pq(meta["key"], meta["pq"]), parse_levels(meta["levels"]))
+        return NeuralKeyFn(load_key_model(meta["key"]), load_pq(meta["key"], meta["pq"]), parse_levels(meta["levels"]), int(meta.get("lag", 0)))
     raise ValueError(meta["kind"])
 
 
