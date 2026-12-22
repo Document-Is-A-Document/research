@@ -10,3 +10,4 @@ $PY experiments/q9b_sample_tiny.py q9_full_d128L2_40M full_softmax_40M
 $PY experiments/q9_merge_samples.py
 $PY experiments/q9f_blind.py
 $PY experiments/q9f_blind.py verify
+$PY experiments/q9k_sampler_check.py          # engine against PyTorch on the trained models (debugging prompts only)
