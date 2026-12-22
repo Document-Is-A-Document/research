@@ -125,10 +125,15 @@ else:
          "machine": meta.get("machine"), "index_without_copies_of_old_evaluation_stories": MINUS}
     R.update(pc.all_groups(E, ARR, SEP, lp, extra))
     # check against the numbers 06d wrote at the end of training (same checkpoint, same stream)
-    ref, mine = meta["eval"], R["clean"]["all"]
-    R["check_vs_06d"] = {k: [mine[k], ref[k]] for k in ("bits_per_byte_excl_first_token", "bits_per_byte_content", "bits_per_byte_incl_end_of_story")}
-    for k, (x, y) in R["check_vs_06d"].items():
-        assert MINUS or abs(x - y) < 2e-5, (k, x, y)
+    R["training_finished"] = "eval" in meta
+    R["last_curve_row"] = meta["curve"][-1] if meta.get("curve") else None
+    if "eval" in meta:
+        ref, mine = meta["eval"], R["clean"]["all"]
+        R["check_vs_06d"] = {k: [mine[k], ref[k]] for k in ("bits_per_byte_excl_first_token", "bits_per_byte_content", "bits_per_byte_incl_end_of_story")}
+        for k, (x, y) in R["check_vs_06d"].items():
+            assert MINUS or abs(x - y) < 2e-5, (k, x, y)
+    else:                                                   # checkpoint of an unfinished run (saved every 1,000 steps)
+        R["check_vs_06d"] = None
     R["seconds"] = time.time() - t0
     sfx = "_idxminus" if MINUS else ""
     np.savez(os.path.join(pc.P0, f"tok_{NAME}{sfx}.npz"),
