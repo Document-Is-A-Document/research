@@ -21,17 +21,19 @@ restart() {   # restart NAME ARGS...: save the running job (SIGUSR1), then conti
   echo "$(date -u +%H:%M:%S) restart $name $*"; nohup $PY $S $name "$@" resume=1 "$M" >> logs/p5_$name.log 2>&1 &
 }
 
-# Seventh version (08:40 UTC). Changes: (1) k8_240M was saved at step 13,207 (108.2M tokens) and paused at 07:58 to
-# free a core for the equal-cost plain-depth control tinyL4_40M; (2) at step 2,000 that control was ahead of both trunk
-# models on dev, so the long plain-depth control tinyL4_240M starts when tinyL4_40M ends (launched by a small watcher
-# outside this file, with the command in logs/p5_queue.log) and takes every core the other jobs leave free;
-# (3) tinyL6_40M is dropped; k8_240M stays paused unless time is left at the end.
+# Eighth version (08:45 UTC). (1) k8_240M was saved at step 13,207 (108.2M tokens) and paused at 07:58 to free a core
+# for the equal-cost plain-depth control tinyL4_40M; (2) at step 2,000 that control was ahead of both trunk models on dev,
+# so the long plain-depth control tinyL4_240M starts when tinyL4_40M ends (launched by a small watcher outside this file,
+# command in logs/p5_queue.log) and takes every core the other jobs leave free; (3) the trunk ablations K=2, 1-layer local
+# decoder and K=1 first run only the first 2,000 steps of the 40M schedule (comparable with every 40M run at equal steps;
+# resumable with resume=1 if time is left); (4) new: the K=4 trunk model with the tiny model's own window (T=128, 64
+# windows per step), so that the comparison with the plain 4-layer model is not confounded by the window length.
 alloc() {   # alloc NAME: while NAME runs, give it every core that the other running jobs do not use
   name=$1; last=0
   while running $name || ! finished $name; do
     if running $name; then
       used=0
-      for j in tiny_240M k2_40M k4_L1_40M tiny_40M_graddedup tinyL4_40M tinyL4_240M k1_first16M; do
+      for j in tiny_240M k2_40M k4_L1_40M k1_40M k4_T128_40M tiny_40M_graddedup tinyL4_40M tinyL4_240M; do
         [ $j != $name ] && running $j && used=$((used + 1))
       done
       running k4_240M && used=$((used + 2))
@@ -42,12 +44,11 @@ alloc() {   # alloc NAME: while NAME runs, give it every core that the other run
   done
 }
 ( until running tinyL4_240M; do sleep 15; done; alloc tinyL4_240M ) &
-( waitend tiny_240M; launch k2_40M K=2 $A tokens=4e7 threads=1 ) &
-( waitend k4_240M; launch k4_L1_40M K=4 L=1 $A tokens=4e7 threads=1 ) &
-# the tiny model trained only on gradient stories that do NOT also occur in the index slice (11% of the gradient
-# stories do; at those positions the count features contain the target): how much does that flaw cost on clean text?
-( waitend k4_L1_40M; launch tiny_40M_graddedup K=0 T=128 tokens=4e7 grad_dedup=1 threads=1 ) &
-# K=1 (the trunk at every token): the first 2,000 steps of the 40M schedule only (comparable with every other 40M run at
-# equal steps); the whole run would take about 5 thread-hours that are not left
-( waitend tinyL4_240M; launch k1_first16M K=1 $A tokens=4e7 stop_after=2001 threads=1; sleep 20; alloc k1_first16M ) &
+( waitend tiny_240M; launch k2_40M K=2 $A tokens=4e7 stop_after=2001 threads=1 ) &
+( waitend k2_40M; launch k4_T128_40M K=4 T=128 $A tokens=4e7 threads=1 ) &
+( waitend k4_240M; launch k4_L1_40M K=4 L=1 $A tokens=4e7 stop_after=2001 threads=1
+  # the tiny model trained only on gradient stories that do NOT also occur in the index slice (11% of them do; at those
+  # positions the count features contain the target): how much does that flaw cost on clean text?
+  launch tiny_40M_graddedup K=0 T=128 tokens=4e7 grad_dedup=1 threads=1 ) &
+( waitend k4_L1_40M; launch k1_40M K=1 $A tokens=4e7 stop_after=2001 threads=1 ) &
 wait
