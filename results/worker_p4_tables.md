@@ -1,6 +1,6 @@
 ### Training curves (every saved evaluation point; bits/byte, story tokens 2.. charged)
 
-**B3 dense d=128 L=8** (`p4_full_d128L8`; core 1,582,336 / total 2,647,296 parameters; budget 220M tokens; NOT finished; train wall-clock nan s on 4 threads incl. periodic evaluations)
+**B3 dense d=128 L=8** (`p4_full_d128L8`; core 1,582,336 / total 2,647,296 parameters; budget 220M tokens; finished; train wall-clock 27,657 s on 4 threads incl. periodic evaluations)
 
 | gradient tokens | lr at that point | **clean** | strict | all stories (contaminated) | the 602 duplicated stories | top-1 clean | clean, all story tokens charged | clean, incl. end marker | held-out train slice, bits/token |
 |---|---|---|---|---|---|---|---|---|---|
@@ -25,11 +25,13 @@
 | 190.0M | 2.84e-04 | **not re-scored yet** | not re-scored yet | 0.627 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.463 |
 | 200.0M | 2.10e-04 | **not re-scored yet** | not re-scored yet | 0.625 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.453 |
 | 210.0M | 1.65e-04 | **not re-scored yet** | not re-scored yet | 0.624 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.446 |
+| 220.0M (final) | 1.50e-04 | **0.607** | 0.622 | 0.623 | 0.658 | 56.6% | 0.609 | 0.610 | 2.442 |
 
 ### Final models: quality, speed (1 thread, this container, prompts from non-duplicated stories), multiply-adds
 
 | Model | core / total params | gradient tokens | **bits/byte clean** | strict | all (contaminated) | duplicated stories only | top-1 clean | tok/s reference engine | bytes/s reference engine | tok/s fast engine (int8 screen) | bytes/s fast engine (int8 screen) | tok/s fast engine (no screen) | bytes/s fast engine (no screen) | madds/token | madds/byte | engines emit identical tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B3 dense d=128 L=8 | 1.58M / 2.65M | 220M | **0.607** | 0.622 | 0.623 | 0.658 | 56.6% | not run | not run | not run | not run | not run | not run | 2.62M | 625k | not run |
 | two-level 20M (w7's run, w7's container), exact greedy | 0.40M / 1.46M + 0.81 GB index | 20M | **—** | — | 0.735 | — | — | see w7 notes | see w7 notes | see w7 notes | see w7 notes | see w7 notes | see w7 notes | 0.50M | 118k | — |
 | two-level 40M (w7's run, w7's container), exact greedy | 0.40M / 1.46M + 0.81 GB index | 40M | **—** | — | 0.701 | — | — | see w7 notes | see w7 notes | see w7 notes | see w7 notes | see w7 notes | see w7 notes | 0.50M | 119k | — |
 
@@ -39,8 +41,8 @@ Ranges = first timing run and its repeat (each best of 3, 50 prompts). Multiply-
 
 | two-level model | subset | its bits/byte | dense model | first measured point at or below it | interpolated crossing (log-linear in tokens between the bracketing points) | dense last point |
 |---|---|---|---|---|---|---|
-| two-level 20M (w7's run, w7's container) | all contaminated | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.624 at 210M (run not finished) |
-| two-level 40M (w7's run, w7's container) | all contaminated | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.624 at 210M (run not finished) |
+| two-level 20M (w7's run, w7's container) | all contaminated | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.623 at 220M |
+| two-level 40M (w7's run, w7's container) | all contaminated | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.623 at 220M |
 
 ### Speed and multiply-add ratios, two-level (exact greedy) ÷ dense (dense FINAL model; see the matched-quality table for which dense model matches)
 

@@ -1,7 +1,7 @@
 {
  "name": "p4_full_d128L8",
  "flags_file": "results/tinystories_eval_v1_flags.json",
- "finished_run": false,
+ "finished_run": true,
  "points": [
   {
    "tokens": 10002432,
@@ -499,6 +499,56 @@
     "bits_per_byte_incl_end_of_story": 0.7077377046614297,
     "bits_per_token_content": 3.028774595414482,
     "top1_acc_exact_greedy_content": 0.5081174600205742,
+    "bytes_per_content_token": 4.2879173290937995
+   },
+   "abs_diff_vs_06d_all_stories_excl_first": 0.0
+  },
+  {
+   "tokens": 219996160,
+   "final": true,
+   "seconds": 36.8729510307312,
+   "all_contaminated": {
+    "stories": 1891,
+    "utf8_bytes": 1500706,
+    "content_tokens": 355376,
+    "bits_per_byte_excl_first_token": 0.6227228995848123,
+    "bits_per_byte_content": 0.6246873803018442,
+    "bits_per_byte_incl_end_of_story": 0.6257511760970765,
+    "bits_per_token_content": 2.6379724566185097,
+    "top1_acc_exact_greedy_content": 0.5558422628427356,
+    "bytes_per_content_token": 4.222868173427581
+   },
+   "clean": {
+    "stories": 1289,
+    "utf8_bytes": 1042199,
+    "content_tokens": 248446,
+    "bits_per_byte_excl_first_token": 0.6073518805044174,
+    "bits_per_byte_content": 0.6091936442483307,
+    "bits_per_byte_incl_end_of_story": 0.6101895404499527,
+    "bits_per_token_content": 2.5554889466603044,
+    "top1_acc_exact_greedy_content": 0.5663967220241019,
+    "bytes_per_content_token": 4.194871320125903
+   },
+   "strict": {
+    "stories": 1133,
+    "utf8_bytes": 915266,
+    "content_tokens": 218159,
+    "bits_per_byte_excl_first_token": 0.6218722107698141,
+    "bits_per_byte_content": 0.623922293888015,
+    "bits_per_byte_incl_end_of_story": 0.6249595969480308,
+    "bits_per_token_content": 2.6176085434830005,
+    "top1_acc_exact_greedy_content": 0.5578912627945672,
+    "bytes_per_content_token": 4.19540793641335
+   },
+   "dup_only": {
+    "stories": 602,
+    "utf8_bytes": 458507,
+    "content_tokens": 106930,
+    "bits_per_byte_excl_first_token": 0.6576616479890213,
+    "bits_per_byte_content": 0.659905067755331,
+    "bits_per_byte_incl_end_of_story": 0.6611232011911252,
+    "bits_per_token_content": 2.829618375584902,
+    "top1_acc_exact_greedy_content": 0.5313195548489666,
     "bytes_per_content_token": 4.2879173290937995
    },
    "abs_diff_vs_06d_all_stories_excl_first": 0.0

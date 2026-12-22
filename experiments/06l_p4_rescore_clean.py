@@ -9,7 +9,7 @@ in the original evaluation: only the SUM is restricted to the tokens of the subs
 bytes of those stories). Conventions as tinystories_common.split_bits: excl_first (story tokens 2.., the headline
 convention), content (all story tokens), incl_eos (everything).
 
-  python experiments/06l_p4_rescore_clean.py NAME [threads=4]
+  python experiments/06l_p4_rescore_clean.py NAME [threads=4] [all|final]
 In : results/exp06_ts_NAME.json, data/ckpt/ts_NAME_tok*.pt and data/ckpt/ts_NAME.pt   Out: results/exp06l_clean_NAME.json
 Works for full=1 and for two-level models (for those it also reports, per subset, how often the true token is in the
 shortlist and how often exact greedy decoding needs the tail).
@@ -96,6 +96,10 @@ if "eval" in meta and os.path.exists(os.path.join(ck, f"ts_{NAME}.pt")):
     pts.append((meta["steps"] * int(A["bs"]) * T, os.path.join(ck, f"ts_{NAME}.pt")))
 out_path = os.path.join(ROOT, "results", f"exp06l_clean_{NAME}.json")
 OUT = {"name": NAME, "flags_file": "results/tinystories_eval_v1_flags.json", "finished_run": "eval" in meta, "points": []}
+MODE = sys.argv[3] if len(sys.argv) > 3 else "all"      # "final": keep the points already in the output file, add only the final checkpoint
+if MODE == "final" and os.path.exists(out_path):
+    OUT["points"] = [q for q in json.load(open(out_path))["points"] if not q["final"]]
+    pts = [x for x in pts if x[1].endswith(f"ts_{NAME}.pt")]
 for tokens, p in pts:
     t0 = time.time()
     model.load_state_dict(torch.load(p, map_location="cpu"))
