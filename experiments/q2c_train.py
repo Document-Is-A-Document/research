@@ -54,8 +54,11 @@ GRAD_BYTES = (MT["grad"]["utf8_bytes_story_text"] if A["grad"] == "grad" else
               json.load(open(os.path.join(ROOT, "results", f"expq2_gradext_{A['tok']}.json")))["utf8_bytes_story_text"])
 ev = qc.stream(A["tok"], "eval").astype(np.int64)
 IDX = bv.load_index(qc.index_dir(A["tok"], ORDER))
-TAB = bv.load_tail(qc.ensure_tail(A["tok"], int(A["tailK"])))          # top-list length tailK >= m + 1
-assert TAB[5].shape[1] >= min(M_ + 1, V), "tailK must be at least m + 1"
+TAB = None
+if COUNT:                                                   # the bigram tail table; top-list length >= m + 1
+    A["tailK"] = max(int(A["tailK"]), M_ + 1)
+    TAB = bv.load_tail(qc.ensure_tail(A["tok"], int(A["tailK"])))
+    assert TAB[5].shape[1] >= min(M_ + 1, V), "tailK must be at least m + 1"
 index_bytes = bv.index_nbytes(IDX)
 if COUNT:
     model = bv.TailHeadN(V, d, L, T, M_, IDX, TAB, prior=bool(int(A["prior"])))
