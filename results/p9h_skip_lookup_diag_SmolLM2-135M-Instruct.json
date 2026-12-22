@@ -1,0 +1,38 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "store_version": "dedup",
+ "store_prompts_in_generation_file": 7712,
+ "store_entries_whose_prompt_equals_a_test_prompt": 8,
+ "store_entries_removed": 8,
+ "test_prompts_with_an_identical_store_prompt": [75, 77, 82, 121, 185, 189, 263],
+ "store_prompts_used": 7704,
+ "note": "token statistics only; teacher-forced on all 300 test prompts",
+ "counts": {
+  "positions": 29757,
+  "skip_first_right": 5929,
+  "regular_absent": 6717,
+  "absent_and_skip_first_right": 175,
+  "absent_and_skip_le4": 411,
+  "absent_and_skip_le16": 754,
+  "regular_first_wrong": 13975,
+  "first_wrong_and_skip_first_right": 625,
+  "after_a_miss": 13802,
+  "after_a_miss_skip_first_right": 1446,
+  "after_a_miss_skip_first_right_and_regular_first_wrong": 531,
+  "after_a_miss_regular_first_right": 4938
+ },
+ "skip_first_candidate_precision": 0.19924723594448365,
+ "of_positions_the_regular_list_misses": {
+  "skip_first_right": 0.02605329760309662,
+  "skip_le4": 0.0611880303707012,
+  "skip_le16": 0.11225249367277058
+ },
+ "of_positions_where_the_regular_first_candidate_is_wrong": {
+  "skip_first_right": 0.044722719141323794
+ },
+ "after_a_miss": {
+  "skip_first_right": 0.10476742501086798,
+  "skip_first_right_and_regular_first_wrong": 0.03847268511809883,
+  "regular_first_right": 0.35777423561802635
+ }
+}
