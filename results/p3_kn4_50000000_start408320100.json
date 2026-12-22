@@ -1,0 +1,45 @@
+{
+ "order": 4,
+ "train_tokens": 50000000,
+ "train_start": 408320100,
+ "builder": "lean_index.KneserNeyLean",
+ "table_bytes": 401802540,
+ "n_grams": {
+  "4": 14064630,
+  "3": 5511416,
+  "2": 953638,
+  "1": 7919
+ },
+ "discounts": {
+  "4": 0.7485276963908665,
+  "3": 0.722773524718508,
+  "2": 0.6229566653070894,
+  "1": 0.34507042253521125
+ },
+ "build_seconds": 24.475677967071533,
+ "eval": {
+  "tokens_scored": 357267,
+  "content_tokens": 355376,
+  "end_of_story_tokens": 1891,
+  "bits_per_token_all": 4.102585072822127,
+  "bits_per_token_content": 4.108554192729791,
+  "mean_bits_end_of_story_token": 2.98080720063507,
+  "bits_per_byte_content": 0.9729297775817131,
+  "bits_per_byte_incl_end_of_story": 0.9766858140181642,
+  "utf8_bytes": 1500706,
+  "first_tokens": 1891,
+  "mean_bits_first_token_of_story": 2.0038030214790696,
+  "bits_per_token_excl_first_token": 4.119813749612926,
+  "bits_per_byte_excl_first_token": 0.9704048383107186
+ },
+ "frac_eval_tokens_by_highest_matched_order": {
+  "0": 2.7990270581945714e-06,
+  "1": 0.010283625411806855,
+  "2": 0.06541886040412352,
+  "3": 0.1453506761049859,
+  "4": 0.7789440390520255
+ },
+ "peak_rss_gb": 1.318636,
+ "seconds": 24.746145009994507,
+ "machine": "cloud CPU child container, not target hardware"
+}

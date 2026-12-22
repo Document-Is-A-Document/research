@@ -5,6 +5,9 @@ same core with a full softmax (implementations/tiny_lm.py; full=1) as the same-c
      options added by worker p3 (defaults reproduce the original behaviour):
        grad_start=S   gradient windows from train[S : S+n_grad] instead of train[n_index : n_index+n_grad] (S >= n_index)
        index_order=5  successor lists for contexts of up to 4 tokens (escape_lm5.Head5, lean_index.build_index_lean)
+       per_story=1    also store per-story sums (bits, in-head, top-1, tail-needed over story tokens 2..) in the
+                      results file, so that evaluation stories that occur verbatim in the train stream can be
+                      separated afterwards (default: on when grad_start is given, otherwise off)
        lean=1         build/cache the index with lean_index.build_index_lean (same arrays, bounded memory)
      n_index: the successor index is built from train[:n_index]; gradient training samples windows from
               train[n_index : n_index+n_grad] (disjoint, see M17). full=1: no index, ordinary softmax over 8,192.
@@ -28,7 +31,7 @@ from tiny_lm import LM  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled", grad_start=-1.0, index_order=4, lean=0)
+         eval_only=0, machine="unlabelled", grad_start=-1.0, index_order=4, lean=0, per_story=-1)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -79,6 +82,9 @@ def logp(x, y):
     return lp, et, ht, in_sl.float(), pesc, need.float()
 
 
+LAST = {}
+
+
 @torch.no_grad()
 def evaluate(arr, limit=0):
     model.eval()
@@ -104,6 +110,8 @@ def evaluate(arr, limit=0):
                 o[s + lo:s + T] = r[i, lo:].numpy()
     model.train()
     tg = arr[1:].numpy()
+    if not limit:
+        LAST["outs"] = outs
     R_ = tc.split_bits(outs[0], tg, SEP, NBYTES, arr[:-1].numpy()) if not limit else {"bits_per_token_all": float(-outs[0].mean() / math.log(2))}
     cont = tg != SEP
     R_.update(top1_acc_exact_greedy_all=float(outs[1].mean()), top1_acc_exact_greedy_content=float(outs[1][cont].mean()),
@@ -168,5 +176,10 @@ if not FULL:
     E["expected_output_madds_sampling"] = (M_ + 1) * d + E["mean_p_escape"] * V * d
 E["full_softmax_madds"] = V * d
 R["eval"] = E; R["eval_seconds"] = time.time() - t1
+PER_STORY = int(A["per_story"]) if int(A["per_story"]) >= 0 else int(GRAD_START >= 0)
+if PER_STORY:
+    o = LAST["outs"]
+    R["eval_per_story"] = tc.per_story(ev[1:], ev[:-1], SEP, {"bits": -o[0] / math.log(2), "top1_exact": o[1], "top1_head_only": o[2],
+                                                               "in_shortlist": o[3], "p_escape": o[4], "needs_tail": o[5]})
 print("eval", E, flush=True)
 json.dump(R, open(out_path, "w"), indent=1)

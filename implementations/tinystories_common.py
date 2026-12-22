@@ -98,3 +98,18 @@ def cached_index_lean(n_index, V, order=4, threads=4, chunk=1 << 23):
     np.savez(p, **{f"a{i}": a for i, a in enumerate(IDX)})
     print("lean index built", n_index, "tokens order", order, round(time.time() - t0), "s", round(sum(a.nbytes for a in IDX) / 1e9, 3), "GB", flush=True)
     return IDX
+
+
+def per_story(targets, prev, sep_id, cols):
+    """Per-story sums over story tokens 2.. (the convention of the tables: first token and end marker not charged).
+    targets/prev as in split_bits; cols: dict name -> per-token array. Returns dict name -> list (one value per story),
+    plus 'n' = number of charged tokens per story. Story i = the i-th story of the evaluation stream."""
+    targets, prev = np.asarray(targets), np.asarray(prev)
+    is_sep = targets == sep_id
+    story = np.cumsum(np.r_[0, is_sep[:-1]])                 # story index of every target (its end marker included)
+    rest = ~is_sep & ~(prev == sep_id)
+    ns = int(story[-1]) + 1
+    out = {"n": np.bincount(story[rest], minlength=ns).tolist()}
+    for k, v in cols.items():
+        out[k] = np.bincount(story[rest], weights=np.asarray(v, dtype=np.float64)[rest], minlength=ns).tolist()
+    return out
