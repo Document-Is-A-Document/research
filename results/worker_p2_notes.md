@@ -64,8 +64,8 @@ Contributions on the clean stories against A (mean of the two reference seeds 0.
 
 - Do they add up? B + C + E separately sum to -0.0118; together -0.0150, so slightly more than additive (one seed). A plausible reason, not tested:
   the 16 cache slots displace the 16 lowest index candidates, and m=128 gives them back.
-- The cache matters much less than hoped: -0.033 bit/token here against -0.156 to -0.173 on WikiText (w6). The true token is in a cache slot on
-  a large share of positions, but the index shortlist already contains it 92.2% of the time, so the cache adds only 0.55 points of head coverage
+- The cache matters much less than hoped: -0.033 bit/token here against -0.156 to -0.173 on WikiText (w6). The true token is often in a cache slot,
+  but the index shortlist already contains it 92.2% of the time, so the cache adds only 0.55 points of head coverage
   (92.19% -> 92.74%); most of its gain comes through the features.
 - Longer context alone hurts at this budget (T=256, bs=32, same tokens per step): +0.004. With the cache T=256 is 0.0017 better than T=128 with the
   cache. I did not find out why T=256 alone is worse (candidates: same core capacity spread over more positions, half as many sequences per step).
@@ -123,4 +123,4 @@ default allocator spent ~45% of the time in the kernel mapping 270 MB tensors).
   scratch (the first 750 steps reproduced bit for bit); 06j then got resume support (state every 250 steps). No finished run was resumed.
 - One out-of-memory kill at the start of phase 2 (four jemalloc processes at once, 3.2 GB each): `D_T256_s0` was restarted with the default allocator.
 - A reproduces w7's 0.701 on the contaminated set exactly (0.7010 seed 0, 0.7007 seed 1).
-- KN prior: essentially nothing (-0.002), as small as on WikiText in relative terms.
+- KN prior: essentially nothing (-0.008 bit/token, -0.002 bits/byte); smaller than on WikiText (-0.037 bit/token).
