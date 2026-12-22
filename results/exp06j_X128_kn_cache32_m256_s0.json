@@ -1,0 +1,97 @@
+{
+ "name": "X128_kn_cache32_m256_s0",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 256,
+  "prior": 2,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "c": 32,
+  "feats": 1,
+  "recent": 1,
+  "eval_only": 0,
+  "resume": 1,
+  "save_every": 250,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "total_trainable_params": 1460879,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "index_prior_feature": "Kneser-Ney smoothed log probability",
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 1,
+ "model_class": "escape_cache_lm.CacheHead",
+ "ld_preload": "/usr/lib/x86_64-linux-gnu/libjemalloc.so.2",
+ "madds_per_token_core": 393216,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 32896,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 8.083277461183473,
+   "seconds": 12.487758874893188,
+   "eval_first40k_bits": 7.887564181200139,
+   "train_tokens_per_s_excl_progress_evals": 3484.7421056197268
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.677676392225786,
+   "seconds": 525.636109828949,
+   "train_tokens_per_s_excl_progress_evals": 4072.4984967381165
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.8829397489260833,
+   "seconds": 1030.5952153205872,
+   "train_tokens_per_s_excl_progress_evals": 4064.135730208398
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.601249138986859,
+   "seconds": 1497.0448322296143,
+   "train_tokens_per_s_excl_progress_evals": 4167.288790168662
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.4580975255984465,
+   "seconds": 1960.598109960556,
+   "eval_first40k_bits": 2.9574832801420845,
+   "train_tokens_per_s_excl_progress_evals": 4227.210468001803
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.381275273635668,
+   "seconds": 2476.6887798309326,
+   "train_tokens_per_s_excl_progress_evals": 4187.327148851061
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.3158753830668917,
+   "seconds": 2950.428845643997,
+   "train_tokens_per_s_excl_progress_evals": 4209.337285339466
+  }
+ ],
+ "step0": {
+  "train_batch_bits_all_positions": 8.083277702331543,
+  "train_batch_bits_second_half_of_window": 8.394701957702637,
+  "eval_first40k_bits": 7.891729709373014
+ }
+}
