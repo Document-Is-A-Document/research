@@ -5,7 +5,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 1. Short-list / two-level output layer over n-gram successor candidates
 
-57 searches (Semantic Scholar 2, arXiv 41, web 12, patents 2), 16 citation-graph walks, 51 abstract pages, 4 other page or PDF fetches; 8 failed requests.
+58 searches (Semantic Scholar 3, arXiv 41, web 12, patents 2), 16 citation-graph walks, 52 abstract pages, 4 other page or PDF fetches; 10 failed requests.
 
 - Semantic Scholar search: `neural language model short list n-gram candidate words softmax restricted context-dependent` (3)
 - web search: `neural language model output layer restricted to n-gram successor candidates of the context "short list" learned escape probability faster than full softmax` (10)
@@ -80,6 +80,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `DOI:10.1162/153244303322533223 (all pages, filter short list|shortlist|short-list|out-of-shortlist|candidate words|candidate set|vocabulary selection|sub-vocabulary|subset of the vocabulary|successor)` (546)
 - references of: `DOI:10.1109/TNN.2007.912312` (0)
 - Semantic Scholar search: `context-dependent shortlist output layer neural language model trigram candidates` (1)
+- Semantic Scholar search: `shortlist softmax n-gram candidates neural language model` (20)
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 

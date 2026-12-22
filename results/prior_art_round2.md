@@ -5,7 +5,7 @@ Run 2026-12-22 from 02:20 UTC in a cloud container. Task brief: `experiments/tas
 **Aim.** For each of the nine ideas under test in round 2, find what is already published, so that no result is written up as new when it is not. The search was adversarial: it looked for the work that already did our variant, under other names and in other fields.
 
 **Result in brief** (the table, the consequences for the project and the limits of the sweep are in the "Summary" section at the end).
-- No idea came out as "no close match found". Ideas 1-8 are "published in parts; our combination is incremental"; idea 9 (certified int8 screen, escape test) is "already published".
+- No idea as a whole came out as "no close match found". Ideas 1-8 are "published in parts; our combination is incremental" (within idea 8, the distillation loss taken through the short-list head found no close match); idea 9 (certified int8 screen, escape test) is "already published".
 - The project's Level-1 claim, "better and faster than the same core with a full softmax", has a published precedent dated 17 Dec 2026: van den Bosch, arXiv:2612.28930 (section 1). The measurement stands; priority does not.
 - The speculative pipelined decoder of q5 is Predictive Pipelined Decoding, arXiv:2307.05908 (section 6). The int8 screen of w8 is in Song & Shah, arXiv:2612.18824, Appendix G.2 (section 9). Count-confidence gating as in q1 is Nacrith, arXiv:2602.19626, and Deoras et al., EMNLP 2011 (sections 4 and 10). The p5 architecture at our scale is TurboMamba, arXiv:2610.20682 (section 3).
 - What was not found for any idea is a combination or a regime (sub-million-parameter core, one CPU thread, a proper distribution), never a mechanism. Each section ends with the exact wording that remains defensible and the claims that must not be made.
@@ -130,6 +130,7 @@ All speed-up figures are the cited authors' own, on their baselines and hardware
   - **Fast Neural Network Language Model Lookups at N-Gram Speeds** — Huang, Sethy, Ramabhadran, Interspeech 2017, www.isca-archive.org/interspeech_2017/huang17b_interspeech.html [V-body]. Feed-forward neural LM probabilities made "comparable to the word n-gram model without any approximations" for a speech decoder by three means: unnormalised output scores trained with noise-contrastive estimation (so that only the requested word's output unit is computed), precomputed projection-layer products, and a cache of hidden-layer outputs per history. Table 4: 100x (Broadcast News) and 225x (Switchboard) faster LM look-ups. It scores words proposed by the recogniser and does not generate, so there is no candidate set to choose; it is the other classical way of removing the vocabulary product (no normalisation at all), and it belongs beside NN-grams above.
 - A fixed (context-independent) two-level head on TinyStories-size models is also published: **LLM Vocabulary Compression for Low-Compute Environments**, Vennam, Joishy, Kumaraguru, NeurIPS 2024 workshop, arXiv:2411.06371 [V-body; details in section 5]: groups of sqrt(V) tokens in BPE-merge order, 3x training throughput and 5x fewer FLOPs for an 8.1 M-parameter model at story-quality scores on par with the full-softmax models. It bears on M18(i): the 50k-vocabulary cost that explains most of our factor over TinyStories-1M can be removed without any index.
 - Four further targeted web searches by the worker for the exact remaining combination of this section, of section 4, of section 6 and of section 7 (trained-in n-gram-successor head with escape on a tiny CPU model; count first exit with a trained gate; CPU-thread speculation with n-gram guesses at microsecond steps; sub-million-parameter index-backed drafter) returned nothing closer than the works already listed.
+- A late retry of Semantic Scholar's keyword search by the worker, after all sub-agents had finished, got two answers in about forty minutes of attempts ("context-dependent shortlist output layer neural language model trigram candidates": 1 unrelated result; "shortlist softmax n-gram candidates neural language model": 20 results, none closer than the works above). The one result worth a line: **Pragmatic Neural Language Modelling in Machine Translation**, Baltescu & Blunsom, NAACL 2015, arXiv:1412.7119 [V]: a study of scaling techniques for neural language models inside translation decoders (when explicit normalisation is needed, noise-contrastive estimation, trade-offs against back-off n-gram models); neural models "still lag behind traditional models in raw translation quality" there. No candidate lists from n-gram successors.
 
 ---
 
@@ -979,7 +980,7 @@ Added by the worker because the nine briefs search under language-modelling name
 | 9 | Certified int8 screen of the vocabulary product; escape test (M18 h, M17) | **Song & Shah, arXiv:2612.18824, 11 Dec 2026, Appendix G.2** (per-row 8-bit head copy, exact integer product, Cauchy-Schwarz radius, exact completion; one CPU thread; SmolLM2-135M). CertEx 2026 (same construction for exact k-NN). CSV-Decode 2025. FEXIPRO 2017. fastText 2016 (branch pruning = escape test). | **Already published** | The implementation and its measurement where the head dominates: 2.6x on the product kernel at d = 128, V = 8,192, output "bit-identical to the float32 reference kernel". |
 | 10 | Cross-field check: lossless compression | StateSMix 2026 (tiny CPU model, count evidence added to the logits of seen successors, names the vocabulary product as the bottleneck). Nacrith 2026. PAQ8. | Supports the verdicts of 1, 2 and 4 | — |
 
-No idea received the verdict "no close match found". For every idea the part that was not found is a combination or a regime (tiny core, one CPU thread, proper distribution), never a mechanism.
+No idea as a whole received the verdict "no close match found"; the one element that did is the distillation loss taken through the short-list head (idea 8, element a), which is a standard loss applied to a student of known type. For every idea the part that was not found is a combination or a regime (tiny core, one CPU thread, proper distribution), never a mechanism.
 
 ### What this changes for the project, most consequential first
 
@@ -999,7 +1000,7 @@ The counts in each section's "Searches run" line were written by the sub-agent t
 
 | Idea | Semantic Scholar keyword searches answered | arXiv queries with results (of sent) | Web searches | Patent queries | Searches with results | Citation-graph walks | Abstract records fetched | Semantic Scholar keyword searches refused (HTTP 429) |
 |---|---|---|---|---|---|---|---|---|
-| 1 short-list head | 2 | 28 of 41 | 12 | 2 | 44 | 16 | 51 | 8 |
+| 1 short-list head | 3 | 28 of 41 | 12 | 2 | 45 | 16 | 52 | 10 |
 | 2 context cache | 2 | 13 of 28 | 13 | 2 | 30 | 7 | 46 | 9 |
 | 3 trunk + local decoder | 3 | 28 of 47 | 15 | 2 | 48 | 7 | 65 | 4 |
 | 4 gated two-exit | 2 | 13 of 56 | 13 | 2 | 30 | 10 | 61 | 6 |
@@ -1009,7 +1010,7 @@ The counts in each section's "Searches run" line were written by the sub-agent t
 | 8 distillation | 3 | 19 of 40 | 8 | 2 | 32 | 6 | 57 | 7 |
 | 9 certified screen | 0 | 16 of 47 | 8 | 2 | 26 | 4 | 44 | 6 |
 | 10 compression (worker) | 1 | 1 of 2 | 4 | 0 | 6 | 0 | 8 | 1 |
-| **all** | 18 | 173 of 373 | 101 | 14 | 306 | 65 | 491 | 53 |
+| **all** | 19 | 173 of 373 | 101 | 14 | 307 | 65 | 492 | 55 |
 
 Paper bodies: 137 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
 
