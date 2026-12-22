@@ -494,6 +494,25 @@ Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, 
 
 One-token pass: 48.5 ms.
 
+**p9c_tree_loop_SmolLM2-135M-Instruct_t1_rep3.json** — SmolLM2-135M-Instruct, 20 prompts, 1 thread(s), repeats 3, store dedup, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 1919 | 1919 (replay 1919) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 18.65 | 1 | 52.1 | 0.00 / 0.03 / 0.04 | - |
+| bf2_N16 | 1919 | 818 (replay 818) | 2.346 | 15.7 | 0 | 0 | 0 | 0 | 17.86 | 0.958 (by repeat: 0.958, 0.962, 0.961) | 128.1 | 0.13 / 0.21 / 0.64 | 0.0928 / 0.0940 |
+| bf2_N64 | 1919 | 702 (replay 702) | 2.734 | 62.4 | 0 | 0 | 0 | 0 | 11.78 | 0.632 (by repeat: 0.632, 0.640, 0.635) | 227.8 | 0.30 / 0.29 / 0.94 | 0.0540 / 0.0545 |
+| bf2_thr0.1 | 1919 | 1007 (replay 1007) | 1.906 | 3.7 | 0 | 0 | 0 | 0 | 19.07 | 1.022 (by repeat: 1.022, 1.049, 1.013) | 97.3 | 0.06 / 0.19 / 0.30 | 0.2334 / 0.2363 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 61.2 | 71.3 | 98.1 | 127.7 | 121.8 | 153.2 | 216.3 | 370.8 | 646.9 |
+| tree mask: α | 0.1955 | 0.1960 | 0.2289 | 0.1865 | 0.0861 | 0.0622 | 0.0503 | 0.0487 | 0.0454 |
+| plain chain: α | 0.2834 | 0.2136 | 0.2582 | 0.2014 | 0.0909 | 0.0656 | 0.0534 | 0.0478 | 0.0484 |
+
+One-token pass: 51.2 ms.
+
 **p9c_tree_loop_SmolLM2-135M-Instruct_t4.json** — SmolLM2-135M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
 
 | configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |

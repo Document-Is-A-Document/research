@@ -1,6 +1,6 @@
 # Worker p9 notes — multi-draft ("tree") lossless speculation with free index drafts
 
-Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → (in progress: only the 20-prompt repeat timing on the de-duplicated store is still running; everything else is final). Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
+Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → 09:05 UTC. Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
 
 **Every timing below is "cloud CPU child container, not target hardware"** (4 vCPU, 15 GB RAM, no GPU, torch 2.16.0+cu132 CPU path, transformers 5.27.1, numba 0.68.1). Token and pass counts are hardware-independent and are the primary result. Numbers are read from the result files named beside them; the full tables are in `results/p9_tables.md` (de-duplicated store, the headline) and `results/p9_tables_origstore.md` (the store of M15/M19), both printed from the result files by `experiments/p9d_summary.py`. Predictions and extrapolations are labelled as such.
 
@@ -122,7 +122,7 @@ All scripts take the store version from the environment: nothing or `P9_STORE=de
 | 3a | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 nohup .venv/bin/python experiments/p9c_tree_loop.py models/SmolLM2-135M-Instruct 100 1 "cloud CPU child container (4 vCPU), 1 thread, not target hardware" t1 greedy,bf2_N16,bf2_N64,legacy_chain16,bf2_thr0.1` | 3,511 s (original store: 3,184 s) |
 | 3b | same with `OMP_NUM_THREADS=4`, third argument `4`, tag `t4` | 1,480 s (original store: 1,299 s) |
 | 3c | same for `models/SmolLM2-360M-Instruct`, 4 threads, tag `t4` | 2,392 s (original store: 2,456 s) |
-| 3d | 135M, 1 thread, first 20 prompts decoded 3 times: `... p9c_tree_loop.py models/SmolLM2-135M-Instruct 20 1 "<label>" t1_rep3 greedy,bf2_N16,bf2_N64,bf2_thr0.1 3` | running (original store: 1,744 s) |
+| 3d | 135M, 1 thread, first 20 prompts decoded 3 times: `... p9c_tree_loop.py models/SmolLM2-135M-Instruct 20 1 "<label>" t1_rep3 greedy,bf2_N16,bf2_N64,bf2_thr0.1 3` | 1,560 s (original store: 1,744 s) |
 | extra | `... experiments/p9e_store_scaling.py <model>` | 236 s, 177 s |
 | extra | `... experiments/p9f_human_store.py <model>`, `p9h_skip_lookup_diag.py <model>` | about 1 min each |
 | extra | `... experiments/p9g_cross_model_store.py` | 81 s |
@@ -304,8 +304,6 @@ The loop was run twice: first on the original store (before the correction), the
 
 **De-duplicated store** (tables printed by `p9d_summary.py`; "≠ reference" = prompts whose output differs from the 03a greedy reference, "≠ greedy this run" = from the plain greedy output of the same run, "passes ≠ replay" = prompts whose passes or drafted nodes differ from the offline replay, "accept lengths ≠ replay" = prompts where the accepted length of any single pass differs):
 
- (timings: cloud CPU child container, not target hardware)
-
 **p9c_tree_loop_SmolLM2-135M-Instruct_t1.json** — SmolLM2-135M-Instruct, 100 prompts, 1 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
 
 | configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
@@ -325,6 +323,25 @@ Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, 
 | plain chain: α | 0.2146 | 0.2088 | 0.2372 | 0.2011 | 0.1011 | 0.0667 | 0.0534 | 0.0474 | 0.0459 |
 
 One-token pass: 48.5 ms.
+
+**p9c_tree_loop_SmolLM2-135M-Instruct_t1_rep3.json** — SmolLM2-135M-Instruct, 20 prompts, 1 thread(s), repeats 3, store dedup, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 1919 | 1919 (replay 1919) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 18.65 | 1 | 52.1 | 0.00 / 0.03 / 0.04 | - |
+| bf2_N16 | 1919 | 818 (replay 818) | 2.346 | 15.7 | 0 | 0 | 0 | 0 | 17.86 | 0.958 (by repeat: 0.958, 0.962, 0.961) | 128.1 | 0.13 / 0.21 / 0.64 | 0.0928 / 0.0940 |
+| bf2_N64 | 1919 | 702 (replay 702) | 2.734 | 62.4 | 0 | 0 | 0 | 0 | 11.78 | 0.632 (by repeat: 0.632, 0.640, 0.635) | 227.8 | 0.30 / 0.29 / 0.94 | 0.0540 / 0.0545 |
+| bf2_thr0.1 | 1919 | 1007 (replay 1007) | 1.906 | 3.7 | 0 | 0 | 0 | 0 | 19.07 | 1.022 (by repeat: 1.022, 1.049, 1.013) | 97.3 | 0.06 / 0.19 / 0.30 | 0.2334 / 0.2363 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 61.2 | 71.3 | 98.1 | 127.7 | 121.8 | 153.2 | 216.3 | 370.8 | 646.9 |
+| tree mask: α | 0.1955 | 0.1960 | 0.2289 | 0.1865 | 0.0861 | 0.0622 | 0.0503 | 0.0487 | 0.0454 |
+| plain chain: α | 0.2834 | 0.2136 | 0.2582 | 0.2014 | 0.0909 | 0.0656 | 0.0534 | 0.0478 | 0.0484 |
+
+One-token pass: 51.2 ms.
 
 **p9c_tree_loop_SmolLM2-135M-Instruct_t4.json** — SmolLM2-135M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
 
@@ -370,10 +387,11 @@ Readings:
 
 - **Exact in all three runs.** 0 of 100 prompts differ from the 03a reference or from the run's own plain greedy output, in every configuration; passes, drafted nodes and the accepted length of every single pass equal the offline replay (135M: 3,820 / 3,298 / 4,824 / 4,659 passes for N = 16 / N = 64 / chain / θ = 0.1; 360M: 3,282 / 2,860 / 4,061 / 4,069). On these 100 prompts the trees give 2.515 and 2.913 tokens per pass on the 135M (chain 1.992) and 2.468 and 2.832 on the 360M (chain 1.995).
 - The accepted path was non-contiguous in the tree block (so the cache gather was needed) in 1,340 of 3,820 passes at N = 16 and 1,577 of 3,298 at N = 64 on the 135M; 1,044 of 3,282 and 1,251 of 2,860 on the 360M.
-- **Wall-clock on this CPU, ratio to plain greedy of the same run** (N = 16 / N = 64 / chain k = 16 / θ = 0.1): 135M, 1 thread: 1.054 / 0.685 / 0.827 / 1.093; 135M, 4 threads: 1.128 / 0.802 / 0.925 / 1.247; 360M, 4 threads: 1.030 / 0.693 / 0.876 / 1.265. The original-store runs gave 1.065 / 0.703 / 0.847 / 1.123, 1.184 / 0.856 / 0.985 / 1.339 and 1.048 / 0.705 / 0.860 / 1.277: the same picture, 1–7% higher (replayed answers on three of the 100 prompts, plus drift between runs). A tree of 16 nodes is the first store-drafted configuration that is not slower than plain greedy on this machine; the small variable trees are the best (1.09–1.27×).
+- **Wall-clock on this CPU, ratio to plain greedy of the same run** (N = 16 / N = 64 / chain k = 16 / θ = 0.1): 135M, 1 thread: 1.054 / 0.685 / 0.827 / 1.093; 135M, 4 threads: 1.128 / 0.802 / 0.925 / 1.247; 360M, 4 threads: 1.030 / 0.693 / 0.876 / 1.265. The original-store runs gave 1.065 / 0.703 / 0.847 / 1.123, 1.184 / 0.856 / 0.985 / 1.339 and 1.048 / 0.705 / 0.860 / 1.277: the same picture, 1–7% higher (replayed answers on the affected prompts among these 100, plus drift between runs). With the store, the 16-token chain is slower than plain greedy on this machine (0.83–0.93×); the 16-node tree is not (1.03–1.13×), and the small variable trees are the best (1.09–1.27×).
 - Overheads per pass (135M, 1 thread): drafting the tree 0.13 ms at N = 16 and 0.34 ms at N = 64, building inputs and mask 0.26 / 0.35 ms, cache gather or crop 0.82 / 1.12 ms; together 0.8% and 0.7% of the model time of a pass.
 - **α(N)**: (a) the tree mask costs the same as a plain chain of the same number of positions, so a tree is free relative to a chain of equal size; (b) α is not a constant: the first drafted position costs 0.2–0.3 of a pass, sixteen add about 1.5–1.6 passes of cost in total, and beyond 32 positions the cost is roughly linear at 0.03–0.06 of a pass per position. In the loop α is 0.08–0.09 at 16 nodes and 0.04–0.05 at 64 on both models; (c) the microbenchmark of the 360M de-duplicated run has an unreliable baseline: its one-token pass (56.6 ms, best of four round medians 67.3 / 59.5 / 56.6 / 69.5) is above the 55.7 ms it measured for two positions and above the 50.3 ms per greedy pass in the loop, so its α(1) is negative and all its α are too low. The original-store run of the 360M (baseline 52.4 ms) gave α = 0.193, 0.120, 0.189, 0.143, 0.082, 0.054, 0.054, 0.044, 0.043 for N = 1, 2, 4, …, 256; use those.
 - **Check of the M7 prediction on the one machine where α was measured**, using the microbenchmark pass times (independent of the loop): predicted ratio = tokens per pass ÷ (pass time at N ÷ one-token pass time). 135M, 1 thread: N = 16: 2.515 ÷ (126.9 ÷ 48.5) = 0.96 predicted, 1.054 measured; N = 64: 2.913 ÷ (221.3 ÷ 48.5) = 0.64 predicted, 0.685 measured. 4 threads: 1.01 predicted vs 1.128 measured at N = 16; 0.65 vs 0.802 at N = 64. The predictions are 7–20% low: the microbenchmark's one-token pass (48.5 ms, 22.6 ms) is faster than a greedy pass in the loop (61.3 ms, 28.7 ms). The in-loop α is the better number for this machine.
+- **Repeat (best-of-3 protocol)**, 135M, 1 thread, first 20 prompts (1,919 tokens) decoded three times (table `..._t1_rep3.json` above; outputs and pass counts again identical to the reference and the replay in all three repeats): plain greedy 18.65 / 17.86 / 18.27 tok/s; ratio to the greedy of the same repeat 0.958 / 0.962 / 0.961 at N = 16, 0.632 / 0.640 / 0.635 at N = 64, 1.022 / 1.049 / 1.013 for θ = 0.1. A ratio repeats to ±2% here (±3% in the original-store repeat). These 20 prompts accept less than the 100-prompt average (2.35 against 2.52 tokens per pass at N = 16), which is why their ratios are below the 100-prompt ones; the 100-prompt ratios are single runs, good to a few percent.
 
 **Original store** (run before the correction; same code, same prompts, same machine):
 
@@ -457,8 +475,6 @@ SmolLM2-360M, predicted ratio for every N:
 ## Extra: store size (p9e)
 
 `results/p9e_store_scaling_<model>.json`; random subsets of the (de-duplicated) store prompts, 3 seeds below the full store, tables refitted for every subset, all 300 prompts cross-fitted.
-
- (p9e): tokens per pass versus store tokens, all 300 prompts, cross-fitted
 
 **SmolLM2-135M-Instruct** (means over 3 random subsets; the full store is one point)
 
