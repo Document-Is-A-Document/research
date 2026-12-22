@@ -1,6 +1,6 @@
 # Worker p9 notes — multi-draft ("tree") lossless speculation with free index drafts
 
-Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → (in progress: the real-loop reruns on the de-duplicated store are still running; everything else is final). Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
+Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → (in progress: only the 20-prompt repeat timing on the de-duplicated store is still running; everything else is final). Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
 
 **Every timing below is "cloud CPU child container, not target hardware"** (4 vCPU, 15 GB RAM, no GPU, torch 2.16.0+cu132 CPU path, transformers 5.27.1, numba 0.68.1). Token and pass counts are hardware-independent and are the primary result. Numbers are read from the result files named beside them; the full tables are in `results/p9_tables.md` (de-duplicated store, the headline) and `results/p9_tables_origstore.md` (the store of M15/M19), both printed from the result files by `experiments/p9d_summary.py`. Predictions and extrapolations are labelled as such.
 
@@ -14,8 +14,6 @@ The parent session reported (by a cross-session message, twice; I acted on it at
 - in the 360M file **7 store entries** match **6 test prompts** (75, 77, 121, 185, 189, 263), again with identical answers.
 
 For those prompts a "draft" is a replay of the stored answer (the M15 chain needs 8 passes for 128 tokens on test prompt 75 with the original store, 81 without the duplicate). All p9 code now removes every store entry whose prompt token sequence equals a test prompt's (`p9_common.load`, default `P9_STORE=dedup`; `P9_STORE=orig` gives the store exactly as in M15/M19). **Everything below is on the de-duplicated store unless it says "original store".** Every experiment was run on both versions; original-store results are in the files ending `_origstore.json` and in `results/p9_tables_origstore.md`.
-
- (original store → de-duplicated store)
 
 **SmolLM2-135M-Instruct**: 8 store entries removed (their prompt is token-identical to one of 7 test prompts, indices [75, 77, 82, 121, 185, 189, 263]); store prompts 7712 → 7704, store tokens 931,245 → 930,190.
 
@@ -89,7 +87,7 @@ Not checked: near-duplicates (the same question with different whitespace or wor
 - A tree of 16 nodes yields 1.25× the tokens per pass of the 16-token chain on the same prompts (paired 95% interval 1.24–1.26 on the 135M, 1.23–1.25 on the 360M); 64 nodes 1.45× / 1.41×; 256 nodes 1.61× / 1.54×. A 4-node tree equals the 16-token chain.
 - Each doubling of N adds about 0.2 tokens per pass, and the increment shrinks (135M: +0.27 from 4 to 8 nodes, +0.15 from 128 to 256). It cannot pass 4.3 (135M) or 3.6 (360M), because at 22.6% / 26.8% of positions the model's token is not among the drafter's 16 candidates at all.
 - Predicted wall-clock ratio to plain greedy (M7 with N nodes; a prediction, α not measured on the target GPU), 135M: α = 0.005 → 2.36× at N = 24; α = 0.01 → 2.16× at N = 16; α = 0.02 → 1.96× at N = 8; α = 0.05 → 1.67× at N = 4. The chain's own best at the same α: 1.88, 1.82, 1.72, 1.56. So the tree is worth +26%, +19%, +14%, +7% over the chain; it does not change the order of magnitude.
-- The real loop with a tree attention mask is exact: on 100 prompts, for both models and both store versions, in every configuration, the output equals plain greedy token for token and the pass counts equal the replay. On this CPU, in the original-store runs, a 16-node tree ran at 1.07× (1 thread) and 1.18× (4 threads) of plain greedy and a 64-node tree at 0.70× / 0.86× (135M); on the 360M at 4 threads 1.05× and 0.71×. The reruns on the de-duplicated store are in progress.
+- The real loop with a tree attention mask is exact: on 100 prompts, for both models and both store versions, in every configuration, the output equals plain greedy token for token and the pass counts equal the replay. On this CPU a 16-node tree runs at 1.05× (1 thread) and 1.13× (4 threads) of plain greedy and a 64-node tree at 0.69× / 0.80× (135M); on the 360M at 4 threads 1.03× and 0.69×.
 - **Plain statement.** Free-drafter tree speculation takes lossless decoding of these models on chat answers from about 2 tokens per pass (2.00 / 1.87 with the single chain) to 2.5–2.9 tokens per pass at 16–64 nodes (2.3–2.6 on the 360M), with a hard ceiling near 4 for these drafters. In wall-clock terms it is a 2× technique where an extra verified position costs 1–2% of a pass and a 1.6–1.7× technique where it costs 5%. It does not open a route to 10×.
 
 ## What was built
@@ -121,10 +119,10 @@ All scripts take the store version from the environment: nothing or `P9_STORE=de
 | Setup | `bash experiments/setup_cloud.sh` | 02:24 → 02:29 UTC, 94 tests passed |
 | 1 | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/p9a_rank_stats.py SmolLM2-135M-Instruct` (and `SmolLM2-360M-Instruct`) | 10 s, 6 s |
 | 2 | `... experiments/p9b_tree_replay.py <model>` | 407 s, 326 s (four runs in parallel) |
-| 3a | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 nohup .venv/bin/python experiments/p9c_tree_loop.py models/SmolLM2-135M-Instruct 100 1 "cloud CPU child container (4 vCPU), 1 thread, not target hardware" t1 greedy,bf2_N16,bf2_N64,legacy_chain16,bf2_thr0.1` | running (original store: 3,184 s) |
-| 3b | same with `OMP_NUM_THREADS=4`, third argument `4`, tag `t4` | queued (original store: 1,299 s) |
-| 3c | same for `models/SmolLM2-360M-Instruct`, 4 threads, tag `t4` | queued (original store: 2,456 s) |
-| 3d | 135M, 1 thread, first 20 prompts decoded 3 times: `... p9c_tree_loop.py models/SmolLM2-135M-Instruct 20 1 "<label>" t1_rep3 greedy,bf2_N16,bf2_N64,bf2_thr0.1 3` | queued (original store: 1,744 s) |
+| 3a | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 nohup .venv/bin/python experiments/p9c_tree_loop.py models/SmolLM2-135M-Instruct 100 1 "cloud CPU child container (4 vCPU), 1 thread, not target hardware" t1 greedy,bf2_N16,bf2_N64,legacy_chain16,bf2_thr0.1` | 3,511 s (original store: 3,184 s) |
+| 3b | same with `OMP_NUM_THREADS=4`, third argument `4`, tag `t4` | 1,480 s (original store: 1,299 s) |
+| 3c | same for `models/SmolLM2-360M-Instruct`, 4 threads, tag `t4` | 2,392 s (original store: 2,456 s) |
+| 3d | 135M, 1 thread, first 20 prompts decoded 3 times: `... p9c_tree_loop.py models/SmolLM2-135M-Instruct 20 1 "<label>" t1_rep3 greedy,bf2_N16,bf2_N64,bf2_thr0.1 3` | running (original store: 1,744 s) |
 | extra | `... experiments/p9e_store_scaling.py <model>` | 236 s, 177 s |
 | extra | `... experiments/p9f_human_store.py <model>`, `p9h_skip_lookup_diag.py <model>` | about 1 min each |
 | extra | `... experiments/p9g_cross_model_store.py` | 81 s |
@@ -306,9 +304,76 @@ The loop was run twice: first on the original store (before the correction), the
 
 **De-duplicated store** (tables printed by `p9d_summary.py`; "≠ reference" = prompts whose output differs from the 03a greedy reference, "≠ greedy this run" = from the plain greedy output of the same run, "passes ≠ replay" = prompts whose passes or drafted nodes differ from the offline replay, "accept lengths ≠ replay" = prompts where the accepted length of any single pass differs):
 
-(The real-loop runs on the de-duplicated store had not finished when this file was written.)
+ (timings: cloud CPU child container, not target hardware)
 
-(Reading of the de-duplicated runs: to be added when they finish.)
+**p9c_tree_loop_SmolLM2-135M-Instruct_t1.json** — SmolLM2-135M-Instruct, 100 prompts, 1 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 9607 | 9607 (replay 9607) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 15.73 | 1 | 61.3 | 0.00 / 0.04 / 0.05 | - |
+| bf2_N16 | 9607 | 3820 (replay 3820) | 2.515 | 15.7 | 0 | 0 | 0 | 0 | 16.58 | 1.054 | 145.8 | 0.13 / 0.26 / 0.82 | 0.0879 / 0.0892 |
+| bf2_N64 | 9607 | 3298 (replay 3298) | 2.913 | 62.5 | 0 | 0 | 0 | 0 | 10.78 | 0.685 | 263.1 | 0.34 / 0.35 / 1.12 | 0.0527 / 0.0532 |
+| legacy_chain16 | 9607 | 4824 (replay 4824) | 1.992 | 13.9 | 0 | 0 | 0 | 0 | 13.01 | 0.827 | 148.4 | 0.36 / 0.21 / 0.37 | 0.1021 / 0.1032 |
+| bf2_thr0.1 | 9607 | 4659 (replay 4659) | 2.062 | 4.2 | 0 | 0 | 0 | 0 | 17.20 | 1.093 | 115.4 | 0.07 / 0.22 / 0.39 | 0.2113 / 0.2140 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 61.4 | 70.3 | 100.0 | 136.5 | 126.9 | 156.7 | 221.3 | 361.4 | 762.5 |
+| tree mask: α | 0.2658 | 0.2242 | 0.2656 | 0.2268 | 0.1010 | 0.0697 | 0.0557 | 0.0504 | 0.0575 |
+| plain chain: α | 0.2146 | 0.2088 | 0.2372 | 0.2011 | 0.1011 | 0.0667 | 0.0534 | 0.0474 | 0.0459 |
+
+One-token pass: 48.5 ms.
+
+**p9c_tree_loop_SmolLM2-135M-Instruct_t4.json** — SmolLM2-135M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 9607 | 9607 (replay 9607) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 33.73 | 1 | 28.7 | 0.00 / 0.04 / 0.04 | - |
+| bf2_N16 | 9607 | 3820 (replay 3820) | 2.515 | 15.7 | 0 | 0 | 0 | 0 | 38.03 | 1.128 | 63.5 | 0.13 / 0.23 / 0.69 | 0.0770 / 0.0794 |
+| bf2_N64 | 9607 | 3298 (replay 3298) | 2.913 | 62.5 | 0 | 0 | 0 | 0 | 27.05 | 0.802 | 104.2 | 0.33 / 0.31 / 0.94 | 0.0420 / 0.0429 |
+| legacy_chain16 | 9607 | 4824 (replay 4824) | 1.992 | 13.9 | 0 | 0 | 0 | 0 | 31.19 | 0.925 | 61.7 | 0.34 / 0.18 / 0.32 | 0.0822 / 0.0844 |
+| bf2_thr0.1 | 9607 | 4659 (replay 4659) | 2.062 | 4.2 | 0 | 0 | 0 | 0 | 42.07 | 1.247 | 46.8 | 0.07 / 0.21 / 0.36 | 0.1508 / 0.1562 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 29.8 | 33.3 | 38.7 | 49.1 | 56.3 | 71.3 | 102.0 | 145.6 | 216.4 |
+| tree mask: α | 0.3196 | 0.2371 | 0.1786 | 0.1468 | 0.0933 | 0.0675 | 0.0550 | 0.0426 | 0.0336 |
+| plain chain: α | 0.3266 | 0.2387 | 0.1894 | 0.1570 | 0.0972 | 0.0705 | 0.0485 | 0.0395 | 0.0352 |
+
+One-token pass: 22.6 ms.
+
+**p9c_tree_loop_SmolLM2-360M-Instruct_t4.json** — SmolLM2-360M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 8100 | 8100 (replay 8100) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 18.99 | 1 | 50.3 | 0.00 / 0.04 / 0.04 | - |
+| bf2_N16 | 8100 | 3282 (replay 3282) | 2.468 | 15.6 | 0 | 0 | 0 | 0 | 19.57 | 1.030 | 120.5 | 0.12 / 0.22 / 0.72 | 0.0894 / 0.0908 |
+| bf2_N64 | 8100 | 2860 (replay 2860) | 2.832 | 62.0 | 0 | 0 | 0 | 0 | 13.17 | 0.693 | 208.2 | 0.30 / 0.30 / 1.02 | 0.0507 / 0.0512 |
+| legacy_chain16 | 8100 | 4061 (replay 4061) | 1.995 | 13.6 | 0 | 0 | 0 | 0 | 16.65 | 0.876 | 115.5 | 0.33 / 0.17 / 0.33 | 0.0956 / 0.0968 |
+| bf2_thr0.1 | 8100 | 4069 (replay 4069) | 1.991 | 3.5 | 0 | 0 | 0 | 0 | 24.04 | 1.265 | 78.3 | 0.07 / 0.19 / 0.29 | 0.1591 / 0.1623 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 55.7 | 60.6 | 88.0 | 98.2 | 89.3 | 120.2 | 198.4 | 310.8 | 646.3 |
+| tree mask: α | -0.0158 | 0.0358 | 0.1385 | 0.0918 | 0.0362 | 0.0351 | 0.0392 | 0.0351 | 0.0407 |
+| plain chain: α | -0.0619 | 0.0687 | 0.0896 | 0.0841 | 0.0412 | 0.0399 | 0.0386 | 0.0277 | 0.0348 |
+
+One-token pass: 56.6 ms.
+
+Readings:
+
+- **Exact in all three runs.** 0 of 100 prompts differ from the 03a reference or from the run's own plain greedy output, in every configuration; passes, drafted nodes and the accepted length of every single pass equal the offline replay (135M: 3,820 / 3,298 / 4,824 / 4,659 passes for N = 16 / N = 64 / chain / θ = 0.1; 360M: 3,282 / 2,860 / 4,061 / 4,069). On these 100 prompts the trees give 2.515 and 2.913 tokens per pass on the 135M (chain 1.992) and 2.468 and 2.832 on the 360M (chain 1.995).
+- The accepted path was non-contiguous in the tree block (so the cache gather was needed) in 1,340 of 3,820 passes at N = 16 and 1,577 of 3,298 at N = 64 on the 135M; 1,044 of 3,282 and 1,251 of 2,860 on the 360M.
+- **Wall-clock on this CPU, ratio to plain greedy of the same run** (N = 16 / N = 64 / chain k = 16 / θ = 0.1): 135M, 1 thread: 1.054 / 0.685 / 0.827 / 1.093; 135M, 4 threads: 1.128 / 0.802 / 0.925 / 1.247; 360M, 4 threads: 1.030 / 0.693 / 0.876 / 1.265. The original-store runs gave 1.065 / 0.703 / 0.847 / 1.123, 1.184 / 0.856 / 0.985 / 1.339 and 1.048 / 0.705 / 0.860 / 1.277: the same picture, 1–7% higher (replayed answers on three of the 100 prompts, plus drift between runs). A tree of 16 nodes is the first store-drafted configuration that is not slower than plain greedy on this machine; the small variable trees are the best (1.09–1.27×).
+- Overheads per pass (135M, 1 thread): drafting the tree 0.13 ms at N = 16 and 0.34 ms at N = 64, building inputs and mask 0.26 / 0.35 ms, cache gather or crop 0.82 / 1.12 ms; together 0.8% and 0.7% of the model time of a pass.
+- **α(N)**: (a) the tree mask costs the same as a plain chain of the same number of positions, so a tree is free relative to a chain of equal size; (b) α is not a constant: the first drafted position costs 0.2–0.3 of a pass, sixteen add about 1.5–1.6 passes of cost in total, and beyond 32 positions the cost is roughly linear at 0.03–0.06 of a pass per position. In the loop α is 0.08–0.09 at 16 nodes and 0.04–0.05 at 64 on both models; (c) the microbenchmark of the 360M de-duplicated run has an unreliable baseline: its one-token pass (56.6 ms, best of four round medians 67.3 / 59.5 / 56.6 / 69.5) is above the 55.7 ms it measured for two positions and above the 50.3 ms per greedy pass in the loop, so its α(1) is negative and all its α are too low. The original-store run of the 360M (baseline 52.4 ms) gave α = 0.193, 0.120, 0.189, 0.143, 0.082, 0.054, 0.054, 0.044, 0.043 for N = 1, 2, 4, …, 256; use those.
+- **Check of the M7 prediction on the one machine where α was measured**, using the microbenchmark pass times (independent of the loop): predicted ratio = tokens per pass ÷ (pass time at N ÷ one-token pass time). 135M, 1 thread: N = 16: 2.515 ÷ (126.9 ÷ 48.5) = 0.96 predicted, 1.054 measured; N = 64: 2.913 ÷ (221.3 ÷ 48.5) = 0.64 predicted, 0.685 measured. 4 threads: 1.01 predicted vs 1.128 measured at N = 16; 0.65 vs 0.802 at N = 64. The predictions are 7–20% low: the microbenchmark's one-token pass (48.5 ms, 22.6 ms) is faster than a greedy pass in the loop (61.3 ms, 28.7 ms). The in-loop α is the better number for this machine.
 
 **Original store** (run before the correction; same code, same prompts, same machine):
 
@@ -465,7 +530,7 @@ SmolLM2-360M, predicted ratio for every N:
 
 The question was how many tokens per pass tree-shaped drafts from free drafters give. With the leaked prompts removed from the store the answer is 2.5 at 16 nodes and 2.9 at 64 on the 135M (2.3 and 2.6 on the 360M), against 2.00 (1.87) for the chain: a real, tightly measured gain of 1.25× at 16 nodes and 1.4–1.5× at 64, at the price of 6.7 verified positions per emitted token at 16 nodes and 22 at 64 on the 135M (plain greedy: 1; the 16-token chain: 7.4). The gain comes from lower-ranked candidates at short match lengths, where the first candidate is right less than half the time: 20–27% of the accepted tokens were not the first candidate (9–10% the second, 5% the third). It grows by about 0.2 tokens per pass per doubling of the tree, slows down, and is capped near 4 by the 23–27% of positions where none of the 16 candidates is the model's token. Those positions are where the model makes a decision that no lookup anticipates; a tree cannot help there, and every pass ends at one.
 
-For wall-clock the tree matters less than the token counts suggest, because every node is paid for. At α = 0.01 the best tree is 16 nodes and 2.2× (chain: 1.8×); at α = 0.05 it is 4 nodes and 1.6–1.7× (chain: 1.5–1.6× at 3 tokens). On this CPU, where α is 0.04–0.4, the gains measured on the original store were 1.07–1.18× for 16 nodes and 1.12–1.34× for variable trees of about 4 nodes per pass (M15 measured 1.02× for the 16-token store chain and 1.22× for the context-only chain at 4 threads; the same chain measured here: 0.85× at 1 thread, 0.99× at 4). Whether the GPU of the target laptop sits at α = 0.01 or 0.05 decides between 2.2× and 1.7×; that measurement is still missing (laptop task), and the tree loop here runs unchanged on a GPU.
+For wall-clock the tree matters less than the token counts suggest, because every node is paid for. At α = 0.01 the best tree is 16 nodes and 2.2× (chain: 1.8×); at α = 0.05 it is 4 nodes and 1.6–1.7× (chain: 1.5–1.6× at 3 tokens). On this CPU, where α is 0.04–0.3, the measured gains are 1.03–1.13× for 16 nodes and 1.09–1.27× for variable trees of about 4 nodes per pass; the 16-token chain is slower than plain greedy here (0.83–0.93×), as in M15/M19. Whether the GPU of the target laptop sits at α = 0.01 or 0.05 decides between 2.2× and 1.7×; that measurement is still missing (laptop task), and the tree loop here runs unchanged on a GPU.
 
 What the tree does change is the value of a bigger store: 0.27–0.47 tokens per pass per decade of store instead of 0.15, and the answers of a smaller model serve as store text almost as well as the model's own. That is still logarithmic. Free-drafter speculation on open chat answers remains a 2–3× technique in passes and a 2× technique in time; the 10× of the grand challenge is not reachable this way, with or without trees.
 

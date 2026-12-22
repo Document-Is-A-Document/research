@@ -494,3 +494,43 @@ Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, 
 
 One-token pass: 48.5 ms.
 
+**p9c_tree_loop_SmolLM2-135M-Instruct_t4.json** — SmolLM2-135M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 9607 | 9607 (replay 9607) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 33.73 | 1 | 28.7 | 0.00 / 0.04 / 0.04 | - |
+| bf2_N16 | 9607 | 3820 (replay 3820) | 2.515 | 15.7 | 0 | 0 | 0 | 0 | 38.03 | 1.128 | 63.5 | 0.13 / 0.23 / 0.69 | 0.0770 / 0.0794 |
+| bf2_N64 | 9607 | 3298 (replay 3298) | 2.913 | 62.5 | 0 | 0 | 0 | 0 | 27.05 | 0.802 | 104.2 | 0.33 / 0.31 / 0.94 | 0.0420 / 0.0429 |
+| legacy_chain16 | 9607 | 4824 (replay 4824) | 1.992 | 13.9 | 0 | 0 | 0 | 0 | 31.19 | 0.925 | 61.7 | 0.34 / 0.18 / 0.32 | 0.0822 / 0.0844 |
+| bf2_thr0.1 | 9607 | 4659 (replay 4659) | 2.062 | 4.2 | 0 | 0 | 0 | 0 | 42.07 | 1.247 | 46.8 | 0.07 / 0.21 / 0.36 | 0.1508 / 0.1562 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 29.8 | 33.3 | 38.7 | 49.1 | 56.3 | 71.3 | 102.0 | 145.6 | 216.4 |
+| tree mask: α | 0.3196 | 0.2371 | 0.1786 | 0.1468 | 0.0933 | 0.0675 | 0.0550 | 0.0426 | 0.0336 |
+| plain chain: α | 0.3266 | 0.2387 | 0.1894 | 0.1570 | 0.0972 | 0.0705 | 0.0485 | 0.0395 | 0.0352 |
+
+One-token pass: 22.6 ms.
+
+**p9c_tree_loop_SmolLM2-360M-Instruct_t4.json** — SmolLM2-360M-Instruct, 100 prompts, 4 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 4 threads, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 8100 | 8100 (replay 8100) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 18.99 | 1 | 50.3 | 0.00 / 0.04 / 0.04 | - |
+| bf2_N16 | 8100 | 3282 (replay 3282) | 2.468 | 15.6 | 0 | 0 | 0 | 0 | 19.57 | 1.030 | 120.5 | 0.12 / 0.22 / 0.72 | 0.0894 / 0.0908 |
+| bf2_N64 | 8100 | 2860 (replay 2860) | 2.832 | 62.0 | 0 | 0 | 0 | 0 | 13.17 | 0.693 | 208.2 | 0.30 / 0.30 / 1.02 | 0.0507 / 0.0512 |
+| legacy_chain16 | 8100 | 4061 (replay 4061) | 1.995 | 13.6 | 0 | 0 | 0 | 0 | 16.65 | 0.876 | 115.5 | 0.33 / 0.17 / 0.33 | 0.0956 / 0.0968 |
+| bf2_thr0.1 | 8100 | 4069 (replay 4069) | 1.991 | 3.5 | 0 | 0 | 0 | 0 | 24.04 | 1.265 | 78.3 | 0.07 / 0.19 / 0.29 | 0.1591 / 0.1623 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 55.7 | 60.6 | 88.0 | 98.2 | 89.3 | 120.2 | 198.4 | 310.8 | 646.3 |
+| tree mask: α | -0.0158 | 0.0358 | 0.1385 | 0.0918 | 0.0362 | 0.0351 | 0.0392 | 0.0351 | 0.0407 |
+| plain chain: α | -0.0619 | 0.0687 | 0.0896 | 0.0841 | 0.0412 | 0.0399 | 0.0386 | 0.0277 | 0.0348 |
+
+One-token pass: 56.6 ms.
+
