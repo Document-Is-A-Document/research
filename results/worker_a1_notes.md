@@ -449,3 +449,79 @@ Reading:
    model knows a copied passage is in its list. On clean tokens the learned escape's gain is 0.020.
 5. Scope: one seed, m = 64, d = 128, 2 layers, 2e7 tokens, this index. The count prior (a·log share + offsets) is
    in both arms' candidate logits.
+
+## Corrected number next to the number it replaces
+
+"Changes a conclusion?" refers to M15-M19 as they stand after the M20 corrections.
+
+| # | Where | Number as stated | Corrected / like-for-like number (this worker) | Changes a conclusion of M15-M19? |
+|---|---|---|---|---|
+| 1 | M20 item 5: WikiText test tokens inside verbatim train spans, n = 32 | 6.4% (8.7% / 4.0% by half; validation 3.9%) | 6.38% (8.72% / 4.04%; validation 3.85%); n = 16: 8.83%; n = 64: 4.77% | No (confirmed). New: one whole test article (*The Hustler (film)*, 1.4% of test) is also a train article; the rest is text shared between sibling articles |
+| 2a | M17: two-level model, test bits/token | 5.48 | 5.477 on all tokens (same model, reproduced to 8 digits); **5.618 on clean tokens** | No, but the headline must carry both numbers |
+| 2b | M16/M17: full softmax, same core | 6.46 (whole-corpus gradient) | 6.460 all / 6.480 clean (whole corpus, bit-identical rerun); 6.516 all / 6.538 clean on the two-level model's gradient data | No |
+| 2c | M17: two-level better than the full softmax by | 0.98 bit | all tokens 0.98 (whole-corpus baseline) / 1.04 (same gradient data); **clean tokens 0.86 / 0.92** | No: smaller on clean tokens, still about 0.9 bit |
+| 2d | M17: count tiers on the 80% index, order 4 / 5 | 5.72 / 5.61 | 5.723 / 5.606 all; **5.880 / 5.813 clean** (identical positions) | No. The two-level margin over order 5 GROWS on clean tokens: 0.13 → 0.195 |
+| 2e | M17/M18(b): two-level against a mixture of the full softmax with a count tier of the same index | "0.03-0.13 bit behind" (60 M tokens, weight from test's first half) | at 20 M tokens, weight from validation, identical positions: 0.014 (tier 4) and 0.116 (tier 5) behind on all tokens; **0.031 and 0.087 behind on clean tokens** (0.043 / 0.099 against the whole-corpus baseline) | No (confirmed at 20 M tokens and on clean tokens): mixture quality or slightly worse |
+| 2f | M20 item 5: first half of test easier by 0.28-0.44 bit for index models, 0.12 for the network | — | all tokens 0.35 / 0.39 (two-level / tier 5) and 0.12; clean tokens 0.26 / 0.27 and 0.08 | Part of the anomaly (a quarter to a third) is the overlap, most is not |
+| 3a | M17: exact two-level decoding vs full softmax | 1.38× (different processes and models, contended) | **1.3-1.6×**: median/median 1.28-1.51 (free) and 1.43-1.58 (same text), one process, one verified thread, two sessions; best/best 1.34-1.65 (1.48-1.68 at the median with the int8 screen off on both sides) | No level: below 2× everywhere. The size of M17's ratio was about right |
+| 3b | M17: head-only vs full softmax | 3.07× | 2.6-3.3× at the median (best/best 2.9-3.5×); APPROXIMATE (73% of free continuations, 99.8% of forced decisions equal exact) | Head-only exceeds 2× but is not the model whose loss is quoted |
+| 3c | M16: post-hoc shortlist vs full softmax | 3.4× | 2.7-3.4× at the median (best/best 2.9-3.6×); NOT A DISTRIBUTION; 91% of forced decisions, 2% of free continuations equal the full softmax | No level (no loss is defined) |
+| 3d | M20 item 3: exact two-level tok/s, faster engine | 10,502 best of 5, 9,672 median (partly contended run) | medians 6,810 / 8,731 (free, two sessions), 7,127 / 9,167 (same text); best of 15: 8,650 / 9,969 and 8,718 / 11,332. In GPT-2-sized tokens: medians 6,000-8,100 | "10,000 tok/s exact" is reached only by the best rounds of the better session |
+| 3e | M17: exact vs the same model with the tail at every token | 1.64× | 1.56-1.77× median (reference engine), 1.45-1.74× (faster engine) | No |
+| 3f | M17: tail needed on 42% of tokens (free) / 37.9% (test) | 42% / 37.9% | 42.3% free-running, 37.5% on the 22,400 forced positions, 37.9% on all test tokens (38.5% on clean tokens) | No |
+| 3g | M18(h): faster engine vs reference engine | 2.2× on random weights (full softmax) | trained weights: 1.6-1.9× at the median for full softmax and for two-level exact | Smaller on trained weights |
+| 4a | M15: tokens/pass, own answers + context, 135M | 2.06 (1.96-2.15) | **2.00 (1.93-2.09)** with the 8 duplicate-prompt store entries removed; 1.997 also without same-passage entries | No (inside the stated interval; the audit's estimate 2.01 confirmed) |
+| 4b | M19: same, 360M | 1.90 (1.80-2.02) | **1.87 (1.78-1.98)** | No |
+| 4c | M15: scaling law | 1.05 + 0.161·log10(store tokens); exponent 0.22 | 1.08 + 0.152·log10; exponent 0.217 | No (slightly slower growth) |
+| 4d | M15: unverified emission, order ≥ 16 unanimous | 4.5% of tokens at 97.1% | **2.0% at 93.0%** (more than half of the "confident" positions were replays of duplicated prompts) | Strengthens "not exact at any useful coverage" |
+| 5a | M18(f): learned escape worth, over Bengio's fixed list mass at equal tail | 0.30 bit (earlier 0.51) | **0.015 bit [0.011, 0.019]** when the list mass comes from the order-4 model that supplies the list (0.296 reproduced with the bigram mass) | **Yes.** The learned escape is not what separates the model from Bengio's form |
+| 5b | M18(f): count tail instead of neural tail costs | 0.216 bit (bigram tail) | 0.216 (bigram, reproduced); **0.113 with the order-4 model as tail** | Adds a better count tail; no decoding path for it yet |
+| 5c | — | — | Bengio's original model from this index (order-4 mass and tail, network ranks inside the list): 5.605; order-4 count model alone 5.723; two-level 5.477 | New data point for M18(f) / PRIOR_ART 10b |
+
+## What was added or changed in the repository
+
+New files:
+- `implementations/overlap_mask.py`, `tests/test_overlap_mask.py` (41 tests); `experiments/a1_overlap_report.py`;
+  `results/a1_overlap_wt103.json`, `results/a1_overlap_masks_wt103_bpe8k.npz` (item 1).
+- `experiments/a1_clean_tokens.py`; `results/a1_clean_tokens.json`, `results/a1_clean_tokens_lp.npz` (8.6 MB:
+  per-position log-probabilities of the four models on validation and test), `results/a1_clean_tokens_denseall.json`;
+  `results/exp04g_a1_esc64_prior.json`, `results/exp04e_a1_d128L2_dense_g80.json`,
+  `results/exp04e_a1_d128L2_dense_all.json` (item 2).
+- `implementations/tiny_infer_forced.py`, `tests/test_tiny_infer_forced.py` (10 tests);
+  `experiments/a1_timing_one_session.py`; `results/a1_timing_one_session.json`,
+  `results/a1_timing_one_session_repeat.json` (item 3).
+- `results/exp03b_replay_SmolLM2-{135M,360M}-Instruct_dedup.json`, `..._dedup2.json` (item 4).
+- `implementations/bengio_fixed_mass.py`, `tests/test_bengio_fixed_mass.py` (7 tests);
+  `experiments/a1_fixed_mass_kn4.py`; `results/a1_fixed_mass_kn4.json`, `results/exp04j_a1_tail_bi64.json`,
+  `results/exp04j_a1_tail_bi64_fixedmass.json` (item 5).
+
+Existing files changed (defaults and behaviour unchanged; nothing under `research/` and no existing results
+file was touched):
+- `experiments/04e_core_memory.py`: option `dump=1`.
+- `experiments/04g_escape_softmax.py`: options `dump=1`, `eval_only=1` (two extra keys appear in the recorded args).
+- `experiments/03b_replay.py`: option `dedup_prompts=1|2` (writes to a separate output file).
+
+Checkpoints and per-position dumps of the runs are in `data/ckpt/` and `data/dump/` of this container (git-ignored);
+every training run is deterministic and reproduced the earlier results files to 8 or more digits, so they can be
+regenerated with the commands above.
+
+## Anything suspicious, and limits
+
+- **Memory limit.** All processes of a session share 14.3 GB (cgroup), not 15. The Kneser-Ney order-5 build on the
+  whole corpus (04e `kn=1`) needs about 10 GB by itself and was killed once while a training job held 3.2 GB; rerun
+  alone it passes. Nothing was lost (checkpoint, test numbers and dump were already written).
+- **Timing noise** is the largest uncertainty in item 3: with the container idle (verified), rounds of the same
+  decoder differ by up to a factor 2 and sessions by up to 39% at the median. Even the ratios taken within one
+  round scatter by roughly ±25% around their median (e.g. 1.42 [1.12, 1.79]); the medians of the per-round ratios
+  agree between the two sessions to within 0.02-0.14 for the exact rows. That is the resolution of every speed
+  ratio above. All timings: cloud CPU child container, not target hardware.
+- **One training seed per model** in items 2 and 5 (seed 0), except where a seed-1 pair is reported below. The
+  intervals in the tables are test-sampling intervals (block bootstrap), not seed intervals.
+- The overlap mask is defined on exact token windows of the 8k BPE; near-copies with one changed token inside a
+  32-token window are not covered (n = 16 is the sensitivity check: 8.8% of test, conclusions unchanged).
+- The whole-article duplicate (*The Hustler (film)*) and the shared passages are in the published WikiText-103
+  split, whatever the tokenizer. Numbers of the project measured on WikiText-103 test with other tokenisations
+  (GPT-2 and SmolLM2 tokens; M13, M14) were not re-scored on clean tokens here (`overlap_mask` works on any token
+  arrays).
+- Item 5 evaluates forms of the output distribution exactly, but no decoding path exists for an order-4 count tail,
+  so its speed is not measured.
