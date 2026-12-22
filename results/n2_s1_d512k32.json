@@ -1,4 +1,5 @@
 {
+ "PARTIAL": "UNFINISHED RUN, stopped at project wrap-up (2026-12-22 10:38 UTC) at step 4,789 of 4,882 (state saved; training log reached step 4,750). This file holds the periodic evaluations at 1e7, 2e7 and 3e7 tokens (mid-schedule, learning rate not yet decayed) and the training curve; there is NO final evaluation at 4e7 tokens. Do not quote any number of this file as a final result.",
  "name": "s1_d512k32",
  "args": {
   "arm": "sparse",
@@ -197,6 +198,20 @@
    "tokens": 34824192,
    "train_bits": 3.1727959641581296,
    "seconds": 14744.651880979538,
+   "k_scale": 1.0
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": 3.1532673253319445,
+   "seconds": 15571.146925210953,
+   "k_scale": 1.0
+  },
+  {
+   "step": 4750,
+   "tokens": 38920192,
+   "train_bits": 3.151515390953163,
+   "seconds": 16303.725459337234,
    "k_scale": 1.0
   }
  ],

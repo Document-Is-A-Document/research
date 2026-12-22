@@ -1,4 +1,5 @@
 {
+ "STATUS": "PRELIMINARY: pilot checkpoints (3.2e6 training tokens, first design with the direct output layer, top-k selection before the hinted version), training jobs paused with SIGSTOP during the measurement. The final timing session on the stage-1 models was not run (project stopped). Cloud CPU child container, not target hardware.",
  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz), not target hardware; 1 thread, training jobs paused; PRELIMINARY, pilot checkpoints (3.2e6 tokens)",
  "threads": 1,
  "prompt_tokens": 16,

@@ -61,8 +61,10 @@ elif mode == "curve":
 elif mode == "usage":
     for n in names:
         R = load(n)
-        U = (R.get("eval") or R.get("dev")).get("unit_usage_on_eval_set") or (R.get("dev") or {}).get("unit_usage_on_dev_slice")
-        print(f"\n{desc(R['args'])} (`n2_{n}`)\n| selection site | units | ever active | effective units exp(H) | used at >= 10% of the uniform rate |\n|---|---|---|---|---|")
+        E = R.get("eval") or (R.get("evals") or [None])[-1] or R.get("dev")   # unfinished run: its last periodic evaluation
+        U = E.get("unit_usage_on_eval_set") or (R.get("dev") or {}).get("unit_usage_on_dev_slice")
+        when = "" if "eval" in R or "evals" not in R else f", UNFINISHED RUN: at {E['tokens'] / 1e6:.0f}M tokens"
+        print(f"\n{desc(R['args'])} (`n2_{n}`{when})\n| selection site | units | ever active | effective units exp(H) | used at >= 10% of the uniform rate |\n|---|---|---|---|---|")
         for site, v in U.items():
             if "units" in v:
                 print(f"| {site} | {v['units']} | {v['frac_ever_active']:.3f} | {v['effective_units']:.0f} | {v['frac_active_above_tenth_of_uniform']:.3f} |")

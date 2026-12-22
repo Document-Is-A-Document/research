@@ -1,0 +1,145 @@
+{
+ "WARNING": "DRY RUN OF THE TIMING SCRIPT WHILE TRAINING JOBS WERE RUNNING ON THE SAME CORES: EVERY TIMING IN THIS FILE IS INVALID and must not be quoted. Only the 'checks' block is meaningful (compiled engine against PyTorch exact greedy decoding, exact against always-tail decoding). Cloud CPU child container, not target hardware.",
+ "machine": "DRY RUN under load on a partially trained checkpoint: timings invalid",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 5,
+ "reps": 1,
+ "transparent_hugepage": "always [madvise] never",
+ "models": {
+  "s1_d1024k16": {
+   "arm": "sparse",
+   "d": 1024,
+   "L": 2,
+   "m": 64,
+   "madds_per_token_core": 393216,
+   "core_params": 25711616,
+   "total_params": 43800838,
+   "eval_bits_per_byte_excl_first_token": null,
+   "eval_tail_rate_teacher_forced": null,
+   "k": 16,
+   "ka_per_head": 16,
+   "kh": 60,
+   "kf_final_read": 128,
+   "dff": 4096,
+   "strict": false,
+   "weight_bytes_float32": 179430416,
+   "weight_bytes_int8_rows": 76919824,
+   "rows_gathered_per_token_core": 312,
+   "bytes_of_rows_read_per_token_core_float32": 1572864,
+   "bytes_of_rows_read_per_token_core_int8": 393216
+  }
+ },
+ "cells": {
+  "s1_d1024k16|sparse engine, float32 rows|exact greedy": {
+   "seconds_all_reps": [
+    0.13687410099919362
+   ],
+   "us_per_new_token_best": 273.74820199838723,
+   "us_per_new_token_median": 273.74820199838723,
+   "new_tokens_per_s_best": 3652.992029536294,
+   "generated_utf8_bytes": 1904,
+   "generated_bytes_per_s_best": 13910.593648474209,
+   "tail_evaluations_per_new_token": 0.138
+  },
+  "s1_d1024k16|sparse engine, float32 rows|tail at every token": {
+   "seconds_all_reps": [
+    0.17808255400086637
+   ],
+   "us_per_new_token_best": 356.16510800173273,
+   "us_per_new_token_median": 356.16510800173273,
+   "new_tokens_per_s_best": 2807.68659684411,
+   "generated_utf8_bytes": 1904,
+   "generated_bytes_per_s_best": 10691.670560782371,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "s1_d1024k16|sparse engine, float32 rows|head only (approximate)": {
+   "seconds_all_reps": [
+    0.11240771900156687
+   ],
+   "us_per_new_token_best": 224.81543800313375,
+   "us_per_new_token_median": 224.81543800313375,
+   "new_tokens_per_s_best": 4448.09310642653,
+   "generated_utf8_bytes": 1904,
+   "generated_bytes_per_s_best": 16938.338549272223,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "s1_d1024k16|sparse engine, int8 rows|exact greedy": {
+   "seconds_all_reps": [
+    0.09593527099968924
+   ],
+   "us_per_new_token_best": 191.87054199937847,
+   "us_per_new_token_median": 191.87054199937847,
+   "new_tokens_per_s_best": 5211.8474758008415,
+   "generated_utf8_bytes": 1875,
+   "generated_bytes_per_s_best": 19544.428034253157,
+   "tail_evaluations_per_new_token": 0.122
+  },
+  "s1_d1024k16|sparse engine, int8 rows|head only (approximate)": {
+   "seconds_all_reps": [
+    0.08559270099976857
+   ],
+   "us_per_new_token_best": 171.18540199953713,
+   "us_per_new_token_median": 171.18540199953713,
+   "new_tokens_per_s_best": 5841.61960260317,
+   "generated_utf8_bytes": 1875,
+   "generated_bytes_per_s_best": 21906.073509761885,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "s1_d1024k16|sparse engine, float32 rows|core only": {
+   "seconds_all_reps": [
+    0.0983896249999816
+   ],
+   "positions": 575,
+   "us_per_position_best": 171.11239130431585,
+   "us_per_position_median": 171.11239130431585
+  },
+  "s1_d1024k16|sparse engine, int8 rows|core only": {
+   "seconds_all_reps": [
+    0.07324524799878418
+   ],
+   "positions": 575,
+   "us_per_position_best": 127.38303999788553,
+   "us_per_position_median": 127.38303999788553
+  }
+ },
+ "process_memory": {
+  "Rss_kB": 2293172,
+  "AnonHugePages_kB": 1034240
+ },
+ "checks": {
+  "s1_d1024k16": {
+   "exact_greedy_equals_tail_at_every_token": true,
+   "head_only_sequences_identical_to_exact": 1.0,
+   "int8_rows_vs_float32_rows_sequences_identical": 0.0,
+   "int8_rows_vs_float32_rows_tokens_identical_positionwise": 0.476,
+   "float32_engine_equals_pytorch_exact_greedy_first_3_prompts": [
+    true,
+    true,
+    true
+   ],
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  \"Let's go to the park with her mom. She was very happy and said, \"I'm sorry, I'm here to help you.\"\nThe little girl was so happy and thanked the little girl was so happy to have a new friend.Once upon a time, there was a little girl named Lily. She loved to play outside in the sun. One day, she saw a big, shiny, and it was very pretty and had lots of fun.\nOne day, Lily"
+  }
+ },
+ "primitives_ns": {
+  "s1_d1024k16": {
+   "read: LayerNorm + top-k over d (x(2L+1) per token)": 1646.3189995192806,
+   "top-ka over d on a mixture with 80% zeros (xH*L)": 948.6859999014996,
+   "top-kh over dff (xL)": 2329.013000235136,
+   "mix: 58 cached reads of k units scattered into d (xH*L)": 1117.6465004609781,
+   "rows float32: k=16 rows of 2*da=256 (queries, keys; xL)": 447.73900026484625,
+   "rows float32: H*ka=64 rows of d=1024 (attention output; xL)": 10905.279000326118,
+   "rows float32: k=16 rows of dff=4096 (feed-forward in; xL)": 10725.030999310547,
+   "rows float32: kh=60 rows of d=1024 (feed-forward out; xL)": 10909.81000015745,
+   "rows float32: kf=128 rows of de=128 (output projection, only when the escape can win)": 1362.9405002575368,
+   "candidates float32: m=64 rows of the candidate matrix read at kf=128 units (8192 scalar reads)": 14658.383000096364,
+   "rows int8: k=16 rows of 2*da=256 (queries, keys; xL)": 273.02200032863766,
+   "rows int8: H*ka=64 rows of d=1024 (attention output; xL)": 6373.925500156474,
+   "rows int8: k=16 rows of dff=4096 (feed-forward in; xL)": 4786.868500559649,
+   "rows int8: kh=60 rows of d=1024 (feed-forward out; xL)": 6612.835500163783,
+   "rows int8: kf=128 rows of de=128 (output projection, only when the escape can win)": 1146.7379999885452,
+   "candidates int8: m=64 rows of the candidate matrix read at kf=128 units (8192 scalar reads)": 13901.707499826443
+  }
+ }
+}

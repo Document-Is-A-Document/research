@@ -1,4 +1,5 @@
 {
+ "PARTIAL": "UNFINISHED RUN, stopped at project wrap-up (2026-12-22 10:38 UTC): last saved state at step 2,870 of 4,882, training log reached step 3,000. This file holds ONE periodic evaluation at 2e7 tokens (mid-schedule) and the training curve; there is NO final evaluation at 4e7 tokens. Do not quote any number of this file as a final result.",
  "name": "dense_d128_40M",
  "args": {
   "arm": "dense",
@@ -32,13 +33,19 @@
   "st_read": 1.0,
   "st_out": 1.0,
   "st_final": 1.0,
+  "mix_affine": 0,
+  "out_bias": 0,
+  "kf": 0,
+  "relb_scale": 1.0,
   "anneal": 1.0,
   "anneal_frac": 0.3,
   "dev_tokens": 400000,
   "progress_every": 1000,
   "max_seconds": 0.0,
   "fused": -1,
-  "pilot": 0
+  "pilot": 0,
+  "quant_eval": 0,
+  "fast_loss": 0
  },
  "vocab": 8192,
  "core_params": 395776,
@@ -127,8 +134,22 @@
   {
    "step": 2500,
    "tokens": 20488192,
-   "train_bits": 3.318887288334464,
-   "seconds": 3917.5311799049377
+   "train_bits": 3.3188872970405017,
+   "seconds": 3905.231974363327
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": 3.310151512719603,
+   "seconds": 4258.301053762436
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": 3.27800965469793,
+   "seconds": 4593.791634559631,
+   "eval_first40k_bits": 2.7687589376859676,
+   "dev_first40k_bits": 2.670941549440395
   }
  ],
  "evals": [
@@ -189,5 +210,8 @@
   "gradient_slice_first40k_bits": 4.830629051437229,
   "note": "leak check (M17): before any update, loss on the gradient slice, on the dev slice and on the evaluation set under the same windowed protocol",
   "train_bits_first_batch": 5.198570494494772
- }
+ },
+ "resumed_at_steps": [
+  2441
+ ]
 }
