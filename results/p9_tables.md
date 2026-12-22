@@ -474,3 +474,23 @@ Predicted ratio for every N (bf2):
 
 ## Step 3. The real loop (timings: cloud CPU child container, not target hardware)
 
+**p9c_tree_loop_SmolLM2-135M-Instruct_t1.json** — SmolLM2-135M-Instruct, 100 prompts, 1 thread(s), repeats 1, store dedup, machine: cloud CPU child container (4 vCPU), 1 thread, not target hardware
+
+| configuration | tokens | passes | tok/pass | nodes/pass | ≠ reference | ≠ greedy this run | passes ≠ replay | accept lengths ≠ replay | tok/s | ratio to greedy | model ms/pass | draft / prep / cache ms per pass | α in loop (model only / all overheads) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| greedy | 9607 | 9607 (replay 9607) | 1.000 | 0.0 | 0 | 0 | 0 | 0 | 15.73 | 1 | 61.3 | 0.00 / 0.04 / 0.05 | - |
+| bf2_N16 | 9607 | 3820 (replay 3820) | 2.515 | 15.7 | 0 | 0 | 0 | 0 | 16.58 | 1.054 | 145.8 | 0.13 / 0.26 / 0.82 | 0.0879 / 0.0892 |
+| bf2_N64 | 9607 | 3298 (replay 3298) | 2.913 | 62.5 | 0 | 0 | 0 | 0 | 10.78 | 0.685 | 263.1 | 0.34 / 0.35 / 1.12 | 0.0527 / 0.0532 |
+| legacy_chain16 | 9607 | 4824 (replay 4824) | 1.992 | 13.9 | 0 | 0 | 0 | 0 | 13.01 | 0.827 | 148.4 | 0.36 / 0.21 / 0.37 | 0.1021 / 0.1032 |
+| bf2_thr0.1 | 9607 | 4659 (replay 4659) | 2.062 | 4.2 | 0 | 0 | 0 | 0 | 17.20 | 1.093 | 115.4 | 0.07 / 0.22 / 0.39 | 0.2113 / 0.2140 |
+
+Per-node cost α(N) = (pass over 1 + N positions ÷ one-token pass − 1) ÷ N, cache of 99 tokens, best of 4 round medians:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tree mask: pass ms | 61.4 | 70.3 | 100.0 | 136.5 | 126.9 | 156.7 | 221.3 | 361.4 | 762.5 |
+| tree mask: α | 0.2658 | 0.2242 | 0.2656 | 0.2268 | 0.1010 | 0.0697 | 0.0557 | 0.0504 | 0.0575 |
+| plain chain: α | 0.2146 | 0.2088 | 0.2372 | 0.2011 | 0.1011 | 0.0667 | 0.0534 | 0.0474 | 0.0459 |
+
+One-token pass: 48.5 ms.
+
