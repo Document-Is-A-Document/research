@@ -205,8 +205,8 @@ def sys_busy():
 
 
 def loadavg():
-    """os.getloadavg where it exists; (None, None, None) on Windows, which has no load average."""
-    return os.getloadavg() if hasattr(os, "getloadavg") else (None, None, None)
+    """os.getloadavg where it exists; (-1.0, -1.0, -1.0) on Windows, which has no load average."""
+    return os.getloadavg() if hasattr(os, "getloadavg") else (-1.0, -1.0, -1.0)
 
 
 proc = psutil.Process()
