@@ -17,7 +17,8 @@
    "train_seconds": null,
    "resumed_at_steps": [
     1221,
-    1221
+    1221,
+    4883
    ],
    "curve": [
     {

@@ -158,6 +158,25 @@
    "tokens": 38920192,
    "train_bits": 3.217852033295919,
    "seconds": 4767.744435310364
+  },
+  {
+   "step": 5000,
+   "tokens": 40968192,
+   "train_bits": 3.2124951779931323,
+   "seconds": 5095.939004421234,
+   "eval_first40k_bits": 2.6002645475163324
+  },
+  {
+   "step": 5250,
+   "tokens": 43016192,
+   "train_bits": 3.1791887922266064,
+   "seconds": 5349.756608009338
+  },
+  {
+   "step": 5500,
+   "tokens": 45064192,
+   "train_bits": 3.1734390449171466,
+   "seconds": 5597.464627504349
   }
  ],
  "evals": [
@@ -265,6 +284,7 @@
  "gradient_data": "whole train stream minus the last 500000 tokens (held out for tuning)",
  "resumed_at_steps": [
   1221,
-  1221
+  1221,
+  4883
  ]
 }
