@@ -272,18 +272,19 @@ tp("fresh_windows_evaluation_stream", ev, torch.randint(0, len(ev) - T - 1, (NFR
 
 # ---- verbatim 32-token spans shared with the index slice ------------------------------------------------------------
 if int(A["overlap"]):
-    idx_tok = np.asarray(tr[:n_index]).astype(np.int64)
-    OV = {}
-    for nm, arr_np in [("a_evaluation_stories", ev)] + [(nm, np.asarray(tr[lo:lo + N]).astype(np.int64)) for nm, lo in PIECES.items()]:
-        m = overlap_mask(idx_tok, arr_np, n=32)
+    idx_tok = np.asarray(tr[:n_index])
+    parts = [("a_evaluation_stories", ev)] + [(nm, np.asarray(tr[lo:lo + N]).astype(np.int64)) for nm, lo in PIECES.items()]
+    # one pass over the index slice for all pieces: they are concatenated (a window that straddles two pieces could only
+    # match by accident; at most 31 window starts per junction are affected and their flags are cut back to the piece)
+    m_all = overlap_mask(idx_tok, np.concatenate([p_ for _, p_ in parts]), n=32)
+    OV, off = {}, 0
+    for nm, arr_np in parts:
+        m = m_all[off:off + len(arr_np)]; off += len(arr_np)
         OV[nm] = {"tokens": int(len(m)), "share_inside_32_token_spans_verbatim_in_index_slice": float(m.mean())}
-        if nm in KEEP and len(KEEP[nm]) == len(m):
-            OV[nm]["bits_inside_spans"] = float(KEEP[nm][m].mean()) if m.any() else None
-            OV[nm]["bits_outside_spans"] = float(KEEP[nm][~m].mean())
-        elif nm == "a_evaluation_stories":
-            mm = m[1:]
-            OV[nm]["bits_inside_spans"] = float(bits_a[mm].mean()) if mm.any() else None
-            OV[nm]["bits_outside_spans"] = float(bits_a[~mm].mean())
+        b_ = bits_a if nm == "a_evaluation_stories" else KEEP[nm]
+        mm = m[1:] if nm == "a_evaluation_stories" else m                  # the evaluation stream's first token is not a target
+        OV[nm]["bits_inside_spans"] = float(b_[mm].mean()) if mm.any() else None
+        OV[nm]["bits_outside_spans"] = float(b_[~mm].mean())
         print("overlap", nm, OV[nm], flush=True)
     R["verbatim_overlap_with_index_slice"] = OV
     del idx_tok
