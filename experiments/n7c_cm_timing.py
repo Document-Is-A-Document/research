@@ -26,6 +26,13 @@ import cm_infer_fast as cfast  # noqa: E402
 import tiny_infer as ti  # noqa: E402
 import tiny_infer_fast as tf  # noqa: E402
 
+import psutil  # noqa: E402
+
+
+def rss(tag):
+    print("memory after", tag, "%.2f GB" % (psutil.Process().memory_info().rss / 1e9), flush=True)
+
+
 OUT, machine = sys.argv[1], sys.argv[2]
 A = dict(rounds=7, cm="", two="n7_esc64_prior_L0,n7_esc64_prior_d64L1,n7_esc64_prior_L1", data="wt103", check=20, index_frac=0.8,
          n_index=2e8, nseq=200)
@@ -66,6 +73,7 @@ if two:
         res = lambda n: os.path.join(ROOT, "results", f"exp06_ts_{n}.json")
         ck = lambda n: os.path.join(ROOT, "data", "ckpt", f"ts_{n}.pt")
     R["two_level_index_bytes"] = int(sum(a.nbytes for a in IDX))
+    rss("two-level index")
     E = tf.prepare_index_escape(*IDX)
     for n in two:
         meta = json.load(open(res(n)))
@@ -95,15 +103,19 @@ loaded = {}
 for n in cms:
     meta = json.load(open(os.path.join(ROOT, "results", f"n7_cm_{n}.json")))
     a = meta["args"]
-    key = (int(a["N"]), int(a["skip"]))
-    if key not in loaded:
-        idx = ci.load_cm_index(cm_data.index_dir(D["tag"], key[0]))          # private copy in RAM
-        skip = None
-        if key[1]:
+    key = int(a["N"])
+    if key not in loaded:                                                    # one private copy of the index per order
+        idx = ci.load_cm_index(cm_data.index_dir(D["tag"], key))
+        rss("context-mixing index")
+        loaded[key] = (idx, cfast.prepare_fast_index(ch.Features(idx, ch.make_cfg(m=int(a["m"]), N=key))))
+        rss("packed context tables")
+    idx, FI = loaded[key]
+    skip = None
+    if int(a["skip"]):
+        if "skip" not in loaded:
             import cm_skip
-            skip = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
-        loaded[key] = (idx, skip, cfast.prepare_fast_index(ch.Features(idx, ch.make_cfg(m=int(a["m"]), N=key[0]))))
-    idx, skip, FI = loaded[key]
+            loaded["skip"] = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
+        skip = loaded["skip"]
     z = np.load(os.path.join(ROOT, "data", "ckpt", f"n7_cm_{n}.npz"))
     W = {k: z[k] for k in cmt.WKEYS}; fl = z["fl"]; cfg = z["cfg"]
     feat = ch.Features(idx, cfg, skip)
@@ -125,6 +137,7 @@ for n in cms:
             x = cinf.cm_generate(p, NEW, mode, *args); y = cfast.cm_generate_fast(p, NEW, mode, *fargs)
             same = same and bool((x[0] == y[0]).all()) and x[1] == y[1] and x[2] == y[2]
     del model
+    rss("model " + n)
     R["checks"][n] = {"generated_tokens_checked_against_pytorch": tot, "exact_greedy_tokens_not_equal_to_pytorch_reference": bad,
                       "head_only_tokens_not_equal_to_pytorch_reference": badh,
                       "fast_decoder_identical_to_reference_decoder_on_all_prompts": same}
@@ -151,7 +164,7 @@ for r in range(ROUNDS):
         outs = [f(p) for p in info.get("_inputs", prompts)]
         times[label].append(time.perf_counter() - t0)
         if r == 0:
-            extra[label] = (sum(int(o[1]) for o in outs) / (NSEQ * NEW), [o[0] for o in outs], sum(int(o[2]) for o in outs) / (NSEQ * NEW))
+            extra[label] = (sum(int(o[1]) for o in outs) / (NSEQ * NEW), [o[0] for o in outs], sum(int(o[2]) for o in outs if np.ndim(o[2]) == 0) / (NSEQ * NEW))
     print("round", r, {k: round(NSEQ * NEW / v[-1]) for k, v in times.items()}, flush=True)
 for label, f, info in configs:
     ts = times[label]

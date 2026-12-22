@@ -1,0 +1,60 @@
+{
+ "args": {
+  "data": "ts",
+  "N": 5,
+  "index_frac": 0.8,
+  "n_index": 200000000.0,
+  "K": 65,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "tag": "ts_n200000000",
+ "N": 5,
+ "vocab": 8192,
+ "index_tokens": 200000000,
+ "machine": "cloud CPU child container, not target hardware",
+ "kn": {
+  "eval": {
+   "order": 5,
+   "bits_per_token_positions_5_to_end": 3.7278826772987728,
+   "positions": 359050
+  }
+ },
+ "kn_build_seconds": 189.4166796207428,
+ "kn_table_bytes": 2784937128,
+ "build_seconds": 492.2084403038025,
+ "levels": {
+  "5": {
+   "contexts": 38573411,
+   "entries": 72521063,
+   "bytes": 2238666712
+  },
+  "4": {
+   "contexts": 12844709,
+   "entries": 38573411,
+   "bytes": 813699166
+  },
+  "3": {
+   "contexts": 1759532,
+   "entries": 12844709,
+   "bytes": 172026354
+  },
+  "2": {
+   "contexts": 8025,
+   "entries": 1759532,
+   "bytes": 10750476
+  }
+ },
+ "index_bytes_total": 3509132340,
+ "index_bytes_levels": 3235142708,
+ "index_bytes_dense_level2_table": 268435456,
+ "discounts": [
+  0.0,
+  0.3546666666666667,
+  0.6029970902170425,
+  0.7052009236665617,
+  0.7780307692482661,
+  0.7993109792772843
+ ],
+ "peak_rss_gb": 9.198596,
+ "seconds": 492.2084994316101
+}
