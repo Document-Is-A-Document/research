@@ -29,6 +29,7 @@ Configurations:
                                  that state before every pass; while decoding, every committed choice is written in.
                                  lt1 = 3-token contexts only; ltcold = empty at the start of every pass;
                                  ltfrozen = filled as lt but nothing learned while decoding
+                     b<n>        the guess table has 2^n entries per row instead of 2^18 (e.g. lt+b14+s16)
                      s16         int16 screen for the tail product
                      serialtail  tail product on the main thread only
                      noprompt    prompt not pipelined
@@ -112,8 +113,9 @@ CONF += ["spec:chain4:self0:gt+s16", "spec:chain4:index:gt+s16+serialtail", "spe
          "spec:chain4:index:gt+s16+noprompt", "spec:chain4:index:gt+headonly", "spec:chain2:index:gt+headonly",
          "spec:chain4:index:lt+headonly", "spec:single:index:headonly"]
 if A["only"]:
-    keep = set(A["only"].split(","))
-    CONF = [c for c in CONF if c in keep or c in ("fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index:headonly")]
+    keep = A["only"].split(",")
+    CONF = ([c for c in CONF if c in keep or c in ("fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index:headonly")]
+            + [c for c in keep if c not in CONF])            # names outside the standard list (e.g. table-size variants) are added
 GT_BITS, GT_WARM = 18, 1_000_000
 _train = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
 warm_tokens = _train[:GT_WARM].astype(np.int64)
@@ -135,8 +137,9 @@ for name in CONF:
         sch, pr = parts[1], parts[2]
         var = set(parts[3].split("+")) if len(parts) > 3 else set()
         lt = next((v for v in var if v.startswith("lt")), None)
+        bits = next((int(v[1:]) for v in var if v[0] == "b" and v[1:].isdigit()), GT_BITS)       # b14 = a table of 2^14 entries per row
         kw = dict(par_tail="serialtail" not in var, pipeline_prompt="noprompt" not in var, tail_mode=2 if "headonly" in var else 0,
-                  guess_bits=GT_BITS if ("gt" in var or lt) else 0, screen_bits=16 if "s16" in var else 8,
+                  guess_bits=bits if ("gt" in var or lt) else 0, screen_bits=16 if "s16" in var else 8,
                   guess_orders=(1 if lt == "lt1" else 3) if lt else 1, learn=bool(lt) and lt != "ltfrozen")
         DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr][0], pred_m=PREDS[pr][1],
                                    cpus=CPUS, like=first, **kw)
@@ -370,7 +373,7 @@ for name, row in R["configs"].items():
     if lt:                                                 # replay of the learned table over the prompts in order
         dec = DEC[name]
         gt = dec._gtab0.copy() if dec._gtab0 is not None else np.zeros_like(dec.gtab)
-        rk_list = [ss.trace_ranks_learned(gt, GT_BITS, int(dec.cfg[sd.G_GORD]), int(dec.cfg[sd.G_LEARN]), o, o[PROMPT:], PROMPT, m, E, 3)[0]
+        rk_list = [ss.trace_ranks_learned(gt, int(dec.cfg[sd.G_GBITS]), int(dec.cfg[sd.G_GORD]), int(dec.cfg[sd.G_LEARN]), o, o[PROMPT:], PROMPT, m, E, 3)[0]
                    for o in (REF[2] if "headonly" in var else REF[0])]
     else:
         rk_list = ranks[pn]

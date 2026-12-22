@@ -7152,6 +7152,6 @@
   "model_head_only_choice_equals_true_token": 0.52565,
   "index_first_candidate_equals_true_token": 0.4189
  },
- "seconds": 52.501317262649536,
+ "seconds": 62.22066330909729,
  "machine": "cloud CPU child container (counts only: hardware-independent)"
 }
