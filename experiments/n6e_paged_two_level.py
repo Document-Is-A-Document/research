@@ -32,7 +32,7 @@ os.environ["NUMBA_NUM_THREADS"] = str(int(A["threads"]))
 import torch  # noqa: E402
 torch.set_num_threads(int(A["threads"]))
 from paged_index import build_group_tables, paged_batch_shortlists, unigram_fill  # noqa: E402
-from paged_index_boost import paged_batch_shortlists_w  # noqa: E402
+from paged_index_boost import paged_batch_shortlists_w, build_tables_with_whole  # noqa: E402
 from paged_escape_lm import PagedHead  # noqa: E402
 from topic_shards import window_vectors, select_blocks, max_shards_in_budget, greedy_fill, random_articles, shard_groups  # noqa: E402
 
@@ -113,7 +113,10 @@ else:
         if mode == "boost":
             loaded_tokens += n_index
     print("selection", round(time.time() - t0), "s", flush=True)
-TAB = build_group_tables(index, V, groups, log=lambda s: print(s, round(time.time() - t0), "s", flush=True))
+if mode == "boost":                                      # shard tables + the whole-index table, built separately (memory)
+    TAB = build_tables_with_whole(index, V, groups[:-1], groups[-1])
+else:
+    TAB = build_group_tables(index, V, groups, log=lambda s: print(s, round(time.time() - t0), "s", flush=True))
 uni, uls = unigram_fill(index, V)
 gbytes = np.zeros(len(groups), dtype=np.int64)
 for lv in range(3):

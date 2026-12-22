@@ -96,3 +96,20 @@ def paged_batch_shortlists_w(x, pos0, m, V, block, sel, nsel, fixed, wsel, wfix,
             rows[b, t] = paged_one_w(x[b], t, m, V, groups, ng, nfix, wsel, wfix, CK1, NW1, CN1, OFF1, CK2, NW2, CN2, OFF2, CK3, NW3, CN3, OFF3,
                                      uni, uls, acc, touched, comp, stamp, t, cand[b, t], feat[b, t], lev[b, t])
     return cand, feat, lev, rows
+
+
+def build_tables_with_whole(train, V, groups, whole):
+    """paged_index.build_group_tables(train, V, groups + [whole]) with a lower memory peak: the table of the one very
+    large group (the whole index) is built first, on its own, and appended to the shard tables level by level.
+    Same result (tests/test_paged_index_boost.py)."""
+    from paged_index import build_group_tables
+    big = list(build_group_tables(train, V, [whole]))
+    small = list(build_group_tables(train, V, groups))
+    out = []
+    for L in range(3):
+        ck = np.concatenate([small[4 * L], big[4 * L]]); small[4 * L] = big[4 * L] = None
+        nw = np.concatenate([small[4 * L + 1], big[4 * L + 1]]); small[4 * L + 1] = big[4 * L + 1] = None
+        cn = np.concatenate([small[4 * L + 2], big[4 * L + 2]]); small[4 * L + 2] = big[4 * L + 2] = None
+        off = np.concatenate([small[4 * L + 3], small[4 * L + 3][-1] + big[4 * L + 3][1:]])
+        out += [ck, nw, cn, off]
+    return tuple(out)

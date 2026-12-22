@@ -15,7 +15,7 @@ for kv in sys.argv[1:]:
     A[k] = type(A[k])(v)
 os.environ["NUMBA_NUM_THREADS"] = str(int(A["threads"]))
 from paged_index import build_group_tables, unigram_fill  # noqa: E402
-from paged_index_boost import paged_batch_shortlists_w  # noqa: E402
+from paged_index_boost import paged_batch_shortlists_w, build_tables_with_whole  # noqa: E402
 from topic_shards import window_vectors, select_blocks, max_shards_in_budget, shard_groups  # noqa: E402
 
 V = json.load(open(os.path.join(ROOT, "results", "exp04a_tokenize_bpe8k.json")))["vocab"]
@@ -27,9 +27,8 @@ n_index = int(S["n_index"])
 index = np.ascontiguousarray(train[:n_index]); del train
 st = S["shard_tokens"].astype(np.int64)
 K = len(st)
-groups = shard_groups(S["art_lo"], S["art_hi"], S["assign"]) + [np.array([[0, n_index]], dtype=np.int64)]
 t0 = time.time()
-TAB = build_group_tables(index, V, groups)
+TAB = build_tables_with_whole(index, V, shard_groups(S["art_lo"], S["art_hi"], S["assign"]), np.array([[0, n_index]], dtype=np.int64))
 uni, uls = unigram_fill(index, V)
 del index
 print("tables", round(time.time() - t0), "s", flush=True)

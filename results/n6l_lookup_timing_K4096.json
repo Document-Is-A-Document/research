@@ -1,0 +1,127 @@
+{
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "positions_timed": 8192,
+ "rows": [
+  {
+   "K": null,
+   "f": 1.0,
+   "groups": 1,
+   "table_bytes_loaded": 1304432332,
+   "true_token_in_64_on_these_positions": 0.740966796875,
+   "config": "one table, unpaged (escape_lm.batch_shortlists)",
+   "pass": "first",
+   "microseconds_per_list": 3.9380090330887185
+  },
+  {
+   "K": null,
+   "f": 1.0,
+   "groups": 1,
+   "table_bytes_loaded": 1304432332,
+   "true_token_in_64_on_these_positions": 0.740966796875,
+   "table_rows_read_per_list": 978.5064697265625,
+   "config": "one table through the paged code (1 group)",
+   "pass": "first",
+   "microseconds_per_list": 25.308546020674783
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.02,
+   "groups": 79.43846153846154,
+   "table_bytes_loaded": 64813926.15384615,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.7227783203125,
+   "table_rows_read_per_list": 2768.1552734375,
+   "config": "K=4096 (4923 shards), f=2%",
+   "pass": "first",
+   "microseconds_per_list": 86.58888525392427
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.05,
+   "groups": 192.37692307692308,
+   "table_bytes_loaded": 161779990.07692307,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.7371826171875,
+   "table_rows_read_per_list": 5376.1292724609375,
+   "config": "K=4096 (4923 shards), f=5%",
+   "pass": "first",
+   "microseconds_per_list": 216.05393859847055
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.2,
+   "groups": 779.3153846153846,
+   "table_bytes_loaded": 645550260.2769231,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.744873046875,
+   "table_rows_read_per_list": 12826.548828125,
+   "config": "K=4096 (4923 shards), f=20%",
+   "pass": "first",
+   "microseconds_per_list": 763.8898906252577
+  },
+  {
+   "K": null,
+   "f": 1.0,
+   "groups": 1,
+   "table_bytes_loaded": 1304432332,
+   "true_token_in_64_on_these_positions": 0.740966796875,
+   "config": "one table, unpaged (escape_lm.batch_shortlists)",
+   "pass": "repeat",
+   "microseconds_per_list": 3.3064835207596843
+  },
+  {
+   "K": null,
+   "f": 1.0,
+   "groups": 1,
+   "table_bytes_loaded": 1304432332,
+   "true_token_in_64_on_these_positions": 0.740966796875,
+   "table_rows_read_per_list": 978.5064697265625,
+   "config": "one table through the paged code (1 group)",
+   "pass": "repeat",
+   "microseconds_per_list": 20.604250854372452
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.02,
+   "groups": 79.43846153846154,
+   "table_bytes_loaded": 64813926.15384615,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.7227783203125,
+   "table_rows_read_per_list": 2768.1552734375,
+   "config": "K=4096 (4923 shards), f=2%",
+   "pass": "repeat",
+   "microseconds_per_list": 97.82958605963898
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.05,
+   "groups": 192.37692307692308,
+   "table_bytes_loaded": 161779990.07692307,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.7371826171875,
+   "table_rows_read_per_list": 5376.1292724609375,
+   "config": "K=4096 (4923 shards), f=5%",
+   "pass": "repeat",
+   "microseconds_per_list": 216.84500585950062
+  },
+  {
+   "K": "4096",
+   "shards": 4923,
+   "f": 0.2,
+   "groups": 779.3153846153846,
+   "table_bytes_loaded": 645550260.2769231,
+   "all_shard_table_bytes": 3174681230,
+   "true_token_in_64_on_these_positions": 0.744873046875,
+   "table_rows_read_per_list": 12826.548828125,
+   "config": "K=4096 (4923 shards), f=20%",
+   "pass": "repeat",
+   "microseconds_per_list": 709.9792067868372
+  }
+ ]
+}

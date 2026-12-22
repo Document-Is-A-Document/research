@@ -34,6 +34,37 @@
    "ram_fraction_vs_one_table": 1.0
   },
   {
+   "name": "paged_f01",
+   "mode": "paged",
+   "f": 0.01,
+   "bb": 0.0,
+   "seed": 0,
+   "index_tokens_loaded_mean": 1067954.2078025478,
+   "loaded_fraction_tokens": 0.009910062675784585,
+   "loaded_table_bytes_mean": 27562279.46656051,
+   "groups_loaded_mean": 12.404458598726114,
+   "test_bits_all": 5.534057350596851,
+   "test_bits_outside_overlap": 5.702708196168229,
+   "test_bits_inside_overlap": 3.053606044916304,
+   "valid_bits_all": 5.550797741567732,
+   "bits_per_byte_test": 1.3818167160379395,
+   "true_token_in_list": 0.7531386613845825,
+   "top1_exact": 0.34790900349617004,
+   "top1_head_only": 0.34771302342414856,
+   "tail_needed": 0.3957732021808624,
+   "table_rows_read_per_position": 1105.361083984375,
+   "prior_scale_a": 0.7644725441932678,
+   "train_seconds": 3858.9987530708313,
+   "train_seconds_in_list_lookup": 407.46828150749207,
+   "threads": 2,
+   "step0_untrained_bits": {
+    "gradient_stream_first_300k": 6.728069861857232,
+    "validation_first_300k": 6.829232515971164,
+    "test_first_300k": 6.857627991931472
+   },
+   "ram_fraction_vs_one_table": 0.02112971197540089
+  },
+  {
    "name": "paged_f05",
    "mode": "paged",
    "f": 0.05,
@@ -63,6 +94,37 @@
     "test_first_300k": 6.634611191075355
    },
    "ram_fraction_vs_one_table": 0.10828124917392441
+  },
+  {
+   "name": "paged_f20",
+   "mode": "paged",
+   "f": 0.2,
+   "bb": 0.0,
+   "seed": 0,
+   "index_tokens_loaded_mean": 21200660.143710192,
+   "loaded_fraction_tokens": 0.1967311606220304,
+   "loaded_table_bytes_mean": 574037872.6361465,
+   "groups_loaded_mean": 193.60091560509554,
+   "test_bits_all": 5.411088833958803,
+   "test_bits_outside_overlap": 5.568753882499363,
+   "test_bits_inside_overlap": 3.092212375393393,
+   "valid_bits_all": 5.4278273263203465,
+   "bits_per_byte_test": 1.3511123085712338,
+   "true_token_in_list": 0.7781299948692322,
+   "top1_exact": 0.3518471419811249,
+   "top1_head_only": 0.35178181529045105,
+   "tail_needed": 0.36385127902030945,
+   "table_rows_read_per_position": 8732.84375,
+   "prior_scale_a": 0.8859391212463379,
+   "train_seconds": 6680.963679790497,
+   "train_seconds_in_list_lookup": 3136.9125056266785,
+   "threads": 2,
+   "step0_untrained_bits": {
+    "gradient_stream_first_300k": 6.560275030221428,
+    "validation_first_300k": 6.608836856977592,
+    "test_first_300k": 6.657098741942865
+   },
+   "ram_fraction_vs_one_table": 0.4400671913398621
   },
   {
    "name": "rand_f05",
@@ -170,6 +232,20 @@
    "weight_of_a_fitted_on_validation": 0.6000000000000001,
    "test_bits_all": 5.242516396369716,
    "test_bits_outside_overlap": 5.400168453637332
+  },
+  {
+   "model_a": "paged_f01",
+   "model_b": "full",
+   "weight_of_a_fitted_on_validation": 0.525,
+   "test_bits_all": 5.198560158990385,
+   "test_bits_outside_overlap": 5.3547440316901
+  },
+  {
+   "model_a": "paged_f20",
+   "model_b": "full",
+   "weight_of_a_fitted_on_validation": 0.65,
+   "test_bits_all": 5.339008096113291,
+   "test_bits_outside_overlap": 5.488871180821092
   },
   {
    "model_a": "paged_f05",

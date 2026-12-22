@@ -55,8 +55,8 @@ for bb in bbs:
     arts = sorted(random_articles(art_hi - art_lo, bb, n_index, 0))
     groups.append(np.array([[art_lo[a], art_hi[a]] for a in arts], dtype=np.int64))
     bb_tok[bb] = int(sum(art_hi[a] - art_lo[a] for a in arts))
-G_FULL = len(groups)
-groups.append(np.array([[0, n_index]], dtype=np.int64))
+ONE = build_group_tables(index, V, [np.array([[0, n_index]], dtype=np.int64)])    # the whole index: its own table set, built first (memory)
+print("whole-index table", round(time.time() - t0), "s", flush=True)
 # a fixed random set is an UNPAGED small index: it is timed as one merged table (identical lists, see n6e merge_static)
 RAND_G = {}
 for n_, m_ in metas.items():
@@ -85,9 +85,7 @@ del index
 # the whole-index group in the one-table format of escape_lm / tiny_infer (successors of a context sorted by count)
 IDX = []
 for lv in range(3):
-    CK, NW, CN, OFF = TAB[4 * lv:4 * lv + 4]
-    a, b = int(OFF[G_FULL]), int(OFF[G_FULL + 1])
-    ck, nw, cn = CK[a:b], NW[a:b], CN[a:b].astype(np.int64)
+    ck, nw, cn = ONE[4 * lv], ONE[4 * lv + 1], ONE[4 * lv + 2].astype(np.int64)
     o = np.lexsort((nw, -cn, ck))
     ck, nw, cn = ck[o], nw[o], cn[o]
     new = np.r_[True, ck[1:] != ck[:-1]]
@@ -109,7 +107,7 @@ for n in names:
     fixed = np.zeros(0, dtype=np.int64)
     sel_t = None
     if mode == "full":
-        fixed = np.array([G_FULL], dtype=np.int64); budget = -1.0
+        fixed = np.array([0], dtype=np.int64); budget = -1.0   # group 0 of ONE
         cur_static = np.zeros(K, dtype=np.bool_)
     else:
         if bbf > 0:
@@ -135,13 +133,15 @@ for n in names:
         hist = test[base:s + PROMPT]
         prompts.append((np.concatenate([hist, np.zeros(NEW, dtype=np.int64)]), base, len(hist) - PROMPT, cur, reset))
 
-    def make(tail_mode, prompts=prompts, m=m, Wt=Wt, heads=heads, ew=ew, eb=eb, a=a, off=off, W_=W_, budget=budget, keep=keep, fixed=fixed):
+    TB = ONE if mode == "full" else TAB
+
+    def make(tail_mode, prompts=prompts, m=m, Wt=Wt, heads=heads, ew=ew, eb=eb, a=a, off=off, W_=W_, budget=budget, keep=keep, fixed=fixed, TB=TB):
         def run():
             res = []
             for buf, base, hp, cur, reset in prompts:
                 res.append(generate_escape_paged(buf.copy(), base, hp, PROMPT, NEW, m, tail_mode, *Wt, heads, ew, eb, a, off,
                                                  block, W_, reset, idf, P, C, shard_tokens, budget, keep, cur.copy(), False, fixed,
-                                                 *TAB, uni, uls))
+                                                 *TB, uni, uls))
             return res
         return run
     for tm, tn in ((0, "exact"), (2, "head_only"), (1, "always_tail")):
@@ -164,7 +164,7 @@ if A["dense"]:
     CFG[f"{A['dense']} (full softmax)|exact"] = lambda: [(ti.generate(test[s:s + PROMPT], NEW, 0, *Wd, hd, z, zi, z, zi, z, zi, zi),) for s in starts]
 
 R = {"name": OUT, "machine": A["machine"], "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
-     "all_shard_table_bytes": int(gbytes[:K].sum()), "whole_index_one_table_bytes": int(gbytes[G_FULL]), "models": INFO, "passes": []}
+     "all_shard_table_bytes": int(gbytes[:K].sum()), "whole_index_one_table_bytes": int(sum(14 * ONE[4 * lv + 3][-1] for lv in range(3))), "models": INFO, "passes": []}
 outs = {}
 for k, fn in CFG.items():                                 # compile + warm up
     outs[k] = fn()
@@ -208,7 +208,7 @@ for pname in ("first", "repeat"):
         mode, f, bbf = a_["mode"], float(a_["f"]), float(a_["bb"])
         fixed = np.zeros(0, dtype=np.int64)
         if mode == "full":
-            sel, nsel, fixed = np.zeros((1, 0), dtype=np.int32), np.zeros(1, dtype=np.int32), np.array([G_FULL], dtype=np.int64)
+            sel, nsel, fixed = np.zeros((1, 0), dtype=np.int32), np.zeros(1, dtype=np.int32), np.array([0], dtype=np.int64)
         else:
             if bbf > 0:
                 fixed = np.array([K + bbs.index(bbf)], dtype=np.int64)
@@ -219,11 +219,12 @@ for pname in ("first", "repeat"):
                 resets = t_art if int(a_["reset"]) else np.zeros(0, dtype=np.int64)
                 Q = window_vectors(test, block, int(a_["W"]), idf, P, resets)
                 sel, nsel = select_blocks(Q, C, shard_tokens, float(budget), float(a_["keep"]), max_shards_in_budget(shard_tokens, budget))
-        paged_batch_shortlists(x[:1], pos0[:1], 64, V, block, sel, nsel, fixed, *TAB, uni, uls)
+        TB = ONE if mode == "full" else TAB
+        paged_batch_shortlists(x[:1], pos0[:1], 64, V, block, sel, nsel, fixed, *TB, uni, uls)
         best = 1e9
         for rep in range(3):
             t1 = time.perf_counter()
-            out = paged_batch_shortlists(x, pos0, 64, V, block, sel, nsel, fixed, *TAB, uni, uls)
+            out = paged_batch_shortlists(x, pos0, 64, V, block, sel, nsel, fixed, *TB, uni, uls)
             best = min(best, time.perf_counter() - t1)
         LK.setdefault(n, {})[pname] = {"microseconds_per_list": 1e6 * best / x.size, "table_rows_read_per_list": float(out[3].mean())}
     batch_shortlists(x[:1], 64, V, *IDX)

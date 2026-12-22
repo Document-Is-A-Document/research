@@ -5,7 +5,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "implementations"))
 from paged_index import build_group_tables, paged_batch_shortlists, unigram_fill  # noqa: E402
-from paged_index_boost import paged_batch_shortlists_w  # noqa: E402
+from paged_index_boost import paged_batch_shortlists_w, build_tables_with_whole  # noqa: E402
 
 V, M = 40, 8
 
@@ -53,3 +53,14 @@ def test_weighted_lists():
         assert np.allclose(feat[0, t, :k], [f for _, f, _ in want], atol=1e-6)
         assert [int(v) for v in lev[0, t, :k]] == [n for _, _, n in want]
         assert len(set(cand[0, t].tolist())) == M
+
+
+def test_whole_index_table_built_separately_is_identical():
+    train = _stream(3)
+    gs = [np.array([[lo, min(lo + 400, len(train))]]) for lo in range(0, len(train), 400)]
+    whole = np.array([[0, len(train)]])
+    a = build_group_tables(train, V, gs + [whole])
+    b = build_tables_with_whole(train, V, gs, whole)
+    assert len(a) == len(b) == 12
+    for u, v in zip(a, b):
+        assert u.dtype == v.dtype and np.array_equal(u, v)
