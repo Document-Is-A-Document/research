@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-152 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 19 result, 1 verified_discovery), 218 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+153 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 20 result, 1 verified_discovery), 219 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -120,7 +120,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-p6 | implementation | B | running | none | 0 | Worker p6: Distillation from TinyStories-28M into the two-level model |
 | IMPL-p7 | implementation | A | running | none | 0 | Worker p7: Tiny model as a free draft model for lossless speed-up of TinyStories-28M/8M/3M |
 | IMPL-p8 | implementation | C | running | none | 0 | Worker p8: Speed/quality frontier of core sizes with the fast engine; count tail on TinyStories; same-session ratios |
-| IMPL-p9 | implementation | A | running | none | 0 | Worker p9: Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M |
+| IMPL-p9 | implementation | A | done | none | 0 | Worker p9: Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M |
 | IMPL-p10 | implementation | A | running | none | 0 | Worker p10: Draft head reading the target's hidden state (EAGLE-style) + index drafts |
 | IMPL-q1 | implementation | C | running | none | 0 | Worker q1: Two-exit model: run the core only where the counts are unsure |
 | IMPL-q2 | implementation | C | running | none | 0 | Worker q2: Very large vocabulary (32k-512k, multi-word tokens) with short-list head and count tail |
@@ -154,12 +154,13 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | R-M22D | result | A | stands | reproduced discovery | 8 | M22(d): lossless speculation with duplicate prompts removed: 2.00 (135M) and 1.87 (360M) tokens per weight pass |
 | R-M22E | result | C | stands | experimental observation | 6 | M22(e): on de-duplicated TinyStories the tiny two-level model is level with the published 1M model |
 | IMPL-v1 | implementation | none | running | none | 0 | Worker v1: d=256 mixture comparison, pass-time step, train/eval loss gap |
-| IMPL-r3 | implementation | none | running | none | 0 | Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification |
+| IMPL-r3 | implementation | none | done | none | 0 | Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification |
 | IMPL-b1 | implementation | B | running | none | 0 | Worker b1: a core made of table lookups instead of matrix products |
 | IMPL-x1 | implementation | A | running | none | 0 | Worker x1: lossless speculation on code-edit and rewriting workloads |
 | NR-M23 | negative_result | C | stands | experimental observation | 6 | M23: per-token gating between published small and large models cannot reach 2x at near-matched quality |
 | CE-M24 | counterexample | C | stands | experimental observation | 6 | M24: bits/byte parity with TinyStories-1M does not carry over to generated text |
 | R-M25 | result | A | stands | experimental observation | 6 | M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy |
+| R-M26 | result | A | stands | experimental observation | 6 | M26: tree-shaped free drafts on SmolLM2: 2.5-2.9 tokens per pass at 16-64 nodes, ceiling near 4 |
 
 ## Track A — Exact computational acceleration
 
@@ -178,8 +179,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (2.06 tokens per pass, own answers + context); M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json` (real loop exact on 100/100 prompts; cloud CPU 1.02x-1.22x); M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json` (1.90 tokens per pass on SmolLM2-360M); M19: `results/worker_w5_notes.md`
 - **Confidence:** high (one model, one prompt set)
 - **Status:** partially_supported; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — Stages 1-4 have evidence (law M7, predictions, replay EXP-03b, exact loop EXP-03c). Stage 5 is open: the wall-clock baseline is plain greedy in the same framework on a cloud CPU; no tuned baseline and no target-hardware timing exist. Later stages with evidence: 7 (store size over 2.4 decades, two model sizes), 8 in the weak sense (the same code re-run on SmolLM2-360M by a separate worker session, M19), 9 (PRIOR_ART.md section 1).
-- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4596, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
-- **Edges:** H1 generalises A1; A2 depends_on A1; A6 competes_with A1; D3 shares_structure_with A1; H6 contradicts A1; IMPL-p7 derived_from A1; IMPL-p9 derived_from A1; IMPL-p10 derived_from A1; P-M7 supports A1; R-M15 supports A1; R-M19 supports A1; NR-M15-CPU derived_from A1; ALG-SUFFIXSPEC derived_from A1; CI-TINY-DRAFTER derived_from A1; A1 can_combine_with ALG-2LEVEL; A1 depends_on V-LAPTOP; R-M25 supports A1
+- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4796, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
+- **Edges:** H1 generalises A1; A2 depends_on A1; A6 competes_with A1; D3 shares_structure_with A1; H6 contradicts A1; IMPL-p7 derived_from A1; IMPL-p9 derived_from A1; IMPL-p10 derived_from A1; P-M7 supports A1; R-M15 supports A1; R-M19 supports A1; NR-M15-CPU derived_from A1; ALG-SUFFIXSPEC derived_from A1; CI-TINY-DRAFTER derived_from A1; A1 can_combine_with ALG-2LEVEL; A1 depends_on V-LAPTOP; R-M25 supports A1; R-M26 supports A1
 
 ### A2 — Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size?
 
@@ -1289,8 +1290,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / A (Exact execution); bottleneck QA
 - **Summary:** Experiment of worker p9 (branch main-io9rgj-p9); deadline 14:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/p9.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** task brief: `experiments/tasks/p9.md`; `results/worker_p9_notes.md` (finished, checked and merged 2026-12-22 10:20 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-p9 derived_from A1
 
 ### IMPL-p10 — Worker p10: Draft head reading the target's hidden state (EAGLE-style) + index drafts
@@ -1522,8 +1523,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
 - **Summary:** Experiment of worker r3 (branch main-io9rgj-r3, session_0173x55wrckpbBwDL5sggh2e); deadline 15:00 Dec 22 UTC. Brief: experiments/tasks/r3.md.
 - **Assumptions:** (none stated)
-- **Evidence:** (none)
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** `results/worker_r3_notes.md` (finished, checked and merged 2026-12-22 10:20 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-r3 derived_from V-PRIOR-N; IMPL-r3 derived_from V-PRIOR-2026
 
 ### IMPL-b1 — Worker b1: a core made of table lookups instead of matrix products
@@ -1730,6 +1731,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M25: `results/exp08f_critic_generation_T0.7.json` (EXP-08e/f/g (parent); also results/exp08g_veto_likelihood_3M_28M.json, exp08e_sampling_acceptance_3M_28M.json)
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
 - **Edges:** R-M25 supports A1; R-M25 supports CI-TINY-DRAFTER; R-M25 derived_from BN3
+
+### R-M26 — M26: tree-shaped free drafts on SmolLM2: 2.5-2.9 tokens per pass at 16-64 nodes, ceiling near 4
+
+- **Type / path:** result / A (Exact execution)
+- **Summary:** Worker p9, de-duplicated store: 135M 2.503 (16 nodes), 2.910 (64), 3.221 (256) against 2.001 for the chain; 360M 2.315 / 2.632 / 2.873 against 1.867. Exact in the real loop. Predicted 1.7-2.4x wall-clock at alpha 0.05-0.005; measured on the cloud CPU 1.05-1.13x at 16 nodes. Does not lead to 10x.
+- **Assumptions:** (none stated)
+- **Evidence:** M26: `results/worker_p9_notes.md` (results/p9_tables.md)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** R-M26 supports A1
 
 
 ## Nodes of type counterexample
