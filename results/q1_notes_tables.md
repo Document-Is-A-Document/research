@@ -4,6 +4,7 @@
 |---|---|---|---|---|---|---|---|
 | ref_L0 | plain two-level, no core | 8.3k |  | 0.9611 / 0.9820 / 0.9178 |  / 40.6% |  / 10.6% | 1214 |
 | ref_L1 | plain two-level, 1 layer | 204.9k |  | 0.7451 / 0.7628 / 0.7192 |  / 49.5% |  / 9.0% | 2897 |
+| ref_L2 | plain two-level, 2 layers | 401.5k |  | 0.7248 / 0.7424 / 0.7010 |  / 50.5% |  / 9.5% | 3222 |
 | g_is | (iii) 1 layer, static k/v; cheap exit of the brief | 8.3k / 180.5k | 0.9561 / 0.9767 / 0.9143 | 0.7417 / 0.7592 / 0.7165 | 40.6% / 49.6% | 10.4% / 8.9% | 3272 |
 | g_isS | 1 layer static + cached summary (trains the full state) | 8.3k / 196.9k | 0.7933 / 0.8122 / 0.7636 | 0.7531 / 0.7711 / 0.7265 | 47.5% / 49.2% | 8.6% / 9.2% | 3406 |
 | g_isE | 1 layer static + trigger features | 8.7k / 180.9k | 0.7872 / 0.8060 / 0.7598 | 0.7413 / 0.7590 / 0.7158 | 47.3% / 49.6% | 8.4% / 9.0% | 4076 |
@@ -97,6 +98,20 @@ head-only multiply-adds / with the tail (fraction of tokens taking the full exit
 | g_is | 0.906 | 67% | 21% | 62% | 47% / 68% | 0.28 / 0.35 | 32% / 5% |
 | g_isE | 0.193 | 47% | 33% | 75% | 53% / 76% | 0.10 / 0.14 | 43% / 9% |
 | g_isEM | 0.070 | 40% | 36% | 78% | 59% / 81% | 0.06 / 0.08 | 45% / 11% |
+
+### The core's gain by the cheap head's confidence (clean stories)
+
+| model | cheap head's top probability | share of tokens | bits/token cheap | bits/token full | gain of the core, bits/token | both exits pick the same greedy token |
+|---|---|---|---|---|---|---|
+| g_is | 0.0–0.5 | 68.5% | 4.966 | 3.820 | 1.146 | 48.9% |
+| g_is | 0.5–0.9 | 26.3% | 2.273 | 1.823 | 0.450 | 89.9% |
+| g_is | 0.9–1.0 | 5.2% | 0.329 | 0.277 | 0.053 | 99.8% |
+| g_isE | 0.0–0.5 | 56.9% | 4.407 | 4.157 | 0.250 | 60.7% |
+| g_isE | 0.5–0.9 | 33.8% | 2.219 | 2.080 | 0.140 | 93.0% |
+| g_isE | 0.9–1.0 | 9.3% | 0.452 | 0.420 | 0.032 | 99.9% |
+| g_isEM | 0.0–0.5 | 55.0% | 4.360 | 4.259 | 0.101 | 63.7% |
+| g_isEM | 0.5–0.9 | 34.2% | 2.149 | 2.108 | 0.041 | 94.7% |
+| g_isEM | 0.9–1.0 | 10.8% | 0.400 | 0.396 | 0.004 | 99.9% |
 
 ### Decoding, session L1 (cloud CPU child container (4 vCPU; host after the 03:29 restart reports Xeon 2.80 GHz, 1 MiB L2 per core), not target hardware; training queues paused; 1 thread; 50 prompts of 16 tokens from clean stories, 100 new tokens; best of 5 in each of two passes)
 

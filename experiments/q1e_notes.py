@@ -150,6 +150,20 @@ for n, c in curves.items():
           f"{'' if sg is None else format(100 * sg, '.0f') + '%'} | {100 * gd['share_of_positive_gain_in_top_fraction_of_tokens']['0.1']:.0f}% / {100 * gd['share_of_positive_gain_in_top_fraction_of_tokens']['0.2']:.0f}% | "
           f"{rc.get('top', float('nan')):.2f} / {rc.get('mlptok', float('nan')):.2f} | {100 * hi5:.0f}% / {100 * hi9:.0f}% |")
 
+print("\n### The core's gain by the cheap head's confidence (clean stories)\n")
+print("| model | cheap head's top probability | share of tokens | bits/token cheap | bits/token full | gain of the core, bits/token | both exits pick the same greedy token |"); print("|---|---|---|---|---|---|---|")
+for n, c in curves.items():
+    gd = c.get("gain_distribution_eval_bits")
+    if not gd or n.startswith("mini"):
+        continue
+    for lo, hi in ((0.0, 0.5), (0.5, 0.9), (0.9, 1.01)):
+        bs = [b for b in gd["by_cheap_top_prob_bin"] if b["p_lo"] >= lo - 1e-9 and b["p_hi"] <= hi + 1e-9]
+        w = sum(b["frac_tokens"] for b in bs)
+        if not w:
+            continue
+        avg = lambda k_: sum(b[k_] * b["frac_tokens"] for b in bs) / w
+        print(f"| {n} | {lo:.1f}–{min(hi, 1.0):.1f} | {100 * w:.1f}% | {avg('bits_cheap'):.3f} | {avg('bits_full'):.3f} | {avg('bits_cheap') - avg('bits_full'):.3f} | {100 * avg('same_greedy_token'):.1f}% |")
+
 if A["session"]:
     D = ld(f"q1_decode_{A['session']}.json")
     print(f"\n### Decoding, session {A['session']} ({D['machine']}; 1 thread; {D['sequences']} prompts of {D['prompt_tokens']} tokens from clean stories, {D['new_tokens']} new tokens; best of {D['reps_per_pass']} in each of two passes)\n")
