@@ -1,0 +1,91 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "machine": "cloud CPU child container, 1 thread, not target hardware",
+ "torch": "2.16.0+cu132",
+ "context_positions": 80,
+ "draft_length_timed": 8,
+ "heads": {
+  "t576": {
+   "config": {
+    "d_model": 576,
+    "n_heads": 9,
+    "mlp_hidden": 1536,
+    "kind": "tf",
+    "share_in": true,
+    "window": 0,
+    "true_rows": [
+     0
+    ],
+    "d_feat": 576
+   },
+   "params": 4096320,
+   "mult_adds_per_drafted_token": {
+    "body": 4091904,
+    "output_projection": 28311552,
+    "output_projection_folded": 28311552
+   },
+   "pytorch_1thread_us": {
+    "per_drafted_token_total": 11921.140875006131,
+    "output_projection_argmax_full_vocab": 10066.86338749887,
+    "body_by_difference": 1854.2774875072598,
+    "per_true_position_added": 601.0049499764136
+   },
+   "fast_path_equals_pytorch_tokens": true,
+   "fast_1thread_us": {
+    "per_drafted_token_total": 9794.675287503196,
+    "body_only_tokens_given": 1013.9465812471827,
+    "output_projection_by_difference": 8780.728706256014,
+    "per_true_position_added": 342.623625010674
+   },
+   "shortlist2048_1thread_us": {
+    "shortlist_size": 2058,
+    "fast_per_drafted_token_total": 1087.7396249952653,
+    "pytorch_per_drafted_token_total": 1708.360593750058
+   },
+   "shortlist4096_1thread_us": {
+    "shortlist_size": 4104,
+    "fast_per_drafted_token_total": 1385.3272812525574,
+    "pytorch_per_drafted_token_total": 2283.060537502024
+   },
+   "shortlist8192_1thread_us": {
+    "shortlist_size": 8199,
+    "fast_per_drafted_token_total": 1915.391306249603,
+    "pytorch_per_drafted_token_total": 2632.0820750015628
+   }
+  }
+ },
+ "target_pass_seconds": {
+  "1_threads": {
+   "0": 0.07206822549960634,
+   "1": 0.0840025825000339,
+   "2": 0.08520259999932023,
+   "4": 0.14719412900012685,
+   "8": 0.17922511900087557,
+   "16": 0.15789243149993126
+  },
+  "4_threads": {
+   "0": 0.03270616850022634,
+   "1": 0.038713126499715145,
+   "2": 0.046282705499834265,
+   "4": 0.055038481499650516,
+   "8": 0.06254660250033339,
+   "16": 0.07482577400151058
+  }
+ },
+ "alpha_by_k": {
+  "1_threads": {
+   "1": 0.1655980415459617,
+   "2": 0.09112458651965583,
+   "4": 0.26060688666786613,
+   "8": 0.18586015674455336,
+   "16": 0.07442965104017452
+  },
+  "4_threads": {
+   "1": 0.18366437509937095,
+   "2": 0.20755315621140347,
+   "4": 0.17070413643277738,
+   "8": 0.11404742350017452,
+   "16": 0.08048864983411455
+  }
+ }
+}

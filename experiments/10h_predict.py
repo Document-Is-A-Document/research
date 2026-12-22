@@ -34,10 +34,12 @@ def S(d, alpha, ch, ct, c0):
 
 head_costs = {"free head (upper bound)": (0.0, 0.0)}
 if "fast_1thread_us" in H:
-    head_costs["numpy path, exact 49,152-way argmax, 1 CPU thread (measured)"] = (
-        H["fast_1thread_us"]["per_drafted_token_total"] * 1e-6, H["pytorch_1thread_us"]["per_true_position_added"] * 1e-6)
-    head_costs["numpy path, body only (output stage free; e.g. done on the GPU)"] = (
-        H["fast_1thread_us"]["body_only_tokens_given"] * 1e-6, H["pytorch_1thread_us"]["per_true_position_added"] * 1e-6)
+    ct_ = H["fast_1thread_us"]["per_true_position_added"] * 1e-6
+    head_costs["numpy path, exact 49,152-way argmax, 1 CPU thread (measured)"] = (H["fast_1thread_us"]["per_drafted_token_total"] * 1e-6, ct_)
+    head_costs["numpy path, body only (output stage free; e.g. done on the GPU)"] = (H["fast_1thread_us"]["body_only_tokens_given"] * 1e-6, ct_)
+    if "shortlist4096_1thread_us" in H:
+        head_costs["numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)"] = (
+            H["shortlist4096_1thread_us"]["fast_per_drafted_token_total"] * 1e-6, ct_)
 head_costs["PyTorch path, exact argmax, 1 CPU thread (measured)"] = (
     H["pytorch_1thread_us"]["per_drafted_token_total"] * 1e-6, H["pytorch_1thread_us"]["per_true_position_added"] * 1e-6)
 c0s = {"c_0 = 5 ms": 0.005, "c_0 = 10 ms": 0.010, "c_0 = 20 ms": 0.020,
@@ -52,7 +54,7 @@ for alpha in (0.0, 0.01, 0.02, 0.05, 0.1):
         row0 = {"alpha": alpha, "c0": c0n, "index_only_policy": bi, "index_only_S_test": S(POL[bi]["test"], alpha, 0, 0, c0)}
         for hn, (ch, ct) in head_costs.items():
             best = max(POL, key=lambda n: S(POL[n]["val"], alpha, 0 if is_index(n) else ch, 0 if is_index(n) else ct, c0))
-            bh = max((n for n in POL if n.startswith("head")), key=lambda n: S(POL[n]["val"], alpha, ch, ct, c0))
+            bh = max((n for n in POL if n.startswith("head") and "index" not in n), key=lambda n: S(POL[n]["val"], alpha, ch, ct, c0))
             row = dict(row0)
             row.update({"head_cost": hn, "best_policy": best,
                         "best_S_test": S(POL[best]["test"], alpha, 0 if is_index(best) else ch, 0 if is_index(best) else ct, c0),

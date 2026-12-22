@@ -77,6 +77,29 @@ for tag in tags:
         t_fast_body = best_of(lambda: [fh.draft(K, tokens=ref) for _ in range(REPS)]) / (REPS * K)
         e["fast_1thread_us"] = {"per_drafted_token_total": t_fast * 1e6, "body_only_tokens_given": t_fast_body * 1e6,
                                 "output_projection_by_difference": (t_fast - t_fast_body) * 1e6}
+        # cheap output stage of 10g: the head chooses among the 4,096 most frequent answer tokens (+ ~60 prompt tokens)
+        import gzip
+        Gz = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
+        fq = np.zeros(emb.shape[0], np.int64)
+        for dd in Gz["store"]:
+            np.add.at(fq, dd["gen"], 1)
+        for nsl in (2048, 4096, 8192):
+            sl = np.union1d(np.argsort(-fq)[:nsl], np.unique(Gz["test"][0]["prompt"]))
+            fh.set_shortlist(sl); run.set_shortlist(torch.from_numpy(sl))
+            assert fh.draft(K) == run.draft(K)
+            e[f"shortlist{nsl}_1thread_us"] = {
+                "shortlist_size": int(len(sl)),
+                "fast_per_drafted_token_total": best_of(lambda: [fh.draft(K) for _ in range(REPS)]) / (REPS * K) * 1e6,
+                "pytorch_per_drafted_token_total": best_of(lambda: [run.draft(K) for _ in range(REPS)]) / (REPS * K) * 1e6}
+        fh.set_shortlist(None); run.set_shortlist(None)
+        # per true position added (per emitted token), numpy path
+        def addf():
+            fh.reset(); fh.add_true(feats[:40].numpy(), nxt[:40].numpy())
+            t0 = time.perf_counter()
+            for i in range(40, NCTX):
+                fh.add_true(feats[i:i + 1].numpy(), nxt[i:i + 1].numpy())
+            return (time.perf_counter() - t0) / (NCTX - 40)
+        e["fast_1thread_us"]["per_true_position_added"] = min(addf() for _ in range(3)) * 1e6
     except ImportError:
         pass
     R["heads"][tag] = e

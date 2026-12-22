@@ -15,7 +15,7 @@ The "mlp" kind skips the q,k,v / attention lines.  It must draft exactly the tok
 import numpy as np
 
 
-def _rms(x, g, eps=1e-5):
+def _rms(x, g, eps=np.float32(1e-5)):
     return x * (g / np.sqrt(np.mean(x * x) + eps))
 
 
@@ -43,6 +43,7 @@ class FastHead:
             self.g1 = f(head.n1.g)
             self.inv_freq = f(head.inv_freq)
             self.hd = self.dm // self.H
+            self.att_scale = np.float32(1.0 / np.sqrt(self.hd))
         self.window = head.window
         self.g2 = f(head.n2.g)
         self.F1, self.b1, self.F2, self.b2 = f(head.fc1.weight), f(head.fc1.bias), f(head.fc2.weight), f(head.fc2.bias)
@@ -85,7 +86,7 @@ class FastHead:
         x = (feats.reshape(n, -1).astype(np.float32) - self.mean_t) / self.std_t
         U = x @ self.At_feat.T + self.TE_true[np.asarray(next_tokens)] + self.bt
         if self.kind == "tf":
-            X = U * (self.g1 / np.sqrt((U * U).mean(-1, keepdims=True) + 1e-5))
+            X = U * (self.g1 / np.sqrt((U * U).mean(-1, keepdims=True) + np.float32(1e-5)))
             KV = X @ self.QKV[self.dm:].T
             self.Kc = np.concatenate([self.Kc, self._rope(KV[:, :self.dm], np.arange(self.n, self.n + n))], 0)
             self.Vc = np.concatenate([self.Vc, KV[:, self.dm:]], 0)
@@ -116,7 +117,7 @@ class FastHead:
                 first = max(0, len(Kx) - self.window) if self.window else 0
                 Kc = np.concatenate([Kc, np.stack(Kx[first:])], 0); Vc = np.concatenate([Vc, np.stack(Vx[first:])], 0)
             n = Kc.shape[0]
-            s = np.einsum("nhd,hd->nh", Kc.reshape(n, self.H, self.hd), q.reshape(self.H, self.hd)) / np.sqrt(self.hd)
+            s = np.einsum("nhd,hd->nh", Kc.reshape(n, self.H, self.hd), q.reshape(self.H, self.hd)) * self.att_scale
             s = s - s.max(0, keepdims=True)
             w = np.exp(s); w /= w.sum(0, keepdims=True)
             a = np.einsum("nh,nhd->hd", w, Vc.reshape(n, self.H, self.hd)).reshape(-1)
@@ -124,7 +125,8 @@ class FastHead:
         else:
             h = u
         y = self.F1 @ _rms(h, self.g2) + self.b1
-        h = h + self.F2 @ (y / (1.0 + np.exp(-y))) + self.b2
+        h = h + self.F2 @ (y / (np.float32(1.0) + np.exp(-y))) + self.b2
+        assert h.dtype == np.float32
         return h
 
     def _token(self, z, cands=None):
