@@ -1,0 +1,196 @@
+{
+ "index_frac": 0.8,
+ "index_tokens": 107764627,
+ "dense_ckpt": "n3_d128L2_dense_grad20.pt",
+ "note": "bits/token on the scored targets of the standard layout (identical positions for every model); mixture weight fitted on validation only",
+ "dense_valid": {
+  "bits_per_token": 6.525584907189306,
+  "tokens_scored": 281216,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 6.542857436352383
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 6.094352213718582
+  },
+  "first_half": {
+   "bits_per_token": 6.453827593265738
+  },
+  "second_half": {
+   "bits_per_token": 6.597342221112872
+  },
+  "top1_acc": 0.2463444469731452
+ },
+ "dense_test": {
+  "bits_per_token": 6.515776671220243,
+  "tokens_scored": 321472,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 6.5381511290355565
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 6.186701812959913
+  },
+  "first_half": {
+   "bits_per_token": 6.453992368053673
+  },
+  "second_half": {
+   "bits_per_token": 6.577560974386813
+  },
+  "top1_acc": 0.24541173103722874
+ },
+ "kn4_valid": {
+  "bits_per_token": 5.693971184445729,
+  "tokens_scored": 281216,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.802503649001186
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 2.9843073837724727
+  },
+  "first_half": {
+   "bits_per_token": 5.620628634692666
+  },
+  "second_half": {
+   "bits_per_token": 5.767313734198792
+  }
+ },
+ "kn4_test": {
+  "bits_per_token": 5.723090204052248,
+  "tokens_scored": 321472,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.8795972259012155
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 3.4212455534771213
+  },
+  "first_half": {
+   "bits_per_token": 5.552043665173765
+  },
+  "second_half": {
+   "bits_per_token": 5.89413674293073
+  }
+ },
+ "mix_dense_kn4_valid": {
+  "bits_per_token": 5.448272956918156,
+  "tokens_scored": 281216,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.536840798187746
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 3.2370537205821015
+  },
+  "first_half": {
+   "bits_per_token": 5.371890925187912
+  },
+  "second_half": {
+   "bits_per_token": 5.5246549886484
+  },
+  "kn_weight_fitted_on_validation": 0.66
+ },
+ "mix_dense_kn4_test": {
+  "bits_per_token": 5.462328314127767,
+  "tokens_scored": 321472,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.586984820376634
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 3.6289287089315025
+  },
+  "first_half": {
+   "bits_per_token": 5.305012396826255
+  },
+  "second_half": {
+   "bits_per_token": 5.619644231429278
+  },
+  "kn_weight_fitted_on_validation": 0.66
+ },
+ "kn4_table_bytes": 1907397756,
+ "kn4_seconds": 86.02315163612366,
+ "kn5_valid": {
+  "bits_per_token": 5.594415484151451,
+  "tokens_scored": 281216,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.732361551116467
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 2.1504002244651446
+  },
+  "first_half": {
+   "bits_per_token": 5.524499218692104
+  },
+  "second_half": {
+   "bits_per_token": 5.6643317496108
+  }
+ },
+ "kn5_test": {
+  "bits_per_token": 5.606339777136059,
+  "tokens_scored": 321472,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.813047796049283
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 2.5661583083100195
+  },
+  "first_half": {
+   "bits_per_token": 5.409922521721201
+  },
+  "second_half": {
+   "bits_per_token": 5.802757032550917
+  }
+ },
+ "mix_dense_kn5_valid": {
+  "bits_per_token": 5.359198820505649,
+  "tokens_scored": 281216,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.474800216700277
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 2.473049318060514
+  },
+  "first_half": {
+   "bits_per_token": 5.285591340458092
+  },
+  "second_half": {
+   "bits_per_token": 5.432806300553206
+  },
+  "kn_weight_fitted_on_validation": 0.67
+ },
+ "mix_dense_kn5_test": {
+  "bits_per_token": 5.360554870824545,
+  "tokens_scored": 321472,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.531239731624689
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 2.8501880570842952
+  },
+  "first_half": {
+   "bits_per_token": 5.181722367145978
+  },
+  "second_half": {
+   "bits_per_token": 5.539387374503113
+  },
+  "kn_weight_fitted_on_validation": 0.67
+ },
+ "kn5_table_bytes": 4333779828,
+ "kn5_seconds": 148.32965898513794
+}

@@ -1,0 +1,131 @@
+{
+ "args": {
+  "base": "n3_esc64_prior.pt",
+  "key": "kd",
+  "pq": "t64",
+  "index_frac": 0.8,
+  "alpha": 4.0,
+  "limit": 0
+ },
+ "what": "bits per TAIL token (true token not among the 64 literal candidates) of the tail softmax, validation; scales fitted on the first half of the tail positions, numbers on the second half",
+ "tail_positions": 66247,
+ "frozen_model_tail_bits_second_half": 10.23388821223762,
+ "rows": [
+  {
+   "prior": "token x[t]",
+   "prior_alone_bits": 11.790399414926819
+  },
+  {
+   "prior": "token x[t-1]",
+   "prior_alone_bits": 14.116939381785505
+  },
+  {
+   "prior": "code c0",
+   "prior_alone_bits": 11.315262938328091
+  },
+  {
+   "prior": "code c1",
+   "prior_alone_bits": 11.271606221495345
+  },
+  {
+   "priors": [
+    "token x[t]"
+   ],
+   "scales_fitted_first_half": {
+    "token x[t]": 0.2
+   },
+   "tail_bits_first_half": 9.884783022137201,
+   "tail_bits_second_half": 9.980654009470625,
+   "gain_bits_per_tail_token": 0.25323420276699515
+  },
+  {
+   "priors": [
+    "code c0"
+   ],
+   "scales_fitted_first_half": {
+    "code c0": 0.2
+   },
+   "tail_bits_first_half": 9.875141645655665,
+   "tail_bits_second_half": 9.996916561160866,
+   "gain_bits_per_tail_token": 0.2369716510767539
+  },
+  {
+   "priors": [
+    "code c1"
+   ],
+   "scales_fitted_first_half": {
+    "code c1": 0.2
+   },
+   "tail_bits_first_half": 9.886424425814187,
+   "tail_bits_second_half": 9.987930767401977,
+   "gain_bits_per_tail_token": 0.24595744483564275
+  },
+  {
+   "priors": [
+    "token x[t-1]"
+   ],
+   "scales_fitted_first_half": {
+    "token x[t-1]": 0.0
+   },
+   "tail_bits_first_half": 10.141048157828681,
+   "tail_bits_second_half": 10.23388821223762,
+   "gain_bits_per_tail_token": 0.0
+  },
+  {
+   "priors": [
+    "token x[t]",
+    "token x[t-1]"
+   ],
+   "scales_fitted_first_half": {
+    "token x[t]": 0.2,
+    "token x[t-1]": 0.0
+   },
+   "tail_bits_first_half": 9.884783022137201,
+   "tail_bits_second_half": 9.980654009470625,
+   "gain_bits_per_tail_token": 0.25323420276699515
+  },
+  {
+   "priors": [
+    "code c0",
+    "code c1"
+   ],
+   "scales_fitted_first_half": {
+    "code c0": 0.2,
+    "code c1": 0.0
+   },
+   "tail_bits_first_half": 9.875141645655665,
+   "tail_bits_second_half": 9.996916561160866,
+   "gain_bits_per_tail_token": 0.2369716510767539
+  },
+  {
+   "priors": [
+    "token x[t]",
+    "code c0"
+   ],
+   "scales_fitted_first_half": {
+    "token x[t]": 0.2,
+    "code c0": 0.0
+   },
+   "tail_bits_first_half": 9.884783022137201,
+   "tail_bits_second_half": 9.980654009470625,
+   "gain_bits_per_tail_token": 0.25323420276699515
+  },
+  {
+   "priors": [
+    "token x[t]",
+    "token x[t-1]",
+    "code c0",
+    "code c1"
+   ],
+   "scales_fitted_first_half": {
+    "token x[t]": 0.2,
+    "token x[t-1]": 0.0,
+    "code c0": 0.0,
+    "code c1": 0.0
+   },
+   "tail_bits_first_half": 9.884783022137201,
+   "tail_bits_second_half": 9.980654009470625,
+   "gain_bits_per_tail_token": 0.25323420276699515
+  }
+ ]
+}
