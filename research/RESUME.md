@@ -1,5 +1,15 @@
 # RESUME — read this first
 
+**STOPPED on 2026-12-22 at the owner's request (asked about 10:30 UTC; done 12:10 UTC).** All 25 running worker sessions were stopped and archived after pushing their state (none had unpushed work); the five scheduled self-checks were deleted; nothing is running and nothing will start by itself. Read `research/CURRENT_STATE.md` (one screen), then `research/MATHEMATICAL_RESULTS.md` M22-M27.
+
+To continue later:
+1. `git fetch origin main-io9rgj && git checkout main-io9rgj` (laptop: `git merge origin/main-io9rgj`). `main` still holds the session-1 checkpoint.
+2. Target-hardware measurements (nothing has been measured on the laptop): `laptop/README.md`, one command, about 3.5 hours; it writes `results/laptop_*.json`.
+3. First work for a new session: (a) check the worker-reported results of M27 against their result files, starting with q1 (two-exit, 2.2-2.8x), x1 (code edits, about 3x), p7 (tiny draft model), n7 (context-mixing head); (b) merge the code of the six branches that conflicted (`main-io9rgj-v1`, `-p1`, `-p3`, `-p4`, `-q5`, `-x1`: conflicts in `experiments/06d_tinystories_escape.py`, `implementations/spec_decode.py`, `experiments/03c_speculative_loop.py`); (c) rerun the full test suite (the last full run, before the final merges, passed 290 tests; after the merges 922 tests passed and the run was cut at 9 minutes inside the laptop-kit tests); (d) the unfinished experiments: speculative cascades with tiny draft models (`experiments/tasks/m1.md`), lookup-table core (`experiments/tasks/b1.md`).
+4. Worker checkpoints (model weights) were in the workers' containers and are gone; every result file and all code is in git.
+
+The rest of this file is the record of the session as it ran (swarm tables, operating lessons); it describes sessions that are now archived.
+
 Last checkpoint: 2026-12-22 ~08:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). Merged so far: w1-w9, a1, c1, r1, r2 (final), p0 (interim). Clean results: MATHEMATICAL_RESULTS.md M22. The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
 
 ## How to continue in one minute

@@ -565,3 +565,45 @@ Source: `results/worker_p9_notes.md`, `results/p9_tables.md`. De-duplicated stor
 | limit of unlimited nodes with 16 candidates per position | 4.27 | 3.58 |
 
 A 16-node tree gives 1.25x the chain's tokens per pass, 64 nodes 1.45x / 1.41x, 256 nodes 1.61x / 1.54x; each doubling adds about 0.2 tokens per pass and the increment shrinks; at 23-27% of positions none of the drafter's 16 candidates is the model's token. Every node is paid for: 6.7 verified positions per emitted token at 16 nodes and 22 at 64 (the 16-token chain: 7.4). Predicted wall-clock ratio to plain greedy where an extra verified position costs a fraction alpha of a pass [PREDICTION, alpha not measured on the target GPU]: 2.36x at alpha = 0.005, 2.16x at 0.01, 1.96x at 0.02, 1.67x at 0.05 (the chain alone: 1.88, 1.82, 1.72, 1.56). Measured on the cloud CPU (alpha = 0.04-0.3): 1.05-1.13x for 16 nodes, 0.69-0.80x for 64. With trees a bigger store is worth 0.27-0.47 tokens per pass per decade instead of 0.15, and a smaller model's answers serve as store text almost as well as the model's own. **Free-drafter speculation on open chat answers stays a 2-3x technique in passes and about 2x in time; it does not lead to 10x.** The allocation rule was published four days earlier (CalTree-LR, arXiv:2612.31111; Goose App. D.10), with 2.51 tokens per pass at budget 16 on Qwen2.5-1.5B [worker r3, SECONDARY].
+
+**M25 (d) Mixture target (added at wrap-up; `results/exp08e_sampling_acceptance_*.json`, per-token probabilities of EXP-08a).** Exact speculative sampling against q = lambda P_draft + (1 - lambda) P_critic is exact for q and accepts with probability 1 - (1 - lambda) TV. Measured 1 - TV at temperature 1, teacher-forced on the clean evaluation stories: 1M -> 28M 0.570, 3M -> 28M 0.691, 8M -> 28M 0.782, 28M -> 33M 0.811 (greedy agreement: 0.601, 0.703, 0.781, 0.804). Bits/byte of q on the same stories (critic alone 0.4591):
+
+| Draft -> critic | lambda = 0.1 | 0.2 | 0.3 | 0.5 | 0.7 |
+|---|---|---|---|---|---|
+| 3M -> 28M: bits/byte (acceptance) | 0.4571 (0.722) | 0.4605 (0.753) | 0.4663 (0.784) | 0.4840 (0.845) | 0.5114 (0.907) |
+| 1M -> 28M | 0.4603 (0.613) | 0.4691 (0.656) | 0.4810 (0.699) | 0.5134 (0.785) | 0.5611 (0.871) |
+| 8M -> 28M | 0.4528 (0.804) | 0.4517 (0.826) | 0.4525 (0.847) | 0.4586 (0.891) | 0.4707 (0.935) |
+
+With the 3M draft model the mixture costs 0.001 bits/byte at acceptance 0.75 and 0.025 at 0.845, where the veto rule of (c) costs 0.063 at 0.77: the mixture target dominates the veto rule by about a factor of 9. With the 8M draft model the mixture is better than the critic alone up to lambda = 0.5 (acceptance 0.89, about 9 tokens per critic pass for long drafts). This is the published "speculative cascade" (Narasimhan et al.); not measured with the project's own tiny draft models (worker m1 was stopped before any measurement).
+
+## M27. State at stop (2026-12-22, wrap-up requested by the owner at about 10:30 UTC)
+
+All 25 running worker sessions were told to stop, pushed a "State at stop" section in their notes between 10:31 and 10:50 UTC, and were archived (none had unpushed work). **Everything in this section is WORKER-REPORTED and was NOT checked by the parent session against the result files** (the checked results are M22-M26). Each line names the notes file to read before the number is used.
+
+| Worker | What it reports | Notes |
+|---|---|---|
+| p0 | Clean TinyStories table complete; two-level seed 1 = 0.761 / 0.783 (seed 0: 0.761 / 0.783); two-level head about 1.5x faster than a full softmax at equal vocabulary | `results/worker_p0_notes.md`, `results/reference_table_clean.md` |
+| p1 | Two-level d=128 L=2 at 80M tokens: 0.692 / 0.711 bits/byte (clean / strict), final; the 240M run was stopped at 160M tokens (0.669 / 0.689 mid-run) | `results/worker_p1_notes.md` |
+| p2 | The context-cache head is the only single change worth more than 0.002 bits/byte; a combination gives -0.015 on one seed | `results/worker_p2_notes.md` |
+| p3 | 40M gradient tokens reach 0.725 at index order 4; more gradient tokens beat more index | `results/worker_p3_notes.md` |
+| p4 | Equal-vocabulary dense baseline d=128 L=8: run finished or partly re-scored (its messages differ); read the notes | `results/worker_p4_notes.md` |
+| p5 | A trained trunk every K tokens adds at most about 0.01 bits/byte at 40M tokens; long runs partial | `results/worker_p5_notes.md` |
+| p6 | Distillation from a published model at 40M tokens (its messages give two different figures); read the notes | `results/worker_p6_notes.md` |
+| p7 | Tiny agreement-trained draft model for TinyStories-28M: 3.1-3.2 tokens per pass on unseen prompts, 4.9 with a 128-node tree; real loop identical to plain greedy on all 500 prompts; 1.96-2.94x on a cloud CPU | `results/worker_p7_notes.md` |
+| p8 | d=96 L=1 is the smallest core at least as good as TinyStories-1M in bits/byte; timings not measured | `results/worker_p8_notes.md` |
+| p10 | Hidden-state draft head for SmolLM2-135M: results in the notes; 360M replication not run | `results/worker_p10_notes.md` |
+| q1 | A two-exit model gated by count statistics matches the plain 2-layer model at 2.2-2.8x fewer multiply-adds | `results/worker_q1_notes.md` |
+| q2 | Word-level BPE caps at 48k tokens; a 16k phrase vocabulary slightly beats 8k at the cheap end, one seed | `results/worker_q2_notes.md` |
+| q5 | Speculative pipelined decoder exact after a fix (0 of 1.74M sequences differ); d=256 not measured | `results/worker_q5_notes.md` |
+| q6 | Writing new text into the index beats fine-tuning at 1e5 tokens and gets most of its gain at 1e6-1e7 tokens for about 0.3% of the CPU cost | `results/worker_q6_notes.md` |
+| n1 | Large-model state delayed by K tokens: share of the gap recovered 0.77 (K = 1), 0.086 (K = 8), 0.011 (9-16 tokens late); K = 4, 16 partial, 32 not run | `results/worker_n1_notes.md` |
+| n2 | Sparse-stream core: d=512 level with dense at 2e7 tokens, d=1024 behind by 0.036; stage 1 incomplete | `results/worker_n2_notes.md` |
+| n3 | Neural-key index worse than its non-neural control on two seeds (falsifier triggered) | `results/worker_n3_notes.md` |
+| n4 | Soft index from a teacher gains 0.016-0.030 bit/token over the hard index (falsifier triggered) | `results/worker_n4_notes.md` |
+| n6 | A topic-selected 5% of the index beats the whole index: 5.399 against 5.491 bits/token with 141 MB instead of 1,304 MB of RAM | `results/worker_n6_notes.md` |
+| n7 | Context-mixing head with no matrix product: 5.30 bits/token on WikiText-103 at 196k-326k tok/s exact on one cloud CPU thread (count-level quality); a second form with cache 5.085 | `results/worker_n7_notes.md` |
+| v1 | At d = 256 the two-level model is 0.18-0.27 bit behind a plain mixture (0.01-0.12 at d = 128); the pass-time step between 2 and 4 positions is real; the training/evaluation loss gap is the scoring convention | `results/worker_v1_notes.md` |
+| x1 | Copy drafts on two code-edit tasks: token-exact, 2.97-3.23x on a cloud CPU; control and quiet-machine runs not done (partial) | `results/worker_x1_notes.md` |
+| b1 | Lookup-table core: stopped before any lookup-core result (dense reference only) | `results/worker_b1_notes.md` |
+| m1 | Speculative cascades with tiny draft models: stopped before any measurement | `results/worker_m1_notes.md` |
+| r2 | Laptop kit final (`laptop/README.md`); its validation files are cloud runs, not target hardware | `results/worker_r2_notes.md` |

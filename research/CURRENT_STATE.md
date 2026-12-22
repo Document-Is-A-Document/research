@@ -1,36 +1,29 @@
-# CURRENT STATE (2026-12-22 ~08:20 UTC; cloud session 2; directive "Project Infinity V3"; audit corrections applied and re-measured)
+# CURRENT STATE (2026-12-22 12:10 UTC; STOPPED at the owner's request; nothing is running)
 
-Governing documents: `RESEARCH_DIRECTIVE.md` (50,000 tok/s target, four paths A-D), `OBJECTIVE.md` (original brief). Every timing so far is a cloud CPU container and has NOT been reproduced on the target laptop (one command does it: `laptop/README.md`).
+Governing documents: `RESEARCH_DIRECTIVE.md`, `OBJECTIVE.md`. Every timing is a cloud CPU container; NOTHING has been measured on the target laptop (one command does it: `laptop/README.md`).
 
-## What is demonstrated, what is not
+**Breakthrough level claimed: none.** The 50,000 tokens/s general-purpose target is not supported by any measurement: at that speed this laptop affords about 1.8e7 parameters of dense work per token on the GPU and 2.7e5 on a CPU thread (M21); a useful assistant needs about 1e9.
 
-| Claim | Status | Evidence |
-|---|---|---|
-| Hardware bounds: at 50,000 tok/s the laptop affords 36 MFLOP on the GPU (>= 4.2 tokens per call) or 0.55 MFLOP on a CPU thread per token; no dense pass through more than 1.8e7 parameters per token; disk reads must be requested >= 6 tokens ahead | Proven from measured constants | M0, M3, M4, M21 |
-| Lossless speculation with free suffix-store drafts: 2.00 tokens per weight pass on SmolLM2-135M, 1.87 on -360M (duplicate prompts removed), exact, logarithmic in store size | Measured (token counts), two models; no CPU wall-clock gain (0.88-1.22x in the cloud); GPU timing pending on the laptop | M15, M19, M22(d) |
-| Post-hoc weight re-encoding beyond quantisation is worth ~1.2-1.3x | Measured on two models | M12 |
-| Count n-gram tier: 1.24 bits/token per decade of corpus, ~10 reads per token | Measured | M13 |
-| Short-list output layer over an n-gram index (Bengio et al. 2000, re-discovered): on clean WikiText tokens 0.92 bit/token better than the same 0.4 M-parameter core with a full softmax, 0.03-0.09 bit BEHIND a plain mixture of that model with the count tier, without the vocabulary product | Measured, identical positions, bootstrap intervals, one seed per model | M22(a) |
-| What the project's variant adds to the 2000 design: a neural tail (0.11 bit over an order-4 count tail) and a learned escape (0.015 bit) | Measured | M22(b) |
-| Its speed: 1.3-1.45x exact over a full softmax of the same core at equal vocabulary; 2.6-2.9x head-only (approximate); 6,800-7,100 tok/s median exact on one cloud thread | Measured in one process, 15 interleaved rounds | M22(c) |
-| Its limits: advantage shrinks with core size; index growth worth 0.44 bit per decade; count tail, context cache, smoothed-prior variants | Measured | M18 b-g |
-| A faster exact engine (same tokens, 1.6-1.8x the first engine, on both the two-level and the full-softmax model) | Measured | M18 h, M22(c) |
-| TinyStories, de-duplicated: our 0.4 M-core model with a 0.85 GB index scores 0.761 bits/byte, level with the published 1M model (0.773) and 0.144 behind the 3M (0.617). The cores cost the same (0.39 M multiply-adds per token); the 7.2x multiply-add difference is the published model's 50k output layer | Measured, one seed, 20M training tokens; equal-vocabulary opponents pending (p4) | M22(e) |
-| "Tiny model + index beats the published TinyStories-1M model at ~8x its speed" | **Withdrawn.** Contaminated evaluation set; the speed factor was vocabulary size | M20, M22(e) |
-| Novelty of the round-2 ideas | Every one is published at least in parts; the certified int8 screen and speculative pipelined decoding are published outright | M22(f), `results/prior_art_round2.md` |
+## Checked by the parent session against result files (M22-M26)
 
-**Breakthrough level currently claimed: none.**
+| Finding | Evidence |
+|---|---|
+| Lossless drafting from a suffix store: 2.00 (SmolLM2-135M) and 1.87 (360M) tokens per weight pass; with trees 2.5-2.9, ceiling near 4 | M22(d), M26 |
+| Exact speculative sampling accepts as often as exact greedy verification (0.69-0.70 for 3M against 28M) | M25(a) |
+| A large model as critic of a small one: mixture target gives acceptance 0.75 at +0.001 bits/byte and 0.845 at +0.025 (3M drafts for 28M); veto rules are about 9x worse; the critic still reads every token | M25(b-d) |
+| Switching between a small and a large model by confidence cannot reach 2x at matched quality (even a perfect predictor needs the large model on 58% / 45% / 21% of tokens for 1M / 3M / 8M small models) | M23 |
+| Equal-quality models agree on only 80% of greedy choices: single exact drafts top out near 5 tokens per pass | M23(b) |
+| Short-list output layer (Bengio 2000 re-discovered): 0.92 bit better than the same tiny core with a full softmax, 0.03-0.09 behind a plain mixture, 1.3-1.45x faster exact at equal vocabulary; the learned escape is worth 0.015 bit | M22(a-c) |
+| On de-duplicated TinyStories the tiny model ties the published 1M model in bits/byte (0.761 vs 0.773) and writes worse stories (wins 26% of blind comparisons, graded by model instances) | M22(e), M24 |
+| The earlier "8x" was vocabulary size plus a contaminated evaluation set: withdrawn | M20, M22(e) |
+| Every idea tested is published at least in parts | PRIOR_ART.md section 11 |
 
-## Objectives (directive section II) against the evidence
+## Reported by workers at the stop, NOT checked by the parent (M27)
 
-- 50,000 tok/s: reachable on this laptop only by a per-token core of ~0.27 M parameters on a CPU thread, or by a GPU design that emits >= 4.2 tokens per call with <= 1.8e7 parameters of dense work per token (M21). On TinyStories the first corresponds to the published 1M model's quality class (0.77 bits/byte), the second to the 8M-28M class (0.46-0.52) IF several tokens per GPU call can be had without loss: that is the question of workers n1, p5 (lagged / amortised large model) and p7, p9, p10 (lossless drafts).
-- General-purpose capability at that speed: no evidence. The fast models here are far below a useful assistant.
-- 100 B-100 T parameters: dense use is excluded by arithmetic (M21); usable only as storage touched at <= 1e-5 (RAM) / <= 3e-8 (SSD) per token. The only such memory measured so far (count index) improves slowly with size (0.44 bit per decade).
+Stale large-model state is useless to a tiny model after about 4 tokens (n1, p5); neural-key and teacher-compiled memories add nothing useful (n3, n4); a count-statistics-gated two-exit model matches the plain one at 2.2-2.8x fewer multiply-adds (q1); a context-mixing head with no matrix product runs at 200-330k tok/s at count-level quality (n7); a topic-selected 5% of the index beats the whole index (n6); copy drafts on code edits are token-exact at about 3x on a cloud CPU (x1, partial); a tiny draft model gives 3.1 tokens per pass for TinyStories-28M, exact (p7). The lookup-table core (b1) and the speculative cascades with tiny draft models (m1) were stopped before any result.
 
-## In progress
+## Where things are
 
-See RESUME.md "Swarm status": 26 worker sessions measuring one lever each (tokens per large-model pass, gating, sparse cores, large vocabularies, memory variants, lagged large model), plus phase 3 started 06:47-08:12 UTC: replication checks (v1), prior art for the round-3 ideas (r3), a lookup-table core (b1), speculation on code edits (x1). The parent runs EXP-08 locally (where the large published models' advantage over the small ones sits, token by token).
-
-## Controller and graph
-
-`implementations/research_controller.py` (operations generate / expand / evaluate / combine / reopen / propagate / select, defined in `OPERATION_GRAPH.json`) over `RESEARCH_GRAPH.json` (140 typed nodes, 189 edges). `NEXT_EXPERIMENTS.md` is its output; the phase-3 workers are its picks 1-4 and its lowest-share classes. Also new: `EXPERIMENT_REGISTRY.json`, `DISCOVERY_LINEAGE.json`, `VERIFIED_DISCOVERIES.md`, `SCALING_RESULTS.md`, `UNEXPLAINED_ANOMALIES.md`, `/discoveries`, `/checkpoints`.
+- Branch `main-io9rgj`: everything above; 19 worker branches merged with their code; for v1, p1, p3, p4, q5, x1 only the result files and notes are merged (their code conflicts with later changes and stays on `main-io9rgj-<id>`).
+- Results: `research/MATHEMATICAL_RESULTS.md` (M0-M27), `research/BENCHMARKS.csv`, graph `research/RESEARCH_GRAPH.json` (controller: `implementations/research_controller.py`).
+- No worker session and no scheduled task is left running.
