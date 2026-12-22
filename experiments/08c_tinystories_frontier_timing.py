@@ -8,7 +8,8 @@
 Out: results/exp08_frontier_timing_<OUT>.json   (rewritten after every round)
 
 Protocol (06e): greedy, KV cache, batch 1, ONE thread, 16-token prompt (ours: the separator and the first 15 tokens
-of an evaluation story; dense: the first 16 GPT-2 tokens of the story), 100 new tokens, 200 stories. All
+of an evaluation story; dense: the first 16 GPT-2 tokens of the story), 100 new tokens, the first 200 evaluation
+stories that do not occur verbatim in the raw train file (dup = 0, results/tinystories_eval_v1_flags.json). All
 configurations are timed in this one process, interleaved, ROUNDS times (>= 5); best and median are reported.
 Tokens/s = 20,000 / seconds; bytes/s = UTF-8 bytes of the decoded new tokens / seconds.
 
@@ -55,7 +56,11 @@ V, SEP = inf["vocab"], inf["sep_id"]
 tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.json"))
 ev = tc.load_eval().astype(np.int64)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]     # as 06e
+# as 06e, but only stories that are NOT verbatim in the raw train file (dup = 0 in results/tinystories_eval_v1_flags.json;
+# DATA CONTAMINATION NOTICE in experiments/tasks/COMMON.md): a prompt from a memorised story would be continued from the index
+DUP = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"]
+assert len(DUP) == len(story_starts)
+starts = [int(s) for k, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)])) if e - s >= 40 and not DUP[k]][:NSEQ]
 assert len(starts) == NSEQ
 PROMPTS = np.ascontiguousarray(np.stack([ev[s:s + PROMPT] for s in starts]))
 
@@ -85,7 +90,7 @@ def our_bytes(seqs):
 
 
 R = {"machine": machine, "threads": 1, "rounds": ROUNDS, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
-     "protocol": "06e: 16-token prompt, 100 new tokens, 200 stories, greedy, KV cache, one thread; all configs interleaved in one process",
+     "protocol": "06e with prompts from the first 200 evaluation stories with dup = 0: 16-token prompt, 100 new tokens, greedy, KV cache, one thread; all configs interleaved in one process",
      "models": {}, "config_order": []}
 out_path = os.path.join(ROOT, "results", f"exp08_frontier_timing_{OUT}.json")
 CONFIGS = []            # (model key, config name, fn() -> (seqs [N, 116] or list, info dict))
@@ -111,8 +116,8 @@ def add_ours(spec):
     FW = tf.prepare(W)
     row = {"kind": "two-level, count tail (%s)" % A["tail"] if count else "two-level, neural tail", "d": d, "L": L, "m": m,
            "heads": int(heads), "core_params": meta["core_params"], "total_trainable_params": meta["total_trainable_params"],
-           "eval_bits_per_byte_excl_first_token": meta["eval"]["bits_per_byte_excl_first_token"],
-           "eval_bits_per_byte_content": meta["eval"]["bits_per_byte_content"], "configs": {}}
+           "eval_bits_per_byte_excl_first_token_all_stories_CONTAMINATED": meta["eval"]["bits_per_byte_excl_first_token"],
+           "eval_bits_per_byte_content_all_stories_CONTAMINATED": meta["eval"]["bits_per_byte_content"], "configs": {}}
     R["models"][spec] = row
     if count:
         z = np.load(os.path.join(ROOT, "data", "idx", f"ts_bpe8k_tail_{A['tail']}_{int(meta['index_tokens'])}_K{m + 1}.npz"))
@@ -220,7 +225,9 @@ def add_dense(spec):
     heads, d = cfg.num_heads, cfg.hidden_size
     stories = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
     prompts = []
-    for s in stories:
+    for k, s in enumerate(stories):
+        if DUP[k]:
+            continue
         t = tok(s, add_special_tokens=False)["input_ids"]
         if len(t) >= PROMPT:
             prompts.append(np.asarray(t[:PROMPT], dtype=np.int64))

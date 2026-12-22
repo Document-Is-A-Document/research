@@ -12,3 +12,10 @@ The setup script rewrote `results/exp06_index_200000000.json` (timing fields onl
 New files so far: `experiments/08a_tinystories_count_tail.py`, `experiments/08c_tinystories_frontier_timing.py`,
 `experiments/08d_tinystories_frontier_table.py`, `experiments/08_run_p8_queue.sh`; `generate_tail_fast` appended to
 `implementations/tiny_infer_tail.py` (existing function untouched); 5 tests appended to `tests/test_tail.py`.
+
+**06:05 UTC — DATA CONTAMINATION (messages from the parent session, verified here).** 602 of the 1,891 evaluation
+stories are verbatim in the raw train file (my own hash check of every evaluation story against the train file:
+602, identical to `results/tinystories_eval_v1_flags.json` entry for entry). Every bits/byte in
+`results/exp06_ts_p8_*.json` / `results/exp08_ts_p8_*.json` is over all 1,891 stories = **contaminated, superseded**.
+Following the parent's last message (no rebuild): all checkpoints and the published 1M / 3M models are re-scored on
+the clean (dup = 0) and strict stories (`08e`, `08f`), timing prompts come from dup = 0 stories only.
