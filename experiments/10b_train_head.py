@@ -30,7 +30,8 @@ from draft_head import DraftHead, save_head  # noqa: E402
 
 A = dict(model="SmolLM2-135M-Instruct", kind="tf", d_model=576, n_heads=9, mlp_hidden=1536, feats="final", share_in=1,
          window=0, depth=4, nq=32, epochs=6, bs=16, lr=1e-3, wd=0.05, w_reg=1.0, soft=0.5, kneg=8, nfreq=2048,
-         max_docs=0, seed=0, threads=4, eval_docs=100, eval_depth=8, detach=1, n_val=300, max_minutes=0.0)
+         max_docs=0, seed=0, threads=4, eval_docs=100, eval_depth=8, detach=1, n_val=300, max_minutes=0.0, ridge=1,
+         ridge_lambda=10.0)
 tag = sys.argv[1]
 for kv in sys.argv[2:]:
     k, v = kv.split("=")
@@ -78,6 +79,22 @@ freq_ids = np.argsort(-freq)[:A["nfreq"]]
 
 head = DraftHead(emb, torch.tensor(mean), torch.tensor(std), A["d_model"], A["n_heads"], A["mlp_hidden"], A["kind"],
                  share_in=bool(A["share_in"]), window=A["window"], true_rows=true_rows)
+if A["ridge"]:
+    # closed-form warm start: ridge regression of the standardised next final state on [true states, token embedding]
+    rs = np.random.default_rng(1)
+    cand_q = np.concatenate([np.arange(start[j] + first_ans[j], start[j + 1] - 1) for j in train_docs])
+    qs = np.sort(rs.choice(cand_q, min(150000, len(cand_q)), replace=False))
+    es = float(head.emb_scale)
+    E = emb[torch.from_numpy(tok_next[qs].astype(np.int64))].numpy() * es
+    Y = (F_final[qs + 1].astype(np.float32) - mean[0]) / std[0]
+
+    def solve(parts):
+        X = np.concatenate(parts + [E, np.ones((len(qs), 1), np.float32)], 1).astype(np.float64)
+        Am = X.T @ X + A["ridge_lambda"] * np.eye(X.shape[1])
+        return torch.tensor(np.linalg.solve(Am, X.T @ Y.astype(np.float64)), dtype=torch.float32)
+    B_true = solve([(F_in[c][qs].astype(np.float32) - mean[r]) / std[r] for c, r in enumerate(true_rows)])
+    B_pred = None if head.share_in else solve([(F_final[qs].astype(np.float32) - mean[0]) / std[0]])
+    head.ridge_init(B_true, B_pred)
 print(tag, A, "params", head.n_params(), "train docs", len(train_docs), "val docs", len(val_docs), flush=True)
 mean0, std0 = head.mean[0], head.std[0]
 
@@ -138,7 +155,7 @@ def train_step(doc_ids, rng):
     reg = F.mse_loss(p1, tstd[:, 1:][m1])
     tl, hard = token_loss(p1, tgt[:, 1:][m1], lab_c[:, 1:][m1], Wc)
     loss = tl + A["w_reg"] * reg
-    stats = {"reg1": float(reg), "ce1": float(hard), "cand": len(cand)}
+    stats = {"reg1": float(reg.detach()), "ce1": float(hard.detach()), "cand": len(cand)}
     # depths 2..K at the sampled starts: target position base + j
     for j in range(2, K + 1):
         tp = (bases + j).clamp(max=S - 1)
@@ -150,7 +167,7 @@ def train_step(doc_ids, rng):
         regj = F.mse_loss(pj, tstd[rows, idx])
         tlj, hardj = token_loss(pj, tgt[rows, idx], lab_c[rows, idx], Wc)
         loss = loss + (tlj + A["w_reg"] * regj)
-        stats[f"ce{j}"] = float(hardj)
+        stats[f"ce{j}"] = float(hardj.detach())
     return loss / K, stats
 
 

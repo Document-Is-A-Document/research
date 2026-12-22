@@ -78,8 +78,32 @@ class DraftHead(nn.Module):
             self.register_buffer("inv_freq", 1.0 / (rope_theta ** (torch.arange(0, hd, 2).float() / hd)), persistent=False)
         self.n2 = RMSNorm(d_model)
         self.fc1 = nn.Linear(d_model, mlp_hidden); self.fc2 = nn.Linear(mlp_hidden, d_model)
-        self.n3 = RMSNorm(d_model)
         self.out = nn.Linear(d_model, d)
+        # the residual branches start at zero, so a head whose in/out maps are set by ridge_init() starts as the
+        # best linear predictor of the next state and learns a correction to it
+        nn.init.zeros_(self.fc2.weight); nn.init.zeros_(self.fc2.bias)
+        if kind == "tf":
+            nn.init.zeros_(self.o.weight)
+
+    @torch.no_grad()
+    def ridge_init(self, B_true, B_pred=None):
+        """B_true [(n_true + 1) * d_feat + 1, d_feat]: ridge solution mapping [standardised true states, scaled token
+        embedding, 1] to the standardised next final state.  B_pred: the same for predicted positions (input
+        [final state, embedding, 1]); needed only when in_pred is a separate map.  d_model < d_feat keeps the top
+        d_model singular directions (reduced-rank regression)."""
+        dm, d = self.d_model, self.d_feat
+        if dm == d:
+            Vr = torch.eye(d)
+            A = B_true
+        else:
+            U, S, Vt = torch.linalg.svd(B_true[:-1], full_matrices=False)
+            Vr = Vt[:dm].T                                             # [d, dm]
+            A = B_true @ Vr
+        self.in_true.weight.copy_(A[:-1].T); self.in_true.bias.copy_(A[-1])
+        self.out.weight.copy_(Vr); self.out.bias.zero_()
+        if not self.share_in:
+            A2 = (B_pred if B_pred is not None else B_true) @ Vr
+            self.in_pred.weight.copy_(A2[:-1].T); self.in_pred.bias.copy_(A2[-1])
 
     # ---- pieces -------------------------------------------------------------------------------------------
     def config(self):
@@ -152,7 +176,7 @@ class DraftHead(nn.Module):
         else:
             h = u
         h = h + self.fc2(F.silu(self.fc1(self.n2(h))))
-        return self.out(self.n3(h))
+        return self.out(h)
 
     def _ctx_mask(self, qpos, limit, S):
         """qpos, limit [B,n]: context position p is visible iff p <= limit and (no window or p > qpos - window)"""
@@ -242,17 +266,19 @@ class HeadRunner:
         self.n += u.shape[1]
         self.u_last = u[:, -1:]
 
-    def _token(self, g, bias=None):
+    def _token(self, g, cands=None):
         lg = g.view(-1) @ self.Wd.T + self.bd
-        if bias is not None:
-            lg = lg + bias
+        if cands:
+            for t, b in cands:                              # logit prior on index candidates (full vocabulary only)
+                lg[t] += b
         j = int(lg.argmax())
         return j if self.vocab_idx is None else int(self.vocab_idx[j])
 
     @torch.no_grad()
-    def draft(self, k, force=None):
-        """k drafted tokens (list of int).  force: optional callable (step j, drafted so far, logits-free) -> token or
-        None, to let an index candidate override the head's choice at a step (the head keeps rolling on it)."""
+    def draft(self, k, prior=None):
+        """k drafted tokens (list of int).  prior: optional callable (step j >= 1, tokens drafted so far) ->
+        list of (token, logit bias); used to fuse index candidates into the head's choice (the head keeps rolling
+        on whatever token is chosen)."""
         h = self.h
         S = self.n
         last = torch.full((1, 1), S - 1, dtype=torch.long)
@@ -260,9 +286,7 @@ class HeadRunner:
         g = h.block(self.u_last, last, self.K, self.V, mask)
         out, Kx, Vx = [], [], []
         for j in range(1, k + 1):
-            t = force(j, out) if force is not None else None
-            if t is None:
-                t = self._token(g)
+            t = self._token(g, prior(j, out) if prior is not None else None)
             out.append(t)
             if j == k:
                 break

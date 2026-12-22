@@ -1,0 +1,129 @@
+"""EXP-10f (worker p10): the real lossless speculative loop with the draft head (port of 03c).
+
+For each test prompt, in the same session and interleaved prompt by prompt:
+  greedy            plain KV-cache greedy decoding with the same code path (the wall-clock baseline)
+  index             03c: context store + suffix store of own answers
+  head              the head's chain, started from the true state of the target after every pass
+  fused             the head's chain with the tuned logit priors on the index candidates (10d)
+  switch            index chain if match order >= n (10d), else the head's chain
+Checks: (1) every output equals the stored plain-greedy reference token for token; (2) passes per prompt equal
+the offline replay (10c/10d) of the same policy; (3) wall-clock on THIS machine, split into target / drafter.
+
+  python experiments/10f_head_loop.py <head tag> <n_test> <k> [configs=greedy,index,head,fused] [threads] [machine]
+Out: results/exp10f_loop_<model>_<tag>_k<k>.json
+"""
+import gzip, importlib.util, json, os, sys, time
+import numpy as np
+import torch
+from transformers import AutoModelForCausalLM
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+from suffix_store import SuffixStore  # noqa: E402
+from draft_head import load_head, HeadRunner  # noqa: E402
+from head_spec_loop import spec_decode, NullDrafter, IndexDrafter, HeadDrafter  # noqa: E402
+
+tag = sys.argv[1]
+n_test = int(sys.argv[2]) if len(sys.argv) > 2 else 100
+K = int(sys.argv[3]) if len(sys.argv) > 3 else 16
+configs = (sys.argv[4] if len(sys.argv) > 4 else "greedy,index,head,fused").split(",")
+threads = int(sys.argv[5]) if len(sys.argv) > 5 else 4
+machine = sys.argv[6] if len(sys.argv) > 6 else "cloud CPU child container, not target hardware"
+name = os.environ.get("P10_MODEL", "SmolLM2-135M-Instruct")
+torch.set_num_threads(threads)
+D = os.path.join(ROOT, "data", "p10", name)
+G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
+SEP, TAIL, MAX_N, EOS, MAX_NEW = G["vocab"] + 7, 16, 16, G["eos"], G["max_new"]
+seq = []
+for d in G["store"]:
+    seq += d["prompt"][-TAIL:] + d["gen"] + [SEP]
+store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=MAX_N)
+model = AutoModelForCausalLM.from_pretrained(os.path.join(ROOT, "models", name), dtype=torch.float32).eval()
+emb = model.lm_head.weight.detach()
+head, ck = load_head(os.path.join(D, f"head_{tag}.pt"), emb)
+feat_names = ck["extra"]["feat_names"]
+grab = {}
+extra_state = None
+if "pen" in feat_names:
+    model.model.layers[-1].register_forward_pre_hook(
+        lambda m, a, k: grab.__setitem__("pen", (a[0] if a else k["hidden_states"]).detach()), with_kwargs=True)
+    extra_state = lambda: grab["pen"]
+    assert feat_names == ["final", "pen"], "the loop supports heads reading the final state or final + penultimate"
+
+# policies of the offline replay (boost tables, switch threshold) and its per-prompt pass counts
+spec = importlib.util.spec_from_file_location("pol", os.path.join(ROOT, "experiments", "10d_policies.py"))
+sys.argv = ["10d", tag, name]
+pol = importlib.util.module_from_spec(spec); spec.loader.exec_module(pol)
+PJ = json.load(open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{tag}.json")))
+Bc, Bs = pol.table(PJ["fused"]["bias_context"]), pol.table(PJ["fused"]["bias_store"])
+n_sw = PJ["switch"][str(K)]["n_chosen_on_val"] if str(K) in PJ["switch"] else PJ["switch"]["16"]["n_chosen_on_val"]
+rep = pol.Rep("test")
+
+
+def replay_passes(policy):
+    L = policy[0]
+    out = []
+    for i in range(n_test):
+        a, T = int(rep.off[i]), int(rep.Ts[i]); t = p = 0
+        while t < T:
+            t += min(int(L[a + t]) + 1, T - t); p += 1
+        out.append(p)
+    return out
+
+
+def make(c):
+    if c == "greedy":
+        return NullDrafter(), None
+    if c == "index":
+        return IndexDrafter(K, store, True, MAX_N), pol.index_policy(rep, K)[:3]
+    if c == "head":
+        return HeadDrafter(HeadRunner(head), K, "head"), pol.head_policy(rep, K)
+    if c == "fused":
+        return HeadDrafter(HeadRunner(head), K, "fused", store, True, Bc=Bc, Bs=Bs, max_n=MAX_N), pol.fused_policy(rep, K, Bc, Bs)
+    if c == "switch":
+        return HeadDrafter(HeadRunner(head), K, "switch", store, True, n_thr=n_sw, max_n=MAX_N), pol.switch_policy(rep, K, n_sw)
+    raise ValueError(c)
+
+
+drafters = {c: make(c) for c in configs}
+tests = G["test"][:n_test]
+acc = {c: dict(tokens=0, passes=0, drafted=0, mism=0, tm=0.0, td=0.0, wall=0.0, passes_per_prompt=[]) for c in configs}
+t_start = time.time()
+for i, it in enumerate(tests):
+    for c in configs:
+        dr = drafters[c][0]
+        t0 = time.perf_counter()
+        g, p, drn, a, b = spec_decode(model, it["prompt"], dr, EOS, MAX_NEW, extra_state=extra_state)
+        w = time.perf_counter() - t0
+        A = acc[c]
+        A["tokens"] += len(g); A["passes"] += p; A["drafted"] += drn; A["tm"] += a; A["td"] += b; A["wall"] += w
+        A["mism"] += int(g != it["gen"]); A["passes_per_prompt"].append(p)
+    if i % 10 == 0:
+        print(i, {c: (acc[c]["passes"], round(acc[c]["tokens"] / acc[c]["wall"], 1)) for c in configs}, f"{time.time() - t_start:.0f}s", flush=True)
+
+R = {"model": name, "head": tag, "machine": machine, "threads": threads, "k": K, "n_test": len(tests), "store_tokens": len(seq),
+     "switch_n": n_sw, "bias_context": PJ["fused"]["bias_context"], "bias_store": PJ["fused"]["bias_store"], "configs": {}}
+for c in configs:
+    A = acc[c]
+    e = {"tokens": A["tokens"], "passes": A["passes"], "drafted_positions": A["drafted"], "prompts_differing_from_reference": A["mism"],
+         "tokens_per_pass": A["tokens"] / A["passes"], "target_seconds": A["tm"], "drafter_seconds": A["td"], "wall_seconds": A["wall"],
+         "tok_per_s": A["tokens"] / A["wall"], "target_ms_per_pass": 1e3 * A["tm"] / A["passes"],
+         "drafter_ms_per_pass": 1e3 * A["td"] / A["passes"]}
+    if drafters[c][1] is not None:
+        rp = replay_passes(drafters[c][1])
+        e["replay_passes"] = int(sum(rp))
+        e["prompts_with_pass_count_different_from_replay"] = int(sum(x != y for x, y in zip(rp, A["passes_per_prompt"])))
+    if hasattr(drafters[c][0], "head_steps"):
+        e["head_steps"] = drafters[c][0].head_steps
+        e["drafter_us_per_head_step"] = 1e6 * A["td"] / max(drafters[c][0].head_steps, 1)
+    R["configs"][c] = e
+g = R["configs"].get("greedy")
+if g:
+    for c in configs:
+        e = R["configs"][c]
+        e["wall_clock_ratio_vs_greedy_same_session"] = e["tok_per_s"] / g["tok_per_s"]
+        if c != "greedy" and e["drafted_positions"]:
+            # alpha in the loop: extra target time per pass, per drafted position, relative to a greedy pass
+            e["alpha_in_loop"] = (e["target_ms_per_pass"] / g["target_ms_per_pass"] - 1) / (e["drafted_positions"] / e["passes"])
+    json.dump(R, open(os.path.join(ROOT, "results", f"exp10f_loop_{name}_{tag}_k{K}.json"), "w"), indent=1)
+print(json.dumps(R, indent=1))

@@ -1,0 +1,26 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "split": "store",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 4,
+ "torch": "2.16.0+cu132",
+ "batched": true,
+ "token_budget_per_batch": 6000,
+ "docs": 7712,
+ "saved_positions": 923533,
+ "answer_positions": 800141,
+ "forward_tokens": 1410795,
+ "seconds": 1396.787091255188,
+ "argmax_mismatch_fp32": 1,
+ "argmax_mismatch_rate_fp32": 1.2497797263232356e-06,
+ "argmax_mismatch_fp16_feature": 171,
+ "argmax_mismatch_rate_fp16_feature": 0.00021371233320127328,
+ "fp16_vs_fp32_argmax_flips": 172,
+ "docs_with_a_mismatch": 1,
+ "top1_top2_logit_margin_at_mismatches": [
+  0.0
+ ],
+ "median_margin_all": 2.0390625,
+ "feature_rms_final": 1.9408833980560303,
+ "feature_rms_pen": 29.89223289489746
+}
