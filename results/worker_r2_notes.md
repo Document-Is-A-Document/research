@@ -68,7 +68,7 @@ Total about 3.5 hours with the GPU working; the first 50 minutes give the EXP-03
 | `experiments/06c_tinystories_index_kn.py` | peak memory without the Unix-only `resource` module (the script could not even be imported on Windows) |
 | `benchmarks/hardware_calibration.py` | `out=`, `machine=`, `quick=1` |
 | `implementations/gpu_info.py` (new) | `cuda_memory(tag)`: free and total GPU memory, peak allocated / reserved, and a `cuda_memory_nearly_full` flag; recorded by 03c, 04g and 06d at start and end when they run on the GPU (empty on the CPU). Reason: on Windows a full GPU does not raise an error, the driver spills into shared system memory and the run becomes many times slower with nothing to show it |
-| `laptop/gptneo_engine.py` (new) | the three compiled functions of `06f_tinystories_dense_engine.py`, copied verbatim, plus its weight extraction, so that the published models can be timed in the same process as ours (06f runs its experiment at import) |
+| `laptop/laptop_gptneo_engine.py` (new) | the three compiled functions of `06f_tinystories_dense_engine.py`, copied verbatim, plus its weight extraction, so that the published models can be timed in the same process as ours (06f runs its experiment at import) |
 
 New tests (the suite went from 94 to 146 tests, all passing):
 
