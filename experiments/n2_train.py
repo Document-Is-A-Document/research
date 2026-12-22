@@ -204,8 +204,10 @@ if SPARSE:
                    "madds_breakdown_per_layer": {"qk": 2 * core.da * core.k, "attention_out": core.H * core.ka * core.d,
                                                  "ffn_in": core.k * core.dff, "ffn_out": core.kh * core.d},
                    "kf_final_read": core.kf,
-                   "head_madds_candidates": (M_ + 1) * core.kf if A["head"] == "direct" else core.kf * int(A["de"]) + (M_ + 1) * int(A["de"]),
-                   "tail_madds": core.kf * V if A["head"] == "direct" else V * int(A["de"])}
+                   # head per token: direct/hybrid (m+1)*kf scalar products; lowrank kf*de + (m+1)*de
+                   "head_madds_candidates": (M_ + 1) * core.kf if A["head"] in ("direct", "hybrid") else core.kf * int(A["de"]) + (M_ + 1) * int(A["de"]),
+                   # per tail evaluation: direct kf rows of V; lowrank V*de; hybrid kf*de (projection, only then) + V*de
+                   "tail_madds": {"direct": core.kf * V, "lowrank": V * int(A["de"]), "hybrid": core.kf * int(A["de"]) + V * int(A["de"])}[A["head"]]}
 out_path = os.path.join(ROOT, "results", f"n2_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"n2_{NAME}.pt")
 state_path = os.path.join(ROOT, "data", "ckpt", f"n2_{NAME}.state.pt")

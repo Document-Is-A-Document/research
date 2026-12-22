@@ -405,6 +405,19 @@ def _affine(a, g, c, out):
         out[i] = a[i] * g[i] + c[i]
 
 
+@njit(cache=True)
+def _cand_scores(ET, idx, val, K, cand, m, zc):
+    """zc[c] = sum_{j<K} val[j] * ET[idx[j], cand[c]] for c < m: the output rows of the active units read only at
+    the m candidate columns (m*K scalar reads). ET float32 or int8 rows (row scales folded into val by the caller)."""
+    for c in range(m):
+        zc[c] = _F0
+    for j in range(K):
+        row = ET[idx[j]]
+        v = val[j]
+        for c in range(m):
+            zc[c] += np.float32(row[cand[c]]) * v
+
+
 # ------------------------------------------------------------------------------------------ batch kernels
 @njit(parallel=True, cache=True)
 def k_read_fwd(R, w, b, k, idx, val, musd, nt):
@@ -681,6 +694,40 @@ def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab,
 
 
 @njit(parallel=True, cache=True)
+def k_cand_fwd(idx, val, ET, cand, K, ZC, nt):
+    """ZC[n, c] = sum_{j<K} val[n,j] ET[idx[n,j], cand[n,c]]."""
+    N = idx.shape[0]
+    m = cand.shape[1]
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            _cand_scores(ET, idx[n], val[n], K, cand[n], m, ZC[n])
+
+
+@njit(parallel=True, cache=True)
+def k_cand_bwd(idx, ET, cand, G, gval, gET, row_start, order_n, order_v, bounds, nt):
+    """backward of k_cand_fwd: gval for every input column; gET only at the (unit, candidate) entries that were read."""
+    N, Kall = idx.shape
+    m = cand.shape[1]
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            for j in range(Kall):
+                row = ET[idx[n, j]]
+                s = _F0
+                for c in range(m):
+                    s += G[n, c] * row[cand[n, c]]
+                gval[n, j] = s
+    for p in prange(nt):
+        for r in range(bounds[p], bounds[p + 1]):
+            grow = gET[r]
+            for q in range(row_start[r], row_start[r + 1]):
+                n = order_n[q]
+                v = order_v[q]
+                if v != _F0:
+                    for c in range(m):
+                        grow[cand[n, c]] += v * G[n, c]
+
+
+@njit(parallel=True, cache=True)
 def k_topk_mask(R, k, M, nt):
     """M[n, i] = 1 where R[n, i] is among the k largest entries of R[n] and positive, else 0 (strict variant)."""
     N, D = R.shape
@@ -823,6 +870,30 @@ class AttnFn(torch.autograd.Function):
         return (torch.from_numpy(gQK), None, torch.from_numpy(gval), torch.from_numpy(grb.sum(0)),
                 torch.from_numpy(ggm.sum(0)) if aff else None, torch.from_numpy(gcm.sum(0)) if aff else None,
                 None, None, None, None, None, None, None)
+
+
+class CandFn(torch.autograd.Function):
+    """(idx [N,Kall], val [N,Kall], ET [d, V], cand [N, m] int64, K) -> ZC [N, m] = sum_{j<K} val_j ET[idx_j, cand]."""
+
+    @staticmethod
+    def forward(ctx, idx, val, ET, cand, K):
+        N, m = cand.shape
+        ZC = np.empty((N, m), dtype=np.float32)
+        k_cand_fwd(_np(idx), np.ascontiguousarray(_np(val)), _np(ET), _np(cand), K, ZC, get_num_threads())
+        ctx.save_for_backward(idx, val, ET, cand)
+        ctx.K = K
+        return torch.from_numpy(ZC)
+
+    @staticmethod
+    def backward(ctx, G):
+        idx, val, ET, cand = ctx.saved_tensors
+        nt = get_num_threads()
+        ix = _np(idx); vl = np.ascontiguousarray(_np(val))
+        row_start, order_n, order_v, bounds = k_sort_pairs(ix, vl, ET.shape[0], ctx.K, nt)
+        gval = np.empty(ix.shape, dtype=np.float32)
+        gET = np.zeros(tuple(ET.shape), dtype=np.float32)
+        k_cand_bwd(ix, _np(ET), _np(cand), np.ascontiguousarray(_np(G)), gval, gET, row_start, order_n, order_v, bounds, nt)
+        return None, torch.from_numpy(gval), torch.from_numpy(gET), None, None
 
 
 def topk_mask(r, k):
@@ -1027,7 +1098,11 @@ class SparseHead(nn.Module):
     rest of the vocabulary as the tail) on top of the sparse-stream core.
     head='direct':  logits = sum_j xf_j ET[i_j], escape = sum_j xf_j esc_w[i_j] + esc_b   (ET [d, V], rows = units;
                     untied from the input embedding)
-    head='lowrank': h = LayerNorm(sum_j xf_j Wout[i_j]) in R^de, logits = E_out h, escape = esc(h)."""
+    head='lowrank': h = LayerNorm(sum_j xf_j Wout[i_j]) in R^de, logits = E_out h, escape = esc(h).
+    head='hybrid':  candidates and escape as 'direct' (the direct rows are read only at the candidate columns, in
+                    training too), the rest of the vocabulary as 'lowrank' (computed only when the escape can win).
+                    Training cost no longer grows with V times the number of units read, so the final read can be
+                    wide (kf)."""
 
     def __init__(self, V, d, L, T, m, IDX, k, prior=True, head="direct", de=128, out_bias=False, **core_kw):
         super().__init__()
@@ -1038,44 +1113,52 @@ class SparseHead(nn.Module):
         self.core = SparseStreamCore(V, d, L, T, k, **core_kw)
         kf = self.core.kf
         zbar = 2.6 if kf * 32 <= d else 2.0                  # typical selected value (smaller when more units are read)
-        if head == "direct":
+        assert head in ("direct", "lowrank", "hybrid")
+        if head in ("direct", "hybrid"):
             self.ET = nn.Parameter(torch.randn(d, V) * (0.23 / (math.sqrt(kf) * zbar)))
             self.esc_w = nn.Parameter(torch.randn(d, 1) * (0.23 / (math.sqrt(kf) * zbar)))
             self.esc_b = nn.Parameter(torch.zeros(1))
-        else:
+        if head in ("lowrank", "hybrid"):
             self.Wout = nn.Parameter(torch.randn(d, de) * (0.6 / (math.sqrt(kf) * zbar)))
             self.lno = nn.LayerNorm(de)
             self.Eout = nn.Parameter(torch.randn(V, de) * 0.02)
+        if head == "lowrank":
             self.esc = nn.Linear(de, 1)
         self.a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
         self.off = nn.Parameter(torch.zeros(4), requires_grad=bool(prior))
 
-    def logits(self, x):
-        """(z [B,T,V], e [B,T,1])"""
-        B, T = x.shape
-        i_f, v_f = self.core.hidden(x)
-        k = self.core.kfinal()
-        if self.head == "direct":
-            z = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS, k).view(B, T, self.V)
-            if self.bout is not None:
-                z = z + self.bout
-            return z, SparseLinearFn.apply(i_f, v_f, self.esc_w, _NOBIAS, k).view(B, T, 1) + self.esc_b
-        h = self.lno(SparseLinearFn.apply(i_f, v_f, self.Wout, _NOBIAS, k)).view(B, T, -1)
-        return h @ self.Eout.t(), self.esc(h)
-
-    def _two_level(self, x, z, e):
+    def _two_level(self, x):
+        """(cand [B,T,m], head [B,T,m+1] log-probabilities of the candidates and of the escape, lt [B,T,V]
+        log-probabilities of the tail tokens given an escape)"""
         from escape_lm import batch_shortlists
+        B, T = x.shape
         cand, feat, lev = batch_shortlists(x.numpy(), self.m, self.V, *self.IDX)
         cand, feat, lev = torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
-        zc = z.gather(2, cand) + self.a * feat + self.off[lev]
-        head = torch.log_softmax(torch.cat([zc, e], -1), -1)
+        i_f, v_f = self.core.hidden(x)
+        k = self.core.kfinal()
+        if self.head in ("lowrank", "hybrid"):
+            h = self.lno(SparseLinearFn.apply(i_f, v_f, self.Wout, _NOBIAS, k)).view(B, T, -1)
+            z = h @ self.Eout.t()                                           # [B,T,V] dense, rank de
+        if self.head == "lowrank":
+            zc, e = z.gather(2, cand), self.esc(h)
+        else:
+            e = SparseLinearFn.apply(i_f, v_f, self.esc_w, _NOBIAS, k).view(B, T, 1) + self.esc_b
+            if self.head == "direct":
+                z = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS, k).view(B, T, self.V)
+                if self.bout is not None:
+                    z = z + self.bout
+                zc = z.gather(2, cand)
+            else:
+                zc = CandFn.apply(i_f, v_f, self.ET, cand.view(B * T, self.m), k).view(B, T, self.m)
+                if self.bout is not None:
+                    zc = zc + self.bout[cand]
+        head = torch.log_softmax(torch.cat([zc + self.a * feat + self.off[lev], e], -1), -1)
         lt = torch.log_softmax(z.scatter(2, cand, float("-inf")), -1)
         return cand, head, lt
 
     def logp(self, x, y):
         """same return values as escape_lm.Head.logp."""
-        z, e = self.logits(x)
-        cand, head, lt = self._two_level(x, z, e)
+        cand, head, lt = self._two_level(x)
         m = self.m
         hit = cand == y[..., None]
         in_sl = hit.any(-1)
@@ -1093,6 +1176,5 @@ class SparseHead(nn.Module):
     @torch.no_grad()
     def full_logprobs(self, x):
         """log P(w | context) for every w in the vocabulary, [B,T,V] (for tests: sums to 1)."""
-        z, e = self.logits(x)
-        cand, head, lt = self._two_level(x, z, e)
+        cand, head, lt = self._two_level(x)
         return (head[..., self.m:] + lt).scatter(2, cand, head[..., :self.m])

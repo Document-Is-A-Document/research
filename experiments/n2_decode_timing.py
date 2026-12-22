@@ -91,11 +91,8 @@ for name in names:
                     rows_gathered_per_token_core=c.L * (c.k + c.H * c.ka + c.k + c.kh),
                     bytes_of_rows_read_per_token_core_float32=4 * c.madds_per_token(),
                     bytes_of_rows_read_per_token_core_int8=c.madds_per_token())
-        if A["head"] == "direct":
-            mk = lambda mode, W, m=m, n_new=NEW: (lambda p: SI.generate_sparse(p, n_new, m, mode, *W, *E))
-        else:                                                            # low-rank head: dense two-level head with the int8 screen
-            SCs = tf.prepare_screen(Wf[SI.N_CORE + 4])
-            mk = lambda mode, W, m=m, SCs=SCs, n_new=NEW: (lambda p: SI.generate_sparse_lowrank(p, n_new, m, mode, *W, *E, *SCs))
+        gen, SCs = SI.generator_of(model), SI.screen_of(model)            # heads with a dense tail use the int8 screen
+        mk = lambda mode, W, m=m, n_new=NEW, gen=gen, SCs=SCs: (lambda p: gen(p, n_new, m, mode, *W, *E, *SCs))
         cells[f"{name}|sparse engine, float32 rows|exact greedy"] = mk(0, Wf)
         cells[f"{name}|sparse engine, float32 rows|tail at every token"] = mk(1, Wf)
         cells[f"{name}|sparse engine, float32 rows|head only (approximate)"] = mk(2, Wf)
@@ -253,6 +250,7 @@ for name, model in models.items():
         rng.random(n_ctx).astype(np.float32), n_ctx, d)
     for tag, W in (("float32", Wf), ("int8", Wq)):
         Wqk, Wo, W1, W2, ET = W[10][0], W[15][0], W[19][0], W[22][0], W[SI.N_CORE]
+        Wout = None if model.head == "direct" else W[SI.N_CORE + (0 if model.head == "lowrank" else 7)]
         r_ = lambda rows, K: (rng.integers(0, rows, (512, K)).astype(np.int32), rng.random((512, K)).astype(np.float32))
         P[f"rows {tag}: k={k} rows of 2*da={2 * da} (queries, keys; xL)"] = bench(_bench_rows, Wqk, *r_(d, k), np.zeros(2 * da, np.float32))
         P[f"rows {tag}: H*ka={H * ka} rows of d={d} (attention output; xL)"] = bench(_bench_rows, Wo, *r_(H * d, H * ka), np.zeros(d, np.float32))
@@ -261,7 +259,7 @@ for name, model in models.items():
         if model.head == "direct":
             P[f"rows {tag}: kf={c.kf} rows of V={V} (tail, only when the escape can win)"] = bench(_bench_rows, ET, *r_(d, c.kf), np.zeros(V, np.float32), reps=500)
         else:
-            P[f"rows {tag}: kf={c.kf} rows of de={ET.shape[1]} (output projection)"] = bench(_bench_rows, ET, *r_(d, c.kf), np.zeros(ET.shape[1], np.float32))
+            P[f"rows {tag}: kf={c.kf} rows of de={Wout.shape[1]} (output projection)"] = bench(_bench_rows, Wout, *r_(d, c.kf), np.zeros(Wout.shape[1], np.float32))
     R["primitives_ns"][name] = P
     for kk, vv in P.items():
         print(f"   {vv:10.0f} ns  {kk}", flush=True)

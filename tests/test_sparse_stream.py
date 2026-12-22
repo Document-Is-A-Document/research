@@ -36,9 +36,11 @@ def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_t
     IDX = build_index(train, V)
     model = S.SparseHead(V, d, L, T, m, IDX, k, True, head=head, de=24, H=H, da=da, strict=strict, pos_std=0.02,
                          out_bias=extras, mix_affine=extras, kf=kf, relb_scale=16.0 if extras else 1.0)
-    if head == "lowrank":
+    if head in ("lowrank", "hybrid"):
         with torch.no_grad():
-            model.Eout.mul_(20.0); model.esc.weight.mul_(3.0)
+            model.Eout.mul_(20.0)
+            if head == "lowrank":
+                model.esc.weight.mul_(3.0)
     return _randomise(model, seed).eval(), IDX, rng
 
 
@@ -135,9 +137,10 @@ def test_straight_through_band_does_not_change_the_forward_pass():
     assert (v1[:, 8:].max(1).values <= v1[:, :8].min(1).values).all()
 
 
+@pytest.mark.parametrize("head", ["direct", "lowrank", "hybrid"])
 @pytest.mark.parametrize("strict", [False, True])
-def test_causality_later_tokens_do_not_change_earlier_outputs(strict):
-    model, IDX, rng = _head(strict=strict, seed=3)
+def test_causality_later_tokens_do_not_change_earlier_outputs(strict, head):
+    model, IDX, rng = _head(strict=strict, seed=3, head=head)
     T = 32
     x = torch.from_numpy(rng.integers(0, 40, size=(2, T)))
     y = torch.from_numpy(rng.integers(0, 40, size=(2, T)))
@@ -153,10 +156,11 @@ def test_causality_later_tokens_do_not_change_earlier_outputs(strict):
             assert not torch.equal(lp0[:, t + 1:], lp1[:, t + 1:])          # and the change is visible afterwards
 
 
+@pytest.mark.parametrize("head", ["direct", "lowrank", "hybrid"])
 @pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
-def test_two_level_probabilities_sum_to_one(strict, extras):
-    model, IDX, rng = _head(strict=strict, seed=4, extras=extras)
+def test_two_level_probabilities_sum_to_one(strict, extras, head):
+    model, IDX, rng = _head(strict=strict, seed=4, extras=extras, head=head)
     x = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
     y = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
     with torch.no_grad():
@@ -208,19 +212,21 @@ def test_engine_exact_greedy_tokens_match_pytorch(strict, extras):
     assert 0 < n_tail < 6 * (T - 5)                                      # both branches exercised
 
 
+@pytest.mark.parametrize("head", ["lowrank", "hybrid"])
 @pytest.mark.parametrize("screen", [False, True])
-def test_lowrank_head_engine_exact_greedy_tokens_match_pytorch(screen):
-    model, IDX, rng = _head(seed=8, head="lowrank", kf=8)
+def test_dense_tail_heads_engine_exact_greedy_tokens_match_pytorch(screen, head):
+    model, IDX, rng = _head(seed=8, head=head, kf=8, extras=(head == "hybrid"))
     E = tf.prepare_index_escape(*IDX)
     V, T, m = 40, 32, 6
     n_tail = 0
+    gen = SI.generator_of(model)
     for trial in range(6):
         with torch.no_grad():
-            model.esc.bias.fill_(6.0 if trial % 2 else -6.0)
+            (model.esc.bias if head == "lowrank" else model.esc_b).fill_(6.0 if trial % 2 else -6.0)
         W = SI.load_sparse(model)
-        SC = tf.prepare_screen(W[SI.N_CORE + 4]) if screen else tf.NO_SCREEN
+        SC = SI.screen_of(model, screen)
         prompt = rng.integers(0, V, size=5).astype(np.int64)
-        out, tails = SI.generate_sparse_lowrank(prompt, T - 5, m, 0, *W, *E, *SC)
+        out, tails = gen(prompt, T - 5, m, 0, *W, *E, *SC)
         n_tail += tails
         ref = list(prompt)
         with torch.no_grad():
@@ -228,12 +234,39 @@ def test_lowrank_head_engine_exact_greedy_tokens_match_pytorch(screen):
                 xx = torch.tensor([ref]); yy = torch.zeros_like(xx)
                 ref.append(int(model.logp(xx, yy)[4][0, -1]))
         assert list(out) == ref
-        out2, tails2 = SI.generate_sparse_lowrank(prompt, T - 5, m, 1, *W, *E, *SC)
+        out2, tails2 = gen(prompt, T - 5, m, 1, *W, *E, *SC)
         assert list(out2) == ref and tails2 == T - 5
     assert 0 < n_tail < 6 * (T - 5)
     Wq = SI.load_sparse(model, quant="int8")
-    out, _ = SI.generate_sparse_lowrank(prompt, 10, m, 0, *Wq, *E, *tf.NO_SCREEN)
+    out, _ = gen(prompt, 10, m, 0, *Wq, *E, *tf.NO_SCREEN)
     assert len(out) == 15
+
+
+def test_candidate_scores_match_dense_product_forward_and_gradients():
+    torch.manual_seed(0)
+    N, d, V, K, Kall, m = 50, 96, 300, 6, 9, 11
+    idx = torch.stack([torch.randperm(d)[:Kall] for _ in range(N)]).int()
+    val = torch.rand(N, Kall, requires_grad=True)
+    ET = torch.randn(d, V, requires_grad=True)
+    cand = torch.stack([torch.randperm(V)[:m] for _ in range(N)])
+    w = torch.randn(N, m)
+    zc = S.CandFn.apply(idx, val, ET, cand, K)
+    g1 = torch.autograd.grad((zc * w).sum() + (zc ** 2).sum(), [val, ET])
+    # reference: dense product, forward value from the first K columns, gradient to all Kall (straight-through)
+    xf = torch.zeros(N, d).scatter(1, idx[:, :K].long(), val[:, :K])
+    xa = torch.zeros(N, d).scatter(1, idx.long(), val)
+    x = xf.detach() + xa - xa.detach()
+    zr = (x @ ET).gather(1, cand)
+    assert torch.allclose(zc, zr, rtol=1e-4, atol=1e-5)
+    g2 = torch.autograd.grad((zr * w).sum() + (zr ** 2).sum(), [val, ET])
+    # the reference lets band units contribute to dZ/dET; the kernel (like SparseLinearFn) does not: compare where defined
+    assert torch.allclose(g1[0], g2[0], rtol=1e-3, atol=1e-4)
+    xfd = xf.detach()
+    gz = w + 2 * zr.detach()
+    ref_gET = torch.zeros(d, V)
+    for n in range(N):
+        ref_gET[:, cand[n]] += xfd[n][:, None] * gz[n][None, :]
+    assert torch.allclose(g1[1], ref_gET, rtol=1e-3, atol=1e-4)
 
 
 def test_int8_engine_computes_the_dequantised_model():

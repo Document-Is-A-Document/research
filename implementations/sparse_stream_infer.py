@@ -20,7 +20,7 @@ Use:  W = load_sparse(model)                      # or load_sparse(model, quant=
 import math
 import numpy as np
 from numba import njit
-from sparse_stream_lm import _topk, _read_one, _read_scores, _axpy_rows, _scores, _softmax, _mix, _affine
+from sparse_stream_lm import _topk, _read_one, _read_scores, _axpy_rows, _scores, _softmax, _mix, _affine, _cand_scores
 from tiny_infer_fast import _cands_fast, _argmax, _tail_wins, _dot, _full_logits, _tail_screened, NO_SCREEN, prepare_screen
 
 N_CORE = 27          # number of leading entries of a load_sparse tuple that describe the core (the rest is the head)
@@ -178,13 +178,7 @@ def _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq):
     else:
         for j in range(k):
             vq[j] = fv[j] * sE[fi[j]]
-    for c in range(m):
-        zc[c] = _F0
-    for j in range(k):
-        row = ET[fi[j]]
-        v = vq[j]
-        for c in range(m):
-            zc[c] += np.float32(row[cand[c]]) * v
+    _cand_scores(ET, fi, vq, k, cand, m, zc)
     return e
 
 
@@ -305,6 +299,69 @@ def generate_sparse_lowrank(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, stric
     return toks, tails
 
 
+@njit
+def generate_sparse_hybrid(prompt, n_new, m, tail_mode, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm,
+                           Wo, so, ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb,
+                           ET, sE, bout, esc_w, esc_b, a_, off, Wout, sWout, lnow, lnob, Eout, EoutT,
+                           ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
+    """As generate_sparse, for head='hybrid': candidates and escape from the direct rows (m*kf + kf scalar reads);
+    only when the escape can win, the kf rows of Wout are summed and normalised into a dense de-vector and the
+    rest of the vocabulary is scored by the V x de product (int8-screened with Qt, sw, cw = prepare_screen(Eout))."""
+    L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
+    V, de = Eout.shape
+    P = len(prompt)
+    toks = np.zeros(P + n_new, dtype=np.int64)
+    toks[:P] = prompt
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh, kf)
+    fi = np.zeros(kf, dtype=np.int32); fv = np.zeros(kf, dtype=np.float32)
+    hraw = np.zeros(de, dtype=np.float32); hf = np.zeros(de, dtype=np.float32)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    zc = np.zeros(m, dtype=np.float32)
+    z = np.zeros(V, dtype=np.float32); w64 = np.zeros(V, dtype=np.float64); ep = np.zeros(V, dtype=np.float32)
+    stats = np.zeros(3, dtype=np.int64)
+    screen = Qt.shape[1] == V
+    cwmax = _F0
+    for i in range(cw.shape[0]):
+        if cw[i] > cwmax:
+            cwmax = cw[i]
+    tails = 0
+    for t in range(P + n_new - 1):
+        step_sparse(toks, t, k, ka, kh, kf, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    ih, vh, vq, fi, fv)
+        if t < P - 1 or tail_mode == 3:
+            continue
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        e = _head_scores(ET, sE, esc_w, fi, fv, kf, cand, m, zc, vq) + esc_b
+        best, bv = cand[0], _NEG
+        for c in range(m):
+            v = (zc[c] + bout[cand[c]]) + a_ * feat[c] + off[lev[c]]
+            if v > bv:
+                bv, best = v, cand[c]
+        if (e > bv and tail_mode == 0) or tail_mode == 1:
+            tails += 1
+            for i in range(de):
+                hraw[i] = _F0
+            _rows(Wout, sWout, fi, fv, kf, hraw, vq)
+            _read_scores(hraw, lnow, lnob, hf)
+            if screen:
+                win, tb = _tail_screened(Eout, EoutT, Qt, sw, cw, cwmax, hf, z, ep, cand, m, e, bv, w64, stats, False)
+                if win:
+                    best = tb
+            else:
+                _full_logits(EoutT, hf, z)
+                for c in range(m):
+                    z[cand[c]] = _NEG
+                tb = _argmax(z)
+                if _tail_wins(z, e, bv, z[tb], w64, stats, False):
+                    best = tb
+        toks[t + 1] = best
+    return toks, tails
+
+
 # ------------------------------------------------------------------------------------------ preparation
 def _quant_rows(W):
     """per-row int8 quantisation: (Q int8, s float32) with W ~ s[:, None] * Q, s = max|row| / 127."""
@@ -318,35 +375,57 @@ def _quant_rows(W):
 def load_sparse(model, quant=None):
     """SparseHead -> the weight arguments of the engine, in order: W[:N_CORE] the core (reads_sparse takes these),
     then the head: for head='direct' the arguments of generate_sparse, for head='lowrank' those of
-    generate_sparse_lowrank (without the screen: append *prepare_screen(W[N_CORE + 4]) or *NO_SCREEN).
-    quant=None: float32 rows. quant='int8': every row-gathered matrix (Wqk, Wo, W1, W2 and ET or Wout) as int8
+    generate_sparse_lowrank, for head='hybrid' those of generate_sparse_hybrid (the last two without the screen:
+    append *prepare_screen(Eout) or *NO_SCREEN; screen_of(W, model) does it).
+    quant=None: float32 rows. quant='int8': every row-gathered matrix (Wqk, Wo, W1, W2, ET, Wout) as int8
     rows with a float32 scale per row; embeddings, LayerNorm parameters, biases, the escape vector and the dense
-    output embedding of the low-rank head stay float32."""
+    output embedding of the low-rank tail stay float32."""
     c = model.core
     g = lambda p: np.ascontiguousarray(p.detach().cpu().numpy().astype(np.float32))
     st = lambda pl: np.ascontiguousarray(np.stack([g(p) for p in pl]))          # per-layer parameters -> [L, ...]
     L = c.L
     noscale = lambda n: np.zeros((n, 0), dtype=np.float32)
-    mats = {"Wqk": st(c.Wqk), "Wo": st(c.Wo), "W1": st(c.W1), "W2": st(c.W2),
-            "ET": g(model.ET) if model.head == "direct" else g(model.Wout)}
+    mats = {"Wqk": st(c.Wqk), "Wo": st(c.Wo), "W1": st(c.W1), "W2": st(c.W2)}
+    if model.head in ("direct", "hybrid"):
+        mats["ET"] = g(model.ET)
+    if model.head in ("lowrank", "hybrid"):
+        mats["Wout"] = g(model.Wout)
     if quant == "int8":
         q = {n: _quant_rows(W) for n, W in mats.items()}
-        Wqk, sqk = q["Wqk"]; Wo, so = q["Wo"]; W1, s1 = q["W1"]; W2, s2 = q["W2"]; ET, sE = q["ET"]
     else:
         assert quant is None
-        Wqk, Wo, W1, W2, ET = mats["Wqk"], mats["Wo"], mats["W1"], mats["W2"], mats["ET"]
-        sqk, so, s1, s2, sE = noscale(L), noscale(L), noscale(L), noscale(L), np.zeros(0, dtype=np.float32)
+        q = {n: (W, noscale(L) if W.ndim == 3 else np.zeros(0, dtype=np.float32)) for n, W in mats.items()}
+    Wqk, sqk = q["Wqk"]; Wo, so = q["Wo"]; W1, s1 = q["W1"]; W2, s2 = q["W2"]
     gm = st(c.gm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     cm = st(c.cm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
     core = (int(c.k), int(c.ka), int(c.kh), int(c.kf), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
             st(c.relB) * np.float32(c.relb_scale), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb))
     assert len(core) == N_CORE
-    if model.head == "direct":
+    if model.head in ("direct", "hybrid"):
         bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
-        return core + (ET, sE, bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+        direct = q["ET"] + (bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+        if model.head == "direct":
+            return core + direct
     Eout = g(model.Eout)
-    return core + (ET, sE, g(model.lno.weight), g(model.lno.bias), Eout, np.ascontiguousarray(Eout.T),
-                   g(model.esc.weight)[0].copy(), np.float32(model.esc.bias.item()), np.float32(model.a.item()), g(model.off))
+    low = q["Wout"] + (g(model.lno.weight), g(model.lno.bias), Eout, np.ascontiguousarray(Eout.T))
+    if model.head == "hybrid":
+        return core + direct + low
+    return core + low + (g(model.esc.weight)[0].copy(), np.float32(model.esc.bias.item()), np.float32(model.a.item()), g(model.off))
+
+
+def generator_of(model):
+    """the generate function for this model's head."""
+    return {"direct": generate_sparse, "lowrank": generate_sparse_lowrank, "hybrid": generate_sparse_hybrid}[model.head]
+
+
+def screen_of(model, on=True):
+    """the trailing screen arguments of the generate function: () for the direct head; for the heads with a dense
+    tail, the int8 screen of tiny_infer_fast over Eout (on=True) or NO_SCREEN."""
+    if model.head == "direct":
+        return ()
+    if not on:
+        return NO_SCREEN
+    return prepare_screen(np.ascontiguousarray(model.Eout.detach().cpu().numpy().astype(np.float32)))
 
 
 def dequantised_state(model):
