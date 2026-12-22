@@ -1,0 +1,90 @@
+{
+ "name": "lossless_suffix_speculation",
+ "frozen_from_commit": "9b84aa6",
+ "frozen_at_utc": "2026-12-22 03:06",
+ "note": "byte-identical copies of the files at that commit; `history` lists every commit that touched each file, so the version that first produced a result can be recovered with `git show <commit>:<path>`",
+ "files": [
+  {
+   "source": "implementations/suffix_store.py",
+   "frozen_as": "implementations/suffix_store.py",
+   "sha256": "fa25f616a6da78c2f8393fbfbb4403a971040a6ac7fd0a766938ef8dd13ee6f7",
+   "bytes": 4967,
+   "last_commit": "5f92c9a",
+   "history": [
+    "5f92c9a 2026-12-22 00:11 Research checkpoint: bounds, hardware calibration, weight-redundancy result, 40-node graph"
+   ]
+  },
+  {
+   "source": "experiments/03a_generate.py",
+   "frozen_as": "experiments/03a_generate.py",
+   "sha256": "c6ad8a055272c46f7d018e90601fb8787277de18c2a548602b693d5025a0ae5f",
+   "bytes": 5224,
+   "last_commit": "43d7000",
+   "history": [
+    "43d7000 2026-12-21 14:27 EXP-04c shortlist recall results (135M, 360M; 1M-126M token index), 8k BPE tokenizer, core+memory training script",
+    "e3acfea 2026-12-21 13:53 EXP-03/04 code, n-gram tier with tests, KN scaling results on WikiText-103 (GPT-2 BPE)"
+   ]
+  },
+  {
+   "source": "experiments/03b_replay.py",
+   "frozen_as": "experiments/03b_replay.py",
+   "sha256": "e55bbe2fa664af18004f2749fc44cdd582b2a34c1b40e4cda54c596305416c94",
+   "bytes": 9247,
+   "last_commit": "684bc04",
+   "history": [
+    "684bc04 2026-12-21 16:02 EXP-03 results: lossless speculation with self-generated suffix stores (2.06 tokens/pass, log scaling), real loop exact; EXP-02 on 360M; M13-M15; graph updates",
+    "e3acfea 2026-12-21 13:53 EXP-03/04 code, n-gram tier with tests, KN scaling results on WikiText-103 (GPT-2 BPE)"
+   ]
+  },
+  {
+   "source": "experiments/03c_speculative_loop.py",
+   "frozen_as": "experiments/03c_speculative_loop.py",
+   "sha256": "839898b7e1ec29537df16f97faa368f74a4753d80458154888f0bccc02e1e4e2",
+   "bytes": 5836,
+   "last_commit": "e3acfea",
+   "history": [
+    "e3acfea 2026-12-21 13:53 EXP-03/04 code, n-gram tier with tests, KN scaling results on WikiText-103 (GPT-2 BPE)"
+   ]
+  },
+  {
+   "source": "experiments/03d_compare_models.py",
+   "frozen_as": "experiments/03d_compare_models.py",
+   "sha256": "a5943f68c8ec6d49acc545eb890853dc58a9196f3d5829e2afb39d8670b79cca",
+   "bytes": 6569,
+   "last_commit": "2aa3469",
+   "history": [
+    "2aa3469 2026-12-22 00:53 Worker w5: notes and 135M-vs-360M comparison for EXP-03 (cloud CPU child container, not target hardware)"
+   ]
+  },
+  {
+   "source": "experiments/setup_cloud.sh",
+   "frozen_as": "experiments/setup_cloud.sh",
+   "sha256": "24e0db15df5e22c1fe296ffd595bd7f50aaa84161792214bf0f6413abadeff8f",
+   "bytes": 846,
+   "last_commit": "e19160d",
+   "history": [
+    "e19160d 2026-12-21 21:59 Worker setup script; gradient/index split options for the two-level model"
+   ]
+  },
+  {
+   "source": "experiments/00_download_assets.py",
+   "frozen_as": "experiments/00_download_assets.py",
+   "sha256": "c4fe05459a9c41ac148f56fd70087fe61cd0f93bd3a7ff1d3c0ad48db233fd21",
+   "bytes": 1766,
+   "last_commit": "5f92c9a",
+   "history": [
+    "5f92c9a 2026-12-22 00:11 Research checkpoint: bounds, hardware calibration, weight-redundancy result, 40-node graph"
+   ]
+  },
+  {
+   "source": "tests/test_suffix_store.py",
+   "frozen_as": "tests/frozen_test_suffix_store.py",
+   "sha256": "d83003ce7792972d3bb2db2f61666af94614c6a5bee867eff36e7a4ddb08fccf",
+   "bytes": 4867,
+   "last_commit": "462a7dc",
+   "history": [
+    "462a7dc 2026-12-21 13:22 Add unit tests for suffix-match draft stores (11 pass against brute-force references)"
+   ]
+  }
+ ]
+}

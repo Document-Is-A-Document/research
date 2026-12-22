@@ -1,0 +1,135 @@
+{
+ "name": "two_level_shortlist_head",
+ "frozen_from_commit": "9b84aa6",
+ "frozen_at_utc": "2026-12-22 03:06",
+ "note": "byte-identical copies of the files at that commit; `history` lists every commit that touched each file, so the version that first produced a result can be recovered with `git show <commit>:<path>`",
+ "files": [
+  {
+   "source": "implementations/escape_lm.py",
+   "frozen_as": "implementations/escape_lm.py",
+   "sha256": "033a88ef90f91b72379c37ddab7fe54024ee0eb388cee19adca2c3b2c824dbd1",
+   "bytes": 5912,
+   "last_commit": "de0bc40",
+   "history": [
+    "de0bc40 2026-12-21 23:27 Kneser-Ney smoothed prior feature for the shortlist head (prior=2), tests",
+    "2f7b374 2026-12-21 17:52 Two-level head as a library, exact-greedy numba engine with test (21 tests), EXP-05b timing script"
+   ]
+  },
+  {
+   "source": "implementations/ngram.py",
+   "frozen_as": "implementations/ngram.py",
+   "sha256": "f23d62ce743eed00355e878e490d68f841022ee7c709e6e5be7dc0bdcb6e7f43",
+   "bytes": 7084,
+   "last_commit": "de0bc40",
+   "history": [
+    "de0bc40 2026-12-21 23:27 Kneser-Ney smoothed prior feature for the shortlist head (prior=2), tests",
+    "e3acfea 2026-12-21 13:53 EXP-03/04 code, n-gram tier with tests, KN scaling results on WikiText-103 (GPT-2 BPE)"
+   ]
+  },
+  {
+   "source": "implementations/tiny_lm.py",
+   "frozen_as": "implementations/tiny_lm.py",
+   "sha256": "72e069623741292bf96702994e522e3592aca1617e3b557a44619a89cfe58809",
+   "bytes": 2527,
+   "last_commit": "29ae9a7",
+   "history": [
+    "29ae9a7 2026-12-21 16:29 CPU inference engine (numba) with tests, importable tiny LM, benchmark rows for EXP-02/03/04, first core-training result"
+   ]
+  },
+  {
+   "source": "implementations/tiny_infer.py",
+   "frozen_as": "implementations/tiny_infer.py",
+   "sha256": "9133546fa75df384d7e5dabdd916d2f53a8c94d03619b6ff20877f12b57faa7f",
+   "bytes": 13268,
+   "last_commit": "aeed187",
+   "history": [
+    "aeed187 2026-12-21 22:34 Fast single-stream engine (tiny_infer_fast): in-place buffers, column-form matvecs, polynomial erf/exp, bucket-directory lookup, exact tail shortcut; old-vs-new tests",
+    "20369f0 2026-12-21 22:12 Prior-art addendum for the two-level head; M17 variants; zero-layer core support",
+    "251dd0e 2026-12-21 19:50 EXP-04g first result: two-level shortlist output layer (5.48 bits/token vs 6.46 full softmax at the same core), exact-greedy and head-only CPU timings; count-only baseline on the same index",
+    "2f7b374 2026-12-21 17:52 Two-level head as a library, exact-greedy numba engine with test (21 tests), EXP-05b timing script",
+    "2ac02d7 2026-12-21 17:09 EXP-05 single-thread CPU inference with shortlist output layer; discoveries and closed approaches updated",
+    "29ae9a7 2026-12-21 16:29 CPU inference engine (numba) with tests, importable tiny LM, benchmark rows for EXP-02/03/04, first core-training result"
+   ]
+  },
+  {
+   "source": "experiments/04g_escape_softmax.py",
+   "frozen_as": "experiments/04g_escape_softmax.py",
+   "sha256": "7c3798b7db0c0d98ddd27d86e05af101f7a1dc48a0751862b7fd7047a4190800",
+   "bytes": 8435,
+   "last_commit": "de0bc40",
+   "history": [
+    "de0bc40 2026-12-21 23:27 Kneser-Ney smoothed prior feature for the shortlist head (prior=2), tests",
+    "e19160d 2026-12-21 21:59 Worker setup script; gradient/index split options for the two-level model",
+    "251dd0e 2026-12-21 19:50 EXP-04g first result: two-level shortlist output layer (5.48 bits/token vs 6.46 full softmax at the same core), exact-greedy and head-only CPU timings; count-only baseline on the same index",
+    "2f7b374 2026-12-21 17:52 Two-level head as a library, exact-greedy numba engine with test (21 tests), EXP-05b timing script",
+    "4d295a9 2026-12-21 17:45 Two-level shortlist output layer experiment (04g), next actions"
+   ]
+  },
+  {
+   "source": "experiments/04d_bpe8k.py",
+   "frozen_as": "experiments/04d_bpe8k.py",
+   "sha256": "e6e8c60e8471ab6a3f871254a569536ef5ef2fb8e238f09caf607e45cca2468b",
+   "bytes": 2231,
+   "last_commit": "43d7000",
+   "history": [
+    "43d7000 2026-12-21 14:27 EXP-04c shortlist recall results (135M, 360M; 1M-126M token index), 8k BPE tokenizer, core+memory training script"
+   ]
+  },
+  {
+   "source": "experiments/05b_cpu_inference_escape.py",
+   "frozen_as": "experiments/05b_cpu_inference_escape.py",
+   "sha256": "73064af3b09d7a6eaf9aa349a01721160c075b16538c480aea2e7a8574da4e3f",
+   "bytes": 3916,
+   "last_commit": "de0bc40",
+   "history": [
+    "de0bc40 2026-12-21 23:27 Kneser-Ney smoothed prior feature for the shortlist head (prior=2), tests",
+    "251dd0e 2026-12-21 19:50 EXP-04g first result: two-level shortlist output layer (5.48 bits/token vs 6.46 full softmax at the same core), exact-greedy and head-only CPU timings; count-only baseline on the same index",
+    "2f7b374 2026-12-21 17:52 Two-level head as a library, exact-greedy numba engine with test (21 tests), EXP-05b timing script"
+   ]
+  },
+  {
+   "source": "experiments/setup_cloud.sh",
+   "frozen_as": "experiments/setup_cloud.sh",
+   "sha256": "24e0db15df5e22c1fe296ffd595bd7f50aaa84161792214bf0f6413abadeff8f",
+   "bytes": 846,
+   "last_commit": "e19160d",
+   "history": [
+    "e19160d 2026-12-21 21:59 Worker setup script; gradient/index split options for the two-level model"
+   ]
+  },
+  {
+   "source": "experiments/00_download_assets.py",
+   "frozen_as": "experiments/00_download_assets.py",
+   "sha256": "c4fe05459a9c41ac148f56fd70087fe61cd0f93bd3a7ff1d3c0ad48db233fd21",
+   "bytes": 1766,
+   "last_commit": "5f92c9a",
+   "history": [
+    "5f92c9a 2026-12-22 00:11 Research checkpoint: bounds, hardware calibration, weight-redundancy result, 40-node graph"
+   ]
+  },
+  {
+   "source": "tests/test_tiny_infer.py",
+   "frozen_as": "tests/frozen_test_tiny_infer.py",
+   "sha256": "08ac4599be7fe6072c8ce01acf945ff16a1c752190fe1b2982d4e937c2f74f0f",
+   "bytes": 4065,
+   "last_commit": "20369f0",
+   "history": [
+    "20369f0 2026-12-21 22:12 Prior-art addendum for the two-level head; M17 variants; zero-layer core support",
+    "251dd0e 2026-12-21 19:50 EXP-04g first result: two-level shortlist output layer (5.48 bits/token vs 6.46 full softmax at the same core), exact-greedy and head-only CPU timings; count-only baseline on the same index",
+    "2f7b374 2026-12-21 17:52 Two-level head as a library, exact-greedy numba engine with test (21 tests), EXP-05b timing script",
+    "29ae9a7 2026-12-21 16:29 CPU inference engine (numba) with tests, importable tiny LM, benchmark rows for EXP-02/03/04, first core-training result"
+   ]
+  },
+  {
+   "source": "tests/test_ngram.py",
+   "frozen_as": "tests/frozen_test_ngram.py",
+   "sha256": "c50cd8337193e726435eeca501e9cd614de873baa8a643affca1d5534cea4bfa",
+   "bytes": 4263,
+   "last_commit": "de0bc40",
+   "history": [
+    "de0bc40 2026-12-21 23:27 Kneser-Ney smoothed prior feature for the shortlist head (prior=2), tests",
+    "e3acfea 2026-12-21 13:53 EXP-03/04 code, n-gram tier with tests, KN scaling results on WikiText-103 (GPT-2 BPE)"
+   ]
+  }
+ ]
+}
