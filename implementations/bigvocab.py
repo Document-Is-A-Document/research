@@ -60,10 +60,22 @@ def build_index_lean(train, V, order=4):
     broken identically), freeing every array as soon as it is used. About half the peak memory, which is what lets an
     order-5 index over ~1e8 phrase tokens be built in a 15 GB container."""
     from ngram import keys_all, keys_at
+
+    def first_and_counts(keys):
+        """(index of the first occurrence, count) of every distinct key, in increasing key order: what
+        np.unique(keys, return_index=True, return_counts=True) returns, without the array of unique keys and with
+        fewer temporaries (the keys array is consumed)."""
+        perm = np.argsort(keys, kind="stable")
+        keys = keys[perm]
+        start = np.flatnonzero(np.r_[True, keys[1:] != keys[:-1]])
+        n = len(keys)
+        del keys
+        first = perm[start]
+        del perm
+        return first, np.diff(np.r_[start, n])
+
     tok = np.ascontiguousarray(train)
-    K = keys_all(tok, order)
-    uniq, first, cnt = np.unique(K, return_index=True, return_counts=True)
-    del K, uniq
+    first, cnt = first_and_counts(keys_all(tok, order))
     rep = first.astype(np.int64) + (order - 1)
     del first
     cks, nts, lss, cnt_by_tok, order_u = {}, {}, {}, None, None
@@ -82,10 +94,9 @@ def build_index_lean(train, V, order=4):
             if n == 2:
                 cnt_by_tok = np.bincount(nt, weights=cn.astype(np.float64), minlength=V)
             del ck, nt, cn, new, tot
-            sk = keys_at(tok, rep, n - 1)                     # suffix (n-1)-gram of each unique n-gram
-            uniq, first, cnt = np.unique(sk, return_index=True, return_counts=True)
+            first, cnt = first_and_counts(keys_at(tok, rep, n - 1))   # suffix (n-1)-gram of each unique n-gram
             rep = rep[first]
-            del sk, first, uniq
+            del first
         else:
             o = np.argsort(-cnt, kind="stable")
             order_u = tok[rep[o]].astype(np.int32)

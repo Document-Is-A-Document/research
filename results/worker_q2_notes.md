@@ -25,9 +25,24 @@ end-of-story markers not charged (reported separately in the result files). d=12
 | phrase BPE | 131,072 | 10.76 | 0.783 / 0.775 | 0.750 | 59.4% | 2.60 GB | 37.3k | 121.8k / 117.3k |
 | phrase BPE | 524,288 | 12.74 | 0.822 / 0.819 | pending | 48.8% | 2.52 GB | | |
 
-Interim reading: with the count tail, the phrase vocabulary of 32,768 is better than the 8,192 reference by 0.040
-bits/byte at 2.07x the bytes per token, and 131,072 is still slightly better at 2.55x. At equal arithmetic (one
-layer at 8k against two layers at phrase-32k, 46-49k multiply-adds per byte) the gap is 0.050 bits/byte.
+**IMPORTANT (found 05:50 UTC, supersedes the reading of the table above): 502 of the 1,891 evaluation stories (26.5%;
+25.8% of the bytes) are VERBATIM COPIES of stories in the index text** (`results/expq2_eval_duplicates.json`; 602 are
+copies of some train story; the train file itself has 15% duplicate stories). A longer-span index retrieves them, and
+that is where the whole aggregate gain of the phrase vocabularies comes from:
+
+| run | all stories | NOT copies (74.2% of bytes) | copies (25.8%) |
+|---|---|---|---|
+| 8k, 2 layers (`ct_w8k`) | 0.757 | **0.780** | 0.692 |
+| 8k, 1 layer (`ct_w8k_L1`) | 0.767 | 0.790 | 0.699 |
+| 8k, class-factored neural tail (`cls_w8k`) | 0.709 | 0.725 | 0.662 |
+| phrase-16k (`ct_p16k`) | 0.706 | 0.832 | 0.343 |
+| phrase-32k (`ct_p32k`) | 0.717 | 0.879 | 0.250 |
+| phrase-32k, m=256 (`ct_p32k_m256`) | 0.678 | 0.829 | 0.244 |
+| phrase-128k (`ct_p128k`) | 0.750 | 0.966 | 0.129 |
+
+On stories that are not copies the larger vocabularies are WORSE at the same core (by 0.05 at 16k, 0.10 at 32k, 0.19 at
+128k), and worse than the 8k model with half the core at the same arithmetic per byte. Controls with a longer index at
+8k (orders 5 and 6), which should retrieve the copies too, are queued; every table from here on is split this way.
 
 ## Incidents (none changes a reported number)
 

@@ -87,3 +87,30 @@ Found while writing the tests: if no token has exactly one distinct left neighbo
 n1/(n1+2 n2) is 0 at the unigram level and unseen tokens get probability exactly 0 (in `ngram.KneserNey` and in both
 tail tables alike). Real data has such tokens (255 at phrase-32k), so nothing here is affected; `q2b` asserts that no
 evaluation token has probability 0.
+
+## Commands (exact) and wall-clock
+
+```
+bash experiments/setup_tinystories.sh                                              # ~13 min here; "TinyStories data identical to the reference"
+# --- tokenizers and token streams (q2a) ---
+.venv/bin/python experiments/q2a_tokenizers.py w8k   kind=ref                      # 4 s
+.venv/bin/python experiments/q2a_tokenizers.py wmax  kind=word   vocab=1048576 streams=0     # 36 s; stops at 48,344 tokens
+.venv/bin/python experiments/q2a_tokenizers.py pmax  kind=phrase vocab=524288  streams=0     # 315 s, 9.8 GB peak
+.venv/bin/python experiments/q2a_tokenizers.py w8k_check kind=trunc src=wmax vocab=8192 streams=0   # == reference tokenizer
+for (NAME SRC V) in (w32k wmax 32768) (w48k wmax 48344) (p16k pmax 16384) (p32k pmax 32768) (p64k pmax 65536) (p128k pmax 131072) (p512k pmax 524288):
+    .venv/bin/python experiments/q2a_tokenizers.py NAME kind=trunc src=SRC vocab=V                  # 80-170 s each
+.venv/bin/python experiments/q2a_tokenizers.py c32k_s64 kind=chunk vocab=32768 sample_mb=64 streams=2   # 151 s
+.venv/bin/python experiments/q2a2_gradext.py NAME                                   # w8k, p16k, p32k: larger gradient text
+# --- per tokenizer: tail table, Kneser-Ney 4/5, order-4 index (ONE job at a time: 9-11.6 GB peak) ---
+.venv/bin/python experiments/q2b_index_kn.py NAME                                   # 243-393 s each
+.venv/bin/python experiments/q2b_index_kn.py w8k orders= index_orders=5 save_kn=    # order-5 index of the reference vocabulary
+.venv/bin/python experiments/q2b2_index_lean.py p32k 5 ; ... p16k 3 ; ... p32k 3   # lean builder: 246 s / 75 s / 83 s
+.venv/bin/python experiments/q2f_coverage.py NAME                                   # ~15 s each
+# --- training (two jobs side by side, 2 threads each; logs/runq.sh logs/queueA.txt, queueB.txt) ---
+OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 .venv/bin/python experiments/q2c_train.py RUN tok=NAME tail=count [m= order= L= T= bs= tokens= grad= seed=] threads=2 "machine=..."
+# --- analyses of a trained run ---
+.venv/bin/python experiments/q2e_tail_orders.py RUN ; .venv/bin/python experiments/q2h_prefix_match.py RUN
+# --- decoding (training jobs paused): logs/bench.sh OUT RUN1,RUN2,... [rounds= nseq=] runs q2d_decode.py twice ---
+.venv/bin/python experiments/q2g_table.py OUT OUT_repeat                            # tables + results/expq2_summary.json
+```
+The argument lists of all training runs are in their result files (`results/expq2_run_<RUN>.json`, field `args`).
