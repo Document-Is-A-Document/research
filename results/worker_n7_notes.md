@@ -1,84 +1,100 @@
-# Worker n7 — context-mixing head with no matrix product (IDEAS_ROUND3 N7, form A)
+# Worker n7 — context-mixing heads with no matrix product (IDEAS_ROUND3 N7, forms A and B)
 
-Branch `main-io9rgj-n7`. All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**; decoding on one thread.
+Branch `main-io9rgj-n7`. All timings: **cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware**; decoding on one thread.
 Setup: `bash experiments/setup_cloud.sh` → 94 tests passed; `sha256sum data/tok/bpe8k_tokenizer.json` = `64b529b29ca16c69…`; train split 134,705,784 tokens.
 TinyStories: the steps of `experiments/setup_tinystories.sh` printed `TinyStories CLEAN data identical to the reference`.
-Every number below was produced by the runs listed; tables are generated from the result files by `experiments/n7e_tables.py` → `results/n7_tables.md`.
+Every number below was produced by the runs listed and copied from `results/n7_tables.md`, which `experiments/n7e_tables.py` generates from the result files.
 
-**Status 07:00 UTC, 2026-12-22: WikiText-103 complete except the repeat timing session (B, with the d=128 L=2 baseline); TinyStories runs in progress. Sections marked PENDING are filled in when those finish.**
+**Status: PENDING sections are marked; everything else is final.**
 
-## Answer in five lines
+## Answer in seven lines
 
-1. **Falsifier of N7 ("no configuration beats 5.60 bits at ≥ 160k tok/s"): not triggered.** On WikiText-103 the head with a window cache scores **5.301 bits/token** and decodes exact greedy at **326k tok/s best / 196k median** of 7 interleaved rounds; its lean variant **5.320 bits at 506k / 326k**; without any cache 5.532 bits at 379k / 351k (session A; one thread; cloud CPU).
-2. **Target of N7 (≤ 5.50 bits at ≥ 300k tok/s): met by the lean cache head (5.320 bits; 506k best, 326k median)**, met only by the best round for the full cache head (326k best, 196k median). Round-to-round noise on this shared machine is ±40%, so "met" rests on one configuration's median.
-3. **Fair baselines, same vocabulary (8,192), same 20M gradient tokens, same index tokens, same session:** two-level d=64 L=1: 5.603 bits, 34k exact / 131k head-only (approximate) tok/s; d=128 L=1: 5.508 bits, 16k exact / 56k head-only. The cache head is 0.19–0.30 bit better than both and, by the median of per-round ratios, 2.2× (d=64) and 4.4× (d=128) faster than their approximate head-only decoding, 8× and 18× faster than their exact decoding.
-4. **Where the gain comes from, honestly:** not from "mixing many count statistics". With the same information as Kneser-Ney order 5, the gated mixer gains 0.074 bit over it (5.532 vs 5.606) and is still 0.024 bit WORSE than the d=128 L=1 two-level model (0.085 worse outside the verbatim-overlap spans). The 0.23 bit that puts it ahead is the window cache: information the two-level models were not given explicitly (worker w6 measured 5.30–5.32 for a two-level d=128 L=2 model WITH a cache head, no decoder timed). And it uses an order-5 index of 4.97 GB against 1.49 GB; on an order-4 index (2.24 GB) the same head scores 5.414 with cache and skip, 5.665 without.
-5. **For the project's goal:** this is the fast baseline the project lacked at tiny-model quality (≈1.32–1.38 bits/byte): any neural core in this quality range must now beat ~5.3 bits at ~200–300k tok/s on one cloud thread to justify itself. It does not move the capability frontier: it is counts + cache + a ~10⁵-parameter log-linear mixer, far from the quality of a useful model, and RAM-heavy.
+1. **Falsifier of N7 ("no configuration beats 5.60 bits at ≥ 160k tok/s"): not triggered.** Form A (mixing over 64 candidates) with a window cache: **5.301 bits/token at 326k tok/s best / 196k median**, its lean variant **5.320 bits at 506k / 326k**, exact greedy, one thread (session A; sessions B and C below).
+2. **Target of N7 (≤ 5.50 bits at ≥ 300k tok/s): met by the lean cache head of form A** (median 326k in session A); the full cache head meets it only in its best round.
+3. **Form B (bitwise over a code tree) was built after form A worked and is the better model:** **5.085 bits/token** with the cache, **5.449** with orders 1–5 only (the same information as Kneser-Ney order 5, which scores 5.606), on a 2.96 GB index; **5.212** on a 1.25 GB order-4 index. A second seed gives 5.086. It decodes exact greedy 3–4 times slower than form A (PENDING: session B/C numbers).
+4. **Fair baselines (same vocabulary 8,192, same 20M gradient tokens, same index tokens, trained and timed here):** two-level d=64 L=1 5.603; d=128 L=1 5.508; d=128 L=2 5.477 (index 1.49 GB each). Form B without any cache beats all of them; form B on the smaller order-4 index with the cache is 0.27 bit better than the best of them.
+5. **Where the gain comes from, honestly:** (a) the window cache (0.23 bit in form A, 0.36 in form B); (b) in form B, a code tree in which distributionally similar tokens share subtrees (0.11 bit over frequency-ordered codes: weights, count states and the cache are then shared by class); (c) the mixing itself is the smallest part (form A, orders only: 0.074 bit over Kneser-Ney).
+6. **TinyStories (clean data; all stories / strict subset):** form A with cache 0.817 / 0.840 bits/byte, form B with cache **0.789 / 0.810**; two-level models trained here: d=64 L=1 0.806 / 0.828, d=128 L=1 0.771 / 0.792. So there form B is between the two neural baselines and form A is behind both: the count-and-cache models win on WikiText-103 and do not win on TinyStories.
+7. **For the project:** these are the fast, exact baselines the project lacked in the tiny-quality regime (1.27–1.38 bits/byte on WikiText-103): any neural core in this regime must now beat 5.09 bits at ~100k tok/s or 5.30 bits at 200–300k tok/s on one cloud thread. They do not move the capability frontier: they are counts, a 128-token cache and a 0.2–0.4M-parameter mixer; the bits come from the index.
 
-## What was built (form A)
+## What was built
 
 | File | Content |
 |---|---|
-| `implementations/cm_index.py` | Nested successor index, orders 2..N (N = 5 or 4), built from the interpolated Kneser-Ney model of `ngram.py` on the INDEX part of the stream. Per context: successors in order of decreasing exact level probability; next to each successor its quantised log probability at every lower level (steps of 1/2048 nat) and its EXACT count at every level. One sequential scan of the current contexts' lists, longest first, gives complete multi-order statistics for every candidate (no second lookup per candidate) and exact tail arithmetic. Memory-lean build (levels go to disk as they finish). |
-| `implementations/cm_skip.py` | Three truncated skip-context successor lists (64 most frequent successors each): contexts (x_{t-1}), (x_{t-2}, x_t), (x_{t-2}, x_{t-1}). |
-| `implementations/cm_head.py` | Candidate scan and mixer inputs (numba), dense reference tail distribution, the PyTorch reference model `CMHead`, `reference_check`. |
-| `implementations/cm_train.py` | One-pass online trainer and evaluator in compiled code: an Adagrad step after every scored position, no autograd (~30k positions/s on one thread). |
-| `implementations/cm_infer.py`, `cm_infer_fast.py` | Reference decoder and the fast decoder (same tokens; the fast one is what is timed). |
-| `implementations/cm_cache_guard.py`, `cm_data.py`, `cm_ts.py` | guard against stale compiled caches (see "Bugs"); data splits; TinyStories evaluation groups. |
-| `experiments/n7a_cm_index.py`, `n7a2_cm_skip.py`, `n7b_cm_train.py`, `n7c_cm_timing.py`, `n7d_two_level_eval.py`, `n7d_ts_two_level_eval.py`, `n7e_tables.py` | index build + count-only baseline on that index; skip lists; training/evaluation; same-session timing; per-token evaluation of the two-level baselines on the same token subsets; tables. |
-| `tests/test_cm.py` | 76 tests (below). `implementations/overlap_mask.py` + its test are worker a1's files, taken unchanged from `main-io9rgj-a1`. |
+| `implementations/cm_index.py` | Nested successor index, orders 2..N (N = 5 or 4), built from the interpolated Kneser-Ney model of `ngram.py` on the INDEX part of the stream. Per context: successors in order of decreasing exact level probability; next to each successor its quantised log probability at every lower level and its EXACT count at every level. |
+| `implementations/cm_skip.py` | Three truncated skip-context successor lists (form A only). |
+| `implementations/cm_head.py`, `cm_train.py`, `cm_infer.py`, `cm_infer_fast.py` | **Form A**: candidate scan and mixer inputs, PyTorch reference model, compiled one-pass trainer, reference decoder, fast decoder. |
+| `implementations/cm_bit.py`, `cm_bit_fast.py` | **Form B**: token-sorted lists with cumulative counts derived from the same index, the bitwise model, compiled one-pass trainer / evaluator, dense PyTorch reference, exact best-first decoder, fast decoder. |
+| `implementations/cm_cache_guard.py`, `cm_data.py`, `cm_ts.py`, `cm_core.py` | guard against stale compiled caches (see "Bugs"); data splits; TinyStories evaluation groups; a tiny transformer core under the frozen form A mixer (tested, not run on real data). |
+| `experiments/n7a_cm_index.py`, `n7a2_cm_skip.py`, `n7b_cm_train.py` | form A: index build + count-only baseline on that index; skip lists; training / evaluation. |
+| `experiments/n7h_bit_index.py`, `n7j_code_tree.py`, `n7i_bit_train.py` | form B: token-sorted lists; token codes from distributional similarity; training / evaluation. |
+| `experiments/n7c_cm_timing.py`, `n7d_two_level_eval.py`, `n7d_ts_two_level_eval.py`, `n7e_tables.py`, `n7g_real_data_checks.py` | same-session timing of everything; per-token evaluation of the two-level baselines on the same token subsets; tables; real-data properness checks of form A. |
+| `tests/test_cm.py` (78 tests), `tests/test_cm_bit.py` (32 tests) | below. `implementations/overlap_mask.py` + its test are worker a1's files, taken unchanged from `main-io9rgj-a1`. |
 
-Nothing under `research/` was edited; no existing results file or existing function was changed.
+Nothing under `research/` was edited; no existing results file or existing function was changed (`experiments/06d_tinystories_escape.py` rewrites `results/exp06_index_200000000.json` as a side effect; I restored the committed file and kept my copy as `results/n7_ts_exp06_index_200000000.json`).
 
-**Model.** Context c = the window so far (at most 128 tokens, as the two-level models). Candidate set S(c), 64 distinct tokens: up to 8 cache candidates (tokens that followed the current token earlier in the window, most recent first), then all successors of the 4-token context, then of each shorter suffix (each list read completely, in order of its level's probability, before the next), then frequent unigrams. The head is a softmax over S(c) ∪ {ESCAPE} of
+### Form A (mix over the head's 64 candidates + ESCAPE, count-model tail)
+
+Context c = the window so far (at most 128 tokens, as the two-level models). Candidate set S(c), 64 distinct tokens: up to 8 cache candidates (tokens that followed the current token earlier in the window), then all successors of the 4-token context, then of each shorter suffix, then frequent unigrams. The head is a softmax over S(c) ∪ {ESCAPE} of
 
   z(w) = Σ_j (W_pos[j] + W_c[state(w)][j]) · f_j(w) + bias tables,   e = Σ_j U_pos[j] · g_j + bias,
   W_pos = w0 + W_tok[x_t] + Σ_k W_tu,k[state of the order-k context]   (U_pos alike),
 
-i.e. a log-linear ("geometric") mixture whose weight set is the SUM of weight sets selected by small contexts: the softmax analogue of PAQ's logistic mixing with context-selected weight sets (the normalisers of a first mixing layer cancel in a softmax, so a "second layer" is a context-selected rescaling of each weight-set family). Inputs f_j per candidate: log p_k(w | k−1 tokens) for k = 1..5 (the Kneser-Ney level distributions of the index); log(1 + occurrences of w in the window), log(1 + times w followed x_t), log(1 + times w followed (x_{t−1}, x_t)); the three skip-context log shares. Bias tables are indexed by small integer codes: the token, per order (bucketed total and distinct counts of the context) × (count bucket of w), discovery order × count bucket, cache distance bucket × candidate source, skip rank bucket, slot. Selector "state" of an order = 10 buckets of the context's total count × 7 of its number of distinct successors. ESCAPE inputs g: log of the count model's mass outside S(c) (from the quantised inputs), the log backoff weight of every order, log(1 + window length), log(1 + number of cache candidates). 94k–209k trained parameters (44k in the smallest variant); scoring costs 64 × (inputs per candidate) + 8 multiply-adds per token: 328 (count-only), 520 (cache), 712 (cache + skip), 72–264 for the lean variants. No matrix product.
-**Tail (a proper distribution, no vocabulary-sized product anywhere).** For w outside S(c): P(w) = P(ESC) · p_5(w | context) / Z, with p_5 the order-5 Kneser-Ney model of the index and Z its mass outside S(c). Z is computed from the candidates' exact counts with non-negative terms only (per level: [(T − Σ counts of the candidates) − D·(U − number of candidates with a count)]/T + backoff · the lower level's mass), so the sum over the vocabulary is 1 up to float64 rounding. Where a cache candidate's counts above level 2 are unknown (it was injected and a list of order ≥ 3 was not read to its end: 19% of positions with the cache) the level-2 distribution is used for that position's tail instead; the choice is a function of the context only, so the model stays proper. Without cache candidates the untrained mixer IS the Kneser-Ney model (checked in every run: 5.4589 vs 5.4586 bits on the check windows).
-**Exact greedy decoding.** A tail token can only be the argmax when ESCAPE beats the best candidate. Then (a) a proven bound is tried first: every tail token has p_5 ≤ max over levels k of (product of the backoff weights above k) × (largest level-k probability of the context), and Z ≥ 1 − 1.0051·(sum of the candidates' quantised p_5); the rounding allowances are in the code; (b) otherwise the exact best tail token is the best of the first non-candidate entry of each list from the one that filled S(c) downwards and the first non-candidate unigram (each list is sorted by its own level's exact probability; proof in `cm_head.tail_best`'s docstring and below), with exact probabilities from the exact counts. On the model's own greedy text ESCAPE beats the best candidate on 18–23% of tokens and a tail token is emitted on 0.03%; on real text (stage profile) ESCAPE beats the best candidate on 40–44% of tokens and the bound leaves 5–9% for the exact tail computation.
-*Why the best tail token is among those few:* a tail token w with highest non-zero level d has p_5(w) = B_d·p_d(w) (B_d = product of backoffs above d). For each level k let e_k be the first non-candidate entry of list k. Then p_5(e_d) ≥ B_d·p_d(e_d) ≥ B_d·p_d(w) = p_5(w); and the value computed for e_d from its row (counts above d taken as 0) equals B_d·p_d(e_d), a lower bound of its true value that is ≥ the maximum, hence equal to it.
+a log-linear ("geometric") mixture whose weight set is the SUM of weight sets selected by small contexts. Inputs per candidate: log p_k(w | k−1 tokens), k = 1..5 (the Kneser-Ney level distributions of the index); three window statistics (occurrences of w, times w followed x_t, times w followed (x_{t−1}, x_t)); three skip-context log shares. 94k–209k trained parameters (44k in the smallest variant). Outside S(c): P(w) = P(ESC) · p_5(w | context) / Z with Z from the candidates' exact counts (non-negative terms only), so the sum over the vocabulary is 1 up to float64 rounding; where an injected cache candidate's higher-order counts are unknown (19% of positions) the level-2 distribution is the tail. Exact greedy: the tail can only win when ESCAPE beats the best candidate; then a proven bound, then the exact best tail token (the first non-candidate entry of each list; proof in `cm_head.tail_best`). Details, decisions and the proof are unchanged from the first version of these notes and are in the module docstrings.
 
-**Decisions where the section was vague.** (1) "Statistics pre-trained offline": the Kneser-Ney level distributions and exact counts of the index, not learned tables. (2) "Mixer weight sets selected by small hashed contexts": current token (exact, 8,192 sets), per-order context state, the candidate's own state; a 16-bit hash of the last two tokens and an 18-bit hash of the last three were tried: +0.000–0.002 bit and worse, not used. (3) Count tail: the full order-5 model outside S(c) instead of the bigram tail of `escape_tail_lm.py` (0.035 bit better in a pilot on a 20% index; an offline estimate on the full index gave 0.055). (4) Training "in one pass on the gradient split": 20.0M targets (the two-level models' budget), each gradient token at most once, windows of 128 with stride 64 and the second half scored, exactly the evaluation's conditioning; online Adagrad, lr 0.005 (count-only) / 0.01 (with cache), chosen on 2M-token pilots by validation. (5) Cache window = the model's 128-token window (what the two-level models see), not a longer history. (6) "Topic contexts" and form B (bitwise over a code tree) were not built: the time went into exactness, two bugs and decoding speed of form A (see the end).
+### Form B (bitwise over a code tree)
 
-## Tests (`tests/test_cm.py`, 76, all pass; `python -m pytest tests -q`: all pass)
+Every token has a 13-bit code (8,192 = 2^13); the next token is predicted by 13 binary decisions down the balanced code tree. At the node with code prefix p the model outputs q = sigmoid(Σ_j W[j]·a_j + bias) for "next bit = 1"; P(token | context) is the product of the 13 branch probabilities: **a proper distribution by construction: no candidate set, no ESCAPE, no tail.** Inputs of a node (L, R = the token sets under its two children):
 
-- index: level values = `KneserNey.logprob` at every order (1e-12); candidates distinct; a target inside S(c) has inputs equal to the Kneser-Ney level log probabilities (within the quantisation); nested level-2 counts = dense table; lean build = in-memory build; context lookup with crowded buckets (regression test of the bug below);
-- tail: the dense reference tail (an independent dense recursion over the vocabulary) = `KneserNey.logprob` for every token (1e-10); the fast path's tail mass, tail target term and best tail token agree with it, for both tail types and tiny candidate sets;
-- **causality:** tokens after position t changed → candidates, inputs, codes, selectors, logits at positions ≤ t bit-identical (and the test sees a change after t), with and without cache / skip;
-- **probabilities sum to 1 over the vocabulary** within 1e-9 for count-only, cache (3 candidate policies), skip, level-2 tail, 4 candidates;
-- compiled evaluation = PyTorch reference (1e-9) and one compiled update step = the autograd gradient of the same loss for every parameter group; compiled training reduces held-out loss;
-- **compiled decoding = PyTorch greedy tokens** (reference decoder vs `CMHead` + brute-force tail argmax over the dense reference tail, 12 configurations × 2 orders, both tail branches exercised), fast decoder = reference decoder token for token and counter for counter, replay mode = one-step generations.
-- At every timing run on the real index: reference decoder = PyTorch reference on 2,240 generated tokens per model (exact and head-only), fast decoder = reference decoder on all 200 prompts in both modes. All passed for the 8 timed models.
+- a_1..a_5: log(P_k(R) / P_k(L)) with P_k(S) the mass of the level-k Kneser-Ney distribution on S. From successor lists sorted by code with cumulative counts, P_k(S) = (n_k(S) − D_k·u_k(S))/T_k + backoff_k·P_{k−1}(S) costs one binary search per order and node (n = count mass inside S, u = distinct successors inside S). **With weight 1 on a_5 and 0 elsewhere (the initial weights) the model is exactly the order-5 Kneser-Ney model** (checked on real data in every run: max |Δ log P| ≤ 5e-7 nat, the precision of the stored reference).
+- three cache inputs: the change of the node's log odds when the count model is linearly interpolated with (i) the window's unigram distribution, (ii) the distribution of the tokens that followed the current token earlier in the window, (iii) the same for the current two tokens (constants 1, 3, 6 divided by the respective counts).
+- Weight sets, summed as in form A, selected by: the node itself (8,191 rows); per order the node's state (bucket of its count mass, which side is empty) × depth class; per order the context's state (bucketed total and distinct counts) × depth class; highest order with a successor inside the node × depth; three cache states; the current token × depth class; the class (top 6 code bits) of the current token and of the token before it × node (depth < 6). 255k–387k trained numbers.
+- **Codes.** `n7j_code_tree.py`: every token gets an embedding from a rank-256 SVD of log(1 + level-2 counts of the index) (how it continues, what precedes it); the vocabulary is split recursively into halves of equal size along the first principal direction, refined by 8 rounds of balanced 2-means. Tokens that share a subtree are then distributionally similar, so node weights, node count states and the window statistics act on classes: the window's unigram count inside a node is a "topic / class cache". Only index statistics are used.
+- **Exact greedy:** best-first search over the tree (a max-heap of open nodes by path log probability; the first leaf popped is the argmax; exact ties go to the lowest token id). On the model's own text it evaluates 14–15 nodes per token (13 is the minimum), on real text 20.
+- Memory: the lists (1.05 GB) + the context tables of the index (keys, per-context totals, directories: 1.91 GB) = 2.96 GB; the 4.7 GB of candidate rows of form A are not needed. Order-4 index: 0.56 + 0.69 = 1.25 GB.
+
+**Decisions where the section was vague.** (1) "Statistics pre-trained offline": the Kneser-Ney level distributions and exact counts of the index, not learned tables. (2) "Mixer weight sets selected by small hashed contexts": exact small contexts (current token, per-order states, node, classes); hashed 2- and 3-token weight sets were tried in form A: +0.000–0.002 bit, not used. (3) Count tail of form A: the full order-5 model outside S(c). (4) Training "in one pass on the gradient split": 20.0M targets (the two-level models' budget), each gradient token at most once, windows of 128 with stride 64 and the second half scored, online Adagrad after every scored position; learning rate chosen on validation (form A 0.005 / 0.01, form B 0.02). (5) Cache window = the model's 128-token window. (6) "Bitwise over a code tree": a balanced tree of depth 13 with the mixer inputs taken from exact subtree masses instead of hashed bit histories (PAQ's state machines), so that the untrained model is the count model and the index of form A is reused. (7) "Topic contexts": not a separate arm; the class cache of form B's similarity tree is the closest thing built. (8) "Second mixing layer": tried in form A (context-selected rescaling of each weight-set family): no effect; not built for form B.
+
+## Tests (`tests/test_cm.py` 78, `tests/test_cm_bit.py` 32; `python -m pytest tests -q`: PENDING final count)
+
+Form A: index = `KneserNey.logprob` at every order; tail = independent dense reference = Kneser-Ney; causality; probabilities sum to 1 (1e-9) in every configuration; compiled evaluation = PyTorch reference; one compiled update = autograd gradient; compiled decoding = PyTorch greedy tokens (12 configurations × 2 orders); fast decoder = reference decoder; lookup regression test.
+Form B: list structure (sorted, counts add up to the context total); **untrained model = `KneserNey.logprob` for every token of the vocabulary (1e-10) and sums to 1 (1e-12)**, also with a vocabulary that is not a power of two and with permuted codes; compiled log probabilities of ALL tokens = dense PyTorch reference (1e-9) with random weights, cache on and off, every family on and off; **causality** (tokens after t changed → bit-identical outputs at ≤ t, and a change after t is seen); one compiled Adagrad step = autograd gradient of the dense reference for every weight (also with all families); **best-first search = argmax of the dense reference; decoder = reference greedy loop token for token**; exact ties → lowest token id; fast decoder = reference decoder (several table settings, workspace reuse), replay = one-step predictions; training reduces held-out loss.
+At every training run on real data: untrained model = Kneser-Ney on the same tokens; compiled = dense reference at three positions with random weights; |Σp − 1| ≤ 2e-15. At every timing run: reference decoders = PyTorch references on every generated token of the first 20 prompts; fast decoders = reference decoders on all 200 prompts.
 
 ## Commands (exact) and wall-clock
 
 ```
 bash experiments/setup_cloud.sh
-M="machine=cloud CPU child container (4 vCPU), 4 threads, not target hardware"       # L1 was run with 3 threads
+M="machine=cloud CPU child container (4 vCPU), 4 threads, not target hardware"
 python experiments/04g_escape_softmax.py n7_esc64_prior_L0 L=0 "$M"                  # 1,912 s
 python experiments/04g_escape_softmax.py n7_esc64_prior_d64L1 d=64 L=1 "$M"          # 2,133 s
 python experiments/04g_escape_softmax.py n7_esc64_prior_L1 L=1 "$M"                  # 3,558 s (3 threads, shared with other jobs)
+python experiments/04g_escape_softmax.py n7_esc64_prior L=2 "$M"                     # 3,189 s (shared with 4-5 other jobs)
 python experiments/n7a_cm_index.py data=wt103 N=5 index_frac=0.8                     # 605 s, peak 11.9 GB, index 4.97 GB
 python experiments/n7a_cm_index.py data=wt103 N=4 index_frac=0.8                     # 321 s, peak 7.3 GB, index 2.24 GB
 python experiments/n7a2_cm_skip.py data=wt103 index_frac=0.8                         # 32 s, 0.37 GB
-C="data=wt103 tokens=2e7 valid_every=40"                                              # one thread each, 300-810 s each
+C="data=wt103 tokens=2e7 valid_every=40"                                              # form A, one thread each, 300-810 s each
 python experiments/n7b_cm_train.py w_base  $C use=tok,tu,candw lr=0.005
-python experiments/n7b_cm_train.py w_bases $C use=tok,tu,candw lr=0.005 skip=1
 python experiments/n7b_cm_train.py w_c8    $C use=tok,tu,candw lr=0.01 cache=1 cc1=8
 python experiments/n7b_cm_train.py w_c8s   $C use=tok,tu,candw lr=0.01 cache=1 cc1=8 skip=1
-#   variants: lean=1 (w_*_lean), use=tok,h2,tu,candw (w_*_h2), layers=2 (w_c8s_l2), use=tu (w_c8_min), N=4 (w4_base, w4_c8s)
-python experiments/n7d_two_level_eval.py n7_esc64_prior_L0 n7_esc64_prior_d64L1 n7_esc64_prior_L1
-OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 python experiments/n7c_cm_timing.py wt103_sessionA "cloud CPU child container, 1 thread, nothing else running; not target hardware" rounds=7 \
-    cm=w_base,w_bases,w_base_lean,w_c8,w_c8_lean,w_c8s,w_c8s_lean,w_c8_min two=n7_esc64_prior_L0,n7_esc64_prior_d64L1,n7_esc64_prior_L1
+#   variants: skip=1 without cache (w_bases), lean=1 (w_*_lean), use=tok,h2,tu,candw (w_*_h2), layers=2 (w_c8s_l2), use=tu (w_c8_min), N=4 (w4_base, w4_c8s)
+python experiments/n7j_code_tree.py data=wt103 kind=sem refine=8 rank=256 name=semk256   # 8 s
+python experiments/n7h_bit_index.py data=wt103 N=5 code=semk256                      # 19 s (N=4: the same with N=4)
+U="use=node,st,tu,top,cu,cf,cf2,tok,cls,cls1"; C="tokens=2e7 valid_every=40 lr=0.02 code=semk256"   # form B, one thread each, 390-490 s each
+python experiments/n7i_bit_train.py bs_base $C $U cache=0
+python experiments/n7i_bit_train.py bs_c    $C $U cache=1                            # bs_c_s1: seed=1; bs4_*: N=4; bs_c_nocls: without cls,cls1
+python experiments/n7i_bit_train.py b_c_lr2 tokens=2e7 valid_every=40 lr=0.02 code=freq cache=1   # frequency-ordered codes (b_base_lr2: cache=0; b_c_id: code=id)
+python experiments/n7d_two_level_eval.py n7_esc64_prior_L0 n7_esc64_prior_d64L1 n7_esc64_prior_L1 n7_esc64_prior
+OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 python experiments/n7c_cm_timing.py wt103_sessionB "cloud CPU child container, 1 thread, nothing else running; not target hardware" rounds=9 \
+    cm=w_base,w_bases,w_base_lean,w_c8,w_c8_lean,w_c8s,w_c8s_lean,w_c8_min bit=bs_base,bs_c two=n7_esc64_prior_L0,n7_esc64_prior_d64L1,n7_esc64_prior_L1,n7_esc64_prior
 python experiments/n7e_tables.py
+# TinyStories: the same scripts with data=ts (index: first 200M tokens; gradient tokens 200M-260M); two-level baselines: experiments/06d_tinystories_escape.py
 ```
-The three two-level baselines reproduce the parent's numbers exactly: 6.0564, 5.6032, 5.5076 bits/token.
+The four two-level baselines reproduce the parent's numbers: 6.0564, 5.6032, 5.5076, 5.4766 bits/token. The exact sequence of sessions is in `logs/n7_timing_lane.sh` (not in git; reproduced in the session files' `args`).
 
 ## WikiText-103 results
 
-Test split, 321,472 scored tokens = the tokens 04g scores (windows of 128, stride 64, second half scored). 6.37% of them lie inside spans of ≥ 32 tokens that occur verbatim in train (`implementations/overlap_mask.py`, n = 32, mask over the whole train split); "outside" = the other 93.63%. One seed (window order) per row.
+Test split, 321,472 scored tokens = the tokens 04g scores (windows of 128, stride 64, second half scored). 6.37% of them lie inside spans of ≥ 32 tokens that occur verbatim in train (`implementations/overlap_mask.py`, n = 32, mask over the whole train split); "outside" = the other 93.63%. One seed (window order) per row unless stated.
 
 | Model | index | trained params | bits/token, all | outside the overlap spans | inside | top-1 exact greedy |
 |---|---|---|---|---|---|---|
@@ -86,104 +102,102 @@ Test split, 321,472 scored tokens = the tokens 04g scores (windows of 128, strid
 | Two-level, L=0 (d=128) | 1.49 GB | 1.07M | 6.056 | 6.216 | 3.703 | 31.5% |
 | Two-level, d=64, 1 layer | 1.49 GB | 0.58M | 5.603 | 5.751 | 3.433 | 33.6% |
 | Two-level, d=128, 1 layer | 1.49 GB | 1.26M | 5.508 | 5.652 | 3.383 | 34.1% |
-| Two-level, d=128, 2 layers (parent's run, M17; not re-run yet) | 1.49 GB | 1.46M | 5.477 | — | — | 34.2% |
-| Two-level d=128 L=2 with a cache head (worker w6's runs; no decoder exists) | 1.49 GB | 1.46M | 5.304–5.321 | — | — | 35.7–35.8% |
-| **Context mixing, orders 1–5 only** (`w_base`) | 4.97 GB | 133k | **5.532** | 5.737 | 2.508 | 34.5% |
-| + skip contexts, no cache (`w_bases`) | 4.97 + 0.37 GB | 159k | 5.514 | 5.719 | 2.509 | 34.7% |
-| **+ window cache** (`w_c8`) | 4.97 GB | 184k | **5.301** | 5.496 | 2.429 | 37.4% |
-| + cache, lean: one count input per candidate (`w_c8_lean`) | 4.97 GB | 144k | 5.320 | 5.515 | 2.442 | 37.2% |
-| + cache, weight sets by per-order state only (`w_c8_min`) | 4.97 GB | 44k | 5.330 | 5.527 | 2.438 | 37.1% |
-| **+ cache + skip contexts** (`w_c8s`) | 4.97 + 0.37 GB | 209k | **5.286** | 5.481 | 2.429 | 37.6% |
-| + cache + skip, lean (`w_c8s_lean`) | 4.97 + 0.37 GB | 170k | 5.302 | 5.495 | 2.462 | 37.4% |
-| + cache + skip, hashed 2-token weight sets (`w_c8s_h2`) | same | 1.52M | 5.285 | 5.479 | 2.427 | 37.6% |
-| + cache + skip, second mixing layer (`w_c8s_l2`) | same | 217k | 5.286 | 5.480 | 2.429 | 37.6% |
-| Context mixing on an ORDER-4 index, orders 1–4 only (`w4_base`) | 2.24 GB | 114k | 5.665 | 5.808 | 3.557 | 32.3% |
-| ORDER-4 index + cache + skip (`w4_c8s`) | 2.24 + 0.37 GB | 189k | 5.414 | 5.548 | 3.451 | 35.6% |
+| Two-level, d=128, 2 layers | 1.49 GB | 1.46M | 5.477 | 5.618 | 3.391 | 34.2% |
+| Two-level d=128 L=2 with a cache head (worker w6's runs; no decoder exists; not re-run) | 1.49 GB | 1.46M | 5.304–5.321 | — | — | 35.7–35.8% |
+| **Form A, orders 1–5 only** (`w_base`) | 4.97 GB | 133k | **5.532** | 5.737 | 2.508 | 34.5% |
+| Form A + skip contexts, no cache (`w_bases`) | 4.97 + 0.37 GB | 159k | 5.514 | 5.719 | 2.509 | 34.7% |
+| **Form A + window cache** (`w_c8`) | 4.97 GB | 184k | **5.301** | 5.496 | 2.429 | 37.4% |
+| Form A + cache, lean: one count input per candidate (`w_c8_lean`) | 4.97 GB | 144k | 5.320 | 5.515 | 2.442 | 37.2% |
+| Form A + cache, weight sets by per-order state only (`w_c8_min`) | 4.97 GB | 44k | 5.330 | 5.527 | 2.438 | 37.1% |
+| **Form A + cache + skip contexts** (`w_c8s`) | 4.97 + 0.37 GB | 209k | **5.286** | 5.481 | 2.429 | 37.6% |
+| Form A + cache + skip, lean (`w_c8s_lean`) | 4.97 + 0.37 GB | 170k | 5.302 | 5.495 | 2.462 | 37.4% |
+| Form A on an ORDER-4 index, orders 1–4 only (`w4_base`) | 2.24 GB | 114k | 5.665 | 5.808 | 3.557 | 32.3% |
+| Form A, ORDER-4 index + cache + skip (`w4_c8s`) | 2.24 + 0.37 GB | 189k | 5.414 | 5.548 | 3.451 | 35.6% |
+| Form B, orders 1–5 only, frequency-ordered codes (`b_base_lr2`) | 2.96 GB | 206k | 5.517 | 5.719 | 2.540 | 34.4% |
+| Form B + window cache, frequency-ordered codes (`b_c_lr2`) | 2.96 GB | 313k | 5.197 | 5.382 | 2.469 | 37.2% |
+| Form B + cache, token-id codes (`b_c_id`) | 2.96 GB | 313k | 5.207 | 5.393 | 2.470 | 37.2% |
+| Form B + cache, frequency codes, no current-token weight sets (`b_c_notok`) | 2.96 GB | 92k | 5.219 | 5.406 | 2.473 | 37.0% |
+| **Form B, orders 1–5 only, similarity codes** (`bs_base`) | 2.96 GB | 255k | **5.449** | 5.646 | 2.556 | 34.4% |
+| **Form B + window cache, similarity codes** (`bs_c`) | 2.96 GB | 387k | **5.085** | 5.264 | 2.458 | 37.4% |
+| — second seed (`bs_c_s1`) | 2.96 GB | 387k | 5.086 | 5.264 | 2.462 | 37.4% |
+| — without the class-context weight sets (`bs_c_nocls`) | 2.96 GB | 313k | 5.093 | 5.272 | 2.459 | 37.4% |
+| Form B, ORDER-4 index, orders 1–4 only, similarity codes (`bs4_base`) | 1.25 GB | 211k | 5.587 | 5.721 | 3.614 | 32.2% |
+| **Form B, ORDER-4 index + cache, similarity codes** (`bs4_c`) | 1.25 GB | 341k | **5.212** | 5.332 | 3.451 | 35.4% |
 
-(Full table with validation, halves, step-0 numbers, tail statistics: `results/n7_tables.md`.)
+(Full tables with validation, halves, step-0 numbers, tail and search statistics, more variants: `results/n7_tables.md`. 2M-token pilots of form B: `results/n7_bit_pilots/`.)
 
 Reading the quality table:
-- **Multi-order mixing alone is worth little.** Same information as Kneser-Ney order 5: −0.074 bit (5.532 vs 5.606). The L=0 two-level model's 6.056 was a weak count model, not evidence that mixing was missing: fixing the count model fixes it. The 5.35–5.55 the section expected is reached only with the cache.
-- **The cache is worth 0.23 bit**, more than everything else together (statistics about the candidates: 0.12 in a 20%-index pilot; follower candidates: the rest). Skip contexts: 0.015–0.018. A second mixing layer, hashed 2- and 3-token weight sets, more cache candidates, rare / recent / frequent window tokens as candidates: nothing (≤ 0.003) or worse.
-- **Outside the verbatim-overlap spans every model is 0.14–0.21 bit worse, the order-5 count models most** (inside the spans they pay 2.4–2.6 bits/token, the two-level models 3.4–3.7): about half of the order-5 index's advantage over the order-4 index on the whole test set comes from those 6% of tokens (0.128 bit on all tokens, 0.067 outside). The orderings in this table hold on both subsets, with one change of margin worth stating: without cache the mixer is 0.024 bit behind the d=128 L=1 two-level model on all tokens and 0.085 behind outside the spans.
-- Leak check (M17): step 0, gradient windows vs first 40k validation tokens: 5.695 / 5.600 (count-only), 5.745 / 5.651 (cache); training loss is not below held-out loss. The mixer has so few parameters that train and held-out track each other throughout.
+- **Form B with similarity codes is the best model of this branch at every index size**: 5.085 (2.96 GB), 5.212 (1.25 GB) against 5.286 for form A's best (5.34 GB) and 5.477 for the best two-level model trained here (1.49 GB). The second seed differs by 0.001.
+- **The cache is worth 0.23 bit in form A and 0.36 bit in form B** (5.449 → 5.085); the two-level models were not given this information explicitly (worker w6 measured 5.30–5.32 for a two-level d=128 L=2 model WITH a cache head).
+- **Without any cache**, i.e. with exactly the information of Kneser-Ney order 5 (5.606): form A 5.532, form B with frequency codes 5.517, form B with similarity codes 5.449. The last one is below all four two-level models (5.477–6.056), on all tokens; **outside the verbatim-overlap spans it is not** (5.646 against 5.618 for the L=2 and 5.652 for the d=128 L=1 two-level model).
+- **The code tree matters more than anything else in form B**: token ids 5.207, frequency order 5.197, distributional similarity 5.085 (the three trees give identical untrained models). Smaller pieces: current-token weight sets 0.022, class-context weight sets 0.008.
+- **Outside the verbatim-overlap spans every model is 0.12–0.21 bit worse, the order-5 count models most** (inside the spans they pay 2.4–2.6 bits/token, the two-level models and the order-4 count models 3.4–3.7). The ordering "form B + cache < form A + cache < two-level" holds on both subsets.
+- Top-1 does not follow the bits: form B's best model has 37.4%, form A's best 37.6%.
+- Leak check (M17): step 0, gradient windows vs first 40k validation tokens: 5.695 / 5.600 (form A, orders only), 5.745 / 5.651 (form A, cache), 5.693 / 5.600 (form B: the untrained model is Kneser-Ney with and without cache inputs). Training loss is not below held-out loss at step 0. The codes of form B are computed from index statistics only.
 
-### Decoding speed, session A (`results/n7_timing_wt103_sessionA.json`)
+### Decoding speed
 
-One process, one thread, nothing else running; greedy; 200 prompts of 16 test tokens, 112 new tokens; every configuration decodes all prompts once per round, 7 rounds interleaved. Two-level models: `tiny_infer_fast.py` (worker w8). New tokens per second.
+One process, one thread, nothing else running; greedy; 200 prompts of 16 test tokens, 112 new tokens; every configuration decodes all prompts once per round, rounds interleaved. Two-level models: `tiny_infer_fast.py` (worker w8). New tokens per second, best / median over the rounds of each session.
 
-| Configuration | bits/token | exact for its model | best | median | µs/token (best) |
-|---|---|---|---|---|---|
-| Two-level L=0, exact greedy | 6.056 | yes | 19,777 | 15,081 | 50.6 |
-| Two-level L=0, head only | 6.056 | no | 518,830 | 355,843 | 1.93 |
-| Two-level d=64 L=1, exact greedy | 5.603 | yes | 34,234 | 29,542 | 29.2 |
-| Two-level d=64 L=1, head only | 5.603 | no | 131,377 | 121,489 | 7.61 |
-| Two-level d=128 L=1, exact greedy | 5.508 | yes | 15,782 | 14,155 | 63.4 |
-| Two-level d=128 L=1, head only | 5.508 | no | 56,154 | 50,851 | 17.8 |
-| Context mixing, orders 1–5 (`w_base`), exact greedy | 5.532 | yes | 378,864 | 351,334 | 2.64 |
-| — lean (`w_base_lean`) | 5.553 | yes | 686,375 | 416,625 | 1.46 |
-| — + skip (`w_bases`) | 5.514 | yes | 295,207 | 161,062 | 3.39 |
-| **Context mixing + cache (`w_c8`), exact greedy** | **5.301** | yes | **326,061** | **195,723** | 3.07 |
-| **— lean (`w_c8_lean`)** | **5.320** | yes | **506,131** | **326,499** | 1.98 |
-| — per-order weight sets only (`w_c8_min`) | 5.330 | yes | 371,480 | 226,201 | 2.69 |
-| Context mixing + cache + skip (`w_c8s`), exact greedy | 5.286 | yes | 242,852 | 150,755 | 4.12 |
-| — lean (`w_c8s_lean`) | 5.302 | yes | 312,633 | 211,103 | 3.20 |
-| `w_c8`, head only (never a tail token) | 5.301 | no | 351,837 | 339,664 | 2.84 |
-| `w_c8`, reference decoder (`cm_infer.py`), exact | 5.301 | yes | 102,873 | 90,784 | 9.72 |
-| `w_c8`, replay of the real test text (exact; top-1 38.4%) | 5.301 | yes | 271,964 | 176,760 | 3.68 |
+PENDING: tables of sessions A, B, C and the order-4 session (session A, form A and three two-level models only, is in `results/n7_tables.md`).
 
-Median of the per-round ratios, context mixing exact greedy ÷ two-level (range over the 7 rounds in brackets):
+## TinyStories (clean data)
 
-| | d=64 L=1 exact | d=64 L=1 head only | d=128 L=1 exact | d=128 L=1 head only |
+Index: first 200M tokens of the clean stream (form A: 3.51 GB order 5 + 0.17 GB skip lists; form B: 0.75 GB lists + 1.11 GB context tables); gradient tokens from 200M–260M, 20.0M targets used; evaluation: all 1,888 clean stories (1,500,161 bytes) and the 1,641 strict ones (1,305,076 bytes), conventions of `results/reference_table_clean.md` (worker p0): bits of story tokens 2.. divided by the bytes of all text of the group. **No TinyStories validation split exists in this pipeline, so nothing was tuned on TinyStories: every setting (learning rates, constants, families, the recipe for the codes) was fixed on WikiText-103 validation and transferred.**
+
+| Model | index | bits/byte, all | bits/byte, strict | top-1 all / strict |
 |---|---|---|---|---|
-| `w_base` (5.532) | 11.4× [5.9–14.6] | 2.9× [1.5–3.8] | 23.5× [13.8–34.5] | 6.6× [5.4–9.6] |
-| `w_c8` (5.301) | 8.3× [5.6–11.4] | 2.2× [1.5–2.6] | 17.9× [11.3–23.8] | 4.4× [3.6–8.8] |
-| `w_c8_lean` (5.320) | 13.8× [9.3–16.3] | 3.6× [2.6–4.1] | 29.2× [19.9–34.6] | 7.7× [5.9–13.2] |
-| `w_c8s` (5.286) | 6.4× [4.3–7.1] | 1.6× [1.1–1.8] | 12.5× [9.7–17.2] | 3.6× [2.8–6.5] |
+| Kneser-Ney order 5 on the same 200M tokens (worker p0's table, not re-run) | 2.78 GB | 0.886 | 0.912 | — |
+| Two-level, no transformer layer (d=128, L=0), trained here | 0.85 GB | 0.965 | 0.989 | 40.5% / 39.6% |
+| Two-level, d=64, 1 layer, trained here | 0.85 GB | 0.806 | 0.828 | 47.0% / 45.9% |
+| Two-level, d=128, 1 layer, trained here | 0.85 GB | 0.771 | 0.792 | 48.5% / 47.4% |
+| Two-level, d=128, 2 layers (worker p0's table, not re-run) | 0.85 GB | 0.761 | 0.783 | 49.0% / 47.9% |
+| Published TinyStories-1M / -3M (worker p0's table, not re-run; other tokenizer) | 0 | 0.773 / 0.617 | 0.789 / 0.633 | 49.8% / 56.9% (all) |
+| Form A, orders 1–5 only (`ts_base`) | 3.51 GB | 0.875 | 0.899 | 43.5% / 42.4% |
+| Form A + window cache (`ts_c8`) | 3.51 GB | 0.820 | 0.843 | 46.2% / 45.1% |
+| Form A + cache, lean (`ts_c8_lean`) | 3.51 GB | 0.824 | 0.847 | 46.0% / 45.0% |
+| Form A + cache + skip contexts (`ts_c8s`) | 3.51 + 0.17 GB | 0.817 | 0.840 | 46.3% / 45.2% |
+| Form B, orders 1–5 only, frequency-ordered codes (`ts_b_base`) | 1.86 GB | 0.873 | 0.897 | 43.5% / 42.4% |
+| Form B + cache, frequency-ordered codes (`ts_b_c`) | 1.86 GB | 0.814 | 0.836 | 45.2% / 44.2% |
+| Form B, orders 1–5 only, similarity codes (`ts_bs_base`) | 1.86 GB | 0.866 | 0.890 | 43.5% / 42.4% |
+| **Form B + cache, similarity codes** (`ts_bs_c`) | 1.86 GB | **0.789** | **0.810** | 45.8% / 44.8% |
 
-- **Timing noise is large on this machine.** Single rounds of the same configuration differ by up to 1.9× (e.g. `w_base` 202k–379k; the two-level L=0 head-only 335k–519k), which is why best, median and per-round ratios are all given. Read the ratios as "about 2–4× over the d=64 L=1 head-only point and 4–8× over the d=128 L=1 head-only point", not to two digits. A repeat session (B) is PENDING.
-- The two-level "head only" numbers are approximate decoding (never the tail); their exact greedy decoding pays the 8,192 × d tail product on 43–61% of generated tokens. The context-mixing numbers are exact greedy of its model; its head-only mode gives the same sequence on 96–99% of prompts.
-- The head with no transformer layer (two-level L=0, head only) is as fast as the leanest mixer (1.9 vs 1.5–2.0 µs/token) and 0.5–0.7 bit worse: at this speed the mixer is simply the better model.
-- On real text (replay) the decoder is 15–25% slower than on its own greedy continuations (3.7 vs 3.1 µs/token for `w_c8`): greedy text is repetitive and has shorter lists to read.
-- Where the time goes. Differences between the timed variants (best rounds): cache 0.4 µs/token (3.07 vs 2.64), skip lists 1.0–1.2 µs (4.12 vs 3.07; 3.20 vs 1.98), the per-level inputs and count-bucket biases that the lean variant drops 1.1–1.2 µs (3.07 vs 1.98; 2.64 vs 1.46). A stage profile of the full count-only and cache models on real text (taken while other jobs ran, so proportions only): context lookups ≈ 0.5–0.7 µs (4 orders, two dependent cache misses each), candidate scan ≈ 1.2–1.6 µs (about 100 list rows per token, 64 of them new candidates), scoring ≈ 0.6–0.9 µs, ESCAPE and tail ≈ 0.2–0.5 µs. Skip contexts cost a quarter to a third of the decoding time of `w_c8s` for 0.015 bit.
-- Memory actually held by the timed process: index 4.97 GB + 1.93 GB of packed context rows and fine directories for the fast decoder (which make the 1.9 GB of sorted keys / meta rows / coarse directories of the reference layout redundant except for the 0.37 GB of exact context totals: a deployment layout would be ≈ 5.4 GB, estimated from array sizes, not built) + 0.27 GB dense level-2 count table (inside the 4.97) + 0.37 GB skip lists where used.
+- **On TinyStories the count-and-cache models do not beat the tiny transformers.** Form A with cache (0.817–0.824) is behind the d=64 L=1 two-level model (0.806); form B with cache (0.789) is ahead of it by 0.017 and behind the d=128 L=1 model (0.771) by 0.018, the d=128 L=2 model (0.761) by 0.028 and the published 1M model (0.773) by 0.016. Both conclusions hold on the strict subset.
+- The same two effects as on WikiText-103, smaller: cache 0.055–0.077 bits/byte, similarity codes 0.025 with the cache and 0.007 without.
+- Top-1 is 1.2–2.7 points lower than the two-level models' although the bits are close: TinyStories rewards a model of the story so far more than WikiText rewards it, and a 128-token cache is not that.
 
-## TinyStories (clean data) — PENDING
-
-Index: first 200M tokens of the clean stream (order 5: 3.51 GB, built in 492 s, peak 9.2 GB; Kneser-Ney order 5 on it: 3.728 bits/token over all evaluation targets); gradient tokens from 200M–260M; skip lists 0.17 GB. Mixer runs and the two-level baselines (L=0, d=64 L=1, d=128 L=1, `06d`) are running; both evaluation subsets (all 1,888 clean stories; the 1,641 strict ones) will be reported with the conventions of `results/reference_table_clean.md` (worker p0).
+PENDING: TinyStories timing (session A, form A and three two-level models, is in `results/n7_tables.md`).
 
 ## Bugs found on the way (both affected numbers; both fixed; superseded results are kept)
 
-1. **Context lookup (`cm_head._find`).** The binary search inside a directory bucket skipped its last candidate: with more than 8 keys per bucket an existing context could be reported as unseen (8.8% of the order-5 and 3.6% of the order-4 contexts of the full index; never in the unit tests, whose buckets were small). The model stayed a proper distribution (training, evaluation, tail and reference decoder shared the lookup) but lost 0.03 bit. Found because the fast decoder, which has its own context tables, disagreed with the reference decoder on real data. Regression test added.
-2. **Stale compiled cache.** numba's on-disk cache is keyed on the source file of the compiled function only. After fix 1 in `cm_head.py` the cached trainer of `cm_train.py` and reference decoder of `cm_infer.py` still contained the old lookup. The first "final" runs (05:16 UTC: 5.564 / 5.331 / 5.312 bits) were therefore trained and scored with bug 1. Found because the untrained mixer scored 5.636 where it must equal Kneser-Ney (5.606). Now `cm_cache_guard.py` deletes a module's cache when a dependency is newer, and every training run asserts on real data that the compiled evaluator equals the PyTorch reference and that the untrained count-only mixer equals Kneser-Ney on the same tokens. **The same pitfall exists elsewhere in the repository** (`tiny_infer_fast.py` and `tiny_infer_tail.py` compile calls into `tiny_infer.py` with `cache=True`): anyone editing `tiny_infer.py` should delete `implementations/__pycache__/*.nb*`.
+1. **Context lookup (`cm_head._find`).** The binary search inside a directory bucket skipped its last candidate: with more than 8 keys per bucket an existing context could be reported as unseen (8.8% of the order-5 and 3.6% of the order-4 contexts of the full index; never in the unit tests, whose buckets were small). The model stayed a proper distribution but lost 0.03 bit. Found because the fast decoder, which has its own context tables, disagreed with the reference decoder on real data. Regression test added.
+2. **Stale compiled cache.** numba's on-disk cache is keyed on the source file of the compiled function only. After fix 1 in `cm_head.py` the cached trainer of `cm_train.py` and reference decoder of `cm_infer.py` still contained the old lookup. The first "final" runs of form A (05:16 UTC: 5.564 / 5.331 / 5.312 bits) were therefore trained and scored with bug 1. Found because the untrained mixer scored 5.636 where it must equal Kneser-Ney (5.606). Now `cm_cache_guard.py` deletes a module's cache when a dependency is newer, and every training run asserts on real data that the untrained model equals Kneser-Ney on the same tokens and that the compiled code equals the reference. **The same pitfall exists elsewhere in the repository** (`tiny_infer_fast.py` and `tiny_infer_tail.py` compile calls into `tiny_infer.py` with `cache=True`): anyone editing `tiny_infer.py` should delete `implementations/__pycache__/*.nb*`.
 All results produced before the fixes are in `results/superseded_lookup_bug/` or carry the names `pilot_*`, `q_*`, `v2p_*`, `f_*`, `a_*` (2M-token pilots; direction only).
-3. Smaller: the first timing attempts were killed for memory (the script loaded the index once per model variant); fixed, memory is now reported during loading (10.5 GB peak).
+3. Smaller: the first timing attempts were killed for memory (the script loaded the index once per model variant); two list builds started side by side at 09:26 UTC got one of them killed for memory (rerun alone; no result was affected). The first form B decoder spent most of its time on reference counting of array views in compiled code (found by timing a search with all data in cache: 0.65 µs per node, of which the arithmetic explained a third); the fast decoder now creates none in its inner loop.
 
 ## Caveats, every one
 
 1. **Cloud CPU, one thread, noisy.** Not the laptop. Rounds of one configuration differ by up to 1.9×; only same-session numbers are compared; ratios are good to about ±40%.
-2. **The quality advantage over the two-level models is the cache, not the mixing.** Equal information (same index tokens, no cache): mixer 5.532 vs two-level 5.603 (d=64 L=1), 5.508 (d=128 L=1), 5.477 (d=128 L=2). A two-level model with a cache head reaches 5.30–5.32 (w6), i.e. the same quality; it has no decoder and at best the speed of the two-level L=2 model (≈ 10k exact / 25k head-only tok/s on the parent's container), so at that quality the mixer's speed advantage is about an order of magnitude, measured only for the mixer.
-3. **Index size.** 4.97 GB (order 5) against 1.49 GB for the two-level models' order-4 index: 3.3× more RAM (4.6× as timed). On an order-4 index (2.24 GB) the mixer scores 5.665 (no cache) and 5.414 (cache + skip): without cache it is then worse than every two-level model with a transformer layer. The order-4 variants were not timed.
-4. **Verbatim overlap** helps the order-5 count model most (see the table); outside the spans the cache heads still beat every two-level model here (5.48–5.52 vs 5.65–5.75), the count-only mixer does not beat d=128 L=1.
-5. **Quality regime.** 5.29–5.53 bits/token = 1.32–1.38 bits/byte; SmolLM2-135M is at 0.98 on this text (M14). Nothing here addresses capability.
-6. **One seed** (window order) per configuration; differences below ~0.005 bit are not resolved (the three no-effect variants differ by 0.001–0.002). All variant choices (learning rate, which weight-set families, cache size) were made on validation or on 2M-token pilots of the earlier buggy code; the test split was looked at for every pilot (as in the rest of the project), so the 0.001–0.02 differences between variants carry a selection risk; the 0.23-bit cache effect does not.
-7. **Greedy text.** Speed is measured on greedy continuations (the project's protocol); the replay rows give the cost on real text. Sampling was not implemented (it needs one head softmax and, with probability P(ESC) ≈ 0.2, one draw from the tail distribution, which is not a table walk yet).
-8. **Equal training tokens:** 20.0M targets each; the two-level models sample windows with replacement from the 26.9M-token gradient split, the mixer uses each target at most once. The mixer's training takes 5–14 minutes on one thread against 32–59 minutes on 3–4 threads for the two-level models.
-9. The level-2 tail is used on 19% of positions of the cache models (unknown higher-order counts of injected candidates); an exact fix would cost a lookup per such candidate and is worth about 0.01 bit by my estimate (not measured).
-10. Context = 128 tokens for every model; the mixer's cache never sees more than the window.
-11. `n7c` timing uses the float32-rounded weights the model is defined with; the evaluation numbers were computed with those weights.
+2. **The quality advantage over the two-level models is largely the cache.** Equal information (same index tokens, no cache): form A 5.532, form B 5.449–5.517 vs two-level 5.603 (d=64 L=1), 5.508 (d=128 L=1), 5.477 (d=128 L=2); outside the verbatim-overlap spans form B without cache (5.646) is level with the d=128 two-level models (5.618–5.652), not ahead. A two-level model with a cache head reaches 5.30–5.32 (w6; no decoder).
+3. **Index size.** Form A: 4.97 GB (order 5) against 1.49 GB for the two-level models' order-4 index; as timed, 6.9 GB with the fast decoder's tables. Form B: 2.96 GB (order 5), 1.25 GB (order 4); the 1.25 GB variant is the like-for-like one and scores 5.212 with the cache, 5.587 without (then worse than every two-level model with a transformer layer).
+4. **Verbatim overlap** helps the order-5 count models most (see the table); conclusions are stated on both subsets.
+5. **Quality regime.** 5.09–5.53 bits/token = 1.27–1.38 bits/byte; SmolLM2-135M is at 0.98 on this text (M14). Nothing here addresses capability.
+6. **Selection.** One seed (window order) per configuration; form B's main model has a second seed (Δ 0.001). Variant choices were made on validation (form A) or on the first 40,000 validation tokens after 2M–5M gradient tokens (form B: code order among six candidates, cache constants among six settings, learning rate, families). The pilot scripts also printed test numbers on the first 60,000 test tokens; I did not select on them, but I saw them. The 0.001–0.02 differences between variants carry a selection risk; the cache effect (0.23–0.36) and the code-tree effect (0.11) do not.
+7. **Greedy text.** Speed is measured on greedy continuations (the project's protocol); the replay rows give the cost on real text (form B: 20 search nodes per token instead of 14–15). Sampling was not implemented (form B: one descent of 13 nodes per token; form A: one head softmax and, with probability P(ESC) ≈ 0.2, one draw from the tail).
+8. **Equal training tokens:** 20.0M targets each; the two-level models sample windows with replacement from the 26.9M-token gradient split, the mixers use each target at most once. Training takes 5–17 minutes on one thread against 32–59 minutes on 3–4 threads for the two-level models.
+9. Form A uses the level-2 tail on 19% of positions of the cache models. Form B has no such approximation.
+10. Context = 128 tokens for every model; the caches never see more than the window.
+11. Form A is defined with float32 weights (evaluated and decoded as such). Form B uses float64 weights; its fast decoder adds the same products in a different order, so logits can differ in the last bits; token identity with the reference decoder is checked on all 200 prompts of every timing session.
+12. TinyStories: nothing tuned there (no validation split); the reference rows of worker p0 were not re-run by me.
 
 ## What it means for the project's goal
 
-- **A real and honest gain exists at this quality level, of the size the section hoped for at its low end:** at 5.3 bits/token, exact greedy decoding at 200–330k tok/s on one cloud thread, 4–8× the head-only speed of the d=128 L=1 two-level model which is 0.19–0.21 bit worse, with 0.2M trained parameters and 10 minutes of training. Against the stated target of ≥ 10× the L=2 point it is PENDING on session B (the L=2 model is being trained here for a same-session number); against the parent's L=2 head-only figure from another container (24.8k tok/s, 5.477 bits) the cache head would be 8–13× faster and 0.18 bit better, not a same-session statement.
-- **It restates the earlier results rather than extends them.** M17/M18 said a tiny transformer core adds 0.13–0.25 bit to counts at 20M tokens. A cache adds as much for a few table reads, and a gated mixer of the counts themselves adds a third of it. So D9/D11-style claims about what the tiny neural core buys must be made against "counts + cache + mixer", not against Kneser-Ney alone, and at ≥ 200k tok/s the neural core currently buys nothing.
-- **It does not approach useful quality and does not scale by itself.** The model is the index: its bits come from 108M tokens of in-domain text (4.97 GB) and a 128-token cache. M13/M18(d) already measured how slowly counts improve with data. The mixer is a cheap, exact, fast HEAD: the natural next use is under a larger core (replace the two-level head's "E_w·h + a·log share" by "E_w·h + mixer score"), where it would supply the count and cache evidence at ~2 µs and let the core spend its capacity elsewhere. That combination was not built.
-- For the 50,000 tok/s target: form A alone exceeds it ~4–6× on one cloud thread at tiny-model quality. That says the lookup/mixing budget of M21 (a few hundred table reads in 2–4 µs) is real and measured; it says nothing about reaching useful quality within the remaining 16 µs.
+PENDING (after the timing sessions).
 
 ## Prior art (nothing here is claimed as new)
 
-Log-linear / maximum-entropy n-gram models with count features (Rosenfeld 1996), cache language models (Kuhn & De Mori 1990) and neural caches (Grave et al. 2017), skip-gram count models (the SNM line cited in the section), PAQ-style context mixing and gated linear networks (the section's references, unverified by me), short lists with a count model outside the list (Bengio et al. 2000, PRIOR_ART 10b), RNNME-style direct n-gram connections. The construction here is a re-combination: Kneser-Ney level probabilities as mixer inputs, weight sets selected by count-state, an exact Kneser-Ney tail from nested exact counts. I did not search the literature beyond what the repository already cites.
+Log-linear / maximum-entropy n-gram models with count features (Rosenfeld 1996), cache language models (Kuhn & De Mori 1990) and neural caches (Grave et al. 2017), class-based n-gram models and hierarchical clustering of words into a binary tree (Brown et al. 1992), hierarchical softmax over a word tree with learned trees (Morin & Bengio 2005; Mnih & Hinton 2008), skip-gram count models (the SNM line cited in the section), PAQ-style context mixing and gated linear networks (the section's references, unverified by me), short lists with a count model outside the list (Bengio et al. 2000, PRIOR_ART 10b), RNNME-style direct n-gram connections. The constructions here are re-combinations: Kneser-Ney level probabilities (form A) and exact Kneser-Ney subtree masses (form B) as mixer inputs, weight sets selected by count states, an exact Kneser-Ney tail from nested exact counts (form A), a balanced similarity tree as the code (form B). I did not search the literature beyond what the repository already cites; the references in this paragraph other than the repository's are from memory.
 
 ## Not done
 
-Form B (bitwise over a code tree); topic contexts; a longer cache than the 128-token window; sampling; the mixer as the head of a larger core; a second seed; timing of the order-4 variants; laptop timing.
+Skip contexts and a second mixing layer in form B; a separate "topic context" arm; a longer cache than the 128-token window; sampling; the mixer as the head of a larger core (code and tests for form A exist: `cm_core.py`, `n7f_core_plus_mixer.py`; not run on real data); a second seed for form A; laptop timing.

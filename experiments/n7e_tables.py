@@ -123,6 +123,29 @@ for name, title in (("wt103_sessionA", "WikiText-103 decoding speed, session A")
                     ("wt103_order4", "WikiText-103 decoding speed, order-4 index variants")):
     timing(name, title)
 
+def summary(names, title):
+    """one row per configuration, best / median tokens per second in every session that timed it."""
+    Ts = [(n, R(f"n7_timing_{n}.json")) for n in names]
+    Ts = [(n, T) for n, T in Ts if T]
+    if not Ts:
+        return
+    labels = []
+    for n, T in Ts:
+        for l in T["configs"]:
+            if l not in labels:
+                labels.append(l)
+    P(f"### {title}: every session side by side (new tokens per second, best / median of the session's rounds; cloud CPU child container, 1 thread; not target hardware)\n")
+    P("| Configuration | bits/token | " + " | ".join(n.split("_")[-1] for n, _ in Ts) + " |")
+    P("|---|---|" + "---|" * len(Ts))
+    for l in labels:
+        name, mode = l.split("|")
+        c0 = next(T["configs"][l] for _, T in Ts if l in T["configs"])
+        cells = [f"{k(T['configs'][l]['tok_per_s_best'])} / {k(T['configs'][l]['tok_per_s_median'])}" if l in T["configs"] else "-" for _, T in Ts]
+        P(f"| `{name}` {mode.replace('_', ' ')} ({c0['kind']}{' form B' if c0.get('form') else ''}) | {f3(c0.get('bits_per_token'))} | " + " | ".join(cells) + " |")
+    P("")
+
+
+summary(("wt103_sessionA", "wt103_sessionB", "wt103_sessionC", "wt103_order4"), "WikiText-103 decoding speed")
 # ------------------------------------------------------------------------------------------------- TinyStories
 TS = [("ts_base", "orders 1-5 only"), ("ts_c8", "+ window cache"), ("ts_c8_lean", "+ cache, lean"), ("ts_c8s", "+ cache + skip contexts"),
       ("ts_c8s_h2", "+ cache + skip, + hashed 2-token weight sets"), ("ts_c8s_lean", "+ cache + skip, lean")]
@@ -163,5 +186,6 @@ if any(R(f"n7_cm_{n}.json") for n, _ in TS):
     for name, title in (("ts_sessionA", "TinyStories decoding speed, session A"), ("ts_sessionB", "TinyStories decoding speed, session B (repeat, with form B)"),
                         ("ts_sessionC", "TinyStories decoding speed, session C (repeat for form B)")):
         timing(name, title)
+    summary(("ts_sessionA", "ts_sessionB", "ts_sessionC"), "TinyStories decoding speed")
 open(os.path.join(ROOT, "results", "n7_tables.md"), "w").write("\n".join(out) + "\n")
 print("\n".join(out))

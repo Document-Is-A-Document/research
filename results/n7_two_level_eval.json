@@ -39,6 +39,19 @@
    "L": 1,
    "m": 64,
    "bits_per_token_in_04g_json": 5.507580858527876
+  },
+  "n7_esc64_prior": {
+   "tokens_scored": 321472,
+   "bits_per_token": 5.476621670661354,
+   "outside_overlap_spans": 5.618408434260388,
+   "inside_overlap_spans": 3.391276876178254,
+   "frac_inside_overlap_spans": 0.06366339836750946,
+   "first_half": 5.30377382913596,
+   "second_half": 5.649469512186747,
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "bits_per_token_in_04g_json": 5.476621670661354
   }
  },
  "kneser_ney_order5_same_index": {
