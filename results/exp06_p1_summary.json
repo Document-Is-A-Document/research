@@ -1,6 +1,205 @@
 {
  "machine": "cloud CPU child container, not target hardware",
- "runs": {},
+ "runs": {
+  "p1c_d128L2_80M": {
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "gradient_tokens": 79994880,
+   "n_grad_available": 186421480,
+   "core_params": 395776,
+   "total_params": 1460870,
+   "train_seconds": 5528.412167787552,
+   "threads": 4,
+   "bits_per_byte_excl_first_token": 0.6915624115056234,
+   "bits_per_byte_content": 0.6934983996026017,
+   "bits_per_byte_incl_end_of_story": 0.6948272406264044,
+   "bits_per_token_all": 2.903052822487279,
+   "top1_exact_content": 0.5196687254665898,
+   "top1_head_only_content": 0.5144246652816897,
+   "strict": {
+    "stories": 1641,
+    "utf8_bytes": 1305076,
+    "bits_per_byte_excl_first_token": 0.7114670833612465,
+    "bits_per_byte_content": 0.713648038735083,
+    "bits_per_byte_incl_end_of_story": 0.7150223545092853,
+    "top1_acc_exact_greedy_content": 0.5092891111154012,
+    "top1_acc_head_only_greedy_content": 0.5037388109165557,
+    "true_token_in_shortlist": 0.9171091587050106,
+    "frac_positions_greedy_needs_tail": 0.10519308016067341
+   },
+   "true_token_in_shortlist": 0.9216942298372947,
+   "tail_rate_teacher_forced": 0.09858684209060475,
+   "mean_p_escape": 0.07786247407576896,
+   "bytes_per_content_token": 4.200178628424878,
+   "madds_per_token_exact": 504911.79653199797,
+   "madds_per_byte_exact": 120211.981727393,
+   "madds_per_byte_head_only": 95599.74361151904,
+   "eval_curve": [
+    {
+     "tokens": 10002432,
+     "lr": 0.0029577428158533317,
+     "bits_per_byte_excl_first_token": 0.8099911439962445,
+     "bits_per_byte_excl_first_token_strict": 0.8324542467842919,
+     "top1_exact_content": 0.4716210389566756
+    },
+    {
+     "tokens": 20004864,
+     "lr": 0.002702346596902027,
+     "bits_per_byte_excl_first_token": 0.7691828181680223,
+     "bits_per_byte_excl_first_token_strict": 0.7904577743205667,
+     "top1_exact_content": 0.4858413174826271
+    },
+    {
+     "tokens": 30007296,
+     "lr": 0.002256454665355165,
+     "bits_per_byte_excl_first_token": 0.744580846405787,
+     "bits_per_byte_excl_first_token_strict": 0.7654035081570989,
+     "top1_exact_content": 0.4954250964537498
+    },
+    {
+     "tokens": 40009728,
+     "lr": 0.001695412528507528,
+     "bits_per_byte_excl_first_token": 0.7271597767672336,
+     "bits_per_byte_excl_first_token_strict": 0.7477751908340756,
+     "top1_exact_content": 0.5027354227446061
+    },
+    {
+     "tokens": 50012160,
+     "lr": 0.0011140234367069879,
+     "bits_per_byte_excl_first_token": 0.712751282074327,
+     "bits_per_byte_excl_first_token_strict": 0.7330961395933173,
+     "top1_exact_content": 0.510017750849745
+    },
+    {
+     "tokens": 60014592,
+     "lr": 0.0006105288089121651,
+     "bits_per_byte_excl_first_token": 0.7017305806746469,
+     "bits_per_byte_excl_first_token_strict": 0.7217021025497629,
+     "top1_exact_content": 0.5151778164774923
+    },
+    {
+     "tokens": 70017024,
+     "lr": 0.0002700076866293561,
+     "bits_per_byte_excl_first_token": 0.6946308241708139,
+     "bits_per_byte_excl_first_token_strict": 0.7144899048738752,
+     "top1_exact_content": 0.5186523913250422
+    },
+    {
+     "tokens": 79994880,
+     "lr": 0.00015000008192072044,
+     "bits_per_byte_excl_first_token": 0.6915624115056234,
+     "bits_per_byte_excl_first_token_strict": 0.7114670833612465,
+     "top1_exact_content": 0.5196687254665898
+    }
+   ],
+   "speed": {
+    "exact_greedy": {
+     "reference_engine_tok_per_s": [
+      11822.854170389664,
+      13266.959196395344
+     ],
+     "reference_engine_bytes_per_s": [
+      44761.91703180379,
+      50229.370865512596
+     ],
+     "fast_engine_tok_per_s": [
+      23893.470674575186,
+      24374.915201927422
+     ],
+     "fast_engine_bytes_per_s": [
+      91292.17275341687,
+      92470.85000978406
+     ],
+     "engines_identical_tokens_all_runs": true,
+     "tail_evaluations_per_new_token_free_running": [
+      0.0408,
+      0.048
+     ],
+     "timing_runs": 8
+    },
+    "head_only": {
+     "reference_engine_tok_per_s": [
+      14223.18752785543,
+      14958.937775671446
+     ],
+     "reference_engine_bytes_per_s": [
+      53680.44320825558,
+      56991.14579151634
+     ],
+     "fast_engine_tok_per_s": [
+      28878.81421619565,
+      29467.650972333075
+     ],
+     "fast_engine_bytes_per_s": [
+      108992.97667405481,
+      112607.68142567361
+     ],
+     "engines_identical_tokens_all_runs": true,
+     "tail_evaluations_per_new_token_free_running": [
+      0.0,
+      0.0
+     ],
+     "timing_runs": 8
+    },
+    "always_tail": {
+     "reference_engine_tok_per_s": [
+      3712.349920663897,
+      4026.8748943141313
+     ],
+     "reference_engine_bytes_per_s": [
+      14184.14657687262,
+      15304.829421607594
+     ],
+     "fast_engine_tok_per_s": [
+      6456.044865566973,
+      7582.45479043765
+     ],
+     "fast_engine_bytes_per_s": [
+      24442.90866327984,
+      28707.552959336466
+     ],
+     "engines_identical_tokens_all_runs": true,
+     "tail_evaluations_per_new_token_free_running": [
+      1.0,
+      1.0
+     ],
+     "timing_runs": 8
+    }
+   },
+   "speed_note": "ranges over all timing runs (50- and 200-prompt, two processes each); cloud CPU child container, not target hardware",
+   "ratio_vs_published": {
+    "TinyStories-1M": {
+     "madds_per_byte_ratio": 7.245533993235244,
+     "bits_per_byte_ours_minus_theirs": -0.08143758849437666,
+     "bits_per_byte_ours_minus_theirs_strict": -0.0775329166387535,
+     "note": "published model speed measured by w7 in another container; cross-container ratios carry up to +-20%",
+     "bytes_per_s_ratio_reference_engine": [
+      9.198914309865144,
+      10.619317307719365
+     ],
+     "bytes_per_s_ratio_fast_engine": [
+      18.76123566654683,
+      19.549862581349696
+     ]
+    },
+    "TinyStories-3M": {
+     "madds_per_byte_ratio": 16.07992790921209,
+     "bits_per_byte_ours_minus_theirs": 0.07456241150562337,
+     "bits_per_byte_ours_minus_theirs_strict": 0.07846708336124653,
+     "note": "published model speed measured by w7 in another container; cross-container ratios carry up to +-20%",
+     "bytes_per_s_ratio_reference_engine": [
+      17.28259344857289,
+      19.408566795020324
+     ],
+     "bytes_per_s_ratio_fast_engine": [
+      35.2479431480374,
+      35.73062210578982
+     ]
+    }
+   }
+  }
+ },
  "published_reference_from_w7": {
   "TinyStories-1M": {
    "bits_per_byte": 0.773,
@@ -20,6 +219,56 @@
    ],
    "madds_per_byte": 1933000.0
   }
+ },
+ "fit_d128_L2_all": {
+  "target_bits_per_byte_published_3M": 0.617,
+  "points": [
+   {
+    "run": "p0 clean_esc64_prior (quoted, 3 decimals)",
+    "tokens": 19996672,
+    "bits_per_byte": 0.761
+   },
+   {
+    "run": "p1c_d128L2_80M",
+    "tokens": 79994880,
+    "bits_per_byte": 0.6915624115056234
+   }
+  ],
+  "gain_per_doubling_between_consecutive_points": [
+   0.03471622960320605
+  ],
+  "least_squares_all_points": {
+   "bits_per_byte_per_doubling": -0.034716229603205966,
+   "rms_residual": 1.1102230246251565e-16
+  },
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 354490680.2687772,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 354490680.2687758,
+  "EXTRAPOLATION_warning": "extrapolations, not measurements; gain per doubling usually shrinks, so the constant-gain token counts are lower bounds"
+ },
+ "fit_d128_L2_strict": {
+  "target_bits_per_byte_published_3M": 0.633,
+  "points": [
+   {
+    "run": "p0 clean_esc64_prior (quoted, 3 decimals)",
+    "tokens": 19996672,
+    "bits_per_byte": 0.783
+   },
+   {
+    "run": "p1c_d128L2_80M",
+    "tokens": 79994880,
+    "bits_per_byte": 0.7114670833612465
+   }
+  ],
+  "gain_per_doubling_between_consecutive_points": [
+   0.03576381628545579
+  ],
+  "least_squares_all_points": {
+   "bits_per_byte_per_doubling": -0.03576381628545569,
+   "rms_residual": 5.661048867003676e-16
+  },
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 366043496.5248614,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 366043496.52486336,
+  "EXTRAPOLATION_warning": "extrapolations, not measurements; gain per doubling usually shrinks, so the constant-gain token counts are lower bounds"
  },
  "fit_caveat": "one seed each; the shorter-run points come from other workers' runs whose gradient windows were sampled from 60M tokens, mine from the whole stream after the index",
  "data": "clean (de-duplicated) TinyStories"
