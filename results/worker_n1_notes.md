@@ -1,6 +1,6 @@
 # Worker n1 — lagged heavy lane (IDEAS_ROUND3 N1)
 
-Branch `main-io9rgj-n1`. Every timing in this file: **cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware.** All data: CLEAN TinyStories (de-duplicated by `06a0`). STATUS: **in progress** (this file is updated after every finished step; the last section says what is done).
+Branch `main-io9rgj-n1`. Every timing in this file: **cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware.** All data: CLEAN TinyStories (de-duplicated by `06a0`). STATUS: **in progress** (this file is updated after every finished step).
 
 ## Setup (done 02:41–03:12 UTC, 2026-12-22)
 
@@ -34,9 +34,23 @@ Branch `main-io9rgj-n1`. Every timing in this file: **cloud CPU child container 
 
 Run `fast_s0`, before any update, all three scored the same way on the first 40k targets: gradient slice 4.997 bits/token, validation slice 5.009, evaluation set 4.903. Close; no sign of the index containing gradient data.
 
-## Results
+## Results so far (07:45 UTC; tables regenerated from the result files by `experiments/n1_report.py` into `results/n1_tables_main.md`)
 
-(filled in as runs finish)
+Bits per byte, story tokens 2.. charged, clean evaluation set; "strict" = the 1,641 stories without the near-duplicate flag. rho = (b_fast − b_K)/(b_fast − b_teacher), 95% interval from a paired bootstrap over evaluation stories.
+
+| Model | staleness | bits/byte all | strict | rho all | rho strict |
+|---|---|---|---|---|---|
+| TinyStories-28M itself (heavy lane, teacher) | - | 0.4591 | 0.4743 | 1 | 1 |
+| Fast lane alone, seed 0 / seed 1 | - | 0.7323 / 0.7330 | 0.7531 / 0.7537 | 0 | 0 |
+| S, K=1 (heavy state of the previous token; upper reference) | 1 | 0.5225 | 0.5409 | 0.768 [0.760, 0.776] | 0.761 [0.754, 0.769] |
+| S, K=8 | 1-8 | 0.7089 | 0.7291 | 0.086 [0.082, 0.090] | 0.086 [0.082, 0.090] |
+| P, K=8 | 9-16 | 0.7293 | 0.7499 | 0.011 [0.008, 0.015] | 0.012 [0.008, 0.015] |
+
+**The falsifier of the section (rho(8) < 0.2) is triggered for the design as specified, in both families: 0.086 (synchronous) and 0.011 (pipelined).** Seed noise of the fast lane alone is 0.0006 bits/byte, 0.2% of the gap.
+
+Inside the S, K=8 model, by staleness (same tokens for the three models): rho = 0.411, 0.150, 0.094, 0.050, 0.025, 0.005, −0.015, −0.039 for staleness 1..8. P, K=8: 0.012..0.017 for staleness 9-12, about 0 for 15-16. The advantage of the heavy model is gone after about four tokens.
+
+Remaining runs (K = 1, 2, 4, 16, 32 in both families, second seed, a no-heavy-information control, and the robustness variants at K = 8: lagged attention memory, output-side projection, intermediate-layer state, fixed-staleness measurement) are in the queue; this section is replaced when they finish.
 
 ## Commands so far
 
