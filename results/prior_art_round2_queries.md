@@ -76,7 +76,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 
-45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 5 citation-graph walks, 46 abstract pages, 5 other page or PDF fetches; 8 failed requests.
+45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 5 citation-graph walks, 46 abstract pages, 6 other page or PDF fetches; 9 failed requests.
 
 - arXiv search: `neural cache language model candidate` (4)
 - arXiv search: `"vocabulary selection" cache language model` (0)
@@ -209,7 +209,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 3 citation-graph walks, 57 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 5 citation-graph walks, 57 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -286,6 +286,8 @@ Generated from the search helper's log. One line per query that returned a respo
 - web search: `Nacrith confidence-based LLM skip OR n-gram skip LLM compression follow-up generation speedup` (10)
 - web search: `language model exit at embedding layer zero-layer OR bigram prediction early exit before first transformer block token skip all layers trained exit 0` (10)
 - citations of: `ARXIV:2602.19626` (5)
+- citations of: `DOI:10.1109/ICASSP.2014.6854827` (46)
+- citations of: `ARXIV:1711.02085` (83)
 
 ## Idea 5. Very large vocabularies through candidate-restricted output layers
 
@@ -452,7 +454,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 1 citation-graph walks, 52 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 2 citation-graph walks, 52 abstract pages, 13 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
@@ -507,10 +509,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2503.16870` (27)
 - Google Patents: `knowledge distillation teacher neural language model student n-gram model candidate list` (10)
 - Google Patents: `student language model n-gram index shortlist output layer distillation teacher probabilities top-k` (4)
+- citations of: `ARXIV:1905.08701` (12)
 
 ## Idea 9. Exact output-layer acceleration with certificates
 
-52 searches (Semantic Scholar 0, arXiv 44, web 6, patents 2), 3 citation-graph walks, 39 abstract pages, 7 other page or PDF fetches; 5 failed requests.
+57 searches (Semantic Scholar 0, arXiv 47, web 8, patents 2), 3 citation-graph walks, 44 abstract pages, 7 other page or PDF fetches; 6 failed requests.
 
 - arXiv search: `"maximum inner product search" exact pruning` (1)
 - arXiv search: `softmax "top-k" exact certificate vocabulary` (1)
@@ -567,6 +570,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `quantized logits "exact" "top-1" verification fallback` (0)
 - arXiv search: `"certified exclusion"` (3)
 - arXiv search: `"VA-file" inner product exact quantized` (0)
+- web search: `"Certified Int8 output heads" OR "The work a verifier needs" Mausberg int8 output head certificate greedy rounding` (10)
+- web search: `certified low-precision LM head greedy decoding int8 logits interval bound exact argmax fallback float32 output head small language model CPU (extended)` (10)
+- arXiv search: `"exact sampling" head bounds "Gumbel-max" partial vocabulary` (0)
+- arXiv search: `certified sampling "LM head" quantized exact tokens` (0)
+- arXiv search: `"lm_head" OR "LM head" int8 exact argmax certificate` (0)
 
 ## Idea x. Cross-field check: lossless text compression (section 10), and the worker's own second-opinion searches
 
@@ -582,7 +590,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Paper bodies downloaded (all ideas)
 
-135 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
+136 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
 
 - `https://arxiv.org/pdf/2307.05908`
 - `https://arxiv.org/pdf/2406.02657`
@@ -719,3 +727,4 @@ Generated from the search helper's log. One line per query that returned a respo
 - `https://arxiv.org/pdf/2611.19455`
 - `https://arxiv.org/pdf/1804.07705`
 - `https://arxiv.org/pdf/1812.02646`
+- `https://www.isca-archive.org/interspeech_2015/aleksic15_interspeech.pdf`
