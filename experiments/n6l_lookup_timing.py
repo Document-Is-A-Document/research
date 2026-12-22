@@ -1,7 +1,7 @@
 """N6 (worker n6): cost of the candidate-list lookup as a function of the shard size. A working set of the same
 token budget is made of fewer, larger shards when K is small, so the lookup consults fewer tables per token.
 
-  python experiments/n6l_lookup_timing.py [Ks=256,1024,4096] [fs=0.02,0.05,0.2]
+  python experiments/n6l_lookup_timing.py [Ks=256,1024,4096] [fs=0.02,0.05,0.2] [out=n6l_lookup_timing]
 For each K: per-shard successor tables are built, the working set is selected on the test split exactly as in phase 1
 (W=1024, restart at headings, keep=2, every 64 tokens), and paged_index.paged_batch_shortlists is timed on the same
 8,192 teacher-forced test positions (64 windows of 128), ONE thread, best of 3, whole loop repeated. The unpaged
@@ -18,7 +18,7 @@ from escape_lm import batch_shortlists  # noqa: E402
 from paged_index import build_group_tables, paged_batch_shortlists, unigram_fill  # noqa: E402
 from topic_shards import window_vectors, select_blocks, max_shards_in_budget, shard_groups  # noqa: E402
 
-A = dict(Ks="256,1024,4096", fs="0.02,0.05,0.2")
+A = dict(Ks="256,1024,4096", fs="0.02,0.05,0.2", out="n6l_lookup_timing")
 for kv in sys.argv[1:]:
     k, v = kv.split("=", 1)
     A[k] = v
@@ -33,7 +33,7 @@ x = np.stack([test[s:s + 128] for s in range(0, 64 * 128, 128)])
 pos0 = np.arange(0, 64 * 128, 128).astype(np.int64)
 y = np.stack([test[s + 1:s + 129] for s in range(0, 64 * 128, 128)])
 R = {"machine": "cloud CPU child container, not target hardware", "threads": 1, "positions_timed": int(x.size), "rows": []}
-out = os.path.join(ROOT, "results", "n6l_lookup_timing.json")
+out = os.path.join(ROOT, "results", A["out"] + ".json")
 
 # unpaged reference: the whole index as one table, successors pre-sorted by count (the format of escape_lm / tiny_infer)
 ONE = build_group_tables(index, V, [np.array([[0, n_index]], dtype=np.int64)])

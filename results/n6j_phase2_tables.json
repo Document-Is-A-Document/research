@@ -94,9 +94,49 @@
     "test_first_300k": 8.222543300423956
    },
    "ram_fraction_vs_one_table": 0.10381813811097715
+  },
+  {
+   "name": "rand_f20",
+   "mode": "random",
+   "f": 0.2,
+   "bb": 0.0,
+   "seed": 0,
+   "index_tokens_loaded_mean": 21122795.0,
+   "loaded_fraction_tokens": 0.19600861236219932,
+   "loaded_table_bytes_mean": 339669358.0,
+   "groups_loaded_mean": 1.0,
+   "test_bits_all": 5.879731660062036,
+   "test_bits_outside_overlap": 5.952142159902031,
+   "test_bits_inside_overlap": 4.8147460783734894,
+   "valid_bits_all": 5.910195933289475,
+   "bits_per_byte_test": 1.468129254716699,
+   "true_token_in_list": 0.7134742736816406,
+   "top1_exact": 0.3039580285549164,
+   "top1_head_only": 0.3034323453903198,
+   "tail_needed": 0.48743903636932373,
+   "table_rows_read_per_position": 986.7787475585938,
+   "prior_scale_a": 0.7290236949920654,
+   "train_seconds": 4801.693443059921,
+   "train_seconds_in_list_lookup": 325.54818177223206,
+   "threads": 2,
+   "step0_untrained_bits": {
+    "gradient_stream_first_300k": 7.511632407522192,
+    "validation_first_300k": 7.470838980773834,
+    "test_first_300k": 7.478178716209466
+   },
+   "ram_fraction_vs_one_table": 0.26039630394564617
   }
  ],
- "full_softmax_same_core": null,
+ "full_softmax_same_core": {
+  "name": "n6_dense_d128L2",
+  "test_bits_all": 6.515776358902452,
+  "test_bits_outside_overlap": 6.538150820168903,
+  "valid_bits_all": 6.525584599480103,
+  "test_bits_reported_by_04e": 6.515776671220243,
+  "train_seconds": 2495.454350233078,
+  "gradient_tokens": 20000000.0,
+  "train_from": 0.8
+ },
  "count_tier_same_positions": {
   "full index": {
    "test_bits_all": 5.606293348108827,
@@ -130,6 +170,27 @@
    "weight_of_a_fitted_on_validation": 0.6000000000000001,
    "test_bits_all": 5.242516396369716,
    "test_bits_outside_overlap": 5.400168453637332
+  },
+  {
+   "model_a": "paged_f05",
+   "model_b": "dense",
+   "weight_of_a_fitted_on_validation": 0.8,
+   "test_bits_all": 5.33206723031453,
+   "test_bits_outside_overlap": 5.490078768738929
+  },
+  {
+   "model_a": "full",
+   "model_b": "dense",
+   "weight_of_a_fitted_on_validation": 0.8250000000000001,
+   "test_bits_all": 5.423701162587987,
+   "test_bits_outside_overlap": 5.553838559037323
+  },
+  {
+   "model_a": "rand_f05",
+   "model_b": "dense",
+   "weight_of_a_fitted_on_validation": 0.675,
+   "test_bits_all": 6.097337371654985,
+   "test_bits_outside_overlap": 6.116334781163593
   }
  ]
 }

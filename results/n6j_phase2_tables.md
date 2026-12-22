@@ -4,7 +4,9 @@ Test positions scored: 321472 (301006 outside the overlap spans). d=128, 2 layer
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | two-level, whole index (one table) | 100.00% | 1304 MB | 100.0% | 5.4907 | 5.6338 | 1.3710 | 34.14% | 76.57% | 37.9% | 948 | 5101 (348) |
 | two-level, paged working set f=5% | 4.95% | 141 MB | 10.8% | 5.3994 | 5.5740 | 1.3482 | 35.56% | 77.75% | 36.3% | 3722 | 5267 (1165) |
+| two-level, fixed random shards f=20% | 19.60% | 340 MB | 26.0% | 5.8797 | 5.9521 | 1.4681 | 30.40% | 71.35% | 48.7% | 987 | 4802 (326) |
 | two-level, fixed random shards f=5% | 4.93% | 135 MB | 10.4% | 6.1860 | 6.2050 | 1.5446 | 27.23% | 65.40% | 57.9% | 3916 | 5254 (1043) |
+| full softmax, same core, no index (n6_dense_d128L2) | 0 | 0 | 0 | 6.5158 | 6.5382 | 1.6269 | - | - | - | 0 | 2495 |
 | count tier only, Kneser-Ney 5, full index | | | | 5.6063 | 5.8130 | | | | | | |
 | count tier only, Kneser-Ney 5, selected 5% | | | | 5.4704 | 5.6882 | | | | | | |
 | count tier only, Kneser-Ney 5, selected 20% | | | | 5.4502 | 5.6558 | | | | | | |
@@ -15,3 +17,6 @@ Test positions scored: 321472 (301006 outside the overlap spans). d=128, 2 layer
 | ensemble (probabilities mixed, weight from validation) | weight of the first | test bits/token | outside overlap |
 |---|---|---|---|
 | paged_f05 + full | 0.600 | 5.2425 | 5.4002 |
+| paged_f05 + dense | 0.800 | 5.3321 | 5.4901 |
+| full + dense | 0.825 | 5.4237 | 5.5538 |
+| rand_f05 + dense | 0.675 | 6.0973 | 6.1163 |

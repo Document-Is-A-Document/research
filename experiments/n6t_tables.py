@@ -31,7 +31,15 @@ for f in sorted(glob.glob(os.path.join(ROOT, "results", "n6c_ts_*.json"))):
     pos = np.arange(5, n)
     st = strict_tok[pos]
     a = r["args"]
-    rows.append({"name": r["name"], "sel": a["sel"], "f": float(a["f"]), "K": a["K"], "block": int(a["block"]), "W": int(a["W"]), "reset": int(a["reset"]),
+    same = {}                                              # other runs of the same budget on the same positions
+    for other in ("prefix", "sel"):
+        tag = {0.002: "f002", 0.01: "f01", 0.05: "f05", 0.2: "f20"}.get(float(a["f"]))
+        po = os.path.join(LP, f"ts_{other}_{tag}.npz")
+        if tag and os.path.exists(po):
+            lo = np.load(po)["lp"].astype(np.float64)
+            if len(lo) >= n:
+                same[other] = bits(lo[pos])
+    rows.append({"unpaged_prefix_same_budget_same_positions": same.get("prefix"), "main_policy_same_budget_same_positions": same.get("sel"),"name": r["name"], "sel": a["sel"], "f": float(a["f"]), "K": a["K"], "block": int(a["block"]), "W": int(a["W"]), "reset": int(a["reset"]),
                  "hold": int(a.get("hold", 0)), "keep": float(a["keep"]), "seed": int(a["seed"]), "eval_tokens": int(len(pos)),
                  "bits_all": bits(lp[pos]), "full_bits_same_positions": bits(full[pos]), "delta_vs_full": bits(lp[pos]) - bits(full[pos]),
                  "bits_strict": bits(lp[pos][st]), "full_bits_strict": bits(full[pos][st]), "delta_vs_full_strict": bits(lp[pos][st]) - bits(full[pos][st]),
@@ -43,11 +51,12 @@ OUT = {"evaluation_tokens": int(len(pos)), "stories": n_st, "stories_flagged_nea
 json.dump(OUT, open(os.path.join(ROOT, "results", "n6t_tables.json"), "w"), indent=1)
 L = [f"TinyStories (clean), index = first 200M train tokens, evaluation stream {OUT['evaluation_tokens']} tokens, {n_st} stories ({OUT['stories_flagged_near_duplicate']} flagged as near-duplicates and excluded from 'strict').",
      f"Full index: {OUT['full_index_bits_all']:.4f} bits/token on all, {OUT['full_index_bits_strict']:.4f} on the strict subset.\n",
-     "| run | selection | f | loaded | eval tokens | bits all | full on same | diff | bits strict | full strict | diff | index tokens loaded per text token |",
-     "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+     "| run | selection | f | loaded | eval tokens | bits all | full on same | diff | bits strict | full strict | diff | unpaged prefix of the same size, same positions | main policy, same positions | index tokens loaded per text token |",
+     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 for r in sorted(rows, key=lambda r: (r["sel"] not in ("lsa", "sticky"), r["f"], r["name"])):
     name = {"random": "random shards", "prefix": "prefix of the index (unpaged)"}.get(r["sel"], f"topic, every {r['block']}, W={r['W']}, keep={r['keep']:g}" + (", hold" if r["hold"] else "") + ("" if r["reset"] else ", no reset"))
     L.append(f"| {r['name']} | {name} | {100 * r['f']:g}% | {100 * r['loaded_fraction_tokens']:.2f}% | {r['eval_tokens']} | {r['bits_all']:.4f} | {r['full_bits_same_positions']:.4f} | {r['delta_vs_full']:+.4f} | "
-             f"{r['bits_strict']:.4f} | {r['full_bits_strict']:.4f} | {r['delta_vs_full_strict']:+.4f} | {r['index_tokens_loaded_per_text_token']:.0f} |")
+             f"{r['bits_strict']:.4f} | {r['full_bits_strict']:.4f} | {r['delta_vs_full_strict']:+.4f} | "
+             f"{(r['unpaged_prefix_same_budget_same_positions'] or float('nan')):.4f} | {(r['main_policy_same_budget_same_positions'] or float('nan')):.4f} | {r['index_tokens_loaded_per_text_token']:.0f} |")
 open(os.path.join(ROOT, "results", "n6t_tables.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L))
