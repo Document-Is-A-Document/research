@@ -86,13 +86,38 @@ def test_distillation_loss_and_gradients_equal_brute_force(k, w):
     model.zero_grad()
     sh = lambda a: a.view(3, T, -1)
     loss, ce, kl = dl.loss_backward(model, x, y, w, sh(ids), sh(p), rem.view(3, T), chunk=11)
-    assert abs(loss - float(ref_loss)) < 2e-4 and abs(ce - float(ref_ce)) < 2e-4 and abs(kl - float(ref_kl)) < 2e-4
+    assert abs(loss - float(ref_loss.detach())) < 2e-4 and abs(ce - float(ref_ce.detach())) < 2e-4 and abs(kl - float(ref_kl.detach())) < 2e-4
     for n, p_ in model.named_parameters():
         assert torch.allclose(p_.grad, ref[n], atol=1e-4, rtol=2e-3), n
     if k == V:                                                   # no remainder: the coarsened KL is the full KL
         full = (P.double() * (P.double().log() - q.detach().log())).sum(1).mean()
         assert abs(kl - float(full)) < 2e-4
     assert kl > 0
+
+
+def test_head_only_distillation_equals_brute_force():
+    model, x, y, rng = make(6)
+    P, ids, p, rem = teacher(rng, x.numel(), 9)
+    w = 0.7
+    h, cand, feat, lev = flat(model, x)
+    allv = torch.arange(V)[None].expand(x.numel(), V)
+    q = dl.logq(model, h, cand, feat, lev, allv, dense=True)[0].double().exp()
+    in_head = (ids[:, :, None] == cand[:, None, :]).any(-1)
+    assert 0.05 < float(in_head.float().mean()) < 0.95           # both kinds of teacher token occur
+    pk, qk = p.double() * in_head, q.gather(1, ids) * in_head
+    kl = (torch.xlogy(pk, pk) - pk * torch.where(in_head, qk, torch.ones_like(qk)).log()).sum(1) \
+        + torch.xlogy(1 - pk.sum(1), 1 - pk.sum(1)) - (1 - pk.sum(1)) * (1 - qk.sum(1)).log()
+    ce = -q.gather(1, y.reshape(-1, 1))[:, 0].log()
+    ref_loss = ((1 - w) * ce + w * kl).mean()
+    ref_loss.backward()
+    ref = {n: p_.grad.clone() for n, p_ in model.named_parameters()}
+    model.zero_grad()
+    loss, ce2, kl2 = dl.loss_backward(model, x, y, w, ids.view(3, T, -1), p.view(3, T, -1), rem.view(3, T), chunk=10, mode="head")
+    assert abs(loss - float(ref_loss.detach())) < 2e-4 and abs(ce2 - float(ce.mean().detach())) < 2e-4 and abs(kl2 - float(kl.mean().detach())) < 2e-4
+    for n, p_ in model.named_parameters():
+        assert torch.allclose(p_.grad, ref[n], atol=1e-4, rtol=2e-3), n
+    full = dl.loss_backward(model, x, y, w, ids.view(3, T, -1), p.view(3, T, -1), rem.view(3, T), backward=False)[2]
+    assert 0 < kl2 <= full + 1e-5                                # a coarser partition can only lower the KL
 
 
 def test_kl_is_zero_when_teacher_equals_student():

@@ -3,13 +3,16 @@ in the published models' tokens (GPT-2 BPE, compacted ids, 06h), trained with or
 published model's stored top-k next-token distributions (experiments/p6_teacher.py).
 
   python experiments/p6_train.py NAME [w=0 d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=2e7 teacher=28M k=64
-                                 T=128 seed=0 lr=3e-3 bs=64 threads=2 chunk=2048 eval_only=0 machine=...]
+                                 T=128 seed=0 lr=3e-3 bs=64 threads=2 chunk=2048 n_use=0 eval_only=0 machine=...]
+     kd=head: the cheap distillation term distill_lm.head_only_terms (no full-vocabulary product per position)
+     n_use > 0: sample windows only from the first n_use positions of the gradient slice (and require the teacher only there)
      index    = successor index over train[:n_index] of the gpt2c stream (cached, memory-mapped)
      gradient = windows sampled from the whole stories inside train[n_index : n_index+n_grad]  (disjoint, M17)
      loss     = (1-w) * CE(true token) + w * KL(teacher || student)   (implementations/distill_lm.py; temperature 1)
      w=0: plain training; same loss and gradient as 06d (the tail normaliser is only formed where the true token is
      outside the candidate list, which is where it has a gradient). Optimiser, schedule, batch as 06d.
-Out: results/p6_<NAME>.json, data/ckpt/p6_<NAME>.pt
+Out: results/p6_<NAME>.json, data/ckpt/p6_<NAME>.pt  (data/ckpt/p6_<NAME>.resume.pt every 200 steps: rerunning the same
+     command continues a run that was cut off, with the same random windows as an uninterrupted run)
 Evaluation (as 06d): the fixed evaluation stream SEP story SEP ... SEP, every token after the leading separator
 scored once (windows of T, stride T/2, second half scored). Reported: bits/byte and bits/token under the 06b
 convention (story tokens 2.. only; first token and end marker not charged; bytes = all story bytes), top-1 on those
@@ -31,7 +34,7 @@ import p6_teacher as pt  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(w=0.0, d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=2e7, threads=2,
-         chunk=2048, eval_only=0, teacher="28M", k=64, machine="unlabelled")
+         chunk=2048, eval_only=0, teacher="28M", k=64, n_use=0, kd="full", machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -43,7 +46,8 @@ V, SEP, NBYTES = inf["compact_vocab"], 0, inf["eval"]["utf8_bytes_story_text"]
 n_index, n_grad = int(A["n_index"]), int(A["n_grad"])
 tr = tg.train_stream()
 ga, gb = tg.grad_slice(n_index, n_grad, tr)
-train_t = torch.from_numpy(np.ascontiguousarray(tr[ga:gb]).astype(np.int64))
+N_USE = int(A["n_use"]) or (gb - ga)
+train_t = torch.from_numpy(np.ascontiguousarray(tr[ga:ga + N_USE]).astype(np.int64))
 ev = tg.load_eval().astype(np.int64)
 IDX = tg.cached_index(n_index, V)
 index_bytes = sum(a.nbytes for a in IDX)
@@ -60,7 +64,7 @@ if W_ > 0:
     tmeta = json.load(open(os.path.join(pt.OUT, ttag + ".json")))
     assert tmeta["positions"] == gb - ga and tmeta["stream_offset"] == ga, "teacher file does not match the gradient slice"
     TD = pt.open_teacher(ttag)
-    assert not np.isnan(np.asarray(TD["lpt"])).any(), "teacher scoring of the gradient slice is incomplete"
+    assert not np.isnan(np.asarray(TD["lpt"][:N_USE])).any(), "teacher scoring of the gradient slice is incomplete"
 TE = None                                                     # teacher rows aligned with ev[1:]
 etag = pt.tag_of(A["teacher"], "eval", 0, "raw", A["k"])
 if os.path.exists(pt.paths(etag)["ids"]):
@@ -148,7 +152,7 @@ n_core = sum(p.numel() for _, p in core_named)
 n_total = sum(p.numel() for p in model.parameters() if p.requires_grad)
 R = {"name": NAME, "args": A, "vocab": V, "tokenizer": "GPT-2 BPE, compact ids (06h)", "core_params": int(n_core),
      "total_trainable_params": int(n_total), "embedding_params": int(V * d + T * d), "shortlist_index_bytes": int(index_bytes),
-     "index_tokens": n_index, "gradient_slice": [int(ga), int(gb)], "gradient_train_tokens_available": int(gb - ga),
+     "index_tokens": n_index, "gradient_slice": [int(ga), int(gb)], "gradient_train_tokens_available": int(len(train_t)),
      "steps": steps, "threads": torch.get_num_threads(), "madds_per_token_core": int(L * 12 * d * d),
      "madds_per_token_full_softmax": int(V * d), "madds_per_token_head": int((M_ + 1) * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"p6_{NAME}.json")
@@ -164,16 +168,48 @@ if int(A["eval_only"]):
                 R[k] = old[k]
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
-t0 = time.time(); c0 = time.process_time(); g = torch.Generator().manual_seed(int(A["seed"]))
+resume = os.path.join(ROOT, "data", "ckpt", f"p6_{NAME}.resume.pt")
+if steps and os.path.exists(out_path) and "eval" in json.load(open(out_path)):
+    print("already finished:", out_path); sys.exit(0)
+start, el0, cpu0, RS = 0, 0.0, 0.0, None
+if steps and os.path.exists(resume):                          # continue a run that was cut off (container restarts happen)
+    RS = torch.load(resume, map_location="cpu", weights_only=False)
+    model.load_state_dict(RS["model"]); opt.load_state_dict(RS["opt"])
+    start, el0, cpu0 = RS["step"], RS["seconds"], RS["cpu_seconds"]
+    R["curve"], R["step0"], R["restarts"] = RS["curve"], RS["step0"], RS["restarts"] + 1
+    print("resumed at step", start, "after", round(el0), "s; restart number", R["restarts"], flush=True)
+if steps and RS is None:                                      # leak check (M17): UNTRAINED model, gradient windows vs held-out
+    g0 = torch.Generator().manual_seed(int(A["seed"]) + 12345)
+    with torch.no_grad():
+        x0, y0 = windows(train_t, [int(i) for i in torch.randint(0, len(train_t) - T - 1, (128,), generator=g0)])
+        lp0 = torch.cat([model.logp(x0[i:i + 16], y0[i:i + 16])[0] for i in range(0, 128, 16)])
+    R["step0"] = {"train_bits_128_windows_all_positions": float(-lp0.mean() / math.log(2)),
+                  "train_bits_128_windows_second_half": float(-lp0[:, T // 2:].mean() / math.log(2)),
+                  "eval_first40k_bits": evaluate(ev, 40000)["bits_per_token_all"],
+                  "eval_last40k_bits": evaluate(ev[-40000:], 40000)["bits_per_token_all"]}
+    print("untrained model:", R["step0"], flush=True)
+t0 = time.time() - el0; c0 = time.process_time() - cpu0; g = torch.Generator().manual_seed(int(A["seed"]))
 run = run_ce = run_kl = 0.0
-for s in range(steps):
+if RS is not None:
+    g.set_state(RS["generator"]); run, run_ce, run_kl = RS["run"]
+
+
+def save_resume(step):
+    os.makedirs(os.path.dirname(resume), exist_ok=True)
+    torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step, "generator": g.get_state(),
+                "run": (run, run_ce, run_kl), "curve": R["curve"], "step0": R.get("step0"), "restarts": R.get("restarts", 0),
+                "seconds": time.time() - t0, "cpu_seconds": time.process_time() - c0}, resume + ".tmp")
+    os.replace(resume + ".tmp", resume)
+
+
+for s in range(start, steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
     x, y = windows(train_t, [int(i) for i in ix])
     targs = teacher_rows(TD, [int(i) + 1 for i in ix]) if TD is not None else (None, None, None)
     opt.zero_grad(set_to_none=True)
-    loss, ce, kl = dl.loss_backward(model, x, y, W_, *targs, chunk=int(A["chunk"]))
+    loss, ce, kl = dl.loss_backward(model, x, y, W_, *targs, chunk=int(A["chunk"]), mode=A["kd"])
     torch.nn.utils.clip_grad_norm_(dense, 1.0)
     opt.step()
     f = 1.0 if s == 0 else 0.02
@@ -184,11 +220,11 @@ for s in range(steps):
                "train_kl_bits": run_kl / math.log(2), "seconds": el}
         if s % 1000 == 0 or s == steps - 1:
             row["eval_first40k_bits"] = evaluate(ev, 40000)["bits_per_token_all"]     # progress only, not used for any choice
-        if s == 0:                                            # leak check (M17): untrained model, train windows vs held-out
-            R["step0"] = {"train_ce_bits_first_batch": ce / math.log(2), "eval_first40k_bits_after_1_step": row["eval_first40k_bits"]}
         R["curve"].append(row)
         print(row, f"{(s + 1) * BS * T / max(el, 1e-9):.0f} tok/s", flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
+    if s % 200 == 199:
+        save_resume(s + 1)                                    # the state after step s: the run continues from here if cut off
     if s % 1000 == 999:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         torch.save(model.state_dict(), ckpt)                  # so a run cut short by the deadline can still be evaluated
@@ -196,6 +232,8 @@ if steps:
     R["train_seconds"] = time.time() - t0; R["train_cpu_seconds"] = time.process_time() - c0
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
     torch.save(model.state_dict(), ckpt)
+    save_resume(steps)                                        # a restart during the final evaluation only repeats the evaluation
+    json.dump(R, open(out_path, "w"), indent=1)
 R["machine"] = A["machine"]
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 t1 = time.time()
