@@ -165,103 +165,157 @@ Reading:
 Validation (281,216 scored tokens; 3.85% inside spans) shows the same picture: two-level 5.476 all / 5.571 clean;
 full softmax 6.526 / 6.543; tiers 5.694 / 5.803 and 5.594 / 5.732; mixtures 5.448 / 5.537 and 5.359 / 5.475.
 
+**Whole-corpus baseline (the full-softmax model M16 / M17 actually quote).**
+`python experiments/04e_core_memory.py a1_d128L2_dense_all d=128 L=2 tokens=2e7 seed=0 kn=0 sl=0 train_from=0.0 dump=1`
+gives test 6.459657432897618 bits/token: bit-identical to `results/exp04e_d128L2_dense.json` (M16's 6.46), so this
+too is the reference model itself. Gradient training on the whole corpus instead of its last 20% is worth 0.056 bit
+at 2e7 tokens (6.460 against 6.516). With this model in place of the same-gradient-data one
+(`python experiments/a1_clean_tokens.py full=a1_d128L2_dense_all out=a1_clean_tokens_denseall` →
+`results/a1_clean_tokens_denseall.json`; mixture weights from validation 0.65 / 0.66):
+
+| Test tokens | Two-level | Full softmax (whole corpus) | Count tier 4 | Count tier 5 | Full softmax + tier 4 | Full softmax + tier 5 |
+|---|---|---|---|---|---|---|
+| all scored | 5.477 | 6.460 | 5.723 | 5.606 | 5.452 | 5.350 |
+| clean | 5.618 | 6.480 | 5.880 | 5.813 | 5.575 | 5.520 |
+| inside the spans | 3.391 | 6.154 | 3.421 | 2.566 | 3.636 | 2.861 |
+| first half | 5.304 | 6.400 | 5.552 | 5.410 | 5.299 | 5.176 |
+| second half | 5.649 | 6.519 | 5.894 | 5.803 | 5.605 | 5.525 |
+
+Margins of the two-level model against this baseline: full softmax +0.983 [0.919, 1.055] on all tokens (M17's
+"0.98 bit", reproduced on identical positions) and +0.862 [0.822, 0.902] on clean tokens; mixture with
+tier 4 -0.025 [-0.039, -0.009] all / -0.043 [-0.054, -0.032] clean; mixture with tier 5 -0.126 [-0.143, -0.111] all /
+-0.099 [-0.110, -0.088] clean. (This baseline's network has seen the index data as gradient data; the two-level
+model's network has not. Both are legitimate uses of the train split; the like-for-like table is the one above.)
+
+Whole-corpus order-5 tier, old protocol (the `kn=1` output of 04e, weight from the first half of test, second
+half reported): the same-gradient-data model gives 5.501 for the mixture (count tier alone 5.749, model alone
+6.578 on that half); M16's figure for the whole-corpus model is 5.487.
+
 ## Item 3. One-session timing, like for like (audit finding 3)
 
 ```
-python experiments/a1_timing_one_session.py "<machine label>" rounds=15     # -> results/a1_timing_one_session.json   (04:00-04:31)
+python experiments/a1_timing_one_session.py "<machine label>" rounds=15                                       # session 1, 04:00-04:31 -> results/a1_timing_one_session.json
+python experiments/a1_timing_one_session.py "<machine label>" rounds=15 out=a1_timing_one_session_repeat      # session 2, 05:40-06:08 -> results/a1_timing_one_session_repeat.json
 ```
 
-**Machine: cloud CPU child container (4 vCPU, Intel Xeon 2.1 GHz), NOT the target hardware.** One process, 15
-interleaved rounds (each round times all 26 decoder/protocol combinations once, order rotated by one every round),
-one thread, nothing else running. Checkpoints of item 2 (`a1_d128L2_dense_g80`, `a1_esc64_prior`: same core shape,
-395,776 parameters, 8,192-token vocabulary). All candidate lists come from the same index (order-4 successor lists
-of the first 107.8 M train tokens: 1.49 GB, 1.54 GB with the fast engine's directories).
+**Machine: cloud CPU child container (4 vCPU, Intel Xeon 2.1 GHz), NOT the target hardware.** Each session is ONE
+process with 15 interleaved rounds (a round times all 26 decoder/protocol combinations once; the order is rotated
+by one every round), one thread, nothing else running. Checkpoints of item 2 (`a1_d128L2_dense_g80`,
+`a1_esc64_prior`: same core shape, 395,776 parameters, 8,192-token vocabulary). Every candidate list comes from the
+same index (order-4 successor lists of the first 107.8 M train tokens: 1.49 GB; 1.54 GB with the faster engine's
+directories). The session was run twice, 70 minutes apart (COMMON.md: "and a repeat").
 
-**Thread count and idleness, verified from inside the process:** BLAS / OpenMP / numba limits set to 1 before any
-import (`numba.get_num_threads() = 1`, `torch.get_num_threads() = 1`); process pinned to one CPU (affinity `[3]`);
-the process had exactly 1 OS thread; CPU time of the whole process / wall time over the 1,611 s timed section =
-0.996; CPU time of all threads other than the busiest = 0.0 s. System-wide busy CPU time over the timed section =
-1.007 CPUs of 4 (i.e. only this thread), 1-minute load average 0.99-1.03 in every round.
+**Thread count and idleness, verified from inside the process** (session 1 / session 2): BLAS / OpenMP / numba
+limits set to 1 before any import (`numba.get_num_threads() = 1`, `torch.get_num_threads() = 1`); process pinned to
+one CPU (affinity `[3]`); the process had exactly 1 OS thread; CPU time of the whole process / wall time over the
+timed section = 0.996 / 0.994 (1,611 s / 1,384 s); CPU time of all threads other than the busiest = 0.0 s.
+System-wide busy CPU time over the timed section = 1.007 / 1.008 CPUs of 4 (only this thread); 1-minute load
+average 0.99-1.14 in every round.
 
 Two protocols, in the same rounds:
 - **free**: the protocol of EXP-05 / 05b / 05e (greedy, KV cache, 200 prompts of 16 test tokens, 112 new tokens =
   22,400 new tokens per timing). Each decoder continues its own output.
-- **forced** (new, `implementations/tiny_infer_forced.py`, 10 tests): the same 200 windows, teacher-forced: the
-  identical per-token work (one cached core step, then the output-layer decision) but the next input is the next
-  token of the text. Every decoder processes the SAME 22,400 token positions (89,876 bytes), so here tokens/s
-  ratios are bytes/s ratios on identical bytes, and the tail of the two-level model fires as often as on real text
-  (37.5% of tokens; on its own free-running text 42.3%).
+- **forced** (new: `implementations/tiny_infer_forced.py`, `tests/test_tiny_infer_forced.py`, 10 tests): the same
+  200 windows, teacher-forced: the identical per-token work (one cached core step, then the output-layer decision)
+  but the next input is the next token of the text. Every decoder processes the SAME 22,400 token positions
+  (89,876 bytes), so tokens/s ratios are bytes/s ratios on identical bytes, and the tail of the two-level model
+  fires as often as on real text (37.5% of tokens; on its own free-running text 42.3%).
 
-Tokens/s, best / median of 15 rounds; bytes/s = bytes of the tokens the decoder generated (free) or of the common
-text (forced) per second, at the median:
+**Free-running (each decoder's own continuation).** bytes/s = UTF-8 bytes of the tokens the decoder generated per
+second:
 
-| Decoder | Engine | free tok/s best / median | free bytes/s (median) | forced tok/s best / median | forced bytes/s (median) | Quality label |
-|---|---|---|---|---|---|---|
-| Full softmax, dense core | reference | 3,348 / 3,007 | 12,650 | 3,094 / 2,820 | 11,314 | exact; 6.516 bits/token |
-| Full softmax | faster, int8 screen | 6,075 / 4,875 | 20,508 | 5,878 / 4,910 | 19,702 | exact (same tokens) |
-| Full softmax | faster, no screen | 4,468 / 4,022 | 16,918 | 4,233 / 3,837 | 15,393 | exact (same tokens) |
-| Two-level, exact greedy | reference | 4,492 / 3,856 | 16,034 | 4,509 / 4,046 | 16,236 | exact; 5.477 bits/token |
-| Two-level, exact greedy | faster, int8 screen | **8,650 / 6,810** | 28,313 | **8,718 / 7,127** | 28,594 | exact (same tokens) |
-| Two-level, exact greedy | faster, no screen | 7,236 / 5,967 | 24,811 | 7,084 / 6,239 | 25,032 | exact (same tokens) |
-| Two-level, tail at every token | reference | 2,714 / 2,478 | 10,303 | 2,536 / 2,362 | 9,476 | exact (same tokens) |
-| Two-level, tail at every token | faster, int8 screen | 5,856 / 4,697 | 19,528 | 5,265 / 4,617 | 18,526 | exact (same tokens) |
-| Two-level, head-only | reference | 9,607 / 8,218 | 34,087 | 10,681 / 7,206 | 28,912 | **APPROXIMATE** |
-| Two-level, head-only | faster | 20,856 / 13,947 | 57,848 | 20,324 / 14,188 | 56,929 | **APPROXIMATE** |
-| Post-hoc 64-candidate shortlist on the full-softmax model | reference | 11,567 / 8,214 | 33,895 | 10,036 / 7,639 | 30,649 | **NOT A DISTRIBUTION** |
-| Post-hoc shortlist | faster | 19,468 / 13,514 | 55,761 | 17,281 / 13,395 | 53,746 | **NOT A DISTRIBUTION** |
-| Count-only greedy (no network) | lookup | 2,241,758 / 1,841,647 | 7,064,606 | 644,484 / 595,358 | 2,388,768 | 32.7% top-1; order-4 tier 5.72 bits |
+| Decoder | Engine | Session 1 tok/s best / median | Session 2 tok/s best / median | bytes/s at the median, session 1 / 2 | Label |
+|---|---|---|---|---|---|
+| Full softmax, dense core | reference | 3,348 / 3,007 | 3,605 / 3,121 | 12,650 / 13,129 | exact; 6.516 bits/token |
+| Full softmax | faster, int8 screen | 6,075 / 4,875 | 6,987 / 6,033 | 20,508 / 25,377 | exact (same tokens) |
+| Full softmax | faster, no screen | 4,468 / 4,022 | 4,996 / 4,223 | 16,918 / 17,763 | exact (same tokens) |
+| Two-level, exact greedy | reference | 4,492 / 3,856 | 5,215 / 4,721 | 16,034 / 19,628 | exact; 5.477 bits/token |
+| **Two-level, exact greedy** | faster, int8 screen | 8,650 / 6,810 | 9,969 / 8,731 | 28,313 / 36,303 | exact (same tokens) |
+| Two-level, exact greedy | faster, no screen | 7,236 / 5,967 | 7,862 / 7,097 | 24,811 / 29,507 | exact (same tokens) |
+| Two-level, tail at every token | reference | 2,714 / 2,478 | 3,084 / 2,683 | 10,303 / 11,154 | exact (same tokens) |
+| Two-level, tail at every token | faster, int8 screen | 5,856 / 4,697 | 6,778 / 5,272 | 19,528 / 21,920 | exact (same tokens) |
+| Two-level, head-only | reference | 9,607 / 8,218 | 11,988 / 10,371 | 34,087 / 43,018 | **APPROXIMATE** |
+| Two-level, head-only | faster | 20,856 / 13,947 | 21,437 / 18,111 | 57,848 / 75,121 | **APPROXIMATE** |
+| Post-hoc 64-candidate shortlist on the full-softmax model | reference | 11,567 / 8,214 | 12,988 / 10,615 | 33,895 / 43,801 | **NOT A DISTRIBUTION** |
+| Post-hoc 64-candidate shortlist | faster | 19,468 / 13,514 | 22,374 / 18,776 | 55,761 / 77,473 | **NOT A DISTRIBUTION** |
+| Count-only greedy (no network) | lookup | 2,241,758 / 1,841,647 | 2,559,052 / 2,104,901 | 7,064,606 / 8,074,458 | no network; order-4 tier 5.72 bits |
 
-(The count-only timing is 8-35 ms per round including 200 Python calls; treat it as an order of magnitude. Its
-free-running text loops through cached contexts, hence 3× the forced rate.)
+**Teacher-forced over the same text (identical 22,400 positions, 89,876 bytes for every decoder):**
 
-Speed ratios against the full softmax of the same dense core, same engine on both sides
-(best/best, median/median, and the median [min, max] of the 15 per-round ratios):
+| Decoder | Engine | Session 1 tok/s best / median | Session 2 tok/s best / median | bytes/s at the median, session 1 / 2 | Label |
+|---|---|---|---|---|---|
+| Full softmax, dense core | reference | 3,094 / 2,820 | 3,573 / 3,265 | 11,314 / 13,102 | exact; top-1 24.7% here |
+| Full softmax | faster, int8 screen | 5,878 / 4,910 | 7,605 / 5,791 | 19,702 / 23,236 | exact (same decisions) |
+| Full softmax | faster, no screen | 4,233 / 3,837 | 4,753 / 4,419 | 15,393 / 17,731 | exact (same decisions) |
+| Two-level, exact greedy | reference | 4,509 / 4,046 | 5,897 / 4,872 | 16,236 / 19,550 | exact; top-1 35.3% here |
+| **Two-level, exact greedy** | faster, int8 screen | 8,718 / 7,127 | 11,332 / 9,167 | 28,594 / 36,780 | exact (same decisions) |
+| Two-level, exact greedy | faster, no screen | 7,084 / 6,239 | 8,647 / 7,385 | 25,032 / 29,629 | exact (same decisions) |
+| Two-level, tail at every token | reference | 2,536 / 2,362 | 3,126 / 2,748 | 9,476 / 11,027 | exact (same decisions) |
+| Two-level, tail at every token | faster, int8 screen | 5,265 / 4,617 | 6,322 / 5,261 | 18,526 / 21,110 | exact (same decisions) |
+| Two-level, head-only | reference | 10,681 / 7,206 | 11,648 / 9,398 | 28,912 / 37,709 | **APPROXIMATE** (99.8% of exact decisions) |
+| Two-level, head-only | faster | 20,324 / 14,188 | 22,140 / 17,222 | 56,929 / 69,101 | **APPROXIMATE** |
+| Post-hoc 64-candidate shortlist on the full-softmax model | reference | 10,036 / 7,639 | 12,021 / 9,357 | 30,649 / 37,545 | **NOT A DISTRIBUTION** (91.1% of full-softmax decisions) |
+| Post-hoc 64-candidate shortlist | faster | 17,281 / 13,395 | 25,857 / 16,037 | 53,746 / 64,347 | **NOT A DISTRIBUTION** |
+| Count-only greedy (no network) | lookup | 644,484 / 595,358 | 716,340 / 611,176 | 2,388,768 / 2,452,234 | no network; top-1 32.7% here |
 
-| Ratio | free: best | median | per round | forced (same text): best | median | per round |
-|---|---|---|---|---|---|---|
-| two-level exact / full softmax, reference engine | 1.34 | 1.28 | 1.34 [1.15, 1.53] | 1.46 | 1.43 | 1.41 [1.24, 1.67] |
-| two-level exact / full softmax, faster engine, int8 screen on both | 1.42 | 1.40 | 1.42 [1.12, 1.79] | 1.48 | 1.45 | 1.41 [1.07, 1.82] |
-| two-level exact / full softmax, faster engine, no screen | 1.62 | 1.48 | 1.52 [1.09, 1.82] | 1.67 | 1.63 | 1.63 [1.26, 1.89] |
-| two-level head-only (approx.) / full softmax, reference | 2.87 | 2.73 | 2.83 [2.35, 3.19] | 3.45 | 2.56 | 2.57 [2.29, 3.71] |
-| two-level head-only (approx.) / full softmax, faster, int8 screen | 3.43 | 2.86 | 2.94 [2.08, 4.31] | 3.46 | 2.89 | 2.92 [1.85, 4.14] |
-| post-hoc shortlist (no distribution) / full softmax, reference | 3.46 | 2.73 | 2.72 [2.35, 3.82] | 3.24 | 2.71 | 2.70 [2.38, 3.63] |
-| post-hoc shortlist (no distribution) / full softmax, faster, int8 | 3.20 | 2.77 | 2.84 [2.03, 4.24] | 2.94 | 2.73 | 2.74 [2.13, 3.20] |
-| two-level exact / the same model with the tail at every token, reference | 1.65 | 1.56 | 1.56 [1.33, 1.91] | 1.78 | 1.71 | 1.76 [1.41, 1.95] |
-| faster engine / reference engine, full softmax (int8 screen) | 1.81 | 1.62 | 1.71 [1.32, 1.97] | 1.90 | 1.74 | 1.78 [1.52, 2.13] |
-| faster engine / reference engine, two-level exact | 1.93 | 1.77 | 1.81 [1.38, 2.24] | 1.93 | 1.76 | 1.73 [1.54, 2.44] |
-| int8 screen / no screen, full softmax | 1.36 | 1.21 | 1.27 [0.89, 1.55] | 1.39 | 1.28 | 1.29 [1.18, 1.65] |
+(The count-only timing is 8-40 ms per round including 200 Python calls: an order of magnitude, not a precise
+figure. Its free-running text loops through cached contexts, hence 3× the forced rate.)
 
-In bytes/s of each decoder's own continuation the free ratios are 1-3% lower (the two-level model's greedy text is
-4.16 bytes/token, the full-softmax model's 4.21): 1.27, 1.38, 1.47 for the three exact rows.
+**Speed ratios, same engine on both sides** (each cell: best/best, median/median, and the median [min, max] of the
+15 per-round ratios):
 
-Checks made in the same run (hardware-independent): the faster engine emits the same tokens as the reference
-engine for every decoder in both protocols (8 of 8 comparisons, with and without the int8 screen); two-level exact
-= the same model with the tail at every token; head-only reproduces 73% of the 112-token free continuations of exact
-greedy (first difference after 92 tokens on average) and 99.8% of the teacher-forced decisions; the post-hoc
-shortlist reproduces 2% of the full-softmax model's free continuations (first difference after 13 tokens) and
-91.1% of its teacher-forced decisions (91.5% over the first 40 k test tokens; top-1 26.7% against 26.2%).
-Top-1 accuracy on the 22,400 forced positions: full softmax 24.7%, two-level 35.3%, post-hoc shortlist 25.3%,
-counts alone 32.7%.
+| Ratio | free, session 1 | free, session 2 | forced, session 1 | forced, session 2 |
+|---|---|---|---|---|
+| two-level exact / full softmax, reference engine | 1.34 / 1.28 / 1.34 [1.15, 1.53] | 1.45 / 1.51 / 1.45 [1.31, 1.65] | 1.46 / 1.43 / 1.41 [1.24, 1.67] | 1.65 / 1.49 / 1.55 [1.22, 1.71] |
+| two-level exact / full softmax, faster engine, int8 screen on both | 1.42 / 1.40 / 1.42 [1.12, 1.79] | 1.43 / 1.45 / 1.44 [1.14, 1.84] | 1.48 / 1.45 / 1.41 [1.07, 1.82] | 1.49 / 1.58 / 1.52 [1.37, 1.86] |
+| two-level exact / full softmax, faster engine, no screen | 1.62 / 1.48 / 1.52 [1.09, 1.82] | 1.57 / 1.68 / 1.60 [1.34, 1.86] | 1.67 / 1.63 / 1.63 [1.26, 1.89] | 1.82 / 1.67 / 1.67 [1.52, 1.90] |
+| two-level head-only (APPROXIMATE) / full softmax, reference | 2.87 / 2.73 / 2.83 [2.35, 3.19] | 3.33 / 3.32 / 3.34 [2.11, 3.81] | 3.45 / 2.56 / 2.57 [2.29, 3.71] | 3.26 / 2.88 / 3.03 [2.23, 3.43] |
+| two-level head-only (APPROXIMATE) / full softmax, faster, int8 screen | 3.43 / 2.86 / 2.94 [2.08, 4.31] | 3.07 / 3.00 / 2.96 [2.12, 3.40] | 3.46 / 2.89 / 2.92 [1.85, 4.14] | 2.91 / 2.97 / 2.93 [2.11, 4.35] |
+| post-hoc shortlist (NOT A DISTRIBUTION) / full softmax, reference | 3.46 / 2.73 / 2.72 [2.35, 3.82] | 3.60 / 3.40 / 3.37 [2.54, 3.89] | 3.24 / 2.71 / 2.70 [2.38, 3.63] | 3.36 / 2.87 / 2.98 [2.19, 3.46] |
+| post-hoc shortlist (NOT A DISTRIBUTION) / full softmax, faster, int8 | 3.20 / 2.77 / 2.84 [2.03, 4.24] | 3.20 / 3.11 / 3.25 [2.12, 3.67] | 2.94 / 2.73 / 2.74 [2.13, 3.20] | 3.40 / 2.77 / 2.99 [2.08, 3.76] |
+| two-level exact / same model with the tail at every token, reference | 1.65 / 1.56 / 1.56 [1.33, 1.91] | 1.69 / 1.76 / 1.67 [1.48, 1.92] | 1.78 / 1.71 / 1.76 [1.41, 1.95] | 1.89 / 1.77 / 1.83 [1.31, 1.99] |
+| two-level exact / same model with the tail at every token, faster | 1.48 / 1.45 / 1.46 [0.96, 1.82] | 1.47 / 1.66 / 1.60 [1.32, 1.99] | 1.66 / 1.54 / 1.61 [1.08, 2.71] | 1.79 / 1.74 / 1.80 [1.22, 2.13] |
+| faster engine / reference engine, full softmax (int8 screen) | 1.81 / 1.62 / 1.71 [1.32, 1.97] | 1.94 / 1.93 / 1.83 [1.68, 2.12] | 1.90 / 1.74 / 1.78 [1.52, 2.13] | 2.13 / 1.77 / 1.86 [1.40, 2.14] |
+| faster engine / reference engine, two-level exact | 1.93 / 1.77 / 1.81 [1.38, 2.24] | 1.91 / 1.85 / 1.87 [1.68, 2.10] | 1.93 / 1.76 / 1.73 [1.54, 2.44] | 1.92 / 1.88 / 1.88 [1.56, 2.43] |
+| int8 screen / no screen, full softmax | 1.36 / 1.21 / 1.27 [0.89, 1.55] | 1.40 / 1.43 / 1.37 [1.17, 1.55] | 1.39 / 1.28 / 1.29 [1.18, 1.65] | 1.60 / 1.31 / 1.33 [1.09, 1.60] |
 
-Reading (replaces the mixed-process ratios of M17; first session, a repeat follows below when run):
+In bytes/s of each decoder's own continuation the free-running exact ratios are 1-3% lower than in tokens/s (the
+two-level model's greedy text is 4.16 bytes/token, the full-softmax model's 4.21): 1.27 / 1.49, 1.38 / 1.43 and
+1.47 / 1.66 (median/median, session 1 / session 2) for the three exact rows.
 
-1. **Exact decoding: the two-level model is 1.3-1.45× faster than the full softmax of the same dense core**, in
-   one process on one verified thread (median 1.28 free / 1.43 on the same text with the reference engine; 1.40 /
-   1.45 with the faster engine and the int8 screen on both sides; up to 1.48-1.63 when neither uses the screen,
-   because the screen helps the full softmax more). M17's "1.38×" was a ratio across processes and models, but its
-   size was about right; w1's same-container 1.45× is confirmed. **It is not 2×: no Level 1 for exact decoding.**
-2. **Head-only is 2.6-2.9× at the median (2.9-3.5× best-of-15) and it is approximate**; M17's 3.07× is at the
-   upper end of what the best rounds show and above every median. The post-hoc shortlist on the full-softmax model
-   is as fast (2.7-2.8×) and is not a distribution (M16's 3.4×: best-of-15 here 2.9-3.5×, median 2.7-2.8×).
-3. **"10,500 tok/s exact" is not reproduced.** Exact two-level decoding with the faster engine: 8,650 best,
-   6,810 median (free); 8,718 / 7,127 on the same text. In 8k-BPE tokens; × 4.005 bytes/token ÷ 4.545 gives
-   about 7,600 best / 6,000 median GPT-2-sized tokens/s. The full softmax with the same engine: 6,075 / 4,875.
-4. **Best-of-N flatters on this machine.** With nothing else running in the container, the 15 rounds of one decoder
-   still differ by 27-64% (max/min; other tenants of the host). Best/best ratios are 0.02-0.9 above median/median.
-   Medians and per-round ratios are what should be quoted.
-5. The faster engine's advantage over the reference engine on TRAINED weights is 1.6-1.8× at the median (1.8-1.9×
-   best) for full softmax and two-level exact; the int8 screen alone is worth 1.2-1.3× on the full softmax.
-6. The missing framing of the audit, measured: counts alone decode 70-270× faster than the two-level model
+Checks made in the same runs (hardware-independent, identical in both sessions): the faster engine emits the same
+tokens as the reference engine for every decoder in both protocols (8 of 8 comparisons each, with and without the
+int8 screen); two-level exact = the same model with the tail at every token; head-only reproduces 73% of the
+112-token free continuations of exact greedy (first difference after 92 tokens on average) and 99.8% of the
+teacher-forced decisions; the post-hoc shortlist reproduces 2% of the full-softmax model's free continuations
+(first difference after 13 tokens) and 91.1% of its teacher-forced decisions (91.5% over the first 40 k test
+tokens, where top-1 is 26.7% against 26.2% for the full softmax).
+
+Reading (this replaces the mixed-process ratios of M17):
+
+1. **Exact decoding: the two-level model is 1.3-1.6× faster than the full softmax of the same dense core**, in
+   one process on one verified thread: median/median 1.28 and 1.51 (free, the two sessions) and 1.43 and 1.49 (same
+   text) with the reference engine; 1.40, 1.45, 1.45, 1.58 with the faster engine and the int8 screen on both
+   sides; 1.48-1.68 when neither side uses the screen (the screen helps the full softmax more). M17's "1.38×" was
+   a ratio across processes and models, but its size was about right; w1's same-container 1.45× is confirmed.
+   **It is below 2× in every session, protocol and engine (largest best/best 1.82): no Level 1 for exact decoding.**
+2. **Head-only is 2.6-3.3× at the median and it is approximate** (free 2.73 / 3.32 reference, 2.86 / 3.00 faster;
+   same text 2.56 / 2.88 and 2.89 / 2.97). M17's 3.07× lies inside this range. The post-hoc shortlist on the
+   full-softmax model is as fast (2.7-3.4× at the median) and is not a distribution; M16's 3.4× is the upper end.
+3. **"10,000 tok/s exact" holds only for the best rounds of the better session.** Exact two-level decoding with
+   the faster engine: medians 6,810 and 8,731 tok/s (free), 7,127 and 9,167 (same text); best of 15 rounds 8,650
+   and 9,969 (free), 8,718 and 11,332 (same text). These are 8k-BPE tokens (4.005 bytes); in GPT-2-sized tokens
+   (4.545 bytes) the medians are 6,000-8,100 and the best 7,600-10,000. The full softmax with the same engine:
+   medians 4,875-6,033. Earlier "10,502 best of 5 / 9,672 median" (M20 item 3) is consistent with a good session
+   of this kind, not with a typical one.
+4. **Best-of-N flatters, and sessions differ.** With nothing else running in the container, the 15 rounds of one
+   decoder differ by a factor 1.2-2.1 (max/min; median over decoders 1.45-1.51; other tenants of the host), and
+   the same decoder's median moved by +4% to +39% between the two sessions. Ratios taken within a round are much
+   more stable than absolute rates, which is why the per-round ratios are given. Absolute tok/s from this container
+   should be quoted as medians with the session spread, never as a single best.
+5. The faster engine's advantage over the reference engine on TRAINED weights is 1.6-1.9× at the median for the
+   full softmax and for two-level exact; the int8 screen alone is worth 1.2-1.4× on the full softmax.
+6. The missing framing of the audit, measured: counts alone decode 60-270× faster than the two-level model
    (faster engine, exact) and score 0.13-0.25 bit worse on all tokens (0.20-0.26 on clean tokens, item 2).
 
 ## Item 4. Dolly prompt duplicates (M15 / M19, audit finding 7)
