@@ -60,6 +60,8 @@ for m in ("1M", "3M", "8M"):
 for f in sorted(glob.glob(os.path.join(R_, "p5_clean_*.json"))):
     c = ld(f)
     name = c["name"]
+    if name.startswith("pilot"):                 # step-1000 pilot checkpoints (re-scored only to confirm a dev-based choice)
+        continue
     suffix = c["checkpoint"][len(f"p5_{name}"):-3]
     q = ld(os.path.join(R_, f"p5_ts_{name}.json"))
     A, g = c["args"], c["groups"]
