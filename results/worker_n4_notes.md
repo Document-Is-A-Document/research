@@ -14,4 +14,19 @@ Setup line (clean data): `TinyStories CLEAN data identical to the reference` (pr
 - **Student.** `escape_lm.Head` unchanged in parameters and distribution (d=128, L=2, m=64, prior=1, context 128), trained for 40M tokens (4,882 steps of 64×128) with the optimiser/schedule of `06d`, seed 0. For the 29,364-token vocabulary the loss is computed with the vocabulary product only at positions whose target is outside the list (`implementations/n4_head.py::logp_fast`: same value and gradient as `Head.logp`, tested).
 - **Fair baseline: logit distillation** of the same teacher into the same student with the hard index: loss = (1−w)·CE + w·KL(teacher‖student) over {teacher top-32 tokens} + {rest}, for the exact two-level distribution (`n4_head.py::kd_loss`; with `kd_eps=0.01` the tail softmax is evaluated only where the teacher's top-32 tokens outside the list carry ≥ 1% mass).
 
-(Results, falsifier, caveats: below, filled in as runs finish.)
+## Interim numbers (06:35 UTC, 2026-12-22; final tables follow when the runs finish)
+
+- Teacher pass over the 50M-token index region: 10.4 core-hours (1,338 positions/s per single-thread process, 4 processes with a fifth job on the machine; 5,230 positions/s for one 4-thread process in the profile). Teacher bits/token on those positions 2.09–2.15; on the evaluation set, in student tokens with the students' scoring code: **0.516 bits/byte (all), 0.532 (strict)**, the same as worker p0's independent clean reference for the published 8M model (0.516 / 0.531).
+- First run, hard index over 50M tokens (`results/n4_run_H50.json`): **0.745 bits/byte all, 0.766 strict** (3.103 / 3.193 bits per token), true token in the list 91.3%, tail needed on 11.1% of positions.
+- Network-free check of the indexes on 200k held-out stream tokens ("count head": the two-level distribution with no network, 6 fitted scalars; bits/token; index bytes trimmed to 64 successors per context):
+
+| index over train[:N] | GB | count-head bits/token |
+|---|---|---|
+| hard 12.5M / 25M / 50M / 100M / 200M / 340M | 0.109 / 0.178 / 0.282 / 0.450 / 0.703 / 0.987 | 4.520 / 4.378 / 4.247 / 4.134 / 4.044 / 3.981 |
+| soft 50M, teacher only (top-16, p ≥ 0.003), unpruned | 1.700 | 4.144 |
+| soft 50M, 0.8 teacher + 0.2 actual token, entries with weight ≥ 0.05 | 0.621 | 4.109 |
+| soft 50M, same mix, pruned to the hard index's size (weights ≥ 0.1, 0.1, 0.5) | 0.272 | 4.142 |
+
+  So without a network the soft 50M index is worth a hard index of roughly 95–120M tokens (multiplier about 1.9–2.4); pruned to equal bytes it keeps 0.105 of the 0.138 bit. Whether this survives under the trained network is what the runs in progress measure (S50m, S50L, S50u against H50, H100, H200, H340).
+
+(Results, falsifier, caveats: filled in as runs finish.)
