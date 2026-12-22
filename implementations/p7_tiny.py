@@ -1,0 +1,166 @@
+"""The tiny two-level model in the compacted GPT-2 tokenisation, and its incremental draft engine (task p7).
+
+load_stream / cached_index / make_model : data and model for experiments/p7b_tiny_gpt2c.py (model = escape_lm.Head, unchanged)
+draft_run (numba)                        : exact greedy continuation of the two-level model from a KV cache that is kept
+                                           between calls (the same decision rule as tiny_infer.generate_escape)
+TinyDrafter                              : stateful wrapper used by the replay and by the real speculative loop. Its
+                                           draft is a pure function of the context (SEP + prompt + tokens so far): the
+                                           window always starts at the story start, so replay and loop see the same drafts.
+"""
+import os
+import numpy as np
+from numba import njit
+import tiny_infer as ti
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOK = os.path.join(ROOT, "data", "tok")
+
+
+def load_stream(which, VT, lo=0, hi=None):
+    """compact GPT-2 stream (06h) cut to the VT most frequent ids (rarer ids -> UNK = 1); uint16."""
+    a = np.load(os.path.join(TOK, f"ts_gpt2c_{which}.npy"), mmap_mode="r")
+    a = np.array(a[lo:hi])
+    a[a >= VT] = 1
+    return a
+
+
+def cached_index(n_index, VT):
+    """escape_lm.build_index over the first n_index tokens of the tiny-id train stream, cached in data/idx/."""
+    from escape_lm import build_index
+    p = os.path.join(ROOT, "data", "idx", f"ts_gpt2c{VT}_succ4_{n_index}.npz")
+    if os.path.exists(p):
+        z = np.load(p)
+        return [z[f"a{i}"] for i in range(len(z.files))]
+    IDX = build_index(load_stream("train", VT, 0, n_index), VT)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    np.savez(p, **{f"a{i}": a for i, a in enumerate(IDX)})
+    return IDX
+
+
+def make_model(VT, d, L, T, m, IDX, prior=True):
+    from escape_lm import Head
+    return Head(VT, d, L, T, m, IDX, 0, prior)
+
+
+@njit(cache=True)
+def _pick(toks, t, h, m, tail_mode, emb, esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls,
+          stamp, sid, cand, feat, lev):
+    """greedy token of the two-level model after position t (hidden state h).
+    tail_mode 0: exact (the full-vocabulary tail only when a tail token could win); 2: head only.
+    returns (token, log-probability of the best HEAD candidate, second-best head candidate, 1 if the tail was computed)."""
+    ti._cands(toks, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, sid, cand, feat, lev)
+    best, bv = cand[0], np.float32(-1e30)
+    sec, sv = cand[0], np.float32(-1e30)
+    e = np.dot(esc_w, h) + esc_b
+    mx = e
+    vals = np.empty(m, dtype=np.float32)
+    for i in range(m):
+        v = np.dot(emb[cand[i]], h) + a * feat[i] + off[lev[i]]
+        vals[i] = v
+        if v > bv:
+            sec, sv = best, bv
+            bv, best = v, cand[i]
+        elif v > sv:
+            sv, sec = v, cand[i]
+        if v > mx:
+            mx = v
+    s = np.exp(e - mx)
+    for i in range(m):
+        s += np.exp(vals[i] - mx)
+    lp = bv - mx - np.log(s)
+    tail = 0
+    if e > bv and tail_mode == 0:
+        tail = 1
+        z = np.dot(emb, h)
+        for i in range(m):
+            z[cand[i]] = np.float32(-1e30)
+        tb = np.argmax(z)
+        zmax = z[tb]
+        lse = zmax + np.log(np.exp(z - zmax).sum())
+        if e + zmax - lse > bv:
+            best = tb
+    return best, lp, sec, tail
+
+
+@njit(cache=True)
+def draft_run(toks, n_ctx, n_cached, k, m, tail_mode, stop_tok,
+              emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, heads,
+              esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls,
+              Kc, Vc, stamp, sidc, cand, feat, lev, conf, second):
+    """toks[:n_ctx] is the context; the KV cache holds positions < n_cached (n_cached < n_ctx). Writes the greedy
+    continuation to toks[n_ctx : n_ctx + w] (w <= k; stops after stop_tok or at the end of the position table) and
+    returns (w, number of tail evaluations). Afterwards the cache holds positions < n_ctx + w - 1."""
+    T = pos.shape[0]
+    h = np.zeros(emb.shape[1], dtype=np.float32)
+    for t in range(n_cached, n_ctx):
+        h = ti.step(toks, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
+    w = 0
+    tails = 0
+    for j in range(k):
+        t = n_ctx - 1 + j
+        if t >= T or t + 1 >= toks.shape[0]:
+            break
+        if j > 0:
+            h = ti.step(toks, t, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, Kc, Vc, heads)
+        sidc[0] += 1
+        best, lp, sec, tl = _pick(toks, t, h, m, tail_mode, emb, esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4,
+                                  uni, uls, stamp, sidc[0], cand, feat, lev)
+        toks[t + 1] = best
+        conf[j] = lp; second[j] = sec
+        tails += tl
+        w += 1
+        if best == stop_tok:
+            break
+    return w, tails
+
+
+class TinyDrafter:
+    """Incremental greedy drafter. Token ids in and out are COMPACT ids; internally ids >= VT are UNK (1)."""
+
+    def __init__(self, state, IDX, m, tail_mode=0, max_len=512):
+        self.W, self.heads, self.ew, self.eb, self.a, self.off = ti.load_escape(state)
+        self.IDX, self.m, self.tail_mode = IDX, int(m), int(tail_mode)
+        emb, pos = self.W[0], self.W[1]
+        self.VT, self.T = emb.shape[0], pos.shape[0]
+        L, d = self.W[4].shape[0], emb.shape[1]
+        self.Kc = np.zeros((L, self.heads, self.T, d // self.heads), dtype=np.float32)
+        self.Vc = np.zeros_like(self.Kc)
+        self.stamp = np.full(self.VT, -1, dtype=np.int64)
+        self.sidc = np.zeros(1, dtype=np.int64)
+        self.cand = np.zeros(self.m, dtype=np.int64); self.feat = np.zeros(self.m, dtype=np.float32); self.lev = np.zeros(self.m, dtype=np.int64)
+        self.conf = np.zeros(max_len, dtype=np.float32); self.second = np.zeros(max_len, dtype=np.int64)
+        self.toks = np.zeros(self.T + 1, dtype=np.int64)
+        self.n = self.n_cached = 0
+        self.tail_evals = self.steps = 0
+
+    def reset(self, prompt_c):
+        """start a story: context = SEP + prompt (compact ids)."""
+        p = np.asarray(prompt_c, dtype=np.int64)
+        self.toks[:] = 0
+        self.toks[1:1 + len(p)] = np.where(p < self.VT, p, 1)
+        self.n, self.n_cached = 1 + len(p), 0
+
+    def draft(self, k):
+        """greedy continuation of the current context, <= k tokens (stops after SEP = 0). Returns (tokens, log-prob of each
+        token in the head softmax, second-best head candidate at each step)."""
+        nc = min(self.n_cached, self.n - 1)
+        w, tails = draft_run(self.toks, self.n, nc, int(k), self.m, self.tail_mode, 0, *self.W, self.heads,
+                             self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
+                             self.cand, self.feat, self.lev, self.conf, self.second)
+        self.steps += (self.n - nc) + max(0, w - 1); self.tail_evals += tails
+        self.n_cached = self.n + max(w, 1) - 1
+        return self.toks[self.n:self.n + w].copy(), self.conf[:w].copy(), self.second[:w].copy()
+
+    def accept(self, new_c):
+        """append the tokens the target actually emitted (compact ids); keeps the part of the cache that is still valid."""
+        new = np.asarray(new_c, dtype=np.int64)
+        new = np.where(new < self.VT, new, 1)
+        j = 0
+        while j < len(new) and self.n + j < self.n_cached and self.toks[self.n + j] == new[j]:
+            j += 1
+        valid = min(self.n_cached, self.n + j)
+        room = len(self.toks) - self.n
+        new = new[:room]
+        self.toks[self.n:self.n + len(new)] = new
+        self.n += len(new)
+        self.n_cached = min(valid, self.n)
