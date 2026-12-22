@@ -4,8 +4,13 @@
  "model": "SmolLM2-135M-Instruct",
  "docs": 300,
  "answer_tokens": 29757,
- "store_tokens": 931245,
+ "store_tokens": 930190,
+ "store_tokens_full": 931245,
+ "store_docs": 7704,
+ "store_docs_full": 7712,
+ "prompts_with_identical_store_prompt": 7,
+ "note": "agreement summaries below are over ALL prompts of the split; 10d reports on the prompts without an identical store prompt",
  "depth": 16,
- "index_seconds": 3.451961040496826,
- "seconds": 5.5265398025512695
+ "index_seconds": 8.43515658378601,
+ "seconds": 13.829273223876953
 }

@@ -17,6 +17,8 @@ of a drafted token that still matters (all earlier drafted tokens were accepted)
   python experiments/10b_train_head.py <tag> [key=value ...]
 keys: model kind d_model n_heads mlp_hidden feats(final|pen|both) share_in window depth nq epochs bs lr wd
       w_reg soft kneg nfreq max_docs seed threads eval_docs eval_depth detach ridge
+      drop_test_twins (default 1: store prompts that are token-identical to a test prompt are not trained on; the
+      heads t576, b256, mlp576 and t576all were trained before this option existed, i.e. WITH those 8 prompts)
       sources: "store" (default: the answer positions of the store prompts, ~0.77M positions), or e.g.
                "store_all+store_human" (10a extra splits: also the target's states on the prompt text and on the human
                answers, teacher-forced; labels are always the target's own argmax)
@@ -34,7 +36,7 @@ from draft_head import DraftHead, save_head  # noqa: E402
 A = dict(model="SmolLM2-135M-Instruct", kind="tf", d_model=576, n_heads=9, mlp_hidden=1536, feats="final", share_in=1,
          window=0, depth=4, nq=32, epochs=6, bs=16, lr=1e-3, wd=0.05, w_reg=1.0, soft=0.5, kneg=8, nfreq=2048,
          max_docs=0, seed=0, threads=4, eval_docs=100, eval_depth=8, detach=1, n_val=300, max_minutes=0.0, ridge=1,
-         ridge_lambda=10.0, sources="store")
+         ridge_lambda=10.0, sources="store", drop_test_twins=1)
 tag = sys.argv[1]
 for kv in sys.argv[2:]:
     k, v = kv.split("=")
@@ -77,6 +79,15 @@ VAL = SRC[src_names.index("store")] if "store" in src_names else Src("store", in
 ndoc = len(VAL.npos)
 perm = np.random.default_rng(0).permutation(ndoc)                       # fixed split, shared with the replay
 val_ids, train_ids = np.sort(perm[-A["n_val"]:]), np.sort(perm[:-A["n_val"]])
+if A["drop_test_twins"]:
+    # correction from the parent's audit: a few store prompts are token-identical to test prompts; never train on them
+    import gzip
+    Gz = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
+    tk = {tuple(x["prompt"]) for x in Gz["test"]}
+    twin_ids = [j for j, x in enumerate(Gz["store"]) if tuple(x["prompt"]) in tk]
+    train_ids = np.array([j for j in train_ids if j not in set(twin_ids)])
+    print("store prompts identical to a test prompt, removed from training:", len(twin_ids), flush=True)
+    del Gz
 if A["max_docs"]:                                                       # random subset (the store is ordered by prompt length)
     train_ids = np.sort(np.random.default_rng(100 + A["seed"]).choice(train_ids, A["max_docs"], replace=False))
 json.dump({"val_docs": val_ids.tolist(), "n_store_docs": int(ndoc)}, open(os.path.join(D, "heldout_split.json"), "w"))
@@ -245,7 +256,8 @@ total = steps_per_epoch * A["epochs"]
 warm = min(200, total // 10)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + np.cos(np.pi * min(1.0, s / total))) + 0.0)
 rng = np.random.default_rng(A["seed"])
-R = {"tag": tag, "args": A, "params": head.n_params(), "mult_adds": head.mult_adds_per_drafted_token(),
+R = {"tag": tag, "args": A, "store_prompts_identical_to_a_test_prompt_removed": int(len(twin_ids)) if A["drop_test_twins"] else 0,
+     "params": head.n_params(), "mult_adds": head.mult_adds_per_drafted_token(),
      "train_docs": int(len(train_docs)), "train_positions": int(n_train_pos), "val_docs": int(len(val_docs)),
      "machine": "cloud CPU child container, not target hardware", "log": [], "evals": []}
 ev = evaluate(eval_sel, A["eval_depth"])

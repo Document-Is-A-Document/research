@@ -12,8 +12,14 @@ A drafted token only matters while all earlier drafted tokens were accepted, so 
 determine exactly what any chain or tree draft of the head would have had accepted (see 10d_policies.py).
 
   python experiments/10c_replay.py <head tag> <split: test|val> [model] [depth] [free-running chains: 1|0]
-split val = the 300 held-out store prompts (suffix store built WITHOUT them); test = the 300 test prompts
-(suffix store = all 7,712 store prompts, as in M15).
+split val = the 300 held-out store prompts (suffix store built WITHOUT them); test = the 300 test prompts.
+
+De-duplication (correction from the parent session's audit, verified here): 7 of the 300 test prompts of the 135M
+file (6 of the 360M file) have a token-identical prompt in the store, with the identical answer.  The suffix store
+used for the head-side material and the default index drafts therefore EXCLUDES every store entry whose prompt
+equals a prompt of the evaluated split (test: 8 store entries; val: the training-part entries equal to a held-out
+prompt), and `has_twin` marks the evaluated prompts that had such an entry (10d reports on the others).  The drafts
+of the original, full store (M15's protocol) are kept beside as stF_* so that M15 can still be reproduced.
 A tag of the form <head>@sl<N> restricts the head's own choices to the N most frequent answer tokens of the store
 plus the tokens of the prompt (the cheap output stage of 10g); the true token's logit and the index candidates'
 logits stay exact, as in the real loop.
@@ -49,23 +55,38 @@ if tag != "none":
 
 hold = json.load(open(os.path.join(D, "heldout_split.json")))
 val_docs = hold["val_docs"]
+pkey = lambda dd: tuple(dd["prompt"])
 if split == "test":
-    docs = G["test"]; doc_ids = list(range(len(docs))); store_docs = G["store"]; fsplit = "test"
+    docs = G["test"]; doc_ids = list(range(len(docs))); store_full = G["store"]; fsplit = "test"
 else:
     vs = set(val_docs)
     docs = [G["store"][j] for j in val_docs]; doc_ids = list(val_docs); fsplit = "store"
-    store_docs = [d for j, d in enumerate(G["store"]) if j not in vs]
-seq = []
-for dd in store_docs:
-    seq += dd["prompt"][-TAIL:] + dd["gen"] + [SEP]
-S_self = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=MAX_N)
-print(tag, split, "docs", len(docs), "store docs", len(store_docs), "store tokens", len(seq), flush=True)
+    store_full = [d for j, d in enumerate(G["store"]) if j not in vs]
+eval_keys = {pkey(d) for d in docs}
+full_keys = {pkey(d) for d in store_full}
+store_docs = [d for d in store_full if pkey(d) not in eval_keys]          # de-duplicated store
+has_twin = np.array([pkey(d) in full_keys for d in docs])
+
+
+def build_store(dl):
+    sq = []
+    for dd in dl:
+        sq += dd["prompt"][-TAIL:] + dd["gen"] + [SEP]
+    return SuffixStore(np.asarray(sq, dtype=np.int64), SEP, max_n=MAX_N), len(sq)
+
+
+S_self, n_seq = build_store(store_docs)
+S_full, n_seq_full = build_store(store_full)
+seq = [0] * n_seq
+print(tag, split, "docs", len(docs), "with an identical prompt in the store:", int(has_twin.sum()), "store docs", len(store_docs), "of", len(store_full),
+      "store tokens", n_seq, "of", n_seq_full, flush=True)
 
 Ts = np.array([len(d["gen"]) for d in docs]); off = np.concatenate([[0], np.cumsum(Ts)]); NT = int(off[-1])
 y = np.concatenate([np.asarray(d["gen"], np.int32) for d in docs])
 ctx_n = np.zeros(NT, np.int16); ctx_draft = np.full((NT, KI), -1, np.int32)
 st_n = np.zeros(NT, np.int16); st_cnt = np.zeros(NT, np.int32); st_agree = np.zeros(NT, np.float32)
 st_draft = np.full((NT, KI), -1, np.int32)
+stF_n = np.zeros(NT, np.int16); stF_draft = np.full((NT, KI), -1, np.int32)      # original full store (M15 protocol)
 t0 = time.time()
 for di, d in enumerate(docs):
     p, g = d["prompt"], d["gen"]
@@ -77,11 +98,17 @@ for di, d in enumerate(docs):
         ctx_n[a] = n if len(dr) else 0; ctx_draft[a, :len(dr)] = dr
         dr, n, c, ag = S_self.draft(full[max(0, len(p) + t - MAX_N):len(p) + t], KI)
         st_n[a] = n if len(dr) else 0; st_cnt[a] = c; st_agree[a] = ag; st_draft[a, :len(dr)] = dr
+        dr, n, c, ag = S_full.draft(full[max(0, len(p) + t - MAX_N):len(p) + t], KI)
+        stF_n[a] = n if len(dr) else 0; stF_draft[a, :len(dr)] = dr
         cs.extend([g[t]])
 print("index drafts", round(time.time() - t0), "s", flush=True)
 out = dict(off=off, y=y, ctx_n=ctx_n, ctx_draft=ctx_draft, st_n=st_n, st_cnt=st_cnt, st_agree=st_agree, st_draft=st_draft,
+           stF_n=stF_n, stF_draft=stF_draft, has_twin=has_twin,
            doc_ids=np.asarray(doc_ids), prompt_len=np.array([len(d["prompt"]) for d in docs]))
-summ = {"tag": tag, "split": split, "model": name, "docs": len(docs), "answer_tokens": NT, "store_tokens": len(seq),
+summ = {"tag": tag, "split": split, "model": name, "docs": len(docs), "answer_tokens": NT, "store_tokens": n_seq,
+        "store_tokens_full": n_seq_full, "store_docs": len(store_docs), "store_docs_full": len(store_full),
+        "prompts_with_identical_store_prompt": int(has_twin.sum()),
+        "note": "agreement summaries below are over ALL prompts of the split; 10d reports on the prompts without an identical store prompt",
         "depth": K, "index_seconds": time.time() - t0}
 
 if head is not None:

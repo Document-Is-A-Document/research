@@ -17,6 +17,12 @@ Drafters
                the 03b index chain as one more branch
 Selection uses split val only (300 held-out store prompts); split test is evaluated once with the chosen settings.
 
+De-duplication (see 10c): the default protocol uses the suffix store WITHOUT the entries whose prompt equals an
+evaluated prompt, and reports on the evaluated prompts that had no such entry (test: 293 of 300 for the 135M
+target; the heads trained before the correction arrived had those entries in their training set).  The same
+numbers on all 300 test prompts, and the index drafts with the original full store (M15's protocol, reproduced
+to the pass), are written under "all_test_prompts" and "m15_check".
+
   python experiments/10d_policies.py <head tag> [model] [light]
 light: only the head-alone chains and the per-depth agreement (for head variants replayed at a smaller depth)
 Out: results/exp10d_policies_<model>_<tag>.json
@@ -36,8 +42,28 @@ NODES = (8, 16, 32, 64)
 
 
 class Rep:
-    def __init__(self, split):
+    def __init__(self, split, keep="notwin", full_store=False):
+        """keep: "notwin" = only the prompts without a token-identical prompt in the store (default), "all" = every prompt.
+        full_store: suffix-store drafts of the original store that still contains those entries (index policies only)."""
         z = dict(np.load(os.path.join(D, f"replay_{tag}_{split}.npz")))
+        nd0 = len(z["off"]) - 1
+        twin = z["has_twin"] if "has_twin" in z else np.zeros(nd0, bool)
+        if full_store:
+            z["st_n"], z["st_draft"] = z["stF_n"], z["stF_draft"]
+        keepdoc = ~twin if keep == "notwin" else np.ones(nd0, bool)
+        Ts0 = np.diff(z["off"])
+        pm = np.repeat(keepdoc, Ts0)
+        NT0 = int(z["off"][-1])
+        for k_, v in list(z.items()):
+            if k_ == "off":
+                continue
+            if v.shape[:1] == (NT0,):
+                z[k_] = v[pm]
+            elif v.shape[:1] == (nd0,):
+                z[k_] = v[keepdoc]
+        z["off"] = np.concatenate([[0], np.cumsum(Ts0[keepdoc])])
+        self.doc_index = np.nonzero(keepdoc)[0]                  # index of each kept prompt in the split
+        self.n_twin = int(twin.sum()); self.full_store = full_store
         self.__dict__.update(z)
         self.split = split
         self.NT = len(self.y); self.nd = len(self.off) - 1
@@ -259,20 +285,28 @@ def tune_boosts(R, k=16, sweeps=2):
 if __name__ == "__main__":
     t0 = time.time()
     val, test = Rep("val"), Rep("test")
-    OUT = {"tag": tag, "model": name, "note": "token / pass counts only, hardware-independent; selection on the 300 held-out store prompts, test used once",
-           "test_tokens": int(test.NT), "val_tokens": int(val.NT)}
+    OUT = {"tag": tag, "model": name,
+           "note": "token / pass counts only, hardware-independent; selection on the held-out store prompts, test used once; "
+                   "default protocol: de-duplicated suffix store, prompts without an identical store prompt",
+           "test_prompts": int(test.nd), "test_prompts_dropped_identical_store_prompt": test.n_twin, "test_tokens": int(test.NT),
+           "val_prompts": int(val.nd), "val_prompts_dropped_identical_store_prompt": val.n_twin, "val_tokens": int(val.NT)}
 
-    # 1. index drafts alone (reproduces M15 on test)
+    # 1. index drafts alone
     OUT["index"] = {}
     for nm, kw in (("context", dict(use_st=False)), ("self", dict(use_ctx=False)), ("self+context", {})):
         OUT["index"][nm] = {str(k): test.dynamics(*index_policy(test, k, **kw)[:3]) for k in KS}
+    # M15 reproduction: all 300 prompts, original full store; then the effect of the de-duplication
     ref = json.load(open(os.path.join(ROOT, "results", f"exp03b_replay_{name}.json")))
-    OUT["m15_check"] = {"this_replay_k16": OUT["index"]["self+context"]["16"]["tokens_per_pass"],
-                        "exp03b_k16": ref["sources"]["self+context"]["16"]["speed_ratio_alpha0"],
-                        "this_passes_k16": OUT["index"]["self+context"]["16"]["passes"], "exp03b_passes_k16": ref["sources"]["self+context"]["16"]["passes"],
-                        "this_replay_k4": OUT["index"]["self+context"]["4"]["tokens_per_pass"], "exp03b_k4": ref["sources"]["self+context"]["4"]["speed_ratio_alpha0"],
-                        "context_k16": OUT["index"]["context"]["16"]["tokens_per_pass"], "exp03b_context_k16": ref["sources"]["context"]["16"]["speed_ratio_alpha0"],
-                        "self_k16": OUT["index"]["self"]["16"]["tokens_per_pass"], "exp03b_self_k16": ref["sources"]["self"]["16"]["speed_ratio_alpha0"]}
+    tF, tA = Rep("test", keep="all", full_store=True), Rep("test", keep="all")
+    dF = {k: tF.dynamics(*index_policy(tF, k)[:3]) for k in (4, 16)}
+    OUT["m15_check"] = {"all_prompts_full_store_k16": dF[16]["tokens_per_pass"], "exp03b_k16": ref["sources"]["self+context"]["16"]["speed_ratio_alpha0"],
+                        "all_prompts_full_store_passes_k16": dF[16]["passes"], "exp03b_passes_k16": ref["sources"]["self+context"]["16"]["passes"],
+                        "all_prompts_full_store_k4": dF[4]["tokens_per_pass"], "exp03b_k4": ref["sources"]["self+context"]["4"]["speed_ratio_alpha0"],
+                        "all_prompts_dedup_store_k16": tA.dynamics(*index_policy(tA, 16)[:3])["tokens_per_pass"],
+                        "prompts_without_twin_dedup_store_k16": OUT["index"]["self+context"]["16"]["tokens_per_pass"],
+                        "all_prompts_dedup_store_self_only_k16": tA.dynamics(*index_policy(tA, 16, use_ctx=False)[:3])["tokens_per_pass"],
+                        "all_prompts_full_store_self_only_k16": tF.dynamics(*index_policy(tF, 16, use_ctx=False)[:3])["tokens_per_pass"],
+                        "exp03b_self_k16": ref["sources"]["self"]["16"]["speed_ratio_alpha0"]}
     print("M15 check", OUT["m15_check"], flush=True)
 
     if test.has_head:
@@ -355,7 +389,7 @@ if __name__ == "__main__":
         # by category for the main configurations
         import gzip
         G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
-        cats = [d["category"] for d in G["test"]]
+        cats = [G["test"][i]["category"] for i in test.doc_index]
 
         def by_cat(pol):
             L, dr, hs = pol
@@ -373,6 +407,21 @@ if __name__ == "__main__":
             return res
         OUT["by_category_k16"] = {"index": by_cat(index_policy(test, 16)[:3]), "head": by_cat(head_policy(test, 16)),
                                   "fused": by_cat(fused_policy(test, 16, Bc, Bs))}
+        # the same settings on ALL test prompts (including those with an identical prompt in the store / in the
+        # training set of heads trained before the correction), de-duplicated store
+        frA = fused_rank(tA, Bc, Bs); rkA = np.where(tA.valid, np.minimum(tA.rank, 99), 99)
+        AP = {"prompts": int(tA.nd), "tokens": int(tA.NT), "index": {str(k): tA.dynamics(*index_policy(tA, k)[:3]) for k in KS},
+              "head": {str(k): tA.dynamics(*head_policy(tA, k)) for k in KS},
+              "fused": {str(k): tA.dynamics(*fused_policy(tA, k, Bc, Bs)) for k in KS}, "trees": {}}
+        for N in NODES:
+            e = OUT["trees"][str(N)]
+            tr = set(tuple(p) for p in e["head_tree_nodes"]); tf = set(tuple(p) for p in e["fused_tree_nodes"])
+            L, n, hs = tree_policy(tA, frA, tf)
+            Li, di, _, _ = index_policy(tA, 16)
+            first = tA.t == 0
+            AP["trees"][str(N)] = {"head": tA.dynamics(*tree_policy(tA, rkA, tr)), "head+index_chain16": tA.dynamics(*tree_policy(tA, rkA, tr, idx_k=16)),
+                                   "fused": tA.dynamics(np.where(first, Li, L), np.where(first, di, n), hs)}
+        OUT["all_test_prompts"] = AP
         # uniform table of every policy on both splits (for the cost model of 10h: choose on val, report test)
         POL = {}
 

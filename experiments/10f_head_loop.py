@@ -37,8 +37,12 @@ torch.set_num_threads(threads)
 D = os.path.join(ROOT, "data", "p10", name)
 G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
 SEP, TAIL, MAX_N, EOS, MAX_NEW = G["vocab"] + 7, 16, 16, G["eos"], G["max_new"]
+# de-duplicated suffix store: no entry whose prompt is token-identical to a test prompt (see 10c)
+test_keys = {tuple(d["prompt"]) for d in G["test"]}
+store_keys = {tuple(d["prompt"]) for d in G["store"]}
+store_docs = [d for d in G["store"] if tuple(d["prompt"]) not in test_keys]
 seq = []
-for d in G["store"]:
+for d in store_docs:
     seq += d["prompt"][-TAIL:] + d["gen"] + [SEP]
 store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=MAX_N)
 model = AutoModelForCausalLM.from_pretrained(os.path.join(ROOT, "models", name), dtype=torch.float32).eval()
@@ -48,7 +52,7 @@ SL = int(tag.split("@sl")[1]) if "@sl" in tag else 0        # "<head>@sl4096": t
 shortlist = None
 if SL:
     fq = np.zeros(G["vocab"], np.int64)
-    for d in G["store"]:
+    for d in store_docs:
         np.add.at(fq, d["gen"], 1)
     shortlist = torch.from_numpy(np.sort(np.argsort(-fq)[:SL]).copy())
 feat_names = ck["extra"]["feat_names"]
@@ -71,7 +75,7 @@ pol = importlib.util.module_from_spec(spec); spec.loader.exec_module(pol)
 PJ = json.load(open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{rtag}.json")))
 Bc, Bs = pol.table(PJ["fused"]["bias_context"]), pol.table(PJ["fused"]["bias_store"])
 n_sw = PJ["switch"][str(K)]["n_chosen_on_val"] if str(K) in PJ["switch"] else PJ["switch"]["16"]["n_chosen_on_val"]
-rep = pol.Rep("test")
+rep = pol.Rep("test", keep="all")
 
 
 def replay_passes(policy):
@@ -130,7 +134,8 @@ for c in configs:
     if hasattr(drafters[c][0], "shortlist"):
         drafters[c][0].shortlist = shortlist
 tests = G["test"][:n_test]
-acc = {c: dict(tokens=0, passes=0, drafted=0, mism=0, tm=0.0, td=0.0, wall=0.0, passes_per_prompt=[]) for c in configs}
+acc = {c: dict(tokens=0, passes=0, drafted=0, mism=0, tm=0.0, td=0.0, wall=0.0, passes_per_prompt=[], tokens_per_prompt=[]) for c in configs}
+twin = [tuple(it["prompt"]) in store_keys for it in tests]            # test prompts with an identical prompt in the original store
 t_start = time.time()
 for i, it in enumerate(tests):
     for c in configs:
@@ -143,7 +148,7 @@ for i, it in enumerate(tests):
         w = time.perf_counter() - t0
         A = acc[c]
         A["tokens"] += len(g); A["passes"] += p; A["drafted"] += drn; A["tm"] += a; A["td"] += b; A["wall"] += w
-        A["mism"] += int(g != it["gen"]); A["passes_per_prompt"].append(p)
+        A["mism"] += int(g != it["gen"]); A["passes_per_prompt"].append(p); A["tokens_per_prompt"].append(len(g))
     if i % 10 == 0:
         print(i, {c: (acc[c]["passes"], round(acc[c]["tokens"] / acc[c]["wall"], 1)) for c in configs}, f"{time.time() - t_start:.0f}s", flush=True)
 
@@ -155,9 +160,13 @@ for c in configs:
          "tokens_per_pass": A["tokens"] / A["passes"], "target_seconds": A["tm"], "drafter_seconds": A["td"], "wall_seconds": A["wall"],
          "tok_per_s": A["tokens"] / A["wall"], "target_ms_per_pass": 1e3 * A["tm"] / A["passes"],
          "drafter_ms_per_pass": 1e3 * A["td"] / A["passes"]}
+    nt_tok = sum(t for t, w in zip(A["tokens_per_prompt"], twin) if not w); nt_pass = sum(p for p, w in zip(A["passes_per_prompt"], twin) if not w)
+    e["prompts_without_identical_store_prompt"] = {"prompts": int(len(tests) - sum(twin)), "tokens": nt_tok, "passes": nt_pass,
+                                                   "tokens_per_pass": nt_tok / max(nt_pass, 1)}
     if drafters[c][1] is not None and HAVE_REPLAY:
         rp = replay_passes(drafters[c][1])
         e["replay_passes"] = int(sum(rp))
+        e["prompts_without_identical_store_prompt"]["replay_passes"] = int(sum(p for p, w in zip(rp, twin) if not w))
         e["prompts_with_pass_count_different_from_replay"] = int(sum(x != y for x, y in zip(rp, A["passes_per_prompt"])))
     if hasattr(drafters[c][0], "head_steps"):
         e["head_steps"] = drafters[c][0].head_steps
