@@ -40,9 +40,27 @@ index = train[0 : 2e8) (counts only); gradient = train[2e8 : 2e8 + n_grad) (n_gr
 
 (pending: step-0 losses)
 
-## Pilots (3.2e6 tokens, dev slice only)
+## Pilots (3.2e6 tokens, dev slice only) — IN PROGRESS
 
-(pending)
+Each pilot: 390 steps of 64 × 128 tokens, same seed and batches, scored on the 400k-token dev slice of the train stream (never on the evaluation set; `pilot=1`). Differences below about 0.02 bits/token are not resolved (one seed; a top-k network is not smooth, so rounding-level changes move the trajectory).
+
+| Run | dev bits/token | note |
+|---|---|---|
+| dense d=128 L=2 (reference, same budget) | 3.7403 | |
+| sparse d=512 k=32 | 3.8671 | +0.127 vs dense |
+| sparse d=1024 k=16 | 3.9239 | +0.184 vs dense |
+| sparse d=1024 k=16, k annealed from 4k over the first 30% | 3.9073 | −0.017 vs no annealing; fewer units ever active, not more |
+| (pending) mixture gain/bias + output bias; straight-through bands; wider final read; lr 6e-3, 1e-3; low-rank head; strict stream; d=256 k=64 | | |
+
+Sublayer ablation of the pilot models (first 25.6k dev tokens with ≥ 64 tokens of context; increase in bits/token when a sublayer's write is zeroed):
+
+| Model | bits/token | attention L1 | attention L2 | both attentions | FFN L1 | FFN L2 | all four |
+|---|---|---|---|---|---|---|---|
+| dense d=128 | 3.369 | +0.453 | +0.042 | +0.481 | +0.152 | +0.018 | +1.117 |
+| sparse d=1024 k=16 | 3.554 | +0.292 | +0.110 | +0.282 | +0.040 | +0.013 | +0.533 |
+| sparse d=512 k=32 | 3.494 | +0.315 | +0.058 | +0.304 | +0.026 | +0.010 | +0.528 |
+
+Reading (at this very small budget): with every sublayer off the sparse models are *better* than the dense one (4.09 vs 4.49 bits/token: the wide embedding → output-row path is a good bigram model), but their sublayers add half of what the dense sublayers add, and the sparse feed-forward sublayers add almost nothing. Units active at more than half of the positions take 3 of the 16 slots of the later reads and 5–8 of the 16 slots of each second-layer attention head (the mixture of many positions' reads is dominated by frequent units).
 
 ## Stage 1 (4e7 tokens)
 
@@ -50,7 +68,15 @@ index = train[0 : 2e8) (counts only); gradient = train[2e8 : 2e8 + n_grad) (n_gr
 
 ## Decoding time
 
-(pending)
+PRELIMINARY (pilot checkpoints, 20 prompts × 100 new tokens, best of 2, one thread, training jobs paused with SIGSTOP for the measurement; `results/n2_decode_timing_prelim.json`; cloud CPU, not target hardware; the final measurement on the stage-1 models is pending):
+
+| Model (393,216 core multiply-adds per token each) | exact greedy, µs per new token | core only, µs per position |
+|---|---|---|
+| dense d=128 L=2, `tiny_infer_fast` | 46.5 | 46.8 (reps differ by 10–20%) |
+| sparse d=1024 k=16, float32 rows | 150.3 | 150.4 |
+| sparse d=1024 k=16, int8 rows | 99.7 | 118.8 |
+
+Primitive costs in the same session (ns): the three large row gathers of one block 11.1k + 10.7k + 10.8k (float32) or 8.3k + 6.8k + 7.5k (int8); a read (LayerNorm + top-16 of 1024) 1.6k; top-16 of a mixture 0.9k; top-60 of 4096 2.8k; mixing 58 cached reads 1.1k per head.
 
 ## Falsifier, caveats, meaning
 

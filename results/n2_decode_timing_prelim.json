@@ -1,0 +1,220 @@
+{
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz), not target hardware; 1 thread, training jobs paused; PRELIMINARY, pilot checkpoints (3.2e6 tokens)",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 20,
+ "reps": 2,
+ "transparent_hugepage": "always [madvise] never",
+ "models": {
+  "p1_dense": {
+   "arm": "dense",
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "madds_per_token_core": 393216,
+   "core_params": 395776,
+   "total_params": 1460870,
+   "eval_bits_per_byte_excl_first_token": null,
+   "eval_tail_rate_teacher_forced": null,
+   "weight_bytes_float32": 5843968
+  },
+  "p1_d1024k16": {
+   "arm": "sparse",
+   "d": 1024,
+   "L": 2,
+   "m": 64,
+   "madds_per_token_core": 393216,
+   "core_params": 25711616,
+   "total_params": 42620934,
+   "eval_bits_per_byte_excl_first_token": null,
+   "eval_tail_rate_teacher_forced": null,
+   "k": 16,
+   "ka_per_head": 16,
+   "kh": 60,
+   "dff": 4096,
+   "strict": false,
+   "weight_bytes_float32": 170516496,
+   "weight_bytes_int8_rows": 68366352,
+   "rows_gathered_per_token_core": 312,
+   "bytes_of_rows_read_per_token_core_float32": 1572864,
+   "bytes_of_rows_read_per_token_core_int8": 393216
+  }
+ },
+ "cells": {
+  "p1_dense|dense fast engine|exact greedy (int8-screened tail)": {
+   "seconds_all_reps": [
+    0.09299940599976253,
+    0.11231514300015988
+   ],
+   "us_per_new_token_best": 46.499702999881265,
+   "us_per_new_token_median": 51.3286372499806,
+   "new_tokens_per_s_best": 21505.51370193813,
+   "generated_utf8_bytes": 7700,
+   "generated_bytes_per_s_best": 82796.2277524618,
+   "tail_evaluations_per_new_token": 0.056
+  },
+  "p1_dense|dense fast engine|exact greedy (float32 tail)": {
+   "seconds_all_reps": [
+    0.0920325629999752,
+    0.13173593900000924
+   ],
+   "us_per_new_token_best": 46.0162814999876,
+   "us_per_new_token_median": 55.94212549999611,
+   "new_tokens_per_s_best": 21731.43868654988,
+   "generated_utf8_bytes": 7700,
+   "generated_bytes_per_s_best": 83666.03894321703,
+   "tail_evaluations_per_new_token": 0.056
+  },
+  "p1_dense|dense fast engine|tail at every token (int8-screened)": {
+   "seconds_all_reps": [
+    0.28568122900014714,
+    0.3929996729998493
+   ],
+   "us_per_new_token_best": 142.84061450007357,
+   "us_per_new_token_median": 169.6702254999991,
+   "new_tokens_per_s_best": 7000.809983210237,
+   "generated_utf8_bytes": 7700,
+   "generated_bytes_per_s_best": 26953.118435359414,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "p1_dense|dense fast engine|head only (approximate)": {
+   "seconds_all_reps": [
+    0.06518177099997047,
+    0.09537388599983387
+   ],
+   "us_per_new_token_best": 32.590885499985234,
+   "us_per_new_token_median": 40.138914249951085,
+   "new_tokens_per_s_best": 30683.42527853234,
+   "generated_utf8_bytes": 7700,
+   "generated_bytes_per_s_best": 118131.1873223495,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "p1_d1024k16|sparse engine, float32 rows|exact greedy": {
+   "seconds_all_reps": [
+    0.30056324099996345,
+    0.3826901669999643
+   ],
+   "us_per_new_token_best": 150.28162049998176,
+   "us_per_new_token_median": 170.81335199998193,
+   "new_tokens_per_s_best": 6654.1736552549455,
+   "generated_utf8_bytes": 7641,
+   "generated_bytes_per_s_best": 25422.27044990152,
+   "tail_evaluations_per_new_token": 0.1165
+  },
+  "p1_d1024k16|sparse engine, float32 rows|tail at every token": {
+   "seconds_all_reps": [
+    0.3541088019997005,
+    0.41112227299981896
+   ],
+   "us_per_new_token_best": 177.05440099985023,
+   "us_per_new_token_median": 191.30776874987987,
+   "new_tokens_per_s_best": 5647.981605387181,
+   "generated_utf8_bytes": 7641,
+   "generated_bytes_per_s_best": 21578.113723381724,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "p1_d1024k16|sparse engine, float32 rows|head only (approximate)": {
+   "seconds_all_reps": [
+    0.2827820829998018,
+    0.38328663299989785
+   ],
+   "us_per_new_token_best": 141.3910414999009,
+   "us_per_new_token_median": 166.5171789999249,
+   "new_tokens_per_s_best": 7072.583873715231,
+   "generated_utf8_bytes": 7641,
+   "generated_bytes_per_s_best": 27020.80668952904,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "p1_d1024k16|sparse engine, int8 rows|exact greedy": {
+   "seconds_all_reps": [
+    0.19945195200034505,
+    0.2928432279995832
+   ],
+   "us_per_new_token_best": 99.72597600017252,
+   "us_per_new_token_median": 123.07379499998206,
+   "new_tokens_per_s_best": 10027.477695462916,
+   "generated_utf8_bytes": 7684,
+   "generated_bytes_per_s_best": 38525.56930596852,
+   "tail_evaluations_per_new_token": 0.1405
+  },
+  "p1_d1024k16|sparse engine, int8 rows|head only (approximate)": {
+   "seconds_all_reps": [
+    0.24547797500008528,
+    0.24192291200006366
+   ],
+   "us_per_new_token_best": 120.96145600003183,
+   "us_per_new_token_median": 121.85022175003724,
+   "new_tokens_per_s_best": 8267.09625584977,
+   "generated_utf8_bytes": 7684,
+   "generated_bytes_per_s_best": 31762.183814974822,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "p1_dense|dense fast engine|core only": {
+   "seconds_all_reps": [
+    0.10861202299975048,
+    0.11081456500005515
+   ],
+   "positions": 2320,
+   "us_per_position_best": 46.81552715506486,
+   "us_per_position_median": 47.290212930992595
+  },
+  "p1_d1024k16|sparse engine, float32 rows|core only": {
+   "seconds_all_reps": [
+    0.34595278300002974,
+    0.3499897169999713
+   ],
+   "positions": 2300,
+   "us_per_position_best": 150.4142534782738,
+   "us_per_position_median": 151.29184782608718
+  },
+  "p1_d1024k16|sparse engine, int8 rows|core only": {
+   "seconds_all_reps": [
+    0.28654597100012325,
+    0.2733119600002283
+   ],
+   "positions": 2300,
+   "us_per_position_best": 118.83128695662099,
+   "us_per_position_median": 121.70824586964164
+  }
+ },
+ "checks": {
+  "p1_dense": {
+   "exact_greedy_equals_tail_at_every_token": true,
+   "head_only_sequences_identical_to_exact": 1.0,
+   "float32_tail_vs_int8_screened_tail_sequences_identical": 1.0,
+   "float32_tail_vs_int8_screened_tail_tokens_identical_positionwise": 1.0,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  \"Can I have some?\"\n\"Yes, we can't. It is a big truck. It is a big truck. It is a big truck. The truck is loud and fast. It is a big truck. The truck is loud and fast.\n\"Look, a dog!\" Lily says. \"It is a truck. It is a big truck. It is a big truck. It is a big truck. It is a big truck. It is a big truck. The truck"
+  },
+  "p1_d1024k16": {
+   "exact_greedy_equals_tail_at_every_token": true,
+   "head_only_sequences_identical_to_exact": 1.0,
+   "int8_rows_vs_float32_rows_sequences_identical": 0.1,
+   "int8_rows_vs_float32_rows_tokens_identical_positionwise": 0.374,
+   "float32_engine_equals_pytorch_exact_greedy_first_3_prompts": [
+    true,
+    true,
+    true
+   ],
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  and they were very happy.\nThe little girl was so excited to see the animals. She was so happy and thanked the man and the woman. She was so happy and thanked the man and the little girl was so happy and thanked the little girl was so happy and thanked the little girl was so happy and thanked the little girl was so happy and thanked the little girl was so happy and she thanked the little girl was so excited to see the little girl was so happy and she thanked her mom for"
+  }
+ },
+ "primitives_ns": {
+  "p1_d1024k16": {
+   "read: LayerNorm + top-k over d (x(2L+1) per token)": 1646.8164999423607,
+   "top-ka over d on a mixture with 80% zeros (xH*L)": 946.0020000915392,
+   "top-kh over dff (xL)": 2828.8119999615446,
+   "mix: 58 cached reads of k units scattered into d (xH*L)": 1148.0600001050334,
+   "rows float32: k=16 rows of 2*da=256 (queries, keys; xL)": 463.96650009228324,
+   "rows float32: H*ka=64 rows of d=1024 (attention output; xL)": 11055.079000016121,
+   "rows float32: k=16 rows of dff=4096 (feed-forward in; xL)": 10739.373499973226,
+   "rows float32: kh=60 rows of d=1024 (feed-forward out; xL)": 10840.172500138578,
+   "rows float32: k=16 rows of V=8192 (tail, only when the escape can win)": 22453.847999713616,
+   "rows int8: k=16 rows of 2*da=256 (queries, keys; xL)": 485.3125001318403,
+   "rows int8: H*ka=64 rows of d=1024 (attention output; xL)": 8264.38900003268,
+   "rows int8: k=16 rows of dff=4096 (feed-forward in; xL)": 6752.59049990018,
+   "rows int8: kh=60 rows of d=1024 (feed-forward out; xL)": 7530.305000045701,
+   "rows int8: k=16 rows of V=8192 (tail, only when the escape can win)": 13124.119999702089
+  }
+ }
+}
