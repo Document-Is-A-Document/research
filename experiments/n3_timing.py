@@ -118,6 +118,8 @@ for n in names:                                         # exactness cross-checks
         Rr["configs"][n]["sequences_identical_to_exact"] = float(np.mean([(x == y).all() for x, y in zip(outs[n], outs[ex])]))
 if "base_two_level_always_tail" in outs:
     Rr["base_exact_equals_always_tail"] = bool(all((x == y).all() for x, y in zip(outs["base_two_level_exact"], outs["base_two_level_always_tail"])))
+if "base_s0_exact" in outs and "base_two_level_exact" in outs:                    # same weights through both engines
+    Rr["keyed_engine_emits_reference_engine_tokens_on_baseline"] = bool(all((x == y).all() for x, y in zip(outs["base_s0_exact"], outs["base_two_level_exact"])))
 # ---- cost of the lookups alone (no network): candidate + feature construction per position, one thread ---------------
 from keyed_index import batch_keyed_shortlists, no_levels  # noqa: E402
 X = np.stack([test[s:s + 128] for s in range(0, 128 * 200, 128)])                 # 200 windows = 25,600 positions
