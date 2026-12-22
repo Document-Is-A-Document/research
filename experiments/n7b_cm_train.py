@@ -158,6 +158,28 @@ else:
     R["step0_train_bits"] = float(-cmt.run_pass(0, grad, order[:640], T, half, feat, W, fl)[:, 0].mean() * BITS)
     R["step0_heldout_bits_first40k"] = summarise(evaluate(D["evals"][vname], vname, 40000))["bits_per_token"]
     print("step 0: train", R["step0_train_bits"], "held-out", R["step0_heldout_bits_first40k"], flush=True)
+    # integrity checks on real data (both were violated silently by a stale compiled cache, see the notes):
+    # (1) the compiled evaluator equals the PyTorch reference model; (2) without cache candidates the untrained mixer is
+    # the Kneser-Ney model of the index (per-token values saved by n7a for target positions 5..end).
+    import torch
+    ev0 = D["evals"][vname]
+    st_chk = np.arange(2, 8, dtype=np.int64) * 1000
+    ref = ch.from_arrays(W, fl, V, M_, N, int(A["h2bits"]), int(A["h3bits"]), bool(int(A["cache"])), bool(int(A["skip"])))
+    with torch.no_grad():
+        lp_ref = ref.logp(feat.batch(ev0, st_chk, T, half))["lp"].numpy()
+    lp_cmp = cmt.run_pass(0, ev0, st_chk, T, half, feat, W, fl)[:, 0]
+    R["check_compiled_vs_pytorch_max_abs_diff_nat"] = float(np.abs(lp_ref - lp_cmp).max())
+    assert R["check_compiled_vs_pytorch_max_abs_diff_nat"] < 1e-6, "compiled evaluation differs from the PyTorch reference"
+    del ref
+    kp = os.path.join(ROOT, "data", f"n7_kn{N}_{D['tag']}_{vname}_lp.npy")
+    if os.path.exists(kp):
+        kn = np.load(kp)
+        tpos = (st_chk[:, None] + half + np.arange(half)[None, :] + 1).reshape(-1)
+        R["check_untrained_mixer_bits"] = float(-lp_cmp.mean() * BITS)
+        R["check_kneser_ney_bits_same_tokens"] = float(-kn[tpos - 5].mean() * BITS)
+        print("untrained mixer", R["check_untrained_mixer_bits"], "Kneser-Ney on the same tokens", R["check_kneser_ney_bits_same_tokens"], flush=True)
+        if not int(A["cache"]):
+            assert abs(R["check_untrained_mixer_bits"] - R["check_kneser_ney_bits_same_tokens"]) < 0.01, "untrained mixer is not the count model"
 
 t0 = time.time()
 for ci_ in range(n_chunks):

@@ -1,0 +1,108 @@
+"""n7e: collect the n7 result files into markdown tables (results/n7_tables.md). No measurement is made here.
+
+  python experiments/n7e_tables.py
+"""
+import glob, json, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = lambda p: json.load(open(os.path.join(ROOT, "results", p))) if os.path.exists(os.path.join(ROOT, "results", p)) else None
+out = []
+P = out.append
+f3 = lambda x: "-" if x is None else f"{x:.3f}"
+pct = lambda x: "-" if x is None else f"{100 * x:.1f}%"
+k = lambda x: "-" if x is None else f"{x:,.0f}"
+
+# ------------------------------------------------------------------------------------------- WikiText-103 quality
+WT = [("w_base", "orders 1-5 only"), ("w_base_h2", "orders 1-5, + hashed 2-token weight sets"), ("w_base_lean", "orders 1-5, lean (one count input)"),
+      ("w_c8", "+ window cache"), ("w_c8_h2", "+ cache, + hashed 2-token weight sets"), ("w_c8_min", "+ cache, per-order state weight sets only"),
+      ("w_c8_lean", "+ cache, lean"), ("w_c8s", "+ cache + skip contexts"), ("w_c8s_h2", "+ cache + skip, + hashed 2-token weight sets"),
+      ("w_c8s_l2", "+ cache + skip, second mixing layer"), ("w_c8s_lean", "+ cache + skip, lean")]
+two = R("n7_two_level_eval.json")
+P("## WikiText-103 test, 8,192-token BPE, index = first 80% of train (107,764,627 tokens), 321,472 scored tokens\n")
+P("| Model | gradient tokens | trained params | bits/token, all | outside the verbatim-overlap spans | inside | first / second half | top-1 exact greedy | true token among 64 candidates |")
+P("|---|---|---|---|---|---|---|---|---|")
+if two and "kneser_ney_order5_same_index" in two:
+    q = two["kneser_ney_order5_same_index"]
+    P(f"| Count model alone: Kneser-Ney order 5 on the same index | 0 | 0 | {f3(q['bits_per_token'])} | {f3(q['outside_overlap_spans'])} | {f3(q['inside_overlap_spans'])} | {f3(q['first_half'])} / {f3(q['second_half'])} | - | - |")
+for n, lab in (("n7_esc64_prior_L0", "Two-level, no transformer layer (d=128, L=0)"), ("n7_esc64_prior_d64L1", "Two-level, d=64, 1 layer"),
+               ("n7_esc64_prior_L1", "Two-level, d=128, 1 layer"), ("n7_esc64_prior", "Two-level, d=128, 2 layers")):
+    m = R(f"exp04g_{n}.json")
+    if not m or "test" not in m:
+        continue
+    t = m["test"]
+    e = (two or {}).get("models", {}).get(n, {})
+    npar = m["core_params"] + 8192 * int(m["args"]["d"]) + 128 * int(m["args"]["d"])
+    P(f"| {lab} (trained here, 04g) | 20.0M (sampled windows) | {k(npar)} | {f3(t['bits_per_token'])} | {f3(e.get('outside_overlap_spans'))} | {f3(e.get('inside_overlap_spans'))} | "
+      f"{f3(e.get('first_half'))} / {f3(e.get('second_half'))} | {pct(t['top1_acc_exact_greedy'])} | {pct(t['true_token_in_shortlist'])} |")
+for n, lab in WT:
+    m = R(f"n7_cm_{n}.json")
+    if not m or "test" not in m:
+        continue
+    t = m["test"]
+    P(f"| Context mixing: {lab} (`{n}`) | {m['gradient_targets_used'] / 1e6:.1f}M (one pass) | {k(m['mixer_params'])} | **{f3(t['bits_per_token'])}** | {f3(t['outside_overlap_spans']['bits_per_token'])} | "
+      f"{f3(t['inside_overlap_spans']['bits_per_token'])} | {f3(t['first_half']['bits_per_token'])} / {f3(t['second_half']['bits_per_token'])} | {pct(t['top1_acc_exact_greedy'])} | {pct(t['true_token_in_head'])} |")
+P("")
+P("| Context-mixing model | validation bits/token | step 0 train / held-out (first 40k validation tokens) | bits per position: true token in head / in tail | P(ESC) mean | positions where ESCAPE > best candidate | positions where a tail token is the argmax | positions with the order-5 tail | train seconds (1 thread, shared machine) |")
+P("|---|---|---|---|---|---|---|---|---|")
+for n, lab in WT:
+    m = R(f"n7_cm_{n}.json")
+    if not m or "test" not in m:
+        continue
+    t = m["test"]
+    P(f"| `{n}` | {f3(m['validation']['bits_per_token'])} | {f3(m.get('step0_train_bits'))} / {f3(m.get('step0_heldout_bits_first40k'))} | {f3(t['bits_per_position_true_token_in_head'])} / "
+      f"{f3(t['bits_per_position_true_token_in_tail'])} | {f3(t['mean_p_escape'])} | {pct(t['frac_positions_tail_compared'])} | {pct(t['frac_positions_tail_token_is_argmax'])} | "
+      f"{pct(t['frac_positions_with_order_N_tail'])} | {k(m.get('train_seconds'))} |")
+P("")
+
+
+def timing(name, title):
+    T = R(f"n7_timing_{name}.json")
+    if not T:
+        return
+    P(f"### {title} (`results/n7_timing_{name}.json`; {T['machine']}; {T['sequences']} prompts x {T['new_tokens']} new tokens, {T['rounds']} interleaved rounds)\n")
+    P("| Configuration | bits/token | exact for its model? | new tokens/s best | median | microseconds/token (best) | tail work per new token | sequences identical to exact greedy |")
+    P("|---|---|---|---|---|---|---|---|")
+    for label, c in T["configs"].items():
+        n, mode = label.split("|")
+        exact = "yes" if mode.startswith("exact") else "no (never a tail token)"
+        P(f"| `{n}` {mode.replace('_', ' ')} ({c['kind']}{', ' + c['engine'] if 'engine' in c else ''}) | {f3(c.get('bits_per_token'))} | {exact} | {k(c['tok_per_s_best'])} | {k(c['tok_per_s_median'])} | "
+          f"{c['us_per_token_best']:.2f} | {c['tail_evaluations_or_comparisons_per_new_token']:.3f} | {pct(c.get('sequences_identical_to_exact_greedy')) if 'sequences_identical_to_exact_greedy' in c else '-'} |")
+    P("")
+    P("Checks in that session: " + "; ".join(f"`{n}`: {v}" for n, v in T["checks"].items()) + "\n")
+
+
+for name, title in (("wt103_sessionA", "WikiText-103 decoding speed, session A"), ("wt103_sessionB", "WikiText-103 decoding speed, session B (repeat)")):
+    timing(name, title)
+
+# ------------------------------------------------------------------------------------------------- TinyStories
+TS = [("ts_base", "orders 1-5 only"), ("ts_c8", "+ window cache"), ("ts_c8_lean", "+ cache, lean"), ("ts_c8s", "+ cache + skip contexts"),
+      ("ts_c8s_h2", "+ cache + skip, + hashed 2-token weight sets"), ("ts_c8s_lean", "+ cache + skip, lean")]
+if any(R(f"n7_cm_{n}.json") for n, _ in TS):
+    P("## TinyStories (CLEAN data), 8,192-token BPE, index = first 200M tokens of the clean train stream, gradient tokens from 200M-260M\n")
+    P("bits/byte: bits of story tokens 2.. divided by the UTF-8 bytes of all text of the stories of the group (the convention of results/reference_table_clean.md).\n")
+    P("| Model | bits/byte, all clean evaluation stories | bits/byte, strict (no near-duplicates) | bits/token (tokens 2..) all / strict | top-1 (tokens 2..) all / strict | true token among 64 candidates all / strict |")
+    P("|---|---|---|---|---|---|")
+    for n, lab in TS:
+        m = R(f"n7_cm_{n}.json")
+        if not m or "eval" not in m:
+            continue
+        g = m["eval"]["groups"]
+        a, s = g["all"], g.get("strict", {})
+        P(f"| Context mixing: {lab} (`{n}`) | **{f3(a['bits_per_byte_excl_first_token'])}** | **{f3(s.get('bits_per_byte_excl_first_token'))}** | {f3(a['bits_per_token_excl_first_token'])} / "
+          f"{f3(s.get('bits_per_token_excl_first_token'))} | {pct(a['top1_acc_exact_greedy_tokens_2on'])} / {pct(s.get('top1_acc_exact_greedy_tokens_2on'))} | "
+          f"{pct(a['true_token_in_head_tokens_2on'])} / {pct(s.get('true_token_in_head_tokens_2on'))} |")
+    for n, lab in (("n7_esc64_prior_L0", "Two-level, no transformer layer (d=128, L=0)"), ("n7_esc64_prior_d64L1", "Two-level, d=64, 1 layer"),
+                   ("n7_esc64_prior_L1", "Two-level, d=128, 1 layer")):
+        m = R(f"n7_ts_two_level_eval.json")
+        e = (m or {}).get("models", {}).get(n)
+        if not e:
+            continue
+        a, s = e["all"], e.get("strict", {})
+        P(f"| {lab} (trained here, 06d) | {f3(a['bits_per_byte_excl_first_token'])} | {f3(s.get('bits_per_byte_excl_first_token'))} | {f3(a['bits_per_token_excl_first_token'])} / "
+          f"{f3(s.get('bits_per_token_excl_first_token'))} | {pct(a.get('top1_acc_exact_greedy_tokens_2on'))} / {pct(s.get('top1_acc_exact_greedy_tokens_2on'))} | "
+          f"{pct(a.get('true_token_in_head_tokens_2on'))} / {pct(s.get('true_token_in_head_tokens_2on'))} |")
+    P("")
+    for name, title in (("ts_sessionA", "TinyStories decoding speed, session A"), ("ts_sessionB", "TinyStories decoding speed, session B (repeat)")):
+        timing(name, title)
+open(os.path.join(ROOT, "results", "n7_tables.md"), "w").write("\n".join(out) + "\n")
+print("\n".join(out))

@@ -16,6 +16,8 @@ stats [n_scored, 9]: log P(y) (nat), y in head, P(ESC), head argmax == y, exact 
 """
 import numpy as np
 from numba import njit
+from cm_cache_guard import guard
+guard(__file__, ("cm_head.py", "cm_infer.py", "cm_index.py", "tiny_infer.py"))
 from cm_head import cm_position, cache_push, cache_reset, tail_best, NSKIP, C_M, C_N, C_CACHE, C_CPOL, dims
 from cm_infer import position_weights, score_candidates
 from cm_index import NTU

@@ -18,6 +18,8 @@ float32-representable, see round_weights32, so that the float32 copies used here
 """
 import numpy as np
 from numba import njit
+from cm_cache_guard import guard
+guard(__file__, ("cm_head.py", "cm_index.py", "tiny_infer.py"))
 from tiny_infer import _key
 from cm_head import (cache_reset, _row_counts, _dbucket, _skip_rank_bucket, NSKIP, _ILPQ, dims,
                      C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN, C_TAIL, C_LEAN)

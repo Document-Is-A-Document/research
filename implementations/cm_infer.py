@@ -11,6 +11,8 @@ mode 0: exact greedy; mode 2: head only (never a tail token). Checked against th
 """
 import numpy as np
 from numba import njit
+from cm_cache_guard import guard
+guard(__file__, ("cm_head.py", "cm_index.py", "tiny_infer.py"))
 from cm_head import cm_position, cache_push, cache_reset, tail_best, NSKIP, C_M, C_N, C_CACHE, C_CPOL
 from cm_index import NTU
 

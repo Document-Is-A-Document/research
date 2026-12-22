@@ -37,6 +37,8 @@ import torch
 import torch.nn as nn
 from numba import njit, prange
 from tiny_infer import _key
+from cm_cache_guard import guard
+guard(__file__, ("tiny_infer.py", "cm_index.py"))
 from cm_index import LPQ, QMAX, NCB, NTU
 
 NSKIP = 3

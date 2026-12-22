@@ -3,7 +3,7 @@
 Branch `main-io9rgj-n7`. All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**.
 Setup: `bash experiments/setup_cloud.sh` → 94 tests passed; `sha256sum data/tok/bpe8k_tokenizer.json` = `64b529b29ca16c69…` (matches); train split 134,705,784 tokens.
 
-**Status 05:05 UTC, 2026-12-22.** Code, tests (76) and the two-level baselines L0 and d=64 L=1 are done and pushed; the d=128 L=1
+**Status 05:40 UTC, 2026-12-22.** Code, tests (76) and the two-level baselines L0 and d=64 L=1 are done and pushed; the d=128 L=1
 baseline and the final 20M-token WikiText runs of the mixer are training; TinyStories set-up is running. No final number yet:
 everything below marked "pilot" is a 2M-token run and is superseded by the final runs. This file is replaced when they finish.
 
@@ -51,6 +51,14 @@ buckets were small). The model was still a proper distribution (training, evalua
 lost count information. Found because the fast decoder, which has its own lookup tables, disagreed with the reference decoder on
 real data. Fixed, regression test added; all earlier pilot results (`results/n7_cm_pilot_*`, `q_*`, `v2p_*`, `f_*`, `a_*`) are
 superseded and kept only for the record.
+
+**Second half of the same bug (05:33 UTC): a stale compiled cache.** After the fix the first "final" runs (results of 05:16 UTC:
+5.564 orders 1-5, 5.331 +cache, 5.312 +cache+skip, lean variants) were still trained and scored with the old lookup: numba's on-disk
+cache is keyed on the source file of the compiled function only, so the cached trainer in `cm_train.py` kept the old `cm_head._find`
+compiled in. Found because the untrained mixer scored 5.636 bits/token where it must equal Kneser-Ney (5.606). Those results are moved
+to `results/superseded_lookup_bug/`. Now: `implementations/cm_cache_guard.py` deletes a module's cache when a dependency is newer,
+and every training run asserts on real data that (1) the compiled evaluator equals the PyTorch reference and (2) the untrained
+count-only mixer equals Kneser-Ney on the same tokens (5.4589 vs 5.4586 bits on the check windows).
 
 ## Pilot findings (2M gradient tokens, with the bug; direction only)
 
