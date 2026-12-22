@@ -2569,8 +2569,8 @@
    ],
    "status": "stands_with_correction",
    "classification": "experimental observation",
-   "stage": 7,
-   "stage_note": "A measurement, not a candidate method; stage 7 means the scaling relation itself was measured (2.07 decades).",
+   "stage": 3,
+   "stage_note": "A measurement of a baseline tier, not a candidate method: stages 1-3 in order. The scaling relation itself (stage 7 evidence) was measured over 2.07 decades.",
    "audit_note": "M20: stands; all 25 table cells reproduced by the reviewer. M20.10: 1.38 bits/byte, not 1.37."
   },
   {
@@ -2672,8 +2672,9 @@
    ],
    "status": "stands_with_correction",
    "classification": "reproduced discovery",
-   "stage": 7,
-   "audit_note": "M20: fits reproduced (1.05 + 0.161; exponent 0.22); smallest store 3,292 tokens, not 3.6 k."
+   "stage": 4,
+   "audit_note": "M20: fits reproduced (1.05 + 0.161; exponent 0.22); smallest store 3,292 tokens, not 3.6 k.",
+   "stage_note": "In order as A1 (stages 1-4); the scaling experiment itself (stage 7 evidence) covers 2.4 decades of store size on two models."
   },
   {
    "id": "CE-M15-EMIT",
@@ -2895,8 +2896,9 @@
    ],
    "status": "stands_with_correction",
    "classification": "experimental observation",
-   "stage": 7,
-   "audit_note": "M20: numbers reproduced; overlap caveat M20.5; timing drift of 18% between runs in one container (worker_w1_notes.md)."
+   "stage": 5,
+   "audit_note": "M20: numbers reproduced; overlap caveat M20.5; timing drift of 18% between runs in one container (worker_w1_notes.md).",
+   "stage_note": "Stages 1-5 in order; stage 7 evidence: a second training budget (20 M -> 60 M tokens)."
   },
   {
    "id": "NR-M18B-MIX",
@@ -2979,8 +2981,9 @@
    ],
    "status": "stands",
    "classification": "experimental observation",
-   "stage": 7,
-   "reopen_if": "Cores whose own cost is amortised (trunk once per K tokens: p5) or linear in d (FAILED_APPROACHES.md; IDEAS_ROUND3.md N2, N9)"
+   "stage": 5,
+   "reopen_if": "Cores whose own cost is amortised (trunk once per K tokens: p5) or linear in d (FAILED_APPROACHES.md; IDEAS_ROUND3.md N2, N9)",
+   "stage_note": "Stages 1-5 in order; stage 7 evidence: two core widths in one container."
   },
   {
    "id": "NR-M18D",
@@ -3012,8 +3015,9 @@
    ],
    "status": "stands",
    "classification": "experimental observation",
-   "stage": 7,
-   "reopen_if": "A different kind of memory (not n-gram keyed) or a core that uses long context (FAILED_APPROACHES.md)"
+   "stage": 5,
+   "reopen_if": "A different kind of memory (not n-gram keyed) or a core that uses long context (FAILED_APPROACHES.md)",
+   "stage_note": "Stages 1-5 in order; stage 7 evidence: six index sizes over 1.5 decades."
   },
   {
    "id": "R-M18E",
@@ -3069,7 +3073,8 @@
    ],
    "status": "stands",
    "classification": "experimental observation",
-   "stage": 7
+   "stage": 5,
+   "stage_note": "Stages 1-5 in order; stage 7 evidence: five core sizes at one budget."
   },
   {
    "id": "R-M18I",
@@ -3134,8 +3139,8 @@
    ],
    "status": "stands_with_correction",
    "classification": "reproduced discovery",
-   "stage": 8,
-   "stage_note": "Stage 8 in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.",
+   "stage": 4,
+   "stage_note": "Stages 1-4 in order (as A1). Stage 8 evidence in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.",
    "audit_note": "M20.7: 6 test prompts duplicated in the store for the 360M run."
   },
   {
@@ -3776,7 +3781,7 @@
    "stage": 3,
    "observed": "Two-level model at 60 M tokens: 5.194 / 5.474 bits/token on the first / second half (50% index), 5.088 / 5.429 (80% index): 0.28 and 0.34 bit. Count tier: 5.749 on the second half against 5.527 overall; the audit puts the index's half-to-half difference at 0.44 bit and the network's at 0.12.",
    "leading_explanation": "Verbatim train/test overlap: 8.7% of first-half test tokens lie in spans of >= 32 tokens that occur verbatim in train, against 4.0% in the second half (M20.5). M20 says this explains part of the anomaly, not all of it.",
-   "competing_explanations": "Topic mix of the articles in each half (not examined; the audit did not inspect what the passages are).",
+   "competing_explanations": "Untested candidate (worker c1): the topic mix of the articles in each half. The audit did not inspect what the overlapping passages are.",
    "settling_experiment": "Worker a1, item 2: bits/token per half for each model on the tokens OUTSIDE the n = 32 overlap spans (implementations/overlap_mask.py). If the half-to-half gap of index-based models falls to the network's 0.12, overlap is the whole explanation.",
    "why_it_matters": "Every count-versus-neural comparison on WikiText is affected, and M16 / M17 once compared a whole-test number with a second-half number.",
    "explanation_tested": "in progress (worker a1)",
@@ -3817,16 +3822,17 @@
      "kind": "result"
     },
     {
-     "file": "results/exp04g_esc64_knprior_L0.json",
-     "ref": "",
-     "note": "Kneser-Ney smoothed prior, no core: 5.991",
-     "kind": "result"
-    },
-    {
      "file": "results/exp05c_count_only_decode.json",
      "ref": "M18(e)",
      "note": "count-only greedy top-1 31.5%",
      "kind": "result"
+    },
+    {
+     "file": "results/exp04g_esc64_knprior_L0.json",
+     "ref": "EXP-04g, prior=2, L=0",
+     "outcome": "mixed",
+     "note": "Kneser-Ney smoothed prior, no core: 5.991 bits/token against 6.056 with the raw share, i.e. 0.065 of the 0.33-0.45 bit gap to the count tier (5.723 / 5.606); the file is quoted in no document",
+     "at": "2026-12-22T03:23:29Z"
     }
    ],
    "status": "open",
@@ -3834,7 +3840,7 @@
    "stage": 3,
    "observed": "L = 0 (256 parameters): 6.056 bits/token; count tier on the same 80% index: 5.723 (order 4), 5.606 (order 5). Top-1 accuracy is the same (31.5% for both). Replacing the raw share by a Kneser-Ney smoothed prior moves the zero-layer model only to 5.991.",
    "leading_explanation": "The head reads the counts through a narrow window: raw order-4 successor shares for 64 candidates and 5 calibration scalars, while Kneser-Ney smooths over all orders and the whole vocabulary; tokens outside the list get no count information (for the 2-layer model they are 23.5% of positions at 11.8 bits each, M18 f) (worker_w1_notes.md, worker_w4_notes.md, IDEAS_ROUND3.md N7: 'multi-order mixing is missing from the cheapest model'). Not isolated by any run.",
-   "competing_explanations": "Under-training of the 5 scalars and the embeddings at 20 M tokens; the loss is concentrated in the tail rather than in the head ranking (equal top-1 suggests the ranking is not the problem).",
+   "competing_explanations": "Untested candidates (worker c1): under-training of the 5 scalars and the embeddings at 20 M tokens; a loss concentrated in the tail rather than in the ranking of the candidates (the equal top-1 accuracy points that way).",
    "settling_experiment": "Split the zero-layer model's loss into in-list and out-of-list positions and compare each with the count tier on the same positions (the split exists for the 2-layer model in experiments/w1_two_level_halves.py); then give the zero-layer head a count tail (experiments/04j_count_tail.py) and multi-order features (worker n7, form A). If head-with-count-tail + multi-order mixing reaches 5.61-5.72, the explanation holds.",
    "why_it_matters": "It bounds what the cheapest model (hundreds of thousands of tokens/s) can be, and it is the fair fast baseline the Level-1 claims lacked.",
    "explanation_tested": "in progress (worker n7, form A)",
@@ -3852,7 +3858,19 @@
     "p_current": 0.6,
     "impact_current": 4.0,
     "graph_terms": []
-   }
+   },
+   "history": [
+    {
+     "at": "2026-12-22T03:23:29Z",
+     "op": "evaluate",
+     "outcome": "mixed",
+     "file": "results/exp04g_esc64_knprior_L0.json",
+     "status": [
+      "open",
+      "open"
+     ]
+    }
+   ]
   },
   {
    "id": "AN3",
@@ -3892,8 +3910,8 @@
    "classification": "experimental observation",
    "stage": 3,
    "observed": "Pass time between k = 2 and k = 4: 68 -> 99 ms (SmolLM2-360M), 46 -> 62 ms (135M). alpha at k = 4 in the real loop is 0.23 and 0.42 against 0.16-0.195 in the microbenchmark; the microbenchmark's alpha_by_k is itself non-monotonic (135M: 0.081 at k = 2, 0.140 at k = 4, 0.106 at k = 8).",
-   "leading_explanation": "None established: worker w5 wrote 'cause not investigated'. Candidates named nowhere in the repository; plausible ones are a threading or kernel-selection threshold in the CPU matrix products at a sequence length of 4-5 positions.",
-   "competing_explanations": "Baseline drift between runs (5.6% for plain greedy, up to 2x for alpha at k = 1 between two runs, worker_w5_notes.md item 2).",
+   "leading_explanation": "None in the repository: worker w5 wrote 'cause not investigated'. Candidate offered by worker c1, untested: a threading or kernel-selection threshold in the CPU matrix products when the number of positions passes 4-5.",
+   "competing_explanations": "Baseline drift between runs (5.6% for plain greedy, up to a factor 2 for alpha at k = 1 between two runs: worker_w5_notes.md item 2).",
    "settling_experiment": "One process, interleaved: time a verification pass for 1..8 positions on a fixed cache, with 1 and 4 threads, medians of >= 20 repeats (experiments/03c_speculative_loop.py's alpha microbenchmark with a finer k grid). A step that survives interleaving and moves with the thread count is a kernel threshold; one that disappears was drift.",
    "why_it_matters": "The best CPU policy predicted by the replay is k = 2 (1.35-1.42x at alpha = 0.1); whether k = 2 sits below the step decides if that policy is real.",
    "explanation_tested": "no",
@@ -3952,7 +3970,7 @@
    "stage": 3,
    "observed": "w1: the same always-tail arithmetic at 3,605 and 4,271 tok/s 100 minutes apart (18%). exp05d_same_session: 7 interleaved rounds of one configuration between 3.79 and 4.77 s (26%). w7: always-tail 2,246 -> 3,003 tok/s between runs. w5: plain greedy 18.30 vs 17.33 tok/s (5.6%).",
    "leading_explanation": "Shared cloud hosts: other tenants and frequency changes on the 4-vCPU containers (RESUME.md: 'containers differ by +-20%'); in some runs the project's own jobs (a training job on the other cores; the audit's scans overlapped the 05e re-run).",
-   "competing_explanations": "Numba compilation or cache warm-up inside the first rounds; thread-count settings not enforced in early scripts (audit finding 3: EXP-05 writes threads = 1 as a constant).",
+   "competing_explanations": "Thread-count settings not enforced in early scripts (audit finding 3: EXP-05 writes threads = 1 as a constant). Untested candidate (worker c1): compilation or cache warm-up inside the first rounds.",
    "settling_experiment": "Worker a1, item 3: one process, >= 9 interleaved rounds, best AND median, thread count verified from inside the process. On the laptop (worker r2's kit) the same protocol gives the drift of the target machine. Record the round-by-round times, not only the best.",
    "why_it_matters": "Best-of-N is optimistic on both sides of a ratio; the withdrawn '10,000 tok/s exact' was a best of 5 (median 9,672).",
    "explanation_tested": "in progress (worker a1)",
@@ -4010,7 +4028,7 @@
    "stage": 3,
    "observed": "TinyStories, d = 128, 20 M tokens: 3.28 bits/token running training loss at the end against 3.10 on the evaluation set. The same sign appears on WikiText (5.41 / 5.23 and 5.31 / 5.19 at 60 M tokens; about 0.2 bit at step 0 in the count-tail runs), where it was read as 'no overfitting'.",
    "leading_explanation": "Different conventions: training windows start at random positions and include the first 64 positions with short context, the evaluation scores only positions with >= 64 tokens of context (worker w7: 'I did not verify that this is the whole explanation'). The gap of ~0.2 bit already at step 0 on WikiText supports a convention effect.",
-   "competing_explanations": "On TinyStories the evaluation set was contaminated (30% of its stories verbatim in the index, M20.1), which lowers evaluation loss for an index-based model; the train file may differ along its length (index = first 43.6%, gradient data = the next 13%).",
+   "competing_explanations": "On TinyStories the evaluation set was contaminated (602 of its 1,891 stories verbatim in the train file, 502 of them inside the indexed part: M20.1), which would lower the evaluation loss of an index-based model [the link to this gap is an untested inference of worker c1]; the train file may differ along its length (worker w7: index = first 43.6%, gradient data = the next 13%).",
    "settling_experiment": "Score a held-out slice of the TRAIN stream (after the gradient slice) with the evaluation protocol (>= 64 tokens of context) next to the running training loss; do it on the clean data of worker p0. Equal numbers on the train slice and the evaluation set mean the gap is the convention; a remaining gap on raw data that vanishes on clean data was contamination.",
    "why_it_matters": "'Training loss stays above validation loss' is used in M18(b) as the evidence that the 80/20 split does not overfit; if the gap is a convention artefact that check is weaker than it reads.",
    "explanation_tested": "no",
@@ -4074,7 +4092,7 @@
    "stage": 3,
    "observed": "Two-level, m = 64, same index, 20 M tokens: 1 layer 5.508, 2 layers 5.477, 4 layers 5.485 (seed standard deviation 0.004 from two seeds). Full softmax: 2 layers 6.460, 4 layers 6.391. On TinyStories doubling the training budget beat quadrupling the core (worker_w7_notes.md; contaminated data).",
    "leading_explanation": "Under-training: 20 M tokens is 0.74 pass over the 26.9 M gradient tokens and validation curves were still falling (FAILED_APPROACHES.md: 'Under-trained at this budget'); with the index supplying local statistics, what depth would add needs more data.",
-   "competing_explanations": "The 128-token context and the index leave little for depth to add at any budget; learning rate not tuned per depth (one setting for all).",
+   "competing_explanations": "Untested candidates (worker c1): the 128-token context and the index leave little for depth to add at any budget; one learning rate was used for every depth.",
    "settling_experiment": "The same depth sweep at budgets of 1e8 tokens and more with a second seed (workers p1 and p4 run long budgets and d = 64 / 128 with 8 layers on TinyStories). If the 4-layer model pulls ahead by more than 0.03 bit with data, it was under-training.",
    "why_it_matters": "It decides whether quality per multiply-add (BN1) can be bought with depth at all in this family.",
    "explanation_tested": "in progress (workers p1, p4)",
@@ -4856,7 +4874,7 @@
      "kind": "source"
     }
    ],
-   "status": "running",
+   "status": "done",
    "classification": "none",
    "stage": 0,
    "worker": "c1",
@@ -4917,7 +4935,7 @@
    "falsifier": "does not reach the published 3M model's bits/byte at >= 26,000 bytes/s (the question of the brief)",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -4968,7 +4986,7 @@
    "falsifier": "tokens per target pass no higher than suffix-match drafts alone",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5025,7 +5043,7 @@
    "falsifier": "no vocabulary gives more bytes/s at equal or better bits/byte",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5079,7 +5097,7 @@
    "falsifier": "either component fails its own falsifier",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5139,7 +5157,7 @@
    ],
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5188,7 +5206,7 @@
    "falsifier": "the head is within 0.03 bit of the same-index mixture at d = 256",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5237,7 +5255,7 @@
    "falsifier": "exact greedy with the cache head is more than 20% slower than the plain head",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5286,7 +5304,7 @@
    "falsifier": "a cited 2026 paper does not exist or says something else",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5335,7 +5353,7 @@
    "falsifier": "one of the running ideas is already published in full",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5382,7 +5400,7 @@
    "falsifier": "-",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ]
@@ -5431,7 +5449,7 @@
    "falsifier": "m = 128 does not steepen the index slope",
    "history": [
     {
-     "at": "2026-12-22T03:06:20Z",
+     "at": "2026-12-22T03:23:29Z",
      "op": "generate"
     }
    ],

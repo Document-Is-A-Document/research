@@ -846,10 +846,10 @@
    "origin": {
     "branch": "main-io9rgj-p0",
     "on_origin": true,
-    "head": "4649434",
-    "commits_beyond_d223344": 1,
-    "last_commit_utc": "2026-12-22 03:02",
-    "notes_file_on_branch": false
+    "head": "6526b10",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:22",
+    "notes_file_on_branch": true
    }
   },
   {
@@ -1028,9 +1028,9 @@
    "origin": {
     "branch": "main-io9rgj-p6",
     "on_origin": true,
-    "head": "336b806",
-    "commits_beyond_d223344": 1,
-    "last_commit_utc": "2026-12-22 03:04",
+    "head": "a63011d",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:20",
     "notes_file_on_branch": false
    }
   },
@@ -1384,9 +1384,9 @@
    "origin": {
     "branch": "main-io9rgj-n3",
     "on_origin": true,
-    "head": "ea74980",
-    "commits_beyond_d223344": 3,
-    "last_commit_utc": "2026-12-22 03:19",
+    "head": "d747b26",
+    "commits_beyond_d223344": 4,
+    "last_commit_utc": "2026-12-22 03:23",
     "notes_file_on_branch": false
    }
   },
@@ -1498,9 +1498,9 @@
    "origin": {
     "branch": "main-io9rgj-r1",
     "on_origin": true,
-    "head": "f4f1ef5",
-    "commits_beyond_d223344": 3,
-    "last_commit_utc": "2026-12-22 03:11",
+    "head": "fc9afc8",
+    "commits_beyond_d223344": 4,
+    "last_commit_utc": "2026-12-22 03:21",
     "notes_file_on_branch": false
    }
   },
@@ -1527,10 +1527,10 @@
    "origin": {
     "branch": "main-io9rgj-r2",
     "on_origin": true,
-    "head": "5628b46",
-    "commits_beyond_d223344": 3,
-    "last_commit_utc": "2026-12-22 03:16",
-    "notes_file_on_branch": false
+    "head": "9b50b15",
+    "commits_beyond_d223344": 4,
+    "last_commit_utc": "2026-12-22 03:20",
+    "notes_file_on_branch": true
    }
   },
   {
@@ -1583,12 +1583,13 @@
     "experiments/c1_build_lineage.py",
     "tests/test_research_controller.py"
    ],
-   "status": "running",
+   "status": "done",
    "deadline_utc": "10:00 Dec 22",
    "result_files": [
+    "results/worker_c1_notes.md",
     "results/c1_select_output.txt"
    ],
-   "outcome": null,
+   "outcome": "No measurement. Typed graph of 136+ nodes, executable controller with 27 tests, registry, lineage, frozen discovery folders and the three new memory files; see results/worker_c1_notes.md for the disagreements found between the documents.",
    "cost": {
     "container_hours": 7.5,
     "basis": "budget from the brief's commit to the deadline; not measured use"

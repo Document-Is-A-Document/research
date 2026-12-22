@@ -294,8 +294,8 @@ def new_nodes():
                audit_note="Outside the audit's scope (M13-M19); not named in M20's list of what stands; CURRENT_STATE.md: 'Measured on two models'."))
     o.append(N("R-M13", "result", "D", "M13: count n-gram tier, quality against corpus size",
                "Kneser-Ney order 5 on WikiText-103 (GPT-2 BPE): 8.82 bits/token at 1 M training tokens to 6.25 at 117.9 M; about 1.24 bits per decade, no saturation at 1e8 tokens; 46 bytes of index per training token; ~10 random reads per query.",
-               "stands_with_correction", "experimental observation", 7, [E("results/exp04b_ngram_scaling_gpt2.json", "M13")],
-               stage_note="A measurement, not a candidate method; stage 7 means the scaling relation itself was measured (2.07 decades).",
+               "stands_with_correction", "experimental observation", 3, [E("results/exp04b_ngram_scaling_gpt2.json", "M13")],
+               stage_note="A measurement of a baseline tier, not a candidate method: stages 1-3 in order. The scaling relation itself (stage 7 evidence) was measured over 2.07 decades.",
                audit_note="M20: stands; all 25 table cells reproduced by the reviewer. M20.10: 1.38 bits/byte, not 1.37."))
     o.append(N("R-M14", "negative_result", "B", "M14: n-gram successor lists do not contain a pretrained model's argmax often enough",
                "Order-4 successor lists (125.7 M tokens): SmolLM2-135M's argmax is inside 64 candidates on 86.6% of positions, 95.7% at 1,024 (360M: 85.7% / 95.4%); +4.8 points per decade of index. Restricting the softmax changes 13% of greedy decisions at m = 64.",
@@ -310,8 +310,9 @@ def new_nodes():
                audit_note="M20.7: 7 of 300 test prompts are token-identical to a store prompt with the identical answer; estimate 2.06 -> about 2.01 [ESTIMATE until worker a1's rerun]. M20.10: human-answer accepted length is 0.233."))
     o.append(N("NR-M15-SCALE", "negative_result", "A", "M15: the gain grows only logarithmically with store size",
                "tokens/pass = 1.05 + 0.161 log10(store tokens) over 2.4 decades (smallest store 3,292 tokens per M20.10, largest 931 k); power-law fit of accepted length L ~ N^0.22. A 10x lossless ratio needs L ~ 9: never under the logarithmic law, ~5e11 self-generated tokens under the power law [EXTRAPOLATION].",
-               "stands_with_correction", "reproduced discovery", 7, [E(R135, "M15", "scaling_fit"), E(R360, "M19", "1.03 + 0.150 per decade")],
-               audit_note="M20: fits reproduced (1.05 + 0.161; exponent 0.22); smallest store 3,292 tokens, not 3.6 k."))
+               "stands_with_correction", "reproduced discovery", 4, [E(R135, "M15", "scaling_fit"), E(R360, "M19", "1.03 + 0.150 per decade")],
+               audit_note="M20: fits reproduced (1.05 + 0.161; exponent 0.22); smallest store 3,292 tokens, not 3.6 k.",
+               stage_note="In order as A1 (stages 1-4); the scaling experiment itself (stage 7 evidence) covers 2.4 decades of store size on two models."))
     o.append(N("CE-M15-EMIT", "counterexample", "A", "M15: emitting the stored successor without a model pass is never exact at useful coverage",
                "Match order >= 16 and unanimous successors: 4.5% of tokens at 97.1% precision; order >= 12 with >= 8 unanimous matches: 116/116 correct but 0.39% of tokens (360M: 239/239 at 1.0%).",
                "stands", "reproduced discovery", 3, [E(R135, "M15"), E(R360, "M19")]))
@@ -337,8 +338,9 @@ def new_nodes():
                audit_note="M20.3: NOT like-for-like (the 3,688 comes from a different process and a different model, timed under contention). Superseded by the same-container figures of worker w1: 1.45x exact and 2.85x head-only (head-only is approximate). Level 1 withdrawn until worker a1's same-process, interleaved, median-based timing exists."))
     o.append(N("R-M18B", "result", "C", "M18(b): at 60 M training tokens the head keeps a 0.56-0.64 bit lead over the full softmax",
                "d = 128: full softmax 5.898; two-level 5.334 (50% index) and 5.258 (80% index); its core adds 0.35-0.57 bit over the count tier on the same index (0.13-0.25 at 20 M). Same-container timing: 6,509 exact / 12,808 head-only vs 4,497 tok/s full softmax.",
-               "stands_with_correction", "experimental observation", 7, [E("results/exp04g_w1_esc64_d128L2_60M.json", "M18(b)"), E("results/exp04g_w1_esc64_d128L2_60M_idx80.json", "M18(b)"), E("results/exp04e_w1_d128L2_dense_60M.json", "M18(b)"), E("results/worker_w1_notes.md", "M18(b)")],
-               audit_note="M20: numbers reproduced; overlap caveat M20.5; timing drift of 18% between runs in one container (worker_w1_notes.md)."))
+               "stands_with_correction", "experimental observation", 5, [E("results/exp04g_w1_esc64_d128L2_60M.json", "M18(b)"), E("results/exp04g_w1_esc64_d128L2_60M_idx80.json", "M18(b)"), E("results/exp04e_w1_d128L2_dense_60M.json", "M18(b)"), E("results/worker_w1_notes.md", "M18(b)")],
+               audit_note="M20: numbers reproduced; overlap caveat M20.5; timing drift of 18% between runs in one container (worker_w1_notes.md).",
+               stage_note="Stages 1-5 in order; stage 7 evidence: a second training budget (20 M -> 60 M tokens)."))
     o.append(N("NR-M18B-MIX", "negative_result", "C", "M18(b): on identical positions the two-level head is slightly behind a plain mixture",
                "Second half of test, 60 M tokens: two-level 5.474 (50% index) and 5.429 (80%); full softmax + order-4 / order-5 count tier of the same index 5.442 / 5.387 (50%) and 5.374 / 5.300 (80%); + whole-corpus order-5 tier 5.273. The head is 0.03-0.13 bit behind the same-index mixtures.",
                "stands", "experimental observation", 5, [E("results/w1_two_level_halves_w1_esc64_d128L2_60M.json", "M18(b)"), E("results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json", "M18(b)"), E("results/w1_count_baseline_50pct.json", "M18(b)"), E("results/w1_count_baseline_80pct.json", "M18(b)")],
@@ -346,25 +348,28 @@ def new_nodes():
                assumptions="The mixture needs the full V*d product on every token, so the head's merit over it is speed, not quality."))
     o.append(N("NR-M18C", "negative_result", "C", "M18(c): the short list's speed advantage shrinks as the core grows",
                "d = 256, 2 layers, 30 M tokens: full softmax 5.682 bits/token at 1,292 tok/s; two-level 5.384 at 1,896 exact / 2,859 head-only. Same-container control at d = 128: 5.489; quadrupling the core buys 0.105 bit and costs 2.9x in exact and 4.5x in head-only speed. A post-hoc shortlist is worth at most 2.2x at this width.",
-               "stands", "experimental observation", 7, [E("results/exp04g_w2_esc64_d256L2.json", "M18(c)"), E("results/exp04e_w3_d256L2_dense.json", "M18(c)"), E("results/exp05_cpu_inference_w3_d256L2_dense.json", "M18(c)"), E("results/exp04g_w2_esc64_d128L2_ctrl.json", "M18(c)"), E("results/worker_w2_notes.md", "M18(c)")],
+               "stands", "experimental observation", 5, [E("results/exp04g_w2_esc64_d256L2.json", "M18(c)"), E("results/exp04e_w3_d256L2_dense.json", "M18(c)"), E("results/exp05_cpu_inference_w3_d256L2_dense.json", "M18(c)"), E("results/exp04g_w2_esc64_d128L2_ctrl.json", "M18(c)"), E("results/worker_w2_notes.md", "M18(c)")],
                assumptions="Dense core whose cost grows as d^2 while the output product grows as d; the core runs once per token.",
-               reopen_if="Cores whose own cost is amortised (trunk once per K tokens: p5) or linear in d (FAILED_APPROACHES.md; IDEAS_ROUND3.md N2, N9)"))
+               reopen_if="Cores whose own cost is amortised (trunk once per K tokens: p5) or linear in d (FAILED_APPROACHES.md; IDEAS_ROUND3.md N2, N9)",
+               stage_note="Stages 1-5 in order; stage 7 evidence: two core widths in one container."))
     o.append(N("NR-M18D", "negative_result", "D", "M18(d): index growth is worth only 0.44 bit per decade to the two-level model",
                "Index from 3.4 M to 107.8 M tokens (1.5 decades): two-level 6.151 -> 5.477 bits/token (slope -0.444 per decade, rms residual 0.015); count tier -0.946 (order 4) and -1.010 (order 5). Reaching 3.9 bits/token by index growth alone would need about 4e11 in-domain tokens [EXTRAPOLATION].",
-               "stands", "experimental observation", 7, [E("results/w4_index_scaling.json", "M18(d)"), E("results/w4_count_baselines.json", "M18(d)"), E("results/worker_w4_notes.md", "M18(d)")],
+               "stands", "experimental observation", 5, [E("results/w4_index_scaling.json", "M18(d)"), E("results/w4_count_baselines.json", "M18(d)"), E("results/worker_w4_notes.md", "M18(d)")],
                assumptions="Literal n-gram keys; 64 candidates from order-4 successor lists; one tiny, under-trained core; one corpus.",
-               reopen_if="A different kind of memory (not n-gram keyed) or a core that uses long context (FAILED_APPROACHES.md)"))
+               reopen_if="A different kind of memory (not n-gram keyed) or a core that uses long context (FAILED_APPROACHES.md)",
+               stage_note="Stages 1-5 in order; stage 7 evidence: six index sizes over 1.5 decades."))
     o.append(N("R-M18E", "result", "C", "M18(e): core-size ablation at 20 M tokens",
                "Same index, m = 64: no core (embeddings only) 6.056 bits/token; d = 64, 1 layer 5.603; d = 128, 1 layer 5.508; 2 layers 5.477; 4 layers 5.485. Count index alone 5.72 (order-4 tier). Kneser-Ney smoothed prior: 5.440 (2 layers), 5.991 (no core).",
-               "stands", "experimental observation", 7, [E("results/exp04g_esc64_prior_L0.json", "M18(e)"), E("results/exp04g_esc64_prior_d64L1.json", "M18(e)"), E("results/exp04g_esc64_prior_L1.json", "M18(e)"), E(G04, "M18(e)"), E("results/exp04g_esc64_prior_L4.json", "M18(e)"), E("results/exp04g_esc64_knprior.json", "M18(e)"), E("results/exp04g_esc64_knprior_L0.json", "", "5.991; in the result file, not quoted in M18")]))
+               "stands", "experimental observation", 5, [E("results/exp04g_esc64_prior_L0.json", "M18(e)"), E("results/exp04g_esc64_prior_d64L1.json", "M18(e)"), E("results/exp04g_esc64_prior_L1.json", "M18(e)"), E(G04, "M18(e)"), E("results/exp04g_esc64_prior_L4.json", "M18(e)"), E("results/exp04g_esc64_knprior.json", "M18(e)"), E("results/exp04g_esc64_knprior_L0.json", "", "5.991; in the result file, not quoted in M18")],
+               stage_note="Stages 1-5 in order; stage 7 evidence: five core sizes at one budget."))
     o.append(N("R-M18I", "result", "C", "M18(i): tiny two-level model against the published TinyStories models",
                "As measured by worker w7 on the raw files: two-level d = 128 0.735 bits/byte (0.701 with 40 M tokens) against 0.783 for the published TinyStories-1M model, at 7.6-10x its bytes/s in the same compiled engine and 7.3x fewer multiply-adds per byte.",
                "withdrawn", "none", 5, [E("results/exp06_summary.json", "M18(i)"), E("results/worker_w7_notes.md", "M18(i)"), E("results/exp06a0_tinystories_dedup.json", "M20.1", "320,241 of 2,119,489 train stories repeat an earlier one; 6,601 of 21,990 validation stories occur in train")],
                audit_note="M20.1-2: WITHDRAWN / UNVERIFIED. 602 of the 1,891 evaluation stories (31.8%) occur verbatim in the train file (502 inside the indexed 200 M tokens); the reviewer's proxy puts the effect at 0.06-0.11 bits/byte, as large as the margin claimed (0.048). The whole 7.3x is the published model's 50,257 x 64 output product; against a 1M-style core with an 8,192-token output the analytic gap is 1.8x at unknown quality. Every TinyStories number of M18(i), D16 and the w7 files is superseded pending workers p0 and p4."))
     o.append(N("R-M19", "result", "A", "M19: lossless speculation replicated on SmolLM2-360M",
                "300 test prompts, store of 4,999 prompts (492 k tokens): 1.90 tokens per pass (95% CI 1.80-2.02; 135M at a comparable store size 1.98); own answers accept 1.8x what human answers do; +0.150 tokens/pass per decade; real loop exact on 100/100 prompts at k = 16 and k = 4.",
-               "stands_with_correction", "reproduced discovery", 8, [E(R360, "M19"), E("results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json", "M19"), E("results/worker_w5_notes.md", "M19")],
-               stage_note="Stage 8 in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.",
+               "stands_with_correction", "reproduced discovery", 4, [E(R360, "M19"), E("results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json", "M19"), E("results/worker_w5_notes.md", "M19")],
+               stage_note="Stages 1-4 in order (as A1). Stage 8 evidence in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.",
                audit_note="M20.7: 6 test prompts duplicated in the store for the 360M run."))
     o.append(N("VD-SPEC", "verified_discovery", "A", "Lossless speculation with free suffix-store drafts: about 2 tokens per weight pass, exact, logarithmic in store size, on two models",
                "The one experimental result of the project that has been replicated on a second model (M15 -> M19) and whose arithmetic the audit reproduced. It is a token-count law (hardware-independent); it carries no wall-clock gain on a CPU and no level is claimed.",
@@ -467,7 +472,7 @@ def new_nodes():
                [E("results/w1_two_level_halves_w1_esc64_d128L2_60M.json", "M18(b)", "two-level: 5.194 first half / 5.474 second half"), E("results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json", "M18(b)", "5.088 / 5.429"), E("results/exp04e_d128L2_dense.json", "M16", "Kneser-Ney 5.749 on the second half against 5.527 on the whole set"), E(MR, "M17 correction, M20.5"), E(AUDIT, "findings 4-5")],
                observed="Two-level model at 60 M tokens: 5.194 / 5.474 bits/token on the first / second half (50% index), 5.088 / 5.429 (80% index): 0.28 and 0.34 bit. Count tier: 5.749 on the second half against 5.527 overall; the audit puts the index's half-to-half difference at 0.44 bit and the network's at 0.12.",
                leading_explanation="Verbatim train/test overlap: 8.7% of first-half test tokens lie in spans of >= 32 tokens that occur verbatim in train, against 4.0% in the second half (M20.5). M20 says this explains part of the anomaly, not all of it.",
-               competing_explanations="Topic mix of the articles in each half (not examined; the audit did not inspect what the passages are).",
+               competing_explanations="Untested candidate (worker c1): the topic mix of the articles in each half. The audit did not inspect what the overlapping passages are.",
                settling_experiment="Worker a1, item 2: bits/token per half for each model on the tokens OUTSIDE the n = 32 overlap spans (implementations/overlap_mask.py). If the half-to-half gap of index-based models falls to the network's 0.12, overlap is the whole explanation.",
                why_it_matters="Every count-versus-neural comparison on WikiText is affected, and M16 / M17 once compared a whole-test number with a second-half number.",
                explanation_tested="in progress (worker a1)", allocation="replication_falsification",
@@ -475,10 +480,10 @@ def new_nodes():
     o.append(N("AN2", "anomaly", "C", "The zero-layer two-level model scores worse than the count tier it reads (6.06 vs 5.72)",
                "With no transformer layers the two-level head reaches 6.056 bits/token, while the order-4 count tier built on the same index scores 5.72 (order 5: 5.61).",
                "open", "experimental observation", 3,
-               [E("results/exp04g_esc64_prior_L0.json", "M18(e)", "6.056 bits/token, top-1 31.5%"), E("results/exp04g_count_baseline.json", "M17", "5.723 / 5.606"), E("results/exp04g_esc64_knprior_L0.json", "", "Kneser-Ney smoothed prior, no core: 5.991"), E("results/exp05c_count_only_decode.json", "M18(e)", "count-only greedy top-1 31.5%")],
+               [E("results/exp04g_esc64_prior_L0.json", "M18(e)", "6.056 bits/token, top-1 31.5%"), E("results/exp04g_count_baseline.json", "M17", "5.723 / 5.606"), E("results/exp05c_count_only_decode.json", "M18(e)", "count-only greedy top-1 31.5%")],
                observed="L = 0 (256 parameters): 6.056 bits/token; count tier on the same 80% index: 5.723 (order 4), 5.606 (order 5). Top-1 accuracy is the same (31.5% for both). Replacing the raw share by a Kneser-Ney smoothed prior moves the zero-layer model only to 5.991.",
                leading_explanation="The head reads the counts through a narrow window: raw order-4 successor shares for 64 candidates and 5 calibration scalars, while Kneser-Ney smooths over all orders and the whole vocabulary; tokens outside the list get no count information (for the 2-layer model they are 23.5% of positions at 11.8 bits each, M18 f) (worker_w1_notes.md, worker_w4_notes.md, IDEAS_ROUND3.md N7: 'multi-order mixing is missing from the cheapest model'). Not isolated by any run.",
-               competing_explanations="Under-training of the 5 scalars and the embeddings at 20 M tokens; the loss is concentrated in the tail rather than in the head ranking (equal top-1 suggests the ranking is not the problem).",
+               competing_explanations="Untested candidates (worker c1): under-training of the 5 scalars and the embeddings at 20 M tokens; a loss concentrated in the tail rather than in the ranking of the candidates (the equal top-1 accuracy points that way).",
                settling_experiment="Split the zero-layer model's loss into in-list and out-of-list positions and compare each with the count tier on the same positions (the split exists for the 2-layer model in experiments/w1_two_level_halves.py); then give the zero-layer head a count tail (experiments/04j_count_tail.py) and multi-order features (worker n7, form A). If head-with-count-tail + multi-order mixing reaches 5.61-5.72, the explanation holds.",
                why_it_matters="It bounds what the cheapest model (hundreds of thousands of tokens/s) can be, and it is the fair fast baseline the Level-1 claims lacked.",
                explanation_tested="in progress (worker n7, form A)", allocation="replication_falsification", bottleneck=["BN1"],
@@ -488,8 +493,8 @@ def new_nodes():
                "open", "experimental observation", 3,
                [E("results/worker_w5_notes.md", "'Suspicious' item 1", "360M: 68 -> 99 ms; 135M: 46 -> 62 ms"), E("results/exp03c_loop_SmolLM2-360M-Instruct_k4.json", "M19"), E("results/exp03c_loop_SmolLM2-360M-Instruct_k16.json", "M19"), E(L135, "M15", "alpha_by_k")],
                observed="Pass time between k = 2 and k = 4: 68 -> 99 ms (SmolLM2-360M), 46 -> 62 ms (135M). alpha at k = 4 in the real loop is 0.23 and 0.42 against 0.16-0.195 in the microbenchmark; the microbenchmark's alpha_by_k is itself non-monotonic (135M: 0.081 at k = 2, 0.140 at k = 4, 0.106 at k = 8).",
-               leading_explanation="None established: worker w5 wrote 'cause not investigated'. Candidates named nowhere in the repository; plausible ones are a threading or kernel-selection threshold in the CPU matrix products at a sequence length of 4-5 positions.",
-               competing_explanations="Baseline drift between runs (5.6% for plain greedy, up to 2x for alpha at k = 1 between two runs, worker_w5_notes.md item 2).",
+               leading_explanation="None in the repository: worker w5 wrote 'cause not investigated'. Candidate offered by worker c1, untested: a threading or kernel-selection threshold in the CPU matrix products when the number of positions passes 4-5.",
+               competing_explanations="Baseline drift between runs (5.6% for plain greedy, up to a factor 2 for alpha at k = 1 between two runs: worker_w5_notes.md item 2).",
                settling_experiment="One process, interleaved: time a verification pass for 1..8 positions on a fixed cache, with 1 and 4 threads, medians of >= 20 repeats (experiments/03c_speculative_loop.py's alpha microbenchmark with a finer k grid). A step that survives interleaving and moves with the thread count is a kernel threshold; one that disappears was drift.",
                why_it_matters="The best CPU policy predicted by the replay is k = 2 (1.35-1.42x at alpha = 0.1); whether k = 2 sits below the step decides if that policy is real.",
                explanation_tested="no", allocation="replication_falsification", bottleneck=["QA"],
@@ -500,7 +505,7 @@ def new_nodes():
                [E("results/worker_w1_notes.md", "'Suspicious / caveat'", "always-tail 3,605 vs 4,271 tok/s 100 minutes apart: 18%"), E("results/exp05d_same_session.json", "audit finding 3", "rounds within one session vary by 26%"), E("results/worker_w7_notes.md", "caveat 8", "repeats differ by ~10% (exact) and ~25% (head-only)"), E(AUDIT, "finding 3")],
                observed="w1: the same always-tail arithmetic at 3,605 and 4,271 tok/s 100 minutes apart (18%). exp05d_same_session: 7 interleaved rounds of one configuration between 3.79 and 4.77 s (26%). w7: always-tail 2,246 -> 3,003 tok/s between runs. w5: plain greedy 18.30 vs 17.33 tok/s (5.6%).",
                leading_explanation="Shared cloud hosts: other tenants and frequency changes on the 4-vCPU containers (RESUME.md: 'containers differ by +-20%'); in some runs the project's own jobs (a training job on the other cores; the audit's scans overlapped the 05e re-run).",
-               competing_explanations="Numba compilation or cache warm-up inside the first rounds; thread-count settings not enforced in early scripts (audit finding 3: EXP-05 writes threads = 1 as a constant).",
+               competing_explanations="Thread-count settings not enforced in early scripts (audit finding 3: EXP-05 writes threads = 1 as a constant). Untested candidate (worker c1): compilation or cache warm-up inside the first rounds.",
                settling_experiment="Worker a1, item 3: one process, >= 9 interleaved rounds, best AND median, thread count verified from inside the process. On the laptop (worker r2's kit) the same protocol gives the drift of the target machine. Record the round-by-round times, not only the best.",
                why_it_matters="Best-of-N is optimistic on both sides of a ratio; the withdrawn '10,000 tok/s exact' was a best of 5 (median 9,672).",
                explanation_tested="in progress (worker a1)", allocation="replication_falsification",
@@ -511,7 +516,7 @@ def new_nodes():
                [E("results/worker_w7_notes.md", "'Failures and things that looked suspicious'", "3.28 bits/token running training loss vs 3.10 on the evaluation set (d = 128, 20 M tokens)"), E("results/worker_w1_notes.md", "Reading", "WikiText: 5.41 train / 5.23 valid (run B), 5.31 / 5.19 (run E)"), E("results/worker_w9_notes.md", "item 10", "at step 0 training loss is ~0.2 bit above held-out in every run"), E("results/exp06_ts_esc64_prior.json", "M18(i)")],
                observed="TinyStories, d = 128, 20 M tokens: 3.28 bits/token running training loss at the end against 3.10 on the evaluation set. The same sign appears on WikiText (5.41 / 5.23 and 5.31 / 5.19 at 60 M tokens; about 0.2 bit at step 0 in the count-tail runs), where it was read as 'no overfitting'.",
                leading_explanation="Different conventions: training windows start at random positions and include the first 64 positions with short context, the evaluation scores only positions with >= 64 tokens of context (worker w7: 'I did not verify that this is the whole explanation'). The gap of ~0.2 bit already at step 0 on WikiText supports a convention effect.",
-               competing_explanations="On TinyStories the evaluation set was contaminated (30% of its stories verbatim in the index, M20.1), which lowers evaluation loss for an index-based model; the train file may differ along its length (index = first 43.6%, gradient data = the next 13%).",
+               competing_explanations="On TinyStories the evaluation set was contaminated (602 of its 1,891 stories verbatim in the train file, 502 of them inside the indexed part: M20.1), which would lower the evaluation loss of an index-based model [the link to this gap is an untested inference of worker c1]; the train file may differ along its length (worker w7: index = first 43.6%, gradient data = the next 13%).",
                settling_experiment="Score a held-out slice of the TRAIN stream (after the gradient slice) with the evaluation protocol (>= 64 tokens of context) next to the running training loss; do it on the clean data of worker p0. Equal numbers on the train slice and the evaluation set mean the gap is the convention; a remaining gap on raw data that vanishes on clean data was contamination.",
                why_it_matters="'Training loss stays above validation loss' is used in M18(b) as the evidence that the 80/20 split does not overfit; if the gap is a convention artefact that check is weaker than it reads.",
                explanation_tested="no", allocation="replication_falsification",
@@ -522,7 +527,7 @@ def new_nodes():
                [E("results/exp04g_esc64_prior_L1.json", "M18(e)", "5.508"), E(G04, "M18(e)", "5.477"), E("results/exp04g_esc64_prior_L4.json", "M18(e)", "5.485"), E("results/exp04e_d128L4_dense.json", "M16", "full softmax: 4 layers 6.391 vs 2 layers 6.460"), E(FAILED, "'Deeper tiny cores'")],
                observed="Two-level, m = 64, same index, 20 M tokens: 1 layer 5.508, 2 layers 5.477, 4 layers 5.485 (seed standard deviation 0.004 from two seeds). Full softmax: 2 layers 6.460, 4 layers 6.391. On TinyStories doubling the training budget beat quadrupling the core (worker_w7_notes.md; contaminated data).",
                leading_explanation="Under-training: 20 M tokens is 0.74 pass over the 26.9 M gradient tokens and validation curves were still falling (FAILED_APPROACHES.md: 'Under-trained at this budget'); with the index supplying local statistics, what depth would add needs more data.",
-               competing_explanations="The 128-token context and the index leave little for depth to add at any budget; learning rate not tuned per depth (one setting for all).",
+               competing_explanations="Untested candidates (worker c1): the 128-token context and the index leave little for depth to add at any budget; one learning rate was used for every depth.",
                settling_experiment="The same depth sweep at budgets of 1e8 tokens and more with a second seed (workers p1 and p4 run long budgets and d = 64 / 128 with 8 layers on TinyStories). If the 4-layer model pulls ahead by more than 0.03 bit with data, it was under-training.",
                why_it_matters="It decides whether quality per multiply-add (BN1) can be bought with depth at all in this family.",
                explanation_tested="in progress (workers p1, p4)", allocation="replication_falsification", bottleneck=["BN1"],
@@ -764,6 +769,11 @@ def build(force=False):
     m128.update(status="running", worker="w4", branch="main-io9rgj-w4", cost_hours=2,
                 cost_basis="one training run of about 40 minutes plus evaluation (wall-clock of the sweep runs in worker_w4_notes.md); judgment",
                 summary=m128["summary"] + " Status at migration: queued on worker w4's branch (RESUME.md: 'seed 2 and m=128 pending').")
+    # a result that is in the repository but in no document, recorded with the evaluate operation
+    op("evaluate", dict(id="AN2", outcome="mixed", file="results/exp04g_esc64_knprior_L0.json"),
+       lambda: {"node": "AN2", "status": rc.evaluate(
+           g, "AN2", "mixed", "results/exp04g_esc64_knprior_L0.json", status="open", ref="EXP-04g, prior=2, L=0",
+           note="Kneser-Ney smoothed prior, no core: 5.991 bits/token against 6.056 with the raw share, i.e. 0.065 of the 0.33-0.45 bit gap to the count tier (5.723 / 5.606); the file is quoted in no document")["status"]})
     g["meta"]["counts"] = {"nodes": len(g["nodes"]), "edges": len(g["edges"]), "v1_nodes": 40, "v1_edges": len(v1["edges"])}
     errs = rc.validate(g)
     if errs:

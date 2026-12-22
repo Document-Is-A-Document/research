@@ -359,3 +359,36 @@ def test_graph_relationships_move_the_real_ranking(real):
     by = {r["id"]: r for r in rows}
     assert by["H2"]["p_current"] < by["H2"]["p"]           # H2 depends on the refuted H6
     assert by["N2"]["impact_current"] > by["N2"]["impact"]  # N2 would remove the limit of M18(c)
+
+
+def test_frozen_discoveries_are_intact():
+    """discoveries/<name>/ holds byte-identical frozen copies: every file must still match its manifest."""
+    import freeze_discovery as fd
+    assert os.path.isdir(fd.DISC)
+    assert fd.verify() == []
+    for name in ("two_level_shortlist_head", "lossless_suffix_speculation", "exact_fast_engine"):
+        man = json.load(open(os.path.join(fd.DISC, name, "MANIFEST.json"), encoding="utf-8"))
+        assert man["files"] and os.path.exists(os.path.join(fd.DISC, name, "README.md"))
+
+
+def test_registry_and_lineage_refer_to_existing_things(real):
+    ids = {n["id"] for n in real["nodes"]}
+    reg = json.load(open(os.path.join(ROOT, "research", "EXPERIMENT_REGISTRY.json"), encoding="utf-8"))
+    seen = {e["id"] for e in reg["experiments"]}
+    assert {f"EXP-0{k}" for k in range(1, 8)} <= seen and {f"w{k}" for k in range(1, 10)} <= seen
+    assert {f"p{k}" for k in range(0, 11)} | {"q1", "q2", "q5", "q6", "q9", "n1", "n2", "n3", "n4", "n6", "n7", "r1", "r2", "a1", "c1"} <= seen
+    for e in reg["experiments"]:
+        assert e["status"] in reg["meta"]["status_values"]
+        assert set(e["nodes"]) <= ids, e["id"]
+        for f in e.get("scripts", []) + e.get("result_files", []):
+            assert os.path.exists(os.path.join(ROOT, f)), (e["id"], f)
+        if e["status"] == "running" and e.get("round", 1) >= 2:
+            assert e["outcome"] is None        # nothing is reported from a branch the parent has not checked
+    lin = json.load(open(os.path.join(ROOT, "research", "DISCOVERY_LINEAGE.json"), encoding="utf-8"))
+    assert [d["id"] for d in lin["discoveries"]] == [f"D{k}" for k in range(1, 18)]
+    for d in lin["discoveries"]:
+        assert set(d["graph_nodes"]) <= ids and d["commits"], d["id"]
+        assert d["classification"].split(" (")[0] in rc.CLASSES + ["none"]
+        assert d["classification"] not in ("potentially original invention", "demonstrated scalable breakthrough")
+        for f in d["evidence_files"]:
+            assert os.path.exists(os.path.join(ROOT, f)), (d["id"], f)

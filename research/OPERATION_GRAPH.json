@@ -357,7 +357,7 @@
  },
  "runs": [
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "combine",
    "triggered_by": "user",
    "arguments": {
@@ -376,7 +376,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "combine",
    "arguments": {},
@@ -389,7 +389,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "combine",
    "arguments": {},
@@ -406,7 +406,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "combine",
    "arguments": {},
@@ -451,7 +451,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "combine",
    "arguments": {},
@@ -467,7 +467,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "combine",
    "triggered_by": "user",
    "arguments": {
@@ -486,7 +486,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "combine",
    "arguments": {},
@@ -499,7 +499,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "combine",
    "arguments": {},
@@ -516,7 +516,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "combine",
    "arguments": {},
@@ -561,7 +561,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "combine",
    "arguments": {},
@@ -577,7 +577,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "combine",
    "triggered_by": "user",
    "arguments": {
@@ -596,7 +596,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "combine",
    "arguments": {},
@@ -609,7 +609,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "combine",
    "arguments": {},
@@ -626,7 +626,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "combine",
    "arguments": {},
@@ -671,7 +671,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "combine",
    "arguments": {},
@@ -687,7 +687,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "combine",
    "triggered_by": "user",
    "arguments": {
@@ -706,7 +706,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "combine",
    "arguments": {},
@@ -719,7 +719,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "combine",
    "arguments": {},
@@ -736,7 +736,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "combine",
    "arguments": {},
@@ -781,7 +781,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "combine",
    "arguments": {},
@@ -797,7 +797,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "expand",
    "triggered_by": "user",
    "arguments": {
@@ -815,7 +815,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "expand",
    "arguments": {},
@@ -828,7 +828,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "expand",
    "arguments": {},
@@ -845,7 +845,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "expand",
    "arguments": {},
@@ -890,7 +890,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "expand",
    "arguments": {},
@@ -906,7 +906,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -924,7 +924,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -937,7 +937,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -954,7 +954,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1000,7 +1000,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1016,7 +1016,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -1034,7 +1034,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1047,7 +1047,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1064,7 +1064,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1111,7 +1111,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1127,7 +1127,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -1145,7 +1145,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1158,7 +1158,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1175,7 +1175,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1223,7 +1223,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1239,7 +1239,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -1257,7 +1257,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1270,7 +1270,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1287,7 +1287,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1336,7 +1336,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1352,7 +1352,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -1370,7 +1370,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1383,7 +1383,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1400,7 +1400,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1449,7 +1449,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1465,7 +1465,7 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "generate",
    "triggered_by": "user",
    "arguments": {
@@ -1483,7 +1483,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "validate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1496,7 +1496,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "generate",
    "arguments": {},
@@ -1513,7 +1513,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "generate",
    "arguments": {},
@@ -1563,7 +1563,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "generate",
    "arguments": {},
@@ -1579,7 +1579,123 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "evaluate",
+   "triggered_by": "user",
+   "arguments": {
+    "id": "AN2",
+    "outcome": "mixed",
+    "file": "results/exp04g_esc64_knprior_L0.json"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "the evidence file"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "node": "AN2",
+    "status": "open"
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "validate",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "propagate",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "select",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "V-D256-MIX",
+     "V-PRIOR-N",
+     "V-PRIOR-2026",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN1",
+     "V-PRIOR-N",
+     "N6",
+     "V-PRIOR-2026",
+     "A2-REP"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN5",
+     "AN1",
+     "N6",
+     "V-PRIOR-2026",
+     "AN3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "render",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
    "operation": "propagate",
    "triggered_by": "user",
    "arguments": {},
@@ -1596,7 +1712,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "propagate",
    "arguments": {},
@@ -1645,7 +1761,7 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
    "operation": "render",
    "triggered_by": "propagate",
    "arguments": {},
@@ -1661,7 +1777,125 @@
    "result": {}
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "set",
+   "triggered_by": "user",
+   "arguments": {
+    "id": "IMPL-c1",
+    "fields": [
+     "status"
+    ]
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "node": "IMPL-c1",
+    "fields": [
+     "status"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "validate",
+   "triggered_by": "set",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "propagate",
+   "triggered_by": "set",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "select",
+   "triggered_by": "set",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "V-D256-MIX",
+     "V-PRIOR-N",
+     "V-PRIOR-2026",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN1",
+     "V-PRIOR-N",
+     "N6",
+     "V-PRIOR-2026",
+     "A2-REP"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN5",
+     "AN1",
+     "N6",
+     "V-PRIOR-2026",
+     "AN3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "render",
+   "triggered_by": "set",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T03:23:29Z",
    "operation": "select",
    "triggered_by": "user",
    "arguments": {
@@ -1713,7 +1947,159 @@
    }
   },
   {
-   "at": "2026-12-22T03:06:20Z",
+   "at": "2026-12-22T03:23:29Z",
+   "operation": "render",
+   "triggered_by": "select",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T03:23:42Z",
+   "operation": "render",
+   "triggered_by": "user",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T03:23:59Z",
+   "operation": "select",
+   "triggered_by": "user",
+   "arguments": {
+    "budget": "96",
+    "top": "60"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "V-D256-MIX",
+     "V-PRIOR-N",
+     "V-PRIOR-2026",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN1",
+     "V-PRIOR-N",
+     "N6",
+     "V-PRIOR-2026",
+     "A2-REP"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN5",
+     "AN1",
+     "N6",
+     "V-PRIOR-2026",
+     "AN3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T03:23:59Z",
+   "operation": "render",
+   "triggered_by": "select",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T03:24:12Z",
+   "operation": "select",
+   "triggered_by": "user",
+   "arguments": {
+    "budget": "96",
+    "top": "60"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "V-D256-MIX",
+     "V-PRIOR-N",
+     "V-PRIOR-2026",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN1",
+     "V-PRIOR-N",
+     "N6",
+     "V-PRIOR-2026",
+     "A2-REP"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "V-D256-MIX",
+     "AN5",
+     "AN1",
+     "N6",
+     "V-PRIOR-2026",
+     "AN3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T03:24:12Z",
    "operation": "render",
    "triggered_by": "select",
    "arguments": {},

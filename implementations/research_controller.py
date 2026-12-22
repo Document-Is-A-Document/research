@@ -573,12 +573,19 @@ def _write_next(g, rows, alloc, par, top, nodes):
         if r["resource"] != "cloud":
             o.append(f"| {r['id']} {r['title'][:80]} | {r['rank_graph']} | {r['cost_hours']:g} |")
     o += ["", "## 6. Candidate trees per bottleneck (directive VI)", "",
-          "| Bottleneck / question | Candidates in the graph | With evidence | Being tested | Refuted or closed | Free and open |",
+          "Candidates = hypotheses, algorithms, combined inventions, anomalies and planned verification experiments whose "
+          "`bottleneck` field names the row. 'With a result' counts nodes that cite at least one measurement (not merely "
+          "the document that states the idea). The directive asks for five to twelve distinct candidates per major bottleneck.", "",
+          "| Bottleneck / question | Candidates in the graph | With a result | Being tested | Refuted or withdrawn | Free and open |",
           "|---|---|---|---|---|---|"]
     running = in_progress(g)
     for b in [n for n in g["nodes"] if n["type"] in ("bottleneck", "question")]:
-        kids = [n for n in g["nodes"] if b["id"] in (n.get("bottleneck") or []) and n["type"] in CANDIDATE_TYPES]
-        o.append(f"| {b['id']} {b.get('title', '')} | {len(kids)} | {sum(1 for k in kids if k.get('evidence'))} | "
+        kids = [n for n in g["nodes"] if b["id"] in (n.get("bottleneck") or [])
+                and (n["type"] in CANDIDATE_TYPES or (n["type"] == "implementation" and n["status"] == "planned"))]
+        if not kids:
+            continue
+        o.append(f"| {b['id']} {b.get('title', '')} | {len(kids)} | "
+                 f"{sum(1 for k in kids if any(e.get('kind', 'result') == 'result' for e in k.get('evidence', [])))} | "
                  f"{sum(1 for k in kids if k['id'] in running)} | {sum(1 for k in kids if k['status'] in NEG | VOID)} | "
                  f"{sum(1 for k in kids if is_candidate(k) and k['id'] not in running)} |")
     rc = g.get("meta", {}).get("reopen_candidates") or []
@@ -861,12 +868,21 @@ def _render_verified(L):
               f"- **Derived from:** {', '.join(d.get('derived_from', [])) or '-'}",
               f"- **Experiments:** {', '.join(d.get('experiments', [])) or '-'}",
               "- **Evidence files:** " + (", ".join("`" + f + "`" for f in d.get("evidence_files", [])) or "-"),
-              "- **Commits:** " + (", ".join(c["commit"] + " (" + c["what"] + ")" for c in d.get("commits", [])) or "-"),
+              "- **Commits:** " + ("; ".join(f"{c} ({', '.join(w)})" for c, w in _by_commit(d.get("commits", []))) or "-"),
               f"- **Graph nodes:** {', '.join(d.get('graph_nodes', [])) or '-'}"]
+        if d.get("frozen"):
+            v.append(f"- **Frozen implementation:** `{d['frozen']}` (README with environment and commands, MANIFEST with SHA-256)")
         if d.get("withdrawn"):
             v.append(f"- **Withdrawn or superseded parts:** {d['withdrawn']}")
     with open(VERIFIED_MD, "w", encoding="utf-8") as f:
         f.write("\n".join(v) + "\n")
+
+
+def _by_commit(commits):
+    out = {}
+    for c in commits:
+        out.setdefault(c["commit"] + " " + c["date_utc"], []).append(c["what"])
+    return list(out.items())
 
 
 def tree(g, root=None):

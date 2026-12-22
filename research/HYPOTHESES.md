@@ -67,24 +67,24 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | ALG-INT8SCREEN | algorithm | A | stands | verified engineering improvement | 5 | Faster exact engine with an int8-screened full-vocabulary product |
 | ALG-SUFFIXSPEC | algorithm | A | stands_with_correction | reproduced discovery | 4 | Lossless speculative loop with free suffix-store drafts |
 | R-M12 | negative_result | B | stands | experimental observation | 3 | M12: trained weights carry little redundancy beyond their marginal distribution |
-| R-M13 | result | D | stands_with_correction | experimental observation | 7 | M13: count n-gram tier, quality against corpus size |
+| R-M13 | result | D | stands_with_correction | experimental observation | 3 | M13: count n-gram tier, quality against corpus size |
 | R-M14 | negative_result | B | stands_with_correction | experimental observation | 3 | M14: n-gram successor lists do not contain a pretrained model's argmax often enough |
 | CE-M14-GATE | counterexample | B | stands | experimental observation | 3 | M14 gating table: count-tier confidence does not identify where the model can be skipped |
 | R-M15 | result | A | stands_with_correction | reproduced discovery | 4 | M15: lossless speculation with free suffix-store drafts certifies about 2 tokens per weight pass |
-| NR-M15-SCALE | negative_result | A | stands_with_correction | reproduced discovery | 7 | M15: the gain grows only logarithmically with store size |
+| NR-M15-SCALE | negative_result | A | stands_with_correction | reproduced discovery | 4 | M15: the gain grows only logarithmically with store size |
 | CE-M15-EMIT | counterexample | A | stands | reproduced discovery | 3 | M15: emitting the stored successor without a model pass is never exact at useful coverage |
 | NR-M15-CPU | negative_result | A | stands | experimental observation | 5 | M15/M19: on a CPU long drafts cost as much as they save |
 | R-M16 | result | D | stands_with_correction | experimental observation | 5 | M16: hashed n-gram memory helps a tiny core, and the count tier absorbs the gain |
 | R-M16-SPEED | result | C | withdrawn | none | 4 | M16 timing: post-hoc 64-candidate shortlist on a tiny core, 12,670 vs 3,688 tok/s |
 | R-M17 | result | C | stands_with_correction | experimental observation | 5 | M17: two-level short-list head on a 0.4 M-parameter core, bits per token |
 | R-M17-SPEED | result | C | superseded | none | 4 | M17 timing ratios of the two-level head (1.38x exact, 3.07x head-only) |
-| R-M18B | result | C | stands_with_correction | experimental observation | 7 | M18(b): at 60 M training tokens the head keeps a 0.56-0.64 bit lead over the full softmax |
+| R-M18B | result | C | stands_with_correction | experimental observation | 5 | M18(b): at 60 M training tokens the head keeps a 0.56-0.64 bit lead over the full softmax |
 | NR-M18B-MIX | negative_result | C | stands | experimental observation | 5 | M18(b): on identical positions the two-level head is slightly behind a plain mixture |
-| NR-M18C | negative_result | C | stands | experimental observation | 7 | M18(c): the short list's speed advantage shrinks as the core grows |
-| NR-M18D | negative_result | D | stands | experimental observation | 7 | M18(d): index growth is worth only 0.44 bit per decade to the two-level model |
-| R-M18E | result | C | stands | experimental observation | 7 | M18(e): core-size ablation at 20 M tokens |
+| NR-M18C | negative_result | C | stands | experimental observation | 5 | M18(c): the short list's speed advantage shrinks as the core grows |
+| NR-M18D | negative_result | D | stands | experimental observation | 5 | M18(d): index growth is worth only 0.44 bit per decade to the two-level model |
+| R-M18E | result | C | stands | experimental observation | 5 | M18(e): core-size ablation at 20 M tokens |
 | R-M18I | result | C | withdrawn | none | 5 | M18(i): tiny two-level model against the published TinyStories models |
-| R-M19 | result | A | stands_with_correction | reproduced discovery | 8 | M19: lossless speculation replicated on SmolLM2-360M |
+| R-M19 | result | A | stands_with_correction | reproduced discovery | 4 | M19: lossless speculation replicated on SmolLM2-360M |
 | VD-SPEC | verified_discovery | A | stands_with_correction | reproduced discovery | 4 | Lossless speculation with free suffix-store drafts: about 2 tokens per weight pass, exact, logarithmic in store size, on two models |
 | CE-M20-CONTAM | counterexample | none | stands | experimental observation | 3 | Audit finding 1: the TinyStories evaluation set was not unseen text |
 | CE-M20-VOCAB | counterexample | none | stands | proven mathematical result | 1 | Audit finding 2: the TinyStories speed factor was the published model's vocabulary |
@@ -132,7 +132,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-a1 | implementation | none | running | none | 0 | Worker a1: Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates |
 | IMPL-r1 | implementation | none | running | none | 0 | Worker r1: Prior-art sweep for all round-2 ideas, reading the papers |
 | IMPL-r2 | implementation | none | running | none | 0 | Worker r2: Laptop kit: one command for every pending target-hardware measurement |
-| IMPL-c1 | implementation | none | running | none | 0 | Worker c1: Research controller, typed graph, experiment registry, lineage and memory files |
+| IMPL-c1 | implementation | none | done | none | 0 | Worker c1: Research controller, typed graph, experiment registry, lineage and memory files |
 | CI-TRUNK-SHORTLIST | combined_invention | C | proposed | speculative insight | 2 | Global trunk once per K tokens + short-list local decoder |
 | CI-TINY-DRAFTER | combined_invention | A | proposed | speculative insight | 2 | The tiny two-level model as a free draft model for lossless speculation |
 | CI-BIGVOCAB-COUNTTAIL | combined_invention | C | proposed | speculative insight | 2 | Very large vocabulary made free by the short-list head and a count tail |
@@ -1418,7 +1418,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Summary:** Experiment of worker c1 (branch main-io9rgj-c1); deadline 10:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
 - **Evidence:** task brief: `experiments/tasks/c1.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 
 ### V-D256-MIX — Like-for-like mixture comparison at d = 256
 
@@ -1502,7 +1502,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Audit status (M20):** M20: stands; all 25 table cells reproduced by the reviewer. M20.10: 1.38 bits/byte, not 1.37.
 - **Evidence:** M13: `results/exp04b_ngram_scaling_gpt2.json`
-- **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 7 (Scaling experiments) — A measurement, not a candidate method; stage 7 means the scaling relation itself was measured (2.07 decades).
+- **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment) — A measurement of a baseline tier, not a candidate method: stages 1-3 in order. The scaling relation itself (stage 7 evidence) was measured over 2.07 decades.
 - **Edges:** R-M13 supports G3
 
 ### R-M15 — M15: lossless speculation with free suffix-store drafts certifies about 2 tokens per weight pass
@@ -1562,7 +1562,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Audit status (M20):** M20: numbers reproduced; overlap caveat M20.5; timing drift of 18% between runs in one container (worker_w1_notes.md).
 - **Evidence:** M18(b): `results/exp04g_w1_esc64_d128L2_60M.json`; M18(b): `results/exp04g_w1_esc64_d128L2_60M_idx80.json`; M18(b): `results/exp04e_w1_d128L2_dense_60M.json`; M18(b): `results/worker_w1_notes.md`
-- **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 7 (Scaling experiments)
+- **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: a second training budget (20 M -> 60 M tokens).
 - **Edges:** R-M18B supports E3
 
 ### R-M18E — M18(e): core-size ablation at 20 M tokens
@@ -1571,7 +1571,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Summary:** Same index, m = 64: no core (embeddings only) 6.056 bits/token; d = 64, 1 layer 5.603; d = 128, 1 layer 5.508; 2 layers 5.477; 4 layers 5.485. Count index alone 5.72 (order-4 tier). Kneser-Ney smoothed prior: 5.440 (2 layers), 5.991 (no core).
 - **Assumptions:** (none stated)
 - **Evidence:** M18(e): `results/exp04g_esc64_prior_L0.json`; M18(e): `results/exp04g_esc64_prior_d64L1.json`; M18(e): `results/exp04g_esc64_prior_L1.json`; M18(e): `results/exp04g_esc64_prior.json`; M18(e): `results/exp04g_esc64_prior_L4.json`; M18(e): `results/exp04g_esc64_knprior.json`; `results/exp04g_esc64_knprior_L0.json` (5.991; in the result file, not quoted in M18)
-- **Status:** stands; **classification:** experimental observation; **stage reached:** 7 (Scaling experiments)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: five core sizes at one budget.
 - **Edges:** R-M18E supports E3; AN2 derived_from R-M18E; AN6 derived_from R-M18E
 
 ### R-M18I — M18(i): tiny two-level model against the published TinyStories models
@@ -1591,7 +1591,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Audit status (M20):** M20.7: 6 test prompts duplicated in the store for the 360M run.
 - **Evidence:** M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json`; M19: `results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json`; M19: `results/worker_w5_notes.md`
-- **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 8 (Independent reproduction) — Stage 8 in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.
+- **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — Stages 1-4 in order (as A1). Stage 8 evidence in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.
 - **Edges:** R-M19 supports A1; R-M19 supports R-M15; VD-SPEC derived_from R-M19
 
 
@@ -1691,7 +1691,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Audit status (M20):** M20: fits reproduced (1.05 + 0.161; exponent 0.22); smallest store 3,292 tokens, not 3.6 k.
 - **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (scaling_fit); M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json` (1.03 + 0.150 per decade)
-- **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 7 (Scaling experiments)
+- **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — In order as A1 (stages 1-4); the scaling experiment itself (stage 7 evidence) covers 2.4 decades of store size on two models.
 - **Edges:** NR-M15-SCALE specialises A2; NR-M15-SCALE contradicts H1
 
 ### NR-M15-CPU — M15/M19: on a CPU long drafts cost as much as they save
@@ -1720,7 +1720,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** Dense core whose cost grows as d^2 while the output product grows as d; the core runs once per token.
 - **Reopen if:** Cores whose own cost is amortised (trunk once per K tokens: p5) or linear in d (FAILED_APPROACHES.md; IDEAS_ROUND3.md N2, N9)
 - **Evidence:** M18(c): `results/exp04g_w2_esc64_d256L2.json`; M18(c): `results/exp04e_w3_d256L2_dense.json`; M18(c): `results/exp05_cpu_inference_w3_d256L2_dense.json`; M18(c): `results/exp04g_w2_esc64_d128L2_ctrl.json`; M18(c): `results/worker_w2_notes.md`
-- **Status:** stands; **classification:** experimental observation; **stage reached:** 7 (Scaling experiments)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: two core widths in one container.
 - **Edges:** NR-M18C derived_from ALG-2LEVEL; NR-M18C supports BN1; N2 invalidates_assumption_of NR-M18C; N9 invalidates_assumption_of NR-M18C; C5 invalidates_assumption_of NR-M18C
 
 ### NR-M18D — M18(d): index growth is worth only 0.44 bit per decade to the two-level model
@@ -1730,7 +1730,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** Literal n-gram keys; 64 candidates from order-4 successor lists; one tiny, under-trained core; one corpus.
 - **Reopen if:** A different kind of memory (not n-gram keyed) or a core that uses long context (FAILED_APPROACHES.md)
 - **Evidence:** M18(d): `results/w4_index_scaling.json`; M18(d): `results/w4_count_baselines.json`; M18(d): `results/worker_w4_notes.md`
-- **Status:** stands; **classification:** experimental observation; **stage reached:** 7 (Scaling experiments)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: six index sizes over 1.5 decades.
 - **Edges:** NR-M18D contradicts G1; NR-M18D supports BN2; N3 invalidates_assumption_of NR-M18D; V-M128 derived_from NR-M18D
 
 
@@ -1770,7 +1770,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Observed:** L = 0 (256 parameters): 6.056 bits/token; count tier on the same 80% index: 5.723 (order 4), 5.606 (order 5). Top-1 accuracy is the same (31.5% for both). Replacing the raw share by a Kneser-Ney smoothed prior moves the zero-layer model only to 5.991.
 - **Leading explanation:** The head reads the counts through a narrow window: raw order-4 successor shares for 64 candidates and 5 calibration scalars, while Kneser-Ney smooths over all orders and the whole vocabulary; tokens outside the list get no count information (for the 2-layer model they are 23.5% of positions at 11.8 bits each, M18 f) (worker_w1_notes.md, worker_w4_notes.md, IDEAS_ROUND3.md N7: 'multi-order mixing is missing from the cheapest model'). Not isolated by any run.
 - **Experiment that would settle it:** Split the zero-layer model's loss into in-list and out-of-list positions and compare each with the count tier on the same positions (the split exists for the 2-layer model in experiments/w1_two_level_halves.py); then give the zero-layer head a count tail (experiments/04j_count_tail.py) and multi-order features (worker n7, form A). If head-with-count-tail + multi-order mixing reaches 5.61-5.72, the explanation holds.
-- **Evidence:** M18(e): `results/exp04g_esc64_prior_L0.json` (6.056 bits/token, top-1 31.5%); M17: `results/exp04g_count_baseline.json` (5.723 / 5.606); `results/exp04g_esc64_knprior_L0.json` (Kneser-Ney smoothed prior, no core: 5.991); M18(e): `results/exp05c_count_only_decode.json` (count-only greedy top-1 31.5%)
+- **Evidence:** M18(e): `results/exp04g_esc64_prior_L0.json` (6.056 bits/token, top-1 31.5%); M17: `results/exp04g_count_baseline.json` (5.723 / 5.606); M18(e): `results/exp05c_count_only_decode.json` (count-only greedy top-1 31.5%); EXP-04g, prior=2, L=0: `results/exp04g_esc64_knprior_L0.json` (Kneser-Ney smoothed prior, no core: 5.991 bits/token against 6.056 with the raw share, i.e. 0.065 of the 0.33-0.45 bit gap to the count tier (5.723 / 5.606); the file is quoted in no document)
 - **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Selection priors (judgment):** p = 0.6, impact = 4/10, cost = 3 container-hours, information gain = 0.6; allocation class replication_falsification; after propagation p = 0.6, impact = 4. Basis: judgment of worker c1 from the readings in worker_w1_notes.md and worker_w4_notes.md
 - **Edges:** IMPL-n7 derived_from AN2; AN2 derived_from R-M18E; AN2 shares_structure_with N7
@@ -1781,7 +1781,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Summary:** The time of one verification pass is not linear in the number of drafted positions: it jumps between k = 2 and k = 4 on both models.
 - **Assumptions:** (none stated)
 - **Observed:** Pass time between k = 2 and k = 4: 68 -> 99 ms (SmolLM2-360M), 46 -> 62 ms (135M). alpha at k = 4 in the real loop is 0.23 and 0.42 against 0.16-0.195 in the microbenchmark; the microbenchmark's alpha_by_k is itself non-monotonic (135M: 0.081 at k = 2, 0.140 at k = 4, 0.106 at k = 8).
-- **Leading explanation:** None established: worker w5 wrote 'cause not investigated'. Candidates named nowhere in the repository; plausible ones are a threading or kernel-selection threshold in the CPU matrix products at a sequence length of 4-5 positions.
+- **Leading explanation:** None in the repository: worker w5 wrote 'cause not investigated'. Candidate offered by worker c1, untested: a threading or kernel-selection threshold in the CPU matrix products when the number of positions passes 4-5.
 - **Experiment that would settle it:** One process, interleaved: time a verification pass for 1..8 positions on a fixed cache, with 1 and 4 threads, medians of >= 20 repeats (experiments/03c_speculative_loop.py's alpha microbenchmark with a finer k grid). A step that survives interleaving and moves with the thread count is a kernel threshold; one that disappears was drift.
 - **Evidence:** 'Suspicious' item 1: `results/worker_w5_notes.md` (360M: 68 -> 99 ms; 135M: 46 -> 62 ms); M19: `results/exp03c_loop_SmolLM2-360M-Instruct_k4.json`; M19: `results/exp03c_loop_SmolLM2-360M-Instruct_k16.json`; M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json` (alpha_by_k)
 - **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
