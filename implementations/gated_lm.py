@@ -1,0 +1,299 @@
+"""Two-exit ("surprisal-gated") variant of the two-level short-list model of escape_lm.py (worker q1).
+
+One network, two exits that share the short-list head (same candidate list, same tied embedding matrix for the
+candidate scores and for the tail):
+
+  full exit  : hidden state after all L transformer layers (exactly escape_lm.Head when exits=1)
+  cheap exit : hidden state hc = LN_c(stream after `exit_layer` layers + cheap extras); with exit_layer=0 this
+               is a function of the current token, its position and the count features only (no matrix product)
+
+  P(w | context) = P_exit(g(context))(w),   g = gate, a deterministic function of cheap, context-only features
+
+Both exits are proper distributions over the vocabulary (two-level head: candidates + ESC, tail = softmax over
+the rest), so any deterministic gate gives a proper distribution.
+
+Keys/values that later positions attend to (the "attention cache" problem), option `kv`:
+  "std"    layer l reads keys/values W_kv LN1_l(stream_{l-1}) as tiny_lm.Block does. A position that skipped the
+           core still owes these to later positions: for layer 1 they depend on the embedding only (2 d^2
+           multiply-adds); for layer 2 they need layer 1's output (exit_layer=1: layer 1 always runs).
+  "static" layer l reads keys/values  W_kv LNkv_l(E[token]) + PKV_l[position]: a function of the token and the
+           position only, at EVERY position (so one table row per token at decoding time, nothing owed by a
+           skipped position, and the full exit does not depend on which earlier positions were skipped).
+  "mix"    (2 layers) layer 1 static; layer 2 reads standard keys/values from positions that ran the core and
+           static ones from positions that skipped it. The full exit then depends on the gate pattern of the
+           earlier positions; forward() takes that pattern.
+
+Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
+as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
+a compiled gather-dot kernel and the tail softmax is evaluated only where it is needed.
+"""
+import math
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from numba import njit, prange
+from tiny_lm import LM
+from escape_lm import batch_shortlists
+
+
+# ------------------------------------------------------------------ candidate scores without the V-wide product
+@njit(parallel=True, cache=True, fastmath=True)
+def _cl_fwd(E, h, cand, out):
+    """out[n, k, i] = E[cand[n, i]] . h[n, k]"""
+    N, K, d = h.shape
+    m = cand.shape[1]
+    for n in prange(N):
+        for i in range(m):
+            row = E[cand[n, i]]
+            for k in range(K):
+                s = np.float32(0.0)
+                for j in range(d):
+                    s += row[j] * h[n, k, j]
+                out[n, k, i] = s
+
+
+@njit(parallel=True, cache=True, fastmath=True)
+def _cl_bwd(E, h, cand, g, dh, buf):
+    """dh[n, k] = sum_i g[n,k,i] E[cand[n,i]];  buf[c] accumulates dE for chunk c (summed by the caller)."""
+    N, K, d = h.shape
+    m = cand.shape[1]
+    nc = buf.shape[0]
+    for c in prange(nc):
+        lo = (c * N) // nc
+        hi = ((c + 1) * N) // nc
+        b = buf[c]
+        for n in range(lo, hi):
+            for i in range(m):
+                w = cand[n, i]
+                row = E[w]
+                brow = b[w]
+                for k in range(K):
+                    gg = g[n, k, i]
+                    if gg != 0.0:
+                        hk = h[n, k]
+                        dk = dh[n, k]
+                        for j in range(d):
+                            dk[j] += gg * row[j]
+                            brow[j] += gg * hk[j]
+
+
+class _CandLogits(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, E, h, cand):
+        En, hn, cn = E.detach().numpy(), np.ascontiguousarray(h.detach().numpy()), cand.numpy()
+        out = np.empty((hn.shape[0], hn.shape[1], cn.shape[1]), dtype=np.float32)
+        _cl_fwd(En, hn, cn, out)
+        ctx.save_for_backward(E, h, cand)
+        return torch.from_numpy(out)
+
+    @staticmethod
+    def backward(ctx, g):
+        E, h, cand = ctx.saved_tensors
+        En, hn, cn = E.detach().numpy(), np.ascontiguousarray(h.detach().numpy()), cand.numpy()
+        gn = np.ascontiguousarray(g.numpy())
+        dh = np.zeros_like(hn)
+        buf = np.zeros((min(4, max(1, hn.shape[0] // 64)),) + En.shape, dtype=np.float32)
+        _cl_bwd(En, hn, cn, gn, dh, buf)
+        return torch.from_numpy(buf.sum(0)), torch.from_numpy(dh), None
+
+
+def cand_logits(E, h, cand):
+    """E [V,d] float32, h [N,K,d], cand [N,m] int64  ->  [N,K,m] with out[n,k,i] = E[cand[n,i]] . h[n,k]
+    (differentiable in E and h; same values as (h @ E.T).gather(...))."""
+    return _CandLogits.apply(E, h, cand)
+
+
+# ------------------------------------------------------------------------------------------------- model
+KV_MODES = ("std", "static", "mix")
+
+
+class GatedHead(nn.Module):
+    """exits=1: the plain two-level model, parameter names, shapes and initialisation identical to
+    escape_lm.Head(V, d, L, T, m, IDX, 0, prior) for the same torch seed (so its checkpoints load into the existing
+    engines). exits=2 adds the cheap exit (parameters prefixed c_), created after the base parameters."""
+
+    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1):
+        super().__init__()
+        assert kv in KV_MODES and exits in (1, 2) and 0 <= exit_layer <= L
+        assert kv != "mix" or (L == 2 and exit_layer == 0 and exits == 2)
+        self.V, self.d, self.L, self.T, self.m, self.IDX = V, d, L, T, m, IDX
+        self.exits, self.exit_layer, self.kv = exits, exit_layer, kv
+        self.lm = LM(V, d, L, T, 0, 0)
+        nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
+        self.esc = nn.Linear(d, 1)
+        self.a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
+        self.off = nn.Parameter(torch.zeros(4), requires_grad=bool(prior))
+        # ---- everything below is new; created after the base parameters so the base initialisation is unchanged
+        if kv in ("static", "mix"):
+            self.kvn = nn.ModuleList([nn.LayerNorm(d) for _ in range(L)])
+            self.pkv = nn.Parameter(torch.randn(L, T, 2 * d) * 0.02)
+        if exits == 2:
+            self.c_nf = nn.LayerNorm(d)
+            self.c_esc = nn.Linear(d, 1)
+            self.c_a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
+            self.c_off = nn.Parameter(torch.zeros(4), requires_grad=bool(prior))
+            self.c_emb = nn.Embedding(V, d) if cemb else None            # per-token correction of the cheap exit's input
+            self.c_prev = nn.ModuleList([nn.Embedding(V, d) for _ in range(cctx)])   # same for the previous tokens
+            self.c_lev = nn.Embedding(4, d) if clev else None            # longest matched context order (count feature)
+            for e in ([self.c_emb] if cemb else []) + list(self.c_prev) + ([self.c_lev] if clev else []):
+                nn.init.zeros_(e.weight)
+
+    # ---------------------------------------------------------------------------------------------- core
+    def static_kv(self, l, x):
+        """keys/values of layer l for tokens x [B,T] in static form: [B,T,2d] (keys first)."""
+        d = self.d
+        W = self.lm.blocks[l].qkv.weight
+        return F.linear(self.kvn[l](self.lm.emb(x)), W[d:]) + self.pkv[l][None, :x.shape[1]]
+
+    def _block(self, l, h, kv=None, kv_diag=None):
+        """tiny_lm.Block.forward for layer l; kv [B,T,2d]: keys/values read by every query (None: the standard ones
+        from h). kv_diag [B,T,2d]: keys/values each position reads AT ITS OWN position (used by "mix": a position
+        that runs the core sees its own standard key/value whatever later positions will be given)."""
+        blk = self.lm.blocks[l]
+        B, T_, D = h.shape
+        H = blk.h
+        if kv is None:
+            q, k, v = blk.qkv(blk.n1(h)).view(B, T_, 3, H, D // H).permute(2, 0, 3, 1, 4)
+            a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        else:
+            q = F.linear(blk.n1(h), blk.qkv.weight[:D]).view(B, T_, H, D // H).transpose(1, 2)
+            k, v = kv.view(B, T_, 2, H, D // H).permute(2, 0, 3, 1, 4)
+            if kv_diag is None:
+                a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            else:
+                kd, vd = kv_diag.view(B, T_, 2, H, D // H).permute(2, 0, 3, 1, 4)
+                sc = (q @ k.transpose(-1, -2)) / math.sqrt(D // H)                       # [B,H,T,T]
+                sd = (q * kd).sum(-1) / math.sqrt(D // H)                                # [B,H,T] own position
+                eye = torch.eye(T_, dtype=torch.bool)
+                sc = torch.where(eye, sd[..., None], sc)
+                sc = sc.masked_fill(torch.ones(T_, T_, dtype=torch.bool).triu(1), float("-inf"))
+                p = torch.softmax(sc, -1)
+                a = p @ v + torch.diagonal(p, dim1=-2, dim2=-1)[..., None] * (vd - v)
+        h = h + blk.o(a.transpose(1, 2).reshape(B, T_, D))
+        return h + blk.f2(F.gelu(blk.f1(blk.n2(h))))
+
+    def streams(self, x, full_mask=None):
+        """residual stream after the exit layer and after the last layer: (h_e [B,T,d], h_L [B,T,d]).
+        full_mask [B,T] bool (only kv="mix"): True where the position runs the core."""
+        h = self.lm.emb(x) + self.lm.pos(torch.arange(x.shape[1]))[None]
+        he = h
+        for l in range(self.L):
+            if self.kv == "std":
+                h = self._block(l, h)
+            elif self.kv == "static" or l == 0:
+                h = self._block(l, h, self.static_kv(l, x))
+            else:                                                       # "mix", layer 2
+                blk = self.lm.blocks[l]
+                std = F.linear(blk.n1(h), blk.qkv.weight[self.d:])
+                sta = self.static_kv(l, x)
+                assert full_mask is not None, 'kv="mix" needs the gate pattern'
+                h = self._block(l, h, torch.where(full_mask[..., None], std, sta), std)
+            if l + 1 == self.exit_layer:
+                he = h
+        return he, h
+
+    def hidden(self, x, lev0=None, full_mask=None):
+        """hidden states fed to the head: [B,T,K,d]; K = exits, the cheap exit first when exits == 2."""
+        he, h = self.streams(x, full_mask)
+        hf = self.lm.nf(h)
+        if self.exits == 1:
+            return hf[:, :, None]
+        return torch.stack([self.cheap_hidden(x, he, lev0), hf], 2)
+
+    def cheap_hidden(self, x, he, lev0):
+        c = he
+        if self.c_emb is not None:
+            c = c + self.c_emb(x)
+        for j, e in enumerate(self.c_prev):
+            s = j + 1
+            c = c + F.pad(e(x[:, :-s]), (0, 0, s, 0)) if s < x.shape[1] else c
+        if self.c_lev is not None:
+            c = c + self.c_lev(lev0)
+        return self.c_nf(c)
+
+    # ---------------------------------------------------------------------------------------------- head
+    def _head_params(self):
+        if self.exits == 1:
+            return self.a.view(1, 1), self.off.view(1, 4), [self.esc]
+        return torch.stack([self.c_a, self.a]), torch.stack([self.c_off, self.off]), [self.c_esc, self.esc]
+
+    def shortlists(self, x):
+        cand, feat, lev = batch_shortlists(x.numpy(), self.m, self.V, *self.IDX)
+        return torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
+
+    def head_logprobs(self, hs, cand, feat, lev):
+        """log-probabilities of the m candidates and of ESC for every exit: [N,K,m+1]  (hs [N,K,d], cand [N,m])."""
+        a, off, escs = self._head_params()
+        K = hs.shape[1]
+        zc = cand_logits(self.lm.emb.weight, hs, cand)
+        # off[k, lev[n, i]] as a one-hot product (its backward is a small matrix product, not a 1M-element scatter)
+        zc = zc + a.view(1, K, 1) * feat[:, None, :] + (F.one_hot(lev, 4).to(zc.dtype) @ off.t()).permute(0, 2, 1)
+        e = torch.stack([escs[k](hs[:, k]) for k in range(K)], 1)
+        return torch.log_softmax(torch.cat([zc, e], -1), -1)
+
+    def tail_logprobs(self, hs, cand):
+        """log-softmax over the vocabulary outside the candidate list: [n,K,V] (candidates = -inf)."""
+        zt = hs @ self.lm.emb.weight.t()
+        zt = zt.scatter(2, cand[:, None, :].expand(-1, hs.shape[1], -1), float("-inf"))
+        return torch.log_softmax(zt, -1)
+
+    def forward(self, x, y, full_mask=None, diag=False, sl=None):
+        """exact log P(y) under every exit: lp [B,T,K].  With diag=True also a dict of per-position diagnostics
+        and gate features (all detached)."""
+        B, T_ = x.shape
+        m, N = self.m, B * T_
+        cand, feat, lev = sl if sl is not None else self.shortlists(x)
+        hs = self.hidden(x, lev[..., 0], full_mask).reshape(N, -1, self.d)
+        K = hs.shape[1]
+        cand, feat, lev = cand.reshape(N, m), feat.reshape(N, m), lev.reshape(N, m)
+        head = self.head_logprobs(hs, cand, feat, lev)
+        yv = y.reshape(N)
+        hit = cand == yv[:, None]
+        in_sl = hit.any(-1)
+        lp = (head[..., :m] * hit[:, None, :]).sum(-1)                                   # [N,K]; 0 where y is not listed
+        if not diag:
+            sel = (~in_sl).nonzero()[:, 0]
+            if len(sel):
+                lt = self.tail_logprobs(hs[sel], cand[sel])
+                lpt = head[sel][..., m] + lt.gather(2, yv[sel][:, None, None].expand(-1, K, 1))[..., 0]
+                lp = lp.index_put((sel,), lpt)
+            return lp.view(B, T_, K)
+        with torch.no_grad():
+            bh, bi = head[..., :m].max(-1)                                               # [N,K]
+            head_tok = cand.gather(1, bi)
+            need = head[..., m] > bh                                                     # a tail token could win
+            rows = ((~in_sl) | need.any(1)).nonzero()[:, 0]
+            exact_tok = head_tok.clone()
+            tail_wins = torch.zeros_like(need)
+            if len(rows):
+                lt = self.tail_logprobs(hs[rows], cand[rows])
+                lpt = head[rows][..., m] + lt.gather(2, yv[rows][:, None, None].expand(-1, K, 1))[..., 0]
+                lp[rows] = torch.where(in_sl[rows][:, None], lp[rows], lpt)
+                tb, tt = lt.max(-1)
+                win = need[rows] & (head[rows][..., m] + tb > bh[rows])
+                exact_tok[rows] = torch.where(win, tt, head_tok[rows])
+                tail_wins[rows] = win
+            p = head.exp()
+            top2 = head[..., :m].topk(2, -1).values
+            D = {"in_sl": in_sl.view(B, T_), "head_tok": head_tok.view(B, T_, K), "exact_tok": exact_tok.view(B, T_, K),
+                 "need_tail": need.view(B, T_, K), "tail_wins": tail_wins.view(B, T_, K),
+                 "lp1": top2[..., 0].view(B, T_, K), "lp2": top2[..., 1].view(B, T_, K),
+                 "lpesc": head[..., m].view(B, T_, K), "ent": (-(p * head).sum(-1)).view(B, T_, K),
+                 "feat": feat.view(B, T_, m), "lev": lev.view(B, T_, m), "cand": cand.view(B, T_, m),
+                 "hidden": hs.view(B, T_, K, self.d), "head": head.view(B, T_, K, m + 1)}
+        return lp.view(B, T_, K), D
+
+    @torch.no_grad()
+    def full_distribution(self, x, full_mask=None):
+        """log P(w) for every vocabulary entry and every exit: [B,T,K,V] (tests: sums to 1, causality)."""
+        B, T_ = x.shape
+        m, N = self.m, B * T_
+        cand, feat, lev = self.shortlists(x)
+        hs = self.hidden(x, lev[..., 0], full_mask).reshape(N, -1, self.d)
+        K = hs.shape[1]
+        cand, feat, lev = cand.reshape(N, m), feat.reshape(N, m), lev.reshape(N, m)
+        head = self.head_logprobs(hs, cand, feat, lev)
+        lt = self.tail_logprobs(hs, cand) + head[..., m:]
+        lt = lt.scatter(2, cand[:, None, :].expand(-1, K, -1), head[..., :m])
+        return lt.view(B, T_, K, self.V)

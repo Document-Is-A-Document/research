@@ -1,0 +1,142 @@
+"""Q1c (worker q1): single-stream CPU decoding speed of the gated two-exit models next to the plain two-level models,
+all in ONE timing session, interleaved (implementations/tiny_infer_gated.py and tiny_infer_fast.py).
+
+  python experiments/q1c_decode.py TAG "machine label" plain=ref_L0,ref_L1,ref_L2 gated=NAME:top:0.3,NAME:mlptok:0.5,... [nseq=50 reps=3 verify=8]
+     plain : plain two-level checkpoints of q1a_train.py (exits=1), decoded with tiny_infer_fast.generate_escape_fast
+     gated : NAME:GATE:FRACTION  -> gate GATE of results/q1_curve_NAME.json at the threshold chosen on the held-out
+             train slice for that target fraction of full-exit tokens; NAME:always / NAME:never = one exit only
+Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new tokens after a 16-token prompt (separator +
+first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens. Each configuration is
+timed `reps` times in each of two passes over all configurations (so every configuration is interleaved with every
+other); reported: best of the first pass, best of the second pass (the repeat), best overall.
+Modes: exact greedy (tail on demand; int8-screened full product, same tokens as the unscreened one) and head-only
+(tail never evaluated: approximate). Bytes/s = UTF-8 bytes of the decoded new tokens / seconds.
+Check: for the first `verify` prompts the engine's exact-greedy tokens are compared with the PyTorch model's
+(gated_tools.reference_generate; plain models: tiny_infer.generate_escape, the reference engine).
+Out: results/q1_decode_<TAG>.json.     Cloud CPU child container, NOT target hardware.
+"""
+import json, os, sys, time
+import numpy as np
+import torch
+from tokenizers import Tokenizer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+import tiny_infer as ti  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+import tiny_infer_gated as tg  # noqa: E402
+import tinystories_common as tc  # noqa: E402
+import gated_tools as gt  # noqa: E402
+
+TAG, machine = sys.argv[1], sys.argv[2]
+A = dict(plain="", gated="", nseq=50, reps=3, verify=8, new=100, screen=1)
+for kv_ in sys.argv[3:]:
+    k, v = kv_.split("=", 1)
+    A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
+torch.set_num_threads(1)
+inf = tc.info()
+SEP, V = inf["sep_id"], inf["vocab"]
+tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.json"))
+ev = tc.load_eval().astype(np.int64)
+story_starts = np.flatnonzero(ev[:-1] == SEP)
+PROMPT, NEW, NSEQ = 16, int(A["new"]), int(A["nseq"])
+starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]
+IDX = tc.cached_index(200_000_000, V)
+E = tf.prepare_index_escape(*IDX)
+nbytes = lambda toks: len(tk.decode([int(t) for t in toks], skip_special_tokens=False).encode("utf-8"))
+
+CFG = {}          # label -> dict(run=callable(prompt, tail_mode) -> (tokens, n_full, n_tail), info=..., verify=callable)
+for name in [n for n in A["plain"].split(",") if n]:
+    meta = json.load(open(os.path.join(ROOT, "results", f"q1_{name}.json")))
+    state = torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{name}.pt"), map_location="cpu")
+    W, heads, ew, eb, a, off = ti.load_escape(state)
+    FW = tf.prepare(W)
+    SC = tf.prepare_screen(FW[0]) if int(A["screen"]) else tf.NO_SCREEN
+    m = int(meta["args"]["m"])
+
+    def run(p, mode, FW=FW, heads=heads, ew=ew, eb=eb, a=a, off=off, SC=SC, m=m):
+        o = tf.generate_escape_fast(p, NEW, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)
+        return o[0], NEW, o[1]
+
+    def ver(p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, m=m):
+        return ti.generate_escape(p, NEW, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
+    CFG[f"plain:{name}"] = {"run": run, "verify": ver, "info": {"kind": "plain", "model": name, "d": int(meta["args"]["d"]), "L": int(meta["args"]["L"]),
+                                                                  "bits_per_byte_excl_first_token": meta["eval"]["full"]["bits_per_byte_excl_first_token"],
+                                                                  "top1_exact_greedy_content": meta["eval"]["full"]["top1_acc_exact_greedy_content"]}}
+MODELS = {}
+for spec in [s for s in A["gated"].split(",") if s]:
+    parts = spec.split(":")
+    name, gname = parts[0], parts[1]
+    if name not in MODELS:
+        model, meta = gt.load_model(name, IDX)
+        G = tg.prepare_gated(model)
+        MODELS[name] = (model, meta, G, tf.prepare_screen(G[0]) if int(A["screen"]) else tf.NO_SCREEN, tg.cfg(model))
+    model, meta, G, SC, cf = MODELS[name]
+    info = {"kind": "gated", "model": name, "gate": gname, "d": int(meta["args"]["d"]), "L": int(meta["args"]["L"]), "kv": meta["args"]["kv"],
+            "exit_layer": int(meta["args"]["exit_layer"])}
+    if gname in ("always", "never"):
+        gate = gt.Gate(gname)
+        info["bits_per_byte_excl_first_token"] = meta["eval"]["full" if gname == "always" else "cheap"]["bits_per_byte_excl_first_token"]
+    else:
+        frac = float(parts[2])
+        curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
+        row = min(curve["gates"][gname], key=lambda r: abs(r["target_frac"] - frac))
+        assert abs(row["target_frac"] - frac) < 1e-9, f"fraction {frac} is not on the measured curve of {name}"
+        th = row["threshold_on_score"]
+        if gname == "top":
+            gate = gt.Gate("top", -th)
+        else:
+            z = np.load(os.path.join(ROOT, "data", "q1", f"{name}_gates.npz"))
+            net = {k: z[f"{gname}__{k}"] for k in ("W1", "b1", "w2", "b2", "mu", "sd", "tokbias")}
+            net["b2"] = float(net["b2"]); net["tokbias"] = None if net["tokbias"].size == 0 else net["tokbias"]
+            gate = gt.Gate("net", th, net)
+        info.update(target_frac=frac, threshold_on_score=th, teacher_forced_eval=row["eval"])
+    gm, gthr, GN = gate.engine_args(V)
+    m = int(meta["args"]["m"])
+
+    def run(p, mode, G=G, SC=SC, cf=cf, gm=gm, gthr=gthr, GN=GN, m=m):
+        o = tg.generate_gated(p, NEW, m, mode, gm, gthr, False, *cf, *G, *GN, *E, *SC)
+        return o[0], o[1], o[2]
+
+    def ver(p, model=model, gate=gate):
+        return gt.reference_generate(model, p, NEW, gate)[0]
+    CFG[f"gated:{spec}"] = {"run": run, "verify": ver, "info": info}
+
+R = {"tag": TAG, "machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "reps_per_pass": int(A["reps"]),
+     "int8_screen": bool(int(A["screen"])), "configs": {}}
+prompts = [ev[s:s + PROMPT] for s in starts]
+for label, c in CFG.items():                                   # compile + correctness check
+    c["run"](prompts[0], 0); c["run"](prompts[0], 2)
+    nv = min(int(A["verify"]), NSEQ)
+    same = [bool((c["run"](p, 0)[0] == c["verify"](p)).all()) for p in prompts[:nv]]
+    c["info"]["exact_greedy_equals_reference_on_prompts"] = f"{sum(same)}/{nv}"
+    print(label, "verified", c["info"]["exact_greedy_equals_reference_on_prompts"], flush=True)
+times = {(label, mode): [[], []] for label in CFG for mode in (0, 2)}
+last = {}
+for pss in range(2):
+    for rep in range(int(A["reps"])):
+        for label, c in CFG.items():
+            for mode in (0, 2):
+                t0 = time.perf_counter()
+                res = [c["run"](p, mode) for p in prompts]
+                times[(label, mode)][pss].append(time.perf_counter() - t0)
+                last[(label, mode)] = res
+for label, c in CFG.items():
+    row = dict(c["info"])
+    for mode, mname in ((0, "exact_greedy"), (2, "head_only")):
+        res = last[(label, mode)]
+        nb = sum(nbytes(r[0][PROMPT:]) for r in res)
+        t1, t2 = min(times[(label, mode)][0]), min(times[(label, mode)][1])
+        best = min(t1, t2)
+        row[mname] = {"seconds_best_pass1": t1, "seconds_best_pass2": t2, "tokens_per_s_pass1": NSEQ * NEW / t1, "tokens_per_s_pass2": NSEQ * NEW / t2,
+                      "tokens_per_s_best": NSEQ * NEW / best, "us_per_token_best": 1e6 * best / (NSEQ * NEW), "generated_utf8_bytes": nb,
+                      "bytes_per_s_pass1": nb / t1, "bytes_per_s_pass2": nb / t2, "bytes_per_s_best": nb / best,
+                      "frac_full_exit_free_running": sum(int(r[1]) for r in res) / (NSEQ * NEW),
+                      "tail_evaluations_per_new_token": sum(int(r[2]) for r in res) / (NSEQ * NEW)}
+    ex, ho = last[(label, 0)], last[(label, 2)]
+    row["head_only_sequences_identical_to_exact"] = float(np.mean([(x[0] == y[0]).all() for x, y in zip(ex, ho)]))
+    row["sample_continuation"] = tk.decode([int(t) for t in ex[0][0][:PROMPT]]) + " || " + tk.decode([int(t) for t in ex[0][0][PROMPT:]])
+    R["configs"][label] = row
+    print(label, {k: (round(v["tokens_per_s_best"]), round(v["bytes_per_s_best"]), round(v["frac_full_exit_free_running"], 3), round(v["tail_evaluations_per_new_token"], 3))
+                  for k, v in row.items() if isinstance(v, dict) and "tokens_per_s_best" in v}, flush=True)
+json.dump(R, open(os.path.join(ROOT, "results", f"q1_decode_{TAG}.json"), "w"), indent=1)
