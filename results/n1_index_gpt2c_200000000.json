@@ -1,0 +1,12 @@
+{
+ "index_tokens": 200000000,
+ "vocab": 29364,
+ "index_bytes": 833060656,
+ "successor_entries_by_context_length_1_2_3": [
+  1896212,
+  12669080,
+  37487688
+ ],
+ "seconds": 113.03841066360474,
+ "peak_rss_gb": 8.815848
+}
