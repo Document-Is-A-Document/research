@@ -43,11 +43,14 @@ while True:
         if rc is not None:
             print(time.strftime("%H:%M:%S"), "finished", name, "rc", rc, flush=True)
             del running[name]
-    todo = [j for j in jobs() if not done(j[0]) and j[0] not in running and tries.get(j[0], 0) < 3]
+    # n1_train.py processes started by hand count as running jobs too
+    ps = subprocess.run(["pgrep", "-af", "experiments/n1_train.py"], capture_output=True, text=True).stdout.splitlines()
+    outside = {l.split("n1_train.py", 1)[1].split()[0] for l in ps if "n1_train.py" in l} - set(running)
+    todo = [j for j in jobs() if not done(j[0]) and j[0] not in running and j[0] not in outside and tries.get(j[0], 0) < 3]
     if not todo and not running:
         break
     hold = os.path.exists(os.path.join(ROOT, "logs", "n1_queue.hold"))    # touch this file to stop new jobs from starting
-    while todo and len(running) < PAR and not hold:
+    while todo and len(running) + len(outside) < PAR and not hold:
         j = todo.pop(0)
         name = j[0]
         tries[name] = tries.get(name, 0) + 1
