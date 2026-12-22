@@ -81,6 +81,24 @@ R_ = {"name": NAME, "args": A, "m": m, "d": int(W[0].shape[1]), "L": int(W[4].sh
       "note": "hardware-independent counts; one model, one seed, these prompts only"}
 
 
+def confidence(rk, shares):
+    """the index's own confidence (count share of its first candidate) against being right, and what choosing the
+    4-thread scheme per cycle from it would give."""
+    r = np.concatenate(rk); sh = np.concatenate(shares)
+    out = {"buckets_of_top_share": []}
+    for lo, hi in ((0, .2), (.2, .4), (.4, .6), (.6, .8), (.8, .95), (.95, 1.01)):
+        sel = (sh >= lo) & (sh < hi)
+        out["buckets_of_top_share"].append({"share_from": lo, "share_to": min(hi, 1.0), "fraction_of_positions": float(sel.mean()),
+                                            "p_first_guess_right": float((r[sel] == 0).mean()) if sel.any() else None,
+                                            "p_second_guess_right": float((r[sel] == 1).mean()) if sel.any() else None,
+                                            "p_third_guess_right": float((r[sel] == 2).mean()) if sel.any() else None})
+    ntok = sum(len(x) for x in rk)
+    out["positions_per_cycle_chain4_if_share_at_least_theta_else_mixed4"] = {
+        str(th): float(ntok / sum(ss.cycles_chain_or_mixed(a, b, th) for a, b in zip(rk, shares))) for th in (0.0, 0.3, 0.4, 0.5, 0.6, 1.01)}
+    out["note"] = "theta 0.0 = always chain4, 1.01 = always mixed4; counts only, such a decoder was not built"
+    return out
+
+
 def summarise(ranks, inlists, tails, P):
     """ranks: {pred: [rank array per sequence]}; inlists, tails: [array per sequence]."""
     out = {}
@@ -145,6 +163,7 @@ for s in starts:
     for k, (pc, PR, pm) in PRED.items():
         ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pc, PR, R, pm))
 R_["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
+R_["greedy_continuations"]["index_confidence"] = confidence(ranks["index"], [ss.trace_top_share(o, PROMPT, NEW, m, E) for o in seqs])
 print("greedy:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["greedy_continuations"]["predictors"].items()}), flush=True)
 
 # ---- real text, teacher-forced: the model's choice after the true prefix -----------------------------------------

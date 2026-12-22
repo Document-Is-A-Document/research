@@ -416,6 +416,67 @@
      }
     }
    }
+  },
+  "index_confidence": {
+   "buckets_of_top_share": [
+    {
+     "share_from": 0,
+     "share_to": 0.2,
+     "fraction_of_positions": 0.2576,
+     "p_first_guess_right": 0.2981366459627329,
+     "p_second_guess_right": 0.2156444099378882,
+     "p_third_guess_right": 0.09180900621118013
+    },
+    {
+     "share_from": 0.2,
+     "share_to": 0.4,
+     "fraction_of_positions": 0.3489,
+     "p_first_guess_right": 0.5071653768988249,
+     "p_second_guess_right": 0.20736600745199196,
+     "p_third_guess_right": 0.10346804241903124
+    },
+    {
+     "share_from": 0.4,
+     "share_to": 0.6,
+     "fraction_of_positions": 0.1733,
+     "p_first_guess_right": 0.7735141373341027,
+     "p_second_guess_right": 0.13993075591459897,
+     "p_third_guess_right": 0.031736872475476054
+    },
+    {
+     "share_from": 0.6,
+     "share_to": 0.8,
+     "fraction_of_positions": 0.10195,
+     "p_first_guess_right": 0.9308484551250613,
+     "p_second_guess_right": 0.04413928396272683,
+     "p_third_guess_right": 0.012751348700343305
+    },
+    {
+     "share_from": 0.8,
+     "share_to": 0.95,
+     "fraction_of_positions": 0.08535,
+     "p_first_guess_right": 0.9947275922671354,
+     "p_second_guess_right": 0.0017574692442882249,
+     "p_third_guess_right": 0.0029291154071470417
+    },
+    {
+     "share_from": 0.95,
+     "share_to": 1.0,
+     "fraction_of_positions": 0.0329,
+     "p_first_guess_right": 0.9984802431610942,
+     "p_second_guess_right": 0.001519756838905775,
+     "p_third_guess_right": 0.0
+    }
+   ],
+   "positions_per_cycle_chain4_if_share_at_least_theta_else_mixed4": {
+    "0.0": 2.178886588953045,
+    "0.3": 2.2256843979523704,
+    "0.4": 2.2343872193051055,
+    "0.5": 2.2256843979523704,
+    "0.6": 2.2155754957350173,
+    "1.01": 2.135155332550443
+   },
+   "note": "theta 0.0 = always chain4, 1.01 = always mixed4; counts only, such a decoder was not built"
   }
  },
  "real_text_teacher_forced": {
@@ -823,6 +884,6 @@
   "model_head_only_choice_equals_true_token": 0.53125,
   "index_first_candidate_equals_true_token": 0.4256
  },
- "seconds": 10.274466037750244,
+ "seconds": 18.05465030670166,
  "machine": "cloud CPU child container (counts only: hardware-independent)"
 }

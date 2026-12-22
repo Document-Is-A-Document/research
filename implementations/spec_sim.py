@@ -117,6 +117,42 @@ def trace_ranks(toks, target, P, m, E, pred, PR, R, pm=0):
     return rank
 
 
+@njit(cache=True)
+def trace_top_share(toks, P, n, m, E):
+    """count share of the index's first candidate within its context, for the positions t = P-1 .. P-2+n (the
+    confidence that is available before the network runs)."""
+    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
+    V = 1 + max(int(uni.max()), int(nt2.max()))
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    out = np.zeros(n)
+    for k in range(n):
+        t = P - 1 + k
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        out[k] = np.exp(feat[0])
+    return out
+
+
+def cycles_chain_or_mixed(rank, share, theta):
+    """number of cycles for the generated tokens of one sequence with 4 threads when the main thread chooses the
+    scheme per cycle from the confidence of its first guess: chain4 if share >= theta, else mixed4 (rank 0 then
+    rank 0, plus rank 1 at depth 1). Counts only; such a decoder was not built."""
+    n, t, cyc = len(rank), 0, 0
+    while t < n:
+        cyc += 1
+        k = 0
+        if share[t] >= theta:
+            while k < 3 and t + k < n and rank[t + k] == 0:
+                k += 1
+        elif rank[t] == 0:
+            k = 2 if (t + 1 < n and rank[t + 1] == 0) else 1
+        elif rank[t] == 1:
+            k = 1
+        t += 1 + k
+    return cyc
+
+
 def path_ranks(scheme):
     """for every slot s > 0 of the scheme: the ranks of the guesses on the path root -> s."""
     (depth, nchild, child, rank, anc, R, _), n, parent = sd.scheme_arrays(scheme)
