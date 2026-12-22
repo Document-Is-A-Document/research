@@ -2,7 +2,7 @@
 
 Branch `main-io9rgj-q2`. Cloud child container (4 vCPU, ~15 GB, no GPU), 2026-12-22 from 02:19 UTC.
 **Every timing in this file is "cloud CPU child container, not target hardware".** One seed per model unless said.
-Nothing was tuned on the evaluation stories. STATUS: IN PROGRESS at 08:30 UTC — runs still in the queue are named
+Nothing was tuned on the evaluation stories. STATUS: IN PROGRESS at 09:50 UTC — runs still in the queue are named
 as pending; the answer is provisional until they are in.
 
 Setup check: `bash experiments/setup_tinystories.sh` printed **"TinyStories data identical to the reference"**;
@@ -25,14 +25,20 @@ Setup check: `bash experiments/setup_tinystories.sh` printed **"TinyStories data
    token outside the list costs 12-14 bits with a count tail. At equal arithmetic the 8k vocabulary wins clearly: one
    layer at 8k gives 0.790 at 48.5k multiply-adds per byte, and even d=64 with one layer gives 0.820 at 12.6k, against
    0.832-0.966 at 37-53k for the phrase vocabularies.
-4. **With a tail that is not a count model the gap mostly closes, and the two families end up about even on the
-   stories that are not copies.** A class-factored neural tail (C*d + S*d instead of V*d; an extension I added) gives,
-   at about equal arithmetic and about equal measured speed: 8k with ONE layer 0.742 (49.4k multiply-adds per byte,
-   88-93k bytes/s), phrase-16k with two layers 0.734 (54.8k, 76-78k bytes/s), phrase-32k with two layers 0.760 (49.0k,
-   82-85k bytes/s); 8k with two layers 0.725 (96k, 45-49k bytes/s). So on text the index has not seen, the large
-   vocabulary buys nothing measurable so far, while on the copied stories it retrieves far better (0.26-0.35 against
-   0.66-0.67 bits/byte). Pending: one-layer and d=64 cores with this tail in both families (at phrase-32k with the
-   count tail the second layer turned out to be worth nothing, 0.7169 vs 0.7167, so the cheap end may look different).
+4. **With a tail that is not a count model the picture changes: the two families become about even, with a small
+   advantage for phrase-16k at the cheap end.** A class-factored neural tail (C*d + S*d instead of V*d; an extension
+   I added) gives on the stories that are not copies, at equal arithmetic per byte:
+
+   | multiply-adds per byte | 8k vocabulary | phrase-16k | phrase-32k |
+   |---|---|---|---|
+   | ~13k | 0.785 (d=64, 1 layer) | pending | |
+   | ~28k | 0.759 (d=96, 1 layer) | **0.748** (d=128, 1 layer) | pending |
+   | ~50-55k | 0.742 (1 layer); 0.732 (1 layer, m=256) | 0.734 (2 layers) | 0.760 (2 layers); 0.744 (m=256) |
+   | ~96k | 0.725 (2 layers) | | |
+
+   At 28k multiply-adds per byte phrase-16k is 0.011 better than the 8k model of the same cost; read the other way,
+   the 8k family needs about 1.4x the arithmetic for the same 0.748. At 50-55k the two are equal within 0.003, and
+   phrase-32k is behind. On the copied stories the phrase models are far ahead (0.25-0.35 against 0.65-0.70).
 5. Speed (session `s2` and its repeat, 100 prompts, 5 interleaved rounds, 1 thread, engine tokens = PyTorch exact
    greedy for all 15 models): tokens/s is 13.5k at 8k and 10-11k at the phrase vocabularies in the reference engine
    (+25% time per token: bigger tables, and the tail is consulted at 35-48% of the tokens instead of 4%), so bytes/s
@@ -95,6 +101,8 @@ evaluation stories. bytes/s: exact greedy, reference core, 1 thread, best round.
 | cls_w8k | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.709 | **0.725** | 0.662 | 51.1% | 2.26 | 93.2% | 28.5% | 0.81 | 96.0k | 45,163 | 48,667 |
 | cls_w8k_L1 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.724 | **0.742** | 0.673 | 50.2% | 2.23 | 93.2% | 28.0% | 0.81 | 49.4k | 88,414 | 92,808 |
 | cls_w8k_L1_m256 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.711 | **0.732** | 0.648 | 50.3% | 2.24 | 97.7% | 13.6% | 0.81 | 54.9k | - | - |
+| cls_w8k_d64L1 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.763 | **0.785** | 0.700 | 48.4% | 2.16 | 93.2% | 25.8% | 0.81 | 13.1k | - | - |
+| cls_w8k_d96L1 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.739 | **0.759** | 0.683 | -% | - | 93.2% | 27.2% | 0.81 | 28.5k | - | - |
 | ct_w8k | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.757 | **0.780** | 0.692 | 50.8% | 2.24 | 93.2% | 9.9% | 0.81 | 95.1k | 50,134 | 49,861 |
 | ct_w8k_L1 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.767 | **0.790** | 0.699 | 50.2% | 2.22 | 93.2% | 9.7% | 0.81 | 48.5k | 95,233 | 98,021 |
 | ct_w8k_d64L1 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.794 | **0.820** | 0.720 | 48.5% | 2.15 | 93.2% | 9.5% | 0.81 | 12.6k | 191,581 | 183,037 |
@@ -102,7 +110,7 @@ evaluation stories. bytes/s: exact greedy, reference core, 1 thread, best round.
 | ct_w8k_o5 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.712 | **0.772** | 0.539 | 51.3% | 2.26 | 93.9% | 8.5% | 1.91 | 95.1k | 48,526 | 48,864 |
 | ct_w8k_o6 | 8,192 | 4.22 | 0.886 / 0.817 | 0.918 | 0.678 | **0.771** | 0.410 | 51.4% | 2.27 | 94.2% | 7.7% | 3.50 | 95.1k | 48,154 | 47,321 |
 | cls_p16k | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.636 | **0.734** | 0.351 | 26.7% | 3.09 | 78.6% | 63.1% | 2.23 | 54.8k | 78,073 | 76,133 |
-| cls_p16k_L1 | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.646 | **0.748** | 0.353 | -% | - | 78.6% | 63.0% | 2.23 | 28.3k | - | - |
+| cls_p16k_L1 | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.646 | **0.748** | 0.353 | 26.1% | 3.05 | 78.6% | 63.0% | 2.23 | 28.3k | - | - |
 | ct_p16k | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.706 | **0.832** | 0.343 | 25.1% | 2.96 | 78.6% | 45.2% | 2.23 | 52.8k | 80,517 | 87,117 |
 | cls_p32k | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.631 | **0.760** | 0.260 | 21.2% | 3.15 | 71.4% | 68.7% | 2.48 | 49.0k | 82,084 | 84,774 |
 | cls_p32k_m256 | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.616 | **0.744** | 0.250 | 21.7% | 3.18 | 83.1% | 58.7% | 2.48 | 51.0k | - | - |
@@ -117,8 +125,10 @@ evaluation stories. bytes/s: exact greedy, reference core, 1 thread, best round.
 | run | vocabulary | tail | core | m | index | madds/byte | bits/byte NOT copies | all stories | copies | bytes/s exact (s2) | bytes/s exact (s2_repeat) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | ct_w8k_d64L1 | 8,192 | count | d=64, 1 layer | 64 | order 4, 0.81 GB | 12.6k | **0.820** | 0.794 | 0.720 | 191,581 | 183,037 |
+| cls_w8k_d64L1 | 8,192 | class | d=64, 1 layer | 64 | order 4, 0.81 GB | 13.1k | **0.785** | 0.763 | 0.700 | - | - |
 | ct_p32k_L1 | 32,768 | count | d=128, 1 layer | 64 | order 4, 2.48 GB | 23.4k | **0.879** | 0.717 | 0.251 | - | - |
 | cls_p16k_L1 | 16,384 | class | d=128, 1 layer | 64 | order 4, 2.23 GB | 28.3k | **0.748** | 0.646 | 0.353 | - | - |
+| cls_w8k_d96L1 | 8,192 | class | d=96, 1 layer | 64 | order 4, 0.81 GB | 28.5k | **0.759** | 0.739 | 0.683 | - | - |
 | ct_p128k | 131,072 | count | d=128, 2 layers | 64 | order 4, 2.60 GB | 37.3k | **0.966** | 0.750 | 0.129 | 113,631 | 108,573 |
 | ct_p64k | 65,536 | count | d=128, 2 layers | 64 | order 4, 2.57 GB | 41.1k | **0.922** | 0.734 | 0.193 | 106,344 | 102,975 |
 | ct_p32k | 32,768 | count | d=128, 2 layers | 64 | order 4, 2.48 GB | 45.9k | **0.879** | 0.717 | 0.250 | 91,914 | 84,420 |
@@ -480,6 +490,8 @@ The argument lists of all training runs are in their result files (`results/expq
 | cls_w8k | w8k | 8,192 | class | 64 | 4 | 128 | 40M | 4.22 | 0.7087 | **0.7249** | 0.6619 | 0.7101 | 2.993 | 51.1% | 43.9% | 93.2% | 0.121 | 28.5% | 1.16% | 0.543 / 0.166 | 0.81 | 406k | 96.2k | 1674 |
 | cls_w8k_L1 | w8k | 8,192 | class | 64 | 4 | 128 | 40M | 4.22 | 0.7241 | **0.7419** | 0.6731 | 0.7257 | 3.058 | 50.3% | 43.2% | 93.2% | 0.112 | 28.0% | 1.15% | 0.555 / 0.169 | 0.81 | 210k | 49.6k | 1234 |
 | cls_w8k_L1_m256 | w8k | 8,192 | class | 256 | 4 | 128 | 40M | 4.22 | 0.7106 | **0.7322** | 0.6485 | 0.7121 | 3.001 | 50.6% | 43.5% | 97.7% | 0.039 | 13.6% | 0.34% | 0.642 / 0.069 | 0.81 | 232k | 54.9k | 1988 |
+| cls_w8k_d64L1 | w8k | 8,192 | class | 64 | 4 | 128 | 40M | 4.22 | 0.7632 | **0.7851** | 0.7001 | 0.7649 | 3.223 | 48.7% | 41.3% | 93.2% | 0.092 | 25.8% | 0.67% | 0.581 / 0.182 | 0.81 | 55k | 13.1k | 671 |
+| cls_w8k_d96L1 | w8k | 8,192 | class | 64 | 4 | 128 | 40M | 4.22 | 0.7392 | **0.7589** | 0.6826 | 0.7409 | 3.122 | 49.6% | 42.4% | 93.2% | 0.104 | 27.2% | 0.96% | 0.565 / 0.174 | 0.81 | 120k | 28.5k | 806 |
 | ct_w8k | w8k | 8,192 | count | 64 | 4 | 128 | 40M | 4.22 | 0.7572 | **0.7799** | 0.6919 | 0.7587 | 3.198 | 50.9% | 43.5% | 93.2% | 0.076 | 9.9% | 0.39% | 0.544 / 0.214 | 0.81 | 402k | 95.1k | 1444 |
 | ct_w8k_L1 | w8k | 8,192 | count | 64 | 4 | 128 | 40M | 4.22 | 0.7669 | **0.7903** | 0.6992 | 0.7684 | 3.238 | 50.3% | 42.9% | 93.2% | 0.076 | 9.7% | 0.37% | 0.553 / 0.214 | 0.81 | 205k | 48.5k | 858 |
 | ct_w8k_d64L1 | w8k | 8,192 | count | 64 | 4 | 128 | 40M | 4.22 | 0.7939 | **0.8198** | 0.7196 | 0.7956 | 3.353 | 48.7% | 41.2% | 93.2% | 0.075 | 9.5% | 0.22% | 0.578 / 0.216 | 0.81 | 53k | 12.6k | 825 |
