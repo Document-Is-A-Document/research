@@ -11,7 +11,14 @@ Stores: context (prompt + generated so far, prompt-lookup), human (Dolly human a
         (longest match order wins; ties go to the first store listed).
 Out   : results/exp03b_replay_<model>.json
 
-  python experiments/03b_replay.py [model_name]
+  python experiments/03b_replay.py [model_name] [dedup_prompts=1]
+     dedup_prompts=1 (worker a1, audit finding 7): store entries whose prompt token sequence equals a test prompt's
+       are removed from every store before the replay (the Dolly rows are disjoint, their contents are not), and
+       the output goes to results/exp03b_replay_<model>_dedup.json with a "dedup_prompts" block that lists what was
+       removed. Default 0 = unchanged behaviour and output file.
+     dedup_prompts=2: stricter; additionally removes store entries whose Dolly row has the same non-empty context
+       passage as a test row (same passage, different question; needs data/dolly/databricks-dolly-15k.jsonl).
+       Output: results/exp03b_replay_<model>_dedup2.json.
 """
 import gzip, json, os, sys, time
 import numpy as np
@@ -26,6 +33,43 @@ SEP = G["vocab"] + 7
 TAIL, MAX_N = 16, 16
 test, store = G["test"], G["store"]
 print(name, "test prompts", len(test), "store prompts", len(store), flush=True)
+OPTS = dict(dedup_prompts=0)
+for kv in sys.argv[2:]:
+    k, v = kv.split("=", 1)
+    OPTS[k] = int(v)
+DEDUP = None
+if OPTS["dedup_prompts"]:
+    by_prompt = {}
+    for j, s_ in enumerate(store):
+        by_prompt.setdefault(tuple(s_["prompt"]), []).append(j)
+    hit = [(i, by_prompt[tuple(t["prompt"])]) for i, t in enumerate(test) if tuple(t["prompt"]) in by_prompt]
+    drop = sorted({j for _, js in hit for j in js})
+    DEDUP = {"test_prompts_with_token_identical_store_prompt": len(hit),
+             "their_generated_tokens": int(sum(len(test[i]["gen"]) for i, _ in hit)),
+             "of_which_some_store_copy_has_the_identical_model_answer": int(sum(any(store[j]["gen"] == test[i]["gen"] for j in js) for i, js in hit)),
+             "of_which_some_store_copy_has_the_identical_human_answer": int(sum(any(store[j]["human"] == test[i]["human"] for j in js) for i, js in hit)),
+             "store_entries_removed": len(drop), "store_prompts_before": len(store),
+             "removed_store_answer_tokens_self": int(sum(len(store[j]["gen"]) for j in drop)),
+             "pairs": [{"test_index": i, "test_row": test[i]["row"], "category": test[i]["category"], "gen_tokens": len(test[i]["gen"]),
+                        "store_rows": [store[j]["row"] for j in js],
+                        "identical_model_answer": [store[j]["gen"] == test[i]["gen"] for j in js]} for i, js in hit]}
+    if OPTS["dedup_prompts"] >= 2:
+        rows = [json.loads(l) for l in open(os.path.join(ROOT, "data", "dolly", "databricks-dolly-15k.jsonl"), encoding="utf-8")]
+        ctx = lambda r: rows[r]["context"].strip()
+        test_ctx = {ctx(t["row"]) for t in test if ctx(t["row"])}
+        same_ctx = [j for j, s_ in enumerate(store) if ctx(s_["row"]) in test_ctx]
+        test_hit = {ctx(store[j]["row"]) for j in same_ctx}
+        DEDUP["level2_same_context_passage"] = {
+            "test_prompts_with_a_context": int(sum(bool(ctx(t["row"])) for t in test)),
+            "test_prompts_whose_context_passage_is_also_in_the_store": int(sum(ctx(t["row"]) in test_hit for t in test)),
+            "their_generated_tokens": int(sum(len(t["gen"]) for t in test if ctx(t["row"]) in test_hit)),
+            "store_entries_with_such_a_context": len(same_ctx), "of_which_not_already_removed": len(set(same_ctx) - set(drop))}
+        drop = sorted(set(drop) | set(same_ctx))
+        DEDUP["store_entries_removed"] = len(drop)
+        DEDUP["removed_store_answer_tokens_self"] = int(sum(len(store[j]["gen"]) for j in drop))
+    keep = set(range(len(store))) - set(drop)
+    store = [s_ for j, s_ in enumerate(store) if j in keep]
+    print("dedup_prompts:", {k: v for k, v in DEDUP.items() if k != "pairs"}, "store prompts now", len(store), flush=True)
 
 
 def build(docs, field, max_n=MAX_N, min_n=1):
@@ -90,6 +134,8 @@ def summarise(rep, items=None):
 
 R = {"model": name, "n_test": len(test), "n_store_prompts": len(store), "tail": TAIL, "max_n": MAX_N,
      "test_tokens": sum(len(t["gen"]) for t in test), "note": "token/pass counts only; no wall-clock; hardware-independent"}
+if DEDUP is not None:
+    R["dedup_prompts"] = DEDUP
 t0 = time.time()
 S_self, n_self = build(store, "gen")
 S_hum, n_hum = build(store, "human")
@@ -172,5 +218,5 @@ for n0 in (1, 2, 3, 4, 6, 8, 12, 16):
                                              "coverage": float(m.mean()), "precision": float(A[m, 3].mean()),
                                              "n": int(m.sum())})
 R["seconds"] = time.time() - t0
-json.dump(R, open(os.path.join(ROOT, "results", f"exp03b_replay_{name}.json"), "w"), indent=1)
+json.dump(R, open(os.path.join(ROOT, "results", f"exp03b_replay_{name}{('_dedup' if OPTS['dedup_prompts'] == 1 else '_dedup2') if DEDUP is not None else ''}.json"), "w"), indent=1)
 print("done", round(R["seconds"]), "s")
