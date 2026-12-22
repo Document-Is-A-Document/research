@@ -1,0 +1,72 @@
+{
+ "machine": "cloud CPU child container, not target hardware; one thread",
+ "rounds": 9,
+ "cases": {
+  "published 1M output (50,257 x 64)": {
+   "rows": 50257,
+   "d": 64,
+   "matrix_bytes": 12865792,
+   "seconds_per_product_best": 0.0008799708790144407,
+   "seconds_per_product_median": 0.0010079300483935626,
+   "madds_per_s_best": 3655175502.628442,
+   "madds_per_s_median": 3191142088.805042,
+   "matrix_bytes_read_per_s_best": 14620702010.513767,
+   "matrix_bytes_read_per_s_median": 12764568355.220167
+  },
+  "published 3M output (50,257 x 128)": {
+   "rows": 50257,
+   "d": 128,
+   "matrix_bytes": 25731584,
+   "seconds_per_product_best": 0.0024336173064511968,
+   "seconds_per_product_median": 0.003067454919331677,
+   "madds_per_s_best": 2643347408.3814435,
+   "madds_per_s_median": 2097144430.5370817,
+   "matrix_bytes_read_per_s_best": 10573389633.525774,
+   "matrix_bytes_read_per_s_median": 8388577722.148327
+  },
+  "ours full softmax output (8,192 x 128)": {
+   "rows": 8192,
+   "d": 128,
+   "matrix_bytes": 4194304,
+   "seconds_per_product_best": 0.0002052902834682592,
+   "seconds_per_product_median": 0.00023674047506789267,
+   "madds_per_s_best": 5107772186.218081,
+   "madds_per_s_median": 4429221491.167864,
+   "matrix_bytes_read_per_s_best": 20431088744.872326,
+   "matrix_bytes_read_per_s_median": 17716885964.671455
+  },
+  "ours two-level head (65 x 128)": {
+   "rows": 65,
+   "d": 128,
+   "matrix_bytes": 33280,
+   "seconds_per_product_best": 8.9088744902592e-07,
+   "seconds_per_product_median": 1.1902217114450999e-06,
+   "madds_per_s_best": 9339002372.406229,
+   "madds_per_s_median": 6990294261.981095,
+   "matrix_bytes_read_per_s_best": 37356009489.624916,
+   "matrix_bytes_read_per_s_median": 27961177047.92438
+  },
+  "cache-resident reference (512 x 64)": {
+   "rows": 512,
+   "d": 64,
+   "matrix_bytes": 131072,
+   "seconds_per_product_best": 3.7717178669004964e-06,
+   "seconds_per_product_median": 4.564645285309683e-06,
+   "madds_per_s_best": 8687818430.843536,
+   "madds_per_s_median": 7178651998.536814,
+   "matrix_bytes_read_per_s_best": 34751273723.374146,
+   "matrix_bytes_read_per_s_median": 28714607994.147255
+  },
+  "cache-resident reference (512 x 128)": {
+   "rows": 512,
+   "d": 128,
+   "matrix_bytes": 262144,
+   "seconds_per_product_best": 5.921744223848958e-06,
+   "seconds_per_product_median": 8.204450762256553e-06,
+   "madds_per_s_best": 11067009570.603092,
+   "madds_per_s_median": 7987859504.4398775,
+   "matrix_bytes_read_per_s_best": 44268038282.41237,
+   "matrix_bytes_read_per_s_median": 31951438017.75951
+  }
+ }
+}

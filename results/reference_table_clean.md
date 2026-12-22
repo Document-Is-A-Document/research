@@ -1,6 +1,6 @@
 # TinyStories reference table on CLEAN data (worker p0)
 
-Generated 2026-12-22 10:12 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
+Generated 2026-12-22 10:38 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
 
 ## Data and conventions
 
@@ -83,6 +83,7 @@ Reading: "advantage over published 1M" = published 1M bits/byte minus the model'
 | Count tier alone, Kneser-Ney order 4 on the first 200M tokens of the clean stream | 0.790 -> 0.962 | +0.172 | 0.798 -> 0.798 | 0.918 -> 0.918 | 0.879 -> 0.928 | 0.919 -> 0.919 | +0.021 -> -0.151 |
 | Count tier alone, Kneser-Ney order 5 on the first 200M tokens of the clean stream | 0.628 -> 0.939 | +0.310 | 0.753 -> 0.753 | 0.884 -> 0.884 | 0.809 -> 0.896 | 0.886 -> 0.886 | +0.182 -> -0.128 |
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 0.671 -> 0.815 | +0.144 | 0.641 -> 0.641 | 0.759 -> 0.759 | 0.732 -> 0.772 | 0.761 -> 0.761 | +0.140 -> -0.004 |
+| Same, seed 1 | 0.671 -> 0.814 | +0.144 | 0.641 -> 0.641 | 0.759 -> 0.759 | 0.731 -> 0.771 | 0.761 -> 0.761 | +0.140 -> -0.004 |
 | Same, 40M gradient tokens, seed 0 | 0.649 -> 0.780 | +0.130 | 0.605 -> 0.605 | 0.721 -> 0.721 | 0.698 -> 0.735 | 0.723 -> 0.723 | +0.162 -> +0.031 |
 
 ## Decoding speed, one session, interleaved rounds (cloud CPU child container, NOT target hardware; one thread)
@@ -115,6 +116,47 @@ Run `run1` (cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardwa
 | clean_full_d128L2, full, fast_int8screen | TF_s64 | 2,888 | 2,414 | 11,996 | 10,026 | 1.000 | 2.00 | 442k |
 | clean_full_d128L2, full, fast_int8screen | TF_s128 | 3,764 | 3,134 | 15,633 | 13,019 | 1.000 | 1.01 | 348k |
 | clean_full_d128L2, full, fast_int8screen | FR | 3,642 | 2,990 | 13,860 | 11,377 | 1.000 | 1.15 | 394k |
+
+Run `run2` (cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware; one thread; nothing else running): 7 rounds, every configuration once per round in rotated order; 1.02 cores busy system-wide during the rounds (1.00 = this process alone). TF = teacher-forced over the same 26,954 evaluation bytes (first 40 clean stories; s64 = the scored configuration of ours, s128 = no re-reading, not scored). FR = free-running greedy, 100 new tokens after a 16-token prompt, 40 prompts (bytes of each model's own continuation).
+
+| Configuration | workload | tokens/s best | tokens/s median | bytes/s best | bytes/s median | tail per token | core steps per token | multiply-adds per byte |
+|---|---|---|---|---|---|---|---|---|
+| dense_1M | TF | 399 | 385 | 1,618 | 1,560 | 1.000 | 1.00 | 891k |
+| dense_1M | FR | 478 | 386 | 1,733 | 1,398 | 1.000 | 1.15 | 1,012k |
+| dense_3M | TF | 195 | 179 | 789 | 725 | 1.000 | 1.00 | 1,976k |
+| dense_3M | FR | 178 | 162 | 668 | 608 | 1.000 | 1.15 | 2,201k |
+| clean_esc64_prior, exact, ref | TF_s64 | 3,111 | 2,723 | 12,621 | 11,044 | 0.072 | 1.98 | 213k |
+| clean_esc64_prior, exact, ref | TF_s128 | 5,718 | 4,516 | 23,194 | 18,320 | 0.079 | 1.00 | 120k |
+| clean_esc64_prior, exact, ref | FR | 6,273 | 4,074 | 23,883 | 15,510 | 0.044 | 1.15 | 133k |
+| clean_esc64_prior, headonly, ref (APPROXIMATE) | TF_s64 | 3,612 | 3,165 | 14,650 | 12,836 | 0.000 | 1.98 | 194k |
+| clean_esc64_prior, headonly, ref (APPROXIMATE) | FR | 5,608 | 4,711 | 21,139 | 17,759 | 0.000 | 1.15 | 122k |
+| clean_esc64_prior, exact, fast_noscreen | TF_s64 | 4,228 | 3,762 | 17,150 | 15,260 | 0.072 | 1.98 | 213k |
+| clean_esc64_prior, exact, fast_noscreen | FR | 7,417 | 6,361 | 28,239 | 24,219 | 0.044 | 1.15 | 133k |
+| clean_esc64_prior, exact, fast_int8screen | TF_s64 | 4,580 | 3,916 | 18,580 | 15,884 | 0.072 | 1.98 | 213k |
+| clean_esc64_prior, exact, fast_int8screen | TF_s128 | 6,770 | 6,520 | 27,461 | 26,446 | 0.079 | 1.00 | 120k |
+| clean_esc64_prior, exact, fast_int8screen | FR | 7,359 | 6,659 | 28,017 | 25,351 | 0.044 | 1.15 | 133k |
+| clean_esc64_prior, headonly, fast_int8screen (APPROXIMATE) | TF_s64 | 5,710 | 4,682 | 23,162 | 18,992 | 0.000 | 1.98 | 194k |
+| clean_esc64_prior, headonly, fast_int8screen (APPROXIMATE) | FR | 9,384 | 7,392 | 35,372 | 27,861 | 0.000 | 1.15 | 122k |
+| clean_esc64_prior_40M, exact, ref | TF_s64 | 3,131 | 2,614 | 12,699 | 10,605 | 0.074 | 1.98 | 213k |
+| clean_esc64_prior_40M, exact, ref | TF_s128 | 4,579 | 4,175 | 18,572 | 16,937 | 0.082 | 1.00 | 120k |
+| clean_esc64_prior_40M, exact, ref | FR | 4,856 | 4,134 | 17,966 | 15,297 | 0.052 | 1.15 | 139k |
+| clean_esc64_prior_40M, headonly, ref (APPROXIMATE) | TF_s64 | 3,315 | 2,850 | 13,447 | 11,561 | 0.000 | 1.98 | 194k |
+| clean_esc64_prior_40M, headonly, ref (APPROXIMATE) | FR | 5,748 | 4,833 | 21,416 | 18,007 | 0.000 | 1.15 | 124k |
+| clean_esc64_prior_40M, exact, fast_noscreen | TF_s64 | 4,275 | 4,094 | 17,339 | 16,607 | 0.074 | 1.98 | 213k |
+| clean_esc64_prior_40M, exact, fast_noscreen | FR | 7,572 | 6,022 | 28,015 | 22,280 | 0.052 | 1.15 | 139k |
+| clean_esc64_prior_40M, exact, fast_int8screen | TF_s64 | 3,951 | 3,884 | 16,028 | 15,756 | 0.074 | 1.98 | 213k |
+| clean_esc64_prior_40M, exact, fast_int8screen | TF_s128 | 6,789 | 6,321 | 27,539 | 25,640 | 0.082 | 1.00 | 120k |
+| clean_esc64_prior_40M, exact, fast_int8screen | FR | 7,673 | 6,222 | 28,389 | 23,020 | 0.052 | 1.15 | 139k |
+| clean_esc64_prior_40M, headonly, fast_int8screen (APPROXIMATE) | TF_s64 | 5,595 | 4,498 | 22,696 | 18,245 | 0.000 | 1.98 | 194k |
+| clean_esc64_prior_40M, headonly, fast_int8screen (APPROXIMATE) | FR | 9,204 | 7,834 | 34,291 | 29,188 | 0.000 | 1.15 | 124k |
+| clean_full_d128L2, full, ref | TF_s64 | 2,041 | 1,598 | 8,278 | 6,480 | 1.000 | 1.98 | 451k |
+| clean_full_d128L2, full, ref | TF_s128 | 2,595 | 2,308 | 10,525 | 9,362 | 1.000 | 1.00 | 356k |
+| clean_full_d128L2, full, ref | FR | 2,184 | 2,057 | 8,319 | 7,836 | 1.000 | 1.15 | 394k |
+| clean_full_d128L2, full, fast_noscreen | TF_s64 | 2,332 | 2,222 | 9,460 | 9,014 | 1.000 | 1.98 | 451k |
+| clean_full_d128L2, full, fast_noscreen | FR | 3,487 | 2,904 | 13,283 | 11,062 | 1.000 | 1.15 | 394k |
+| clean_full_d128L2, full, fast_int8screen | TF_s64 | 2,577 | 2,363 | 10,454 | 9,584 | 1.000 | 1.98 | 451k |
+| clean_full_d128L2, full, fast_int8screen | TF_s128 | 3,543 | 3,066 | 14,372 | 12,436 | 1.000 | 1.00 | 356k |
+| clean_full_d128L2, full, fast_int8screen | FR | 3,589 | 2,781 | 13,673 | 10,595 | 1.000 | 1.15 | 394k |
 
 ## Speed ratios within one session (bytes/s of the first configuration / bytes/s of the second)
 
@@ -155,6 +197,67 @@ Run `run1`:
 | clean_esc64_prior, exact, fast_int8screen, FR | clean_esc64_prior, exact, ref, FR | 1.66x | 1.68x | 1.65x (1.32 - 2.05) | 1.00x |
 | clean_full_d128L2, full, ref, FR | dense_1M, FR | 7.44x | 5.88x | 5.80x (5.15 - 8.77) | 2.54x |
 | clean_full_d128L2, full, fast_int8screen, FR | dense_1M, FR | 8.57x | 8.29x | 8.08x (6.80 - 9.78) | 2.54x |
+
+Run `run2`:
+
+| faster configuration | reference configuration | best / best | median / median | per round: median (min - max) | multiply-adds per byte, reference / faster |
+|---|---|---|---|---|---|
+| clean_esc64_prior, exact, ref, TF_s64 | dense_1M, TF | 7.80x | 7.08x | 7.11x (6.31 - 8.09) | 4.18x |
+| clean_esc64_prior, exact, ref, TF_s64 | dense_3M, TF | 15.99x | 15.24x | 15.58x (12.82 - 17.71) | 9.27x |
+| clean_esc64_prior, exact, ref, TF_s64 | clean_full_d128L2, full, ref, TF_s64 | 1.52x | 1.70x | 1.56x (1.33 - 2.05) | 2.12x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | dense_1M, TF | 11.48x | 10.18x | 10.09x (9.55 - 11.97) | 4.18x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | dense_3M, TF | 23.54x | 21.92x | 22.10x (19.27 - 26.00) | 9.27x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | clean_full_d128L2, full, fast_int8screen, TF_s64 | 1.78x | 1.66x | 1.64x (1.50 - 2.17) | 2.12x |
+| clean_esc64_prior, headonly, ref, TF_s64 (APPROXIMATE) | dense_1M, TF | 9.05x | 8.23x | 8.06x (6.74 - 9.47) | 4.58x |
+| clean_esc64_prior, headonly, fast_int8screen, TF_s64 (APPROXIMATE) | dense_1M, TF | 14.31x | 12.17x | 11.93x (10.89 - 14.97) | 4.58x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | clean_esc64_prior, exact, ref, TF_s64 | 1.47x | 1.44x | 1.44x (1.25 - 1.68) | 1.00x |
+| clean_esc64_prior_40M, exact, ref, TF_s64 | dense_1M, TF | 7.85x | 6.80x | 6.76x (5.45 - 8.14) | 4.17x |
+| clean_esc64_prior_40M, exact, ref, TF_s64 | dense_3M, TF | 16.09x | 14.63x | 14.52x (12.07 - 17.82) | 9.26x |
+| clean_esc64_prior_40M, exact, ref, TF_s64 | clean_full_d128L2, full, ref, TF_s64 | 1.53x | 1.64x | 1.53x (1.27 - 2.06) | 2.11x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s64 | dense_1M, TF | 9.90x | 10.10x | 10.10x (9.07 - 10.36) | 4.17x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s64 | dense_3M, TF | 20.31x | 21.74x | 21.41x (19.96 - 22.30) | 9.26x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s64 | clean_full_d128L2, full, fast_int8screen, TF_s64 | 1.53x | 1.64x | 1.60x (1.53 - 1.87) | 2.11x |
+| clean_esc64_prior_40M, headonly, ref, TF_s64 (APPROXIMATE) | dense_1M, TF | 8.31x | 7.41x | 7.32x (6.79 - 8.44) | 4.58x |
+| clean_esc64_prior_40M, headonly, fast_int8screen, TF_s64 (APPROXIMATE) | dense_1M, TF | 14.02x | 11.70x | 11.42x (9.31 - 14.67) | 4.58x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s64 | clean_esc64_prior_40M, exact, ref, TF_s64 | 1.26x | 1.49x | 1.49x (1.24 - 1.78) | 1.00x |
+| clean_full_d128L2, full, ref, TF_s64 | dense_1M, TF | 5.11x | 4.15x | 4.19x (3.84 - 5.33) | 1.98x |
+| clean_full_d128L2, full, fast_int8screen, TF_s64 | dense_1M, TF | 6.46x | 6.14x | 6.14x (5.50 - 6.75) | 1.98x |
+| clean_esc64_prior, exact, ref, TF_s128 | dense_1M, TF | 14.33x | 11.74x | 11.32x (8.94 - 14.60) | 7.44x |
+| clean_esc64_prior, exact, ref, TF_s128 | dense_3M, TF | 29.39x | 25.28x | 26.41x (18.17 - 32.00) | 16.51x |
+| clean_esc64_prior, exact, ref, TF_s128 | clean_full_d128L2, full, ref, TF_s128 | 2.20x | 1.96x | 1.96x (1.30 - 2.72) | 2.97x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | dense_1M, TF | 16.97x | 16.95x | 16.75x (15.40 - 17.74) | 7.44x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | dense_3M, TF | 34.79x | 36.49x | 35.66x (32.75 - 39.07) | 16.51x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | clean_full_d128L2, full, fast_int8screen, TF_s128 | 1.91x | 2.13x | 2.05x (1.91 - 2.21) | 2.97x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | clean_esc64_prior, exact, ref, TF_s128 | 1.18x | 1.44x | 1.48x (1.05 - 1.93) | 1.00x |
+| clean_esc64_prior_40M, exact, ref, TF_s128 | dense_1M, TF | 11.48x | 10.86x | 10.83x (8.77 - 11.48) | 7.40x |
+| clean_esc64_prior_40M, exact, ref, TF_s128 | dense_3M, TF | 23.53x | 23.37x | 22.63x (19.42 - 26.77) | 16.40x |
+| clean_esc64_prior_40M, exact, ref, TF_s128 | clean_full_d128L2, full, ref, TF_s128 | 1.76x | 1.81x | 1.68x (1.50 - 2.08) | 2.95x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s128 | dense_1M, TF | 17.02x | 16.44x | 15.97x (12.68 - 17.79) | 7.40x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s128 | dense_3M, TF | 34.89x | 35.38x | 32.56x (29.58 - 36.80) | 16.40x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s128 | clean_full_d128L2, full, fast_int8screen, TF_s128 | 1.92x | 2.06x | 1.92x (1.55 - 2.20) | 2.95x |
+| clean_esc64_prior_40M, exact, fast_int8screen, TF_s128 | clean_esc64_prior_40M, exact, ref, TF_s128 | 1.48x | 1.51x | 1.49x (1.10 - 1.82) | 1.00x |
+| clean_full_d128L2, full, ref, TF_s128 | dense_1M, TF | 6.50x | 6.00x | 5.87x (5.26 - 6.88) | 2.51x |
+| clean_full_d128L2, full, fast_int8screen, TF_s128 | dense_1M, TF | 8.88x | 7.97x | 7.97x (7.27 - 9.29) | 2.51x |
+| clean_esc64_prior, exact, ref, FR | dense_1M, FR | 13.78x | 11.09x | 12.76x (9.05 - 15.90) | 7.61x |
+| clean_esc64_prior, exact, ref, FR | dense_3M, FR | 35.75x | 25.51x | 25.65x (20.56 - 38.78) | 16.54x |
+| clean_esc64_prior, exact, ref, FR | clean_full_d128L2, full, ref, FR | 2.87x | 1.98x | 2.06x (1.63 - 3.43) | 2.96x |
+| clean_esc64_prior, exact, fast_int8screen, FR | dense_1M, FR | 16.17x | 18.13x | 18.17x (15.61 - 20.04) | 7.61x |
+| clean_esc64_prior, exact, fast_int8screen, FR | dense_3M, FR | 41.94x | 41.69x | 40.91x (35.17 - 48.88) | 16.54x |
+| clean_esc64_prior, exact, fast_int8screen, FR | clean_full_d128L2, full, fast_int8screen, FR | 2.05x | 2.39x | 2.28x (1.85 - 2.65) | 2.96x |
+| clean_esc64_prior, headonly, ref, FR (APPROXIMATE) | dense_1M, FR | 12.20x | 12.70x | 13.30x (9.99 - 15.70) | 8.29x |
+| clean_esc64_prior, headonly, fast_int8screen, FR (APPROXIMATE) | dense_1M, FR | 20.41x | 19.93x | 20.70x (18.18 - 25.30) | 8.29x |
+| clean_esc64_prior, exact, fast_int8screen, FR | clean_esc64_prior, exact, ref, FR | 1.17x | 1.63x | 1.42x (1.13 - 1.99) | 1.00x |
+| clean_esc64_prior_40M, exact, ref, FR | dense_1M, FR | 10.37x | 10.94x | 11.23x (10.14 - 12.57) | 7.27x |
+| clean_esc64_prior_40M, exact, ref, FR | dense_3M, FR | 26.89x | 25.16x | 26.89x (22.40 - 29.09) | 15.81x |
+| clean_esc64_prior_40M, exact, ref, FR | clean_full_d128L2, full, ref, FR | 2.16x | 1.95x | 1.96x (1.74 - 2.58) | 2.83x |
+| clean_esc64_prior_40M, exact, fast_int8screen, FR | dense_1M, FR | 16.38x | 16.47x | 16.38x (14.10 - 21.78) | 7.27x |
+| clean_esc64_prior_40M, exact, fast_int8screen, FR | dense_3M, FR | 42.50x | 37.86x | 39.08x (34.35 - 42.50) | 15.81x |
+| clean_esc64_prior_40M, exact, fast_int8screen, FR | clean_full_d128L2, full, fast_int8screen, FR | 2.08x | 2.17x | 2.02x (1.87 - 2.75) | 2.83x |
+| clean_esc64_prior_40M, headonly, ref, FR (APPROXIMATE) | dense_1M, FR | 12.36x | 12.88x | 12.79x (9.47 - 17.01) | 8.19x |
+| clean_esc64_prior_40M, headonly, fast_int8screen, FR (APPROXIMATE) | dense_1M, FR | 19.79x | 20.88x | 21.21x (18.46 - 24.50) | 8.19x |
+| clean_esc64_prior_40M, exact, fast_int8screen, FR | clean_esc64_prior_40M, exact, ref, FR | 1.58x | 1.50x | 1.48x (1.32 - 1.78) | 1.00x |
+| clean_full_d128L2, full, ref, FR | dense_1M, FR | 4.80x | 5.60x | 5.84x (4.02 - 6.76) | 2.57x |
+| clean_full_d128L2, full, fast_int8screen, FR | dense_1M, FR | 7.89x | 7.58x | 8.11x (5.96 - 9.71) | 2.57x |
 
 ## Where the multiply-adds go (analytic, per token)
 

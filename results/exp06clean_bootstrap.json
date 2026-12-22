@@ -1,0 +1,226 @@
+{
+ "resamples": 10000,
+ "unit": "bits/byte, A minus B (negative = A better)",
+ "pairs": [
+  {
+   "A": "two-level 20M seed 0",
+   "B": "published 1M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.011672215198965078,
+    "ci95": [
+     -0.01830538615402652,
+     -0.005862203806389613
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.006598860531016411,
+    "ci95": [
+     -0.012837087164207527,
+     -0.0010099217790655618
+    ],
+    "share_of_resamples_with_A_better": 0.9917
+   }
+  },
+  {
+   "A": "two-level 20M seed 1",
+   "B": "published 1M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.01196301590277426,
+    "ci95": [
+     -0.018790640397923154,
+     -0.006100199462704946
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.006771297409434417,
+    "ci95": [
+     -0.012913624065693201,
+     -0.0013208419991203846
+    ],
+    "share_of_resamples_with_A_better": 0.994
+   }
+  },
+  {
+   "A": "two-level 40M",
+   "B": "published 1M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.049596256847096,
+    "ci95": [
+     -0.05639310956022014,
+     -0.0438955619134864
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.045356345461931805,
+    "ci95": [
+     -0.05153400182426842,
+     -0.04007492489148318
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   }
+  },
+  {
+   "A": "full softmax 20M",
+   "B": "published 1M",
+   "all": {
+    "stories": 1888,
+    "difference": 0.04517293450584094,
+    "ci95": [
+     0.03844485269837779,
+     0.05091481941314033
+    ],
+    "share_of_resamples_with_A_better": 0.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": 0.048182573078502135,
+    "ci95": [
+     0.04204613908550597,
+     0.05359644971077878
+    ],
+    "share_of_resamples_with_A_better": 0.0
+   }
+  },
+  {
+   "A": "full softmax 40M",
+   "B": "published 1M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.007194444873102152,
+    "ci95": [
+     -0.013902656788978928,
+     -0.001309385475880769
+    ],
+    "share_of_resamples_with_A_better": 0.9949
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.00429312902731062,
+    "ci95": [
+     -0.010631857680342515,
+     0.0012655363854467132
+    ],
+    "share_of_resamples_with_A_better": 0.9271
+   }
+  },
+  {
+   "A": "two-level 20M seed 0",
+   "B": "full softmax 20M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.056845149704806024,
+    "ci95": [
+     -0.05897295622507911,
+     -0.054665264483725266
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.05478143360951855,
+    "ci95": [
+     -0.057078950312007624,
+     -0.05250062596231741
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   }
+  },
+  {
+   "A": "two-level 40M",
+   "B": "full softmax 40M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.04240181197399385,
+    "ci95": [
+     -0.044237285104609794,
+     -0.0405470891235811
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.041063216434621186,
+    "ci95": [
+     -0.04314319822560487,
+     -0.03902342052264977
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   }
+  },
+  {
+   "A": "two-level 20M seed 0",
+   "B": "full softmax 40M",
+   "all": {
+    "stories": 1888,
+    "difference": -0.004477770325862929,
+    "ci95": [
+     -0.006605528779454872,
+     -0.0024004889862011465
+    ],
+    "share_of_resamples_with_A_better": 1.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": -0.002305731503705791,
+    "ci95": [
+     -0.004563633031461046,
+     -2.4754850253629697e-05
+    ],
+    "share_of_resamples_with_A_better": 0.9763
+   }
+  },
+  {
+   "A": "two-level 20M seed 0",
+   "B": "two-level 20M seed 1",
+   "all": {
+    "stories": 1888,
+    "difference": 0.0002908007038091805,
+    "ci95": [
+     -0.0004660791768043482,
+     0.0010622966088214517
+    ],
+    "share_of_resamples_with_A_better": 0.2282
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": 0.00017243687841800512,
+    "ci95": [
+     -0.0006700925733733352,
+     0.0010086721674351052
+    ],
+    "share_of_resamples_with_A_better": 0.3452
+   }
+  },
+  {
+   "A": "two-level 40M",
+   "B": "published 3M",
+   "all": {
+    "stories": 1888,
+    "difference": 0.10615073289306047,
+    "ci95": [
+     0.09973678703104653,
+     0.11173843051588513
+    ],
+    "share_of_resamples_with_A_better": 0.0
+   },
+   "strict": {
+    "stories": 1641,
+    "difference": 0.11090833554801773,
+    "ci95": [
+     0.10501159497503977,
+     0.11617511654543929
+    ],
+    "share_of_resamples_with_A_better": 0.0
+   }
+  }
+ ]
+}

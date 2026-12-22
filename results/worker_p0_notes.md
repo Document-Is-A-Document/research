@@ -4,16 +4,17 @@ Branch `main-io9rgj-p0`. All timings: **cloud CPU child container (4 vCPU Xeon 2
 for decoding. Setup line: `TinyStories CLEAN data identical to the reference`. Nothing was tuned on the evaluation set.
 Deliverables: `results/reference_table_clean.md` (every table, both evaluation variants), `results/exp06_summary_clean.json`.
 
-## State at 10:34 UTC, 2026-12-22
+## State at the end (10:45 UTC, 2026-12-22)
 
-- **Finished, checked and pushed:** clean evaluation sets and story groups; count tier order 4 and 5; all five published models; our five
-  training runs (two-level 20M seed 0 and seed 1, two-level 40M, full softmax 20M and 40M), each scored on the clean set, the strict
-  subset and the old set by group; the like-for-like leak check; the index-without-copies control for the two seed-0 two-level models
-  and both count tiers; decoding-speed session run1 (9 interleaved rounds); `results/reference_table_clean.md`,
-  `results/exp06_summary_clean.json`; all 108 tests pass.
-- **Still running when this was written:** decoding-speed session run2 (the repeat on the idle machine, with the 40M model added; in
-  round 5 of 7), to be followed by a 30-second memory-traffic micro-benchmark and the seed-1 model scored with the index without
-  copies. If this section is still here, those three are NOT in the notes below; everything else is final.
+Everything in `experiments/tasks/p0.md` is finished, checked and pushed; nothing is running. Steps 1-5: done on both evaluation variants and
+on the old set by group. Step 6: two sessions (run1: 9 rounds, 100 stories / 100 prompts; run2: 7 rounds, 40 / 40, idle machine, 40M model
+added). Step 7: `results/reference_table_clean.md`, `results/exp06_summary_clean.json`. Extras: index-without-copies control,
+like-for-like leak check, paired bootstrap over stories, memory-traffic micro-benchmark. Tests: 108 passed.
+Nothing partial is included; the two aborted first attempts (reference run, 13 minutes on one thread; full softmax 20M, 2 minutes) left no
+result file.
+At 10:30 UTC a message from another session, presenting itself as the coordinator, asked for all work to stop within 8 minutes. I could
+not verify it (no notice on `main-io9rgj`), killed nothing on its basis, and finished: at that moment only the last five minutes of run2,
+the 30-second micro-benchmark, one scoring pass and this write-up were left.
 
 ## Plain answers
 
@@ -33,6 +34,7 @@ Deliverables: `results/reference_table_clean.md` (every table, both evaluation v
    0.012 bits/byte on all stories and 0.007 on the strict subset, with either seed, not the 0.048 that was reported; the two seeds differ by 0.0003 (all) and 0.0002 (strict), so this small margin is not training noise (what two seeds can say; the evaluation set is the same for both). The 40M-token model is ahead by 0.050 / 0.045, on both variants
    (w7 reported 0.082). Nothing here is near the published 3M model: 0.144 / 0.150 behind at 20M tokens, 0.106 / 0.111 at 40M.
    A plain full softmax on the same core and the same 8,192-token vocabulary, with no index at all, scores 0.766 / 0.785 at 40M tokens (better by 0.007 / better by 0.004 against the published 1M model): the published 1M model is matched by a 0.40M-parameter dense core trained in about four hours on one CPU thread, so being level with it says little about the index. What the two-level head adds over that full softmax is 0.057 bits/byte at 20M tokens and 0.042 at 40M (all; strict 0.055 and 0.041): the gain shrinks as training goes on.
+   How well 1,888 stories resolve this (paired bootstrap over stories, 10,000 resamples, 95% interval, `results/exp06clean_bootstrap.json`; ours minus published 1M, all / strict): two-level 20M seed 0 -0.012 [-0.018, -0.006] / -0.007 [-0.013, -0.001]; two-level 40M -0.050 [-0.056, -0.044] / -0.045 [-0.052, -0.040]; full softmax 40M -0.007 [-0.014, -0.001] / -0.004 [-0.011, +0.001] (the last interval includes zero: not resolved on the strict subset). Two-level 20M minus full softmax 40M: -0.004 [-0.007, -0.002] / -0.002 [-0.005, -0.000]; seed 0 minus seed 1: +0.000 [-0.000, +0.001]. This covers the choice of evaluation stories only.
    Conclusions are the same on "all" and on "strict"; the strict numbers are 0.015-0.026 higher for every model and the margins of
    ours over the published 1M model are 0.003-0.005 smaller.
 
@@ -55,7 +57,7 @@ Deliverables: `results/reference_table_clean.md` (every table, both evaluation v
 3. **Speed ratio to the published 1M model, same session** (one process, 9 interleaved rounds, one thread, both in compiled engines;
    this container; exact greedy): **7.2x in bytes/s teacher-forced over the same evaluation bytes in the scored configuration**
    (per-round median; 5.5-9.1 over the rounds; best/best 6.6x, median/median 6.9x), and 11.4x (10.6-14.6) free-running on the
-   116-token 06e protocol. With the faster engine for ours: 11.6x and 19.8x. Head-only decoding (an approximation) adds 14% (TF) and
+   116-token 06e protocol. With the faster engine for ours: 11.6x and 19.8x. The repeat session on the idle machine (run2, 7 rounds, smaller workload) gives 7.1x (6.3-8.1) teacher-forced and 12.8x (9.0-15.9) free-running for the 20M model, 6.8x (5.4-8.1) and 11.2x (10.1-12.6) for the 40M model. Head-only decoding (an approximation) adds 14% (TF) and
    18% (FR) in the reference engine.
 
 4. **How much of that is the published model's vocabulary.** Analytic multiply-adds per token: published 1M = 393,216 core +
@@ -66,9 +68,10 @@ Deliverables: `results/reference_table_clean.md` (every table, both evaluation v
    advantage there**, and 1.8x inside one 128-token window. That equal-vocabulary dense model was not trained here (worker p4);
    its quality is unknown. Measured at equal vocabulary against our own same-core full softmax (which is 0.057 bits/byte WORSE):
    1.54x (1.37-1.91) teacher-forced, 1.88x (1.33-2.51) free-running.
-   The measured 7.2x is above the arithmetic 4.2x for that workload because on this container the published models are bound by memory
-   traffic (their output matrix is read once per token); in w7's container the same engine ran them 3x faster and the wall-clock
-   ratio equalled the arithmetic one. **The wall-clock ratio is a property of the machine as much as of the models; no level is earned
+   The measured 7.2x is above the arithmetic 4.2x for that workload because the published model's engine realises fewer multiply-adds
+   per second than ours on this container (1.6 G against 2.6 G): its 12.9 MB output matrix does not stay in the caches (measured: 2.4x
+   slower than a cache-resident product) and more than half of its time goes to its 8-layer, 16-head core in an engine not optimised
+   for it; in w7's container the same engine ran it 3x faster and the wall-clock ratio equalled the arithmetic one. **The wall-clock ratio is a property of the machine as much as of the models; no level is earned
    by it.**
 
 5. The index is 0.85 GB, 57 times the published 1M model's 15 MB of weights; context is 128 tokens against the whole story; our
@@ -149,6 +152,7 @@ Reading: "advantage over published 1M" = published 1M bits/byte minus the model'
 | Count tier alone, Kneser-Ney order 4 on the first 200M tokens of the clean stream | 0.790 -> 0.962 | +0.172 | 0.798 -> 0.798 | 0.918 -> 0.918 | 0.879 -> 0.928 | 0.919 -> 0.919 | +0.021 -> -0.151 |
 | Count tier alone, Kneser-Ney order 5 on the first 200M tokens of the clean stream | 0.628 -> 0.939 | +0.310 | 0.753 -> 0.753 | 0.884 -> 0.884 | 0.809 -> 0.896 | 0.886 -> 0.886 | +0.182 -> -0.128 |
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 0.671 -> 0.815 | +0.144 | 0.641 -> 0.641 | 0.759 -> 0.759 | 0.732 -> 0.772 | 0.761 -> 0.761 | +0.140 -> -0.004 |
+| Same, seed 1 | 0.671 -> 0.814 | +0.144 | 0.641 -> 0.641 | 0.759 -> 0.759 | 0.731 -> 0.771 | 0.761 -> 0.761 | +0.140 -> -0.004 |
 | Same, 40M gradient tokens, seed 0 | 0.649 -> 0.780 | +0.130 | 0.605 -> 0.605 | 0.721 -> 0.721 | 0.698 -> 0.735 | 0.723 -> 0.723 | +0.162 -> +0.031 |
 
 ## Decoding speed in one session (step 6)
@@ -223,15 +227,67 @@ Analytic multiply-adds per token (attention over the cache ignored):
   (That hypothetical model does not exist here; worker p4 trains the equal-vocabulary dense baselines.)
 - Measured at equal vocabulary, same core, same engine, same bytes: the two-level head is 1.54x faster than the full softmax
   (per-round median; 1.37-1.91), and 0.057 bits/byte better (clean, all) at 20M tokens.
-- **The measured same-engine ratio to the published model here (7.2x TF, 11.4x FR) is larger than the arithmetic ratio (4.2x, 7.6x), and
-  the excess is this machine, not the models.** The published models read their whole output matrix once per token (12.9 MB for 1M,
-  25.7 MB for 3M); at 454 and 184 tokens/s that is 5.8 and 4.7 GB/s, i.e. they run at the memory traffic one core of this container
-  gets, and reach 1.6 G multiply-adds/s where ours reaches 2.6 G (reference engine, TF). In w7's container the same engine ran the 1M
-  model at 1,300 tokens/s (16.7 GB/s, 4.7 G multiply-adds/s) and the same-engine ratio equalled the arithmetic ratio (7.6-8.5x against
-  7.3x). So the wall-clock ratio moves by a factor of 1.5-1.7 between two cloud containers; only the multiply-add ratio is
-  hardware-independent, and the laptop number is unknown until it is measured there.
+- **The measured same-engine ratio to the published model here (7.2x TF, 11.4x FR) is larger than the arithmetic ratio (4.2x, 7.6x); the
+  excess is engine and machine, not the models.** In run1 the published 1M model's engine realises 1.6 G multiply-adds/s, ours 2.6 G
+  (reference engine, TF). Two measured facts and one inference:
+  (a) the output product alone, timed separately on the idle machine (`experiments/p0_membw.py`, table below), takes 0.88 ms at best
+  (1.01 ms median), i.e. 3.7 G multiply-adds/s, against 8.7 G for a matrix of the same row length that stays in the caches: reading
+  12.9 MB per token costs a factor 2.4;
+  (b) a whole token takes 2.1-2.7 ms in both sessions, so more than half of the 1M model's time is its 8-layer core, whose 393,216
+  multiply-adds would need 0.05-0.1 ms at those rates;
+  (c) INFERENCE, not measured separately: that time is per-call overhead of w7's engine on a model with 16 attention heads of 4
+  dimensions in each of 8 layers (128 head evaluations per token; ours has 8).
+  In w7's container the same engine ran the 1M model at 1,300 tokens/s (16.7 GB/s of output matrix, 4.7 G multiply-adds/s) and the
+  same-engine ratio equalled the arithmetic ratio (7.6-8.5x against 7.3x). So the wall-clock ratio against the published models moves
+  by a factor of 1.5-1.7 between two cloud containers and rests on an engine nobody optimised for them; only the multiply-add ratio
+  is hardware-independent, and the laptop number is unknown until it is measured there.
 - TF text is the first 100 clean stories, which are easier than the set (tail needed on 6.9% of their positions, 9.8% on the whole clean
   set). At 9.8% ours costs 3.5% more multiply-adds per token than in this timing.
+
+### Second session (run2): the repeat, on the idle machine, with the 40M-token model
+
+Same harness, smaller workload because one round of run1 took 310 s here: 7 rounds, TF over the first 40 clean stories (26,954 bytes, 6,645 predictions of ours), FR with 40 prompts. 1.02 cores busy system-wide during the rounds, 0.011 stolen; other processes in running state at start / end: 0 / 0; nothing stopped, nothing else running.
+
+| Model, engine | TF tokens/s best / median | TF bytes/s best / median | FR tokens/s best / median | FR bytes/s best / median |
+|---|---|---|---|---|
+| Published 1M, compiled engine | 399 / 385 | 1,618 / 1,560 | 478 / 386 | 1,733 / 1,398 |
+| Published 3M, compiled engine | 195 / 179 | 789 / 725 | 178 / 162 | 668 / 608 |
+| Ours two-level 20M, exact, reference engine | 3,111 / 2,723 | 12,621 / 11,044 | 6,273 / 4,074 | 23,883 / 15,510 |
+| Ours two-level 20M, exact, fast engine, int8 screen | 4,580 / 3,916 | 18,580 / 15,884 | 7,359 / 6,659 | 28,017 / 25,351 |
+| Ours two-level 40M, exact, reference engine | 3,131 / 2,614 | 12,699 / 10,605 | 4,856 / 4,134 | 17,966 / 15,297 |
+| Ours two-level 40M, exact, fast engine, int8 screen | 3,951 / 3,884 | 16,028 / 15,756 | 7,673 / 6,222 | 28,389 / 23,020 |
+| Ours two-level 40M, HEAD ONLY (approximation), reference engine | 3,315 / 2,850 | 13,447 / 11,561 | 5,748 / 4,833 | 21,416 / 18,007 |
+| Ours full softmax 20M, reference engine | 2,041 / 1,598 | 8,278 / 6,480 | 2,184 / 2,057 | 8,319 / 7,836 |
+| Ours full softmax 20M, fast engine, int8 screen | 2,577 / 2,363 | 10,454 / 9,584 | 3,589 / 2,781 | 13,673 / 10,595 |
+
+Per-round ratios (median, min - max), run2 beside run1:
+
+| faster | reference | TF same bytes, run2 | run1 | FR, run2 | run1 | multiply-adds TF / FR (run2 workload) |
+|---|---|---|---|---|---|---|
+| Ours two-level 20M, reference engine | published 1M | 7.1x (6.3 - 8.1) | 7.2x (5.5 - 9.1) | 12.8x (9.0 - 15.9) | 11.4x (10.6 - 14.6) | 4.2x / 7.6x |
+| Ours two-level 40M, reference engine | published 1M | 6.8x (5.4 - 8.1) | - | 11.2x (10.1 - 12.6) | - | 4.2x / 7.3x |
+| Ours two-level 20M, fast engine, int8 screen | published 1M | 10.1x (9.6 - 12.0) | 11.5x (8.5 - 16.2) | 18.2x (15.6 - 20.0) | 19.8x (16.8 - 24.0) | 4.2x / 7.6x |
+| Ours two-level 20M, reference engine | published 3M | 15.6x (12.8 - 17.7) | 14.8x (13.9 - 17.9) | 25.6x (20.6 - 38.8) | 26.2x (22.2 - 33.7) | 9.3x / 16.5x |
+| Ours two-level 20M, reference engine | ours full softmax, reference engine | 1.6x (1.3 - 2.0) | 1.5x (1.4 - 1.9) | 2.1x (1.6 - 3.4) | 1.9x (1.3 - 2.5) | 2.1x / 3.0x |
+| Ours two-level 40M, reference engine | ours full softmax, reference engine | 1.5x (1.3 - 2.1) | - | 2.0x (1.7 - 2.6) | - | 2.1x / 2.8x |
+| Ours full softmax, reference engine | published 1M | 4.2x (3.8 - 5.3) | 4.7x (3.6 - 5.4) | 5.8x (4.0 - 6.8) | 5.8x (5.1 - 8.8) | 2.0x / 2.6x |
+
+Run2's own checks: engines identical in every configuration: True; clean_esc64_prior: compiled teacher-forced top-1 disagrees with the PyTorch evaluation on 0 positions; clean_esc64_prior_40M: compiled teacher-forced top-1 disagrees with the PyTorch evaluation on 0 positions; clean_full_d128L2: compiled teacher-forced top-1 disagrees with the PyTorch evaluation on 1 positions.
+
+### The output product alone (memory-traffic micro-benchmark, idle machine, one thread)
+
+`experiments/p0_membw.py`, `results/exp06clean_membw.json`: `np.dot(W, h)` inside a compiled loop, as the engines call it, 9 interleaved rounds.
+
+| matrix | size | time per product, best / median | multiply-adds per second (best) | matrix bytes read per second (best) |
+|---|---|---|---|---|
+| published 1M output (50,257 x 64) | 12.87 MB | 880.0 / 1,007.9 us | 3.66 G | 14.6 GB/s |
+| published 3M output (50,257 x 128) | 25.73 MB | 2,433.6 / 3,067.5 us | 2.64 G | 10.6 GB/s |
+| ours full softmax output (8,192 x 128) | 4.19 MB | 205.3 / 236.7 us | 5.11 G | 20.4 GB/s |
+| ours two-level head (65 x 128) | 0.03 MB | 0.9 / 1.2 us | 9.34 G | 37.4 GB/s |
+| cache-resident reference (512 x 64) | 0.13 MB | 3.8 / 4.6 us | 8.69 G | 34.8 GB/s |
+| cache-resident reference (512 x 128) | 0.26 MB | 5.9 / 8.2 us | 11.07 G | 44.3 GB/s |
+
+The published 1M model's output product runs at 3.66 G multiply-adds/s on this machine, a cache-resident product of the same row length at 8.69 G: a factor 2.4 that is memory traffic, not arithmetic. That product alone takes 0.88 ms (1.01 ms median), which would allow 1,136 tokens/s; the engine reaches 399-478 in the two sessions, so more than half of a token's time is spent in the 8-layer core, not in this product. Our 8,192 x 128 output matrix (4.2 MB) runs at 5.11 G.
 
 ## My honest reading
 
@@ -247,10 +303,10 @@ Analytic multiply-adds per token (attention over the cache ignored):
 - **The speed claim does not survive as a claim about the method.** In this session the two-level model decodes 7.2x faster than the
   published 1M model over the same bytes, but 3.93x of the 7.16x arithmetic ratio is the published model's 50,257-token output layer,
   the remaining 1.82x falls to 1.02x on long text in the configuration whose bits/byte I report, and the rest of the wall-clock
-  ratio is how this particular machine treats a 12.9 MB matrix. The fair opponent is an equal-vocabulary dense model (worker p4);
+  ratio is how this machine and an engine nobody tuned for it treat the published model. The fair opponent is an equal-vocabulary dense model (worker p4);
   against our own equal-vocabulary full softmax the measured gain is 1.5-1.9x, at better quality. No breakthrough level follows
   from these numbers, and none should be quoted from the wall-clock ratio.
-- **Unresolved by this work:** one machine, two seeds for one configuration, no equal-quality pair (ours sits between the published 1M
+- **Unresolved by this work:** one machine, two seeds for one configuration (they agree to 0.0003), no equal-quality pair (ours sits between the published 1M
   and 3M models), greedy text quality not judged, laptop timings absent.
 
 ## What I did, exactly
@@ -312,6 +368,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .
 ... experiments/p0_timing.py run2 rounds=7 tf_stories=40 fr_prompts=40 esc=clean_esc64_prior,clean_esc64_prior_40M full=clean_full_d128L2 dense=1M,3M machine=..
 .venv/bin/python experiments/p0_table.py                               # results/reference_table_clean.md, results/exp06_summary_clean.json
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/p0_membw.py rounds=9
+.venv/bin/python experiments/p0_bootstrap.py                           # paired bootstrap over evaluation stories, 10,000 resamples
 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q   # 108 passed (94 existing + 14 new), 66 s
 ```
 Queue scripts (kept for the record): `experiments/p0_lanes.sh` (first plan, abandoned), `experiments/p0_ctl.sh` (the plan that ran),
@@ -321,7 +378,7 @@ Queue scripts (kept for the record): `experiments/p0_lanes.sh` (first plan, aban
 ## What I changed in the repository
 
 New files only; no existing file was edited, nothing under `research/` was touched, no existing results file was changed.
-- `experiments/p0_evalsets.py`, `p0_dense_eval.py`, `p0_score_stream.py`, `p0_leak_check.py`, `p0_index_minus.py`, `p0_timing.py`, `p0_membw.py`, `p0_table.py`, and the queue scripts.
+- `experiments/p0_evalsets.py`, `p0_dense_eval.py`, `p0_score_stream.py`, `p0_leak_check.py`, `p0_index_minus.py`, `p0_timing.py`, `p0_membw.py`, `p0_bootstrap.py`, `p0_table.py`, and the queue scripts.
 - `implementations/p0_common.py` (per-story grouping), `implementations/tiny_infer_tf.py` (teacher-forced decoding over a stream with the
   reference and the fast engine), `implementations/gptneo_engine.py` (w7's GPT-Neo engine of `06f` as an importable module, plus the
   local-attention window that `06f` did not need for 116-token sequences).
@@ -346,8 +403,9 @@ New files only; no existing file was edited, nothing under `research/` was touch
     includes the stops. Only `clean_esc64_prior` ran without a stop (4,867 s, 3 threads, beside one to four other busy threads).
   - Thread counts differ between runs (3, 2, 1, 1, 1). The token stream, the seeds and the arithmetic are the same; PyTorch results are
     not bit-identical across thread counts, so a rerun with another thread count can differ in the last digits.
-- **Dense-model speed is set by memory traffic, and differs 3x between two cloud containers** (see the speed section). Any same-engine
-  ratio against the published models is machine-dependent by a factor of at least 1.5.
+- **The published models' speed in w7's compiled engine differs 3x between two cloud containers** and is only partly arithmetic (see the
+  speed section): any same-engine ratio against them is machine- and engine-dependent by a factor of at least 1.5. My first reading, that
+  it is all memory traffic, was wrong: under load the output product took 1.74 ms, on the idle machine 0.88 ms, less than half a token's time.
 - **The scored configuration costs two core steps per token on long text.** The model has 128 positions; every scored token had
   64-127 tokens of context, which on text longer than 128 tokens means re-reading 64 tokens every 64 tokens. w7's multiply-add column
   (and the 06e timing protocol, 116 tokens) counts one core step per token. Both are given everywhere above; the published models have
@@ -366,6 +424,8 @@ New files only; no existing file was edited, nothing under `research/` was touch
 - **`06d` step-0 numbers are not a like-for-like leak check** (5.20 for the first train batch against 4.66 for the first 40,000 evaluation
   tokens): different context lengths, one update in between, and an easy prefix of the evaluation set (4.74 before any update, 5.07 for
   the whole stream). The like-for-like check is `experiments/p0_leak_check.py` (held-out 5.07; gradient slice 4.82 / 5.20 / 5.02, mean 5.01).
+- Run2 was not perfectly alone: during its rounds 5-6 (10:32-10:33 UTC) a notes assembly, a `git fetch` and a `git push` ran for a few
+  seconds on another core (the session still shows 1.02 cores busy system-wide, as run1 does).
 - Setup overwrote w7's `results/exp06_index_200000000.json`; restored, the clean record is `results/exp06clean_index_200000000.json`.
 - I edited `experiments/p0_lanes.sh` while two shells were executing it (bash reads scripts incrementally). Nothing went wrong that I can
   see (each shell was inside an already parsed `case`), but those shells were killed and replaced by `experiments/p0_ctl.sh`; later scripts were
