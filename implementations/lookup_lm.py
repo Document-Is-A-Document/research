@@ -60,13 +60,17 @@ class PQ(nn.Module):
         D = self.P - mu
         return D, -(mu * D).sum(-1) - 0.5 * (D * D).sum(-1)
 
-    def scores(self, x):
-        """[..., C, K]; its argmax is the nearest prototype. (One batched product per codebook: C large products
-        instead of an einsum over positions x codebooks of tiny ones, which is several times slower on a CPU.)"""
+    def _scores_cnk(self, x):
+        """([C, N, K] scores, [C, N, s] view of the inputs), codebook-major: every later step of the training
+        forward is a batched product or an element-wise pass in this layout, without copying [N, C, K] tensors
+        (their memory traffic, not the arithmetic, is what the quantiser costs in training)."""
         D, hb = self.enc_arrays()
         xs = x.reshape(-1, self.C, self.s).transpose(0, 1)                       # [C, N, s]
-        sc = torch.baddbmm(hb[:, None, :], xs, D.transpose(1, 2))                # [C, N, K]
-        return sc.transpose(0, 1).reshape(*x.shape[:-1], self.C, self.K)
+        return torch.baddbmm(hb[:, None, :], xs, D.transpose(1, 2)), xs
+
+    def scores(self, x):
+        """[..., C, K]; its argmax is the nearest prototype."""
+        return self._scores_cnk(x)[0].transpose(0, 1).reshape(*x.shape[:-1], self.C, self.K)
 
     def codes(self, x):
         return self.scores(x).argmax(-1)
@@ -133,34 +137,39 @@ class PQ(nn.Module):
             self.kmeans(flat[torch.randperm(flat.shape[0])[:20000]], iters=8)
         return False
 
-    def _track(self, x, k):
+    def _track(self, xs, flat):
+        """xs [C, N, s] inputs, flat [C*N] table-row indices c*K + k (codebook-major)."""
         with torch.no_grad():
-            cnt = torch.bincount((k + torch.arange(self.C, device=k.device) * self.K).reshape(-1), minlength=self.C * self.K)
-            self.usage.mul_(0.99).add_(0.01 * cnt.reshape(self.C, self.K).to(self.usage.dtype) / max(1, k.numel() // self.C))
-            flat = x.detach().reshape(-1, self.C, self.s)
-            self.sample = flat[torch.randperm(flat.shape[0])[:256]].clone()
+            cnt = torch.bincount(flat, minlength=self.C * self.K)
+            self.usage.mul_(0.99).add_(0.01 * cnt.reshape(self.C, self.K).to(self.usage.dtype) / max(1, xs.shape[1]))
+            pick = torch.randperm(xs.shape[1])[:256]
+            self.sample = xs[:, pick].transpose(0, 1).clone()                    # [<=256, C, s]
 
     def beta(self):
         lb = self.log_beta.clamp(-4.0, 4.0) if self.learn_beta else self.log_beta.detach() * 0.0
         return self.beta0 * lb.exp()
 
+    def _assign(self, x):
+        """training-time assignment: (scores [C, N, K], inputs [C, N, s], flat row indices [C*N])."""
+        sc, xs = self._scores_cnk(x)
+        k = sc.argmax(-1)                                                        # [C, N]
+        flat = (k + torch.arange(self.C, device=k.device)[:, None] * self.K).reshape(-1)
+        self._track(xs, flat)
+        return sc, xs, flat
+
     def forward(self, x):
         """x quantised (hard assignment in the forward value)."""
         if self._prep(x):
             return x
-        sc = self.scores(x)
-        k = sc.argmax(-1)
         if not self.training:
-            return self.lookup(k).reshape(x.shape)
-        self._track(x, k)
-        N = k.numel() // self.C
-        xs = x.reshape(N, self.C, self.s).transpose(0, 1)                        # [C, N, s]
-        oh = F.one_hot(k.reshape(N, self.C), self.K).to(x.dtype).transpose(0, 1)  # [C, N, K]
-        hard = torch.bmm(oh, self.P)              # = P[c, k] exactly; the chosen prototypes get the exact gradient
+            return self.lookup(self.codes(x)).reshape(x.shape)
+        sc, xs, flat = self._assign(x)
+        # = P[c, k] exactly; the chosen prototypes get the exact gradient (index_select: its backward is one index_add)
+        hard = self.P.reshape(self.C * self.K, self.s).index_select(0, flat).reshape(self.C, -1, self.s)
         with torch.no_grad():
             self.last_err = (((xs - hard) ** 2).sum() / (xs * xs).sum().clamp(min=1e-12)).item()
         if self.est == "soft":
-            a = torch.softmax(sc.reshape(N, self.C, self.K) * self.beta(), -1).transpose(0, 1)
+            a = torch.softmax(sc * self.beta(), -1)                              # [C, N, K]
             soft = torch.bmm(a, self.P.detach())  # the assignment gets the gradient of the soft assignment
             q = hard + (soft - soft.detach())
         elif self.est == "ste":
@@ -171,16 +180,19 @@ class PQ(nn.Module):
         return q.transpose(0, 1).reshape(x.shape)
 
     def coef(self, x):
-        """[..., C, K] one-hot of the nearest prototype (forward value); soft-assignment gradient in training."""
+        """[N, C*K] (N = all leading dimensions flattened): one-hot of the nearest prototype in the forward value;
+        the gradient of the soft assignment in training. Column c*K + k belongs to prototype k of codebook c."""
         assert not self._prep(x), "free tables cannot be bypassed"
-        sc = self.scores(x)
-        k = sc.argmax(-1)
-        oh = F.one_hot(k, self.K).to(x.dtype)
-        if self.training:
-            self._track(x, k)
-            a = torch.softmax(sc * self.beta(), -1)
-            return oh + (a - a.detach())
-        return oh
+        if not self.training:
+            k = self.codes(x).reshape(-1, self.C)
+            rows = k + torch.arange(self.C, device=k.device) * self.K
+            return torch.zeros(k.shape[0], self.C * self.K, dtype=x.dtype, device=x.device).scatter_(1, rows, 1.0)
+        sc, xs, flat = self._assign(x)
+        N = xs.shape[1]
+        rows = flat.reshape(self.C, N).t()                                       # [N, C]
+        oh = torch.zeros(N, self.C * self.K, dtype=x.dtype, device=x.device).scatter_(1, rows, 1.0)
+        a = torch.softmax(sc * self.beta(), -1).transpose(0, 1).reshape(N, self.C * self.K)
+        return oh + (a - a.detach())
 
 
 def _lsq(T, s, Q):
@@ -225,12 +237,11 @@ class AddTable(nn.Module):
     def forward(self, x):
         if self.dep is not None:
             return self.dep(self.rows(self.pq.codes(x)))
-        cf = self.pq.coef(x)
+        cf = self.pq.coef(x)                                                     # [N, C*K]
         if self.pairs:
-            cf = (cf[..., 0::2, :, None] * cf[..., 1::2, None, :]).flatten(-3)
-        else:
-            cf = cf.flatten(-2)
-        return cf @ self.table() + self.b
+            cf = cf.reshape(-1, self.C, self.K)
+            cf = (cf[:, 0::2, :, None] * cf[:, 1::2, None, :]).reshape(cf.shape[0], -1)
+        return (cf @ self.table() + self.b).reshape(*x.shape[:-1], self.d_out)
 
 
 class _Dep:
