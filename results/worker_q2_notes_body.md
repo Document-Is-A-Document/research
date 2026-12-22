@@ -118,3 +118,62 @@ use instead of V*d; exact greedy decoding with bounds, engine checked against th
   (54.8k, 76-78k bytes/s); phrase-32k 0.760 (49.0k, 82-85k bytes/s). Phrase-16k is 0.007 better and 15% slower than the 8k
   one-layer model; phrase-32k is 0.018 worse at the same speed. On the copies the phrase models are far ahead (0.26-0.35
   against 0.66-0.67) because of the index span, which is why they look 0.09 better on all stories.
+
+### 6. Decoding speed (one session with all models, and a repeat)
+
+Protocol of 06e: greedy, KV cache, batch 1, 1 thread, 100 new tokens after a 16-token prompt (the separator and the
+first 15 tokens of an evaluation story in each model's own tokenisation), the same stories for every model; all
+configurations interleaved round by round in one process; best round; training jobs paused. bytes/s = UTF-8 bytes of
+the generated tokens / seconds. For every model the engine's tokens equal the PyTorch model's exact greedy tokens along
+all generated sequences (count tail: `TailHeadN.logp`; class tail: brute-force argmax of the full mixture).
+
+What the larger tables cost per token (probe in `q2d_decode.py`, microseconds per token, two sessions):
+
+| | index lookups | + the candidate rows | + bigram mass of the list at every token | whole step, reference core | whole step, fast core (w8) | tail consulted (share of tokens) |
+|---|---|---|---|---|---|---|
+| 8k, m=64 | 1.5-1.7 | 6.1-7.5 | 11.8-12.3 | 74 | 39-40 | 4% |
+| phrase-16k | 3.0-3.7 | 7.8 | 15.6-15.9 | 87-94 | 46-50 | 39% |
+| phrase-32k | 3.3-3.5 | 8.4-9.7 | 16.5-17.1 | 93-102 | 48 | 46% |
+| phrase-128k | 3.5-4.8 | 9.8-12.2 | 18.3-22.2 | 93-97 | 49-50 | 35% |
+| 8k, m=256 | 3.9-5.0 | 20-23 | 45-48 | 96 | 51-57 | 0.6% |
+| phrase-32k, m=256 | 5.7-7.1 | 25-26 | 53-54 | 117-119 | 64-69 | 29% |
+
+So "the embedding table is only RAM" is nearly true but not free: a token costs 20-25% more time at the phrase
+vocabularies (lookups in indexes with 3x the entries, candidate rows that no longer sit in the cache, and the tail
+consulted at 35-48% of the tokens instead of 4%). Bytes/s therefore grows by 1.6-2.3x where bytes per token grow by
+1.8-2.55x.
+
+### 7. Things that looked suspicious, and limits
+
+- **Copies in the evaluation set** (above): the single most important caveat for every bits/byte in this project
+  that involves an index of the training text.
+- Timing noise: the first session (`s1`, 50 prompts, 3 rounds) and its repeat differed by up to 35% for single
+  configurations; with 100 prompts and 5 interleaved rounds (`s2`) the two sessions agree within 10%. Ratios between
+  models are from one session.
+- The count-tail runs with the same core are not exactly comparable in training text: 4e7 tokens are 0.67 passes over
+  the gradient text at 8k and 1.4-2.0 passes at the phrase vocabularies (same steps, same arithmetic).
+- One seed per configuration (seed replicates for two runs are at the end of the queue; pending).
+- Token-level top-1 is not comparable across tokenizers (it falls from 51% to 12-25% on the stories that are not
+  copies); the comparable figure is the bytes of true text matched by one greedy step (teacher-forced): 2.2 at 8k,
+  2.7-3.1 at the phrase vocabularies on the stories that are not copies, i.e. 1.2-1.4x, not 1.8-2.5x.
+- Greedy continuations were not quality-checked (as in w7). The share of distinct word 4-grams in the generated
+  text is 0.87-0.96 at 8k and 0.94-0.98 at the phrase vocabularies (the 8k models repeat themselves more).
+- The class-factored tail is evaluated exactly, but its "exact greedy" token in the PyTorch evaluation is a
+  brute-force argmax (a V x d product per position, evaluation only); the decoding engine does not use it.
+- The Kneser-Ney discount can be exactly 0 at the unigram level on tiny data (found in a test), which gives unseen
+  tokens probability 0; not the case on the real data, and `q2b` asserts it.
+
+## Prior art (to mention, not to claim)
+
+- Multi-word tokens by lifting the whitespace restriction after a normal BPE stage: **SuperBPE** (arXiv:2503.13423),
+  which is what the phrase BPE here does in a slightly different form (BPE continued over the tokens of a trained
+  word-level BPE, inside sentences); also BoundlessBPE (arXiv:2504.00178) and a multilingual multi-word tokenizer
+  (arXiv:2611.13059). [search-result snippets only, papers not read]
+- Vocabulary-size studies for BPE language models: the Languini Kitchen (arXiv:2309.11197; 2k-131k vocabularies,
+  16k-32k recommended), "Scaling Embedding Layers in Language Models" (arXiv:2502.01637). [snippets only]
+- Large vocabularies made affordable at the output: adaptive softmax (arXiv:1609.04309), class-based and
+  hierarchical softmax (Goodman 2001; Morin & Bengio 2005; Mikolov et al. 2011), the short list of Bengio, Ducharme &
+  Vincent (2000) with a count model outside it (research/PRIOR_ART.md section 10). The class-factored tail used here
+  is that family; mixing it with a context-dependent shortlist head is a combination of known parts.
+- Train/test duplication in TinyStories is a property of the dataset (15% of the train stories are duplicates); I did
+  not search for a published count of validation stories that are copies of train stories.
