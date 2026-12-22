@@ -162,7 +162,7 @@ Full tables: "Real loop" tables in the generated section; files `results/exp10f_
 3. The per-epoch held-out check of `t576` used the first 100 held-out prompts, which are the shortest prompts (the store is sorted by prompt length) and score higher than the rest; the other heads use an evenly spaced subset. The last epoch was the best for every head, so the choice of checkpoint is unaffected, but the "chain" numbers in the training logs of `t576` and of the other heads are not comparable; compare heads by the replay only.
 4. Pilot subsets (`max_docs`) before 04:55 UTC were the first N store prompts (shortest prompts), not random; pilot conclusions are weak.
 5. Position statistics (agreement by depth, overlap file) average over all start positions; a pass-weighted statistic differs (a long copy run counts once per pass but at every position). The tokens/pass tables are the pass-weighted truth.
-6. The replay uses float16-rounded states, the loop float32 live states from incremental KV-cached passes; see the loop tables for whether pass counts agree.
+6. The replay uses float16-rounded states, the loop float32 live states from incremental KV-cached passes; the pass counts agreed for every one of the 300 prompts in both configurations that were run in full (fused chain k=16, fused 64-node tree).
 7. Fused ranks for trees are exact only while fewer than 30 stored non-candidate tokens outrank the true token (top-32 stored); the largest rank used by any tree is 14, so this does not bind.
 8. Timings: the machine is shared; the same microbenchmark gave 1.0 and 1.7 ms for the head's body in two runs, and a one-token target pass 33, 37 and 41 ms. Training times were measured while 4–6 threads' worth of jobs shared 4 cores.
 9. `t576all` ran 5 epochs, `t576` 6; the "more prompt-text data did not help" finding carries that confound.
@@ -192,7 +192,7 @@ All from the repository root; times are from the result files or logs. Several j
 | Layer probe | `.venv/bin/python experiments/10i_layer_probe.py` | ~5 min |
 | 4. Cost | `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python experiments/10e_head_cost.py t576,b256,mlp576`; `.venv/bin/python experiments/10g_output_stage.py t576 100 8` | ~4 min; 16 min |
 | Prediction, overlap, tables | `experiments/10h_predict.py t576`, `10k_overlap.py t576`, `10j_tables.py t576 SmolLM2-135M-Instruct all t576,b256,mlp576,t576h,t576all` | seconds |
-| 5. Real loop | `P10_FAST=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 .venv/bin/python experiments/10f_head_loop.py t576@sl4096 100 4 greedy,index,head,fused 4` (also `b256@sl4096`, and k=2); `.venv/bin/python experiments/10f_head_loop.py t576 100 16 greedy,index,head,fused,ftree64,tree64+idx 2` | see tables |
+| 5. Real loop | `P10_FAST=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 .venv/bin/python experiments/10f_head_loop.py t576@sl4096 100 4 greedy,index,head,fused 4` (also `b256@sl4096`, and k=2); `P10_SUFFIX=_all300 OMP_NUM_THREADS=4 .venv/bin/python experiments/10f_head_loop.py t576 300 16 fused,ftree64 4` | timed runs 17–23 min each; the 300-prompt run 65 min |
 
 Changes to existing files: none (no file under `research/`, no existing result file, no existing code). New files only: `experiments/10a`–`10k`, `implementations/draft_head.py`, `draft_head_fast.py`, `head_spec_loop.py`, `tests/test_draft_head.py`, `tests/test_head_spec_loop.py`, `results/exp10*`.
 
