@@ -13,6 +13,9 @@ least P(ESC); the tail (V*d multiply-adds) is needed only otherwise.
   python experiments/04g_escape_softmax.py NAME d=128 L=2 m=64 prior=1 mem_in=0 tokens=2e7 [seed=0 lr=3e-3 index_frac=0.8 grad_from=0.8]
      index_frac: the index is built from the first index_frac of the corpus; grad_from: gradient training uses the
      corpus from that fraction on (default = index_frac). They must not overlap (see M17).
+     device=cpu|cuda|auto (default cpu = the behaviour before worker r2 added the option): where the network is
+     trained and evaluated. The candidate lookup (numba) always stays on the CPU. eval_bs: evaluation windows per
+     batch (default 128; lower it if a small GPU runs out of memory). GPU and CPU runs are not bit-identical.
 Out: results/exp04g_<NAME>.json, data/ckpt/<NAME>.pt
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
@@ -25,7 +28,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from escape_lm import Head, build_index, build_index_kn  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled")
+A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled", device="cpu", eval_bs=128)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -53,6 +56,8 @@ print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB", 
 
 
 model = Head(V, d, L, T, M_, IDX, int(A["mem_in"]), bool(int(A["prior"])))
+dev = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if A["device"] == "auto" else A["device"])
+model.to(dev)                                    # initialised on the CPU (same initial weights as a CPU run), then moved
 sparse = [p for n, p in model.named_parameters() if ".min." in n]
 dense = [p for n, p in model.named_parameters() if ".min." not in n and p.requires_grad]
 opt = torch.optim.AdamW(dense, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
@@ -71,10 +76,11 @@ def evaluate(arr, limit=0):
     half = T // 2
     starts = list(range(0, len(arr) - T - 1, half))
     acc = {k: [] for k in ("lp", "in", "pesc", "head_ok", "exact_ok", "need")}
-    for b in range(0, len(starts), 128):
-        st = starts[b:b + 128]
+    EB = int(A["eval_bs"])
+    for b in range(0, len(starts), EB):
+        st = starts[b:b + EB]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
-        lp, in_sl, pesc, ht, et, need = model.logp(x, y)
+        lp, in_sl, pesc, ht, et, need = [o.cpu() for o in model.logp(x.to(dev), y.to(dev))]
         for i, s in enumerate(st):
             sl = slice(0 if s == 0 else half, T)
             acc["lp"].append(lp[i, sl].double()); acc["in"].append(in_sl[i, sl].float()); acc["pesc"].append(pesc[i, sl])
@@ -92,6 +98,7 @@ def evaluate(arr, limit=0):
 n_core = sum(p.numel() for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n)
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "memory_params": int(sum(p.numel() for p in sparse)),
      "shortlist_index_bytes": int(index_bytes), "index_tokens": int(n_index), "gradient_train_tokens_available": int(len(train)), "steps": steps, "threads": torch.get_num_threads(),
+     "device": str(dev), "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else None, "torch": torch.__version__,
      "flops_per_token_core": int(2 * L * 12 * d * d), "flops_per_token_full_softmax": int(2 * V * d),
      "flops_per_token_head": int(2 * (M_ + 1) * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"exp04g_{NAME}.json")
@@ -105,7 +112,7 @@ for s in range(steps):
             gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
-    loss = -model.logp(x, y)[0].mean()
+    loss = -model.logp(x.to(dev), y.to(dev))[0].mean()
     opt.zero_grad(set_to_none=True)
     if opt_s:
         opt_s.zero_grad()
@@ -126,7 +133,7 @@ for s in range(steps):
 R["train_seconds"] = time.time() - t0
 R["machine"] = A["machine"]
 os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
-torch.save(model.state_dict(), os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))
+torch.save({k: v.cpu() for k, v in model.state_dict().items()}, os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 for sname, arr in (("valid", valid), ("test", test)):
     R[sname] = evaluate(arr)

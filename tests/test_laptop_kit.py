@@ -1,0 +1,248 @@
+"""The laptop kit's runner (laptop/run_all.py, worker r2) with small fake steps in a temporary directory: skipping of
+finished steps, continuing after a failure, resuming after an interruption, the fallback, protection of committed
+reference files, the machine-label guard, staleness of downstream steps, --dry-run; and properties of the real step
+list (every result path carries the machine tag, no existing result file is an output, every command gets the label).
+"""
+import json, os, sys
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "laptop"))
+import kit  # noqa: E402
+import run_all  # noqa: E402
+
+LAPTOP = {"cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz", "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+          "cores_logical": 8, "cores_physical": 4, "os": "Windows", "torch": "2.6.0+cu124", "cuda_available": True,
+          "gpu": "NVIDIA GeForce GTX 1650 Ti", "nvidia_smi": False, "llama_cpp": None}
+CLOUD = {"cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz", "processor": "x86_64", "cores_logical": 4, "cores_physical": 4, "os": "Linux",
+         "torch": "2.16.0", "cuda_available": False, "gpu": None, "nvidia_smi": False, "llama_cpp": None}
+WRITE = ("import json, sys\n"
+         "path, label, extra = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}\n"
+         "print('hello from the step')\n"
+         "d = {'machine': label, 'value': 1}; d.update(extra)\n"
+         "json.dump(d, open(path, 'w'))\n")
+
+
+def make(tmp_path, monkeypatch, steps_fn, argv=(), facts=CLOUD):
+    monkeypatch.setattr(run_all, "REAL_ROOT", str(tmp_path))
+    monkeypatch.setattr(kit, "machine_facts", lambda python=None: dict(facts))
+    monkeypatch.setattr(run_all, "build_steps", steps_fn)
+    os.makedirs(tmp_path / "results", exist_ok=True)
+    return run_all.Runner(run_all.parse_args(list(argv) + ["--quiet"]))
+
+
+def writer(c, out, label=None, extra=None):
+    return [c.py, "-c", WRITE, out, c.label if label is None else label] + ([json.dumps(extra)] if extra else [])
+
+
+def status(tmp_path, tag="nontarget"):
+    m = json.load(open(tmp_path / "results" / f"{tag}_run_manifest.json"))
+    return {k: v["status"] for k, v in m["steps"].items()}, m
+
+
+def test_npy_and_json_completeness(tmp_path):
+    a = np.arange(1000, dtype=np.uint16)
+    np.save(tmp_path / "a.npy", a)
+    assert run_all.npy_complete(str(tmp_path / "a.npy"))
+    (tmp_path / "short.npy").write_bytes((tmp_path / "a.npy").read_bytes()[:-10])
+    (tmp_path / "junk.npy").write_bytes(b"not an array")
+    assert not run_all.npy_complete(str(tmp_path / "short.npy")) and not run_all.npy_complete(str(tmp_path / "junk.npy"))
+    np.savez(tmp_path / "z.npz", a=a)
+    assert run_all.output_complete(str(tmp_path / "z.npz"))[0]
+    (tmp_path / "cut.npz").write_bytes((tmp_path / "z.npz").read_bytes()[:200])
+    assert not run_all.output_complete(str(tmp_path / "cut.npz"))[0]
+    (tmp_path / "r.json").write_text(json.dumps({"curve": []}))
+    assert run_all.output_complete(str(tmp_path / "r.json"))[0]
+    assert not run_all.output_complete(str(tmp_path / "r.json"), "test")[0]           # a training run that has not finished
+    (tmp_path / "half.json").write_text('{"curve": [1, 2')
+    assert not run_all.output_complete(str(tmp_path / "half.json"))[0]
+    assert not run_all.output_complete(str(tmp_path / "missing.json"))[0]
+
+
+def test_target_detection_and_label():
+    assert kit.is_target(LAPTOP) and not kit.is_target(CLOUD)
+    assert kit.is_target(dict(LAPTOP, cpu="unknown CPU"))                             # recognised by processor string + GPU
+    assert not kit.is_target(dict(LAPTOP, cpu="unknown CPU", gpu="NVIDIA GeForce RTX 3060"))
+    assert kit.base_label(LAPTOP).startswith(kit.TARGET_PREFIX) and "i5-10300H" in kit.base_label(LAPTOP)
+    assert kit.base_label(CLOUD).startswith(kit.OTHER_PREFIX)
+    assert "QUICK SMOKE RUN" in kit.base_label(CLOUD, quick=True)
+    assert not kit.TARGET_PREFIX.startswith(kit.OTHER_PREFIX) and not kit.OTHER_PREFIX.startswith(kit.TARGET_PREFIX)
+
+
+def test_run_skip_fail_continue_and_resume(tmp_path, monkeypatch):
+    def steps(c):
+        S = run_all.Step
+        return [S("a", "ok step", writer(c, "results/nontarget_a.json"), [("results/nontarget_a.json", "value")], 0.1),
+                S("b", "failing step", [c.py, "-c", "import sys; print('about to fail'); sys.exit(3)"], ["results/nontarget_b.json"], 0.1),
+                S("c", "needs b", writer(c, "results/nontarget_c.json"), ["results/nontarget_c.json"], 0.1, requires=["b"]),
+                S("g", "gpu only", writer(c, "results/nontarget_g.json"), ["results/nontarget_g.json"], 0.1, gpu="required", device="cuda"),
+                S("d", "ok after a failure", writer(c, "results/nontarget_d.json"), ["results/nontarget_d.json"], 0.1)]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 1                                                              # a step failed, the run went on
+    st, m = status(tmp_path)
+    assert st == {"a": "done", "b": "failed", "c": "skipped", "g": "skipped", "d": "done"}
+    assert m["steps"]["b"]["exit_code"] == 3 and m["steps"]["a"]["exit_code"] == 0
+    assert "CUDA" in m["steps"]["g"]["note"] and "needs step b" in m["steps"]["c"]["note"]
+    assert m["machine"]["cpu"] == CLOUD["cpu"] and m["machine_label"].startswith(kit.OTHER_PREFIX) and m["is_target_laptop"] is False
+    for k in ("started_utc", "ended_utc", "seconds", "command", "log"):
+        assert k in m["steps"]["a"]
+    assert "hello from the step" in open(tmp_path / m["steps"]["a"]["log"]).read()
+    assert "about to fail" in open(tmp_path / "logs" / "nontarget_b.log").read()
+    assert not os.path.exists(tmp_path / "logs" / "nontarget_run_all.lock")
+    # second run: finished steps are skipped, the failed one is tried again
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 1
+    rows = {x[0]: x[1] for x in r.rows}
+    assert rows["a"] == "already done" and rows["d"] == "already done" and rows["b"] == "failed"
+    _, m = status(tmp_path)
+    assert m["steps"]["a"]["attempts"] == 1 and m["steps"]["b"]["attempts"] == 2 and len(m["runs"]) == 2
+    # --force runs a finished step again
+    r = make(tmp_path, monkeypatch, steps, ["--only", "a", "--force"])
+    assert r.main() == 0
+    assert status(tmp_path)[1]["steps"]["a"]["attempts"] == 2
+
+
+def test_label_guard_rejects_a_result_with_another_machines_label(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step("a", "writes a cloud label", writer(c, "results/nontarget_a.json", "cloud CPU child container"),
+                             ["results/nontarget_a.json"], 0.1)]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 1
+    st, m = status(tmp_path)
+    assert st["a"] == "failed" and "LABEL PROBLEM" in m["steps"]["a"]["note"]
+    # ... and a file that is already there with another label is not accepted as this machine's result
+    def steps2(c):
+        return [run_all.Step("a", "ok", writer(c, "results/nontarget_a.json"), ["results/nontarget_a.json"], 0.1)]
+    os.remove(tmp_path / "results" / "nontarget_run_manifest.json")
+    r = make(tmp_path, monkeypatch, steps2)
+    act, why = r.decide(r.steps[0])
+    assert act == "run" and "label" in why
+
+
+def test_fallback_when_the_first_command_fails(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step("t", "gpu first", [c.py, "-c", "raise SystemExit('CUDA out of memory')"], ["results/nontarget_t.json"], 0.1,
+                             gpu="preferred", device="cuda",
+                             fallback={"cmd": writer(c, "results/nontarget_t.json"), "device": "cpu", "note": "the GPU run failed: CPU"})]
+    r = make(tmp_path, monkeypatch, steps, facts=dict(CLOUD, cuda_available=True))
+    assert r.main() == 0
+    st, m = status(tmp_path)
+    rec = m["steps"]["t"]
+    assert st["t"] == "done" and rec["device"] == "cpu" and "GPU run failed" in rec["fallback_used"] and rec["first_attempt"]["exit_code"] == 1
+
+
+def test_committed_reference_files_are_restored(tmp_path, monkeypatch):
+    os.makedirs(tmp_path / "results", exist_ok=True)
+    ref = tmp_path / "results" / "ref.json"
+    ref.write_text(json.dumps({"vocab": 8192, "seconds": 1.0}))
+    before = ref.read_bytes()
+    overwrite = "import json, sys; json.dump({'vocab': int(sys.argv[1]), 'seconds': 99.0}, open('results/ref.json', 'w'))"
+
+    def steps_same(c):
+        return [run_all.Step("tok", "rewrites the reference", [c.py, "-c", overwrite, "8192"], ["results/nontarget_ref.json"], 0.1, protect=["results/ref.json"])]
+
+    def steps_diff(c):
+        return [run_all.Step("tok", "rewrites the reference", [c.py, "-c", overwrite, "8000"], ["results/nontarget_ref.json"], 0.1, protect=["results/ref.json"])]
+    r = make(tmp_path, monkeypatch, steps_same)
+    assert r.main() == 0 and ref.read_bytes() == before
+    mine = json.load(open(tmp_path / "results" / "nontarget_ref.json"))
+    assert mine["identical_to_committed_reference"] is True and mine["machine"].startswith(kit.OTHER_PREFIX) and mine["seconds"] == 99.0
+    r = make(tmp_path, monkeypatch, steps_diff, ["--force"])
+    assert r.main() == 0 and ref.read_bytes() == before
+    mine = json.load(open(tmp_path / "results" / "nontarget_ref.json"))
+    assert mine["identical_to_committed_reference"] is False and mine["vocab"] == 8000
+    assert "DIFFERS" in status(tmp_path)[1]["steps"]["tok"]["note"]
+    # a backup left behind by a killed run is put back at the next start
+    os.makedirs(r.protect_dir, exist_ok=True)
+    (tmp_path / "logs" / "nontarget_protect" / "ref.json").write_bytes(before)
+    ref.write_text("{\"vocab\": 1}")
+    r = make(tmp_path, monkeypatch, steps_same)
+    r.main()
+    assert ref.read_bytes() == before
+
+
+def test_interrupted_step_is_rerun_and_stale_downstream_too(tmp_path, monkeypatch):
+    def steps(c):
+        S = run_all.Step
+        return [S("a", "first", writer(c, "results/nontarget_a.json", extra={"fresh": True}), [("results/nontarget_a.json", "value")], 0.1),
+                S("b", "second", writer(c, "results/nontarget_b.json"), ["results/nontarget_b.json"], 0.1, requires=["a"])]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 0
+    # simulate a runner that died while step a was running and left a complete-looking but old output behind
+    mp = tmp_path / "results" / "nontarget_run_manifest.json"
+    m = json.load(open(mp))
+    m["steps"]["a"].update(status="running", pid=2 ** 22 + 12345)
+    json.dump(m, open(mp, "w"))
+    (tmp_path / "results" / "nontarget_a.json").write_text(json.dumps({"machine": m["machine_label"], "value": 0, "fresh": False}))
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.decide(r.by_name["a"])[0] == "run"
+    assert r.main() == 0
+    assert json.load(open(tmp_path / "results" / "nontarget_a.json"))["fresh"] is True
+    rows = {x[0]: x for x in r.rows}
+    assert rows["a"][1] == "done" and rows["b"][1] == "done"                          # b ran again: its input step ran again
+    _, m = status(tmp_path)
+    assert m["steps"]["a"]["attempts"] == 2 and m["steps"]["b"]["attempts"] == 2 and "ran again" in m["steps"]["b"]["run_because"]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 0 and {x[1] for x in r.rows} == {"already done"}
+
+
+def test_dry_run_and_list_write_nothing(tmp_path, monkeypatch, capsys):
+    def steps(c):
+        return [run_all.Step("a", "ok step", writer(c, "results/nontarget_a.json"), ["results/nontarget_a.json"], 0.1),
+                run_all.Step("b", "after a", writer(c, "results/nontarget_b.json"), ["results/nontarget_b.json"], 0.1, requires=["a"])]
+    for flag in ("--dry-run", "--list"):
+        r = make(tmp_path, monkeypatch, steps, [flag])
+        assert r.main() == 0
+        assert os.listdir(tmp_path / "results") == [] and not os.path.exists(tmp_path / "logs")
+    out = capsys.readouterr().out
+    assert "WOULD RUN" in out and "after a" in out and "command:" in out
+    with pytest.raises(SystemExit):
+        make(tmp_path, monkeypatch, steps, ["--only", "nosuchstep"]).main()
+
+
+@pytest.mark.parametrize("facts,quick", [(LAPTOP, False), (LAPTOP, True), (CLOUD, False), (CLOUD, True)])
+def test_real_step_list(facts, quick, monkeypatch):
+    monkeypatch.setattr(kit, "machine_facts", lambda python=None: dict(facts))
+    r = run_all.Runner(run_all.parse_args(["--quick"] if quick else []))
+    c, steps = r.c, r.steps
+    tag = "laptop" if facts is LAPTOP else "nontarget"
+    assert c.tag == tag and c.label.startswith(kit.TARGET_PREFIX if facts is LAPTOP else kit.OTHER_PREFIX)
+    assert ("QUICK SMOKE RUN" in c.label) == quick
+    names = [s.name for s in steps]
+    assert len(names) == len(set(names))
+    order = [n for n in names if n in ("env_check", "spec_gpu_135M", "spec_cpu_135M", "wt_tokenize", "ts_download", "hw_calibration", "llama_cpp", "summary")]
+    assert order == ["env_check", "spec_gpu_135M", "spec_cpu_135M", "wt_tokenize", "ts_download", "hw_calibration", "llama_cpp", "summary"]
+    data_steps = {"wt_tokenize", "ts_tokenize"}                # they rewrite a committed JSON, which the runner protects
+    for s in steps:
+        for req in s.requires:
+            assert req in names and names.index(req) < names.index(s.name)
+        for out, _ in s.outputs:
+            assert not os.path.isabs(out)
+            if out.startswith("results/"):
+                assert tag + "_" in out, f"{s.name}: result path {out} does not carry the machine tag"
+                if not quick:                                  # a full run must never have a committed file as its output
+                    assert not os.path.exists(os.path.join(ROOT, out)) or tag == "nontarget", out
+        if s.name in data_steps:
+            assert s.protect, s.name
+        else:
+            assert any(c.label in arg for arg in s.cmd), f"{s.name}: the machine label is not passed to the script"
+            if s.fallback:
+                assert any(c.label in arg for arg in s.fallback["cmd"])
+        if s.device == "cuda":
+            assert s.gpu in ("required", "preferred") and any(a == "device=cuda" for a in s.cmd)
+            if not c.cuda:                                     # without CUDA a GPU command must never be started
+                assert s.gpu == "required" and r.decide(s)[0] == "skip"
+        elif s.name.startswith(("spec_cpu", "wt_train", "ts_train")):
+            assert any(a == "device=cpu" for a in s.cmd)
+        script = os.path.join(ROOT, s.cmd[1])
+        assert os.path.exists(script), script
+    by = {s.name: s for s in steps}
+    if facts is LAPTOP:
+        assert by["wt_train"].fallback and "tokens=5e6" in by["wt_train"].fallback["cmd"] or quick
+        assert r.decide(by["spec_gpu_135M"])[0] == "run"
+    else:
+        act, why = r.decide(by["spec_gpu_135M"])
+        assert act == "skip" and "CUDA" in why
+    assert by["wt_timing"].threads == 1 and by["ts_timing"].threads == 1 and by["wt_full_timing"].threads == 1
+    assert ("quick_prep" in by) == quick

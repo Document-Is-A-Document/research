@@ -110,8 +110,10 @@ class Head(nn.Module):
         self.off = nn.Parameter(torch.zeros(4), requires_grad=bool(prior))
     def logp(self, x, y):
         """returns log P(y), plus diagnostics (in_shortlist mask, P(esc), head-greedy token, exact-greedy token, tail needed)."""
-        cand, feat, lev = batch_shortlists(x.numpy(), self.m, self.V, *self.IDX)
-        cand, feat, lev = torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
+        # the candidate lookup always runs on the CPU (numba); the tensors follow x's device (a no-op on the CPU)
+        dev = x.device
+        cand, feat, lev = batch_shortlists(x.numpy() if dev.type == "cpu" else x.cpu().numpy(), self.m, self.V, *self.IDX)
+        cand, feat, lev = torch.from_numpy(cand).to(dev), torch.from_numpy(feat).to(dev), torch.from_numpy(lev).to(dev)
         h = self.lm.hidden(x)
         z = h @ self.lm.emb.weight.t()                                   # [B,T,V]
         zc = z.gather(2, cand) + self.a * feat + self.off[lev]           # [B,T,m]
