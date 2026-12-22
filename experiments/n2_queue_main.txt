@@ -1,0 +1,8 @@
+# Task n2, main queue (restart-safe: run again after a reboot; finished jobs are skipped, unfinished ones resume).
+# Stage-1 dense reference on 2 threads, beside the remaining pilots (one at a time, 2 threads, DEV slice only).
+dense_d128_40M      | 2 | arm=dense d=128 L=2 tokens=4e7 n_grad=6e7 eval_every=2e7
+p1_d1024k16_an4     | 2 | arm=sparse d=1024 k=16 anneal=4 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_strict  | 2 | arm=sparse d=1024 k=16 strict=1 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_st      | 2 | arm=sparse d=1024 k=16 st_read=4 st_out=2 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_lr1     | 2 | arm=sparse d=1024 k=16 lr=1e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_dense            | 2 | arm=dense d=128 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
