@@ -10,10 +10,11 @@ A group's number = bits of its stories' tokens 2.. / UTF-8 bytes of its stories'
   python experiments/q9n_clean_eval.py tiny NAME [threads=2]      our models (checkpoints of 06d): data/ckpt/ts_<NAME>.pt
         same evaluation as 06d (stream SEP story SEP ..., windows of T, stride T/2, second half scored); the sum over
         all stories must reproduce bits_per_byte_excl_first_token of results/exp06_ts_<NAME>.json
-  python experiments/q9n_clean_eval.py dense MODEL [layouts=orig,double,parquet]     published TinyStories-<MODEL>
+  python experiments/q9n_clean_eval.py dense MODEL [layouts=orig,double]     published TinyStories-<MODEL>
         w7's convention (06b: each story on its own, no leading token, tokens 2.. charged), bytes always those of the
         original (.txt) layout; layouts as in q9h_dense_layout_check.py (orig = the .txt file; double = blank line
-        between paragraphs; parquet = the dataset's parquet form); totals must reproduce results/q9_layout_check_<MODEL>.json
+        between paragraphs; optionally parquet = the dataset's parquet form); totals must reproduce
+        results/q9_layout_check_<MODEL>.json. Layouts already in the output file are not recomputed.
 Out: results/q9_clean_eval_<NAME or tsMODEL>.json   (group numbers and the per-story bits)
 """
 import json, math, os, re, sys, time
@@ -40,7 +41,7 @@ def by_group(bits, nbytes, masks):
 
 if __name__ == "__main__":
     kind, NAME = sys.argv[1], sys.argv[2]
-    A = dict(threads=2, layouts="orig,double,parquet")
+    A = dict(threads=2, layouts="orig,double")
     for kv in sys.argv[3:]:
         k, v = kv.split("=", 1); A[k] = int(v) if isinstance(A[k], int) else v
     torch.set_num_threads(int(A["threads"]) if kind == "tiny" else 1)
@@ -99,16 +100,28 @@ if __name__ == "__main__":
     else:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from q9h_dense_layout_check import score_texts
-        from q9_common import canon, published_form
         cache = os.path.join(ROOT, "models", "hf")
         tok = AutoTokenizer.from_pretrained("EleutherAI/gpt-neo-125M", cache_dir=cache)
         model = AutoModelForCausalLM.from_pretrained(f"roneneldan/TinyStories-{NAME}", cache_dir=cache).eval()
-        texts = {"orig": lambda: stories, "double": lambda: [re.sub(r"\n+", "\n\n", s) for s in stories],
-                 "parquet": lambda: [published_form(canon(s)) for s in stories]}
+        def parquet_texts():                                # the stories as they are in the dataset's parquet file (as q9h)
+            import pyarrow.parquet as pq
+            from huggingface_hub import hf_hub_download
+            fp = hf_hub_download("roneneldan/TinyStories", "data/validation-00000-of-00001-869c898b519ad725.parquet",
+                                 repo_type="dataset", local_dir=os.path.join(ROOT, "data", "tinystories_parquet"))
+            pv = [t.strip() for t in pq.read_table(fp).column("text").to_pylist()][:len(stories)]
+            flat = lambda t: re.sub(r"\s+", " ", t)
+            assert all(flat(x) == flat(y) for x, y in zip(pv, stories) if y.isascii()), "parquet and .txt stories are not aligned"
+            return pv
+        texts = {"orig": lambda: stories, "double": lambda: [re.sub(r"\n+", "\n\n", s) for s in stories], "parquet": parquet_texts}
         chk = json.load(open(os.path.join(ROOT, "results", f"q9_layout_check_{NAME}.json")))["layouts"]
         R.update(model=f"roneneldan/TinyStories-{NAME}", layouts={})
         out = os.path.join(ROOT, "results", f"q9_clean_eval_ts{NAME}.json")
+        if os.path.exists(out):                             # layouts already computed are kept (restart after an interruption)
+            R["layouts"] = json.load(open(out))["layouts"]
         for name in A["layouts"].split(","):
+            if name in R["layouts"]:
+                print(NAME, name, "already in", out, flush=True)
+                continue
             t1 = time.time()
             ids = [tok(t, add_special_tokens=False)["input_ids"] for t in texts[name]()]
             bits = np.array([float(b.sum()) for b in score_texts(model, ids)])
@@ -120,6 +133,6 @@ if __name__ == "__main__":
             print(NAME, name, {g: round(v["bits_per_byte"], 4) for g, v in R["layouts"][name]["groups"].items()}, flush=True)
             assert abs(tot - chk[name]["bits_per_byte"]) < 2e-6, (name, tot, chk[name]["bits_per_byte"])
             json.dump(R, open(out, "w"), indent=1)
-    R["seconds"] = round(time.time() - t0, 1)
+    R["seconds"] = round(time.time() - t0, 1) if kind == "tiny" else round(sum(v["seconds"] for v in R["layouts"].values()), 1)
     json.dump(R, open(out, "w"), indent=1)
     print(json.dumps({k: v for k, v in R.items() if k not in ("per_story_bits_tokens_2_on", "layouts", "args")}, indent=1))

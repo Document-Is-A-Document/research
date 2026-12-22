@@ -299,6 +299,39 @@ if mg:
     auto_tables(mg, "memorised", "6", "Automatic measures, prompts from stories that are in the train file (\"memorised\")")
 
 
+# ---- Table 6d: paired differences in plausibility ---------------------------------------------------------------------
+psf = os.path.join(R, "q9_measures_per_sample.jsonl")
+if os.path.exists(psf) and flags:
+    per = [json.loads(l) for l in open(psf)]
+    fl_p = {r["prompt_id"]: r for r in flags["prompts"]}
+    w("### Table 6d. Paired differences in plausibility: bits/byte under TinyStories-28M, first source minus second, same prompts (pooled over the group; 95% bootstrap interval over prompts; negative = the first is more plausible)\n")
+    grp_p = {"clean": lambda f: f["dup"] == 0, "memorised": lambda f: f["dup"] == 1}
+    prs = [("two_level_40M", "full_softmax_40M"), ("two_level_40M", "ts1M"), ("full_softmax_40M", "ts1M"), ("two_level_40M", "ts3M")]
+    w("| Difference | T | " + " | ".join(f"{g} prompts" for g in grp_p) + " | clean, first 75 tokens | clean, after token 75 |")
+    w("|---|---|" + "---|" * (len(grp_p) + 2))
+    rngp = np.random.default_rng(0)
+    for a_, b_ in prs:
+        for t in TEMPS:
+            cellsp = []
+            for g, pred in list(grp_p.items()) + [("clean_f75", grp_p["clean"]), ("clean_a75", grp_p["clean"])]:
+                pids = sorted({e["prompt_id"] for e in per if pred(fl_p[e["prompt_id"]])})
+                ixp = {p_: i for i, p_ in enumerate(pids)}
+                kb, kn = (("bits_first75_28M", "bytes_first75") if g == "clean_f75" else ("bits_after75_28M", "bytes_after75") if g == "clean_a75" else ("bits_28M", "bytes"))
+                arr = {}
+                for m_ in (a_, b_):
+                    x = np.zeros((len(pids), 2))
+                    for e in per:
+                        if e["model"] == m_ and e["temperature"] == t and e["prompt_id"] in ixp:
+                            x[ixp[e["prompt_id"]]] = [e[kb], e[kn]]
+                    arr[m_] = x
+                bootp = rngp.integers(0, len(pids), (2000, len(pids)))
+                f_ = lambda x, idx=None: (x[:, 0].sum() / x[:, 1].sum()) if idx is None else (x[idx, 0].sum(1) / x[idx, 1].sum(1))
+                d = f_(arr[a_]) - f_(arr[b_])
+                db = f_(arr[a_], bootp) - f_(arr[b_], bootp)
+                cellsp.append(f"{d:+.3f} [{np.percentile(db, 2.5):+.3f}, {np.percentile(db, 97.5):+.3f}]")
+            w(f"| {SHORT[a_]} - {SHORT[b_]} | {t} | " + " | ".join(cellsp) + " |")
+    w("")
+
 # ---- Table 7: reproduction of training text -----------------------------------------------------------------------
 def mem_table(M, title):
     gs = [g for g in ("clean", "memorised", "memorised_copy_in_index", "memorised_only_outside_index") if g in M["groups"]]
@@ -331,5 +364,48 @@ if memg:
 
 if mgt:
     auto_tables(mgt, "clean", "8", "Appendix, truncated samplers (NOT the models' own distributions), prompts from clean stories")
+
+# ---- Table 9: plausibility by position ----------------------------------------------------------------------------
+pos = load("q9_position_28M.json")
+if pos:
+    for g in ("clean", "memorised"):
+        G = pos["groups"][g]
+        nb, bw = len(next(iter(G["sources"].values()))["bits_per_token_by_bin"]), pos["bin_gpt2_tokens"]
+        w(f"### Table 9 ({g}). Where the samples lose plausibility: bits per GPT-2 token under TinyStories-28M by position in the continuation ({G['prompts']} prompts)\n")
+        w("Last three columns: the 20 tokens before and after the text position at which our models' 128-token window drops the prompt "
+          "(about 114 new tokens; our models: where it happened; the other sources: the same text position, as control), samples long enough only.\n")
+        w("| Source | " + " | ".join(f"tokens {i * bw}-{(i + 1) * bw - 1}" for i in range(nb)) + " | 20 before the slide | 20 after | after minus before [95%] (samples) |")
+        w("|---|" + "---|" * (nb + 3))
+        for k, S in G["sources"].items():
+            sl = (f"{S['bits_per_token_20_before_slide']:.2f} | {S['bits_per_token_20_after_slide']:.2f} | {S['after_minus_before']:+.2f} "
+                  f"[{S['after_minus_before_ci95'][0]:+.2f}, {S['after_minus_before_ci95'][1]:+.2f}] ({S['samples_reaching_the_slide']})") if "after_minus_before" in S else "- | - | -"
+            w(f"| {label(k)} | " + " | ".join(f"{x:.2f}" for x in S["bits_per_token_by_bin"]) + f" | {sl} |")
+        w("")
+
+# ---- Table 10: correlations -----------------------------------------------------------------------------------------
+cor = load("q9_correlations.json")
+if cor:
+    w("### Table 10. Do the automatic plausibility measure and the blind grades agree? Spearman correlation between a sample's bits/byte under TinyStories-28M and its overall blind grade (graded model samples, 60 prompts)\n")
+    ks = list(cor["graders"]["grader1"]["plausibility_vs_overall_grade"])
+    w("| Samples | n | grader 1 | grader 2 |")
+    w("|---|---|---|---|")
+    for k in ks:
+        e1, e2 = cor["graders"]["grader1"]["plausibility_vs_overall_grade"][k], cor["graders"]["grader2"]["plausibility_vs_overall_grade"][k]
+        m = k.split(",")[0]
+        w(f"| {SHORT.get(m, m)}{k[len(m):]} | {e1['n']} | {e1['spearman']:+.2f} | {e2['spearman']:+.2f} |")
+    w("")
+    for t in ("T=1.0", "T=0.7"):
+        e1, e2 = cor["graders"]["grader1"]["two_level"][t], cor["graders"]["grader2"]["two_level"][t]
+        w(f"Two-level model, {t} ({e1['n']} graded samples): mean share of tokens drawn from the tail {100 * e1['mean_share_of_tokens_from_the_tail']:.1f}%; "
+          f"Spearman of that share with the overall grade {e1['spearman_tail_share_vs_overall']:+.2f} (grader 2: {e2['spearman_tail_share_vs_overall']:+.2f}), "
+          f"with the grammar grade {e1['spearman_tail_share_vs_grammar']:+.2f} ({e2['spearman_tail_share_vs_grammar']:+.2f}).\n")
+
 open(os.path.join(R, "q9_tables.md"), "w").write("\n".join(out) + "\n")
 print(f"{len(out)} lines -> results/q9_tables.md")
+# the notes end with a copy of the tables: everything after the marker line is replaced
+notes, MARK = os.path.join(R, "worker_q9_notes.md"), "<!-- TABLES: everything below this line is generated by experiments/q9i_tables.py -->"
+if os.path.exists(notes):
+    txt = open(notes).read()
+    if MARK in txt:
+        open(notes, "w").write(txt[:txt.index(MARK)] + MARK + "\n\n" + "\n".join(out) + "\n")
+        print("tables copied into results/worker_q9_notes.md")

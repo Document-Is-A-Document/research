@@ -9,6 +9,8 @@
  "n_grad": 60000000,
  "train_stories_whole_in_index_slice": 921208,
  "train_stories_ending_before_gradient_slice_end": 1200672,
+ "gradient_slice_stories": 279464,
+ "gradient_slice_stories_also_whole_in_index_slice": 31197,
  "validation_all": {
   "stories": 21990,
   "dup": 6601,
@@ -11415,7 +11417,7 @@
   "memorised_with_a_copy_whole_in_index": 4,
   "memorised_only_outside_index": 11
  },
- "seconds": 141.9,
+ "seconds": 130.9,
  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
  "prompts": [
   {

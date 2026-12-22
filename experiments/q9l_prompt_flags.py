@@ -85,18 +85,28 @@ if __name__ == "__main__":
     minset = {t[:lmin] for t in pn}
     starts = dict.fromkeys(pn, 0)
 
+    # story ordinals of the slices of the token stream (train = story SEP story SEP ...; SEP id 0)
+    tr = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
+    n_tok = int(tr.shape[0])
+    full_index = int(np.count_nonzero(np.asarray(tr[:N_INDEX]) == 0))             # whole stories in [0, n_index)
+    full_grad_end = int(np.count_nonzero(np.asarray(tr[N_INDEX:N_INDEX + N_GRAD]) == 0)) + full_index
+    n_sep = full_grad_end + int(np.count_nonzero(np.asarray(tr[N_INDEX + N_GRAD:]) == 0))
+
     copies = {}                       # validation story index -> ordinals of equal train stories
     n_near = np.zeros(len(val), np.int64)
     n_train = 0
-    seen = set()
-    n_train_repeats = 0
+    first = {}                        # normalised train story -> ordinal of its first occurrence
+    n_train_repeats = n_grad_stories = n_grad_in_index = 0
     for o, s in enumerate(stories(src("train"))):
         t = norm(s)
         k = h(t)
-        if k in seen:
+        if full_index < o <= full_grad_end:          # a story of the gradient slice: is it also in the index slice?
+            n_grad_stories += 1
+            n_grad_in_index += int(first.get(k, o) < full_index)
+        if k in first:
             n_train_repeats += 1
         else:
-            seen.add(k)
+            first[k] = o
         if k in vfull:
             for i in vfull[k]:
                 copies.setdefault(i, []).append(o)
@@ -109,17 +119,10 @@ if __name__ == "__main__":
                 if t[:L] in by_len[L]:
                     starts[t[:L]] += 1
         n_train = o + 1
-    del seen
+    del first
+    assert n_sep == n_train, (n_sep, n_train)          # the stream has one separator per train story, same order
     print(f"train stories {n_train}, repeats of an earlier train story {n_train_repeats}; {time.time() - t0:.0f} s",
           flush=True)
-
-    # story ordinals of the slices of the token stream (train = story SEP story SEP ...; SEP id 0)
-    tr = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
-    n_tok = int(tr.shape[0])
-    full_index = int(np.count_nonzero(np.asarray(tr[:N_INDEX]) == 0))             # whole stories in [0, n_index)
-    full_grad_end = int(np.count_nonzero(np.asarray(tr[N_INDEX:N_INDEX + N_GRAD]) == 0)) + full_index
-    n_sep = full_grad_end + int(np.count_nonzero(np.asarray(tr[N_INDEX + N_GRAD:]) == 0))
-    assert n_sep == n_train, (n_sep, n_train)          # the stream has one separator per train story, same order
 
     dup = np.array([len(copies.get(i, ())) for i in range(len(val))])
     near = n_near
@@ -165,6 +168,7 @@ if __name__ == "__main__":
          "train_stories": n_train, "train_stories_repeating_an_earlier_one": n_train_repeats,
          "train_tokens": n_tok, "n_index": N_INDEX, "n_grad": N_GRAD,
          "train_stories_whole_in_index_slice": full_index, "train_stories_ending_before_gradient_slice_end": full_grad_end,
+         "gradient_slice_stories": n_grad_stories, "gradient_slice_stories_also_whole_in_index_slice": n_grad_in_index,
          "validation_all": counts(range(len(val))),
          "evaluation_set_first_1891": counts(range(n_eval)),
          "prompt_candidates_after_evaluation_set": counts(range(n_eval, len(val))),
