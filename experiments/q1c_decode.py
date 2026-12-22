@@ -13,7 +13,8 @@ Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new toke
 first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens that are NOT in the train
 file (dup = 0 in results/tinystories_eval_v1_flags.json: data contamination notice). Each configuration is
 timed `reps` times in each of two passes over all configurations (so every configuration is interleaved with every
-other); reported: best of the first pass, best of the second pass (the repeat), best overall.
+other); reported: best of the first pass, best of the second pass (the repeat), best overall; with passes=N also the
+best of every pass and the median over passes (the shared host's speed drifts by tens of percent within minutes).
 Modes: exact greedy (tail on demand; int8-screened full product, same tokens as the unscreened one) and head-only
 (tail never evaluated: approximate). Bytes/s = UTF-8 bytes of the decoded new tokens / seconds. Tokens/s counts the
 100 new tokens against the whole time (prompt included, as 06e does); "us per token after the first" removes the
@@ -38,7 +39,7 @@ import tinystories_common as tc  # noqa: E402
 import gated_tools as gt  # noqa: E402
 
 TAG, machine = sys.argv[1], sys.argv[2]
-A = dict(plain="", gated="", nseq=50, reps=3, verify=8, new=100, screen=1, ref="ref_L1")
+A = dict(plain="", gated="", nseq=50, reps=3, verify=8, new=100, screen=1, ref="ref_L1", passes=2)
 for kv_ in sys.argv[3:]:
     k, v = kv_.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -161,7 +162,7 @@ for spec in [s for s in A["gated"].split(",") if s]:
         return gt.reference_generate(model, p, NEW, gate)[0]
     CFG[f"gated:{spec}"] = {"run": run, "verify": ver, "info": info}
 
-R = {"tag": TAG, "machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "reps_per_pass": int(A["reps"]),
+R = {"tag": TAG, "machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "reps_per_pass": int(A["reps"]), "passes": int(A["passes"]),
      "int8_screen": bool(int(A["screen"])), "prompts": "first stories of the evaluation set with >= 40 tokens that are not in the train file (dup = 0)",
      "configs": {}}
 prompts = [ev[s:s + PROMPT] for s in starts]
@@ -171,12 +172,13 @@ for label, c in CFG.items():                                   # compile + corre
     same = [bool((c["run"](p, 0)[0] == c["verify"](p)).all()) for p in prompts[:nv]]
     c["info"]["exact_greedy_equals_reference_on_prompts"] = f"{sum(same)}/{nv}"
     print(label, "verified", c["info"]["exact_greedy_equals_reference_on_prompts"], flush=True)
-times = {(label, mode): [[], []] for label in CFG for mode in (0, 2, "prompt")}
+NP = int(A["passes"])
+times = {(label, mode): [[] for _ in range(NP)] for label in CFG for mode in (0, 2, "prompt")}
 last = {}
 for label, c in CFG.items():                                   # warm-up pass over every configuration, not timed
     for p in prompts:
         c["run"](p, 0)
-for pss in range(2):
+for pss in range(NP):
     for rep in range(int(A["reps"])):
         for label, c in CFG.items():
             for mode in (0, 2):
@@ -193,11 +195,14 @@ for label, c in CFG.items():
     for mode, mname in ((0, "exact_greedy"), (2, "head_only")):
         res = last[(label, mode)]
         nb = sum(nbytes(r[0][PROMPT:]) for r in res)
-        t1, t2 = min(times[(label, mode)][0]), min(times[(label, mode)][1])
-        best = min(t1, t2)
-        tp = min(times[(label, "prompt")][0] + times[(label, "prompt")][1])
+        pb = [min(t) for t in times[(label, mode)]]                  # best of each pass
+        t1, t2 = pb[0], pb[1]
+        best = min(pb)
+        tp = min(min(t) for t in times[(label, "prompt")])
         row[mname] = {"seconds_best_pass1": t1, "seconds_best_pass2": t2, "tokens_per_s_pass1": NSEQ * NEW / t1, "tokens_per_s_pass2": NSEQ * NEW / t2,
                       "tokens_per_s_best": NSEQ * NEW / best, "us_per_token_best": 1e6 * best / (NSEQ * NEW), "generated_utf8_bytes": nb,
+                      "tokens_per_s_by_pass": [NSEQ * NEW / t for t in pb], "tokens_per_s_median_of_passes": NSEQ * NEW / float(np.median(pb)),
+                      "us_per_token_after_the_first_median_of_passes": 1e6 * (float(np.median(pb)) - float(np.median([min(t) for t in times[(label, "prompt")]]))) / (NSEQ * (NEW - 1)),
                       "seconds_prompt_plus_one_token_best": tp, "us_per_token_after_the_first_best": 1e6 * (best - tp) / (NSEQ * (NEW - 1)),
                       "bytes_per_s_pass1": nb / t1, "bytes_per_s_pass2": nb / t2, "bytes_per_s_best": nb / best,
                       "frac_full_exit_free_running": sum(int(r[1]) for r in res) / (NSEQ * NEW),
