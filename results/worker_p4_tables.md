@@ -19,6 +19,7 @@
 | 130.0M | 1.21e-03 | **not re-scored yet** | not re-scored yet | 0.651 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.571 |
 | 140.0M | 1.01e-03 | **not re-scored yet** | not re-scored yet | 0.647 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.548 |
 | 150.0M | 8.27e-04 | **not re-scored yet** | not re-scored yet | 0.642 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.527 |
+| 160.0M | 6.59e-04 | **not re-scored yet** | not re-scored yet | 0.637 | not re-scored yet | — | not re-scored yet | not re-scored yet | 2.507 |
 
 ### Final models: quality, speed (1 thread, this container, prompts from non-duplicated stories), multiply-adds
 
@@ -33,8 +34,8 @@ Ranges = first timing run and its repeat (each best of 3, 50 prompts). Multiply-
 
 | two-level model | subset | its bits/byte | dense model | first measured point at or below it | interpolated crossing (log-linear in tokens between the bracketing points) | dense last point |
 |---|---|---|---|---|---|---|
-| two-level 20M (w7's run, w7's container) | all contaminated | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.642 at 150M (run not finished) |
-| two-level 40M (w7's run, w7's container) | all contaminated | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.642 at 150M (run not finished) |
+| two-level 20M (w7's run, w7's container) | all contaminated | 0.735 | B3 dense d=128 L=8 | 40M tokens (0.730) | 37.3M tokens | 0.637 at 160M (run not finished) |
+| two-level 40M (w7's run, w7's container) | all contaminated | 0.701 | B3 dense d=128 L=8 | 70M tokens (0.692) | 60.1M tokens | 0.637 at 160M (run not finished) |
 
 ### Speed and multiply-add ratios, two-level (exact greedy) ÷ dense (dense FINAL model; see the matched-quality table for which dense model matches)
 
