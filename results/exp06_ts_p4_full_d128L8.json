@@ -246,6 +246,18 @@
    "tokens": 67592192,
    "train_bits": 3.074176263170298,
    "seconds": 8456.133496761322
+  },
+  {
+   "step": 8500,
+   "tokens": 69640192,
+   "train_bits": 3.0755222136695477,
+   "seconds": 8685.1895236969
+  },
+  {
+   "step": 8750,
+   "tokens": 71688192,
+   "train_bits": 3.0569511666030413,
+   "seconds": 8996.960323572159
   }
  ],
  "evals": [
@@ -398,6 +410,31 @@
    "train_bits": 3.100927869336195,
    "holdout_bits_per_token": 2.784531293826718,
    "eval_seconds": 77.57698965072632
+  },
+  {
+   "tokens_scored": 357267,
+   "content_tokens": 355376,
+   "end_of_story_tokens": 1891,
+   "bits_per_token_all": 2.9204295949376586,
+   "bits_per_token_content": 2.9291120330156812,
+   "mean_bits_end_of_story_token": 1.2887373080970783,
+   "bits_per_byte_content": 0.6936309429328468,
+   "bits_per_byte_incl_end_of_story": 0.695254846781843,
+   "utf8_bytes": 1500706,
+   "first_tokens": 1891,
+   "mean_bits_first_token_of_story": 1.6073825849701013,
+   "bits_per_token_excl_first_token": 2.9361827443223967,
+   "bits_per_byte_excl_first_token": 0.6916055225852381,
+   "top1_acc_exact_greedy_all": 0.5221920860308956,
+   "top1_acc_exact_greedy_content": 0.520949642069245,
+   "top1_acc_head_only_greedy_content": 0.520949642069245,
+   "step": 8544,
+   "tokens": 70000640,
+   "seconds": 8724.810007810593,
+   "lr": 0.002393586665543636,
+   "train_bits": 3.067769895838491,
+   "holdout_bits_per_token": 2.7432041677150747,
+   "eval_seconds": 74.50008225440979
   }
  ],
  "gradient_data": "whole train stream minus the last 500000 tokens (held out for tuning)",
