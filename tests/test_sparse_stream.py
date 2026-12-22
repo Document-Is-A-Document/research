@@ -20,17 +20,22 @@ def _randomise(model, seed):
             parts = n.split(".")
             if "Wo" in parts or "W2" in parts:
                 p.mul_(30.0)
-            elif any(q in parts for q in ("relB", "b1", "b2", "ln1b", "ln2b", "lnfb", "pos")):
+            elif any(q in parts for q in ("relB", "b1", "b2", "ln1b", "ln2b", "lnfb", "pos", "bout")):
                 p.copy_(torch.randn(p.shape, generator=g) * 0.3)
+            elif "gm" in parts:
+                p.copy_(1.0 + torch.randn(p.shape, generator=g) * 0.5)
+            elif "cm" in parts:
+                p.copy_(torch.randn(p.shape, generator=g) * 0.05)
     return model
 
 
-def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000):
+def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000, extras=False):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     train = rng.integers(0, V, size=n_train).astype(np.uint16)
     IDX = build_index(train, V)
-    model = S.SparseHead(V, d, L, T, m, IDX, k, True, head="direct", H=H, da=da, strict=strict, pos_std=0.02)
+    model = S.SparseHead(V, d, L, T, m, IDX, k, True, head="direct", H=H, da=da, strict=strict, pos_std=0.02,
+                         out_bias=extras, mix_affine=extras)
     return _randomise(model, seed).eval(), IDX, rng
 
 
@@ -55,15 +60,16 @@ def test_default_configurations_cost_what_a_dense_d128_block_costs():
         assert c.madds_per_token() == 2 * 12 * 128 * 128 == 393216, (d, k, c.madds_per_token())
 
 
+@pytest.mark.parametrize("aff", [False, True])
 @pytest.mark.parametrize("st", [(1.0, 1.0, 1.0), (3.0, 2.0, 2.0), (4.0, 1.0, 1.0)])
 @pytest.mark.parametrize("strict", [False, True])
 @pytest.mark.parametrize("cfg", [(50, 64, 2, 12, 4, 2, 16), (60, 128, 2, 16, 8, 4, 32), (40, 256, 1, 10, 8, 4, 32)])
-def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg, st):
+def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg, st, aff):
     """st = (st_read, st_out, st_final): with straight-through bands the reference passes the gradient of the band
     units through an identity (forward value unchanged), and the kernels must give the same gradients."""
     V, d, L, T, k, H, da = cfg
     torch.manual_seed(1)
-    core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02), 1)
+    core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02, mix_affine=aff), 1)
     x = torch.randint(0, V, (3, T))
     Wr = torch.randn(d, 7)
     core.st_read, core.st_out, core.st_final = st
@@ -130,9 +136,10 @@ def test_causality_later_tokens_do_not_change_earlier_outputs(strict):
             assert not torch.equal(lp0[:, t + 1:], lp1[:, t + 1:])          # and the change is visible afterwards
 
 
+@pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
-def test_two_level_probabilities_sum_to_one(strict):
-    model, IDX, rng = _head(strict=strict, seed=4)
+def test_two_level_probabilities_sum_to_one(strict, extras):
+    model, IDX, rng = _head(strict=strict, seed=4, extras=extras)
     x = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
     y = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
     with torch.no_grad():
@@ -142,10 +149,11 @@ def test_two_level_probabilities_sum_to_one(strict):
         assert torch.allclose(full.gather(2, y[..., None])[..., 0], lp, atol=1e-5)
 
 
+@pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
 @pytest.mark.parametrize("cfg", [dict(d=64, k=4, H=2, da=16), dict(d=256, k=8, H=4, da=32), dict(d=512, k=32, H=4, da=128, L=1)])
-def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg):
-    model, IDX, rng = _head(strict=strict, seed=5, **cfg)
+def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg, extras):
+    model, IDX, rng = _head(strict=strict, seed=5, extras=extras, **cfg)
     T = 32
     x = rng.integers(0, 40, size=T).astype(np.int64)
     with torch.no_grad():
@@ -155,9 +163,10 @@ def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg):
     assert (FV == v_f.numpy()).all()                                     # exact equality, not allclose
 
 
+@pytest.mark.parametrize("extras", [False, True])
 @pytest.mark.parametrize("strict", [False, True])
-def test_engine_exact_greedy_tokens_match_pytorch(strict):
-    model, IDX, rng = _head(strict=strict, seed=6)
+def test_engine_exact_greedy_tokens_match_pytorch(strict, extras):
+    model, IDX, rng = _head(strict=strict, seed=6, extras=extras)
     E = tf.prepare_index_escape(*IDX)
     V, T, m = 40, 32, 6
     n_tail = 0
@@ -186,8 +195,7 @@ def test_int8_engine_computes_the_dequantised_model():
     T = 32
     x = rng.integers(0, 40, size=T).astype(np.int64)
     Wq = SI.load_sparse(model, quant="int8")
-    assert Wq[9].dtype == np.int8 and Wq[12].dtype == np.int8 and Wq[16].dtype == np.int8 and Wq[19].dtype == np.int8
-    assert Wq[24].dtype == np.int8 and Wq[26].dtype == np.float32
+    assert [i for i, a in enumerate(Wq) if isinstance(a, np.ndarray) and a.dtype == np.int8] == [9, 14, 18, 21, 26]
     FI, FV = SI.reads_sparse(x, *Wq)
     model.load_state_dict(SI.dequantised_state(model))
     with torch.no_grad():

@@ -20,7 +20,7 @@ Use:  W = load_sparse(model)                      # or load_sparse(model, quant=
 import math
 import numpy as np
 from numba import njit
-from sparse_stream_lm import _topk, _read_one, _axpy_rows, _scores, _softmax, _mix
+from sparse_stream_lm import _topk, _read_one, _axpy_rows, _scores, _softmax, _mix, _affine
 from tiny_infer_fast import _cands_fast, _argmax, _tail_wins
 
 _F0 = np.float32(0.0)
@@ -51,7 +51,7 @@ def _truncate(r, k, oi, ov, wk, ci, cv):
 
 
 @njit(cache=True)
-def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                 W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                 ih, vh, vq, fi, fv):
     """process toks[t]: updates the caches Kt [L, H, dh, T], Xi/Xv [L, T, k] and writes the final sparse read to
@@ -88,7 +88,11 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
                 sc[tau] += relB[l, h, t - tau]
             _softmax(sc, t + 1)
             _mix(abuf, Xi[l], Xv[l], 0, t + 1, sc, k)
-            _topk(abuf, d, ka, oi, ov, wk, ci, cv)
+            if gm.shape[2] > 0:                               # per-head gain and bias on the mixture (gm [L, H, d])
+                _affine(abuf, gm[l, h], cm[l, h], scb)
+                _topk(scb, d, ka, oi, ov, wk, ci, cv)
+            else:
+                _topk(abuf, d, ka, oi, ov, wk, ci, cv)
             for i in range(ka):
                 ia[h * ka + i] = h * d + oi[i]
                 va[h * ka + i] = ov[i] if ov[i] > _F0 else _F0
@@ -138,8 +142,8 @@ def _alloc(L, H, T, d, da, dff, k, ka, kh):
 
 
 @njit(cache=True)
-def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
-                 W2, s2, b2, lnfw, lnfb, ET, sE, esc_w, esc_b, a_, off):
+def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
+                 W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off):
     """final sparse read of every position of toks: (FI [n, k] int32, FV [n, k]) (for tests and for scoring)."""
     L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
     Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
@@ -147,7 +151,7 @@ def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, rel
     n = len(toks)
     FI = np.zeros((n, k), dtype=np.int32); FV = np.zeros((n, k), dtype=np.float32)
     for t in range(n):
-        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                     W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, FI[t], FV[t])
     return FI, FV
@@ -177,8 +181,8 @@ def _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq):
 
 
 @njit(cache=True)
-def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so,
-                    ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb, ET, sE, esc_w, esc_b, a_, off,
+def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so,
+                    ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off,
                     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls):
     """Greedy decoding of the two-level sparse-stream model (same conventions as tiny_infer_fast.generate_escape_fast).
     tail_mode 0: exact greedy, the k vocabulary-length rows are summed only when the escape logit exceeds the best
@@ -201,7 +205,7 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
     stats = np.zeros(3, dtype=np.int64)
     tails = 0
     for t in range(P + n_new - 1):
-        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                     W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, fi, fv)
         if t < P - 1 or tail_mode == 3:
@@ -211,7 +215,7 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
         e = _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq) + esc_b
         best, bv = cand[0], _NEG
         for c in range(m):
-            v = zc[c] + a_ * feat[c] + off[lev[c]]
+            v = (zc[c] + bout[cand[c]]) + a_ * feat[c] + off[lev[c]]
             if v > bv:
                 bv, best = v, cand[c]
         if (e > bv and tail_mode == 0) or tail_mode == 1:
@@ -219,6 +223,8 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
             for i in range(V):
                 z[i] = _F0
             _axpy_rows(ET, fi, vq, k, z)
+            for i in range(V):
+                z[i] += bout[i]
             for c in range(m):
                 z[cand[c]] = _NEG
             tb = _argmax(z)
@@ -256,9 +262,12 @@ def load_sparse(model, quant=None):
         assert quant is None
         Wqk, Wo, W1, W2, ET = mats["Wqk"], mats["Wo"], mats["W1"], mats["W2"], mats["ET"]
         sqk, so, s1, s2, sE = noscale(L), noscale(L), noscale(L), noscale(L), np.zeros(0, dtype=np.float32)
+    gm = st(c.gm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
+    cm = st(c.cm) if c.mix_affine else np.zeros((L, c.H, 0), dtype=np.float32)
+    bout = g(model.bout) if model.bout is not None else np.zeros(model.V, dtype=np.float32)
     return (int(c.k), int(c.ka), int(c.kh), int(c.H), bool(c.strict), g(c.emb), g(c.pos), st(c.ln1w), st(c.ln1b), Wqk, sqk,
-            st(c.relB), Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb), ET, sE,
-            g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+            st(c.relB), gm, cm, Wo, so, st(c.ln2w), st(c.ln2b), W1, s1, st(c.b1), W2, s2, st(c.b2), g(c.lnfw), g(c.lnfb), ET, sE,
+            bout, g(model.esc_w)[:, 0].copy(), np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
 
 
 def dequantised_state(model):

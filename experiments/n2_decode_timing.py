@@ -73,7 +73,8 @@ for name in names:
         cells[f"{name}|dense fast engine|head only (approximate)"] = mk(2, SC)
         core_cells[f"{name}|dense fast engine|core only"] = (lambda s, FW=FW, heads=heads: tf.hidden_states_fast(s, *FW, heads))
     else:
-        kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]))
+        kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]),
+                  mix_affine=bool(int(A.get("mix_affine", 0))), out_bias=bool(int(A.get("out_bias", 0))))
         for nm in ("dff", "kh", "ka"):
             if int(A[nm]):
                 kw[nm] = int(A[nm])
@@ -237,7 +238,7 @@ for name, model in models.items():
         _bench_mix, rng.integers(0, d, (n_ctx, k)).astype(np.int32), rng.random((n_ctx, k)).astype(np.float32),
         rng.random(n_ctx).astype(np.float32), n_ctx, d)
     for tag, W in (("float32", Wf), ("int8", Wq)):
-        Wqk, Wo, W1, W2, ET = W[9][0], W[12][0], W[16][0], W[19][0], W[24]
+        Wqk, Wo, W1, W2, ET = W[9][0], W[14][0], W[18][0], W[21][0], W[26]
         r_ = lambda rows, K: (rng.integers(0, rows, (512, K)).astype(np.int32), rng.random((512, K)).astype(np.float32))
         P[f"rows {tag}: k={k} rows of 2*da={2 * da} (queries, keys; xL)"] = bench(_bench_rows, Wqk, *r_(d, k), np.zeros(2 * da, np.float32))
         P[f"rows {tag}: H*ka={H * ka} rows of d={d} (attention output; xL)"] = bench(_bench_rows, Wo, *r_(H * d, H * ka), np.zeros(d, np.float32))

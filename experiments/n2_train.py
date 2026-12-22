@@ -30,7 +30,7 @@ A = dict(arm="dense", d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs
          threads=3, eval_every=2e7, eval_only=0, resume=1, machine="unlabelled", wd=0.01,
          # sparse arm
          k=16, H=4, da=128, dff=0, kh=0, ka=0, strict=0, head="direct", de=128, pos_std=0.0,
-         st_read=1.0, st_out=1.0, st_final=1.0,
+         st_read=1.0, st_out=1.0, st_final=1.0, mix_affine=0, out_bias=0,
          anneal=1.0, anneal_frac=0.3, dev_tokens=400000, progress_every=1000, max_seconds=0.0, fused=-1, pilot=0)
 for kv in sys.argv[2:]:
     k_, v_ = kv.split("=", 1)
@@ -68,7 +68,8 @@ IDX = tc.cached_index(n_index, V)
 index_bytes = sum(a.nbytes for a in IDX)
 if SPARSE:
     kw = dict(H=int(A["H"]), da=int(A["da"]), strict=bool(int(A["strict"])), pos_std=float(A["pos_std"]),
-              st_read=float(A["st_read"]), st_out=float(A["st_out"]), st_final=float(A["st_final"]))
+              st_read=float(A["st_read"]), st_out=float(A["st_out"]), st_final=float(A["st_final"]),
+              mix_affine=bool(int(A["mix_affine"])), out_bias=bool(int(A["out_bias"])))
     for nm in ("dff", "kh", "ka"):
         if int(A[nm]):
             kw[nm] = int(A[nm])
