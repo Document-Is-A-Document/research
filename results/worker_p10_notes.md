@@ -116,7 +116,29 @@ Where the measured costs sit: one head evaluation on one CPU thread (numpy, 4,09
 
 ## Real loop (step 5)
 
-PENDING (the generated loop tables at the end are filled as the runs finish; a summary is written here afterwards).
+Full tables: "Real loop" tables in the generated section; files `results/exp10f_loop_*.json`.
+
+**Wall-clock on this CPU** (first 100 test prompts, 9,607 tokens; 4 threads for the target; the head on the numpy path with one BLAS thread and the 4,096-token shortlist + prompt tokens; all configurations interleaved prompt by prompt in the same run; nothing else running):
+
+| run | config | tokens/pass | tok/s | ratio to plain greedy in the same run | target ms/pass | drafter ms/pass | µs per head evaluation in the loop | α in the loop |
+|---|---|---|---|---|---|---|---|---|
+| k=4, `t576` | plain greedy | 1.000 | 27.94 | 1.00 | 35.8 | – | – | – |
+| | index | 1.837 | 30.46 | 1.09 | 59.8 | 0.47 | – | 0.175 |
+| | head alone | 1.768 | 25.04 | 0.90 | 61.2 | 9.29 | 2,400 | 0.184 |
+| | fused | 2.197 | 29.95 | 1.07 | 62.4 | 10.90 | 2,829 | 0.189 |
+| k=4, `b256` | plain greedy | 1.000 | 27.52 | 1.00 | 36.3 | – | – | – |
+| | index | 1.837 | 29.47 | 1.07 | 61.8 | 0.49 | – | 0.183 |
+| | fused | 2.144 | 31.40 | 1.14 | 63.0 | 5.23 | 1,357 | 0.187 |
+| k=2, `t576` | plain greedy | 1.000 | 27.56 | 1.00 | 36.2 | – | – | – |
+| | index | 1.672 | 33.78 | 1.23 | 49.0 | 0.47 | – | 0.181 |
+| | fused | 1.895 | 33.48 | 1.21 | 49.7 | 6.79 | 3,493 | 0.188 |
+
+- Every output of every configuration equals the stored plain-greedy reference token for token (0 of 100 prompts differ in all ten speculative runs).
+- **On this CPU the head buys nothing in wall-clock**: the best measured configuration is the index alone at k=2 (1.23×), the fused drafter is level with it (1.21× at k=2, 1.07–1.14× at k=4), the head alone is slower than plain greedy (0.90×). The reason is the same as in M15: a verified position costs 18% of a pass here (α in the loop 0.175–0.189), and on top of that the head costs 1.4–2.8 ms per evaluation inside the loop, i.e. 4–8% of a pass per drafted token, about twice its microbenchmark cost because each target pass evicts the head's weights from the caches (and for the fused drafter two Python index lookups per drafted token are included).
+- The formula of M7 with these measured α and drafter costs reproduces the measured ratios (e.g. fused k=4: 2.197 / (1 + 0.189 × 3.93 + 10.9/35.8) = 1.07), so the prediction table above is the same formula with other inputs.
+- With the shortlist the head accepts slightly less than with the exact argmax; the loop tables give the tokens/pass actually obtained (2.197 for the fused chain at k=4 on these 100 prompts).
+
+**Exactness and pass counts at k=16, chains and 64-node trees, exact argmax (PyTorch head)**: PENDING.
 
 ## Suspicious, or worth a second look
 
@@ -371,6 +393,31 @@ Target, one pass over 1 + k positions with a 150-token cache (ms): 1 threads: k=
 | lowrank r=128 M=8 data-aware | 6.37 M | 1.079 | 86.9% | 86.0% |
 | lowrank r=128 M=32 data-aware | 6.38 M | 1.180 | 95.0% | 95.6% |
 | lowrank r=128 M=128 data-aware | 6.44 M | 1.230 | 99.0% | 98.9% |
+
+### Real loop `exp10f_loop_SmolLM2-135M-Instruct_b256@sl4096_k4.json`: head `b256@sl4096`, k = 4, prompts 0..99, 4 threads, head path numpy (folded); cloud CPU child container 4 threads, not target hardware
+
+| config | tokens | passes | tokens/pass | passes in replay | prompts whose pass count differs from replay | prompts differing from greedy reference | tok/s | ratio to greedy (same run) | target ms/pass | drafter ms/pass | drafter µs per head evaluation | alpha in loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| greedy | 9607 | 9607 | 1.000 | – | – | 0 | 27.5 | 1.000 | 36.3 | 0.04 | – | – |
+| index | 9607 | 5230 | 1.837 | – | – | 0 | 29.5 | 1.071 | 61.8 | 0.49 | – | 0.183 |
+| fused | 9607 | 4480 | 2.144 | – | – | 0 | 31.4 | 1.141 | 63.0 | 5.23 | 1357 | 0.187 |
+
+### Real loop `exp10f_loop_SmolLM2-135M-Instruct_t576@sl4096_k2.json`: head `t576@sl4096`, k = 2, prompts 0..99, 4 threads, head path numpy (folded); cloud CPU child container 4 threads, not target hardware
+
+| config | tokens | passes | tokens/pass | passes in replay | prompts whose pass count differs from replay | prompts differing from greedy reference | tok/s | ratio to greedy (same run) | target ms/pass | drafter ms/pass | drafter µs per head evaluation | alpha in loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| greedy | 9607 | 9607 | 1.000 | – | – | 0 | 27.6 | 1.000 | 36.2 | 0.04 | – | – |
+| index | 9607 | 5746 | 1.672 | – | – | 0 | 33.8 | 1.225 | 49.0 | 0.47 | – | 0.181 |
+| fused | 9607 | 5069 | 1.895 | – | – | 0 | 33.5 | 1.215 | 49.7 | 6.79 | 3493 | 0.188 |
+
+### Real loop `exp10f_loop_SmolLM2-135M-Instruct_t576@sl4096_k4.json`: head `t576@sl4096`, k = 4, prompts 0..99, 4 threads, head path numpy (folded); cloud CPU child container 4 threads, not target hardware
+
+| config | tokens | passes | tokens/pass | passes in replay | prompts whose pass count differs from replay | prompts differing from greedy reference | tok/s | ratio to greedy (same run) | target ms/pass | drafter ms/pass | drafter µs per head evaluation | alpha in loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| greedy | 9607 | 9607 | 1.000 | – | – | 0 | 27.9 | 1.000 | 35.8 | 0.04 | – | – |
+| index | 9607 | 5230 | 1.837 | – | – | 0 | 30.5 | 1.090 | 59.8 | 0.47 | – | 0.175 |
+| head | 9607 | 5435 | 1.768 | – | – | 0 | 25.0 | 0.896 | 61.2 | 9.29 | 2400 | 0.184 |
+| fused | 9607 | 4372 | 2.197 | – | – | 0 | 30.0 | 1.072 | 62.4 | 10.90 | 2829 | 0.189 |
 
 ### PREDICTION: speed ratio vs cost of one head evaluation (fraction of a target pass); policy chosen on held-out, ratio on test
 

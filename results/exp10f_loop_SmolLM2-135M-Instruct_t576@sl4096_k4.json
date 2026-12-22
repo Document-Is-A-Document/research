@@ -1,0 +1,122 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "head": "t576@sl4096",
+ "policy_settings_from": "t576",
+ "first_prompt": 0,
+ "machine": "cloud CPU child container 4 threads, not target hardware",
+ "threads": 4,
+ "head_path": "numpy (folded)",
+ "k": 4,
+ "n_test": 100,
+ "store_tokens": 930190,
+ "switch_n": 4,
+ "bias_context": [
+  0.0,
+  4.0,
+  8.0,
+  6.0,
+  12.0,
+  8.0,
+  1000.0,
+  1000.0
+ ],
+ "bias_store": [
+  0.0,
+  1.0,
+  1.0,
+  2.0,
+  2.0,
+  3.0,
+  6.0,
+  1000.0
+ ],
+ "configs": {
+  "greedy": {
+   "tokens": 9607,
+   "passes": 9607,
+   "drafted_positions": 0,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.0,
+   "target_seconds": 343.45224241281903,
+   "drafter_seconds": 0.3975208863412263,
+   "wall_seconds": 343.88331180099703,
+   "tok_per_s": 27.936802020679348,
+   "target_ms_per_pass": 35.750207391778815,
+   "drafter_ms_per_pass": 0.04137825401699035,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 9284,
+    "tokens_per_pass": 1.0
+   },
+   "wall_clock_ratio_vs_greedy_same_session": 1.0
+  },
+  "index": {
+   "tokens": 9607,
+   "passes": 5230,
+   "drafted_positions": 20072,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.8369024856596559,
+   "target_seconds": 312.8499587711158,
+   "drafter_seconds": 2.467505258955498,
+   "wall_seconds": 315.41969701598646,
+   "tok_per_s": 30.457831552330376,
+   "target_ms_per_pass": 59.818347757383506,
+   "drafter_ms_per_pass": 0.47179832867217936,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 5032,
+    "tokens_per_pass": 1.8449920508744038
+   },
+   "wall_clock_ratio_vs_greedy_same_session": 1.0902404480579027,
+   "alpha_in_loop": 0.1754183455452328
+  },
+  "head": {
+   "tokens": 9607,
+   "passes": 5435,
+   "drafted_positions": 21041,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.7676172953081877,
+   "target_seconds": 332.87469115187196,
+   "drafter_seconds": 50.49938259022019,
+   "wall_seconds": 383.71366651800054,
+   "tok_per_s": 25.036898182904107,
+   "target_ms_per_pass": 61.246493312211946,
+   "drafter_ms_per_pass": 9.291514736011075,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 5267,
+    "tokens_per_pass": 1.762673248528574
+   },
+   "head_steps": 21041,
+   "drafter_us_per_head_step": 2400.046698836566,
+   "wall_clock_ratio_vs_greedy_same_session": 0.8961977167025532,
+   "alpha_in_loop": 0.18421777276114668
+  },
+  "fused": {
+   "tokens": 9607,
+   "passes": 4372,
+   "drafted_positions": 17246,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 2.1973924977127175,
+   "target_seconds": 272.67920710215185,
+   "drafter_seconds": 47.65216398986013,
+   "wall_seconds": 320.75752820197886,
+   "tok_per_s": 29.950972791979293,
+   "target_ms_per_pass": 62.36944352748212,
+   "drafter_ms_per_pass": 10.899397069958859,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 4211,
+    "tokens_per_pass": 2.204701971028259
+   },
+   "head_steps": 16846,
+   "drafter_us_per_head_step": 2828.6931016181957,
+   "wall_clock_ratio_vs_greedy_same_session": 1.072097399330425,
+   "alpha_in_loop": 0.18875948979070264
+  }
+ }
+}
