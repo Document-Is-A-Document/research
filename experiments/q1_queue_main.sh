@@ -72,11 +72,11 @@ else
   run g_isFEM L=1 $G kv=static exit_layer=0 fema=3 cmlp=128
   curve g_isFEM ref_L1F
   comb g_isFEM ref_L1F
-  run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
-  run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
-  curve g_ii ref_L2
   run ref256_L2F d=256 tokens=2e7 L=2 exits=1 fema=3   # plain reference for g256FEM (with the trigger features in the core's input)
   run wt_ref_L1 data=wt tokens=2e7 L=1 exits=1         # WikiText references
+  run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
+  curve g_ii ref_L2
+  run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run wt_ref_L0 data=wt tokens=2e7 L=0 exits=1
   run wt_ref_L2 data=wt tokens=2e7 L=2 exits=1         # (M17: 5.477 bits/token)
   curve wt_g_is wt_ref_L1
