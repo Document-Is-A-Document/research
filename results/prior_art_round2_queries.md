@@ -211,7 +211,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 8 citation-graph walks, 58 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 10 citation-graph walks, 61 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -293,6 +293,8 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2302.07863` (237)
 - citations of: `ARXIV:1804.07705` (12)
 - similar-paper recommendations for: `ARXIV:2602.19626` (40)
+- citations of: `ARXIV:2109.04212` (136)
+- references of: `ARXIV:2605.13190` (60)
 
 ## Idea 5. Very large vocabularies through candidate-restricted output layers
 
@@ -462,7 +464,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 55 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 57 abstract pages, 13 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
