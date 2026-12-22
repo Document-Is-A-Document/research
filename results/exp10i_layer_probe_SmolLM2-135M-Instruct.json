@@ -1,0 +1,113 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "fit_prompts": 400,
+ "eval_prompts": 150,
+ "fit_positions": 40676,
+ "eval_positions": 15564,
+ "note": "ridge (lambda 10) probes; eval prompts are held-out store prompts; agreement = argmax through the frozen output projection",
+ "token_only": {
+  "std_mse": 0.9008476734161377,
+  "agreement": 0.18619892058596763
+ },
+ "final_only": {
+  "std_mse": 0.6806929111480713,
+  "agreement": 0.1660241583140581
+ },
+ "final+token": {
+  "std_mse": 0.6214730739593506,
+  "agreement": 0.2570033410434336
+ },
+ "layers": {
+  "0": {
+   "layer+token": {
+    "std_mse": 0.8889973163604736,
+    "agreement": 0.20033410434335647
+   },
+   "layer+final+token": {
+    "std_mse": 0.6288376450538635,
+    "agreement": 0.26426368542791057
+   }
+  },
+  "7": {
+   "layer+token": {
+    "std_mse": 0.8345372080802917,
+    "agreement": 0.20765869956309432
+   },
+   "layer+final+token": {
+    "std_mse": 0.6256071329116821,
+    "agreement": 0.26137239784117194
+   }
+  },
+  "15": {
+   "layer+token": {
+    "std_mse": 0.8075401782989502,
+    "agreement": 0.22166538164996144
+   },
+   "layer+final+token": {
+    "std_mse": 0.6220356822013855,
+    "agreement": 0.2663839629915189
+   }
+  },
+  "20": {
+   "layer+token": {
+    "std_mse": 0.7824199199676514,
+    "agreement": 0.242289899768697
+   },
+   "layer+final+token": {
+    "std_mse": 0.615700364112854,
+    "agreement": 0.2716525314829093
+   }
+  },
+  "25": {
+   "layer+token": {
+    "std_mse": 0.6786102652549744,
+    "agreement": 0.2622076586995631
+   },
+   "layer+final+token": {
+    "std_mse": 0.6160895824432373,
+    "agreement": 0.2739655615523002
+   }
+  },
+  "26": {
+   "layer+token": {
+    "std_mse": 0.6724839806556702,
+    "agreement": 0.263171421228476
+   },
+   "layer+final+token": {
+    "std_mse": 0.6176095008850098,
+    "agreement": 0.27325880236443073
+   }
+  },
+  "28": {
+   "layer+token": {
+    "std_mse": 0.6436893939971924,
+    "agreement": 0.2605371369827808
+   },
+   "layer+final+token": {
+    "std_mse": 0.620469868183136,
+    "agreement": 0.2685684913903881
+   }
+  },
+  "29": {
+   "layer+token": {
+    "std_mse": 0.6344512104988098,
+    "agreement": 0.26040863531225905
+   },
+   "layer+final+token": {
+    "std_mse": 0.6229028105735779,
+    "agreement": 0.2669622205088666
+   }
+  },
+  "30": {
+   "layer+token": {
+    "std_mse": 0.6214730739593506,
+    "agreement": 0.2570033410434336
+   },
+   "layer+final+token": {
+    "std_mse": 0.621484637260437,
+    "agreement": 0.25687483937291183
+   }
+  }
+ },
+ "seconds": 347.54419589042664
+}

@@ -17,7 +17,8 @@ Drafters
                the 03b index chain as one more branch
 Selection uses split val only (300 held-out store prompts); split test is evaluated once with the chosen settings.
 
-  python experiments/10d_policies.py <head tag> [model]
+  python experiments/10d_policies.py <head tag> [model] [light]
+light: only the head-alone chains and the per-depth agreement (for head variants replayed at a smaller depth)
 Out: results/exp10d_policies_<model>_<tag>.json
 """
 import json, os, sys, time
@@ -26,8 +27,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tag = sys.argv[1]
 name = sys.argv[2] if len(sys.argv) > 2 else "SmolLM2-135M-Instruct"
+LIGHT = len(sys.argv) > 3 and sys.argv[3] == "light"
 D = os.path.join(ROOT, "data", "p10", name)
-MAX_NEW, KI, CAP = 128, 16, 8
+MAX_NEW, KI = 128, 16
+TREE_B = 24          # widest branching considered for static trees (10c stores the head's top-32 per node)
 KS = (2, 4, 8, 16)
 NODES = (8, 16, 32, 64)
 
@@ -167,7 +170,9 @@ def fused_policy(R, k, Bc, Bs, C=None):
 
 
 def fused_rank(R, Bc, Bs):
-    """rank of the true token under the fused scores, exact for ranks < CAP - 2, else 99."""
+    """rank of the true token under the fused scores; exact while fewer than CAP - 2 stored non-candidate tokens score
+    higher (CAP = number of top tokens stored per node by 10c), else 99 (= not in any tree)."""
+    CAP = R.top_id.shape[-1]
     yv, cc, cs, t0, s_y, s_top, s_cc, s_cs = fused_scores(R, Bc, Bs)
     ids, ls = R.top_id, R.top_l
     noncand = (ids != cc[..., None]) & (ids != cs[..., None]) & (ids != yv[..., None])
@@ -178,7 +183,7 @@ def fused_rank(R, Bc, Bs):
     return np.where(unknown | ~R.valid, 99, r)
 
 
-def best_tree(rk, R, N, max_b=CAP):
+def best_tree(rk, R, N, max_b=TREE_B):
     """the N most frequent rank prefixes over all starts of R (a prefix-closed set = a static tree)."""
     cnt = {}
     for a in np.nonzero(R.t >= 1)[0]:
@@ -273,6 +278,7 @@ if __name__ == "__main__":
     if test.has_head:
         K = test.K
         # 2. head alone
+        KS = tuple(k for k in KS if k <= K)
         OUT["head"] = {str(k): test.dynamics(*head_policy(test, k)) for k in KS}
         OUT["head_val"] = {str(k): val.dynamics(*head_policy(val, k)) for k in KS}
         ok = (test.rank == 0) & test.valid
@@ -286,11 +292,15 @@ if __name__ == "__main__":
             "top2_recall_by_depth": [float(((test.rank < 2) & test.valid)[:, j].sum() / max(test.valid[:, j].sum(), 1)) for j in range(K)],
             "top4_recall_by_depth": [float(((test.rank < 4) & test.valid)[:, j].sum() / max(test.valid[:, j].sum(), 1)) for j in range(K)],
             "top8_recall_by_depth": [float(((test.rank < 8) & test.valid)[:, j].sum() / max(test.valid[:, j].sum(), 1)) for j in range(K)]}
+        print("head", {k: round(v["tokens_per_pass"], 3) for k, v in OUT["head"].items()}, flush=True)
+        if LIGHT or not hasattr(test, "chain_tok"):
+            OUT["seconds"] = time.time() - t0
+            json.dump(OUT, open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{tag}.json"), "w"), indent=1)
+            sys.exit(0)
         # consistency: free-running chain == teacher-forced rank-0 prefix
         Lfree = lead(test.chain_tok == test.Y[:, :K]); Ltf = lead(ok)
         OUT["free_vs_teacher_forced_lead_mismatches"] = int((Lfree != Ltf).sum())
-        print("head", {k: round(v["tokens_per_pass"], 3) for k, v in OUT["head"].items()}, "free-vs-tf mismatches",
-              OUT["free_vs_teacher_forced_lead_mismatches"], flush=True)
+        print("free-vs-tf mismatches", OUT["free_vs_teacher_forced_lead_mismatches"], flush=True)
         # 2b. confidence-cut chains (fewer drafted positions per pass); theta chosen per alpha on held-out later, all reported
         OUT["head_conf"] = {}
         for th in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7):
@@ -324,7 +334,7 @@ if __name__ == "__main__":
         fr_v, fr_t = fused_rank(val, Bc, Bs), fused_rank(test, Bc, Bs)
         for N in NODES:
             tr = best_tree(rk_v, val, N)
-            tf = best_tree(fr_v, val, N, max_b=CAP - 2)
+            tf = best_tree(fr_v, val, N)
             e = {"head_tree_shape": tree_shape(tr), "fused_tree_shape": tree_shape(tf),
                  "head_tree_nodes": sorted([list(p) for p in tr], key=lambda p: (len(p), p)),
                  "fused_tree_nodes": sorted([list(p) for p in tf], key=lambda p: (len(p), p)),
@@ -395,7 +405,7 @@ if __name__ == "__main__":
             add(f"fused tree N={N}", res[0], res[1])
         # smaller trees for costly verification
         for N in (2, 3, 4, 6):
-            tr = best_tree(rk_v, val, N); tf = best_tree(fr_v, val, N, max_b=CAP - 2)
+            tr = best_tree(rk_v, val, N); tf = best_tree(fr_v, val, N)
             add(f"head tree N={N}", tree_policy(val, rk_v, tr), tree_policy(test, rk_t, tr))
             res = []
             for R_, fr in ((val, fr_v), (test, fr_t)):

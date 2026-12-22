@@ -6,12 +6,12 @@ For every answer position of the chosen documents this script records, along the
      match order / number of matches / agreement
   head side (per start t >= 1 and draft depth j = 1..K; the head starts from the TRUE state that produced
      y[t-1], is fed the true tokens y[t-1], y[t], ... and its own predicted states):
-     rank of y[t+j-1] under the head (full 49,152-token argmax), its logit, the head's top-8 tokens and logits,
+     rank of y[t+j-1] under the head (full 49,152-token argmax), its logit, the head's top-32 tokens and logits,
      log-sum-exp, and the head's logits of the two index candidates for that position.
 A drafted token only matters while all earlier drafted tokens were accepted, so these teacher-forced rollouts
 determine exactly what any chain or tree draft of the head would have had accepted (see 10d_policies.py).
 
-  python experiments/10c_replay.py <head tag> <split: test|val> [model] [depth]
+  python experiments/10c_replay.py <head tag> <split: test|val> [model] [depth] [free-running chains: 1|0]
 split val = the 300 held-out store prompts (suffix store built WITHOUT them); test = the 300 test prompts
 (suffix store = all 7,712 store prompts, as in M15).
 Out: data/p10/<model>/replay_<tag>_<split>.npz ; results/exp10c_replay_<model>_<tag>_<split>.json (summary)
@@ -29,7 +29,8 @@ tag = sys.argv[1]
 split = sys.argv[2] if len(sys.argv) > 2 else "test"
 name = sys.argv[3] if len(sys.argv) > 3 else "SmolLM2-135M-Instruct"
 K = int(sys.argv[4]) if len(sys.argv) > 4 else 16
-TOPB, KI = 8, 16
+FREE = int(sys.argv[5]) if len(sys.argv) > 5 else 1       # also record the free-running chains (needed for confidence cuts)
+TOPB, KI = 32, 16
 D = os.path.join(ROOT, "data", "p10", name)
 G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
 SEP, TAIL, MAX_N = G["vocab"] + 7, 16, 16
@@ -129,17 +130,19 @@ if head is not None:
                     cc = torch.from_numpy(c_st[tau].astype(np.int64)); m = cc >= 0
                     l_st[rows[m.numpy()], j - 1] = lr[m].gather(1, cc[m][:, None])[:, 0].numpy()
             # free-running chains (the head fed its own tokens): exact draft tokens and confidences
-            _, _, ftok, fpr = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False, free=True)
+            if FREE:
+                _, _, ftok, fpr = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False, free=True)
             for r, i in enumerate(sel):
                 T = int(Ts[i]); fa = int(first_ans[doc_ids[i]])
-                if T < 2:
+                if T < 2 or not FREE:
                     continue
                 ts = np.arange(1, T)
                 chain_tok[off[i] + ts] = ftok[r, fa + ts - 1].numpy(); chain_p[off[i] + ts] = fpr[r, fa + ts - 1].numpy()
             if (b // bs) % 5 == 0:
                 print(f"rollouts {b}/{len(order)} docs {time.time() - t0:.0f}s", flush=True)
-    out.update(rank=rank, l_true=l_true, lse=lse, top_id=top_id, top_l=top_l, l_ctx=l_ctx, l_st=l_st,
-               chain_tok=chain_tok, chain_p=chain_p)
+    out.update(rank=rank, l_true=l_true, lse=lse, top_id=top_id, top_l=top_l, l_ctx=l_ctx, l_st=l_st)
+    if FREE:
+        out.update(chain_tok=chain_tok, chain_p=chain_p)
     # quick summary: agreement by depth (unconditional and conditional on all earlier drafted tokens being right)
     valid = np.zeros((NT, K), bool)
     for i in range(len(docs)):
