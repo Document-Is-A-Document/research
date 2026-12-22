@@ -1,0 +1,58 @@
+{
+ "small": "3M",
+ "large": "28M",
+ "tokens": 360241,
+ "greedy_agreement": 0.7025907656263446,
+ "tokens_per_pass_greedy": {
+  "4": 2.7128215555153923,
+  "8": 3.1254641679680724,
+  "16": 3.284952217683105
+ },
+ "temperatures": {
+  "1.0": {
+   "mean_acceptance_1_minus_TV": 0.6910152320611863,
+   "tokens_per_pass_independence_formula": {
+    "4": 2.726486682194611,
+    "8": 3.120139817864126,
+    "16": 3.2303611022906944
+   },
+   "tokens_per_pass_simulated": {
+    "4": 2.6596651063892622,
+    "8": 3.038828809069897,
+    "16": 3.1716939602042613
+   },
+   "share_positions_acceptance_below_0.5": 0.22534358943040908,
+   "share_positions_acceptance_above_0.9": 0.2514427841361755
+  },
+  "0.7": {
+   "mean_acceptance_1_minus_TV": 0.7029879078891094,
+   "tokens_per_pass_independence_formula": {
+    "4": 2.7888166372638215,
+    "8": 3.2256916890513696,
+    "16": 3.358445758336982
+   },
+   "tokens_per_pass_simulated": {
+    "4": 2.719764746740353,
+    "8": 3.138233833662918,
+    "16": 3.2928793418647166
+   },
+   "share_positions_acceptance_below_0.5": 0.25211733256347835,
+   "share_positions_acceptance_above_0.9": 0.3603532079913169
+  },
+  "0.5": {
+   "mean_acceptance_1_minus_TV": 0.7054392977002014,
+   "tokens_per_pass_independence_formula": {
+    "4": 2.801792110136989,
+    "8": 3.2480061976271832,
+    "16": 3.385877760034722
+   },
+   "tokens_per_pass_simulated": {
+    "4": 2.731064023350138,
+    "8": 3.1521284508028176,
+    "16": 3.310643029785044
+   },
+   "share_positions_acceptance_below_0.5": 0.27131003966788897,
+   "share_positions_acceptance_above_0.9": 0.4403885176867708
+  }
+ }
+}

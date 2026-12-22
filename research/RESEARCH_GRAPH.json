@@ -4816,9 +4816,16 @@
      "ref": "task brief",
      "note": "",
      "kind": "source"
+    },
+    {
+     "file": "results/worker_q9_notes.md",
+     "ref": "",
+     "outcome": "supports",
+     "note": "finished, checked against its result files and merged 2026-12-22 09:10 UTC",
+     "at": "2026-12-22T09:12:22Z"
     }
    ],
-   "status": "running",
+   "status": "done",
    "classification": "none",
    "stage": 0,
    "worker": "q9",
@@ -4830,7 +4837,19 @@
    "bottleneck": [
     "BN1"
    ],
-   "registry": "research/EXPERIMENT_REGISTRY.json#q9"
+   "registry": "research/EXPERIMENT_REGISTRY.json#q9",
+   "history": [
+    {
+     "at": "2026-12-22T09:12:22Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_q9_notes.md",
+     "status": [
+      "running",
+      "done"
+     ]
+    }
+   ]
   },
   {
    "id": "IMPL-n1",
@@ -6071,6 +6090,43 @@
      ]
     }
    ]
+  },
+  {
+   "id": "CE-M24",
+   "type": "counterexample",
+   "path": "C",
+   "title": "M24: bits/byte parity with TinyStories-1M does not carry over to generated text",
+   "summary": "Worker q9: the two-level model is 0.03-0.05 bits/byte ahead of TinyStories-1M on clean stories but its 150-token samples are graded lower (win rate 0.26-0.28, two graders; TinyStories-28M finds them 0.03-0.10 bits/byte less plausible). The same core with a full softmax needs 0.042 bits/byte more and writes equally good text: the index improves next-token prediction, not generation. Graders are model instances.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/q9_grades_summary.json",
+     "ref": "M24",
+     "outcome": "supports",
+     "note": "also results/q9_clean_eval_summary.json, results/worker_q9_notes.md",
+     "at": "2026-12-22T09:12:22Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 6,
+   "history": [
+    {
+     "at": "2026-12-22T09:12:21Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T09:12:22Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/q9_grades_summary.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
   }
  ],
  "edges": [
@@ -7132,6 +7188,21 @@
   {
    "from": "NR-M23",
    "to": "BN3",
+   "type": "derived_from"
+  },
+  {
+   "from": "CE-M24",
+   "to": "R-M22E",
+   "type": "invalidates_assumption_of"
+  },
+  {
+   "from": "CE-M24",
+   "to": "ALG-2LEVEL",
+   "type": "invalidates_assumption_of"
+  },
+  {
+   "from": "CE-M24",
+   "to": "BN1",
    "type": "derived_from"
   }
  ]

@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-150 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 212 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+151 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 215 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -126,7 +126,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-q2 | implementation | C | running | none | 0 | Worker q2: Very large vocabulary (32k-512k, multi-word tokens) with short-list head and count tail |
 | IMPL-q5 | implementation | A | running | none | 0 | Worker q5: Speculative pipelined decoding of one stream on 2-4 cores, exact output |
 | IMPL-q6 | implementation | D | running | none | 0 | Worker q6: Learning by writing to the index instead of gradient steps |
-| IMPL-q9 | implementation | C | running | none | 0 | Worker q9: Sample-quality audit: blind grading and strong-model likelihood of generated stories |
+| IMPL-q9 | implementation | C | done | none | 0 | Worker q9: Sample-quality audit: blind grading and strong-model likelihood of generated stories |
 | IMPL-n1 | implementation | C | running | none | 0 | Worker n1: Lagged heavy lane: staleness curve rho(K) |
 | IMPL-n2 | implementation | C | running | none | 0 | Worker n2: Sparse-stream core vs dense at equal multiply-adds |
 | IMPL-n3 | implementation | D | running | none | 0 | Worker n3: Neural-key successor index vs a non-neural control |
@@ -158,6 +158,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-b1 | implementation | B | running | none | 0 | Worker b1: a core made of table lookups instead of matrix products |
 | IMPL-x1 | implementation | A | running | none | 0 | Worker x1: lossless speculation on code-edit and rewriting workloads |
 | NR-M23 | negative_result | C | stands | experimental observation | 6 | M23: per-token gating between published small and large models cannot reach 2x at near-matched quality |
+| CE-M24 | counterexample | C | stands | experimental observation | 6 | M24: bits/byte parity with TinyStories-1M does not carry over to generated text |
 
 ## Track A — Exact computational acceleration
 
@@ -920,7 +921,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** Assumes the per-token work is a dense core whose cost grows as d^2 while the short-list head grows as d (M18 c).
 - **Evidence:** M21 consequence 5(i): `research/MATHEMATICAL_RESULTS.md`; Objectives: `research/CURRENT_STATE.md`
 - **Status:** open; **classification:** proven mathematical result; **stage reached:** 1 (Mathematical formulation)
-- **Edges:** BN1 derived_from P-M21; NR-M18C supports BN1
+- **Edges:** BN1 derived_from P-M21; NR-M18C supports BN1; CE-M24 derived_from BN1
 
 ### BN2 — Deficit (ii): quality per byte read of a memory touched at <= 1e-5 per token
 
@@ -1156,7 +1157,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: bits/token stand subject to the WikiText overlap (M20.5); every Level-1 statement is withdrawn; speed ratios await worker a1's one-process timing.
 - **Evidence:** M17: `implementations/escape_lm.py`; M17: `experiments/04g_escape_softmax.py`; M17: `results/exp04g_esc64_prior.json` (5.477 bits/token, top-1 34.2%); M17: `tests/test_tiny_infer.py` (engine reproduces PyTorch)
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — As E3: quality comparisons through stage 5; held-out evaluation not clean (M20.5, M20.9); prior art checked (Bengio et al. 2000: not a new idea).
-- **Edges:** NR-M18C derived_from ALG-2LEVEL; ALG-2LEVEL derived_from E3; ALG-COUNTTAIL specialises ALG-2LEVEL; ALG-CACHEHEAD specialises ALG-2LEVEL; R-M18I derived_from ALG-2LEVEL; N5 depends_on ALG-2LEVEL; X-PIPE depends_on ALG-2LEVEL; N6 can_combine_with ALG-2LEVEL; G4 can_combine_with ALG-2LEVEL; C5 can_combine_with ALG-2LEVEL; F1 can_combine_with ALG-2LEVEL; N1 can_combine_with ALG-2LEVEL; CI-TRUNK-SHORTLIST derived_from ALG-2LEVEL; CI-TINY-DRAFTER derived_from ALG-2LEVEL; A1 can_combine_with ALG-2LEVEL; NR-M22B specialises ALG-2LEVEL; R-M22C supports ALG-2LEVEL
+- **Edges:** NR-M18C derived_from ALG-2LEVEL; ALG-2LEVEL derived_from E3; ALG-COUNTTAIL specialises ALG-2LEVEL; ALG-CACHEHEAD specialises ALG-2LEVEL; R-M18I derived_from ALG-2LEVEL; N5 depends_on ALG-2LEVEL; X-PIPE depends_on ALG-2LEVEL; N6 can_combine_with ALG-2LEVEL; G4 can_combine_with ALG-2LEVEL; C5 can_combine_with ALG-2LEVEL; F1 can_combine_with ALG-2LEVEL; N1 can_combine_with ALG-2LEVEL; CI-TRUNK-SHORTLIST derived_from ALG-2LEVEL; CI-TINY-DRAFTER derived_from ALG-2LEVEL; A1 can_combine_with ALG-2LEVEL; NR-M22B specialises ALG-2LEVEL; R-M22C supports ALG-2LEVEL; CE-M24 invalidates_assumption_of ALG-2LEVEL
 
 ### ALG-COUNTTAIL — Count-model (Kneser-Ney bigram) tail: no vocabulary-sized product anywhere
 
@@ -1341,8 +1342,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / C (New architecture); bottleneck BN1
 - **Summary:** Experiment of worker q9 (branch main-io9rgj-q9); deadline 18:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/q9.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** task brief: `experiments/tasks/q9.md`; `results/worker_q9_notes.md` (finished, checked against its result files and merged 2026-12-22 09:10 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-q9 derived_from Q2; R-M18I requires_verification IMPL-q9
 
 ### IMPL-n1 — Worker n1: Lagged heavy lane: staleness curve rho(K)
@@ -1718,7 +1719,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** M22e: `results/exp06_summary_clean.json` (worker p0, interim (seed 1, 40M tokens, same-core full softmax and timings pending))
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
-- **Edges:** R-M22E derived_from CE-M20-CONTAM; R-M22E contradicts R-M18I
+- **Edges:** R-M22E derived_from CE-M20-CONTAM; R-M22E contradicts R-M18I; CE-M24 invalidates_assumption_of R-M22E
 
 
 ## Nodes of type counterexample
@@ -1786,6 +1787,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** finding 7: `research/AUDIT_SESSION2.md`; M20.7: `research/MATHEMATICAL_RESULTS.md`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Edges:** CE-M20-DOLLY invalidates_assumption_of R-M15; R-M22D derived_from CE-M20-DOLLY
+
+### CE-M24 — M24: bits/byte parity with TinyStories-1M does not carry over to generated text
+
+- **Type / path:** counterexample / C (New architecture)
+- **Summary:** Worker q9: the two-level model is 0.03-0.05 bits/byte ahead of TinyStories-1M on clean stories but its 150-token samples are graded lower (win rate 0.26-0.28, two graders; TinyStories-28M finds them 0.03-0.10 bits/byte less plausible). The same core with a full softmax needs 0.042 bits/byte more and writes equally good text: the index improves next-token prediction, not generation. Graders are model instances.
+- **Assumptions:** (none stated)
+- **Evidence:** M24: `results/q9_grades_summary.json` (also results/q9_clean_eval_summary.json, results/worker_q9_notes.md)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** CE-M24 invalidates_assumption_of R-M22E; CE-M24 invalidates_assumption_of ALG-2LEVEL; CE-M24 derived_from BN1
 
 
 ## Nodes of type negative_result

@@ -501,3 +501,23 @@ Layout caveat (worker p7, measured on the old evaluation set only, not yet merge
 | 28M -> 33M | 4.80 | 6.07 (0.012) | 7.41 (0.040) | 9.41 (0.092) | 12.57 (0.188) |
 
 A draft model with about 70% exact agreement (the 3M model here; worker p7's agreement-trained tiny model is at 68-70%) would go from 3.3 to 4.4-5.5 tokens per pass at tau = 0.5-0.3. Lenient ("typical") acceptance is published (Medusa; lenience in Leviathan et al. 2023; judge decoding); the open question for this project is the quality of the text it produces, measured by generation (EXP-08f).
+
+## M24. Equal bits per byte did not mean equal stories: sample-quality audit (worker q9, merged 2026-12-22 09:10 UTC) [MEASURED; graders are model instances, not people]
+
+Source: `results/worker_q9_notes.md`, `results/q9_*.json` (checked against the files). Our two-level model (d = 128, 2 layers, 4e7 tokens; its index and tokenizer are from the raw train file) and the same core with a full softmax, against the published 1M and 3M models. 150-token continuations of clean prompts, plain ancestral sampling at T = 1.0 and 0.7; blind grades 1-5 by two independent sets of model instances (agreement: weighted kappa 0.90-0.93); plausibility = bits/byte that TinyStories-28M gives the sample.
+
+| | Ours, two-level | Ours, full softmax | TinyStories-1M | TinyStories-3M |
+|---|---|---|---|---|
+| bits/byte on 1,289 clean stories (in brackets: published models in the blank-line layout they write themselves) | 0.725 | 0.767 | 0.776 (0.756) | 0.620 (0.595) |
+| blind grade, T = 1.0 (grader 1 / grader 2), 45 clean prompts | 2.44 / 2.52 | 2.55 / 2.63 | 2.82 / 2.87 | 3.57 / 3.50 |
+| blind grade, T = 0.7 | 3.51 / 3.48 | 3.59 / 3.57 | 3.75 / 3.76 | 4.17 / 4.11 |
+| bits/byte TinyStories-28M gives the samples, T = 1.0 / 0.7 (lower = more plausible) | 1.352 / 0.818 | 1.324 / 0.829 | 1.253 / 0.787 | 0.909 / 0.557 |
+
+1. **In next-token prediction the two-level model is 0.03-0.05 bits/byte ahead of TinyStories-1M on clean stories; in what it writes it is behind**: paired win rate against 1M 0.26 [0.18, 0.35] (grader 2: 0.28), mean difference -0.31 grade points, mostly grammar and consistency with the prompt; against 3M the win rate is 0.07.
+2. **The bits the index buys do not show in the samples.** The same core with a full softmax needs 0.042 bits/byte more and its samples are graded the same or slightly better. The core decides the quality of generated text; the short-list layer is an inference-cost and bits/byte device.
+3. The plausibility measure and the blind grades correlate at -0.88 (T = 1.0) and -0.84 (T = 0.7): bits/byte of samples under a strong published model is a cheap check that ranks models as the grades do.
+4. Our samples fall behind in the second half of the continuation (after about token 75), i.e. as the model's own output fills the context; the 128-token window is at most a small part of it.
+5. With both sides truncated to 64 candidates (head-only sampling for ours, top-64 for 1M) the difference is within noise at T = 1.0 and small at T = 0.7: the head-only path does not cost sample quality.
+6. The published models score about 0.02 bits/byte better in their own paragraph layout (two newlines) than in the text files' layout (one): every reference number for them in the file layout is that much too high (also found by worker p7).
+
+**Consequence for the project's method:** teacher-forced bits/byte rewards local predictability, which is exactly what an n-gram index adds. From here on a comparison between models of different construction needs a sample-based check next to bits/byte (plausibility under TinyStories-28M / -33M at fixed temperature).
