@@ -13,6 +13,8 @@ reference (d=128 L=2 m=64 T=128 prior=1 c=0 feats=0, tokens=4e7 -> 0.701 bits/by
      recent  1 = cache source 3 (most recent distinct tokens)
      T       context length. tokens per step = bs*T; give bs=32 with T=256 to keep steps and tokens per step.
      c=0 feats=0 uses escape_lm.Head: exactly the model and code path of 06d (reference re-run).
+  resume=1 (default): a state file data/ckpt/ts06j_<NAME>.resume.pt (model, optimiser, sampler state, curve) is written
+     every 250 steps and picked up if the run is started again (containers get restarted); the JSON records each resume.
   eval_only=1: reload data/ckpt/ts06j_<NAME>.pt and recompute the final metrics.
 
 Leak safety (M17): count statistics (index, either prior) come from train[:n_index]; gradient windows are sampled
@@ -30,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, threads=2,
-         c=0, feats=0, recent=0, eval_only=0, machine="unlabelled")
+         c=0, feats=0, recent=0, eval_only=0, resume=1, save_every=250, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -177,7 +179,16 @@ if int(A["eval_only"]):
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0; t_eval = 0.0
-for s in range(steps):
+rpath = ckpt.replace(".pt", ".resume.pt"); s_start = 0
+if steps and int(A["resume"]) and os.path.exists(rpath):
+    S_ = torch.load(rpath, map_location="cpu", weights_only=False)
+    model.load_state_dict(S_["model"]); opt.load_state_dict(S_["opt"]); g.set_state(S_["gen"])
+    s_start, run, t_eval = S_["next_step"], S_["run"], S_["t_eval"]
+    R["curve"], R["step0"] = S_["curve"], S_["step0"]
+    R["resumed_at_steps"] = S_.get("resumed_at_steps", []) + [s_start]
+    t0 = time.time() - S_["elapsed"]                         # 'seconds' = training time summed over the pieces
+    print("resumed at step", s_start, flush=True)
+for s in range(s_start, steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
@@ -208,9 +219,13 @@ for s in range(steps):
         R["curve"].append(row)
         print(row, flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
-    if s % 1000 == 999:
+    if (s + 1) % int(A["save_every"]) == 0:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         torch.save(model.state_dict(), ckpt)                # so a run cut short by the deadline can still be evaluated
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "next_step": s + 1, "run": run,
+                    "t_eval": t_eval, "elapsed": time.time() - t0, "curve": R["curve"], "step0": R["step0"],
+                    "resumed_at_steps": R.get("resumed_at_steps", [])}, rpath + ".tmp")
+        os.replace(rpath + ".tmp", rpath)
 if steps:
     R["train_seconds"] = time.time() - t0
     R["train_tokens_per_s"] = steps * BS * T / max(R["train_seconds"] - t_eval, 1e-9)
