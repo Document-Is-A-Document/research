@@ -13,6 +13,9 @@ Options added by worker p1 (defaults reproduce the original behaviour exactly):
                 to "eval_curve" in the results file and save data/ckpt/ts_<NAME>_tok<tokens>.pt plus a resume state.
                 NOTE the learning rate is a cosine over the whole budget, so an intermediate point is NOT what a run
                 with that smaller budget would give (the rate is still high there); each row records its lr.
+  strict subset (automatic when data/tinystories/valid_clean_neardup_flags.json exists, i.e. on the CLEAN data): every full
+                evaluation also reports, under the key "strict", the same numbers restricted to the evaluation stories
+                whose near-duplicate flag is 0 (bits of those stories / UTF-8 bytes of those stories; same pass).
   resume=1      continue from data/ckpt/ts_<NAME>_resume.pt if it exists (model, optimiser, sampler state, curves).
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
@@ -59,6 +62,17 @@ lr_at = lambda s: A["lr"] * (s + 1) / warm if s < warm else A["lr"] * (0.05 + 0.
 train_t = torch.from_numpy(train.astype(np.int64))
 
 
+_FLAGS = os.path.join(ROOT, "data", "tinystories", "valid_clean_neardup_flags.json")
+STRICT = None
+if os.path.exists(_FLAGS):
+    _st = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
+    _sb = np.array([len(t.encode("utf-8")) for t in _st])
+    _keep = np.array(json.load(open(_FLAGS))[:len(_st)]) == 0
+    _story = np.cumsum(ev[:-1] == SEP) - 1                  # story of every target ev[1:]; the closing separator belongs to it
+    assert _story.max() + 1 == len(_st) and int(_sb.sum()) == NBYTES, (_story.max() + 1, len(_st), int(_sb.sum()), NBYTES)
+    STRICT = (_keep[_story], int(_sb[_keep].sum()), int(_keep.sum()))
+
+
 def logp(x, y):
     """log P(y) and (exact-greedy token, head-only-greedy token, in-shortlist, P(esc), needs-tail)."""
     if FULL:
@@ -103,6 +117,16 @@ def evaluate(arr, limit=0):
     if not FULL:
         R_.update(true_token_in_shortlist=float(outs[3].mean()), mean_p_escape=float(outs[4].mean()),
                   frac_positions_greedy_needs_tail=float(outs[5].mean()))
+    if STRICT is not None and not limit:
+        sel, nb, ns = STRICT
+        S_ = tc.split_bits(outs[0][sel], tg[sel], SEP, nb, arr[:-1].numpy()[sel])
+        cs = cont[sel]
+        S_.update(stories=ns, top1_acc_exact_greedy_content=float(outs[1][sel][cs].mean()),
+                  top1_acc_head_only_greedy_content=float(outs[2][sel][cs].mean()))
+        if not FULL:
+            S_.update(true_token_in_shortlist=float(outs[3][sel].mean()), mean_p_escape=float(outs[4][sel].mean()),
+                      frac_positions_greedy_needs_tail=float(outs[5][sel].mean()))
+        R_["strict"] = S_
     return R_
 
 
@@ -165,6 +189,8 @@ for s in range(s0, steps):
         Ei.update(tokens=(s + 1) * BS * T, step=s + 1, lr=lr_at(s), train_bits=run / math.log(2), seconds=te - t0,
                   eval_seconds=time.time() - te)
         R["eval_curve"].append(Ei)
+        if "strict" in Ei:
+            print("EVAL strict", Ei["strict"]["bits_per_byte_excl_first_token"], flush=True)
         print("EVAL", {k: Ei[k] for k in ("tokens", "lr", "bits_per_byte_excl_first_token", "bits_per_byte_content",
                                           "bits_per_byte_incl_end_of_story", "top1_acc_exact_greedy_content")}, flush=True)
         json.dump(R, open(out_path, "w"), indent=1)

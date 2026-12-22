@@ -9,7 +9,7 @@ for r in "$@"; do
   IFS=: read n d L tok ev <<< "$r"
   if ! grep -q '"eval":' results/exp06_ts_$n.json 2>/dev/null; then
     echo "$(date -u) train $n"
-    env $TRAIN_ENV .venv/bin/python experiments/06d_tinystories_escape.py $n d=$d L=$L m=64 prior=1 seed=0 tokens=$tok n_index=2e8 n_grad=258320100 \
+    env $TRAIN_ENV .venv/bin/python experiments/06d_tinystories_escape.py $n d=$d L=$L m=64 prior=1 seed=0 tokens=$tok n_index=2e8 n_grad=${NGRAD:-258320100} \
       threads=4 eval_every=$ev resume=1 "machine=$M" > logs/06d_$n.log 2>&1 || { echo "$(date -u) TRAIN FAILED $n"; continue; }
   fi
   echo "$(date -u) timing $n"

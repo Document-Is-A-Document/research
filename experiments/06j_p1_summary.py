@@ -11,9 +11,30 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "results")
 # reference engine speeds of the published models, measured by worker w7 in ANOTHER container (results/worker_w7_notes.md)
-REF = {"TinyStories-1M": {"bits_per_byte": 0.783, "bytes_per_s": (4730, 4866), "madds_per_byte": 865e3},
-       "TinyStories-3M": {"bits_per_byte": 0.627, "bytes_per_s": (2588, 2590), "madds_per_byte": 1918e3}}
-RUNS = ["esc64_prior", "esc64_prior_40M", "p1_d128L2_80M", "p1_d128L2_240M", "p1_d128L1_80M", "p1_d192L2_80M"]
+# CLEAN data (default): quality of the published models from worker p0 (branch main-io9rgj-p0, results/reference_table_clean.md);
+# their engine speeds are w7's (speed does not depend on the evaluation data; measured in another container).
+# `python experiments/06j_p1_summary.py contaminated` reproduces the superseded table of the runs made on the raw files.
+import sys
+OLD = len(sys.argv) > 1 and sys.argv[1] == "contaminated"
+if OLD:
+    REF = {"TinyStories-1M": {"bits_per_byte": 0.783, "bytes_per_s": (4730, 4866), "madds_per_byte": 865e3},
+           "TinyStories-3M": {"bits_per_byte": 0.627, "bytes_per_s": (2588, 2590), "madds_per_byte": 1918e3}}
+    RUNS = ["esc64_prior", "esc64_prior_40M", "p1_d128L2_80M"]
+    EXTRA_POINTS = []
+else:
+    REF = {"TinyStories-1M": {"bits_per_byte": 0.773, "bits_per_byte_strict": 0.789, "bytes_per_s": (4730, 4866), "madds_per_byte": 871e3},
+           "TinyStories-3M": {"bits_per_byte": 0.617, "bits_per_byte_strict": 0.633, "bytes_per_s": (2588, 2590), "madds_per_byte": 1933e3}}
+    RUNS = ["p1c_d128L2_80M", "p1c_d128L2_240M", "p1c_d128L1_80M", "p1c_d192L2_80M"]
+    # end points of shorter runs of the same configuration on clean data, quoted from worker p0's table (not my runs)
+    EXTRA_POINTS = [(19996672, 0.761, 0.783, "p0 clean_esc64_prior (quoted, 3 decimals)")]
+    for nm, tk_ in (("clean_esc64_prior_40M", 39993344),):
+        pth = os.path.join(RES, f"exp06clean_ts_{nm}.json")
+        if os.path.exists(pth):
+            try:
+                c = json.load(open(pth))["clean"]
+                EXTRA_POINTS.append((tk_, c["all"]["bits_per_byte_excl_first_token"], c["strict_flag0"]["bits_per_byte_excl_first_token"], f"p0 {nm}"))
+            except Exception as ex:
+                print("could not read", pth, ex)
 
 
 def load(f):
@@ -42,10 +63,14 @@ for n in RUNS:
            "bits_per_byte_excl_first_token": E["bits_per_byte_excl_first_token"], "bits_per_byte_content": E["bits_per_byte_content"],
            "bits_per_byte_incl_end_of_story": E["bits_per_byte_incl_end_of_story"], "bits_per_token_all": E["bits_per_token_all"],
            "top1_exact_content": E["top1_acc_exact_greedy_content"], "top1_head_only_content": E["top1_acc_head_only_greedy_content"],
+           "strict": None if "strict" not in E else {k: E["strict"][k] for k in (
+               "stories", "utf8_bytes", "bits_per_byte_excl_first_token", "bits_per_byte_content", "bits_per_byte_incl_end_of_story",
+               "top1_acc_exact_greedy_content", "top1_acc_head_only_greedy_content", "true_token_in_shortlist", "frac_positions_greedy_needs_tail")},
            "true_token_in_shortlist": E["true_token_in_shortlist"], "tail_rate_teacher_forced": tail, "mean_p_escape": E["mean_p_escape"],
            "bytes_per_content_token": bpt, "madds_per_token_exact": madds, "madds_per_byte_exact": madds / bpt,
            "madds_per_byte_head_only": (L * 12 * d * d + (m + 1) * d) / bpt,
            "eval_curve": [{"tokens": e["tokens"], "lr": e["lr"], "bits_per_byte_excl_first_token": e["bits_per_byte_excl_first_token"],
+                           "bits_per_byte_excl_first_token_strict": e.get("strict", {}).get("bits_per_byte_excl_first_token"),
                            "top1_exact_content": e["top1_acc_exact_greedy_content"]} for e in R.get("eval_curve", [])]}
     sp = {}
     for mode_e, mode_i in (("exact_greedy_tail_on_demand", "exact_greedy"), ("head_only_never_tail", "head_only"), ("always_tail", "always_tail")):
@@ -74,6 +99,7 @@ for n in RUNS:
     row["ratio_vs_published"] = {}
     for k, v in REF.items():
         r = {"madds_per_byte_ratio": v["madds_per_byte"] / row["madds_per_byte_exact"], "bits_per_byte_ours_minus_theirs": row["bits_per_byte_excl_first_token"] - v["bits_per_byte"],
+             "bits_per_byte_ours_minus_theirs_strict": (row["strict"]["bits_per_byte_excl_first_token"] - v["bits_per_byte_strict"]) if row["strict"] and "bits_per_byte_strict" in v else None,
              "note": "published model speed measured by w7 in another container; cross-container ratios carry up to +-20%"}
         for eng in ("reference_engine", "fast_engine"):
             b = ex[f"{eng}_bytes_per_s"]
@@ -84,37 +110,59 @@ for n in RUNS:
 
 S = {"machine": "cloud CPU child container, not target hardware", "runs": rows, "published_reference_from_w7": REF}
 # gain per doubling: end points of separate d=128 L=2 runs (each with its own full cosine schedule)
-pts = [(rows[n]["gradient_tokens"], rows[n]["bits_per_byte_excl_first_token"], n) for n in RUNS[:4] if n in rows]
-if len(pts) >= 2:
+def fit(pts, target):
     x = np.log2([p[0] for p in pts]); y = np.array([p[1] for p in pts])
-    target = REF["TinyStories-3M"]["bits_per_byte"]
-    F = {"points": [{"run": p[2], "tokens": p[0], "bits_per_byte": p[1]} for p in pts],
-         "gain_per_doubling_between_consecutive_points": [float((y[i] - y[i + 1]) / (x[i + 1] - x[i])) for i in range(len(pts) - 1)],
-         "caveat": "20M and 40M points are w7's runs with gradient windows sampled from 60M tokens (train[200M:260M]); the 80M and 240M "
-                   "points sample from 258M tokens (train[200M:458M]). One seed each."}
+    F = {"target_bits_per_byte_published_3M": target, "points": [{"run": p[2], "tokens": p[0], "bits_per_byte": p[1]} for p in pts],
+         "gain_per_doubling_between_consecutive_points": [float((y[i] - y[i + 1]) / (x[i + 1] - x[i])) for i in range(len(pts) - 1)]}
     sl, ic = np.polyfit(x, y, 1)
     F["least_squares_all_points"] = {"bits_per_byte_per_doubling": float(sl), "rms_residual": float(np.sqrt(np.mean((sl * x + ic - y) ** 2)))}
+    if y[-1] <= target:
+        F["target_reached_by_a_measured_run"] = True
+        return F
     if sl < 0:
         F["EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points"] = float(2 ** ((target - ic) / sl))
     last = (y[-1] - y[-2]) / (x[-1] - x[-2])
     if last < 0:
         F["EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval"] = float(pts[-1][0] * 2 ** ((target - y[-1]) / last))
-    if len(pts) >= 3:                                         # gain per doubling itself shrinking geometrically: is the target reachable at all?
+    if len(pts) >= 3:                                         # is the gain per doubling itself shrinking? then the curve may level off above the target
         g = [(y[i] - y[i + 1]) / (x[i + 1] - x[i]) for i in range(len(pts) - 1)]
+        mid = [(x[i] + x[i + 1]) / 2 for i in range(len(pts) - 1)]
         if g[-1] > 0 and g[-2] > 0 and g[-1] < g[-2]:
-            r = (g[-1] / g[-2]) ** (1.0 / (((x[-1] + x[-2]) - (x[-2] + x[-3])) / 2))      # decay of the gain per doubling, per doubling
-            F["EXTRAPOLATION_asymptote_if_gain_per_doubling_keeps_shrinking_geometrically"] = {
-                "gain_ratio_per_doubling": float(r), "limit_bits_per_byte": float(y[-1] - g[-1] * r ** ((x[-1] - x[-2]) / 2) / (1 - r)),
-                "note": "crude: three intervals, one seed; says only whether the curve bends away from the target"}
+            # model: instantaneous gain per doubling g(x) = g(mid_last) * r^(x - mid_last), r from the last two interval averages
+            r = (g[-1] / g[-2]) ** (1.0 / (mid[-1] - mid[-2]))
+            g_end = g[-1] * r ** (x[-1] - mid[-1])
+            remaining = g_end / (-math.log(r))                # integral of g from the last point to infinity
+            A_ = {"gain_ratio_per_doubling": float(r), "limit_bits_per_byte": float(y[-1] - remaining),
+                  "note": "crude: fitted to the last two intervals only, one seed; says only whether the curve bends away from the target"}
+            need = y[-1] - target
+            if need < remaining:
+                A_["tokens_to_reach_3M_quality"] = float(pts[-1][0] * 2 ** (math.log(1 - need * (-math.log(r)) / g_end) / math.log(r)))
+            else:
+                A_["target_not_reached_under_this_model"] = True
+            F["EXTRAPOLATION_if_gain_per_doubling_keeps_shrinking_geometrically"] = A_
     F["EXTRAPOLATION_warning"] = "extrapolations, not measurements; gain per doubling usually shrinks, so the constant-gain token counts are lower bounds"
-    S["fit_d128_L2"] = F
-json.dump(S, open(os.path.join(RES, "exp06_p1_summary.json"), "w"), indent=1)
+    return F
+
+
+main = [n for n in RUNS if n in rows and rows[n]["d"] == 128 and rows[n]["L"] == 2]
+pa = [(t, a_, src) for t, a_, st_, src in EXTRA_POINTS] + [(rows[n]["gradient_tokens"], rows[n]["bits_per_byte_excl_first_token"], n) for n in main]
+if len(pa) >= 2:
+    S["fit_d128_L2_all"] = fit(sorted(pa), REF["TinyStories-3M"]["bits_per_byte"])
+if not OLD:
+    ps = [(t, st_, src) for t, a_, st_, src in EXTRA_POINTS] + [(rows[n]["gradient_tokens"], rows[n]["strict"]["bits_per_byte_excl_first_token"], n) for n in main if rows[n]["strict"]]
+    if len(ps) >= 2:
+        S["fit_d128_L2_strict"] = fit(sorted(ps), REF["TinyStories-3M"]["bits_per_byte_strict"])
+S["fit_caveat"] = ("one seed each; the shorter-run points come from other workers' runs whose gradient windows were sampled from 60M tokens, "
+                   "mine from the whole stream after the index")
+S["data"] = "CONTAMINATED raw files, superseded" if OLD else "clean (de-duplicated) TinyStories"
+json.dump(S, open(os.path.join(RES, "exp06_p1_summary_contaminated.json" if OLD else "exp06_p1_summary.json"), "w"), indent=1)
 
 f2 = lambda r: "—" if r is None else (f"{r[0]:,.0f}–{r[1]:,.0f}" if r[1] - r[0] > 0.5 else f"{r[0]:,.0f}")
-print("| run | d | L | grad tokens | bits/byte (tokens 2..) | content | incl. end | top-1 | head-only top-1 | in head | tail rate (TF) | madds/byte | train s |")
-print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("| run | d | L | grad tokens | bits/byte all (tokens 2..) | strict | content | incl. end | top-1 | head-only top-1 | in head | tail rate (TF) | madds/byte | train s |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for n, r in rows.items():
-    print(f"| {n} | {r['d']} | {r['L']} | {r['gradient_tokens'] / 1e6:.1f}M | {r['bits_per_byte_excl_first_token']:.4f} | {r['bits_per_byte_content']:.4f} | "
+    print(f"| {n} | {r['d']} | {r['L']} | {r['gradient_tokens'] / 1e6:.1f}M | {r['bits_per_byte_excl_first_token']:.4f} | "
+          f"{'—' if not r['strict'] else '%.4f' % r['strict']['bits_per_byte_excl_first_token']} | {r['bits_per_byte_content']:.4f} | "
           f"{r['bits_per_byte_incl_end_of_story']:.4f} | {100 * r['top1_exact_content']:.2f}% | {100 * r['top1_head_only_content']:.2f}% | "
           f"{100 * r['true_token_in_shortlist']:.1f}% | {100 * r['tail_rate_teacher_forced']:.1f}% | {r['madds_per_byte_exact'] / 1e3:.0f}k | "
           f"{(r['train_seconds'] or 0):,.0f} |")
@@ -128,14 +176,14 @@ for n, r in rows.items():
                   f"{f2(s['fast_engine_bytes_per_s'])} | {s['engines_identical_tokens_all_runs']} | "
                   f"{'—' if not s['tail_evaluations_per_new_token_free_running'] else '%.3f–%.3f' % tuple(s['tail_evaluations_per_new_token_free_running'])} |")
 print()
-print("| run | vs | bits/byte ours − theirs | bytes/s ratio, reference engine | bytes/s ratio, fast engine | madds/byte ratio |")
-print("|---|---|---|---|---|---|")
+print("| run | vs | bits/byte ours − theirs, all | strict | bytes/s ratio, reference engine | bytes/s ratio, fast engine | madds/byte ratio |")
+print("|---|---|---|---|---|---|---|")
 for n, r in rows.items():
     for k, v in r["ratio_vs_published"].items():
         g = lambda key: "—" if key not in v else f"{v[key][0]:.1f}–{v[key][1]:.1f}×"
-        print(f"| {n} | {k} | {v['bits_per_byte_ours_minus_theirs']:+.3f} | {g('bytes_per_s_ratio_reference_engine')} | {g('bytes_per_s_ratio_fast_engine')} | {v['madds_per_byte_ratio']:.1f}× |")
+        print(f"| {n} | {k} | {v['bits_per_byte_ours_minus_theirs']:+.3f} | {'—' if v['bits_per_byte_ours_minus_theirs_strict'] is None else '%+.3f' % v['bits_per_byte_ours_minus_theirs_strict']} | {g('bytes_per_s_ratio_reference_engine')} | {g('bytes_per_s_ratio_fast_engine')} | {v['madds_per_byte_ratio']:.1f}× |")
 print()
 for n, r in rows.items():
     if r["eval_curve"]:
-        print(n, "curve:", ", ".join(f"{e['tokens'] / 1e6:.0f}M {e['bits_per_byte_excl_first_token']:.4f}" for e in r["eval_curve"]))
-print(json.dumps(S.get("fit_d128_L2", {}), indent=1))
+        print(n, "curve:", ", ".join(f"{e['tokens'] / 1e6:.0f}M {e['bits_per_byte_excl_first_token']:.4f}" + ("" if e['bits_per_byte_excl_first_token_strict'] is None else f"/{e['bits_per_byte_excl_first_token_strict']:.4f}") for e in r["eval_curve"]))
+print(json.dumps({k: v for k, v in S.items() if k.startswith("fit")}, indent=1))
