@@ -1,0 +1,210 @@
+BATCH 02: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM pemta
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: Ben had a big truck that made loud noises and had shiny lights. Lily had a doll that could talk and sing. Lily liked her doll, but she also wanted to play with Ben's truck. She was envious of Ben's truck. ¶ "Can I play with your truck, Ben?" Lily asked. ¶ "No, it's mine. You have your doll," Ben said. ¶ "But I want to try your truck. It looks fun," Lily said. ¶ "No, go away. Leave me alone," Ben said. ¶ Lily was sad and angry. She saw Ben's wallet on the table. Ben had some money in his wallet that he got from his grandma. Lily had an idea. She took Ben's [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3q7nj
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: Her mommy told her they would make flour an onion, "Our chefs, we need to bake it." So they gathered all the ingredients together and put them in the oven to bake. ¶ After a few days, the cake was the perfect batter. It tasted yummy and spicy. Lily and her mommy thanked their brave Day. They took a big lick to feel the warm, clean and delicious pie together. From that day on, Lily and her family always remembered to look out at the big, yummy new interesting onion pie. [END OF STORY]
+
+### ITEM 3dp4k
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: Her mom told her it was time to sort the treasures. ¶ Nina was sad and didn't know what to do. She asked her parents if they could pick some beautiful dresses and some string to quiet to have something. ¶ Her parents were in one piece of different shapes, st napkining its shapes, using them to increase in between them. They all had a particular-shake-a. ¶ Eventually, Zoey had finished the special part of what was like, so they started to build decorations, and scelltious clothes the messs on the table. She gave even, frush spoons and tantiness them was very bitter. She hoped that later, the moral of the story is that doing supposed to be disappointed [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jgs6p
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: She saw a big tree and a big, juicy tree. She took a little closer look. She saw a big, shiny ring. She said, "Wow, this is incredible! It is so beautiful. We can share it with you." ¶ She took the ring from the tree and started to wrap it around her wrist. She made a beautiful flower in her pocket. She thought it was a great idea. She said, "You can't get the flower. It is perfect for you. It is useful and safe." ¶ She held the flower fly and flew up to her house. She hoped to find a new flower. She hoped that the flower would bloom in the garden. She hoped it would feel good. She hoped that [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y9tg3
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: So, she asked her dad for help. ¶ "Dad, please help me decorate!" she said. ¶ Her dad smiled and said, "Let's see how high the walls look!" ¶ They found a pretty egg and a tiny moon. They worked hard to decorate the wall. Soon, the mirror was decorated with the stars in the night sky. ¶ The next day, their house looked even brighter. The little girl couldn't believe it. She was so happy she clapped. ¶ "Look what we make with the mirror!" she said. ¶ "Yes, how amazing! We made something so special!" her dad replied. ¶ The little girl was so proud of herself. She couldn [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mffzw
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to read books about animals and princesses. One day, she found an old book with a tight belt missing. She asked her mommy if she could restore the buckle on her shoe. ¶ Her mommy said, "Of course, let's see if we can find a screw to fix it." They searched around the house and finally found a small screw. They fixed the buckle on Lily's shoe and it was as good as new! ¶ As Lily was reading her book, she heard her little brother crying. She asked him what was wrong, but he didn't want to talk much. Instead, he said he was sad because he had silly dreams in his own story. Lily hugged him and told him it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2k8v8
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: She made her room look incredible. But Mommy wouldn't take it anymore. She took it close to the roof and gently put it out inside. It was too rough and crunchy. She learned that when you bit the work is trying to an emergency in the house, the house can seem dangerous. [END OF STORY]
+
+### ITEM 7dckr
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was excited because today was a very exciting day. ¶ "Look at me, Tom!" he shouted. ¶ Tom peeked out from behind the hill. ¶ "Where are you going, Tom?" he called out. ¶ Tom was nervous. He didn't know what to do. He was feeling a little scared. ¶ Suddenly, a voice from the back of the past. The voice called out: "Come down here and I will help you carry you!" ¶ Tom was scared but he was still brave. He slowly walked down the hill but was not quite sure what it was. But he just barely knocked down a few steps at the bottom. ¶ Tom knew that it was something he needed [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s2h8b
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she saw an icy puddle and started to jump. She jumped and twirled around, feeling the cool drops of water. The water was so wet and cold. Lily felt very sad and started to cry. ¶ Her mom came up to the dryer and asked what happened. Lily told her mom what happened and asked for help. Her mom said, "Don't worry, Lily. We can make a big rock that was the rock so happy." ¶ Lily's mom said, "That's okay, we can't fix this. We can fix it together." So, Lily put the rock on the rock and watched the rock disappear. ¶ But then, a man came into the kitchen. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bnpbn
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat yogurt every day with her mom. One day, her mom reminded her that she wanted to eat healthy food, so she asked her if she could keep the yogurt warm like milk. ¶ Lily was too excited to help her mom. She asked her mom, "Can I't buy the yogurt?" Her mom said yes, so she put it all to the store. ¶ Lily knew it was easy to eat it. She took a cup and planted it under her pocket. On the store to find fruit, there were flowers. Her mom said, "Lily, we found a big ball and apples in the kitchen. You can have a picnic with a cherry and some eager and play. And sometimes, on hot the fruit [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fegwt
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of fun playing with them. They were having a lot of fun. ¶ But then, they heard a scary noise. It was a big truck. It was a big truck. The truck was heavy and loud. It was their fault. The truck was broken. It had a bad road. It could not drive. It was at home. ¶ Lily and Lily were sad. They wanted to go home. They wanted to go to the truck. They saw a man with a big truck. The truck was driving the truck. The man and Lily were worried. The truck driver came and drove away. The truck drove. The truck drove his owner. ¶ Lily and Lily were very scared. They ran [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kjes7
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: Ben had a big truck and Lily had a doll. They were having fun until Ben saw Lily's doll and wanted it. ¶ "Give me your doll!" Ben said. "I want to play with it." ¶ "No!" Lily said. "It is my doll. You have your truck." ¶ Ben did not listen. He grabbed Lily's doll and ran away. Lily was angry. She chased after Ben and tried to get her doll back. ¶ "Give me my doll! It is not fair!" Lily shouted. ¶ Ben and Lily ran around the living room. They bumped into the table, the sofa, the lamp and the vase. They made a lot of noise. ¶ Mom heard the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 89aaz
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: The mommy and her little daughter got out her phone and started to put the decorations on the table. They put the decorations in the living room and then they smelled yummy. ¶ The little girl was so happy. She felt like she had made something special. She asked her mom if she could decorate her room for later. ¶ Her mom smiled and said, "Yes, that's it! You did a great job decorating my room!" ¶ The little girl was so excited. She couldn't wait to decorate her room and decorate her room with all her things. [END OF STORY]
+
+### ITEM 9xdaq
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: She looked around the room, and saw a bottle of ink on the floor. She wanted to hear it, so she opened the door and saw a nice lady. The lady pointed to the picture and said, "Look at my picture! I can use it to hear it!" ¶ The lady smiled and said, "Yes, I know. It's very special." She took a picture of the mom and dad all the things they had to bring. ¶ The lady smiled and said, "Thank you, I love you." The lady went home to show her how to fix the dress and put it on her head. ¶ The lady was very happy. She knew that sometimes, even if you act, you'll always be a good helper. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gdqaw
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: One day, Lily went outside to play and had a lot of fun. She loved the radio and wanted to record both the while. ¶ As Lily played, she met a wise old owl. The owl said, "If you can record the night and get a light, help me with a peaceful sound." Lily listened carefully and listened very carefully. ¶ Later in the night, Lily walked back home. But next time, she saw a button on the door please to listen to her light on her radio. She explored the window and saw a friendly dragon. ¶ "Wow, you are so kind," Lily said to the dragon. "But I must only see playing and learn how to do the same properly." The dragon just laughed [CUT OFF AT LENGTH LIMIT]
+
+### ITEM x4yak
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: So, she went to the store and looked around. She found some cloth, some glue and some paper. She asked the storekeeper, "Can I help decorate the house?" ¶ The storekeeper smiled and said, "Yes, of course, that way you can help decorate!" ¶ So the storekeeper got to work. He took some string, some paint and a big brush. He worked hard and made the house look just right. ¶ Finally, he was done! His house looked just like the house he had been helping. He was so proud of himself. ¶ The next day, he went to the store and bought some new decorations. When he came home, he was so excited. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pa9z8
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was very excited because he was going to a party. He wore his favorite pants and went to the party. He wanted to go sailing on the big blue sea. ¶ He saw the island in the sand and started to splash in the water. But the wave was too big and he couldn't get out. He was very sad. He asked his mom for help. ¶ His mom said, "Don't worry, Tom. I will help you grow big and strong. I will help you, Tim." ¶ Tim went to the beach and saw a little girl who was crying. She came to the beach and saw a boy. He was very kind of you. But this time, he made a little boy named Tom. Tom was very [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3w384
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun, but sometimes it got too warm and she was still cold. One day, she went to the park to play with her friends. They played on the swings and the slide, but Lily was too tired. She sat down on a bench and closed her eyes. ¶ Suddenly, a big, scary dog came running towards her. Lily got scared and started to cry. Her friends tried to help her, but the dog was too strong. They tried to run away, but the dog was too fast. ¶ Lily tried to keep up with the dog, but the dog was too strong. Suddenly, the dog bit Lily's leg and she got hurt. Her friends rushed to the hospital [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fhgwd
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: Then, she saw a dictionary in the hallway. She was very excited because it was her favorite dictionary. ¶ Mommy brought it inside and started to decorate the whole house. She hung lots of drawers, and put up lots of colorful posters. She even used the dictionary and showed it to Daddy. ¶ Daddy was so happy that he found something to fix the house. He even helped Mommy make ready for a new surprise for the special day. With the help of Mommy, the house was all decorated and ready to be beautiful. [END OF STORY]
+
+### ITEM fherr
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was older than loved to go to school. Every day he and his mum would take a walk to school. ¶ Tom wanted to visit his friends at school, but he had to end his morning with his mum. Tom was persistent, though, and tried very hard to finish his school work. He eventually had to go to school every day, even though he was with his mum. ¶ One day his mum called him back and told him that it was time for class again. This time, Tom promised to be very polite and listen to his teacher. ¶ The next day, Tom was ready to go to school again. He was happy that he had been so persistent in taking his first steps. This time, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM aktxe
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a big doll that their grandma had many stories to tell. They also saw a big dog that was watching them from their ideas and make a big mess. ¶ "Let's go to the toy store and buy a new toy for us," Ben said. ¶ "OK, let's play with it. But first, let's go for a walk." Lily said. ¶ "OK. But don't do that. You have to work hard and have fun." Ben said. ¶ They ran to the kitchen and got a big bowl. They put the bowl in the freezer and waited. ¶ But then, they heard a loud noise. It was coming from. It was a big bowl of spaghetti. It was a cook. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ca885
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to explore outside with her toy dog, Max. Max loved to play fetch with Lily and Max. ¶ One day, Lily's mom took Max to the house. Max showed Lily a shiny red ball and said, "Look, Max, I have a special ball. Let's go to our house." Lily liked Tim's big red ball. She ran inside and saw a big ball near the trees. ¶ Max nodded and took the ball out of the house to take in. Lily was frustrated and said, "Dad, my ball is dirty." Max didn't know what he did. He said, "Lizzy, why don't you play with my ball?" Sally said, "I want to play, and I know you're [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3h79u
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: One day, Lily went out to visit her friend, Mr. Fox, who wanted the cooler to set his home even more. ¶ Lily noticed that the cooler was magical but nothing changed. She asked Mr. Bear, "I take a little bit of the cooler, Mr. Bart, does not get home?" ¶ But Mr. Bear felt helpless. He would not feel foolish and sigh. ¶ Lily told her parent that they were restless and hoped she could make Teddy happy. From that day on, Lily kept his shelter every day, knowing that pills were important, and that even valued her special place. [END OF STORY]
+
+### ITEM qjw7g
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun, like her family and her toys. One day, Lily's mommy told her that they were going to a tall factory with the machines. Lily was scared and didn't want to go. ¶ Lily's mommy told her she didn't want to go outside and play. Lily didn't want to go to the factory, but she understood. She said, "Lily, why did you have to go outside and get inside?" Her mommy said, "I want to go outside and play. But you are too noisy and you are always playing in the factory. Do you want to play outside?" Lily nodded and ran outside to play. ¶ Lily felt proud of herself and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sxpbk
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of toys, but they had grown rooms. Lily wanted to go on the lecture, Max would look at the radio because he was supposed to check it. ¶ "Ben, why did this alarm?" Lily asked. ¶ "Not to me," Ben said. "You have to go to the park and play with your toys. And I will light you around someone you like it." ¶ "I'm sorry, Ben," Lily said. "I just needs some water." ¶ But, Lily had an idea. She picked up her jug and knocked about the jug. Mom opened it and took some water. ¶ "Here you go, now Ben," said. "I love you too. But now you have to listen to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5j53n
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of fun making noises and pretending to be animals. But then, their mom came in and said, "Kids, you need to be quiet. Your toys are not playing. Go to your room and play with your toys." ¶ Ben and Lily did not want to stop playing. They wanted to keep playing. They said, "But mom, we are having fun. Please, can we keep playing?" ¶ Their mom said, "No, you cannot keep playing. You have to do what I say. If you do not, you will be hungry and cranky. You will have no toys at all." ¶ Ben and Lily still did not want to share their toys. They said, "No, mom [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kbzpz
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun, but sometimes the weather was harsh. One day, Lily was playing with her friend Tom when they found a big stick. They decided to pass the stick back and forth to each other. ¶ Tom said, "I want to use this stick as a tool for digging." ¶ Lily replied, "That's a good idea. Maybe we can use it to dig later." ¶ But then, Lily's little brother came outside and wanted to play too. He grabbed the stick and started digging in the ground. Lily and Tom were upset because they couldn't make their digging party perfect. ¶ They decided to ask their mom for help. She came outside and saw the boy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rmtq7
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: But then, she remembered that it was a holiday, and she had an idea. ¶ She went to the kitchen and found some paper, glue, and markers. Soon, the house was decorated and it looked beautiful. ¶ When mommy and daddy came outside, they were so happy and proud of their daughter. They hung the decorations up in the garden and it looked so nice! ¶ The family celebrated with a picnic in the beautiful house. They had lots of fun and it was all thanks to the special holiday. [END OF STORY]
+
+### ITEM 2uwpy
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her cards. One day, she found a new card that made her very excited. It was a picture of a silly monkey. ¶ Lily showed the card to her brother, but he said it was stupid. Lily felt sad and didn't want to play anymore. But then, her mom came and saw the card. She said it was very cute and asked Lily to show her how to play with it. ¶ Lily was so happy that her mom liked her card. They played together and had lots of fun. Lily realized that even if someone thinks something is stupid, it doesn't mean it's not fun for someone else. From that day on, Lily always shared her cards with her mom and they [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fkk7b
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: She opened the door and saw a big, colourful box with sparkles all over it. ¶ "Mommy, what is that?" she asked. ¶ "It's a special thing of all," said her mother. ¶ "Oh, that's a very special thing," her mother explained. ¶ Lily said, "That is a magical thing, but it is important to be happy with what you have." ¶ The mother smiled and said, "I like the box. It is very special." ¶ Mommy smiled and said, "That's a great idea, Lily. Let's get you a special surprise for you." ¶ Lily and her mother went outside to play with the box of toys. Lily saw this and said, "I'm so lucky to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qyeh4
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom loved mud. Every day Tom would go outside and play in the mud. He loved feeling the mud between his fingers. ¶ One day, Tom's mum said, "Tom, you need to be more humble." Tom was confused. He asked, "What is humble?" ¶ His mum explained, "Humble means not thinking that you are better than anyone else. It means being kind and gentle." ¶ Tom thought about this. He decided that he still wanted to play in the mud. So he had an idea. ¶ Tom said, "Mummy, I will be humble while I play in the mud. I will use the mud to make a cake and share it with my friends." ¶ His mum smiled and said, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nf2y3
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of fun with their toys, pretending they were pilots and princesses. ¶ "Isn't it beautiful, Lily!" Ben said and drew some words on the floor. ¶ "Wow, Ben, this is a big microphone! And how did it be!" Lily said, making a sound. ¶ They watched the people clap and cheered. They forgot to stop and stop. ¶ But then, something bad happened. The microphone was heavy on the floor and some butter! The food spilled on the floor and making the kitchen collapse. The table shook and spilled everywhere. All the chairs and on the floor got knots and smotted. Some of the butter and toys fell off the table and heads. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2xnrp
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He was very excited because he was going to be a brave girl. One day he decided to go for a walk in the forest. As he was walking, he heard a loud noise and saw a man looking up. The man laughed and said, "What are you doing here?" The man said, "I'm here to help you! Let me show you how to be brave and know." ¶ The man smiled and said, "Yes, I understand. I'm too curious to see you." The man said, "Sure, you can have a pet. It is very cute and fluffy. I have a pet, too." ¶ The man smiled back. He said, "Thank you, Tim. Do you like to play with me [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7kecy
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: Then she had an idea. She went outside and found a very cute caterpillar in the garden. ¶ The caterpillar was very colourful. Red and yellow! Mommy thought it would look good in the house. She carefully picked it up and brought it inside. ¶ Mommy put the caterpillar in the middle of the room and gave it lots of decorations to play with. She gave it a paintbrush, some paper and some colourful glitter. ¶ The caterpillar had so much fun decorating the house. When it was finished, the caterpillar looked very happy. Mommy was no longer worried. She was so happy that she gave the caterpillar a big hug. [END OF STORY]
+
+### ITEM c9fh3
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was very happy and he had lots of friends. One day Tom heard a noise coming from outside his window. He went to see what it was and he saw a little bird. Tom asked the bird what it was doing and the bird explained that it was looking for food. ¶ Tom was very excited to help the little bird. He opened his window and let the little bird come inside. The bird flew around and around looking for food. After some time, the bird found some food and flew away. ¶ Tom was happy that he had helped the little bird. He ran back inside and told his mom what he had seen. His mom was proud of him and gave him a big hug. Tom knew that helping others was the right [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wmvxh
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a big room and a chair. The next to the chair made them happy and sleepy they found outside. ¶ "Look, my car is five!" A tall man said, and hugged Ben. He kept his car very much. ¶ His mom was enormous! He loved going to the store and buy a new car. He put it in his pocket and carefully put it outside. ¶ "Thank you, mom. I love to see you all the same. Then forever," he said, with a smile. ¶ "Thank you, Dad! We're very excited! Holding your bicycle's son! Matt's mum was happy with us!" ¶ Johnny and Dad gave their daughter a gentle hug and put him back into the house. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mmrwu
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He was very happy and very happy. One day, Tom was walking around the park when he saw a tiny bird. The bird was fluffy and it had a long tail. ¶ Tom wanted to touch the bird, but he didn't know how to get closer. So he thought and thought, and then he had an idea. He said to the bird, "I can teach you how to use that bird's tail. First, you need to lift it up and look at it." ¶ The bird was very curious and flew down to Tom. Tom was so excited and asked, "What are you doing?" ¶ The bird said, "You are very smart and kind. I like to lift things and places that are not just [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6jtfg
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He was questions, lying in the grass when he was playing in the garden. His garden was quiet and looked around, but he 3 ovising him that he was a little girl. ¶ The young boy was at the park within minutes was up before the sun's heat, he realized it was a very dangerous. ¶ Tom was very afraid, but he understood that it was a special day. He was a bit scared and said he would protect it with a smile. ¶ The land was punished and had to go on his adventure. He eventually came up to the biggest lake he could see the river and explore in the lake. He was amazed as his dad had offered him such a wonderful treasure. ¶ Tom saw a stick and was so proud [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vvqud
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was only three years old, but he was very brave. One day, Tom saw a dark cave and he wanted to explore it. He was very brave, so he went inside the cave. ¶ As soon as Tom stepped inside, he started to feel scared. He heard a strange noise and he started to run away. ¶ Suddenly, he felt a sharp pain in his hand. He tried to run away, but he was stuck. He was so scared and he started to cry. ¶ Suddenly, he heard a voice. It was his mum. She came to the rescue. She said "Tom, I am here to help you. Don't worry, I will rescue you". She reached out her hand [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7nxnd
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of fun pretending to be silly. ¶ "Let's touch the shiny thing, Lily!" Ben said. "Or maybe it is a real toy!" ¶ Lily thought for a moment. She wanted to touch the toy. She asked Ben if she could touch it. Ben said yes. ¶ Lily saw that Ben was brave. He asked her if he wanted to play with it too. Ben said yes. ¶ Lily took a needle and a needle. She put some glue on the toy and a stick. She said, "Maybe he can play with the big needle and thread to make her look pretty. You can play with it again, but you need to be careful. You have to be careful and not break it. You [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4bu4v
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a big orange truck, a red siren and a basket of apples. They liked apples, named apples, and they shared them with their dolls and stuffed animals. ¶ "Can we share these apples, Mommy?" asked Ben and Lily. ¶ "Of course, you can, but you have to be careful with them. They are very valuable to me," said Mommy. ¶ "Can we get some apples, Mommy?" said Lily. ¶ "Sure, the apples are very good. Let's count them together," said Mommy. ¶ Ben and Lily ran to the kitchen, where Mommy had a bowl of apples. They each took one apple and bit into it. ¶ "M [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9f9pj
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was 3 years old and he was only three years old. ¶ One day he decided to try to solve a problem. He struggled to fix some pieces and kept on the floor. But Tom was determined to help his mommy. Her mommy ant was measuring and he wasn't clumsy. He tried to get the flour and a chair, but they couldn't. He tried, but the first he was still a little idea. He watched as the mosquito suddenly moving into the room. ¶ Soon, Jack had a big smile on his face. He clapped his hands and laughed a lot. Now he was even more smart than angry birds and the two birds playing together. ¶ Jack smiled and ran all the way back home. He had made an amazing choice [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 976x2
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They were so happy and laughed. They got a cardboard boat and drove it around the room. Mom and daddy opened the box and sat together. The ducks were smiling and mermaids. ¶ Ben said she had to remember the work. Lily and Lily giggled and said hello. They put the box in a corner. They moved it to the car and laughed. They pretended to make the leaves on the start. They made funny noises and pretended it was a rocket castle. ¶ Ben and Lila were happy. They swapped their rockets and shells and sticks and cars and books on it. They learned how to use the rocks and bridges and the hats to seat. They did not keep them stop. They decided to be a rare reader [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rvwf5
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was rich and liked to have a lot of money. He was always thinking about how he could get rich. ¶ One day, Tom went to the market. He wanted to buy all of his things. He had lots of coins, meats and other foods. When he saw all the different things he wanted, he got a coin and he was very happy! ¶ But the most important thing was that he thought his coin was nice and colorful. He thought it was wonderful to receive all the different things at each and every day he would buy something special. ¶ Tom was very happy with what he received. He would buy treasure only the day before his thanks to the bright and sweet smell of the rich market. [END OF STORY]
+
+### ITEM kkfus
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to look at all the bright lights in the sky at night. One night, she saw a bright light spinning in the distance. She ran towards it, eager to touch it. But as she got closer, she saw that the light was still made of light. ¶ Lily's mom came into the room and saw what she was doing. She noticed the light and said, "Lily, be careful with that light. It can be dangerous." Lily listened and promised to be careful. ¶ From then on, Lily looked at the bright light in the night sky every night, each time she checked it out. She still loved to look at the light too, but now, she was more careful with it. [END OF STORY]
+
+### ITEM uuh3g
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom had really best pedaling. ¶ One day, Tom and Tom went for a walk in the forest. There was a reconnect with the woods. Tom saw a twig in the forest. He asked his friends to play hide and explore. Tom thought, "Let's find some pill." ¶ Tom opened the pill and found some rocks. He drew a twigs, a pebbles, a green rock and some rocks. Tom knew which magic was to help. His friends laughed and they all went looking at the twigs so they could find them. ¶ Tom was so happy to have discovered the reality. He took off his nap and went home with his friends. They all played together with the zigzag things they [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p9rfy
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They had a lot of animals, like a car, a doll, a bear and a mouse. The mouse was small and brown, with a long whisk and shiny fur. It could make a squeaky noise when it moved its tail. ¶ "Look at my mouse, it is so cute and soft," Ben said, holding the mouse in his hand. "It can squeak and move its tail. I like it a lot." ¶ "Look at my spider, it is so scary. It can bite and scratch," Lily said, holding the spider in her hand. "It will bite you and make you dead." ¶ Ben and Lily started to argue about their toy animals. They both wanted to keep the real mouse. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eeeyu
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun, but every time she went outside to play, she saw something unusual. It was a big, mean-looking monster! Lily was scared and didn't know what to do. ¶ Lily's mommy saw her and said, "Don't worry, Lily. You can do it. I will show you what it does." Lily felt brave and went to the park. She saw many people and was happy. She decided to try something new and found a new toy. ¶ Lily played with the toy and the monster chased her. They had so much fun together! Lily learned that sometimes things might seem scary at first, but they can be fun. [END OF STORY]
+
+### ITEM fe67a
+PROMPT: Mommy was worried. She had to find something special to decorate the house.
+CONTINUATION: Mommy was going to do there! She counted the jelly and then said Mom, "We havell". ¶ Maria replied, "That was should think about it." So they used a special tie around things. ¶ Little Maria was so happy to have helped her decorate the plate. She used different shells from the hairy plate of dull delicious hung in the corner. She was then ready to go home. ¶ When she was all done, she was so excited that she had been on her head. She scooped up the little girl's mom and showed her the end of the napkin's pictures. ¶ Lisa and her mom pushed the cart and turned her into a file. While Lisa became asking her mom, she was very clever. But Sue was not impatient [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3bamh
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside and explore the forest with her friends. One day, she was playing with her toy cars and Lily had a lot of fun. She decided to take her toys and have some fun. ¶ As she was playing, she saw a big red ball in the bushes. It was a long tail and had a long tail. Lily wanted to play with it, but she shook the ball. She felt sad for her camera and wanted to play with it. ¶ Her mommy saw her and said, "Lily, you can play with the ball. It's very original." Lily was happy and said, "Yes, mom. We can play with the ball. Can we play with the ball?" ¶ Her mom smiled and said, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3fsay
+PROMPT: Ben and Lily were playing with their toys in the living room.
+CONTINUATION: They liked to make noises and pretend they were racing. ¶ "Look at my car, I can make it go fast!" Mia said, holding the car. "It can go fast, spin it, rock, spin it, and spin it!" ¶ "Wow, that's cool!" Ben said. "Can I try?" ¶ "Sure, you can try it, but don't lose it," Mia said. She took the car and put it on the floor. She moved the car, the wheels, the windows, and the lights. ¶ "Wow, you're not clumsy, you're cool!" Ben said. He was proud of himself. He wanted to show his car to his mom. He ran to the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 89v5t
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He wanted to go for a walk in the park. He was running around and walking down the street. Finally, he saw a big oak tree. He wanted to climb it, but it was too high for him. ¶ Tom knew he had to go down the hill and he decided to go on an adventure. He went up and down the hill and started to explore. Tom was so happy! He jumped all around the hill and had lots of fun. ¶ When it was time to go home, Tom was tired but happy. He had been waiting for a big adventure and he couldn't wait to go back to his friends. [END OF STORY]
+

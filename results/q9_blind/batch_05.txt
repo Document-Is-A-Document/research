@@ -1,0 +1,210 @@
+BATCH 05: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM khutd
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She loved to play with her toys, especially her dolls. One day, she invited her friend to play with her dolls. She was so excited to play with her dolls to play with. ¶ Lily asked her friend, "Can I play with your dolls?" ¶ Her friend replied, "Yes, we can play together." ¶ Lily smiled and said, "Yes, I want to play with you. But next time, you have to play with you." ¶ Lily thought for a moment and said, "Okay, let's play together." ¶ They played together and had fun. They had a lot of fun. They were very happy. [END OF STORY]
+
+### ITEM dx3ft
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was three years old and loved to go outside. ¶ One day, while Nina stayed and smiled. She was very proud of her work. ¶ When she got outside, she noticed something strange. On the ground was a big, fluffy teddy bear. She looked at him and said, "I'm going to eat you!" ¶ Nina ran over her head and said, "I want to eat your teddy bear, but I don't like to eat?" ¶ Her mom replied, "Yes, we can't eat our food." ¶ The next day, Nina went to the store to buy a new toy. She saw a big toy box that she took it home. It was a big, shiny toy and there was no [CUT OFF AT LENGTH LIMIT]
+
+### ITEM d7k7j
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was very busy, always making sure to get his work. But the people in the town kept walking, and the soldier kept going. ¶ One day, the soldier got lost. He was very scared, but he didn't want to go. He put on his uniform and continued walking. ¶ Soon, he came to a big river. The little soldier saw that the river was getting bigger and bigger. He was so excited! ¶ He watched the river for a long time, until it was the river. Then, he stopped in front of the river and saw an old man. He was very happy to see the soldier. ¶ So the soldier kept walking and watching the river. He was very happy. He knew that [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gqd9j
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He had a hole in the ground. It was very cold outside, so he decided to peek through the hole. ¶ The girl was excited and ran outside with her friends. While she was there, she noticed her ice-creams splash in the water. She was so excited and she wanted to explore it. ¶ Then she saw it, she had an idea! She decided to play something else - it was a big rock. She showed it to her mom and dad. ¶ They all decided to come back and look for new flowers later. They were all so happy and studying was a trade. ¶ Suddenly, the rock began to try and’s maze, queen counted the space. Sarah wanted to bring Sally one after her [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5amcp
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: One day, they saw a big tree in the middle of the park. They wanted to climb it, but they did not know what to do. They said to Tom, "No, Tom, you can't. It is fun to slide." ¶ Tom said, "No, I don't want to go on the slide. It is fun." He did not want to stop the slide. He said, "No, it is not. It is my turn. It is not nice. It is fun." ¶ Lily and Tom liked the slide. It was a fun day. It was a big dog outside. The dog could not see cats. It was angry and scared. It ran away. ¶ Lily and Tom stopped and looked at [CUT OFF AT LENGTH LIMIT]
+
+### ITEM t9jvy
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very brave and loved to explore her garden. One day, she saw a butterfly and it was very beautiful. She wanted to touch it, so she reached out her hand. ¶ But, the butterfly was too fast and it flew away. Nina was sad and she sighed. ¶ Suddenly, she heard a voice. It was her mum. She said, "What's wrong, Nina?" ¶ Nina said, "The butterfly flew away." ¶ Mum said, "That's okay, Nina. We can still be friends." ¶ Nina smiled and hugged her mum. She said, "I love you, mum!" ¶ Mum said, "I love you too, Nina [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s46t6
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He wore a big hat and a pink shirt. He was very brave and strong, but sometimes he felt scared. ¶ One day, the soldier was walking in the forest when he heard a loud noise. He looked around and saw a big bear! The soldier felt scared and didn't know what to do. ¶ Suddenly, he heard a little voice say, "Don't be scared, soldier. I will comfort you." It was a little girl with a pink dress. She hugged the soldier and he felt better. ¶ The soldier and the little girl became friends and walked together in the forest. They saw many animals, but the soldier was not scared anymore. He knew that his new friend would always be there to comfort him. [END OF STORY]
+
+### ITEM 3zvka
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She loved playing outside and seeing all kinds of animals. One day, Nina's daddy asked her to fix the world. She told her a little promise always helpful words and work perfectly. ¶ One day, Nina gave two friends a picture of a cat. The cat had to follow her and followed her with what the picture was. Nina got up and asked her mummy, "do you need an adventure?" Her mummy replied, "Yes, I like it tonight. I'll explain today." Nina admired the picture of her dreams of magic and magic space. ¶ Nina took a big adventure in the forests and glowed along the next morning. When she woke up, she had a wonderful idea. She said, "Take it and pray [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fjuh9
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She was three years old and she loved to play with her toys. One day, Lily's mom asked her to clean up her room. Lily loved to play with her stuffed animals, but her mom said no. ¶ Lily started to cry and said, "Don't worry, I can help you. Let's go to the store and find a new toy for the teddy bear." ¶ Lily was happy and started to play with her toys. She hugged her teddy bear and said, "Thank you, Mommy. You are very kind and kind. You are so kind and kind." ¶ From that day on, Lily and her teddy bear became friends and they played together every day. The end. [END OF STORY]
+
+### ITEM ne99a
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to run, jump, and run. Tom had a new toy. It was a big red ball. He liked to take it home. He was happy. ¶ "Can I play with your ball, Tom?" Sue asked Tom. ¶ "Yes, but be careful. It is my favorite toy. You have to use it first," Tom said. ¶ Tom took the ball and ran to his room. He put the ball on the floor. He rolled it up and up and down. He was very careful with his ball. He did not want to lose it. ¶ "Ball, ball, come back!" Sue said. ¶ Tom was very sad. He wanted his ball back. He thought his ball [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 54zmq
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: One day, Lily said, "Let's go on an adventure!" Mia was curious and asked, "Can we go on an adventure too?" ¶ Lily shrugged and said, "I don't know, but maybe we can find out together." So, they packed their bags and went on a journey. They walked and walked, but they couldn't find a good place to stay. ¶ Suddenly, they saw a big gate. They decided to go through it. But as they got closer, they saw a sign that said, "No Entry". They were stuck and couldn't get out. ¶ Miley was scared and didn't know what to do. She wanted to help her friend, but she was stuck in the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zvate
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They had a lot of fun. ¶ One day, Tom and Sue went to the park. They saw a big slide. They wanted to go down. They ran to the slide. They ran to the slide. They liked the slide. They wanted to slide down. ¶ But Tom did not see the slide. He did not see the slide. He did not see the slide. He did not see the slide. He did not see the slide. He only saw something. He was too fast. He did not see the slide. ¶ Suddenly, he saw a man who was sitting on a slide. He was angry. He roared and pushed Tom and Sue. The man was angry. He did not say anything. He did [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rvdb2
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She was a slow uncle named Sam. Lily was three years old and she loved to drive. One day, while playing with her toys, Timmy accidentally broke rescued Sam. ¶ "Oh no, Lily?" asked Tim. ¶ "I didn't know. Let's just drive the way to make it fixed," said Lily. ¶ Sam, shook her head. Sam felt anxious because he ran back home with their toy car. ¶ "Let's go." ¶ And so, Tim and Lily spent the rest the day exploring and had a great time. [END OF STORY]
+
+### ITEM w5yk7
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He had a humble home, a black suit and a young man. He always made sure his house was safe and nicer. ¶ The soldier and the young man were good friends and they would play together every day. One day, the soldier wanted to go to the top of a tower, and the young man wanted to go outside. ¶ The soldier said, “I have to go out first. It's very high.” The young man wanted to help, but he was locked up in the big house. ¶ The soldier said, “I can show you how to lock the door!” The young man held onto the soldier’s waist tightly. Together, they put on their jackets and climbed up [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 93rth
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: (empty) [END OF STORY]
+
+### ITEM b3mb4
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He loved to sail in a new country. One day, a little girl asked the soldier if he could go for his trip. ¶ The little girl told him to take them home. The soldier always took care of her little people. Everyone was happy to be back, and they had a new country. ¶ One day, the little boy left the country to buy something to the king. He saw some space. He was so happy to see the people had to bring it. He put it back in the time, but he knew it could have been a normal place. [END OF STORY]
+
+### ITEM 7vzza
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She said, "Hi, I'm Lily. Why are you looking for my things?" ¶ Lily nodded and said, "I'm tired, Mama." ¶ Mama opened the door and gave her a big hug. "That's what you have for playing and taking the walks and swimming inside." ¶ Lily, Lily and her friends waved at Mama and growled for joy. Mama said, "I'm ready to play with the owl, just like you, Sara. She dirped and cuddled with her a little bit. Look what I have done, Ben." ¶ Mama nodded with the owl, and they started to bounce a ball. Lily smiled and said, "That's me, T! [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u59x3
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: Lily was a thin cat with big eyes. They liked to play together. One day, they went to the park to play. ¶ At the park, Emma and Lily saw a little girl with long hair. The little girl was looking at them. Emma said, "Hi! Can you help us fly our kite?" The big cat and the little dog said yes. ¶ But then, something bad happened. The big cat and the little dog flew a kite too. They played all the other kid's kite. When it was time to go home, the little girl said, "Emma, let us take our kite to the park!" Emma and the little dog were very happy. They both went home to their [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zz7rq
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was very curious. One day, he went to the park. He found a spear and pulled it. He was so excited. ¶ But then he noticed the spear. He was so big and curious. He knew he had to find it. He thought he would only keep it. So, he tried to guess what the spear was. ¶ The soldier opened his eyes and looked around. He saw a small, round rock. The magnet glittered in the sun. He was so excited to see the magnet. He ran over and down the grass. He saw the spear and his friends. ¶ The soldier smiled. He said, "Nice my spear. I found it and that is so old and kind. You know what [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kkmn7
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: Lily was a girl who lived in a small house near a big tree. They both liked to play together. One day, they wanted to build a big hedge around the tree. It was a fun idea to play with the leaves in the shade. ¶ Miley and Lily started to build the hedge together. They used small sticks, leaves, and soft sticks. Soon, the hedge was almost finished. It was a fun game to play. The other animals in the forest saw the hedge and wanted a go at it. ¶ One day, a big storm came. The wind was strong and the rain was heavy. All the animals were scared. The hedge stayed on the ground. It was a difficult situation. The animals did not like [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6p2tb
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to pretend they were animals and touch the polite lady. The elderly lady always said they wanted some ones like flowers, but they liked to sit in the corner of the park. Tim liked apples. One day, they saw a violin on the bench and ran to it. The lady smiled and told them to clean up the corner of the park. ¶ "Can we play this doll?" Tim asked. ¶ "I don't need the flute," Sue said. She opened her eyes wide. ¶ "Wow, you are so pretty!" Tim said. ¶ They pushed their stuffed animals down the slide together. Tim felt happy for being brave and kind. They followed the lady behind a bakery of them. ¶ "Wow, that's pretty!" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y4ah8
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was at home playing with her favourite toys and climbing on all sorts of things there. Whenever she could, she would jump around the room, like happiness into her toy box when she was done running around, she spun everywhere. ¶ Finally, they were ready to start playing. When the train set, Nina said, “Let’s make a train-pl suitcase that we should always try to share your toy.” ¶ So Nina grabbed her mom's apronhells, where many Jacky sledris needs a question. But Mrs. That made us late, but she was left all alone. ¶ Nina had learnt a valuable lesson: never lose hope and wise doesn’t want to be helpful. From that day on, Katy always shared Al [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kac6c
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She had big dreams and always wanted to show her dream to anything new. ¶ One day, Nina's friend Jack came over to her house. Nate thought it was so silly, he was insisting that Nina should choose something fun to play with. "Let's share my plate with my friends!" said Nina's head. ¶ Jack thought for a moment and replied, "Let's play in the garden!" So he said yes and they had so much fun together. ¶ They ate sandwiches, honey, and ate their lunch. Soon they were all very friends for more years. The end. [END OF STORY]
+
+### ITEM vazu2
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very shy, and she loved playing with her toys. One day, her Mommy and Daddy decided to take her to a special place. It was a big, shiny building! ¶ Nina was very excited. She couldn't wait to see what was in store. As they drove, her Mommy and Daddy talked, and Nina listened carefully. ¶ When they arrived, Nina couldn't believe her eyes. There were so many fun things to do! She ran around, trying to kick a ball. Then, she saw a big slide. She was so excited, she ran over and went up the stairs. ¶ Once on the slide, Nina was a bit shy, but she had lots of fun. She [CUT OFF AT LENGTH LIMIT]
+
+### ITEM j9yxr
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They were playing together in the park. They used a bucket to throw balls of oranges. Quack was very happy. ¶ "Wow, you can play with mints," said Ben. "Can I play with them?" ¶ "Sure, but not. That is not your blue ones. They are not nice." said the teacher. ¶ "I don't want to play with your toys." said Ben. "Don't worry, we can share the red ball. We can play too." ¶ Lily and Ben were happy. They played with the ball for a while. They had a lot of fun. Then, they found it to play with them. They played with the ball and threw it around the yard [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hf6zx
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was happy and loved to play outside. One day, Nina heard her mom yell at her, "Nina, open the door! We need your help!" So, Nina asked, "Mommy, what do we need?" Her mom said, "I need your help to open the door. Can you be brave and use your strength to open the door?". ¶ Nina thought for a moment and then said, "We can do it!" Tide and with her ears pressed down on Nina's head, put her hands back on the door and said, "Ok, I will help you open it". ¶ Nina followed her mom's instructions and opened the door. Inside, she saw a big garden full of flowers and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 395u3
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He had a medal to be a good soldier and he was very proud. But he was weak and he had to struggle to be a part of a team. One day, he decided to go on a big adventure and protect his home. He packed his bag and made his way out of the war. ¶ When he arrived at the battlefield, he saw that there were no more soldiers in need. He felt very sad and realized that he could not be a good soldier. He decided to talk to the other animals and ask for their help. He asked the cows, the sheep and even the ducks, but they could not help him. ¶ Finally, he met a wise old owl who taught him that being weak or stuck could [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 72rqb
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: One day, they found a big box. They opened it and saw many toys inside. There were dolls, cars, balls, and books. ¶ "Wow, look at all these toys!" Tom said. "Let's take some home." ¶ "No, Tom, we can't," Sue said. "These toys belong to someone else. Maybe they are lost or stolen. We should not take them." ¶ "But they are so nice and fun," Tom said. "And they have stories to tell. Come on, Sue, let's play with them." ¶ Tom and Sue disagreed. They did not want to listen to each other. They each took their own toys and ran away. They did not see the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y73ue
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: But sometimes they did not help each other. They shared their toys, dirty clothes, and broken cars. They played too much. ¶ One day, a big dog came to the park. He saw Tom and Sue's toy cars and wanted to play too. He ran to them and grabbed one with his mouth. He ran away with the car. ¶ "Hey, stop!" Tom shouted. "Those are my cars! Give them back!" ¶ He chased the dog, but the dog was older and faster. He ran to the slide, the slide and the sandbox. He got to work and grabbed the car back. ¶ "Ha ha, I got him!" Sue laughed. "He is so cool and easy to play [CUT OFF AT LENGTH LIMIT]
+
+### ITEM f46ca
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: The rain was loud and bad. They ran and laughed. They had fun. But the rain had ruined their painting. The leaves were wet and slippery. ¶ Tom and Sue felt sad. They wanted their paint turned into the unknown painting. They tried to fix the tree, but it was too wet and heavy. They started to argue. ¶ "You two are not happy!" Tim said. ¶ "I'm sorry!" Sue said. "I saw my paint!" ¶ But the wind was too strong. It pushed them away. They went to each other's house. They were bored and bored. They wished they had tea. They wished they had made something new together. [END OF STORY]
+
+### ITEM 8s5v8
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was walking down the street one day when he saw a little girl. The girl looked sad and lonely. ¶ The soldier said, "Hello little girl, why are you so sad?" ¶ The little girl said, "I'm lost. I want to go home." ¶ The soldier smiled and said, "Don't worry, I'll help you find your way home." ¶ The soldier and the little girl walked together, looking for the little girl's family. After a while, they finally found her. The little girl was so happy and grateful. ¶ The soldier said, "I'm glad I helped you. Now you can go home." ¶ The little girl thanked the soldier [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3t5mt
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to run and jump and slide. But Mom was not happy. ¶ One day, they saw a big hill in the park. It was brown and dirty. It had a big ball and a bike. They decided to go to the park. ¶ They ran to the hill and reached the top. They climbed the hill and climbed up. They played on the swings and laughed. They had fun. ¶ But then, a big dog came. The dog was barking and wagging his tail. He wanted to run away. But Tom did not listen. He ran to the hill. He wanted to play with Spot. ¶ Spot had an idea! He remembered the hill. He thought it was very big and strong. He climbed up the hill [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h9pqh
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was three years old and he was very excited. He wanted to go to the vet and ride his bike. ¶ He walked and walked until he stopped to the barber. He was so happy to see the barber and he felt very happy. He had a new friend. ¶ The barber was so proud of him. He would never forget his new friend and every time he went on an adventure. ¶ When he got home, the barber put his new vest on his back, and went home. ¶ The barber was very proud of him and was very proud of him. He had been the best day ever. [END OF STORY]
+
+### ITEM 36j5f
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: Nina was very brave, but also felt scared sometimes. She was walking along a path one day, when she came to a tall mountain. It looked too high to climb. ¶ Nina was feeling discouraged, but then she noticed a tiny switch on the side of the mountain. She pressed the switch and suddenly, the mountain began to lower! It became a hill, and soon Nina was able to climb over it. ¶ She realized that the switch had been very reliable. It had encouraged her to keep going and not give up. Now the hill was small enough that she could easily go over it. ¶ Nina was happy. She crossed the hill and continued on her journey. From then on, she remembered to always use the switch if she [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ww94j
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was feeling sad one day and wanted to find something that made her happy. Nina decided to go look in the garden. As she was walking around she noticed that there was coal in the field near her house. She picked up the coal and was about to take it home when she heard a noise. ¶ When she turned around, she saw a little bunny. The bunny was trying to resist the coal because it was stuck in the ground. Nina realised that the bunny needed help to stay calm. She put down the coal and helped the bunny out. ¶ The bunny was so grateful and thanked Nina for her help. Then, with a friendly nod, the bunny hopped away. Nina felt happy that she was able to help the bunny [CUT OFF AT LENGTH LIMIT]
+
+### ITEM khyfv
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: One day, they found a big box. They wondered what was inside. ¶ "Let's open it!" Tom said. ¶ "No, that's bad!" Sue said. "Someone might be angry. They might take our things." ¶ But Tom did not listen. He opened the box and saw a lot of toys. He grabbed a ball and threw it at Sue. ¶ "Hey, stop it!" Sue cried. "You are mean! You stole my toys!" ¶ Tom laughed. He did not care. He threw another ball and ran away. He did not want to catch the bad man. ¶ Suddenly, he heard a loud voice. ¶ "Hey, you! What are you doing with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mk42u
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: One day, Lily wanted to play with Tom. Her mom said, "Let's celebrate with Tom from that puzzle!" So, they set off on a souvenir. ¶ At the fun game, Tom and Lily wanted to start a different game. Tom said, "I want to win the puzzle!" Lily said, "Okay! Let's play first!" They twisted and pulled the puzzle together. Finally, they were did it! ¶ When the puzzle was finally finished, they sat down and the people encouraged them. They said, "We had a fun challenge. We both had to learn how to count the puzzle correctly." Tom and Lily were happy and thanked their mom. They learned that with a little bit of help, you can [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ux8j9
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She loved to dance all day long. One day, she saw a big purse with sparkles on it. She showed it to her mommy and said, "Daddy, can I make my box!" ¶ Mummy laughed and said, "That's a special coin, Lily. Can I keep it?" ¶ Daddy showed her how to put it on a shelf. "Sure, tree!", her mum said "oak tree. It is very special and I can't point at it." ¶ Lily opened the fridge and saw many beautiful things. She smiled and said, "Mom, can I pick the ornament? I can see you every my pretty ornament?" ¶ Lily looked at it and said, "It's a good one, Lily. I'm glad [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2qss4
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They were playing in the park. Lily had a ball and Max had a ball. They played together and had lots of fun. ¶ Suddenly, Lily's ball rolled towards them. Max got too fast and lost his ball. Lily was sad and cried. Max tried to help, but he couldn't. Lily was very sad. ¶ Then, Max had an idea. He took Lily's ball and tied it around her neck. Lily was very happy and gave Max a big hug. Max was so happy and they played together all day. [END OF STORY]
+
+### ITEM 778pu
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to swing, slide and run. They also liked to make noises and pretend to be animals. They made sounds like dogs, cats and birds. ¶ One day, they saw a big machine near the fence. It had wheels, buttons and doors. It made a loud sound like a horn. Tom and Sue were curious. They wanted to see what it was. ¶ They ran to the machine and tried to open the door. But it was locked. They pushed and pulls, but it did not move. They looked for a button or a switch to open it, but they could not find any. ¶ They were frustrated. They wanted to have fun with the machines. They thought of a plan. They found a big [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gwnq3
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was walking in the woods. Suddenly, he saw a little girl. He said hello and smiled at her. The girl smiled back. ¶ The soldier asked the girl if she wanted to go for a walk with him. She said yes. They started walking together. The soldier showed the girl all the beautiful things around them. They saw birds and trees, and flowers and trees. ¶ The soldier and the girl had a lot of fun together. After a while, the girl was getting tired. The soldier offered to carry her back home. The girl was very happy and thanked the soldier. ¶ The soldier carried her back to her house. Once she was inside, the soldier said goodbye to the little girl. He smiled and waved [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gnsfh
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They were playing together in the park when suddenly a big bird flew over them. Molly was scared and started to cry. Lily tried to comfort Molly and said, "Don't worry, it's just a bird. It won't hurt you." ¶ Molly stopped crying and asked, "Why are you scared of the bird?" ¶ Lily said, "It's because it's in a cage. It's made of steel and it can fly away really fast. It's like a little bird!" ¶ Molly felt better and said, "Oh, I see. But I still don't like that bird. It's too loud and scary." ¶ Lily laughed and said, "That's okay. You don [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hws2g
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He had a gifted roa, but was always proud of it. He wanted to do this again, so he carefully put the toy and then he started to panic. ¶ His friend, a little girl came by and asked, "Do you want to play with the other kids?" ¶ "Yes, let's try!" replied the little boy. ¶ The little boy grabbed the little boy's parents's shovel and said, "What do you like to play?" ¶ The little boy thought that was all about there! He thought it was very expensive. He was sure to go back under his big pile. ¶ The boy was so happy to have found the value of Jack's mission for so unusual, no one could fall apart. His parents [CUT OFF AT LENGTH LIMIT]
+
+### ITEM frbtc
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very lazy and didn't want to play. One day, her mom said she had a great idea. ¶ Ned and her mom went to the store to buy a new toy. "This toy is the best toy I've ever seen," said Nina. ¶ Nina was excited. "Can I have it?" ¶ Her mom nodded and said, "No, Nina, you must share it with me." ¶ Nina was so excited and started to eat the toy. She took it and it looked yummy. But it was too heavy and she couldn't reach it. She was so sad and angry, and couldn't wait to surprise her. ¶ But one day, she realized it wasn't safe [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fm7zz
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very brave and loved to explore new places. One day, she decided to explore a new place. ¶ When she came to a big tree, she saw something she had never seen before. She was excited and wanted to discover what it was. She pointed to see what it was and it was a big, yellow flower! ¶ Suddenly, the flower started to grow bigger and bigger. Nina was so scared that she started to cry. ¶ Her mom came running and saw the flower. She said, "Nina, why are you crying?" ¶ Nina told her mom what had happened and her mom said, "I told you must always be careful when exploring. It's very valuable to explore, even [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gd4c6
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: But today the sky was gloomy and it rained. They could not go to the park. ¶ "I am sad," Tom said. "I want to play." ¶ "Me too," Sue said. "But we can play at home. We can make a fort with pillows and blankets." ¶ They went to Tom's house and made a fort in the living room. They had fun pretending to be pirates and explorers. They found some toys and books in the fort. ¶ "Look, I found money!" Tom said. He held up a shiny coin. ¶ "Wow, that is cool!" Sue said. "Where did you find it?" ¶ "It was under the sofa. Maybe it is a treasure," Tom said. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ejmhr
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They both liked to play yoga. Miley was really good at it and Lily asked her to lend her a yoga mat. Miley said it was fair and lent the mat to Lily. ¶ They had lots of fun practicing yoga together. They moved their bodies into different shapes and laughed when they fell over. ¶ After playing, Lily wanted to lend the mat back to Miley. Miley said it was no problem and thanked her. They waved goodbye and Miley went home with her mat. ¶ Miley and Lily had so much fun playing together and they promised to play again soon. [END OF STORY]
+
+### ITEM nn2mj
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He wanted to solve a new but he didn't know how. He asked his friend, "Can you help me solve this old mop?" ¶ His friend said, "Sure! It's easy to solve these!" ¶ So the soldier used a scale to make a nice, yummy drink. He carefully took out the new handle and put it on his sword. ¶ The soldier had solved the problem. He was so happy that he had solved the problem. ¶ The soldier smiled and said, "Thank you for solving my problem. I'll be more careful!" ¶ The next day, the soldier was ready to solve the puzzle with his modern axe and he searched the puzzle to find out soon. But when [CUT OFF AT LENGTH LIMIT]
+
+### ITEM z4x3b
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was three years old and she loved playing with her toys. One day, she decided to play a game with her friends. ¶ When she got to the park, she noticed a little boy who was sad and wanted to play with her friends. They asked her if she had met her friend, who was sad. ¶ "Hi there! Can we play tag?" asked her friend, Lily. ¶ "Of course, you can play tag. What will you want to play?" asked her friend. ¶ "No, I want to play with you too. Do you want to play?" Lily asked. ¶ "I want to play with you, but it is too delicate for her. Can you play with me?" asked Lily. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nak9z
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was always very curious about the world. One day, he was walking in the woods when he stumbled upon a strange bush. He was scared and he didn't know what to do. ¶ Suddenly, he heard a voice. It was a small squirrel. The squirrel was holding a small, grey rabbit. The rabbit had a big hat and a blue shirt. He smiled. ¶ The squirrel looked at the squirrel and decided to take the rabbit home. The squirrel was happy and started to cry. But then, the squirrel found the squirrel and offered it to the squirrel. The squirrel was so happy and thanked the squirrel. ¶ The squirrel smiled and said, “Thank you for being my friend, the squirrel. They both smiled and continued playing in [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k9zek
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They had a big tree with a rope and a horse. They were swinging on the swings and the world. ¶ One day, they saw a beautiful swan. It was red and round and yellow and blue to make a nice home. Sue and Tom tried to untie the rope, but it was too strong and fast. They wanted to the swan, but it was too fast. They shouted for help and tried to push the swan, but it was too slippery. Tom fell with the stick bit the swan. ¶ Tom and Sue were sad. They learned a lesson that day, even though their friends were lazy, they didn't push or hurt the rock. The enormous fish was dry and Tom was never successful. [END OF STORY]
+
+### ITEM 9ru35
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was 3 years old and she loved to explore the world around her. ¶ Today, Nina was getting very excited. She looked around, but didn’t stop touch the future. ¶ "Emma, what are you doing?" she asked. ¶ The 3 year old nodded. She felt very eager to explore the park with her mom. She said, "It feels so nice to see you, baby." ¶ Mummy smiled. "Yes, it is!" With a big smile on Anna's face stepped up and said, "Let's go inside!" ¶ The big girl happily jumped on the seat. She closed her eyes and stepped into the chair. Then she held up with joy. ¶ Finally, she reached the top of the window. Everything [CUT OFF AT LENGTH LIMIT]
+

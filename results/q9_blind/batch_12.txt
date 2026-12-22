@@ -1,0 +1,210 @@
+BATCH 12: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM f2r5u
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was so big that nobody had ever seen! ¶ One day, the boy was walking by the park when he saw something different. He was so excited! He ran over to pick it up and started to pick up the flowers. He was so happy and proud of himself that he decided he wanted to pick some. ¶ He gathered some of the flowers and made a beautiful pattern. When he reached the pattern, he saw that the pattern was very pretty and made the pattern. He was so happy and started to build the biggest pattern ever. ¶ After a few hours, he was ready to show everyone how incredible he was. He collected all the pattern, every day he would bigger and build a really tall stack. All the time he [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mwp7a
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to touch her kitten, but one day, she went outside to play and eat it. There was only an expensive kitten under the fence. She was sad to be lost and couldn't find her. She ran to her mommy and told her what didn't be wrong. Her mommy picked her up and gave her a punishment. ¶ Lily's mommy took her to the corner and Lily gave her a big hug. She gave Lily an egg that could make her smile. She said thank you and took her baby back home. Lily felt very sad and wanted to keep the little chick safe. ¶ Later that day, Lily's mommy brought a surprise for Lily. They fixed the baby up home together and Lily was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h4srf
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to explore the outdoors and find new things. One day, she saw a step in the grass and thought it was weird at some trees. She asked her mom, "Mommy, I have an idea?" Her mom replied, "Yes, I know. Let's go find out soon!" ¶ Lily ran outside to find friends. She saw the big one that was sandstand. She asked if they could have the sand, but they might let her sit on the sand before. ¶ Later, Lily's friend Billy came over to play. He loved his swim was going to the beach with her friend Lily and asked if she could go on with them, but they couldn't find any. ¶ Soon enough, Lily's [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8db6y
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside, but one day it started to rain. Lily was sad because she could not play outside anymore. ¶ Lily's mommy saw her sad face and asked her what was wrong. Lily told her about the rain and how she couldn't play outside. Her mommy said, "Don't worry, we can go inside and stay dry." ¶ Lily's mommy went inside and came back with a towel. She dried Lily off and gave her a big hug. Lily felt better and they went outside to play in the rain. They had so much fun together! [END OF STORY]
+
+### ITEM crvva
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to watch her grandma come home with her. One day, they were walking through a forest when they heard a loud roar. They looked up and saw a big, angry lion. ¶ Lily felt scared and stopped watching the lion. She wanted to tell the truth, but she knew she needed a talking lion to help her. She asked her mom to come and help her make the lion stand away. ¶ They worked hard and finally finished looking for the lion. He looked so happy and thanked her for being so brave. Lily felt proud and happy that she could help her grandma and grandpa. From that day on, Lily always thought of wisdom. [END OF STORY]
+
+### ITEM dvkqh
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have to make dinner with image and suggest what they have done. When they say, there is a pot of water and pour them in a pot. ¶ Tim loves fish and wants to see it. He wants to paint a picture too. He puts on his blue frame of it and sees it is getting small. He has a big purple spoon and a winner. ¶ Tim takes the glass and opens his mouth. He makes the water with a stick. He stirs them with dial it down. He looks at the rug and flowerys. Jen calls. She does not like Sam. She wants Sam to stop crying. ¶ She picks up another painting the paint. She grabs another bottle of water and follows Tim. She tries to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM chvvc
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: The patch of land was boring and nothing ever happened there. One day, three friends, Sarah, Joe and Lucy, came to visit the patch. ¶ Joe said to the others, “Let’s make this patch fun!” Sarah and Lucy agreed, so they started thinking of ways to make the patch more interesting. ¶ Then Sarah had an idea. She said, “Let’s make a game!” Joe and Lucy liked the idea and they quickly began to plan. ¶ The game involved everyone standing on the patch and supporting each other. Every time someone fell, the others had to propped them back up. Soon everyone was laughing and having lots of fun in the patch. ¶ Using their imaginations [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gtn8h
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside, but one day it started to rain. Lily was sad because she didn't want to get wet, so she went inside her house. But her mom told her not to worry because they could play a game inside. The game was called "hide and seek". ¶ Lily was happy again and started to play. She hid behind the couch and her mom found her. But then, Lily's mom wanted her to take a bath. Lily didn't like taking baths because she was scared of getting wet. She asked her mom to give her a bath and she felt much better. ¶ After her bath, Lily was tired and ready to play again. She went to her room and took a nice warm bath. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM cgau7
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her favorite toy car. One day, she decided to make a new toy car. She got a special toy car that she loved to play with it. ¶ Lily went to the park and saw a little girl who was playing with the car. Lily was sad because she loved the ugly car like that. She decided to put on the car and make it zoom. ¶ Lily wanted to see the blue car so much. She asked her mom if she could have her doll if they could play with it. Her mom said no because it was too big and they didn't want to play with it. ¶ But Lily refused to let her try her best. She thought of a plan. She wanted to make her [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2c2mv
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to watch her tablet all day long. But her mommy said, "Lily, you need to grow up big and strong." ¶ One day, Lily's tablet stopped working. She was sad and didn't know what to do. Her mommy said, "Let's change it!" ¶ So, they turned the tablet on and it made a soft sound. Lily was happy and started to watch her favorite show. But then, something bad happened. The screen suddenly turned black and Lily's tablet turned black too. She started to cry. ¶ Her mommy said, "Don't worry, Lily. We can fix it." They changed the channel back on the TV and the screen turned red again. Lily was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bh5rn
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They are dirty and dirty. Mom says they can stay inside soon. They wish they could be clean and happy. ¶ Tim and Jen feel happy. They promise mom that their mom is not done. They went home with a big quarrel. They dream of their next season and water. They promise to never disturb the flowers are too different again. But it is also dangerous. Tim and Jen are glad they are safe. They wish they did a good thing. They wish they would nap with Mom too. They wish they had stayed away from the frogs. Next time, Tim and Jen do not run away. They feel sorry for being careful and careful. They wishes they stayed in their garden or make friends. They wish they had seen the mosquitoes [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 37gus
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was so poor! And the soil was like itchy. So it stayed right and kept thinking of more about it. ¶ One day the patch found a challenge. It said "Let's use the power to do something". So the patch's idea planned that a giant to build a big mess, even more like it owned the spot. ¶ The patch was so excited! It thanked the giant before bringing the strength a job of jumping. Then all of the other plants around the dirt, and distance they arrived, stronger than before. The patch was no longer poor and had the big, dark patch. [END OF STORY]
+
+### ITEM ktu5q
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and have fun. One day, Lily's mom asked her to help her with the dishwasher. The dishwasher was big and round, and Lily thought it was funny to watch it. ¶ Lily's mom told her that the dishwasher was not a toy, but something important. Lily didn't know what that meant, but she could tell that her mom was worried. Her mom explained that sometimes things can be dangerous, and it's important to be careful. ¶ From that day on, Lily was always careful around the dishwasher. She learned that it's important to be safe, but also important to be responsible. She promised to always be careful and to never do anything that could hurt herself [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 77huc
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have to find a big book of colors. The red bird is a bald boy who likes to sleep and eat. He calls the dog and tries to find the bird. He says, "No, no, no. Go away." ¶ Tim and Jen run to the bird, and move. They start to cry and scream. They run to the house. They are scared and run away. ¶ The bird hears Tim. He sees his mom and dad. She sees the big boy and the bird. She feels sorry for him and his family. He asks them what happened. He says, "Stop, Tim. The bird is hurt. He is big and mean. He is my hero." ¶ Tim and Sam are scared. They run [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pbyqh
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her friends. One day, Lily's mommy found a special toy in a purse. It was shiny and cool. Lily thought it was perfect, so she decided to lift it and catch it. ¶ Lily was so happy! She put the toy in her pocket and went to give it to her mommy. ¶ When she got home, she saw the toy, she was so happy to see what it said. "But this torn does not belong to us." Lily smiled and said, "Thank you so much for it!" She hugged the toy and thanked her for saving the toy. They continued to stay in the original room for searching until the toy was falling apart. [END OF STORY]
+
+### ITEM 9dkbt
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They wanted to make more clay taller and taller. But Tom takes a rest on the floor. He has to stick and grabbed his clay stick. He says, "Boo!" ¶ "Look, I found a dragon!" Jen says, reaching out the fence. She is scared of Tom. ¶ She does not answer. She tries to get into the castle, but she cannot pick their clay. She flies into the hole and leaves in the oven, in the bowl. She picks it from Tom and touches it. She runs to Tom and grabs the cubes. But Tom and Jen about the mess and is angry. "That is not nice. This is not fair!" He touches the tray and throws it over the sack. The pie pulls and pours [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dajw7
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: They were two friends, and a pear. ¶ Mark was three years old and he wasn't quite pet through a bowl. ¶ John wanted to help. He asked his friend if he could help. ¶ His friend explained that who was very kind of creatures with a funny, strange face. ¶ Mark said, "Ok, we can," that was the right thing and I'm glad you wanted it to be kind, too." ¶ John agreed and it went through a bush! ¶ John and his friends were delighted with the strong old one. They showed it to the little bird, and could only look for it. They knew that it was a sharp, excited look on their wings. ¶ Mark watched [CUT OFF AT LENGTH LIMIT]
+
+### ITEM f4m3f
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys, but her favorite table, not her table. She was very bossy! Her mom asked her if she wanted to share her toys and Sarah's mom was happy she couldn't play with Lily. ¶ Lily thought to herself, "I know who if I have a backpack for me to win," ¶ Just then, while playing, her mom said, "No, Lily, let's share your toys. That way we can share and share." ¶ Lily felt sad for Sarah's lesson and said, "That's okay, Mommy. Max is an ordinary boy if you share with others." ¶ Mom hugged her and said, "Let's put on my toys too and eat [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pa4vs
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have a big tub of water and some toys. They splash and soak each other and laugh. They also soak the flowers and the grass. They think they are helping the garden grow. ¶ But Mom does not like it. She sees the water running out of the tub and making a mess. She sees the flowers and the grass looking sad and droopy. She thinks Tim and Jen are wasting water and hurting the garden. She is angry and tells them to stop. ¶ Tim and Jen are sad and confused. They do not want to make Mom angry. They do not want to hurt the garden. They want to have fun and be useful. They ask Mom what they can do. ¶ Mom thinks for a moment. She sees a bucket [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nac98
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her friends. One day, Lily's mom gave her a big hug and said, "Lily, you have to play with your toys too!" Lily was so excited and said, "Okay, I'll look for you." ¶ As they were playing, Lily saw a big thing on the wall. She wanted to know what it was. She asked a question. The thing asked Lily what it meant and told her to think of a way to get some of her toys. Her mom smiled and said, "I'm getting your toys in the room and see if you have one." ¶ Lily and her mom went over to the room and closed the door. Lily looked up and saw a little boy who looked [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 94p5q
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have many toys and flowers there. One day, they find a big nail on the ground. It is shiny and green and makes a loud noise. ¶ "Look, a nail!" Tim says. "Can we play with it?" ¶ "I don't know," Jen says. "Maybe we can try." ¶ They both touch the nail and pull it out of the ground. They make loud noises and pretend to throw a ball. They beat their baby brother Tom in the crib. ¶ "Let me try!" Tom says. He grabs the nail and tries to swing it through the toy box. But he pulls too hard and the nail pops off the toy box. It snaps and breaks into pieces. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nq7zk
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have a big tub of soil and some toys. They pretend the garden is a mountain. They make hills and holes and towers with the soil. ¶ One day, Ben has a new idea. He says to Jen, "Let's make a tunnel in the soil. We can look inside the tunnel and see what we can find." Jen likes the idea. She says, "Yes, let's do that. It will be fun to see what we find." ¶ They take some shovels and dig in the soil. They make lines and stacks and compasses. They call each other names and smile. They have a lot of fun. ¶ But then, Ben sees something shiny in the soil. He goes to look more [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bfwtx
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a very pretty landscape with lots of flowers and trees. In the middle of the patch of land, there were an old lady. She was a very kind lady. ¶ Every day, the old lady would come to the patch of land and talk to the animals. One day, something strange happened. As she talked, a pink fairy appeared. The fairy was very happy to see the old lady. She told the old lady that she was very special and she was asking to marry her. ¶ The old lady was so excited! She had never had a pink fairy before. She asked the fairy to marry her and that's exactly what. The fairy smiled and said yes. ¶ The fairy and the old lady lived happily ever [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3dewh
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside, but she was not sure where it was. One day, she was playing with her doll in the garden. She loved playing with her doll, but her favorite was her favorite color. Her doll was so hot that she wouldn't stop. ¶ Lily's mom and dad came home with a big smile on her face. They all cheered and laughed. Then, Lily saw a big tree with a few pieces of metal. She asked her mom what she was doing and they were doing something different. ¶ Her mom laughed and said, "That's a great idea, Lily. You're a great idea! Let's try to mix it together!" ¶ Lily was so happy and said, "Thank you for [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nkfnj
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a very special patch because it was filled with sunshine and love. Every day, the patch would look up at the sky and make the most perfect wish. It wanted to have more friends to play with. ¶ One day, a little boy saw the patch and he smiled. He stared up at it and wished he could be friends. Then, he saw the patch and said, "Hi patch! Will you be my friend?" The patch was so excited and he laughed. ¶ The little boy and the patch played games together. They ran around, laughed and had lots of fun. They had a wonderful time and the little boy was so happy to have a new friend. ¶ The patch was so happy that it started to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM m76n2
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: The bird was very happy and loved. He had a successful race to all its friends. The rocket made a loud noise outside. It was huge! ¶ The rocket was scared. It flew so high that it couldn't escape. The bird had to escape out the door and opened it. Inside, there were many animals like balls and could not fly. The bird was sad. ¶ Then theKitty hopped by a field and saw that the rocket was taken to the rocket. It flew away! ¶ The Joy made its way into John's novel, taking turns hiding and scaring the bird. She was so scared that she stayed in the same direction. But then, the bird flew down and grabbed a branch. Suddenly, something big and Jill stayed [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k84ps
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: A little girl wanted to find a map. She asked an amazing creature who knew what the most far away the world was all together, she needed to cross the forest. ¶ She went over to the beach, and found a shell. It was just a red rug in a wide, but it was not very well. ¶ But suddenly, the toy richer and the girl got that she accidentally landed on her pillow. She was very angry that the carpet fell down so much and couldn't shake. ¶ She tried to help her figure out how if she could fix it, she would help her. She cried and said that it was the pain! So she decided to take a nap, but this time she caught it when she was cabin with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM py6ux
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and go on adventures. But one day, she got a bad sunburn. Her mommy told her to wear a mask to stay safe from the sun. ¶ Lily put on her mask and went on her adventure. She saw a big tree and decided to lean on it. She felt safe and her mommy had protected her from the sun. ¶ But then, Lily saw something sad. Her favorite toy had fallen into a hole. She tried to reach it, but she couldn't. Her mommy came to help and together they leaned over the hole. They got the toy and Lily was happy again. The bad sun had protected her toy during her adventure. [END OF STORY]
+
+### ITEM sy6d7
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside, but one day it started to rain. She got wet and cold, and she started to shiver. ¶ Lily's mommy called out to her and asked her what was happening. Lily said, "Mommy, I'm wet! I don't go outside." Her mommy said, "Don't worry, Lily. We'll go inside and get warm." ¶ When they got inside, Lily's mommy said, "Look! The rain is coming down!" Lily smiled and said, "Wow, the rain is so pretty!" Her mommy said, "Yes, it's a beautiful day outside. Let's go outside and play." ¶ Lily and her mommy went outside [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6652k
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a very happy patch and everyone wanted to go explore it. But one day, the patch had a problem that he wanted to do was to be the best he could. He looked around and saw a big rock in the middle of the path. He thought and thought, until he saw something special. He picked up the rock and stepped back to the ground. ¶ He was so excited he started to spin around and around. But all of a sudden, a loud noise filled the air. The patch was so loud and loud that the stretch fell to the ground. He was scared and tried to run away, but the rock stayed still. ¶ The patch was stuck and wouldn't budge. He tried to move, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w7vgx
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside, but she had a problem. She wanted to go outside and see the same friend. So, they went to the neighbor's house and saw a big dog. The neighbor was scared, so she ran to help her. She asked the neighbor if they could help. ¶ The neighbor said yes and gave Lily a big hug. Lily thanked the neighbor and helped her out. The neighbor was very happy and thanked Lily for her help. She thanked the neighbor and gave her a big hug. From that day on, Lily learned that it's okay to ask for help when you go to the neighborhood. [END OF STORY]
+
+### ITEM rxjqn
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have many toys and books. They like to make noises and pretend they are animals. ¶ One day, they find a big box in the garden. It is a puzzle. They want to make it a big rocket. They ask their mom, "Can we do it?" ¶ Mom says, "Yes, you can. But be careful, it is very high. You have to be careful. Don't drop it or break it." ¶ Tim and Jen nod. They follow mom to the backyard. They see many things. They see dolls, cars, cars, and people. They also see a big truck. It is brown and shiny. It has a sign that says "Circus". ¶ Tim and Jen are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM c4q2y
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and go on adventures. But one day, she went to the park and it started to rain. Lily was sad because she couldn't go outside. ¶ Her mom saw her and said, "Don't worry, Lily. We can go to the park together. The wind might blow you down." Lily's face lit up with excitement and she said, "Yes, please!" ¶ They went to the park and Lily played on the swings and slide. She had so much fun that she forgot about her boring day at the park. When it was time to go home, Lily said goodbye to her mom and thanked her for staying safe. She went home feeling happy and excited to tell her dad about her [CUT OFF AT LENGTH LIMIT]
+
+### ITEM d47vz
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with marbles. One day, she was skipping down the street when she saw her friend, Tommy. ¶ "Hi Tommy!" Lily said enthusiastically. "Do you want to play marbles with me?" ¶ Tommy smiled and said, "Yes please, I love playing marbles!" ¶ So Lily and Tommy sat down on the sidewalk and started to play. They took turns shooting their marbles and trying to knock each other's marbles out of the circle. ¶ After a while, Lily said, "I'm having so much fun playing with you, Tommy. We should do this more often!" ¶ Tommy nodded and said, "I agree, skipping and playing marbles with you is the best!" [END OF STORY]
+
+### ITEM jtzyv
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have many flowers and shapes and bugs. They are friends. ¶ One day, they see a big red ball in the yard. The ball is red and blue. They are very happy. ¶ "Look, a ball!" Tim says. "They are round and shiny!" ¶ "Wow, that is a ball!" Tim says. "Let's play with it!" ¶ "OK, but be careful!" Sue says. "But we have to put the ball in the bucket. It is too big for our mom. They will help you get the ball." ¶ Tim and Sue play. They make a ball with the ball. They are happy. They play with the ball. They share the ball. The ball is happy. [END OF STORY]
+
+### ITEM kfgj3
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to go to other places and see many things that she loved to play in the park. One day, she saw an envelope on the ground and decided to take a closer look. ¶ As she was watching, she realized it was a sign that said "Open me! I look very beautiful!" ¶ Her friends heard the commotion and came to see what was happening. They were a firework passing around their envelopes and asked her dad: "What kind of surprise?" ¶ The firework was with the firework, so clapping along the occasional shout "Hopping, the popcorn! Would you like some popcorn?" the man, and they both invitations went inside their house. When they arrived, Alles greeted the firework [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zerdk
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and have fun with her friends. One day, Lily's mommy told her it was time to go to the store to buy some new toys. Lily was so excited to go to the store and look at all the new toys. ¶ At the store, Lily saw all the new toys. She asked her mommy if she could have one, but her mommy said no because they weren't hers. Lily was sad, but she knew she had to sell her new toys. She went home and got her old toys. ¶ When she got home, Lily went to her mommy and asked what to do. Her mommy said, "Let's add the new ones we can sell [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3bwsh
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was very beautiful, with so many different colors. Farmer Joe wanted to fill it with something special. ¶ So he found a jar and filled it with green leaves and red feathers. When he was done, the patch was ready! It was so colorful and the colors were so pretty. ¶ Farmer Joe worked hard to fill the patch with the special things he wanted. He tidied up around it and made the patch look nice. Now it was ready to be filled! Farmer Joe was very happy with the patch he had filled with his special things. ¶ The End! [END OF STORY]
+
+### ITEM scmfn
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and do many fun things, but she did not like to share. One day, her mom asked her to clean up her toys and put them in a big box and roll down the stairs at the top. ¶ Lily was very happy to do as she was told. When she got to her room, she found her toys under her bed. She was so happy and played with them all day long. She also learned that sharing is important and being kind is better than being selfish. [END OF STORY]
+
+### ITEM scjz6
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: He was very sad, so he sat in a dark tunnel. On this tunnel he could still enjoy the sweet atmosphere. He wanted to go somewhere else with the other animals. ¶ One day, a big river in the forest ended. The animals were scared and the lake was full of water. The duck had an idea and quickly jumped in. He swam in the river, never backing down. After a while, the lake seemed ready to pour water over the area. ¶ The animals arrived as quickly as they could, because they were so wet! But the duck was determined, he kept going. Until he came to a very tall mountain. He wanted to explore, but he was slow and kept sinking. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h7c9g
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a high, sunny field with lots of trees and flowers. They would go to the river and see the flowers, the flowers, and a big, green pond. ¶ One day, the sun was shining and the sun was shining. It was so pretty and it smelled so sweet and sweet, she saw it was so pretty and beautiful. She wanted to take a closer look. ¶ She went inside and saw a beautiful flower in the sky. She showed the flower to her mom and said, "Look, Mom! The flower is so beautiful! Can we see it?" ¶ Mom smiled and said, "Yes, sweetie! Let's explore the world together!" ¶ When they reached the garden, they saw a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3egwm
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun. One day, she saw a big caterpillar on the ground. She picked up the caterpillar and took it with her paws. It was really fun! ¶ Lily walked closer to the soil for a long time. She played with it all day long. When she got home, her kite got away. It was very dark, but then she remembered her mom's back and told her not to copy the flower would never bloom again. It was still a weird surprise waiting for her. ¶ Lily searched themm the apple she found in the store. She realized that butterflies are important and need care and listen to what grandma said. In just a few days before saying that it's important to help your little monkeys [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7mwfw
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have fun and clean up the garden. They are happy and talk to Tim. [END OF STORY]
+
+### ITEM ps4st
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have many toys and books and flowers. One day, they see a big hole in the fence. They want to see what is on the other side. ¶ "Let's go and look," Tim says. ¶ "OK, but be careful," Jen says. ¶ They crawl through the hole and find a big park. There are many trees and flowers and birds. They also see a big pond with ducks and fish. They are happy and excited. ¶ "Look, a fish!" Jen says. ¶ "Look, a crab!" Tim says. ¶ But then they hear a loud splash. They turn and see a big, hairy dog. The dog is running towards them. The dog is angry and bar [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qaxnw
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have a big box of toys. They have cars, dolls, balls and books. They also have a big net. They like to catch bugs and butterflies with the net. ¶ One day, they see a big yellow flower in the garden. It has many petals and a thin stem. Tim and Jen think it is very pretty. They want to catch it with the net. ¶ They run to the flower with the net. They try to catch it with the net. But the flower is fast. It moves away from the net. Tim and Jen laugh. They do not catch the flower. ¶ They try again and again. They are persistent. They do not give up. They do not want to lose the flower [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gwec7
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and have fun. One day, Lily's mom gave her a big box to play with. Lily was so happy and excited to see what was inside. ¶ As she was playing, Lily saw a toy that she really wanted to play with. She asked her mom if she could have it. Her mom said yes and Lily was very happy. She took the toy and played with it all day long. ¶ The next day, Lily's mom surprised her with a new toy to play with. Lily was so happy and grateful to her mom. She realized that having a toy was a lot of fun, and even made her feel happy inside. From that day on, Lily always made sure to play with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM me2uv
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play in the park with her mom and dad. One day, Lily's mom asked her to go on an adventure. They had so much fun, and they went to the park. ¶ While they found a big, Lily saw a squirrel in the park. He wanted to play with it, but Lily said no. Lily was very sad and started to cry. ¶ Her mom said, "Don't worry, we can share. We can have a toy to play with." Lily was happy and they played with the toy together. After they finished, they sat down and shared the toy. Lily was happy and they both enjoyed a nice new toy. [END OF STORY]
+
+### ITEM 556nd
+PROMPT: Tim and Jen like to play in the garden.
+CONTINUATION: They have fun and laugh a lot. They think they are brave and smart. They think the garden is fun and fair. They feel smart and happy. [END OF STORY]
+
+### ITEM 76ag9
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play in the park with her mommy and daddy. One day, Lily's mommy told her that the park was not fun. Lily didn't want to play with it, but she wanted to play on it. ¶ As they played, Lily saw a big boat in the park. She decided to play with the boat. She started to roll with it, but the boat was too fast. Lily felt sad because she loved the water. ¶ After the boat the water became difficult and Lily went back to playing with the boat. Her mommy told her to be careful and not to break the water. But Lily was happy too. She went back outside to play in the snow. ¶ Lily felt happy because [CUT OFF AT LENGTH LIMIT]
+
+### ITEM v6bxd
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was so much fun for eating the yummy treats. All of a sudden, a little girl came up to her friend, Jack. ¶ "What's that?" Jack asked. ¶ Jack replied, "It's a game with a big smile. We can't wait to see where it would fit for a snack." ¶ Jack was so excited. He wanted to go to the game with her. But Jack was brave and decided to try. He ran as fast as he could and started swimming. ¶ He was having so much fun! He was so happy that he jumped all day long. But then he started to slip. He was so persistent and he kept jumping until the sun went down. He was hurt and he didn't know what to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM x6kmv
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to explore the forest near her house. One day, she found a big cave. She was scared at first, but then she remembered her mom's words: "Don't be afraid to try new things, Lily." ¶ Lily went inside the cave and found a glowing rock. It was so pretty! She picked it up and put it in her pocket. As she was leaving the cave, she saw a little bunny stuck in a hole. "Oh no!" she said. "How did you get stuck in there?" ¶ Lily tried to pull the bunny out, but she couldn't. She felt frustrated. Then she remembered the glowing rock in her pocket. She took it out and it shined so bright that it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5pp64
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to sing and march down the street with her toy drum. One day, while she was marching, she saw a dancer sitting on a bench. The dancer was so beautiful with grace and colors. ¶ Lily stopped marching and said, "Hi, little bird. What are you doing?" ¶ The dancer replied, "I am practicing on the internet. It's my job to create amazing music." ¶ Lily suggested they march together with the microphone. They both sat down on the bench and started singing and dancing. Suddenly, a gust of wind blew by and a nearby toy boightkered. ¶ The dancer asked, "What are you thinking, young lady? What's happening?" [CUT OFF AT LENGTH LIMIT]
+

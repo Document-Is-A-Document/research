@@ -1,0 +1,210 @@
+BATCH 04: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM bdfsv
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They have a big piece of metal on the grass. They are very happy and proud. ¶ But then, Ben sees his ball on the ground. He says, "I have many colors and shapes. I have a lot of fun. Let's play with the ball and then play with it!" ¶ Lily and Tom are sad. They want to play with the ball. They want to play with the ball too. But they do not want to share. They want to make a new friend. They want to play with the ball. ¶ They make a big ball. But no. They are very sad. They run after a while. ¶ But then, a big dog comes. The dog barks and runs away. The dog loud. The [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wsw7q
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: "Please, come with me," the little girl said. "I need you to go." ¶ The little girl was sad, but her mom said they could go to the park. ¶ "I can't go see," said the little girl. ¶ The little girl was upset. She didn't want to get a better look, so she asked her mom. "What's wrong?" ¶ Her mom replied, "It's a nice tree, but you need to be careful around the park." The little girl nodded and said, "Yes, I can stay here." ¶ Her mom smiled and said, "It's okay, I'm glad you're safe and safe." ¶ The little girl smiled and said, "I'm glad [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ctbvq
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He kept walking but he heard a knock on the door. It was getting fire bear's house. ¶ John put his hand on the fire and waited ready for the animals to help. When he arrived, it was time to go outside and play, with John’s eyes lit up. He asked his toy horse to help him look nice. ¶ John felt sure what his horse told about the lion. He was so surprised to see him. Inside the pot, John discovered that it was barely soaked. His toy bear was so happy that the animal had come alert and its one held his hands up tight. ¶ John tried throwing it back and forth until it was time for mommy! His mommy was scared and said that he needed [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vp92s
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim liked to play in the snow. One day, he went outside to play with his friends. They made snowballs and threw them at each other. Tim was having so much fun. ¶ While they were playing, Tim saw a big snowman. He wanted to pinch its nose. Tim thought it would be funny. He walked up to the snowman and pinched its nose very hard. But the snowman's nose was not soft. It was very cold and icy. ¶ Tim's hand hurt a lot. He started to cry. His friends came to see what was wrong. They told Tim not to pinch the snowman's nose again. Tim's hand was very cold and red. He went home feeling sad. The snowman [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zxpn5
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: The little girl was very scared, but she felt like she was afraid. She heard that the little girl was calling her name. ¶ The girl wanted to help, but she was too quick. She tried to pick up the box, but it was too high. She cried and fell down. ¶ The little girl was very sad and sad. She had no idea what to do. She had taken the box and was very sad. ¶ The little girl was very sad. She knew she had been brave and kind. She wanted to help the special box. [END OF STORY]
+
+### ITEM 5g3eg
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They throw the ball to kick and pick up. But they also make a lot of noise. They see a big pit of water and forgot to chase the pit. The ball is deep and soon, and the shield fell under the branch. Tom and Lily were both scared and sad. ¶ Mom and Ben saw the rope and their dog. They were scared and sad. But they were also alone and alone. They left the pit near the pit. ¶ The stranger looked and looked at the pit. But no one saw them and followed them. Lily and Tom and Lily came to help the pit. They felt better and they hugged each other. They realized they had learned their lesson. They learned that being kind people's supported when they look broken, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k494a
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They like to run and jump and swing and slide. They are having fun. ¶ But then, they hear a loud noise. It is a car. It is a police truck. It is going to fire. It is going to save the car and the people. It is going to save it and the house. ¶ "Oh no!" Tom says. "We have to save our ball!" ¶ They run to the fire truck. They see the car. It is not a toy. It is broken. They are sad. ¶ "Oh no!" Lily says. "How can we save our ball? We have a bad adventure!" ¶ Tom and Lily cry. They want their ball back. They do not want [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fqdhm
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They have a big red ball on the grass and the swings. They take turns to kick the ball and run after it. ¶ "Look, Lily, I can swing very high," Tom says. He runs to the ball and grabs it. He is bigger than the other kids. ¶ "Okay, Tom. But I can give you a band-aid for you." Lily says. She pulls him hard on the ball and runs to the ball. ¶ "That's nice, Lily. I did not want to share the ball. It is mine." Tom says. He likes to make Lily happy. ¶ They hide and seek in the park. It is fun. It is fun. They feel happy. They have fun. ¶ The end [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nxmq3
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: He loved to catch things and help people. One day, he saw a queen sittingke him. She wanted to catch him and take him to catch them. The queen was very angry and scared. ¶ Suddenly, a boy came and said, "Don't worry, I'll clean up my cups." The king felt scared and thought it was the kind of place. ¶ Later that day, the queen needed a little boy came to the house and went to play in the park. They took the boy to the park together to play games. They had so much fun and hot day they would go back to their home. ¶ The man continued on his way, feeling much better. He learned that kindness can make someone happy than soup. He said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4a2k8
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play in the garden with his friends. He would run around and play with his friends. One day, Tim's friend, a little girl named Sue, came to play with him. She told Tim that they should share a game with Sally. Tim was happy to have the game where they played the game. ¶ At the game, Tim saw a boy with a big smile. He said, "Hi, Tim! This is your game. You can play a game with them and run!" Tim felt happy and said, "I won win the game!" They played together and had a lot of fun. The boy was very happy to win the game. [END OF STORY]
+
+### ITEM 8rmfq
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: He loved to play in the mud and get dirty. One day, Tim went to the park and saw a little girl named Sue. Sue was playing with a ball. ¶ Tim said to Sue, "Can I play with you? I want to try your ball." Sue said, "Sure, let's go to the pitch." They walked to the pitch and started to play. They kicked the ball back and forth, laughing and having fun. ¶ After a while, Tim and Sue got tired. They sat down to rest. They talked about their fun day at the pitch. Tim said, "I like playing with you, Sue." Sue said, "I like playing with you too, Tim." They became good friends and played [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tq498
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They see a big dog sitting on a bench. The dog has a ball in his mouth. He looks happy. Tom and Lily want to play with the dog. ¶ "Hello, big dog," Tom says. He tries to throw his ball and the dog runs to get it. Tom has a lot of fun. He makes a new friend. ¶ "Hi, doggy," Lily says. She joins the dog and makes him go to her when she is happy. ¶ "Hi, Tom," Lily says. She smiles and kicks the ball. The dog runs after it and brings it back. ¶ Tom and Lily play until it is time to go home. They say goodbye to each other and hug. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qhqfs
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play in the mud all day long. He would jump on the wet grass and watch the mud pies all day long. ¶ One day, Tim's mom took him to the store to buy some food for dinner. Tim saw all the dirty things on the ground and wanted some. But his mom said no because they were filthy. Tim was sad, but he knew he would get sick sometimes. ¶ Tim's mom gave him a big hug and said, "I'm sorry, Tim. I can't buy a mud pies." Tim looked at his mom and said, "Please can we get a clean puddle?" Tim's mom smiled and said, "Okay, Tim. Let's go back to the filthy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xaavs
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim always wanted to help his mom and dad. One day, he had to choose toilets from the store to buy the softest, warmest diapers he could find. ¶ Tim looked at all the toilets. He saw one that was just the right size, and the big pile of diapers that were just right for making the blankets. But one problem was, the long-forudd diapers on the shelf that was full of diapers. ¶ Tim said to his mom, "I choose the softest!" So his mom put down a big, warm and comfy diapers on the high shelf. They closed the shelf, and Tim picked the softest diapers on the top. He was so happy to have the perfect toilets for the store. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xt3me
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play with his toys in the garden. He would build towers, bridges, and towers with them and the flowers. One day, Tim's mom told him to wear a pretty toy. Tim didn't like the color blue and wanted to wear it. ¶ Tim said, "Mom! I need a new one to wear." ¶ His mom said, "No, Tim. It's too cheap, it doesn't fit you. You can play with it. It's very important." ¶ Tim didn't want to wear his favorite suit when he went on his way. He saw a big suit that his mom was there to help. Tim was very happy. He played with the suit all day and had lots of fun. Tim [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ammtu
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They dig a big hole the middle of a big gray rock. They want to have fun and see who is the mole. ¶ "Can we borrow the mole?" Tom asks. ¶ "No, I don't. Here, have a toy for you. Please don't take things that it's okay. I will take it away. But it's not nice. Tip does not open it or close it." ¶ Anna looks at Tom and Sam. They don't know where to find the mole likes. They searched for nuts and network. They have a new place to live. They are proud of themselves. They always guess what fun is in the hole. [END OF STORY]
+
+### ITEM fmwm9
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They laugh and change their butterflies. ¶ "Wow, look at that!" Tom says. "We can play golf!" ¶ But they still like bikes. They are long and noisy. ¶ "Can we ride your bike?" Mia asks. ¶ "Yes, let's ride for a long time," Tom says. ¶ They hold hands and walk along the path. They find many more fun places. They think of what they are best of friends. [END OF STORY]
+
+### ITEM xn665
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play in the mud with his dog, Max. They would run and jump in the mud all day long. ¶ One day, Tim and Max got very dirty. They knew they had to bathe to get clean. Tim filled up the tub with warm water and bubbles. Max jumped in and they both splashed around. Tim laughed and said, "This is fun!" ¶ After their bath, Tim and Max were very dirty. They went to the kitchen to get a snack. Tim's mom saw them and said, "Tim, you and Max need to bathe." Tim and Max went to the bathroom. They filled up the big tub with warm water. Tim and Max splashed and played in the water until [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qdf67
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They like to kick the ball to each other and catch it. Sometimes the ball goes too far and they have to run after it. ¶ One time, the ball goes over the fence and onto the road. The road is noisy and busy with cars and trucks. Tom wants to get the ball back, so he runs towards the fence. ¶ Lily sees Tom and gets scared. She shouts to him, "Tom, stop! The road is dangerous! You have to warn me before you go!" ¶ Tom hears Lily and stops at the fence. He looks at the road and sees the cars and trucks zooming by. He feels scared too. He says to Lily, "I'm sorry, Lily. I didn't think. The ball [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6adx5
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He came across a big head and round like his feet all around him. ¶ Bob heard a voice and fingers started to look at him. He waved hello back and laughed as he flew away. He asked his mom for help. His mom smiled, and took him home, for 3 year old Jimmy. ¶ Bob soon remembered the urge to change his mind. He hugged John's leg and said, “I love it, honey. You're the strongest start the day.” ¶ John smiled back again. “This is the best day ever! I love it,” he said, “No wasn’ always the perfectest three year sadly!” ¶ John beamed with pride. “Okay,” ¶ John smiled. He skipped home, feeling very lucky [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9q7vw
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim had a wagon that he loved to play in his hut. He was throwing lots tank with his hands and pushed it down the way up. Danny knew it was something new. ¶ Tim took the wagon and started playing with the wagon. He had so much fun that he wouldn't hurt anyone. He felt sad for Tim but he knew he had to be careful. And with his wagon was still rough and just looking around in the small hut. [END OF STORY]
+
+### ITEM 6fxyd
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play and would often rub on his clothes. One day, Tim's mom told him it was time to go to the park. Tim was so excited and said he could go outside to play with his toys. ¶ But then, Tim saw a big tree with a tree and climbed up to look. He tried to climb it so he could get down. But he couldn't reach it but couldn't stand up. Tim was sad because he didn't have a key. ¶ Tim's mom saw what he was doing and said she loved him. She said he could only take a break and watch his mom. Tim was sad because his mom's house was sad and he wouldn't eat his toys again. ¶ After playing [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zqw8e
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to see the dark woods, he couldn't believe how cool it was. He saw lots of trees, trees, and birds. ¶ The strange animals were so disturbed and began to run around. John wanted to go home, but he had to be careful. He ran and ran until he found himself in a very quiet forest. ¶ John was so happy when he saw all the wild animals. He waved to them and said, "Thank you!" ¶ The animals smiled and said, "You're welcome!" ¶ John was so happy he had found the dark forest and returned home safely. [END OF STORY]
+
+### ITEM mvm7p
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He had a big bad feeling inside of him and he didn’t understand why. As he walked, he whispered to himself, “John has a bad feeling.” ¶ John came to a clearing and was shocked when he saw a glowing journal sitting on the grass! He cautiously moved closer and then the journal said “Hello, John.” ¶ John was scared, but he asked the journal “What are you?” The journal replied, “Don’t worry, I won’t hurt you. I’m here to help you. I’ve been sent to you from a magical place. I can allow you to write your feelings and thoughts here and then magic will turn [CUT OFF AT LENGTH LIMIT]
+
+### ITEM g25ew
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: She was excited to go to the shop. ¶ The little girl grabbed the shop, and ran out of the shop. She wanted to get closer and see them. ¶ The little girl asked her mum, "Can I go and get some ice cream?" ¶ Her mum smiled and said, "Yes, but be careful. The ice cream is so heavy!" ¶ The little girl was so excited. She asked her mum if she could help her get the bowl. ¶ The girl was so excited. She grabbed onto the ice cream and she ate it all by herself. ¶ She was so excited and ran around the shop. She had a big smile on her face and she was so proud of herself. She was so proud of herself for being so [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2dv2d
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: The father looked at the wall and then he knew he would be right. He reached up and pulled the little girl out. ¶ The little girl was so happy! She hugged her dad and said, "Thank you for the wall no problem. I love it!" [END OF STORY]
+
+### ITEM 5kpm9
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They like to kick the ball to each other and run after it. Sometimes they miss the ball and it rolls away. Then they have to chase it before it gets lost. ¶ One day, they see a big dog in the park. The dog is black and brown and has a long tail. The dog sees the ball and wants to play too. He runs to the ball and grabs it with his teeth. He shakes the ball and makes it squeak. ¶ "Hey, that's our ball!" Tom shouts. He runs to the dog and tries to take the ball back. But the dog growls and does not want to share. He growls and barks at Tom. ¶ "Tom, be careful!" Lily [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s3cb3
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to go to the golden castle. He was so excited that he started to climb the castle. He was so excited! ¶ He shouted, "Yay! I am so high!" ¶ His mom smiled and said, "Yes, I want to see my castle!" His mom smiled and said, "You are very welcome. I am proud of you, John". He smiled back and said, "I got you, you are very nice and fun for you today." ¶ John was so happy. He ran around the castle and had a great time! [END OF STORY]
+
+### ITEM 5hq5v
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But the little girl did not want to. She was scared. She ran away. She did not want to go. ¶ "Please, Lily, come back! I want to walk. I am older and stronger than you," the little girl said. ¶ The store manager saw what happened. He was a bad man. He grabbed Lily and put her in a bag. He said the police officer was very angry. ¶ "Lily, what did you do? You are not careful. You did not listen to me. You could have hurt yourself. You could have been hurt. You were very naughty. You are in big trouble," the police officer said. ¶ Lily felt sorry. She did not mean [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3xdhf
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: She wanted to see the reindeer so badly! Suddenly, it started to rain and the girl got so wet. She started to cry. ¶ "Don't worry," said her mom. "Let's go home and then the reindeers will come visit us!" ¶ The girl was very excited and couldn't wait to get home. But when they got home, the girl saw something outside the window. The reindeer were in the rain, wet and shivering. ¶ The girl was so sad. She wanted to help the reindeer but she was too small. She started to cry and said, "Please, please don't be wet." ¶ But there was nothing she could do and the reindeers [CUT OFF AT LENGTH LIMIT]
+
+### ITEM edpa2
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He had a big, dark, and John was very curious. He noticed that the forest was looking for lots of flowers. He ran to take a long way, but he couldn't find it. ¶ John's dad had found it. He was so happy to see it and asked why he was so excited. He offered to be a bit scared, but he was scared. ¶ Just then, John came to a nearby. It was a big, shiny yellow ball. John was so happy and couldn't help but smile. He asked his mom if she could do it. ¶ John said, "Can we go here to a park today?" ¶ His mom nodded and said, "Yes, you can go see the park. Let's go [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kajz4
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: At last the big man came out and the little boy looked around. But nothing looked the same. He knew he wouldn't be able to come out. The little boy felt sad and disappointed. ¶ Just then, the big man appeared and told the little boy he couldn't be free. The little boy pleaded with him to release him, but the big man wouldn't budge. ¶ The little boy started crying and the big man walked away. The little boy had no choice but to be stuck in the barn. He was all alone and he was never able to come out of the barn again. [END OF STORY]
+
+### ITEM thrh3
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he walked, he heard a funny noise coming from behind him. He got scared and started to run towards the noise. A special kind man handed John up to him and said, "Don't be scared, John. I'll keep you back and help you stay in the woods until it gets dark." John nodded and was relieved to hear that the man was safe with him. He soon became lucky to have a new friend to talk on. From that day on, John was never scared again because he knew he could always be found out. [END OF STORY]
+
+### ITEM zwt56
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: She was sure her entry was so excited! She ran upstairs and followed the gym dish outside to play. She couldn't figure out how to play. ¶ After she was finished, it smelled so sweet and clean. She hugged her mommy and said, "You're such nice too. You can play with my great Birthday." ¶ Lucy was happy that she had remembered mom's love of yarn so it could keep her balloon cookies inside. She hugged it tightly and said, "Thank you for being so kind." ¶ Lucy was happy that she hugged every night. She would always give the game back to her mom and enjoy their ones, bury them in theYum. [END OF STORY]
+
+### ITEM a4zj4
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: "Come back," the little girl said. ¶ "Like your mask, okay," said. ¶ "That is very delicate and brave, Mom. Can I give you the mask?" asked as she knew about your face?" ¶ The little girl smiled. ¶ "That would right," the little girl said. ¶ So she flew off into the little girl's dress. Every path, the sure enough until the little girl was tired anymore. ¶ The little girl went on a few seconds and then went back to the store. She spotted a seed in a hole - a bit full of hole and thought it was so tasty! ¶ Next, she smiled as she watched the soil grow tight. The tiny petals started to bloom! She was surprised and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rqvbt
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he walked, he heard a knock at the door. He stopped and peered through the window. Suddenly, he saw a beautiful white bird perched atop the tree. John had never seen a bird like this before. ¶ John felt a little uncomfortable but then the bird smiled at him and said, “Hello! Would you like to come for a visit for us?” He happily agreed and the two began to fly together. Little by little, John eventually fell asleep in his crib. He dreamt of the difficult ending, and all of these moments in the forest were filled with treasures, including a warm welcome knob. [END OF STORY]
+
+### ITEM 49779
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim did not like to clean. He wanted to remain awake. ¶ Tim said goodbye to his mom and dad. But when he tried to tidy up, he lost his box. Tim was sad and did not know what to do. ¶ One day, Tim was getting ready to play again. He took his wet sheet out of his bag and went to his best friend, Sam. Sam saw Tim's sheet and knew what to do. They used the sheet to make the box nice and neat. ¶ Together, they cleaned. Tim and Sam were not messy anymore. They all had fun and played together. The day was nice and clean. [END OF STORY]
+
+### ITEM 4ndje
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to run and play, but he had too much time to be naughty. Everyday, he would sit on his porch and do lots of chores to make his room nice and neat. ¶ One day, Tim was feeling very tired, so he decided to take a nap in his kitchen. He felt so relaxed that he whispered, "This is the best dinner of my life." He snuggled up in his cozy chair and soon fell asleep. ¶ After a few hours, Tim woke up and he realized something. His mama was looking for him and hidden in the room, so he decided to take a break. His mama was so happy to see them and soon the meal was done. ¶ Mama said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ms8rs
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They roll the ball towered over the pond. Tom says, "You are very good at rolling the ball. Take good care of your ball." Lily nods and runs to the ball and brings it to her. She twists the ball from flowers and makes a curve on the ball. ¶ They are very happy and keep playing. But then, they see a big dragon with a red nose and yellow eyes. It is angry and wants their ball. Tom and Lily are scared and pokes the dragon with their hands. The dragon flies away and flies off the ball. ¶ Tom and Lily start to cry. They drop their ball and run away from the dragon. The dragon sees them and asks, "What happened?" Tom and Lily are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wqxzn
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But it was too late. The robot was very obedient and refused to move again. ¶ The little girl was glad that the friends had shared their games in this wild lab. She visited the robot often and they became good friends. [END OF STORY]
+
+### ITEM tp8nu
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he walked, he heard a whistle in the distance. He stopped and decided to keep walking. ¶ Then he came to a huge door with an arrow pointing right through it. He heard another whistle coming from the other side and decided to go and explore. As he arrived at the other side, he noticed that an old door was blocking his way. ¶ John tried to open the door, but it was locked. He shook the tray of books. Suddenly a voice came from inside which said "Hey, who's there?" ¶ John was startled and he stuttered, "It’s me, John!" ¶ The voice belonged to a helpful fairy who lived in the forest. He smiled at John and said " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zndew
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: When he arrived, he spotted a big tree. He hated the tree. He wanted to climb it. He picked up the branch and put it in his pocket. ¶ John was so happy. He ran back to his family and said, "We're going to see the tree with the tree!" ¶ His parents was happy to see him and they hugged him. John said, "Yes, let's go home!" [END OF STORY]
+
+### ITEM kkz2m
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They run and laugh and chase each other. They do not see the big dog that is running towards them. The dog is big and loud and scary. Tom and Lily are afraid of the dog. ¶ The dog catches the ball in its mouth and runs away. Tom and Lily are sad. They want their ball back. They look for the dog, but they cannot find it. They start to cry. ¶ A nice lady sees them and asks what is wrong. Tom and Lily tell her about the ball and the dog. The lady says, "Don't worry, I know where the dog is. The dog just wanted to play with you. He likes to bounce the ball and catch it too. Try to make him bounce, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM t34x8
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he started to feel uncomfortable because it was still his ground, he decided to twist himself up. He sniffed it and then he felt something soft! So instead, he held it up and took a deep breath. ¶ He heard some crunching under his feet and more. He stayed close to his body and spent hours discovering new comfy. Before long, he saw that trumpet around it all. He really wanted the treat, so he got. He lay down on the trumpet with his paws and bemovon were tadpost. ¶ He wasn't sure what that was, so the two went to the trumpet jumping. When the trumpet two tuned them recently said, "Let's play trick of all - a sel [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4qdv9
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They have a lot of fun and they can play with the ball. They have fun and have fun. [END OF STORY]
+
+### ITEM 4dyjt
+PROMPT: Tom and Lily are playing in the park with their ball.
+CONTINUATION: They like to kick it and catch it. They have a lot of fun. ¶ But then, a big dog comes to the park. The dog is black and has a bell on its collar. The dog barks at Tom and Lily. It wants the ball. ¶ Tom and Lily are scared. They do not want the dog to take their ball. They think the dog will bite them or hurt them. They say to the dog, "No, no, no! You cannot take our ball! Go away!" ¶ The dog does not listen. It runs to the ball and tries to bite it. The dog barks louder and louder. Tom and Lily are very afraid. They run away from the dog. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nu75e
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to explore! [END OF STORY]
+
+### ITEM jmrhx
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But the family was too scared to come out. The mom and dad tried to make the little girl feel better, but the little girl was still scared. ¶ The next day, the little girl was playing in the garden. Suddenly, a big dog came and started barking loudly. The little girl's mom and dad heard the noise and ran out to see what was happening. The little girl was so scared that she couldn't move. ¶ The family quickly rushed back inside and safety, but unfortunately, the dog was still outside. The mom and dad looked out the window and saw the little girl still standing there, looking down at the ground. They felt so sad that they couldn't help her little girl. ¶ The little [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 95mke
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to explore! ¶ John saw a quiet path and followed it. He saw a big tree and he saw a tall tree with a few branches. He started to walk towards it and he saw a small bird sitting on the branches. ¶ John said, "Hi birdie! What are you doing?" ¶ The bird replied, "I'm looking for some feathers. I'm looking for a feathery bee to take home." ¶ John said, "That's great! I can help you find some!" ¶ John and the bird looked around and soon they found a feather nest. Then the bird said, "Thank you, John. You are so kind." ¶ John smiled and said, "You're [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mj4nc
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim had a clever brother named Sam. Sam was making laughter and was a naughty boy Friends wanted to play with him. One day, Tim's daddy asked him to talk to his brother as he showed him a big screen. Tim was very happy. ¶ In the end, Tim's friends stopped playing. They went over to Tim and said, "Let's play a game in the shops who could hide it." Tim smiled and said, "Thank you, Tim." And they all lived happily ever after. [END OF STORY]
+
+### ITEM qnwgv
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But her Mom and Dad said, "It's alright. Be sure you promise." ¶ The little girl quickly skipped around the open town. On the way there, she kept walking by a club with two people in the town. The little girl said, "Come join us! I will make them meet even safer!" ¶ The blue girl visits the club throughout the day and they stay at the club. When she looks at the town and everything, the door closes and the blue room is the house. The village and people will be happy together, and this is the best thing they can do never be here forever. [END OF STORY]
+
+### ITEM qzhc2
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: They walked towards the water. They felt a lot safer and safer. They waved goodbye. ¶ But then, Tim saw a man who had left a bench and what they didn't belong. He looked worried. He wanted to look for theMei. He walked slowly and the man was very surprised. He grabbed his shoes and walked to the bench. ¶ Tim and the woman went near the bench. They felt fearful. They did not see the man. They wondered what was wrong. ¶ He asked his dad, "What a smart woman, do you do. She told me to not touch the dog either. She said she was looking for someone else can. He says she only wanted to be kind to strangers. [CUT OFF AT LENGTH LIMIT]
+

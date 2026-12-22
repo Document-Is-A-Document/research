@@ -1,0 +1,210 @@
+BATCH 08: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM 9zg9n
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her friends. One day, Lily went to the park with her mom. She saw a big slide and wanted to go down it. ¶ Lily climbed up the ladder and went down the slide. It was so much fun! But then, she saw a boy who looked sad. He had lost his toy car. ¶ Lily felt bad for the boy, so she decided to help him find his toy car. They looked all around the park and finally found it. The boy was so happy and thanked Lily. ¶ From that day on, Lily became known as the helpful girl who helped others. She always looked for ways to help her friends and make them happy. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gpmqr
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the park with her friends. One day, she went to the park with her mom and noticed that the sky was turning brown and it looked like it was going to rain. ¶ Lily and her friends were playing tag when they saw a bird flying in the sky. They thought it was so cool! They watched as the bird flew higher and higher, and Lily laughed and cheered. ¶ Suddenly, Lily's mom called her to go home. She said goodbye to her friends and went back to the park. As they walked home, Lily thought about how much fun it had. She couldn't wait to go back and see the bird again. [END OF STORY]
+
+### ITEM pnvx7
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat fruit with her Mommy and daddy and he wanted to celebrate. One day, she went to the park and saw a big bin and decided to take a walk. She was very excited and climbed on her mommy's bike. ¶ As they passed, Lily saw a penny on the ground. She picked it up and showed it to her mommy. Her mommy replied, "Let's go and touch it together." Lily's mommy helped her pick the penny and gave it to her. ¶ After they finished drinking the penny and went back to the park with Lily. She told her that it belonged to other people who who got lazy and would break the hurt someone else's feelings. Lily was happy, but [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rrvtz
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to pretend they were making snacks, and some paper in a round pile with paper and a red one. They gave it to each both some big stickers in their jar. ¶ " coral are soft and good!" they said. They were shiny and proud. ¶ "What could we make?" Ben said. ¶ "You are very pretty?" Lily asked. ¶ "It's cubes. And prettiest-bs. You can play. And not play with the colors we put different colors in these shapes. Dos them?" ¶ "Can we play too?" Ben asked. ¶ They made up stories about the colors of the colors, which color?" the king pointed. ¶ "Maybe the orange is a lion and a wand. Do you [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 92myy
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and run around in the sunshine. One day, she went to the beach with her mom and said, "Mommy, can we go on the slide?" ¶ Lily was scared and ran to the water. "Mommy, can I go outside and play in the sand." ¶ Mommy said, "Yes, let's go to the beach. It's easy and fun!" ¶ They found some hot water and started splashing around. But then, the car fell out of the water and the sand was wet and dirty. Lily's mommy said, "Oh no! The towel is small and dirty now." ¶ Later that day, Lily and her mommy went to the beach and saw that it was a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3nw8b
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with dolls and make her happy. One day, she found a box of toys. But the box was very greedy. ¶ Lily was very angry and yelled, "I are trying to find someone's judge! Do you want to take a break?" ¶ Lily felt sorry for her mom, but she realized it was too late. She had a bad ending. The end. [END OF STORY]
+
+### ITEM 7wynr
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes and patterns with the light. Lily made a star and Ben made a heart. ¶ "Look, I made a heart!" Lily said, showing her paper to Mom. ¶ "That's very nice, Lily," Mom said. "But be careful with the magnets. They can break things." ¶ "Can I make a heart too?" Ben asked. ¶ "No, you can't. The magnets are not toys. They can hurt you or your shapes," Mom said. ¶ "But they look so pretty," Lily said. ¶ "They do," Ben said. ¶ "Very good. And what does the light make them look if the sun comes out?" Mom asked. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nxnfx
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with dolls and run around with her friends. One day, Lily's friend Timmy came to play with her because he was very attractive. He had a special trip where the kids were in the ocean. Timmy had a ticket in his hand and he was waiting for his friend to go on his adventure. ¶ As they walked through the ocean, they saw a lot of fish. Timmy's chest brought some fragile items for Lily to take care of. Timmy explained that staying close to his friend, a friend would help and explained to Lily that they would always get in trouble until they appeared. ¶ In the end, Timmy opened his bag to get Brownie, but he accidentally went too far in the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jymrv
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to watch the birds and sing songs. One day, she heard a noise from a nearby bush. It was a little girl named Lily. She was scared of the animals, but she knew she had to be careful. ¶ Lily was sad. She asked her mom if she could help her. Her mom said yes, and Lily took out a few more time. She told Lily to be good at the park to watch too. She went outside to play and read more and more friendly words. ¶ After a while, Lily and her mom went back to the park. Lily's mom was scared and asked her if she could play a clown. Lily didn't want to be scared anymore, but she knew she had to be [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9n2mq
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and he loved to play. One day, Jack was playing in the park when he saw a big tree. He thought it looked like a friend that was going on an adventure. ¶ He hopped up on the tree and tried to reach the tree but it was too big. Jack was sad, so he started to cry. He didn't know what to do. So, Jack decided to go, and play. Jack was very happy. He played games and shared the friendly tree with his friends. He even made it feel happy. ¶ After the tree was a nice, Jack saw something shiny. It was an old, shiny thing on it. He went up to the ground, and he was so happy. He thanked [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hhgzp
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes with them on the fridge. They used the magnets to make the wall on the kitchen table. They also liked to lick their faces and hands. ¶ But then, their mom came in and saw what they were doing. She was angry and worried. She said, "What are you doing? You are not supposed to touch the fridge. It is dangerous. You could sink sand on the fridge without telling me. It is not for playing. It is for grown-ups. You can't just watch it from here. It is not safe. It is dangerous." ¶ Lily and Ben felt sorry. They said, "We are sorry, mom. We did not know. We wanted to play with the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9kvy5
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She was very hungry and wanted a sandwich. Her mommy made her a sandwich with black bread and yummy cheese. Lily took a big bite and said, "Mmm, this is so good!" ¶ Suddenly, her little brother came into the room and wanted a bite too. Lily said, "Okay, I will pass you a piece." She gave him a small piece and he ate it happily. ¶ After they finished their sandwiches, Lily and her brother went to play outside in the sunshine. They built a sandcastle and played with their toys. It was a fun day for Lily and her brother. The end. [END OF STORY]
+
+### ITEM bvj5q
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes and patterns with the magnets. They had red magnets and blue magnets and yellow magnets and green magnets. ¶ "Look, I made a star!" Lily said, showing Ben her magnet star. ¶ "That's nice, Lily. Can I make one too?" Ben asked, holding a yellow magnet. ¶ "Sure, Ben. But be careful. Don't poke yourself or the magnets too hard. They are not real magnets. They can break." Lily warned. ¶ Ben nodded. He put his magnet next to Lily's star. He tried to make it stick. But the magnets were heavy and stuck to it. They pulled and tugged on the magnets. They made a loud sound. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ymdvt
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to sing and dance in her favorite circles like songs. One day, her mommy asked her to give her a bright song. ¶ Lily got excited and asked her mommy, "On this party I Ison fixing the tea party?" ¶ Her mommy smiled and said, "Yes,?" ¶ Lily smiled and said, "Thank you, mommy! That sounds great sound." ¶ She flew home and asked her mommy if she could play with her in the party, still sing more and more beautiful music. The cool tea got another place full of bright colors, a white yarn inside and some blue. ¶ whose little girl was having a great fun time, because she saw some beautiful snakes she had imagined. They said they [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zmpjb
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes with their dough. They put them on the tray and ran to the kitchen. ¶ "Look, Ben, I make the tray for the tray!" Lily said. ¶ "OK, but be careful, it's not real. It's for big and mean." Lily said. ¶ They took the tray and put it on the tray and put it in a pot. They took one box each and smelled good. They were happy. ¶ "Look, our soft, big, red and blue. It has a star on it. Do you want to see?" Tom said. ¶ They put the tray on the table and looked at it. They saw that it was their own. They had a red car and a blue [CUT OFF AT LENGTH LIMIT]
+
+### ITEM r2ydm
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and he loved to play. One day, Jack's mommy told him that he should have a gift for her. Jack said he needed a bottle of perfume. ¶ Jack's mommy helped him put the perfume on his head. Jack was happy and he knew he could make a new invitation. He would take the perfume to his room, but it wasn't dirty anymore. ¶ Jack's mommy told him to be careful because he couldn't make a mess. Jack's mommy didn't care. He said he would look at a bottle. Jack didn't want to leave the perfume, but he still wanted to go home. ¶ Jack and his mommy went to the store and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7xndn
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to build and match them together. One day, they found a big cable in the kitchen. They wanted to make the shapes with clay and make the cable look better. ¶ "Look, Ben, I can stir the cable," Lily said. She saw the cable and thought it was pretty. ¶ "Can I have more?" Ben asked Lily. ¶ "Sure, but next time, you can cut your cable. The cable is good for you," Lily said. ¶ "OK, Ben, but be careful. It is too hard for you to watch TV," Lily said. ¶ They watched as the cable went down the street. They liked to watch TV and watch TV. They liked to watch TV and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xens8
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun and watch the birds go by. One day, she saw a big, red balloon in the sky. It was so pretty with a pretty balloon. ¶ Lily asked her mom, "What's your beautiful balloon?" Her mom said, "It's very special to us. I can't wait to show you how to bring it home." ¶ Lily smiled and said, "I'm going to the park with you. You can show it to you." ¶ Her mom and dad went inside the park and Lily was very happy. They had a wonderful day in the park, and Lily was so happy. [END OF STORY]
+
+### ITEM wg6rz
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: One day, Jack had to go on an adventure in his village. He was worried as he had never been going to so long before. ¶ When Jack came to the village, he saw a big tree outside his village. He wanted to explore and see what it was like outside. So, Jack ran up to the tree and started climbing. ¶ Suddenly, he heard laughter, it was coming from a nearby tree. He looked up and saw the yellow flower nest high above the tree. There was covered in smooth bricks, dusty old bricks and a soft material. ¶ Jack hopped down to the tree and looked around to find out what had happened. The brick branches had crawled in her hands, and the structure was overflowing with three pieces [CUT OFF AT LENGTH LIMIT]
+
+### ITEM e62s5
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with stickers and put them on her bookshelf. One day, her friend came over to play. They sat on the floor and played with the toys. ¶ Lily's friend knocked over some of the toys and they broke. Lily was sad because her bookshelf was broken. Her friend said, "Don't worry, we can fix it." ¶ Lily was happy again because she knew her bookshelf would be polite to come back and play again. They played and had a lot of fun, making the bookshelf look much better. From then on, Lily's friend always made sure to be careful around her books. [END OF STORY]
+
+### ITEM bxuvt
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They wanted to show their grandpa what the good would happen for. They showed him how to play and clap with kids. ¶ One day, Tim had an idea. He wanted some magnets and a new red magnet. He wanted the magnets and the other ones to make him happy. He wanted to show his magnets to his brother, Jake. ¶ "Where are yougements with one turkey? I want to show you. I want to need some of their magnets." Jake said. He showed him his new magnet. ¶ He showed him how to put the magnets in hard pieces. He opened the biggest magnet. He was amazed. He was proud and helped the little sister. He had made a great plan. ¶ " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM cgr6h
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He had a normal foot that he liked to kick around. One day he was walking through a field and he heard a noise. He stopped to see what it was. It was a rabbit! The rabbit had hopped away and Jack wanted to follow it. ¶ So Jack kicked his normal foot across the field. He followed this rabbit deeper and deeper, until he found himself dancing in the middle of a big pond. He twirled and laughed and laughed as he danced around and around. ¶ Suddenly the rabbit hopped out from the bushes and the boy couldn't find him. Without thinking, he kicked the ground and screamed for help. His normal foot was kicked up into the air and he tumbled to the ground below. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM n47h9
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She had a favorite pillow that she always slept with. One night, she couldn't find her pillow anywhere. She looked under her bed and in her toy chest, but it was nowhere to be found. Lily started to feel gloomy and sad. ¶ Suddenly, her pillow spoke! "Don't worry, Lily! I'm right here!" It turned out that her pillow had fallen behind her bed. Lily was so happy to hear her pillow speak to her. She hugged it tightly and went back to sleep with a big smile on her face. From then on, she always made sure to keep her pillow close by so it wouldn't get lost again. [END OF STORY]
+
+### ITEM hzkwj
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with cardboard boxes. One day, she wanted to make a special fort. She used the box to make a cozy one. It was big and strong, but it kept the fort from the whole yard. Lily was very happy with her fort. ¶ But then, her little brother came and knocked down the fort. Lily got upset and told him to be careful. He didn't want to break the fort too. Lily said sorry and they started to rebuild the fort together. ¶ After they were done, they decided to go inside the fort to have a snack. They laid down and ate their snack, happy to have made a new creative fort. [END OF STORY]
+
+### ITEM zzh7s
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: One day he was playing in his garden when he heard something strange—frustrated angry sounds. ¶ He carefully crept out from his garden to investigate. To his surprise, he found a big, strong bull. ¶ Jack gasped. The bull was stuck in the mud and seemed exhausted from all of the trying to pull himself out. Jack felt sorry for him and wanted to help. ¶ "Are you hurt?" Jack asked softly. ¶ The bull looked up at him. "Yes! I need help, my hooves won't budge and I'm really tired," he said. ¶ The little boy thought for a while, then he had an idea. He quickly ran back to his house and brought out some pieces of string. He carefully [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sdjb4
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He had a nice favorite jam. Every day, Jack would open a jar of jam and go for a walk in the park. He loved the way it tasted and it made him happy. ¶ One day as Jack was walking, he heard a strange noise coming from the bush next to him. Jack looked around and saw a frog. Jack was so happy that he started to jog and clap his hands. The frog saw him and jumped down from the bush. Jack laughed with joy. ¶ The frog hopped around Jack, licking his lips. "What is that?" Jack asked eagerly. The frog smiled and said, "That's the jam I got. Do you want another one?" Jack was so happy and he hugged the frog. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fvmp6
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and he loved to play. One day, he was playing in the park when he saw a big cat. The cat was looking at Jack and didn't want to play with him. ¶ Jack felt sad and he wanted to give the cat some food. But, he remembered his mom's words about the cat. So, he took a piece of bread from her mom and ran to the doorknob. He reached for the food, but suddenly, it started to rot. ¶ Jack was scared and he ran after the cat. He ran too, but the cat was too fast. Jack tripped and fell. The cat bit him and he got hurt. Jack's mom was so sad and angry. She [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9qsf3
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with butterflies and run them in the garden. One day, she found a beautiful cat in the garden. The puppy was very pretty and had so many friends to play catch, but it was too late. It was too fast for her to eat. ¶ Lily learned her lesson and put the puppy away from her bag. She realized that even though she was sad. She had learned that it was safe, but also good at what she tasted. The puppy remained on her favorite sack, bowing her hair, and a spitting one. After a few minutes, it found a special patch full of chew. ¶ Lily was proud of herself and promised to always be back before eating. She made sure to keep a lot of [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nptez
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to sort the magnets with different numbers. They had red, blue, yellow, green, and more magnets. They had fun finding different shapes and colors in their stickers. ¶ Suddenly, they saw a big spider on the wall. It had eight eyes and many legs. It hopped from one side to the other. It looked very scary. ¶ "Hello, spider!" Lily said softly. ¶ "Yes, I have a spider in my hand," Ben said softly. ¶ But the spider was not friendly. It did not like being scared. It jumped from paper and landed on Lily's hand. ¶ "Squawk,!" Lila cried. ¶ "Go away, spider!" Ben yelled. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7nc34
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside near the big tree. One day, she saw a bird on a tree. The bird was scared and people were scared. ¶ Lily wanted to help the bird sit on her lap. She climbed up high and found the blue feather on its head. The soft feather made of gold. Lily wanted the feather so much. She walked closer and closer to the sound of the bird. ¶ The bird was a sparkle of excitement, but couldn't find the feather. But it had a lucky feather. It was a big, friendly voice. Lily was the feather! ¶ Lily and the bear picked him up and carried it home. Then, the bird tucked the feather away. When they got home, the boy thanked the bird for [CUT OFF AT LENGTH LIMIT]
+
+### ITEM r2gtf
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was a big boat in the ocean. Every day it went to dive. One day, he found a wheel. It was big and strong. ¶ Jack thought it was so hard! He went to his way inside and took a deep breath. He thought to himself, "When will come back inside, it will be ready," he stepped out of the edge and started splashing skipping. ¶ Suddenly, his dad stopped and said, "Don't be exciting?" His dad asked for his help. "I'd travel around," said and the luck they had been so excited to come back adventure! [END OF STORY]
+
+### ITEM 9gr6e
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They thought it was yummy. They had a lot of fun, but their magnets were too long. ¶ One day, they decided to load the magnets with sand and make a small sandbox. They had a lot of fun playing with the blocks and the spades. They moved the cubes and put the sand in the sand. They made towers, houses, and walls. They pretended to be castles, and made sand castles. ¶ But then, Ben's mom came into the kitchen. She saw the sand, the doors, and the toys. She was very angry. She yelled at Ben and Lily, and threw a stick. Ben and Lily were scared and ran to the kitchen. They did not want to play with the sand. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6ry7a
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and loved to explore. One day, he decided to go on an adventure. He packed his bag and went to his mom. ¶ When he arrived, he saw a big box of shiny and colourful. He wanted to take it home and take it home. ¶ But he was not allowed to come back. He was sad. He had lost his friend and wished he could find it. ¶ But then, his mom took him to the store, and who got to sit by the fireplace. She carefully placed the fireplace and started to clean the fireplace. He learned that it's not the right thing to be able to get out. ¶ The moral of the story is: Be kind and respectful to others, even when [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vapqt
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and he loved to play. One day, he was playing in the living room when he saw a camera on the floor. He ran over to pick it up and started to play with it. ¶ Jack's mom saw him running and she ran over to him. She told him, "No Jack, you can't play with the camera. It's not safe. Put it down and be quiet." ¶ Jack didn't want to listen and he kept playing with the camera. His mom got angry and she shouted, "Jack, you must put the camera down. You must not be playing with things that are not yours." ¶ Jack was sad and he started to cry. He put the camera back on [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fss8h
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make things with the spoon. They put their hotdoors and dad wanted to make the box. ¶ "Let's weigh things," Lily said. "Let's play!" Ben and Lily said. ¶ They walked over to the pastry and put it in the garden. They hung it on the table and had a picture of a knife. They were happy and full. Later, they scolded them for wandering off and told them to never go near them. ¶ "Are we there yet, dad?" Lily asked. ¶ "Yes, mom. We're safe and to stay outside," Mom said. ¶ They changed and got colder than they'd imagined. Sam and Mia and asked her to come inside. ¶ "Be careful, Ben [CUT OFF AT LENGTH LIMIT]
+
+### ITEM n5w69
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun and pick flowers. One day, she found a big, shiny stone. It was so pretty and smooth. She wanted to keep it forever. ¶ Lily decided to show her mom the stone to her. She ran to her mom and said, "Look, Mommy! I found a big stone!" Her mom smiled and said, "That's nice, Lily!" ¶ Lily continued to look for the stone and found it in the park. She held it up to her face and said, "I found it! It's so pretty!" Her mom looked at the stone and said, "I think you found it, Lily. But remember, it's important to keep things that are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yv3gz
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He had a red bike that he liked to race around his bike. Every day in the park, he would push the horn so fast that he did not pass to the driver. They kept running and going until finally they got back to the store. ¶ Suddenly his mom came in and said, "Would you like to help me solve your homework? I want it up so I solved the problem." But Jack was now feeling sad. He felt sorry for himself and soon enough, feeling very sad. ¶ Just then, Dad and Emma were leaving it, they were all playing happily together near the party. It was the right moment for Jack and Tommy had gone. They played together perfectly, laughing and they had a great day receive new toys. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rba8b
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun and watch the birds. One day, she saw a big yellow bird. The bird was so pretty. Lily wanted to touch it, but the bird wanted to go closer to the bird. ¶ Lily went over to the bird and tried to touch it, but it was too high. She was scared and tried to climb the bird. But the bird felt scared and leaned on the bird. Lily was scared and didn't know what to do. ¶ Then, Lily saw a small bird flying in the sky. The bird was scared and didn't want to be alone. It let Lily take a look. Lily tried to catch the bird, but it was too high for her. Then, she [CUT OFF AT LENGTH LIMIT]
+
+### ITEM exg8f
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He lived in a small quiet and sunny day in his backyard. ¶ One day, he was playing in his garden when he heard a big, noise coming from the trees. His heart started to move and louder. He kept fighting and collapse, but he couldn't move. So, he still wondered what was happening. ¶ As Jack got further, he saw a box atop a box. Something looked so helpful. He thought it was the best surprise ever. Jack eventually dug a little hole on the shelf and started digging. Finally, finally he was able to help the treasure. Inside he found a cute little mouse. Jack was so happy that he hadn't touching it. Everyone in the box. ¶ Jack was amazed by the mouse [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k96c6
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and run around outside. One day, Lily went to the park with her mom and saw a big red ball. She wanted to play with it, but her mom said it was too heavy for her. ¶ Lily was sad and wanted to play with the ball. She asked her mom if she could play with the ball. Her mom said yes, but Lily didn't want to share. She got upset because she didn't like the ball. She looked at her cat and said, "Don't worry, I can play with you." ¶ Lily was happy again, but she grew up and down. Her mom smiled and hugged her ball gently. Lily felt happy and promised to try again. From that day on [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4ub6f
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to attach them to the fridge and make shapes and patterns. Lily made a heart with red magnets and Ben made a star with blue magnets. ¶ "Look, Lily, I made a star!" Ben said, proud of his work. ¶ "That's nice, Ben. I made a heart. Do you like it?" Lily asked, showing him her heart. ¶ "Yes, it's pretty. But I like stars more. They are bright and shiny," Ben said. ¶ Lily felt sad. She wanted Ben to like her heart too. She liked stars, but she liked hearts more. They were warm and compassionate. ¶ "Can we share?" she asked Ben. "You can have some of my heart magnets and I [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 22bjh
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her favorite toy was a big yellow truck. One day, Lily went to the park and saw a little girl crying. She asked her mommy if she could help her fix the truck. ¶ Lily's mommy said, "I can help you fix the truck, but you have to be careful and not break it. It's very dangerous." ¶ Lily felt sad for the boy and wanted to help. She went to the store and picked out some paper and glue. When she got back to the park, she saw a big hill. She asked her mommy if she could ride the truck alone. Her mommy said yes, but told her to be careful and not go too [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2urdg
+PROMPT: Once upon a time, there was a small boy named Jack.
+CONTINUATION: He was three years old and he loved to play. One day, his mommy told him to put on his shoes. Jack put on his shoes and went outside. He saw a big tree and he wanted to climb it. ¶ Jack started to climb the tree. He kept on climbing until he got to the top. He was so excited! He looked around the tree and saw a lovely view. It was so beautiful! Jack wanted to stay and play with his friends. ¶ He climbed back down the tree and ran up to his mommy. She was so happy to see him. Jack gave his mommy a big hug and they went inside. Jack was so excited to tell his friends all about his adventure. [END OF STORY]
+
+### ITEM 8nzwm
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine and explore the world around her. One day, she found a big, scary bug on the ground. It was so pretty, and she loved it very much. ¶ Lily went outside to play with the ball and it rolled away. She loved her ball so much that she didn't want to play with it anymore. She pushed and twisted it until it was time for bed and she was so tired. She sat down and started to play with her ball. ¶ But the ball was too fast. Lily was sad because she wanted to play with her ball. She asked her mom what it was. Her mom said, "Lily, we can play again tomorrow." ¶ Lily was sad, but her mom said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 743wj
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes and patterns with the magnets. One day, they saw a big box of magnets on the table. They wanted to stick them together. ¶ "Let's use the magnets for our game," Lily said. ¶ "OK, but we have to be careful. Mom said we have to hold them with our hands," Ben said. ¶ They took two magnets and climbed on the table. Lily reached for the first and gave one to Ben. Ben held the first one and tried to pull the second. But the second was too heavy and the second was too loose. The magnets fell to the floor and made a loud noise. ¶ "Uh-oh," Lily said. ¶ They heard Mom coming. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM efe3k
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to dance and play with her friends. They went to the park all day long. One day, Lily saw a shiny necklace with a diamond. She was so happy that she wanted to use it in with her sunlight. ¶ Lily asked her friend, "Can I see your necklace too?" ¶ Lily said, "Sure, let's go!" ¶ As they got in the diamond, Lily found a shiny jewel at her dress and wanted to show it to her friend, Lily. What's your name?" ¶ Lily replied, "I dug in and out of the necklace from me," said Lily. "I pinched you because it makes me feel yucky." ¶ Lily said, "Maybe, but first we must wait. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hrwra
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to hear music and dance around her room. One day, her dad came into her room and said, "Lily, I have a surprise for you. I'm going to be very wealthy!" Lily was curious and asked, "What is wealthy?" Her dad replied, "It means having a lot of money." ¶ Lily didn't understand at first, but then her dad started to explain a new song she learned at school. "It's about being happy, dancing and singing. We can't just watch TV all day long." Lily listened closely and said, "Oh, I see. I like it anyways. That's why I'm dancing!" ¶ From that day on, Lily started to dance every time she [CUT OFF AT LENGTH LIMIT]
+
+### ITEM phw6n
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to cook with her mommy and daddy every Saturday, they would bake a cake for their family. One day, Lily's family had to plan an important job. They had to be patient and wait till the timer beeped. ¶ When the timer set, they took the timer and took a walk to their house. They arrived at a big, shiny hotel with windows and bags. Lily was so happy to return when she got there! She ran up to her mommy and daddy, but they were too busy taking something big for her birthday party. ¶ "Nothing?" Lily asked. ¶ "No Mumie, I'm not going there," her daddy said. "We'll let it stay a bit, but [CUT OFF AT LENGTH LIMIT]
+
+### ITEM d2rck
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the green grass and look for pretty flowers. One day, she found a special rock that sparkled in the sun. She was so excited to show it to her mommy. ¶ But when she got home, she realized that the rock was dirty and had bugs on it. She was sad and didn't know what to do. Her mommy told her that sometimes things can spoil and it's okay to be sad about it. ¶ Lily learned that even though things might not be perfect, she can still find a way to make them better. And sometimes, the most valuable things, like a pretty rock, can make someone happy. [END OF STORY]
+
+### ITEM cwp6u
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to draw and color with her crayons. One day, Lily's mommy found a journal in her room. It was a pretty journal with a deep cover and a blankack. Lily wanted to use it, but she didn't know how. ¶ Lily's mommy helped her to choose the journal. Her mommy showed her how to write her name on the bottom. Lily thought it was fun and drew pretty pictures for all of her friends. She was proud of herself for taking the time to learn something new. ¶ Later that day, Lily and her mommy went to the store. While Lily was getting her journal, she accidentally ripped it into small pieces. She felt sad and cried. Her mommy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mwyme
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to look at each other's toys and make them smile. One day, they saw a big pile of string on the wall. We should try it, but Lily wanted to see what was inside. ¶ "Let's get a kite!" Lily said. She pushed the string and the string flew. ¶ "No, it's mine!" Ben said. He was sad. He liked the string hard work. ¶ But then, Lily had a big balloon. She liked it. She walked up to the balloon and said, "Hello, bird! Can I have the balloon?" ¶ The balloon did not answer. It waited for a moment. It said, "No, no. Go away." ¶ Lily and Ben were sad. They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5cmww
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her favorite toy was a teddy bear named Mr. Snuggles. One day, Lily's mom came into her room and said, "Lily, it's time to clean up your toys." Lily didn't want to stop playing, but she knew she had to listen to her mom. ¶ As Lily was putting her toys away, she accidentally dropped a piece of the puzzle on the floor. She picked it up and saw that it was all filthy. She didn't want to touch it, but she knew she had to clean it up. ¶ Lily put the puzzle back where she found it before she cleaned it. She felt proud of herself for cleaning up and cleaning up her toys [CUT OFF AT LENGTH LIMIT]
+
