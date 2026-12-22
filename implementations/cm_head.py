@@ -45,15 +45,17 @@ LOGTAB = np.log1p(np.arange(1024)).astype(np.float32)
 _ILPQ = np.float32(1.0 / LPQ)
 
 # cfg layout (int64 array)
-C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN, C_TAIL = range(12)
+C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN, C_TAIL, C_LEAN = range(13)
 
 
-def make_cfg(m=64, N=5, cc1=0, cc2=0, cache=0, skip=0, h2bits=16, h3bits=18, cpol=0, cthr=0, cmin=1, tail=1):
+def make_cfg(m=64, N=5, cc1=0, cc2=0, cache=0, skip=0, h2bits=16, h3bits=18, cpol=0, cthr=0, cmin=1, tail=1, lean=0):
     """cc1: cache candidates that followed x_t earlier in the window; cc2: further window tokens chosen by cpol
     (0: rarest first, 1: most recent first, 2: most frequent in the window first, skipping tokens whose q(-log p1) is
     below cthr and stopping below cmin occurrences). tail: 1 = the order-N count model outside the candidates wherever
-    every candidate's counts are known exactly (else the level-2 model), 0 = always the level-2 model."""
-    return np.array([m, N, cc1, cc2, cache, skip, h2bits, h3bits, cpol, cthr, cmin, tail], dtype=np.int64)
+    every candidate's counts are known exactly (else the level-2 model), 0 = always the level-2 model.
+    lean: 1 = the only count input of a candidate is log p_N(w) (the inputs of the levels below N are zero and the
+    per-level count-bucket biases are off): the cheapest head, one stored value per candidate."""
+    return np.array([m, N, cc1, cc2, cache, skip, h2bits, h3bits, cpol, cthr, cmin, tail, lean], dtype=np.int64)
 
 
 def dims(N):
@@ -111,7 +113,8 @@ def _find(keys, dr, shift, q):
             lo = mid + 1
         else:
             hi = mid
-    while lo < hi:
+    n = keys.shape[0]
+    while lo <= hi and lo < n:                    # hi itself can be the answer once the search above has moved it
         k = keys[lo]
         if k == q:
             return lo
@@ -404,6 +407,7 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
     # ---- level log probabilities above the discovery order (backoff), inputs, codes, sums for the tail mass
     sp1 = 0.0
     qn = np.float32(0.0)
+    lean = cfg[C_LEAN] != 0
     for s in range(m):
         w = cand[s]; d = disc[s]
         lq[s, 0] = lq1[w]
@@ -412,7 +416,7 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
             lq[s, k - 1] = v if v < QMAX else QMAX
         qn += exptab[lq[s, N - 1] >> 4]
         for k in range(N):
-            X[s, k] = -np.float32(lq[s, k]) * _ILPQ
+            X[s, k] = -np.float32(lq[s, k]) * _ILPQ if (k == N - 1 or not lean) else np.float32(0.0)
         dc = 0
         if use_cache:
             if wst[w] == wid:
@@ -659,11 +663,12 @@ class CMHead(nn.Module):
     seen context)  [the softmax analogue of a second PAQ mixer: the normalisers of the first layer cancel]."""
 
     def __init__(self, V, m, N, h2bits=16, h3bits=18, use=("tok", "h2", "tu", "ntr", "candw"), cache=False, skip=False,
-                 bias_tok=True, bias_rank=True, layers=1):
+                 bias_tok=True, bias_rank=True, layers=1, lean=False):
         super().__init__()
         F, NC, NS, FE = dims(N)
         self.V, self.m, self.N, self.F, self.FE = V, m, N, F, FE
         self.use = tuple(use)
+        self.lean = bool(lean)                       # (with Features built with lean=1: level inputs below N are zero)
         self.cache, self.skipf, self.bias_tok, self.bias_rank, self.layers = bool(cache), bool(skip), bool(bias_tok), bool(bias_rank), int(layers)
         fm = torch.ones(F)
         if not cache:
@@ -745,8 +750,9 @@ class CMHead(nn.Module):
         if "candw" in self.use:
             Wf = Wf + self.Wc(codes[..., N])
         z = (Wf * (X * self.fmask)).sum(-1)
-        for k in range(N - 1):
-            z = z + self.A[k](codes[..., 1 + k])[..., 0]
+        if not self.lean:
+            for k in range(N - 1):
+                z = z + self.A[k](codes[..., 1 + k])[..., 0]
         z = z + self.Bd(codes[..., N])[..., 0]
         if self.bias_tok:
             z = z + self.Btok(codes[..., 0])[..., 0]
@@ -786,7 +792,7 @@ def from_arrays(W, fl, V, m, N, h2bits, h3bits, cache, skip):
     cm_train.make_flags)."""
     use = tuple(f for i, f in enumerate(COMPONENTS) if fl[i])
     model = CMHead(V, m, N, h2bits=h2bits, h3bits=h3bits, use=use, cache=cache, skip=skip, bias_tok=True, bias_rank=True,
-                   layers=2 if fl[6] else 1).double()
+                   layers=2 if fl[6] else 1, lean=bool(fl[11]) if len(fl) > 11 else False).double()
     t = lambda a: torch.from_numpy(np.array(a, dtype=np.float64))
     with torch.no_grad():
         model.w0.copy_(t(W["w0"])); model.u0.copy_(t(W["u0"])); model.R.copy_(t(W["R"]))
@@ -820,7 +826,7 @@ def export_weights(model):
          "Wntr": zW(model.Wntr) * on("ntr"), "Untr": g(model.Untr.weight) * on("ntr"),
          "Wc": zW(model.Wc) * on("candw"), "Wcw": g(model.Wcw.weight) * float(model.cache),
          "Btok": g(model.Btok.weight)[:, 0] * float(model.bias_tok),
-         "A": np.stack([g(e.weight)[:, 0] for e in model.A]), "Bd": g(model.Bd.weight)[:, 0],
+         "A": np.stack([g(e.weight)[:, 0] for e in model.A]) * float(not model.lean), "Bd": g(model.Bd.weight)[:, 0],
          "Bc": g(model.Bc.weight)[:, 0] * float(model.cache),
          "Bs": np.stack([g(e.weight)[:, 0] for e in model.Bs]) * float(model.skipf),
          "R": g(model.R) * float(model.bias_rank),

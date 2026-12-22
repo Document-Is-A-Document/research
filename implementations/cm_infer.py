@@ -19,7 +19,7 @@ def pack_weights(W, model):
     """tuple of contiguous float64 arrays + flags for cm_generate (order matters)."""
     use = model.use
     fl = np.array(["tok" in use, "h2" in use, "h3" in use, "tu" in use, "ntr" in use, "candw" in use, model.layers == 2,
-                   model.skipf], dtype=np.int64)
+                   model.skipf, model.bias_tok, model.bias_rank, model.cache, model.lean], dtype=np.int64)
     c = np.ascontiguousarray
     return (fl, c(W["w0"]), c(W["u0"]), c(W["Wtok"]), c(W["Utok"]), c(W["Wh2"]), c(W["Uh2"]), c(W["Wh3"]), c(W["Uh3"]),
             c(W["Wtu"]), c(W["Utu"]), c(W["Wntr"]), c(W["Untr"]), c(W["Wc"]), c(W["Btok"]), c(W["A"]), c(W["Bd"]), c(W["Bc"]),
@@ -68,11 +68,13 @@ def score_candidates(m, N, fl, use_cache, X, codes, wpos, Wc, Btok, A, Bd, Bc, B
     bv = -1e300
     candw = fl[5] != 0
     skip = fl[7] != 0
+    lean = fl[11] != 0
     for s in range(m):
         cd = codes[s, N]
         v = Btok[codes[s, 0]] + Bd[cd] + R[s]
-        for k in range(N - 1):
-            v += A[k, codes[s, 1 + k]]
+        if not lean:
+            for k in range(N - 1):
+                v += A[k, codes[s, 1 + k]]
         if use_cache:
             v += Bc[codes[s, N + 1]]
             if X[s, N] != 0.0:                                 # w occurred in the window

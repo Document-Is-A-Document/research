@@ -1,0 +1,51 @@
+{
+ "name": "n7_esc64_prior_L1",
+ "args": {
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": -1.0,
+  "machine": "cloud CPU child container (4 vCPU), 3 threads, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 198016,
+ "memory_params": 0,
+ "shortlist_index_bytes": 1490844696,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 2441,
+ "threads": 3,
+ "flops_per_token_core": 393216,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 6.948163760334193,
+   "seconds": 1.1177949905395508,
+   "valid_bits": 6.71836794822622
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 5.949576055663124,
+   "seconds": 502.72572588920593
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.782691625496718,
+   "seconds": 1029.5069372653961
+  }
+ ]
+}

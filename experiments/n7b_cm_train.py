@@ -25,7 +25,7 @@ from cm_infer_fast import round_weights32  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(data="wt103", N=5, m=64, tokens=2e7, index_frac=0.8, grad_from=-1.0, n_index=2e8, n_grad=6e7, T=128, cache=0, cc1=0, cc2=0,
-         cpol=0, cthr=0, cmin=1, tail=1, skip=0, use="tok,h2,tu,ntr,candw", layers=1, h2bits=16, h3bits=18, bias_tok=1, bias_rank=1, lr=0.02, acc0=1.0,
+         cpol=0, cthr=0, cmin=1, tail=1, lean=0, skip=0, use="tok,h2,tu,ntr,candw", layers=1, h2bits=16, h3bits=18, bias_tok=1, bias_rank=1, lr=0.02, acc0=1.0,
          lr_final=1.0, seed=0, eval_only=0, valid_every=20, chunk=1024, machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -44,11 +44,11 @@ if int(A["skip"]):
     import cm_skip
     skip = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
 cfg = ch.make_cfg(m=M_, N=N, cc1=int(A["cc1"]), cc2=int(A["cc2"]), cache=int(A["cache"]), skip=int(A["skip"]),
-                  h2bits=int(A["h2bits"]), h3bits=int(A["h3bits"]), cpol=int(A["cpol"]), cthr=int(A["cthr"]), cmin=int(A["cmin"]), tail=int(A["tail"]))
+                  h2bits=int(A["h2bits"]), h3bits=int(A["h3bits"]), cpol=int(A["cpol"]), cthr=int(A["cthr"]), cmin=int(A["cmin"]), tail=int(A["tail"]), lean=int(A["lean"]))
 feat = ch.Features(idx, cfg, skip)
 USE = tuple(u for u in A["use"].split(",") if u)
 fl = cmt.make_flags(use=USE, layers=int(A["layers"]), skip=bool(int(A["skip"])), bias_tok=bool(int(A["bias_tok"])),
-                    bias_rank=bool(int(A["bias_rank"])), cache=bool(int(A["cache"])))
+                    bias_rank=bool(int(A["bias_rank"])), cache=bool(int(A["cache"])), lean=bool(int(A["lean"])))
 W = cmt.init_weights(V, M_, N, int(A["h2bits"]), int(A["h3bits"]))
 AC = cmt.init_acc(W, float(A["acc0"]))
 print("index loaded", round(time.time() - t0), "s", round(ci.index_bytes(idx) / 1e9, 2), "GB", flush=True)
@@ -136,7 +136,7 @@ order = (1 + rng.permutation(avail)[:n_win]).astype(np.int64) * half      # wind
 CH = int(A["chunk"])
 n_chunks = max(1, int(math.ceil(n_win / CH)))
 F, NC, NS, FE = ch.dims(N)
-f_on = N + (3 if int(A["cache"]) else 0) + (ch.NSKIP if int(A["skip"]) else 0)
+f_on = (1 if int(A["lean"]) else N) + (3 if int(A["cache"]) else 0) + (ch.NSKIP if int(A["skip"]) else 0)
 R = {"name": NAME, "args": A, "vocab": V, "index_tokens": int(idx["index_tokens"]), "index_bytes": ci.index_bytes(idx),
      "index_bytes_levels_only": ci.index_bytes(idx, levels_only=True),
      "skip_lists_bytes": 0 if skip is None else int(sum(a.nbytes for part in skip for a in part)),

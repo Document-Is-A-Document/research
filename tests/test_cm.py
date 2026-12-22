@@ -40,9 +40,9 @@ def _feat(idx, N, m=16, **kw):
     return ch.Features(idx, ch.make_cfg(m=m, N=N, h2bits=6, h3bits=7, **kw), idx["_skip"] if kw.get("skip") else None)
 
 
-def _rand_model(N, m, seed, cache=False, layers=1, use=("tok", "h2", "h3", "tu", "ntr", "candw"), esc_bias=0.0, skip=False):
+def _rand_model(N, m, seed, cache=False, layers=1, use=("tok", "h2", "h3", "tu", "ntr", "candw"), esc_bias=0.0, skip=False, lean=False):
     torch.manual_seed(seed)
-    model = ch.CMHead(V, m, N, h2bits=6, h3bits=7, use=use, cache=cache, layers=layers, skip=skip)
+    model = ch.CMHead(V, m, N, h2bits=6, h3bits=7, use=use, cache=cache, layers=layers, skip=skip, lean=lean)
     with torch.no_grad():
         for p in model.parameters():
             p.add_(0.3 * torch.randn_like(p))
@@ -176,13 +176,14 @@ def test_probabilities_sum_to_one(setup, kw):
                                            (dict(cache=1, cc1=2, cc2=2, cpol=1), 2, 2.0), (dict(), 2, 6.0),
                                            (dict(cache=1, cc1=2, cc2=4, cpol=2, cthr=3000), 1, 2.0),
                                            (dict(skip=1), 1, 2.0), (dict(skip=1, cache=1, cc1=3, cc2=1), 2, 3.0),
-                                           (dict(tail=0, cache=1, cc1=3), 1, 3.0), (dict(m=4, cache=1, cc1=2, cc2=1, cpol=1), 1, 1.0)])
+                                           (dict(tail=0, cache=1, cc1=3), 1, 3.0), (dict(m=4, cache=1, cc1=2, cc2=1, cpol=1), 1, 1.0),
+                                           (dict(lean=1), 1, 2.0), (dict(lean=1, cache=1, cc1=3, cc2=2, skip=1), 2, 2.0)])
 def test_decoder_equals_pytorch(setup, kw, layers, esc):
     N, train, idx, kn = setup
     kw = dict(kw)
     m = kw.pop("m", 16)
     f = _feat(idx, N, m=m, **kw)
-    model = _rand_model(N, m, 2, cache=bool(kw.get("cache")), layers=layers, esc_bias=esc, skip=bool(kw.get("skip")))
+    model = _rand_model(N, m, 2, cache=bool(kw.get("cache")), layers=layers, esc_bias=esc, skip=bool(kw.get("skip")), lean=bool(kw.get("lean")))
     Wd = cfast.round_weights32(ch.export_weights(model))        # the deployed model has float32-representable weights
     WT = cinf.pack_weights(Wd, model)
     model = ch.from_arrays(Wd, WT[0], V, m, N, 6, 7, bool(kw.get("cache")), bool(kw.get("skip")))
@@ -232,7 +233,7 @@ def _rand_arrays(N, m, seed, h2bits=6, h3bits=7):
 
 
 @pytest.mark.parametrize("kw,layers", [(dict(), 1), (dict(cache=1, cc1=3, cc2=2), 2), (dict(cache=1, cc1=1, cc2=3, cpol=1), 1),
-                                       (dict(skip=1, cache=1, cc1=2), 1), (dict(skip=1, tail=0), 2)])
+                                       (dict(skip=1, cache=1, cc1=2), 1), (dict(skip=1, tail=0), 2), (dict(lean=1, cache=1, cc1=2), 1)])
 def test_compiled_evaluation_and_gradient_equal_pytorch(setup, kw, layers):
     """cm_train's log-probabilities equal the PyTorch reference model's, and one compiled update step moves every
     parameter along the autograd gradient of the same loss."""
@@ -240,7 +241,8 @@ def test_compiled_evaluation_and_gradient_equal_pytorch(setup, kw, layers):
     m = 16
     f = _feat(idx, N, m=m, **kw)
     cache, skip = bool(kw.get("cache")), bool(kw.get("skip"))
-    fl = cmt.make_flags(use=("tok", "h2", "h3", "tu", "ntr", "candw"), layers=layers, cache=cache, skip=skip)
+    lean = bool(kw.get("lean"))
+    fl = cmt.make_flags(use=("tok", "h2", "h3", "tu", "ntr", "candw"), layers=layers, cache=cache, skip=skip, lean=lean)
     W = _rand_arrays(N, m, 3)
     if layers == 1:
         W["G"][:] = 1.0                                         # no second layer: the gates are the constant 1
@@ -269,11 +271,13 @@ def test_compiled_evaluation_and_gradient_equal_pytorch(setup, kw, layers):
     gr = lambda p: (p.grad.to_dense() if p.grad.is_sparse else p.grad).numpy() if p.grad is not None else 0.0
     F = model.F
     on = np.r_[np.ones(N), np.full(3, float(cache)), np.full(3, float(skip))]  # inputs that are ever non-zero
+    if lean:
+        on[:N - 1] = 0
     pairs = [(d("w0"), gr(model.w0)), (d("u0"), gr(model.u0)), (d("Wtok"), gr(model.Wtok.weight)), (d("Utok"), gr(model.Utok.weight)),
              (d("Wh2"), gr(model.Wh2.weight)), (d("Uh3"), gr(model.Uh3.weight)), (d("Wntr"), gr(model.Wntr.weight)),
              (d("Wc"), gr(model.Wc.weight)), (d("Btok"), gr(model.Btok.weight)[:, 0]), (d("Bd"), gr(model.Bd.weight)[:, 0]),
              (d("R"), gr(model.R)), (d("Wtu")[1], gr(model.Wtu[1].weight)), (d("Utu")[0], gr(model.Utu[0].weight)),
-             (d("A")[0], gr(model.A[0].weight)[:, 0]), (d("A")[N - 2], gr(model.A[N - 2].weight)[:, 0])]
+             (d("A")[0], gr(model.A[0].weight)[:, 0] if not lean else 0.0), (d("A")[N - 2], gr(model.A[N - 2].weight)[:, 0] if not lean else 0.0)]
     if cache:
         pairs.append((d("Bc"), gr(model.Bc.weight)[:, 0]))
         pairs.append((d("Wcw"), gr(model.Wcw.weight)))
@@ -350,3 +354,19 @@ def test_tail_is_the_count_model_outside_the_candidates(setup, kw):
         assert n1 > 0 and (n0 == 0 or bool(kw.get("cache")))    # only unresolved cache candidates force the level-2 tail
         if m == 3:
             assert n0 > 0                                       # ... and with a tiny candidate set that does happen
+
+
+def test_context_lookup_with_crowded_buckets():
+    """cm_head._find must find every key and reject every absent key whatever the bucket size (regression: with more
+    than 8 keys per bucket the last candidate of the binary search was skipped)."""
+    from cm_head import _find
+    rng = np.random.default_rng(0)
+    for n, bits in ((5000, 4), (5000, 9), (300, 1), (40000, 12), (7, 3)):
+        keys = np.unique(rng.integers(0, 2 ** 63, size=n, dtype=np.uint64) * np.uint64(2) + np.uint64(1))
+        dr, shift = ci.build_dir(keys, bits)
+        for i in range(len(keys)):
+            assert _find(keys, dr, shift, keys[i]) == i
+        for q in np.r_[keys[:2000] + np.uint64(1), keys[:2000] - np.uint64(1), np.uint64(0), np.uint64(2 ** 64 - 1)]:
+            assert _find(keys, dr, shift, q) == -1 or keys[_find(keys, dr, shift, q)] == q
+        absent = np.setdiff1d(keys[:3000] + np.uint64(1), keys)
+        assert all(_find(keys, dr, shift, q) == -1 for q in absent)

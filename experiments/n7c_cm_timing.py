@@ -101,14 +101,14 @@ for n in cms:
         if key[1]:
             import cm_skip
             skip = cm_skip.load_skip(cm_skip.skip_dir(D["tag"]))
-        loaded[key] = (idx, skip)
-    idx, skip = loaded[key]
+        loaded[key] = (idx, skip, cfast.prepare_fast_index(ch.Features(idx, ch.make_cfg(m=int(a["m"]), N=key[0]))))
+    idx, skip, FI = loaded[key]
     z = np.load(os.path.join(ROOT, "data", "ckpt", f"n7_cm_{n}.npz"))
     W = {k: z[k] for k in cmt.WKEYS}; fl = z["fl"]; cfg = z["cfg"]
     feat = ch.Features(idx, cfg, skip)
     WT = cmt.to_decoder(W, fl)
     args = feat.args() + (feat.top, feat.topq) + WT
-    FX = cfast.prepare_fast(feat, W)
+    FX = cfast.prepare_fast(feat, W, FI)
     fargs = feat.args() + (feat.top, feat.topq, fl) + FX
     cinf.cm_generate(prompts[0], 4, 0, *args); cfast.cm_generate_fast(prompts[0], 4, 0, *fargs)
     model = ch.from_arrays(W, fl, V, int(a["m"]), int(a["N"]), int(a["h2bits"]), int(a["h3bits"]), bool(int(a["cache"])), bool(int(a["skip"])))
@@ -123,6 +123,7 @@ for n in cms:
         for mode in (0, 2):
             x = cinf.cm_generate(p, NEW, mode, *args); y = cfast.cm_generate_fast(p, NEW, mode, *fargs)
             same = same and bool((x[0] == y[0]).all()) and x[1] == y[1] and x[2] == y[2]
+    del model
     R["checks"][n] = {"generated_tokens_checked_against_pytorch": tot, "exact_greedy_tokens_not_equal_to_pytorch_reference": bad,
                       "head_only_tokens_not_equal_to_pytorch_reference": badh,
                       "fast_decoder_identical_to_reference_decoder_on_all_prompts": same}

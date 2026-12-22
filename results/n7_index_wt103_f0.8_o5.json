@@ -24,33 +24,33 @@
    "positions": 321514
   }
  },
- "kn_build_seconds": 188.70300221443176,
+ "kn_build_seconds": 213.74037837982178,
  "kn_table_bytes": 4333779828,
- "build_seconds": 478.48937797546387,
+ "build_seconds": 605.2489910125732,
  "levels": {
   "5": {
    "contexts": 60297866,
    "entries": 81602774,
-   "bytes": 2287187468
+   "bytes": 2854790032
   },
   "4": {
    "contexts": 28344880,
    "entries": 60297867,
-   "bytes": 1314465446
+   "bytes": 1427844970
   },
   "3": {
    "contexts": 4530991,
    "entries": 28344880,
-   "bytes": 429411644
+   "bytes": 390845852
   },
   "2": {
    "contexts": 8111,
    "entries": 4530991,
-   "bytes": 45472466
+   "bytes": 27380950
   }
  },
- "index_bytes_total": 4350526656,
- "index_bytes_levels": 4076537024,
+ "index_bytes_total": 4974851436,
+ "index_bytes_levels": 4700861804,
  "index_bytes_dense_level2_table": 268435456,
  "discounts": [
   0.0,
@@ -60,6 +60,6 @@
   0.8652563841870184,
   0.8629800456470886
  ],
- "peak_rss_gb": 11.80392,
- "seconds": 478.489462852478
+ "peak_rss_gb": 11.85498,
+ "seconds": 605.2491266727448
 }

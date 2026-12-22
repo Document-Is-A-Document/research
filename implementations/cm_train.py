@@ -25,9 +25,9 @@ WKEYS = ("w0", "u0", "Wtok", "Utok", "Wh2", "Uh2", "Wh3", "Uh3", "Wtu", "Utu", "
 FAMILIES = ("tok", "h2", "h3", "tu", "ntr", "candw")
 
 
-def make_flags(use=("tok", "h2", "tu", "ntr", "candw"), layers=1, skip=False, bias_tok=True, bias_rank=True, cache=False):
+def make_flags(use=("tok", "h2", "tu", "ntr", "candw"), layers=1, skip=False, bias_tok=True, bias_rank=True, cache=False, lean=False):
     return np.array(["tok" in use, "h2" in use, "h3" in use, "tu" in use, "ntr" in use, "candw" in use, layers == 2, skip,
-                     bias_tok, bias_rank, cache, 0], dtype=np.int64)
+                     bias_tok, bias_rank, cache, lean], dtype=np.int64)
 
 
 def init_weights(V, m, N, h2bits=16, h3bits=18):
@@ -50,8 +50,9 @@ def init_acc(W, acc0=1.0):
 def n_params(W, fl, N, cache, skip):
     """number of trained parameters that the flags switch on (inputs that are always zero are not counted)."""
     F, NC, NS, FE = dims(N)
-    f_on = N + (3 if cache else 0) + (NSKIP if skip else 0)
-    n = f_on + FE + 1 + W["A"].size + W["Bd"].size
+    lean = bool(fl[11])
+    f_on = (1 if lean else N) + (3 if cache else 0) + (NSKIP if skip else 0)
+    n = f_on + FE + 1 + (0 if lean else W["A"].size) + W["Bd"].size
     for i, (w, u) in enumerate((("Wtok", "Utok"), ("Wh2", "Uh2"), ("Wh3", "Uh3"), ("Wtu", "Utu"), ("Wntr", "Untr"))):
         if fl[i]:
             rows = W[w].size // F
@@ -132,6 +133,7 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
     use_cache = cfg[C_CACHE] != 0
     candw = fl[5] != 0
     gate = fl[6] != 0
+    lean = fl[11] != 0
     row = 0
     gw = 0.0; gu = 0.0
     for b in range(starts.shape[0]):
@@ -251,8 +253,9 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
                     for j in range(F):
                         rg[cd, j] += gi_ * X[i, j]
                 _ada1(Bd, a_Bd, cd, gi_, lr)
-                for k in range(N - 1):
-                    _ada1(A[k], a_A[k], codes[i, 1 + k], gi_, lr)
+                if not lean:
+                    for k in range(N - 1):
+                        _ada1(A[k], a_A[k], codes[i, 1 + k], gi_, lr)
                 if fl[8] != 0:
                     _ada1(Btok, a_Btok, codes[i, 0], gi_, lr)
                 if fl[9] != 0:
