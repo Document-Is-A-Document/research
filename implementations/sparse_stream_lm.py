@@ -583,14 +583,25 @@ def k_hid_bwd(idx, val, W1t, oidx, oval, goval, gval, gW1t, row_start, order_n, 
     N, K = idx.shape
     KH = oidx.shape[1]
     for p in prange(nt):
+        gm_ = np.empty(KH, dtype=np.float32)
         for n in range(p * N // nt, (p + 1) * N // nt):
+            for i in range(KH):                              # gradient of the hidden units, zero where ReLU clipped
+                gm_[i] = goval[n, i] if oval[n, i] > _F0 else _F0
+            oi_ = oidx[n]
             for j in range(K):
                 row = W1t[idx[n, j]]
-                s = _F0
-                for i in range(KH):
-                    if oval[n, i] > _F0:
-                        s += goval[n, i] * row[oidx[n, i]]
-                gval[n, j] = s
+                s0 = _F0; s1 = _F0; s2 = _F0; s3 = _F0       # four accumulators: one chain of additions would
+                i = 0                                        # make every addition wait for the previous one
+                while i + 4 <= KH:
+                    s0 += gm_[i] * row[oi_[i]]
+                    s1 += gm_[i + 1] * row[oi_[i + 1]]
+                    s2 += gm_[i + 2] * row[oi_[i + 2]]
+                    s3 += gm_[i + 3] * row[oi_[i + 3]]
+                    i += 4
+                while i < KH:
+                    s0 += gm_[i] * row[oi_[i]]
+                    i += 1
+                gval[n, j] = (s0 + s1) + (s2 + s3)
     for p in prange(nt):
         for r in range(bounds[p], bounds[p + 1]):
             grow = gW1t[r]
@@ -662,7 +673,10 @@ def k_attn_fwd(QK, idx, val, relB, gm, cm, B_, T_, H, ka, kab, D, K, oidx, oval,
 def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab, D, K, gQK, gval, grelB_b, ggm_b, gcm_b):
     """backward of k_attn_fwd: gQK [N, 2da], gval [N, Kall] (ADDED to; every input column, read and band),
     grelB_b [B_, H, T_] per-sequence sums. Output units: selected and band alike carry gradient (straight-through);
-    the attention weights get gradient through the forward mixture only (the first K input columns)."""
+    the attention weights get gradient through the forward mixture only (the first K input columns).
+    The gradient of a mixture is non-zero on at most kab of its D units, so instead of visiting every cached entry
+    of every earlier position (T^2 * Kall work per head), each sequence gets an inverted index unit -> (position,
+    column) entries in order of position, and only the entries of those kab units are visited."""
     da = QK.shape[1] // 2
     dh = da // H
     Kall = idx.shape[1]
@@ -670,12 +684,30 @@ def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab,
     aff = gm.shape[0] > 0
     scale = np.float32(1.0 / math.sqrt(dh))
     for b in prange(B_):
-        gbuf = np.zeros(D, dtype=np.float32)
         gp = np.empty(T_, dtype=np.float32)
         base = b * T_
+        # inverted index of this sequence's reads
+        ustart = np.zeros(D + 1, dtype=np.int32)
+        for t in range(T_):
+            for j in range(Kall):
+                ustart[idx[base + t, j] + 1] += 1
+        for u in range(D):
+            ustart[u + 1] += ustart[u]
+        fill = ustart[:D].copy()
+        e_tau = np.empty(T_ * Kall, dtype=np.int32)
+        e_j = np.empty(T_ * Kall, dtype=np.int32)
+        for t in range(T_):
+            for j in range(Kall):
+                u = idx[base + t, j]
+                q = fill[u]
+                e_tau[q] = t
+                e_j[q] = j
+                fill[u] = q + 1
         for h in range(H):
             for t in range(T_):
                 n = base + t
+                for tau in range(t + 1):
+                    gp[tau] = _F0
                 for i in range(ka + nb):
                     c = h * ka + i if i < ka else H * ka + h * nb + (i - ka)
                     if oval[n, c] > _F0:
@@ -685,20 +717,18 @@ def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab,
                             ggm_b[b, h, u] += g * araw[n, c]
                             gcm_b[b, h, u] += g
                             g = g * gm[h, u]
-                        gbuf[u] = g
+                        for q in range(ustart[u], ustart[u + 1]):
+                            tau = e_tau[q]
+                            if tau > t:
+                                break
+                            j = e_j[q]
+                            m = base + tau
+                            gval[m, j] += P[b, h, t, tau] * g
+                            if j < K:
+                                gp[tau] += val[m, j] * g
                 ds = _F0
                 for tau in range(t + 1):
-                    m = base + tau
-                    pw = P[b, h, t, tau]
-                    s = _F0
-                    for j in range(K):
-                        gg = gbuf[idx[m, j]]
-                        s += val[m, j] * gg
-                        gval[m, j] += pw * gg
-                    for j in range(K, Kall):
-                        gval[m, j] += pw * gbuf[idx[m, j]]
-                    gp[tau] = s
-                    ds += pw * s
+                    ds += P[b, h, t, tau] * gp[tau]
                 for tau in range(t + 1):
                     m = base + tau
                     gs = P[b, h, t, tau] * (gp[tau] - ds)
@@ -707,10 +737,6 @@ def k_attn_bwd(QK, idx, val, oidx, oval, araw, gm, P, goval, B_, T_, H, ka, kab,
                     for c in range(dh):
                         gQK[n, h * dh + c] += gs * QK[m, da + h * dh + c]
                         gQK[m, da + h * dh + c] += gs * QK[n, h * dh + c]
-                for i in range(ka):
-                    gbuf[oidx[n, h * ka + i] - h * D] = _F0
-                for i in range(nb):
-                    gbuf[oidx[n, H * ka + h * nb + i] - h * D] = _F0
 
 
 @njit(parallel=True, cache=True)
