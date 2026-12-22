@@ -1,0 +1,65 @@
+{
+ "model": "SmolLM2-360M-Instruct",
+ "machine": "cloud CPU child container 4 threads, not target hardware",
+ "device": "cpu",
+ "threads": 4,
+ "k": 16,
+ "n_test": 100,
+ "store_tokens": 492004,
+ "configs": {
+  "greedy": {
+   "tokens": 8100,
+   "passes": 8100,
+   "drafted_positions": 0,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.0,
+   "model_seconds": 442.6105468349797,
+   "draft_seconds": 0.010867863034945913,
+   "wall_seconds": 442.70387596,
+   "tok_per_s": 18.296654806636177
+  },
+  "self+context": {
+   "tokens": 8100,
+   "passes": 3981,
+   "drafted_positions": 53916,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 2.0346646571213265,
+   "model_seconds": 504.01115104899145,
+   "draft_seconds": 1.5265846790098294,
+   "wall_seconds": 505.62038999299966,
+   "tok_per_s": 16.0199235638265,
+   "wall_clock_speedup_vs_greedy_same_machine": 0.8755657104060405
+  },
+  "context": {
+   "tokens": 8100,
+   "passes": 5398,
+   "drafted_positions": 12632,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.5005557613931086,
+   "model_seconds": 386.47324068094804,
+   "draft_seconds": 0.1914233480074472,
+   "wall_seconds": 386.75037713000074,
+   "tok_per_s": 20.943741697444544,
+   "wall_clock_speedup_vs_greedy_same_machine": 1.1446760032794778
+  }
+ },
+ "pass_seconds_by_k": {
+  "0": 0.055690986499939754,
+  "1": 0.0636230220006837,
+  "2": 0.06835330449939647,
+  "4": 0.099151305000305,
+  "8": 0.11341766850000568,
+  "16": 0.1208522239994636,
+  "32": 0.16522356050063536,
+  "64": 0.22347431700109155
+ },
+ "alpha_by_k": {
+  "1": 0.14242943067191915,
+  "2": 0.11368372868983401,
+  "4": 0.19509583700951438,
+  "8": 0.12956917633369713,
+  "16": 0.07312812359186072,
+  "32": 0.061462242862683716,
+  "64": 0.04707430598456597
+ }
+}
