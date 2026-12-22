@@ -1,0 +1,307 @@
+{
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "rounds": 7,
+ "protocol": "one process, configs interleaved in every round, greedy, KV cache, batch 1, one thread",
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "configs": {
+  "ours_exact_reference_engine": {
+   "seconds_all_rounds": [
+    0.5573449799994705,
+    0.694020676000946,
+    0.6242441769973084,
+    0.540038769999228,
+    0.7990278459983529,
+    0.6474215870002809,
+    0.5649475829995936
+   ],
+   "generated_utf8_bytes": 18612,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 34464.19226535645,
+   "bytes_per_s_median": 29815.2560902146,
+   "new_tokens_per_s_best": 9258.594526476587,
+   "new_tokens_per_s_median": 8009.686248177144,
+   "tail_evaluations_per_new_token": 0.051
+  },
+  "ours_exact_fast_engine": {
+   "seconds_all_rounds": [
+    0.31923027000084403,
+    0.27988545400148723,
+    0.3245005520002451,
+    0.2916877249990648,
+    0.4403390700026648,
+    0.3241408890025923,
+    0.28600526800073567
+   ],
+   "generated_utf8_bytes": 18612,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 66498.63268671726,
+   "bytes_per_s_median": 58302.74177931432,
+   "new_tokens_per_s_best": 17864.451076380094,
+   "new_tokens_per_s_median": 15662.675096527595,
+   "tail_evaluations_per_new_token": 0.051
+  },
+  "ours_head_only_reference_engine": {
+   "seconds_all_rounds": [
+    0.4463016660010908,
+    0.4437660350013175,
+    0.5735453589986719,
+    0.49439213699952234,
+    0.5764830410007562,
+    0.45986332000029506,
+    0.5220579209999414
+   ],
+   "generated_utf8_bytes": 18620,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 41959.04718112264,
+   "bytes_per_s_median": 37662.41128551361,
+   "new_tokens_per_s_best": 11267.198491171492,
+   "new_tokens_per_s_median": 10113.429453682495,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "ours_head_only_fast_engine": {
+   "seconds_all_rounds": [
+    0.20766821399956825,
+    0.2188076659986109,
+    0.41938037799991434,
+    0.235764310000377,
+    0.21187446000112686,
+    0.23176819299987983,
+    0.4145016000002215
+   ],
+   "generated_utf8_bytes": 18620,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 89662.25327116605,
+   "bytes_per_s_median": 80338.89274879773,
+   "new_tokens_per_s_best": 24076.867151226113,
+   "new_tokens_per_s_median": 21573.279470676083,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "ours_always_tail_reference_engine": {
+   "seconds_all_rounds": [
+    1.7906980159968953,
+    1.735783652999089,
+    2.149932442000136,
+    1.7752777220011922,
+    2.0192354069986322,
+    1.941265438003029,
+    2.277793842000392
+   ],
+   "generated_utf8_bytes": 18612,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 10722.534440189113,
+   "bytes_per_s_median": 9587.560585813591,
+   "new_tokens_per_s_best": 2880.5433161909286,
+   "new_tokens_per_s_median": 2575.6395298231228,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "ours_always_tail_fast_engine": {
+   "seconds_all_rounds": [
+    0.8049164369986102,
+    0.8908616120024817,
+    0.8443727390003914,
+    0.8615946380014066,
+    1.0628242540005886,
+    0.94139158300095,
+    0.942834079000022
+   ],
+   "generated_utf8_bytes": 18612,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 23122.89716607208,
+   "bytes_per_s_median": 20892.133805343667,
+   "new_tokens_per_s_best": 6211.824942529573,
+   "new_tokens_per_s_median": 5612.544005304015,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "full_softmax_same_core_reference_engine": {
+   "seconds_all_rounds": [
+    1.4905083800003922,
+    1.5202896730006614,
+    1.5239959539976553,
+    1.4351594709987694,
+    1.5912439370003995,
+    1.757977512999787,
+    1.581171120997169
+   ],
+   "generated_utf8_bytes": 19011,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 13246.611532842193,
+   "bytes_per_s_median": 12474.442566682332,
+   "new_tokens_per_s_best": 3483.9333893120283,
+   "new_tokens_per_s_median": 3280.8486051976047
+  },
+  "full_softmax_same_core_fast_engine": {
+   "seconds_all_rounds": [
+    0.8016922900023928,
+    0.7934319839987438,
+    0.8982391720019223,
+    0.81278219700107,
+    0.9186311720004596,
+    0.9192729200003669,
+    0.8306713929996477
+   ],
+   "generated_utf8_bytes": 19011,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 23960.46590432142,
+   "bytes_per_s_median": 22886.306378445446,
+   "new_tokens_per_s_best": 6301.7373900166795,
+   "new_tokens_per_s_median": 6019.227388997277
+  },
+  "TinyStories-1M_engine": {
+   "seconds_all_rounds": [
+    4.628731217999302,
+    4.708752991999063,
+    4.383596602001489,
+    4.7570499569992535,
+    5.495164582996949,
+    4.745681996999338,
+    4.840528160002577
+   ],
+   "generated_utf8_bytes": 18228,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 4158.229338821311,
+   "bytes_per_s_median": 3840.9653262745883,
+   "new_tokens_per_s_best": 1140.6159037802588,
+   "new_tokens_per_s_median": 1053.589347782145
+  },
+  "TinyStories-3M_engine": {
+   "seconds_all_rounds": [
+    9.338201616003062,
+    9.07361489699906,
+    9.039511105998827,
+    9.707739642002707,
+    9.978922517999308,
+    9.607154905999778,
+    9.805713219997415
+   ],
+   "generated_utf8_bytes": 18661,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 2064.381555725523,
+   "bytes_per_s_median": 1942.4064858521217,
+   "new_tokens_per_s_best": 553.127258915793,
+   "new_tokens_per_s_median": 520.4454439344413
+  }
+ },
+ "checks": {
+  "TinyStories-1M_engine": {
+   "logits_max_abs_diff": 0.00015211105346679688,
+   "logits_argmax_agreement": 1.0,
+   "greedy_sequences_identical_to_pytorch": 20,
+   "greedy_sequences_checked": 20
+  },
+  "TinyStories-3M_engine": {
+   "logits_max_abs_diff": 9.870529174804688e-05,
+   "logits_argmax_agreement": 1.0,
+   "greedy_sequences_identical_to_pytorch": 20,
+   "greedy_sequences_checked": 20
+  },
+  "ours": {
+   "fast_engine_tokens_equal_reference_engine_exact": true,
+   "fast_engine_tokens_equal_reference_engine_head_only": true,
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.68
+  },
+  "full_softmax_fast_engine_tokens_equal_reference_engine": true
+ },
+ "ours": {
+  "name": "nontarget_clean_esc64_prior_40M",
+  "m": 64,
+  "d": 128,
+  "L": 2,
+  "core_params": 395776,
+  "index_bytes": 850906632,
+  "index_tokens": 200000000,
+  "trained_tokens": 40000000.0,
+  "trained_on": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU, 4 threads",
+  "training_device": "cpu",
+  "eval_bits_per_byte_excl_first_token": 0.7233147208157653,
+  "eval_bits_per_byte_content": 0.7252796080622312
+ },
+ "data": {
+  "clean_marker_present": true,
+  "eval_stories": 1888,
+  "train_tokens": 386421480,
+  "note": "clean_marker_present false means the RAW TinyStories files (30% of validation stories verbatim in train: contaminated, M20.1)"
+ },
+ "full_softmax_same_core": {
+  "name": "nontarget_clean_full_d128L2_40M",
+  "d": 128,
+  "L": 2,
+  "core_params": 395776,
+  "trained_tokens": 40000000.0,
+  "trained_on": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU, 4 threads",
+  "training_device": "cpu",
+  "eval_bits_per_byte_excl_first_token": 0.7657165470523094
+ },
+ "published": {
+  "1M": {
+   "repo": "roneneldan/TinyStories-1M",
+   "d": 64,
+   "layers": 8,
+   "heads": 16,
+   "vocab": 50257,
+   "madds_per_token_core": 393216,
+   "madds_per_token_output_layer": 3216448,
+   "eval_bits_per_byte_excl_first_token": 0.7729109873566246,
+   "eval_bits_per_byte_excl_first_token_strict": 0.7892317980059772,
+   "quality_source": "results/exp06clean_dense_1M.json (hardware-independent, clean evaluation set, evaluated in the cloud by worker p0)"
+  },
+  "3M": {
+   "repo": "roneneldan/TinyStories-3M",
+   "d": 128,
+   "layers": 8,
+   "heads": 16,
+   "vocab": 50257,
+   "madds_per_token_core": 1572864,
+   "madds_per_token_output_layer": 6432896,
+   "eval_bits_per_byte_excl_first_token": 0.6171639976164681,
+   "eval_bits_per_byte_excl_first_token_strict": 0.6329671169960277,
+   "quality_source": "results/exp06clean_dense_3M.json (hardware-independent, clean evaluation set, evaluated in the cloud by worker p0)"
+  }
+ },
+ "ratios_bytes_per_s": {
+  "best": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.9294992371999378,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.21418340576098,
+   "ours_exact_reference_engine / full_softmax_same_core_reference_engine": 2.601736465201664,
+   "ours_exact_fast_engine / full_softmax_same_core_fast_engine": 2.77534806511103,
+   "ours_head_only_reference_engine / full_softmax_same_core_reference_engine (head-only is approximate)": 3.1675305852439313,
+   "ours_head_only_fast_engine / full_softmax_same_core_fast_engine (head-only is approximate)": 3.742091394599923,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 8.288189384745586,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 15.99205509563523,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 10.090604380425136,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 21.562604167614683,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 16.694681353730694,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 32.212374937319396,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 20.325238357584634,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 43.43298506155003
+  },
+  "median": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.9554667450416212,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.1097854165668886,
+   "ours_exact_reference_engine / full_softmax_same_core_reference_engine": 2.390107287827626,
+   "ours_exact_fast_engine / full_softmax_same_core_fast_engine": 2.5474945941571607,
+   "ours_head_only_reference_engine / full_softmax_same_core_reference_engine (head-only is approximate)": 3.019165873279595,
+   "ours_head_only_fast_engine / full_softmax_same_core_fast_engine (head-only is approximate)": 3.5103476908996427,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 7.762438230373945,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 15.179189819935981,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 9.805454641279713,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 20.91632855918532,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 15.34964813358046,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 30.015726473306778,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 19.3895621538719,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 41.360494486587115
+  }
+ },
+ "note": "The published models run in the 06f engine, which is of the same kind as our REFERENCE engine; ratios with our fast engine compare a tuned engine with an untuned one and say so in their name. Quality (bits/byte) is hardware-independent: ours is from the training run named in ours.trained_on, the published models' from the files named in quality_source. Free-running protocol: every model continues its own text, so bytes/s of different models are over different text (experiments/p0_timing.py has the teacher-forced workload over identical bytes). The ratio over the published models is mostly their 50,257-token output layer (M20.2); the like-for-like ratio is the one over full_softmax_same_core.",
+ "process_cpu_seconds_over_wall_seconds": 0.9850199984236306,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  I want to play with it!\"\nSpot looked at the car and said, \"No, I want to play with you. I want to play with you!\"\nSpot did not want to share. He said, \"No, I want to play with you. I want to play with you.\"\nSpot did not want to share. He said, \"No, I want to play with you. I want to play with you. I want to play with you.\"\nSpot did not"
+}

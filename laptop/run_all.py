@@ -253,8 +253,8 @@ def build_steps(c):
                       requires=["ts_train" if step == "ts_score" else "ts_train_full", "ts_evalsets"], label_from=res(f"exp06_ts_{name}.json")))
     S.append(Step("ts_timing_p0", "p0's audited timing harness: teacher-forced over identical bytes and free-running, all models in one process",
                   [py, lap("run_portable.py"), exp("p0_timing.py"), f"{tag}_run", f"esc={ts_name}", f"full={tsf_name}", "dense=1M,3M",
-                   "machine=" + lab("1 CPU thread")] + (["rounds=1", "tf_stories=8", "fr_prompts=4"] if q else ["rounds=11"]),
-                  [(res(f"exp06clean_timing_{tag}_run.json"), "configs")], 20 if not q else 2, threads=1,
+                   "machine=" + lab("1 CPU thread")] + (["rounds=1", "tf_stories=8", "fr_prompts=4"] if q else ["rounds=7"]),
+                  [(res(f"exp06clean_timing_{tag}_run.json"), "configs")], 30 if not q else 2, threads=1,     # a round took 3.8 min in the cloud
                   requires=["ts_train", "ts_train_full", "ts_evalsets", "ts_score", "ts_score_full"]))
 
     # 6. hardware calibration (M0) again

@@ -2,7 +2,7 @@
 
 Branch `main-io9rgj-r2`. Nothing in this file is a target-hardware measurement: the kit was built and tested in a **cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware**. No file under `research/` was edited and no existing result file was changed.
 
-**State of the branches:** `main-io9rgj` merged this branch at commit `bd256bd` (05:12 UTC) and renamed the engine module. This branch merged `main-io9rgj` back at 06:38 UTC (no conflicts; 248 tests pass on the merged tree in the cloud environment, and the 247 of that moment also in the laptop-like one) and has changed a great deal since, so **one more merge of `main-io9rgj-r2` is needed before the laptop pulls**. What `main-io9rgj` does not have yet:
+**State of the branches:** `main-io9rgj` merged this branch at commit `bd256bd` (05:12 UTC) and renamed the engine module. This branch merged `main-io9rgj` back at 06:38 UTC (no conflicts; 248 tests pass on the merged tree in the cloud environment and in the laptop-like one) and has changed a great deal since, so **one more merge of `main-io9rgj-r2` is needed before the laptop pulls**. What `main-io9rgj` does not have yet:
 
 1. **The kit now follows the audit (M20, M22), which reached this worker only through the merge:** TinyStories is built from de-duplicated data (`ts_dedup`), the same core with a full softmax is trained as the equal-vocabulary opponent on both corpora, the two audited one-process timing harnesses (a1's for WikiText, p0's for TinyStories) are steps of the kit and were made to run on Windows, and the EXP-03c store is cleared of entries that hold a test prompt (`dedup_prompts=1`). The version on `main-io9rgj` would have measured the withdrawn comparison on contaminated data.
 2. A fix found by repeating the smoke run on the merged tree: the unit tests of `env_check` run in the real repository, not in the `--quick` sandbox (six tests of `tests/test_research_controller.py` read `research/` files).
@@ -40,7 +40,7 @@ Estimates are for the laptop and are guesses wherever a GPU is involved (nothing
 | 5 | `ts_train_full` | the same core with a full softmax over the same 8,192 tokens: `06d ... laptop_clean_full_d128L2_40M d=128 L=2 full=1 tokens=4e7 ...` (the equal-vocabulary opponent of M20.2; p0's `clean_full_d128L2_40M`) | `results/exp06_ts_laptop_clean_full_d128L2_40M.json` with `eval` | 12 (GPU) / 45 (CPU) | GPU, else CPU |
 | 5 | `ts_timing` | `laptop/ts_same_session.py ... full=laptop_clean_full_d128L2_40M`: two-level (both engines; exact, head-only, always-tail), the same core with a full softmax (both engines), published TinyStories-1M and -3M (06f's engine), ONE process, 7 interleaved rounds, one thread, free-running protocol of 06e / 06f | `results/laptop_exp06_same_session.json` | 6 | 1 CPU thread |
 | 5 | `ts_evalsets`, `ts_score`, `ts_score_full` | `experiments/p0_evalsets.py`, then p0's per-group scoring `experiments/p0_score_stream.py model <name>` of both laptop-trained models: bits/byte on all clean evaluation stories and on the strict subset, the quality that belongs next to the timings (the script copies the machine label from the training result) | `results/exp06clean_ts_laptop_clean_*.json` | 6 + 5 + 5 | CPU |
-| 5 | `ts_timing_p0` | p0's audited harness `experiments/p0_timing.py laptop_run esc=... full=... dense=1M,3M rounds=11`: teacher-forced over identical bytes and free-running, every model in one process (p0's scripts run through `laptop/run_portable.py`, which supplies `os.getloadavg` and the `resource` module on Windows) | `results/exp06clean_timing_laptop_run.json` | 20 | 1 CPU thread |
+| 5 | `ts_timing_p0` | p0's audited harness `experiments/p0_timing.py laptop_run esc=... full=... dense=1M,3M rounds=7` (p0's default is 11; a round took 3.8 minutes in the cloud): teacher-forced over identical bytes and free-running, every model in one process (p0's scripts run through `laptop/run_portable.py`, which supplies `os.getloadavg` and the `resource` module on Windows) | `results/exp06clean_timing_laptop_run.json` | 30 | 1 CPU thread |
 | 6 | `hw_calibration` | `benchmarks/hardware_calibration.py out=results/laptop_hardware_calibration.json` (the M0 file is not overwritten) | that file | 4 | CPU + GPU |
 | 6b | `wt_full_train` | the same core with a full softmax on WikiText: `04e_core_memory.py laptop_d128L2_dense_g80 d=128 L=2 mem_in=0 mem_out=0 tokens=2e7 seed=0 kn=0 sl=0 train_from=0.8` (a1's baseline configuration; CPU) | `results/exp04e_laptop_d128L2_dense_g80.json` with `test` | 30 | CPU |
 | 6b | `wt_like_for_like` | a1's audited harness (audit finding 3, M22 c): `experiments/a1_timing_one_session.py <label> rounds=15 full=laptop_d128L2_dense_g80 two=laptop_esc64_prior out=laptop_a1_timing_one_session note=...`: full softmax against two-level, same core, same vocabulary, both engines, free and teacher-forced, one pinned and verified thread | `results/laptop_a1_timing_one_session.json` with `ratios_tokens_per_s` | 35 | 1 CPU thread |
@@ -85,12 +85,12 @@ Total about 4 hours with the GPU working (`--list` adds up the estimates); the f
 | `implementations/gpu_info.py` (new) | `cuda_memory(tag)`: free and total GPU memory, peak allocated / reserved, and a `cuda_memory_nearly_full` flag; recorded by 03c, 04g and 06d at start and end when they run on the GPU (empty on the CPU). Reason: on Windows a full GPU does not raise an error, the driver spills into shared system memory and the run becomes many times slower with nothing to show it |
 | `laptop/laptop_gptneo_engine.py` (new) | the three compiled functions of `06f_tinystories_dense_engine.py`, copied verbatim, plus its weight extraction, so that the published models can be timed in the same process as ours (06f runs its experiment at import) |
 
-New tests (the suite went from 94 to 146 tests, all passing):
+New tests (this branch adds 53; the merged suite has 248, all passing):
 
 - `tests/test_spec_decode.py` (16): greedy with the KV cache equals greedy without one; the speculative loop is lossless for k = 1..16 with and without the store and does accept drafts; cache cropping against a fresh pass; the legacy tuple format; dtype loading; and `03a test_only=1` + `03c ks= out= ref=` end to end on a random tiny Llama model (no download).
 - `tests/test_laptop_gptneo_engine.py` (2): logits and greedy tokens of the GPT-Neo engine against PyTorch on a random GPT-Neo.
 - `tests/test_device_discipline.py` (13): the forward passes of `LM` and `Head.logp` on PyTorch's `meta` device (shapes without data) with same-device assertions wrapped around embedding, gather, scatter and tensor indexing. The test checks itself: the model with the old bug (position indices made on the CPU) fails, and so does `Head.logp` when any one of the three lookup results is left on the CPU. This is the only evidence for the GPU path of the model code that could be produced without a GPU; it does not cover the training scripts' own loops or the Hugging Face model on CUDA.
-- `tests/test_laptop_kit.py` (21): completeness checks of `.npy` / `.npz` / JSON outputs; target detection and labels; skip / fail / continue / resume; the label guard; the fallback and its rules; protection of committed files including recovery after a kill; re-running an interrupted step and the steps that depend on it; a failure is not erased by a later skip; `--dry-run` / `--list` write nothing; `--only` / `--skip` / `--max-minutes`; suspend detection; an error inside the runner fails one step only; no repository path in the manifest or logs; download resume against a local server that drops the connection; the conditional regeneration logic; the Windows-only helper branches (registry CPU name, `powercfg`, `nvidia-smi` parsing) with stand-in modules; and properties of the real step list on laptop and cloud facts (order, dependencies, every result path tagged, the label passed to every script, GPU commands never started without CUDA).
+- `tests/test_laptop_kit.py` (22): completeness checks of `.npy` / `.npz` / JSON outputs; target detection and labels; skip / fail / continue / resume; the label guard; the fallback and its rules; protection of committed files including recovery after a kill; re-running an interrupted step and the steps that depend on it; a failure is not erased by a later skip; `--dry-run` / `--list` write nothing; `--only` / `--skip` / `--max-minutes`; suspend detection; an error inside the runner fails one step only; no repository path in the manifest or logs; download resume against a local server that drops the connection; the conditional regeneration logic; the Windows-only helper branches (registry CPU name, `powercfg`, `nvidia-smi` parsing) with stand-in modules; a step whose command changed after a kit update runs again (a changed label alone does not count); and properties of the real step list on laptop and cloud facts (order, dependencies, every result path tagged, the label passed to every script or copied from a kit result, GPU commands never started without CUDA, de-duplication before tokenising, `dedup_prompts=1` on every EXP-03c command, no cloud note in a1's harness command).
 
 ## Windows / version problems found by reading, and what was done
 
@@ -118,7 +118,7 @@ New tests (the suite went from 94 to 146 tests, all passing):
 
 ## What was tested here (cloud CPU container, Linux, no GPU)
 
-1. `python -m pytest tests -q`: 146 passed on this branch before the merge of `main-io9rgj` (cloud environment: Python 3.13, torch 2.16, transformers 5.27.1); after merging `main-io9rgj` at 06:38 UTC (which had already merged this branch and renamed `laptop/gptneo_engine.py` to `laptop/laptop_gptneo_engine.py`), the whole merged suite passes (247 tests) and the smoke run was repeated on the merged tree: it showed that the unit tests must not run inside the sandbox (six tests of another worker need `research/` files), which is fixed.
+1. `python -m pytest tests -q`: 248 passed on the merged tree (cloud environment: Python 3.13, torch 2.16, transformers 5.27.1), and the same 248 in the laptop-like environment of item 2 (113 s). Repeating the smoke run after the merge of `main-io9rgj` showed that the unit tests must not run inside the sandbox (six tests of another worker need `research/` files); fixed.
 2. **A laptop-like environment** built for the purpose: Python 3.12, torch 2.6.0 (the laptop's version, CPU only here), transformers 4.48.3, tokenizers 0.21.4. The 52 new tests pass there; `run_all.py --quick --force` with the final code ran all 16 CPU-path steps to completion there, including the llama.cpp step (llama-cpp-python was compiled into that environment).
 3. **transformers 4.44.2** (where `forward()` returns legacy tuple caches) on top of torch 2.6.0: the 18 tests of the speculative loop and the GPT-Neo engine pass, and the real SmolLM2-135M ran through 03c (3 prompts, k = 2 and 16): 0 prompts differ from the cloud reference and from the same run's greedy in every configuration.
 4. `--list`, `--dry-run` (they write nothing; tested), `--only`, `--force`, `--max-minutes`.
@@ -126,7 +126,9 @@ New tests (the suite went from 94 to 146 tests, all passing):
 6. **Resumability**: (a) `kill -9` of the runner in the middle of a training step: the next start stopped the orphaned step process, re-ran that step and skipped the finished ones; (b) Ctrl-C (SIGINT to the process group) and a polite kill (SIGTERM): exit code 130, step marked `interrupted`, no step process left, lock released, the next start re-ran it; (c) a second runner started while one was running was refused by the lock; (d) unplanned: **the container itself was restarted at 03:27 UTC in the middle of the full-size run** (all processes gone, a `running` step and a lock file left behind, and the replacement host has a different CPU, 2.10 GHz instead of 2.30 GHz). Running the same command again skipped the two finished steps and re-ran the one that had been cut off; outputs made before the restart were still accepted because the label check compares the prefix, and each file keeps the label of the machine that wrote it.
 7. Both download paths (huggingface_hub for the validation file, urllib with a Range request for the truncated train file).
 8. Tokenisation determinism across tokenizers versions on the smoke-run data: the BPE files and token streams made with tokenizers 0.21.4 and 0.23.3 are byte-identical (md5), for the WikiText and the TinyStories pipeline.
-9. A full-size (not `--quick`) run of the kit on this container: every CPU-path step finished and its by-products are below ("Full-size validation run").
+9. Two full-size (not `--quick`) passes of the kit on this container, the second with the audited steps on clean data: every CPU-path step that was run finished; details and by-products in the two "Full-size validation" sections below.
+10. The smoke run with the final, audited step list: all 21 CPU-path steps done in 13 minutes on an idle machine (cloud environment).
+11. **The Windows fallbacks of the two audited harnesses, on Linux with the POSIX-only functions taken away** (`os.sched_getaffinity`, `os.sched_setaffinity`, `os.getloadavg` deleted, `/proc` reported absent, `import resource` failing): a1's harness pinned itself through psutil (affinity `[0, 1, 2, 3]` to `[3]`), counted one busy OS thread from psutil's per-thread times and reported `verdict_single_thread: true`; p0's timing harness and scoring script ran through `laptop/run_portable.py`. What this cannot show is psutil's own behaviour on Windows.
 
 ## Full-size validation, first run (cloud CPU child container, not target hardware; BEFORE the audit fixes were merged: its TinyStories part is on the raw, contaminated data and is superseded by the second pass below)
 
@@ -188,6 +190,58 @@ This is a reproducibility check, not a second seed.
 Ratios, best / median: ours exact (reference engine) over TinyStories-1M 9.63 / 9.10; over TinyStories-3M 18.9 / 17.7; with the fast engine 17.1 / 15.5 and 33.7 / 30.2, but that compares a tuned engine with an untuned one. The fast engine's tokens equal the reference engine's; exact greedy equals always-tail; the GPT-Neo engine equals PyTorch on 20 of 20 continuations for both published models; 60% of head-only continuations equal exact greedy. This agrees with the 9.9-10.2 of M18 (i), which rested on one timing run of separate scripts; here both sides are in one process. It inherits everything M20 says about that comparison: contaminated evaluation and index (exact decoding needed the tail on 5.5% of tokens here, against the clean figure below), and the factor is the published models' 50,257-token output layer.
 
 **(d) Session-to-session variation on these hosts**: the same model and protocol timed in two processes 2 hours apart (`wt_timing` and `wt_full_timing`, both with the machine idle and one thread confirmed): exact greedy 5,498 against 4,532 tok/s in the reference engine, 9,938 against 8,905 in the fast engine, i.e. 10-20% apart. Same-session ratios are the only ones to quote.
+
+## Full-size validation, second pass: the audited steps on de-duplicated data (cloud CPU child container, not target hardware)
+
+After merging `main-io9rgj` (06:38 UTC) and changing the kit, the TinyStories steps were run again at full size with the final step list (07:21 UTC onwards). Facts in `results/worker_r2_validation_clean.json`; run record `results/nontarget_run_manifest.json`.
+
+| Step | Result | Minutes | Note |
+|---|---|---|---|
+| `ts_dedup` | done | 3.2 | the raw-data token streams, tokenizer, evaluation set and index left by the first run were deleted by the step; 320,241 of 2,119,489 train stories and 6,601 of 21,990 validation stories removed: **counts identical to the committed reference** |
+| `ts_tokenize` | done | 4.8 | **TinyStories CLEAN data identical to the reference** (386,421,480 train tokens, 1,888 evaluation stories) |
+| `ts_index` | done | 2.0 | 850,906,632 bytes, the size in p0's `results/exp06clean_index_200000000.json` exactly; peak memory 8.63 GB |
+| `ts_evalsets` | done | 3.1 | identical to p0's committed `results/exp06clean_evalsets.json` |
+| `ts_train` | done | 66.6 | 4e7 tokens on the CPU (machine otherwise idle for most of it) |
+| `ts_train_full` | done | 49.5 | the same core with a full softmax, 4e7 tokens on the CPU |
+| `ts_timing` | done | 3.4 | machine idle; 7 interleaved rounds, 50 prompts; process CPU / wall 0.985 |
+| `ts_score`, `ts_score_full` | done | 1.6 + 0.9 | p0's per-group scoring (the first was started by hand with the same command before the step existed, the second by the runner); its totals equal what 06d wrote at the end of training |
+| `ts_timing_p0` | done | 46.1 | p0's harness at its default 11 rounds (3.5 min per round; the kit now passes `rounds=7`); system-wide busy CPUs 1.01 during the rounds |
+
+The WikiText like-for-like steps (`wt_full_train`, `wt_like_for_like`) were run in the smoke run only (one round) and, for the harness, once more with the POSIX-only functions hidden (see the tests); a1 has the full-size cloud numbers from the same script (M22 c), so a third full-size run here was not worth an hour.
+
+### By-products of the second pass (clean data; one seed; cloud CPU where a speed is given)
+
+p0 is producing the project's reference numbers for these configurations; what follows is an independent early data point made with the kit's own steps, same arguments as p0's `clean_esc64_prior_40M` and `clean_full_d128L2_40M` (d = 128, 2 layers, 0.40 M core parameters, 8,192 tokens, 4e7 gradient tokens, seed 0, index on the first 2e8 clean tokens, gradient data from the next 6e7).
+
+**(e) Quality, bits per UTF-8 byte, first token of each story not charged** (`results/exp06clean_ts_nontarget_clean_*.json`, p0's scoring script; published models from p0's `results/exp06clean_dense_*.json`):
+
+| Model | all 1,888 clean evaluation stories | strict subset (1,641 stories) | old evaluation set: stories in train / not in train |
+|---|---|---|---|
+| Two-level short-list model, 4e7 tokens | **0.7233** | **0.7439** | 0.6457 / 0.7213 |
+| Same core, full softmax over the same 8,192 tokens, 4e7 tokens | 0.7657 | 0.7849 | 0.8051 / 0.7628 |
+| Published TinyStories-1M (p0) | 0.7729 | 0.7892 | |
+| Published TinyStories-3M (p0) | 0.6172 | 0.6330 | |
+| Two-level, 2e7 tokens (p0's reference run) | 0.7612 | 0.7826 | |
+
+At equal core, vocabulary and training tokens the two-level model is 0.042 bits/byte better than the full softmax on all clean stories and 0.041 on the strict subset. With 4e7 tokens it is 0.050 / 0.045 better than the published 1M model (it was level at 2e7 tokens in M22 e). The full-softmax model of the same small core is itself level with the published 1M model (0.766 against 0.773), which is M20.2 seen from the quality side. The contamination shows in the last column: on the old evaluation stories that are in the train file the two-level model scores 0.646 and the full softmax 0.805. One seed each; no interval.
+
+**(f) Speed, one thread, one process, machine otherwise idle** (p0's harness, `results/exp06clean_timing_nontarget_run.json`: 11 rounds, medians; teacher-forced over the SAME 118,979 bytes of the first 150 clean evaluation stories with the scored stride of 64, and free-running 100 new tokens after 16-token prompts):
+
+| Decoder | Engine | teacher-forced, bytes/s median | free-running, bytes/s median | tail evaluations per prediction (TF / FR) |
+|---|---|---|---|---|
+| Two-level, exact greedy | reference | 17,454 | 24,399 | 0.068 / 0.048 |
+| Two-level, exact greedy | fast (w8), int8 screen | 27,941 | 40,986 | |
+| Two-level, head only (approximate) | reference / fast | 18,532 / 32,899 | 25,811 / 46,578 | 0 |
+| Full softmax, same core | reference | 9,794 | 12,048 | 1 |
+| Full softmax, same core | fast, int8 screen / no screen | 18,320 / 14,600 | 18,554 / 15,039 | 1 |
+| Published TinyStories-1M | 06f engine + local attention | 3,861 | 3,687 | 1 |
+| Published TinyStories-3M | same | 2,017 | 1,716 | 1 |
+
+Ratios of medians on identical bytes (teacher-forced): **two-level exact over the full softmax of the same core 1.78 in the reference engine, 1.53 in the fast engine with its int8 screen on both sides, 1.89 in the fast engine without the screen**; head-only (approximate) 1.89 in the reference engine. Free-running, where each model continues its own text and the tail fires less often: 2.03 and 2.21. Two-level exact (reference engine) over the published 1M model 4.5, over the 3M model 8.7; the same-core full softmax over the published 1M model 2.5, so more than half of the factor over the published model is the vocabulary, as M20.2 says. Within-session spread (slowest round over fastest) was 1.2 to 2.4 on this host, which is why only medians are quoted.
+
+The kit's own free-running timing of the same models (`results/nontarget_exp06_same_session.json`: 7 rounds, 50 prompts, process CPU / wall 0.985) gives, best / median bytes/s: two-level exact 34,464 / 29,815 (reference engine) and 66,499 / 58,303 (fast engine); full softmax of the same core 13,247 / 12,474 and 23,960 / 22,886; published 1M 4,158 / 3,841, 3M 2,064 / 1,942; ratio two-level exact over full softmax 2.39 (reference engine) and 2.55 (fast engine) at the median. It agrees with the free-running column above within the 20% these hosts vary from run to run, and it is the less fair of the two protocols for the reason given.
+
+**Reading, for the parent to check against p0's own runs:** on clean TinyStories, with the same core, the same vocabulary and the same training budget, the short-list head is better by 0.04 bits/byte and its exact decoding is 1.5 to 1.9 times faster on identical bytes (2.0 to 2.2 free-running). That is under the 2x of Level 1 in the fair protocol, on a cloud CPU, with one seed.
 
 ## Independent review of the untestable paths
 
