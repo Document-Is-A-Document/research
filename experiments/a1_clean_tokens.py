@@ -70,13 +70,20 @@ def kn_lp(kn, tok, n_scored, order):
 secs = {}
 for order in (4, 5):
     t0 = time.time()
-    kn = KneserNey(train[:n_index], order, V)
-    for s in SPL:
-        LP[s][f"kn{order}"] = kn_lp(kn, SPL[s], NS[s], order)
-    secs[f"kn{order}_build_and_score_seconds"] = round(time.time() - t0, 1)
+    cache = {s: os.path.join(ROOT, "data", "dump", f"a1_kn{order}_idx{n_index}_{s}_{NS[s]}.npy") for s in SPL}
+    if all(os.path.exists(c) for c in cache.values()):          # the count tiers do not depend on the neural runs
+        for s in SPL:
+            LP[s][f"kn{order}"] = np.load(cache[s])
+        secs[f"kn{order}_loaded_from_cache"] = True
+    else:
+        kn = KneserNey(train[:n_index], order, V)
+        for s in SPL:
+            LP[s][f"kn{order}"] = kn_lp(kn, SPL[s], NS[s], order)
+            np.save(cache[s], LP[s][f"kn{order}"])
+        secs[f"kn{order}_build_and_score_seconds"] = round(time.time() - t0, 1)
+        del kn
+        gc.collect()
     print("kn", order, {s: round(float(-LP[s][f'kn{order}'].mean() / LN2), 4) for s in SPL}, secs, flush=True)
-    del kn
-    gc.collect()
 
 # ---- mixtures: weight on validation only ---------------------------------------------------------------------------
 GRID = np.round(np.arange(0.0, 1.0001, 0.01), 2)
