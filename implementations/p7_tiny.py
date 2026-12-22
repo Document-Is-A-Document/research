@@ -11,6 +11,7 @@ import os
 import numpy as np
 from numba import njit
 import tiny_infer as ti
+import tiny_infer_fast as tf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOK = os.path.join(ROOT, "data", "tok")
@@ -115,17 +116,75 @@ def draft_run(toks, n_ctx, n_cached, k, m, tail_mode, stop_tok,
     return w, tails
 
 
-class TinyDrafter:
-    """Incremental greedy drafter. Token ids in and out are COMPACT ids; internally ids >= VT are UNK (1)."""
+@njit(cache=True)
+def draft_run_fast(toks, n_ctx, n_cached, k, m, tail_mode, stop_tok,
+                   emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out, heads,
+                   esc_w, esc_b, a_, off, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                   Kt, Vc, h, x, y, a, u, sc, hf, z, w64, stats, stamp, sidc, cand, feat, lev, conf, second, vals):
+    """draft_run with the kernels of implementations/tiny_infer_fast.py (no allocation per token, column-form
+    products, bucket-directory index lookups). Same decision rule; tokens equal draft_run's except at numerical ties."""
+    T = pos.shape[0]
+    for t in range(n_cached, n_ctx):
+        tf.step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
+                     Kt, Vc, heads, h, x, y, a, u, sc, hf)
+    w = 0
+    tails = 0
+    for j in range(k):
+        t = n_ctx - 1 + j
+        if t >= T or t + 1 >= toks.shape[0]:
+            break
+        if j > 0:
+            tf.step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
+                         Kt, Vc, heads, h, x, y, a, u, sc, hf)
+        sidc[0] += 1
+        tf._cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                       stamp, sidc[0], cand, feat, lev)
+        best, bv = cand[0], np.float32(-1e30)
+        sec, sv = cand[0], np.float32(-1e30)
+        e = tf._dot(esc_w, hf) + esc_b
+        mx = e
+        for i in range(m):
+            v = tf._dot(emb[cand[i]], hf) + a_ * feat[i] + off[lev[i]]
+            vals[i] = v
+            if v > bv:
+                sec, sv = best, bv
+                bv, best = v, cand[i]
+            elif v > sv:
+                sv, sec = v, cand[i]
+            if v > mx:
+                mx = v
+        s = np.exp(e - mx)
+        for i in range(m):
+            s += np.exp(vals[i] - mx)
+        conf[j] = bv - mx - np.log(s)
+        if e > bv and tail_mode == 0:
+            tails += 1
+            tf._full_logits(embT, hf, z)
+            for i in range(m):
+                z[cand[i]] = np.float32(-1e30)
+            tb = tf._argmax(z)
+            if tf._tail_wins(z, e, bv, z[tb], w64, stats, False):
+                sec = best
+                best = tb
+        toks[t + 1] = best
+        second[j] = sec
+        w += 1
+        if best == stop_tok:
+            break
+    return w, tails
 
-    def __init__(self, state, IDX, m, tail_mode=0, max_len=512):
+
+class TinyDrafter:
+    """Incremental greedy drafter. Token ids in and out are COMPACT ids; internally ids >= VT are UNK (1).
+    engine 'ref': kernels of tiny_infer.py (draft_run); 'fast': kernels of tiny_infer_fast.py (draft_run_fast)."""
+
+    def __init__(self, state, IDX, m, tail_mode=0, max_len=512, engine="ref"):
         self.W, self.heads, self.ew, self.eb, self.a, self.off = ti.load_escape(state)
-        self.IDX, self.m, self.tail_mode = IDX, int(m), int(tail_mode)
+        self.IDX, self.m, self.tail_mode, self.engine = IDX, int(m), int(tail_mode), engine
         emb, pos = self.W[0], self.W[1]
         self.VT, self.T = emb.shape[0], pos.shape[0]
         L, d = self.W[4].shape[0], emb.shape[1]
-        self.Kc = np.zeros((L, self.heads, self.T, d // self.heads), dtype=np.float32)
-        self.Vc = np.zeros_like(self.Kc)
+        dh = d // self.heads
         self.stamp = np.full(self.VT, -1, dtype=np.int64)
         self.sidc = np.zeros(1, dtype=np.int64)
         self.cand = np.zeros(self.m, dtype=np.int64); self.feat = np.zeros(self.m, dtype=np.float32); self.lev = np.zeros(self.m, dtype=np.int64)
@@ -133,6 +192,26 @@ class TinyDrafter:
         self.toks = np.zeros(self.T + 1, dtype=np.int64)
         self.n = self.n_cached = 0
         self.tail_evals = self.steps = 0
+        if engine == "fast":
+            self.FW = tf.prepare(self.W)
+            self.E = tf.prepare_index_escape(*IDX)
+            f32 = lambda n: np.zeros(n, dtype=np.float32)
+            self.state = (np.zeros((L, self.heads, dh, self.T), dtype=np.float32), np.zeros((L, self.heads, self.T, dh), dtype=np.float32),
+                          f32(d), f32(d), f32(3 * d), f32(d), f32(4 * d), f32(self.T), f32(d), f32(self.VT),
+                          np.zeros(self.VT, dtype=np.float64), np.zeros(3, dtype=np.int64))
+            self.vals = f32(self.m)
+        else:
+            self.Kc = np.zeros((L, self.heads, self.T, dh), dtype=np.float32)
+            self.Vc = np.zeros_like(self.Kc)
+
+    def _run(self, n_ctx, n_cached, k):
+        if self.engine == "fast":
+            return draft_run_fast(self.toks, n_ctx, n_cached, int(k), self.m, self.tail_mode, 0, *self.FW, self.heads,
+                                  self.ew, self.eb, self.a, self.off, *self.E, *self.state, self.stamp, self.sidc,
+                                  self.cand, self.feat, self.lev, self.conf, self.second, self.vals)
+        return draft_run(self.toks, n_ctx, n_cached, int(k), self.m, self.tail_mode, 0, *self.W, self.heads,
+                         self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
+                         self.cand, self.feat, self.lev, self.conf, self.second)
 
     def reset(self, prompt_c):
         """start a story: context = SEP + prompt (compact ids)."""
@@ -144,10 +223,9 @@ class TinyDrafter:
     def draft(self, k):
         """greedy continuation of the current context, <= k tokens (stops after SEP = 0). Returns (tokens, log-prob of each
         token in the head softmax, second-best head candidate at each step)."""
+        assert self.n <= self.T, "context longer than the model's position table"
         nc = min(self.n_cached, self.n - 1)
-        w, tails = draft_run(self.toks, self.n, nc, int(k), self.m, self.tail_mode, 0, *self.W, self.heads,
-                             self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
-                             self.cand, self.feat, self.lev, self.conf, self.second)
+        w, tails = self._run(self.n, nc, k)
         self.steps += (self.n - nc) + max(0, w - 1); self.tail_evals += tails
         self.n_cached = self.n + max(w, 1) - 1
         return self.toks[self.n:self.n + w].copy(), self.conf[:w].copy(), self.second[:w].copy()
@@ -161,9 +239,7 @@ class TinyDrafter:
         self.toks[self.n] = alt
         out = [alt]
         if alt != 0 and k > 1 and self.n + 1 <= self.T:
-            w, tails = draft_run(self.toks, self.n + 1, self.n, int(k) - 1, self.m, self.tail_mode, 0, *self.W, self.heads,
-                                 self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
-                                 self.cand, self.feat, self.lev, self.conf, self.second)
+            w, tails = self._run(self.n + 1, self.n, int(k) - 1)
             out += self.toks[self.n + 1:self.n + 1 + w].tolist()
             self.steps += 1 + max(0, w - 1); self.tail_evals += tails
         self.toks[self.n:] = save

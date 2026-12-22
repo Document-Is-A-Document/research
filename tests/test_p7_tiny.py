@@ -133,3 +133,24 @@ def test_alternative_draft_and_state_afterwards():
         a.accept(new)                                        # and the cache bookkeeping still holds
         fresh.reset(prompt + new)
         assert a.draft(8)[0].tolist() == fresh.draft(8)[0].tolist()
+
+
+def test_fast_engine_drafter_gives_the_same_drafts():
+    for bias in (-9.0, 0.0, 9.0):
+        model, IDX, rng = make(5, bias)
+        ref = TinyDrafter(model.state_dict(), IDX, M); fast = TinyDrafter(model.state_dict(), IDX, M, engine="fast")
+        for trial in range(5):
+            prompt = rng.integers(2, V, size=6).tolist()
+            ref.reset(prompt); fast.reset(prompt)
+            ctx = list(prompt)
+            while len(ctx) < 34:
+                k = int(rng.integers(1, 8))
+                d, cf, sec = ref.draft(k); d2, cf2, sec2 = fast.draft(k)
+                assert d.tolist() == d2.tolist() and sec.tolist() == sec2.tolist()
+                assert np.allclose(cf, cf2, atol=2e-3)
+                assert ref.draft_alt(k).tolist() == fast.draft_alt(k).tolist()
+                new = d[:int(rng.integers(0, len(d) + 1))].tolist() + [int(rng.integers(2, V))]
+                if 0 in new:
+                    break
+                ref.accept(new); fast.accept(new); ctx += new
+        assert ref.tail_evals == fast.tail_evals

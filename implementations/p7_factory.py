@@ -30,7 +30,7 @@ def _tiny(name, tail_mode):
         if idxkey not in _cache:
             _cache[idxkey] = pt.cached_index(int(a["n_index"]), int(a["VT"]))
         state = torch.load(os.path.join(ROOT, "data", "ckpt", f"p7_{name}.pt"), map_location="cpu")
-        _cache[key] = pt.TinyDrafter(state, _cache[idxkey], int(a["m"]), tail_mode=tail_mode)
+        _cache[key] = pt.TinyDrafter(state, _cache[idxkey], int(a["m"]), tail_mode=tail_mode, engine=os.environ.get("P7_TINY_ENGINE", "fast"))
     return _cache[key]
 
 
