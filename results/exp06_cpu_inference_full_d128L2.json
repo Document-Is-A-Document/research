@@ -1,0 +1,34 @@
+{
+ "name": "full_d128L2",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "m": 64,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "eval_bits_per_byte_content": 0.8325537880137018,
+ "core_params": 395776,
+ "index_bytes": 0,
+ "runs": {
+  "50": {
+   "full_softmax_greedy": {
+    "sequences": 50,
+    "seconds_best_of_3": 1.1036678290001873,
+    "new_tokens_per_s": 4530.348596397433,
+    "generated_utf8_bytes": 18692,
+    "generated_bytes_per_s": 16936.25519277216,
+    "tail_evaluations_per_new_token": 0.0
+   }
+  },
+  "200": {
+   "full_softmax_greedy": {
+    "sequences": 200,
+    "seconds_best_of_3": 4.382084908999786,
+    "new_tokens_per_s": 4564.037533577826,
+    "generated_utf8_bytes": 74529,
+    "generated_bytes_per_s": 17007.65766700109,
+    "tail_evaluations_per_new_token": 0.0
+   }
+  }
+ },
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  that's a big truck!\"\nSpot was very happy and said, \"Thank you, Kitty!\"\nThe truck was very happy and said, \"Thank you, Kitty!\" They played together and had a great time. They were the best of friends.Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big tree with a big tree. She wanted to climb it, but her mom said, \"No"
+}
