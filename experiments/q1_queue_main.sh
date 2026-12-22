@@ -35,6 +35,8 @@ else
   run ref_L0  L=0 exits=1                              # plain two-level reference, no core
   run g_isS   L=1 $G kv=static exit_layer=0 summ=1     # static k/v + cached summary of the last full state in the cheap exit
   curve g_isS ref_L1
+  run ref_d64L1 d=64 L=1 exits=1                       # smaller plain models: the alternative way to spend less (width instead of gating)
+  run ref_d96L1 d=96 L=1 exits=1
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
   run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
   curve g_iiis ref_L2

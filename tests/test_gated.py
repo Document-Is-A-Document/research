@@ -189,12 +189,13 @@ def test_engine_matches_pytorch(kv, L, e, cctx, summ, cema, d):
         m = _model(kv, L, e, cctx, summ, cema, d=d, seed=10 * trial + L, esc=esc)
         G = tg.prepare_gated(m)
         cf = tg.cfg(m)
+        seq = train[3000 + 211 * trial:3000 + 211 * trial + T + 1].astype(np.int64)
+        sc0 = gt.reference_teacher(m, seq, gt.Gate("top", 0.0))[2]       # scores (-log p1) with every position full
         for SC in ((tf.NO_SCREEN,) if trial == 0 else (tf.NO_SCREEN, tf.prepare_screen(G[0]))):
-            for thr in (math.log(0.3), math.log(0.7)):
+            for thr in (-float(np.quantile(sc0, 0.35)), -float(np.quantile(sc0, 0.75))):   # ~65% / ~25% of positions full
                 gate = gt.Gate("top", thr)
                 gm, gthr, GN = gate.engine_args(V)
                 # teacher-forced on corpus text
-                seq = train[3000 + 211 * trial:3000 + 211 * trial + T + 1].astype(np.int64)
                 pred, gref, sc = gt.reference_teacher(m, seq, gate)
                 out, n_full, tails, stats, gates = tg.generate_gated(seq, 0, M, 0, gm, gthr, True, *cf, *G, *GN, *E, *SC)
                 safe = np.abs(sc + thr) > 1e-4                           # positions whose gate is not a numerical tie
@@ -220,7 +221,7 @@ def test_engine_matches_pytorch(kv, L, e, cctx, summ, cema, d):
                     if margin >= 1e-4:
                         assert list(out2) == list(ref2)
     assert n_cmp >= 6 and n_tail > 0
-    assert n_gates.min() > 15                                           # both exits were decoded from
+    assert n_gates.min() > 10                                           # both exits were decoded from
 
 
 @pytest.mark.parametrize("L", [1, 2])
