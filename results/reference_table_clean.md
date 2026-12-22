@@ -1,6 +1,6 @@
 # TinyStories reference table on CLEAN data (worker p0)
 
-Generated 2026-12-22 08:41 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
+Generated 2026-12-22 08:49 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
 
 **Not finished yet (rows will be added; the rows below are final):** Same, seed 1 (clean_esc64_prior_seed1); Same, 40M gradient tokens, seed 0 (clean_full_d128L2_40M).
 
@@ -67,6 +67,15 @@ Old evaluation set = first 1,891 stories of the RAW validation file (1,500,706 b
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | 0.828 (0.831) | 0.854 | 0.868 | 0.698 | 0.816 | +0.039 | -0.056 / -0.040 | -0.016 / -0.005 |
 
 Reading: "advantage over published 1M" = published 1M bits/byte minus the model's (positive = better than the 1M model). The contamination effect is the difference of that advantage between the two groups; the last number is how much the whole-set comparison against the 1M model was shifted by the in-train stories. In brackets: the number in worker w7's contaminated table (its models used the raw-file index and tokenizer; the published models are the same files, so their bracket must agree).
+
+## The verbatim copies, removed: same weights, same stories, index with and without them
+
+`experiments/p0_index_minus.py` removes from the indexed first 200M tokens exactly the 552 token spans (98,911 tokens, each verified token-identical to its evaluation story) that are copies of old-evaluation-set stories, and rebuilds the index / the count tables from the remaining 199,901,089 tokens. The network weights are the same checkpoint; only the index differs. Bits/byte, with copies -> without copies.
+
+| Model | in train, copy in index (552 stories) | change | in train, copy beyond 260M (50) | not in train (1,289) | old set, all | clean set, all | published 1M minus model on the 552 stories: with -> without copies |
+|---|---|---|---|---|---|---|---|
+| Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 0.671 -> 0.815 | +0.144 | 0.641 -> 0.641 | 0.759 -> 0.759 | 0.732 -> 0.772 | 0.761 -> 0.761 | +0.140 -> -0.004 |
+| Same, 40M gradient tokens, seed 0 | 0.649 -> 0.780 | +0.130 | 0.605 -> 0.605 | 0.721 -> 0.721 | 0.698 -> 0.735 | 0.723 -> 0.723 | +0.162 -> +0.031 |
 
 ## Decoding speed, one session, interleaved rounds (cloud CPU child container, NOT target hardware; one thread)
 
