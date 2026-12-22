@@ -24,7 +24,7 @@ cs = np.cumsum(np.r_[0, ev == sep])
 ok = (cs[K:] - cs[:-K])[:len(ke)] == 0                      # no separator inside the window
 story = cs[:len(ke)] - 1                                    # story index of the window's first token
 uk = np.unique(ke[ok])
-firstpos = np.full(len(uk), np.iinfo(np.int64).max)
+firstpos = np.full(len(uk), 2 ** 62, dtype=np.int64)        # 2**62 = never seen (no overflow when K is added)
 C = 1 << 24
 for s in range(0, len(tr) - K + 1, C):
     x = np.asarray(tr[s:min(len(tr), s + C + K - 1)])
