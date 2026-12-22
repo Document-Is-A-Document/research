@@ -118,6 +118,31 @@ for n in names:                                         # exactness cross-checks
         Rr["configs"][n]["sequences_identical_to_exact"] = float(np.mean([(x == y).all() for x, y in zip(outs[n], outs[ex])]))
 if "base_two_level_always_tail" in outs:
     Rr["base_exact_equals_always_tail"] = bool(all((x == y).all() for x, y in zip(outs["base_two_level_exact"], outs["base_two_level_always_tail"])))
+# ---- cost of the lookups alone (no network): candidate + feature construction per position, one thread ---------------
+from keyed_index import batch_keyed_shortlists, no_levels  # noqa: E402
+X = np.stack([test[s:s + 128] for s in range(0, 128 * 200, 128)])                 # 200 windows = 25,600 positions
+
+
+def lookup_us(qk, c, XL):
+    batch_keyed_shortlists(X[:2], qk[:2], 64, c, 64, V, *IDX, *XL)               # compile
+    best = 1e9
+    for _ in range(5):
+        t0 = time.perf_counter()
+        batch_keyed_shortlists(X, qk, 64, c, 64, V, *IDX, *XL)
+        best = min(best, time.perf_counter() - t0)
+    return 1e6 * best / X.size
+
+
+Rr["lookup_us_per_position"] = {"what": "candidate and feature construction only (binary searches + list rows), best of 5 passes over 25,600 test positions, one thread; "
+                                        "the key itself (pattern hash or network + quantiser) is not included",
+                                "literal_index_only": lookup_us(np.zeros(X.shape + (0,), dtype=np.uint64), 0, no_levels())}
+for sid, (keyfn, XL, metas) in SRC.items():
+    if keyfn is None:
+        continue
+    qk = keyfn.batch(X)
+    Rr["lookup_us_per_position"][f"{sid}_c16"] = lookup_us(qk, 16, XL)
+    Rr["lookup_us_per_position"][f"{sid}_c0_features_only"] = lookup_us(qk, 0, XL)
+print("lookup microseconds per position:", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in Rr["lookup_us_per_position"].items() if k != "what"}, flush=True)
 json.dump(Rr, open(os.path.join(ROOT, "results", f"n3_timing_{OUT}.json"), "w"), indent=1)
 for n in names:
     c = Rr["configs"][n]
