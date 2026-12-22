@@ -376,3 +376,31 @@ def test_context_lookup_with_crowded_buckets():
             assert _find(keys, dr, shift, q) == -1 or keys[_find(keys, dr, shift, q)] == q
         absent = np.setdiff1d(keys[:3000] + np.uint64(1), keys)
         assert all(_find(keys, dr, shift, q) == -1 for q in absent)
+
+
+def test_core_under_the_mixer_is_causal_and_proper(setup):
+    """cm_core.CoreMix (tiny transformer core + frozen mixer head + count tail): probabilities sum to 1 over the
+    vocabulary; changing tokens after position t changes no output at positions <= t."""
+    from cm_core import CoreMix
+    N, train, idx, kn = setup
+    m, T = 16, 24
+    f = _feat(idx, N, m=m, cache=1, cc1=3, skip=1)
+    mixer = _rand_model(N, m, 5, cache=True, skip=True)
+    torch.manual_seed(0)
+    model = CoreMix(V, 16, 1, T, mixer)
+    ev = _stream(11, 300)
+    s = 40
+    x = torch.from_numpy(ev[s:s + T][None])
+    with torch.no_grad():
+        a = model.logp(x, f.batch(ev, np.array([s]), T, 0))
+        tot = 0.0
+        for w in range(V):
+            e2 = ev.copy(); e2[s + T] = w
+            tot += float(model.logp(x, f.batch(e2, np.array([s]), T, 0))["lp"][-1].exp())
+        assert abs(tot - 1) < 1e-9, tot
+        for t0 in (0, 3, 11, T - 2):
+            e2 = ev.copy()
+            e2[s + t0 + 1:s + T + 1] = (e2[s + t0 + 1:s + T + 1] + 1 + np.arange(T - t0)) % (V - 5)
+            b = model.logp(torch.from_numpy(e2[s:s + T][None]), f.batch(e2, np.array([s]), T, 0))
+            assert (a["lp"][:t0] == b["lp"][:t0]).all() and (a["pesc"][:t0 + 1] == b["pesc"][:t0 + 1]).all()
+            assert (a["head_tok"][:t0 + 1] == b["head_tok"][:t0 + 1]).all() and not (a["pesc"][t0 + 1:] == b["pesc"][t0 + 1:]).all()

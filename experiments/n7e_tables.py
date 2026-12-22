@@ -91,7 +91,8 @@ def timing(name, title):
       f"reference model on every generated token of the first {int(T['args']['check'])} prompts (exact greedy and head-only); fast decoder = reference decoder on all {T['sequences']} prompts, both modes.\n")
 
 
-for name, title in (("wt103_sessionA", "WikiText-103 decoding speed, session A"), ("wt103_sessionB", "WikiText-103 decoding speed, session B (repeat)")):
+for name, title in (("wt103_sessionA", "WikiText-103 decoding speed, session A"), ("wt103_sessionB", "WikiText-103 decoding speed, session B (repeat, with the d=128 L=2 two-level model)"),
+                    ("wt103_order4", "WikiText-103 decoding speed, order-4 index variants")):
     timing(name, title)
 
 # ------------------------------------------------------------------------------------------------- TinyStories
