@@ -57,7 +57,8 @@ def _model(spec, d=64, L=2, C=8, seed=0, std=0.3, **kw):
     return model.eval(), train, IDX
 
 
-SPECS = [("ff", {}), ("ff+att", {}), ("ffadd", {}), ("ffpair", {}), ("ffadd+att", {"qbits": 8}), ("qkv+f2", {})]
+SPECS = [("ff", {}), ("ff+att", {}), ("ffadd", {}), ("ffpair", {}), ("ffadd+att", {"qbits": 8}), ("qkv+f2", {}),
+         ("ff+att", {"est": "ste"})]
 
 
 @pytest.mark.parametrize("spec,kw", SPECS)
@@ -234,3 +235,30 @@ def test_fast_training_loss_is_the_same_function(spec):
     gmax = max(float(g.abs().max()) for g in g1.values())
     for n in g1:
         assert float((g1[n] - g2[n]).abs().max()) <= 1e-4 * gmax + 1e-6, n
+
+
+def test_straight_through_estimator_gradients():
+    """est="ste": forward = the chosen prototypes; d/dx = identity + commitment; d/dP = the output gradients of the
+    positions that chose the prototype - the k-means pull (what lookup_lm._StraightThrough implements in one pass)."""
+    torch.manual_seed(0)
+    N, d_in, C, K = 60, 16, 4, 16
+    pq = ll.PQ(d_in, C, K, "ste").train()
+    x = torch.randn(N, d_in, requires_grad=True)
+    pq.kmeans(x.detach(), iters=3)
+    w = torch.randn(N, d_in)
+    q = pq(x)
+    k = pq.codes(x)                                                    # [N, C]
+    hard = pq.lookup(k).reshape(N, d_in)
+    assert torch.equal(q, hard)                                        # exactly the table entries
+    (q * w).sum().backward()
+    n = float(N * d_in)
+    assert torch.allclose(x.grad, w + 0.0625 * 2.0 / n * (x.detach() - hard.detach()), atol=1e-6)
+    gh = (w - 0.25 * 2.0 / n * (x.detach() - hard.detach())).reshape(N, C, d_in // C)      # gradient w.r.t. each chosen prototype
+    ref = torch.zeros(C, K, d_in // C)
+    for i in range(N):
+        for c in range(C):
+            ref[c, k[i, c]] += gh[i, c]
+    assert torch.allclose(pq.P.grad, ref, atol=1e-5)
+    pq2 = ll.PQ(d_in, C, K, "soft").train()                           # soft estimator: same forward value
+    pq2.load_state_dict(pq.state_dict())
+    assert torch.equal(pq2(x.detach()), hard.detach())

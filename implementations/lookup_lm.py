@@ -10,7 +10,8 @@ Classes
   PQ(d_in, C, K, est)          the quantiser: prototypes P [C, K, s], hard assignment in the forward value;
                                est="soft": the gradient is that of the soft assignment softmax(beta * score) with a
                                            learned inverse temperature (straight-through, as LUT-NN's centroid learning);
-                               est="ste" : identity straight-through for x plus a k-means/commitment auxiliary loss.
+                               est="ste" : identity straight-through for x; the chosen prototypes get the task
+                                           gradient plus a k-means pull, the inputs a commitment term (VQ-VAE).
   AddTable(d_in, d_out, C, K, pairs, qbits)
                                FREE tables: y = b + sum_c T[c, k_c] with T an arbitrary learned [C*K, d_out] array (the
                                non-linearity is in the table; no hidden layer). pairs=True: C/2 tables of K*K rows
@@ -30,6 +31,25 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+
+class _StraightThrough(torch.autograd.Function):
+    """forward: the chosen prototypes `hard` (exactly); backward: the identity for the inputs xs (straight-through)
+    and for the chosen prototypes, plus the gradients of the auxiliary loss
+        w_code * mean((sg[xs] - hard)^2) + w_commit * mean((xs - sg[hard])^2)
+    (k-means pull on the prototypes, commitment of the inputs), computed here in one pass instead of building
+    the loss in the graph (the inputs of f2 are 4d wide: every avoided pass over them counts)."""
+    @staticmethod
+    def forward(ctx, hard, xs, w_code, w_commit):
+        ctx.save_for_backward(hard, xs)
+        ctx.w = (w_code, w_commit)
+        return hard.clone()
+
+    @staticmethod
+    def backward(ctx, g):
+        hard, xs = ctx.saved_tensors
+        diff = (xs - hard) * (2.0 / hard.numel())
+        return g - ctx.w[0] * diff, g + ctx.w[1] * diff, None, None
 
 
 class PQ(nn.Module):
@@ -149,9 +169,14 @@ class PQ(nn.Module):
         lb = self.log_beta.clamp(-4.0, 4.0) if self.learn_beta else self.log_beta.detach() * 0.0
         return self.beta0 * lb.exp()
 
-    def _assign(self, x):
+    def _assign(self, x, need_scores=False):
         """training-time assignment: (scores [C, N, K], inputs [C, N, s], flat row indices [C*N])."""
-        sc, xs = self._scores_cnk(x)
+        if self.est == "ste" and not need_scores:        # the identity estimator needs no gradient through the scores:
+            with torch.no_grad():                         # no graph for the [C, N, K] tensors (4-5x cheaper per step)
+                sc, _ = self._scores_cnk(x)
+            xs = x.reshape(-1, self.C, self.s).transpose(0, 1)
+        else:
+            sc, xs = self._scores_cnk(x)
         k = sc.argmax(-1)                                                        # [C, N]
         flat = (k + torch.arange(self.C, device=k.device)[:, None] * self.K).reshape(-1)
         self._track(xs, flat)
@@ -166,15 +191,15 @@ class PQ(nn.Module):
         sc, xs, flat = self._assign(x)
         # = P[c, k] exactly; the chosen prototypes get the exact gradient (index_select: its backward is one index_add)
         hard = self.P.reshape(self.C * self.K, self.s).index_select(0, flat).reshape(self.C, -1, self.s)
-        with torch.no_grad():
-            self.last_err = (((xs - hard) ** 2).sum() / (xs * xs).sum().clamp(min=1e-12)).item()
+        with torch.no_grad():                                                    # diagnostics on a few hundred positions
+            n = min(256, xs.shape[1])
+            self.last_err = (((xs[:, :n] - hard[:, :n]) ** 2).sum() / (xs[:, :n] ** 2).sum().clamp(min=1e-12)).item()
         if self.est == "soft":
             a = torch.softmax(sc * self.beta(), -1)                              # [C, N, K]
             soft = torch.bmm(a, self.P.detach())  # the assignment gets the gradient of the soft assignment
             q = hard + (soft - soft.detach())
         elif self.est == "ste":
-            q = hard + (xs - xs.detach())
-            self.aux = 0.25 * ((xs.detach() - hard) ** 2).mean() + 0.0625 * ((xs - hard.detach()) ** 2).mean()
+            q = _StraightThrough.apply(hard, xs, 0.25, 0.0625)
         else:
             raise ValueError(self.est)
         return q.transpose(0, 1).reshape(x.shape)
@@ -187,7 +212,7 @@ class PQ(nn.Module):
             k = self.codes(x).reshape(-1, self.C)
             rows = k + torch.arange(self.C, device=k.device) * self.K
             return torch.zeros(k.shape[0], self.C * self.K, dtype=x.dtype, device=x.device).scatter_(1, rows, 1.0)
-        sc, xs, flat = self._assign(x)
+        sc, xs, flat = self._assign(x, need_scores=True)
         N = xs.shape[1]
         rows = flat.reshape(self.C, N).t()                                       # [N, C]
         oh = torch.zeros(N, self.C * self.K, dtype=x.dtype, device=x.device).scatter_(1, rows, 1.0)
