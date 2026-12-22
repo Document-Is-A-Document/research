@@ -59,6 +59,7 @@ C = int(A["chunk"])
 R = {"args": A, "model": "two-level d=128 L=2 m=64 prior=1 at initialisation (no gradient step)", "held_out": {}, "gradient_slice": {}}
 R["held_out"]["clean_eval_all"] = score(ev)
 R["held_out"]["clean_eval_first_chunk"] = score(ev[:C + 1])
+R["held_out"]["clean_eval_first_40000_tokens_the_slice_06d_prints_during_training"] = score(ev[:40000])
 sep = np.flatnonzero(grad == SEP)
 for name, at in (("start", 0), ("middle", len(grad) // 2), ("end", len(grad) - C - 2000)):
     s = int(sep[np.searchsorted(sep, at)])                  # begin at a separator, like the evaluation stream

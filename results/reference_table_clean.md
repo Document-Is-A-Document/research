@@ -1,6 +1,6 @@
 # TinyStories reference table on CLEAN data (worker p0)
 
-Generated 2026-12-22 08:56 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
+Generated 2026-12-22 09:09 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
 
 **Not finished yet (rows will be added; the rows below are final):** Same, seed 1 (clean_esc64_prior_seed1); Same, 40M gradient tokens, seed 0 (clean_full_d128L2_40M).
 
@@ -37,7 +37,7 @@ Two-level models, clean set (all / strict): true token among the 64 candidates, 
 | Same, 40M gradient tokens, seed 0 | 3.054 / 3.140 | 92.2% / 91.7% | 9.8% / 10.5% | 50.1% / 49.0% | 0.727 / 0.748 | 5.20 / 4.70 |
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | 3.454 / 3.535 | - | - | - | 0.822 / 0.841 | 13.04 / 13.03 |
 
-Step 0 = before any gradient step (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). The train number is one batch of 8,192 tokens whose windows start anywhere (positions with 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context.
+Step 0 as printed by `06d` (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). The train number is the loss of the first batch before any update (8,192 tokens, windows starting anywhere, so 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context, measured right after that first update (learning rate about 1e-5). The two are not measured alike; the like-for-like check is `experiments/p0_leak_check.py` (`results/exp06clean_leak_check.json`): before any update, same windowing, held-out stream 5.07 bits/token, gradient slice 4.82 / 5.20 / 5.02 in three chunks.
 
 ## Ours against the published 1M model (clean data)
 

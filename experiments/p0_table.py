@@ -177,8 +177,10 @@ if tl:
             w(f"| {r['model']} | {a['bits_per_token_excl_first_token']:.3f} / {s['bits_per_token_excl_first_token']:.3f} | - | - | - | "
               f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {st0(r)} |")
     w("")
-    w("Step 0 = before any gradient step (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). "
-      "The train number is one batch of 8,192 tokens whose windows start anywhere (positions with 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context.")
+    w("Step 0 as printed by `06d` (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). "
+      "The train number is the loss of the first batch before any update (8,192 tokens, windows starting anywhere, so 0-127 tokens of context); the held-out number is the first 40,000 "
+      "evaluation tokens with >= 64 tokens of context, measured right after that first update (learning rate about 1e-5). The two are not measured alike; the like-for-like check is "
+      "`experiments/p0_leak_check.py` (`results/exp06clean_leak_check.json`): before any update, same windowing, held-out stream 5.07 bits/token, gradient slice 4.82 / 5.20 / 5.02 in three chunks.")
     w("")
 d1 = by.get("dense_1M")
 if d1 and tl:
