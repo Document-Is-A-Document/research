@@ -27,5 +27,65 @@
   943133,
   1702044
  ],
- "note": "exact string identity after stripping surrounding whitespace; near-duplicates are not counted"
+ "note": "exact string identity after stripping surrounding whitespace; near-duplicates are not counted",
+ "scores": {
+  "two_level_q6_base": {
+   "all": 0.7010382457792591,
+   "copied_into_index_part": {
+    "stories": 502,
+    "bits_per_byte": 0.6556411640632832,
+    "bits_per_token": 2.8359993991468366,
+    "top1": 0.5181728770369046,
+    "true_token_in_shortlist": 0.9549925117911349
+   },
+   "copied_into_gradient_part": {
+    "stories": 50,
+    "bits_per_byte": 0.5928776682777857,
+    "bits_per_token": 2.5362582186714686,
+    "top1": 0.5664386028087864,
+    "true_token_in_shortlist": 0.9487456487816589
+   },
+   "copied_only_into_unread_part": {
+    "stories": 50,
+    "bits_per_byte": 0.6079762023612002,
+    "bits_per_token": 2.5569525957570365,
+    "top1": 0.5604833978646017,
+    "true_token_in_shortlist": 0.9442684500762643
+   },
+   "not_in_train_file": {
+    "stories": 1289,
+    "bits_per_byte": 0.7247959528245137,
+    "bits_per_token": 3.056282513696781,
+    "top1": 0.503647479132697,
+    "true_token_in_shortlist": 0.921195839082041
+   }
+  },
+  "full_softmax_q6_full": {
+   "all": 0.7799243678968759,
+   "copied_into_index_part": {
+    "stories": 502,
+    "bits_per_byte": 0.8397250339124132,
+    "bits_per_token": 3.6322607886076836,
+    "top1": 0.44267608467264236
+   },
+   "copied_into_gradient_part": {
+    "stories": 50,
+    "bits_per_byte": 0.6410009852375993,
+    "bits_per_token": 2.742123888234642,
+    "top1": 0.5541951746489017
+   },
+   "copied_only_into_unread_part": {
+    "stories": 50,
+    "bits_per_byte": 0.6507558248695908,
+    "bits_per_token": 2.736869945142612,
+    "top1": 0.545934530095037
+   },
+   "not_in_train_file": {
+    "stories": 1289,
+    "bits_per_byte": 0.7669104460797143,
+    "bits_per_token": 3.2338687554624475,
+    "top1": 0.4886286854104881
+   }
+  }
+ }
 }

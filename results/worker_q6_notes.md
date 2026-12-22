@@ -22,7 +22,23 @@ train file, so they saw these stories too, but an index holds them exactly while
 comparison "index model vs published model" on this evaluation set should also be reported on the 1,289 clean stories.
 Files: `experiments/q6_eval_overlap.py` → `results/q6_eval_overlap.json`; per-story flags in
 `data/q6/ts_eval_story_flag.npy` (rebuilt by the script; 0 = clean, 1 = index part, 2 = gradient part, 3 = unread part).
-The per-subset bits/byte of my two base models (two-level and same-core full softmax) will be added below as soon as
-both are trained (`python experiments/q6_eval_overlap.py score`).
+**Measured consequence (05:33 UTC), my two base models, same core d=128 L=2, 4e7 gradient tokens each, same convention as w7's table (story tokens 2.., all story bytes of the subset):**
+
+| Evaluation stories | stories | two-level (index of train[:2e8]) | same core, full softmax (no index) | gap |
+|---|---|---|---|---|
+| all 1,891 (the number everybody reports) | 1,891 | 0.7010 | 0.7799 | 0.079 |
+| verbatim inside the index part | 502 | 0.6556 | 0.8397 | 0.184 |
+| verbatim inside the gradient part | 50 | 0.5929 | 0.6410 | 0.048 |
+| verbatim only in the unread part | 50 | 0.6080 | 0.6508 | 0.043 |
+| **not in the train file (clean)** | 1,289 | **0.7248** | **0.7669** | **0.042** |
+
+Reading: the 502 stories that are verbatim in the index are the HARDEST ones for the plain network (0.840 against 0.767 on
+clean stories) and the EASIEST ones for the index model (0.656 against 0.725). **On the clean stories the two-level model's
+advantage over its own same-core full-softmax baseline is 0.042 bits/byte, not the 0.079 measured on the whole set:
+about half of the reported advantage is the index holding a quarter of the evaluation text verbatim.** The two-level
+model's clean-set figure is 0.725 (0.701 on the whole set). I have NOT scored the published dense models on the clean
+subset (their figures on it are needed before any "better than TinyStories-1M" statement is repeated; their training also
+included the copies, many epochs over). (`python experiments/q6_eval_overlap.py score`; the base two-level model here
+reproduces w7's 40M run to 9 digits, 0.7010382 bits/byte.)
 
 (The rest of these notes is written as the runs finish.)
