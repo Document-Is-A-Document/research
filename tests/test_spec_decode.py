@@ -330,3 +330,46 @@ def test_tail_equals_the_fast_engine_tail():
 def test_handoff_benchmark_runs():
     assert sd.handoff_ns(n=2000, pause=True) > 0
     assert sd.tsc_hz(0.02) > 1e8
+
+
+def test_simulation_counts_the_cycles_of_the_real_decoder():
+    """spec_sim.simulate replays the protocol from the predictor ranks alone; with strict=True (the main thread
+    always waits for the thread that holds the right guess) the real decoder must take exactly as many cycles and
+    accept exactly as many results from every slot."""
+    import spec_sim as ss
+    V, d, L, T, m, P = V_SMALL, 64, 2, 48, 12, 6
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=31, esc_bias=1.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    HD = (ew, np.float32(eb), np.float32(a), off)
+    own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
+    prompts = [train[s * 800:s * 800 + P].astype(np.int64) for s in range(8)]
+    for scheme in ("chain2", "chain4", "wide4", "mixed4", "fork4"):
+        for pred, pcode in (("index", 0), ("self0", 1), ("prior", 3)):
+            for pipe in (True, False):
+                cyc = 0
+                acc = None
+                with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, predictor=pred, strict=True,
+                                    pipeline_prompt=pipe, yield_after=YIELD) as dec:
+                    for p in prompts:
+                        out, _ = dec.generate(p, T - P)
+                        choice, tail, inlist, head = ss.trace_sequence(out, P, m, 0, *FW, heads, *HD, *E, *SC)
+                        assert (choice == out[P:]).all()
+                        rank = ss.trace_ranks(out, out[P:], P, m, E, pcode, own, 4)
+                        res = ss.simulate(rank, tail, P, scheme, pipeline_prompt=pipe)
+                        cyc += res["cycles"]
+                        acc = res["accepted_by_slot"] if acc is None else [x + y for x, y in zip(acc, res["accepted_by_slot"])]
+                    st = dec.stats()
+                assert st["cycles"] == cyc and st["accepted_by_slot"] == acc, (scheme, pred, pipe)
+                assert st["giveups_child_not_started"] == 0 and st["giveups_timeout"] == 0
+    q = [0.6, 0.2, 0.1]
+    assert abs(ss.expected_tokens(q, "chain4") - (1 + 0.6 + 0.36 + 0.216)) < 1e-12
+    assert abs(ss.expected_tokens(q, "wide4") - 1.9) < 1e-12 and abs(ss.expected_tokens(q, "mixed4") - (1 + 0.6 + 0.36 + 0.2)) < 1e-12
+    assert abs(ss.expected_tokens(q, "fork4") - (1 + 0.6 + 0.36 + 0.12)) < 1e-12
+    # the timed replay runs and a chain is never slower than its own cycle count times one step
+    tm = dict(look=1.0, pred=0.0, pub=0.1, hoff=0.2, step=12.0, fq=0.25, L=2, head=1.0, row=0.3, arow=0.3, tail=60.0, clog=0.1,
+              open=0.05, abort=1.0)
+    r1 = ss.simulate(rank, tail, P, "single", tm); r4 = ss.simulate(rank, tail, P, "chain4", tm)
+    assert r4["time_us"] < r1["time_us"] and r4["time_us"] >= r4["cycles"] * 12.0

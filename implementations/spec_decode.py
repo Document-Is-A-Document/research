@@ -88,7 +88,7 @@ CFG_WORDS = 16
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
 PF_SYNC, PF_WASG, PF_LOOK, PF_STEP, PF_WANC, PF_HEAD, PF_IDLE, PF_JOB = 0, 1, 2, 3, 4, 5, 6, 15     # TSC ticks
 PF_NSTART, PF_NDONE, PF_NABORT, PF_HOFF, PF_NHOFF, PF_NCYC, PF_NNOWORK, PF_NLATE = 7, 8, 9, 10, 11, 12, 13, 14
-PF_NCHUNK, PF_NSYNC = 16, 17
+PF_NCHUNK, PF_NSYNC, PF_QPART = 16, 17, 18
 PF_WORDS = 32
 # ---- main-thread statistics (int64 [64]) -------------------------------------------------------------------------
 M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN = 0, 2, 3, 4, 5, 11, 12
@@ -541,6 +541,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         (waiting for them if necessary). Returns 0, or 1 if cycle c ended meanwhile."""
         sb = SLOT0 + SLOTSZ * slot
         par = c & 1
+        tq = _rdtsc()
         tok = mytoks[t]
         for i in range(d):
             h[i] = emb[tok, i] + pos[t, i]
@@ -562,6 +563,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             if cfg[G_DEMOTE] != 0:
                 _demote(rows_f, ((par * MAXS + slot) * L + l) * 2 * d, 2 * d)
             _astore(ctl, sb + S_PROG, c * 256 + l + 1)
+            if l == 0:
+                prof[slot, PF_QPART] += _rdtsc() - tq
             if l == 0 and st[T_ROWS] < t_base:          # committed rows this thread does not hold yet (prefetched)
                 ws = _rdtsc()
                 if st[T_ROWS] < st[T_PB]:               # far behind: the commit log must cover everything before pb
@@ -991,6 +994,8 @@ class SpecDecoder:
     yield_after                    : spins before a waiting thread calls sched_yield (0 = never; use > 0 when
                                      other jobs share the cores)
     wait_limit_us                  : the main thread gives a late child up after this long (0 = wait)
+    like                           : another SpecDecoder of the same model and index whose read-only arrays
+                                     (weights, index directory, screen) are shared instead of built again
     prefetch                       : ask early for the rows another core committed (software prefetch)
     demote                         : CLDEMOTE published rows (only where the CPU has the instruction)
     strict                         : always wait for the thread that holds the right guess, even if it has not
@@ -1000,13 +1005,17 @@ class SpecDecoder:
 
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
-                 strict=False, dir_bits=None, prefetch=True, demote=False):
-        self.FW = tf.prepare(W)
+                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None):
         self.heads = int(heads)
-        self.HD = (np.ascontiguousarray(esc_w, dtype=np.float32), np.float32(esc_b), np.float32(a),
-                   np.ascontiguousarray(off, dtype=np.float32))
-        self.E = tf.prepare_index_escape(*IDX, bits=dir_bits)
-        self.SC = tf.prepare_screen(self.FW[0]) if screen else tf.NO_SCREEN
+        if like is not None:                        # same model and index as another decoder: share the read-only arrays
+            self.FW, self.HD, self.E = like.FW, like.HD, like.E
+            self.SC = (like.SC if like.SC[0].shape[1] == like.V else tf.prepare_screen(self.FW[0])) if screen else tf.NO_SCREEN
+        else:
+            self.FW = tf.prepare(W)
+            self.HD = (np.ascontiguousarray(esc_w, dtype=np.float32), np.float32(esc_b), np.float32(a),
+                       np.ascontiguousarray(off, dtype=np.float32))
+            self.E = tf.prepare_index_escape(*IDX, bits=dir_bits)
+            self.SC = tf.prepare_screen(self.FW[0]) if screen else tf.NO_SCREEN
         emb, pos = self.FW[0], self.FW[2]
         self.V, self.d, self.T, self.L = emb.shape[0], emb.shape[1], pos.shape[0], self.FW[5].shape[0]
         self.m = int(m)
@@ -1146,6 +1155,7 @@ class SpecDecoder:
                 "us_wait_assignment": float(r[PF_WASG] * us), "us_lookup_predict_publish": float(r[PF_LOOK] * us),
                 "us_sync": float(r[PF_SYNC] * us), "us_step": float(r[PF_STEP] * us),
                 "us_wait_ancestor_rows": float(r[PF_WANC] * us), "us_head": float(r[PF_HEAD] * us),
+                "us_step_until_first_rows_published": float(r[PF_QPART] * us),
                 "us_tail_chunks": float(r[PF_JOB] * us), "us_idle": float(r[PF_IDLE] * us),
                 "handoffs_waited_for": int(r[PF_NHOFF]), "assignment_already_there": int(r[PF_NLATE]),
                 "handoff_ns_mean": float(r[PF_HOFF] * us * 1e3 / r[PF_NHOFF]) if r[PF_NHOFF] else None})

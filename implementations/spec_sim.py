@@ -135,18 +135,23 @@ def expected_tokens(q, scheme):
 
 
 def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
-    """Replay of spec_decode.spec_generate for one sequence of N = P + len(rank) tokens.
+    """Replay of the cycle protocol of spec_decode.spec_thread for one sequence of N = P + len(rank) tokens.
     rank[k], tail[k]: from trace_ranks / trace_sequence for positions t = P-1+k (k = 0 .. N-P-1).
     times: None (count cycles only) or a dict of stage times in microseconds:
-        sync      copying committed rows into the private cache, per committed position
         look      short-list lookup of one position            pred   the cheap predictor (0 for index order)
-        step      one transformer step                         head   scoring the short list + escape
-        tail      one tail evaluation (main thread)            commit taking over one accepted position
-        hoff      a published word becoming visible to a spinning thread
-        abort     how long an abandoned thread still runs before it notices the new cycle (mean)
-        cycle     fixed cost of opening a cycle on the main thread
-        fq        fraction of a step before the key/value row of a layer is published, per layer (default 0.25)
-        L         number of layers
+        pub       publishing one child's assignment            hoff   a published word reaching a spinning thread
+        step      one transformer step (all layers)            fq     fraction of a layer before its rows are published
+        L         number of layers                             head   scoring the short list + escape
+        row       fetching one committed row (one layer) from another core into the private cache
+        arow      fetching one ancestor's row (one layer) inside the step
+        tail      one tail evaluation (main thread)            clog   writing one row (one layer) to the commit log
+        open      opening a cycle on the main thread           abort  how long an abandoned thread runs on (mean)
+        kappa     factor on `step` when several threads compute at once (1 = none)
+    Model: slot 0 opens the cycle, looks up, publishes, runs its step (fetching the rows accepted in the
+    previous cycle before the first attention), scores, evaluates its tail if needed, writes the commit log, then
+    waits for each accepted child in turn. A worker picks its assignment up `hoff` after its parent published
+    it (or when it is free), looks up, publishes, runs its step (fetching the committed rows it lacks, then at
+    every layer the rows of its ancestors, which it may have to wait for), scores.
     Returns dict(cycles, positions, accepted_by_slot, hist, time_us)."""
     (depth, nchild, child, srank, anc, R), n, parent = sd.scheme_arrays(scheme)
     N = P + len(rank)
@@ -155,15 +160,16 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
     cycles, acc = 0, [0] * n
     hist = [0] * n
     time_us = 0.0
-    busy = [0.0] * n                       # how long each worker is still busy after the cycle opens
+    busy = [0.0] * n                       # how long each worker still runs after the cycle opens
+    have = [0] * n                         # leading positions whose rows the thread holds
     t = 0
-    last_committed = 0
+    k_prev = 0
+    order = sorted(range(n), key=lambda s: int(depth[s]))
     while t <= nend:
         cycles += 1
-        # which slots get an assignment, and with the right token?
         has, right = [False] * n, [False] * n
         has[0] = right[0] = True
-        for s in range(1, n):
+        for s in order[1:]:
             par = int(parent[s])
             p_par = t + int(depth[par])
             pc = p_par + 1
@@ -175,7 +181,6 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
             else:
                 has[s] = True
                 right[s] = right[par] and rank[p_par - (P - 1)] == srank[s]
-        # accepted path
         path, cur = [], 0
         while True:
             nxt = [int(child[cur, ci]) for ci in range(int(nchild[cur])) if has[int(child[cur, ci])] and right[int(child[cur, ci])]]
@@ -187,43 +192,52 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
             acc[s] += 1
         hist[k] += 1
         if tm is not None:
-            fq, L = tm.get("fq", 0.25), max(1, int(tm.get("L", 1)))
+            L = max(1, int(tm.get("L", 1)))
+            fq = tm.get("fq", 0.25)
+            lay = tm["step"] * tm.get("kappa", 1.0) / L
             A = [0.0] * n; F = [0.0] * n; PRW = [[0.0] * L for _ in range(n)]
-            order = sorted(range(n), key=lambda s: int(depth[s]))
             for s in order:
                 if not has[s]:
                     continue
                 p = t + int(depth[s])
                 if s == 0:
-                    start = tm["cycle"] + tm["sync"] * last_committed
+                    start = tm["open"]
                 else:
-                    ready = max(busy[s], 0.0) + tm["hoff"] + tm["sync"] * last_committed
-                    start = max(ready, A[s] + tm["hoff"])
+                    start = max(busy[s] + tm["hoff"], A[s] + tm["hoff"])
                 dec = p >= P - 1
                 kids = [int(child[s, ci]) for ci in range(int(nchild[s]))]
-                pub = start + (tm["look"] if dec else 0.0) + (tm["pred"] if (kids and p + 1 >= P and p + 1 <= nend) else 0.0)
+                pub = start + (tm["look"] if dec else 0.0)
+                if kids and p + 1 <= nend and (p + 1 >= P or pipeline_prompt):
+                    pub += (tm["pred"] if p + 1 >= P else 0.0) + tm["pub"] * len(kids)
                 for ch in kids:
                     A[ch] = pub
                 b = pub
                 for l in range(L):
-                    PRW[s][l] = b + fq * tm["step"] / L
-                    need = PRW[s][l]
+                    b += fq * lay
+                    PRW[s][l] = b
+                    if l == 0:
+                        b += max(0, t - have[s]) * L * tm["row"]
                     q = s
                     while q != 0:
                         q = int(parent[q])
-                        need = max(need, PRW[q][l] + tm["hoff"])
-                    b = need + (1 - fq) * tm["step"] / L
+                        b = max(b, PRW[q][l] + tm["hoff"]) + tm["arow"]
+                    b += (1 - fq) * lay
                 F[s] = b + (tm["head"] if dec else 0.0)
             now = F[0] + (tm["tail"] if (t >= P - 1 and tail[t - (P - 1)]) else 0.0)
+            now += (1 + k_prev) * L * tm["clog"] if t > 0 else 0.0
             for j, s in enumerate(path):
                 pn = t + 1 + j
-                now = max(now, F[s] + tm["hoff"]) + tm["commit"]
+                now = max(now, F[s] + tm["hoff"])
                 if pn >= P - 1 and tail[pn - (P - 1)]:
                     now += tm["tail"]
             for s in range(1, n):
-                # an abandoned thread runs on for a while; a finished one is free
                 busy[s] = 0.0 if (not has[s] or F[s] <= now) else min(tm["abort"], F[s] - now)
             time_us += now
-        last_committed = 1 + k
+        for s in range(n):
+            if s == 0 or s in path:
+                have[s] = t + int(depth[s]) + 1          # holds its own row and everything before it
+            elif has[s]:
+                have[s] = t                              # fetched the committed rows, its own work was abandoned
+        k_prev = k
         t += 1 + k
     return {"cycles": cycles, "positions": N - 1, "accepted_by_slot": acc[1:], "hist": hist, "time_us": time_us if tm is not None else None}

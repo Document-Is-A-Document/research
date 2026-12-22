@@ -1,0 +1,309 @@
+"""Task q5, step 2: single-stream decoding speed with 1-4 threads (speculative pipelined decoder), same session,
+interleaved, with the token-for-token equality check on every prompt in every round.
+
+  python experiments/q5b_spec_timing.py NAME [pred=NAME0] [rounds=9] [nseq=200] [cpus=0,1,2,3] [ref_rounds=2] [machine=...]
+In : data/ckpt/ts_NAME.pt + results/exp06_ts_NAME.json; optionally NAME0 (a two-level model with L=0: the predictor)
+Out: results/q5_spec_timing_NAME.json
+
+Protocol of 06e: the first `nseq` evaluation stories of >= 40 tokens, prompt = separator + 15 tokens, 100 new tokens,
+exact greedy (tail on demand), batch 1; the clock runs around the Python loop over the prompts, as in 06e.
+Every round runs every configuration once (order rotated); best and median over rounds are reported; the time of
+the first 50 prompts is taken inside the same pass. RUN WITH NOTHING ELSE ON THE MACHINE.
+Configurations:
+  reference        implementations/tiny_infer.py::generate_escape (the engine of 06e; ref_rounds rounds only)
+  fast             implementations/tiny_infer_fast.py::generate_escape_fast with the int8 screen = THE 1-THREAD BASELINE
+  spec:<scheme>:<predictor>[:<variant>]   implementations/spec_decode.py; scheme single / chain2-4 / wide3-4 /
+                   mixed4 / fork4; predictor index / L0 / self0; variants: serialtail (tail product on the main
+                   thread only), noprompt (prompt not pipelined), headonly (tail never evaluated: NOT exact
+                   greedy, timed only to separate the tail's share; compared with fast:headonly)
+Also measured in the same session: the same passes with ONE new token (prompt processing alone; generation-only
+speed = difference), the hand-off of one word between two spinning threads, k independent single-thread decoders
+at once (what a busy neighbour core costs), and the per-stage times of the 1-thread decoder, from which
+spec_sim.simulate predicts every configuration (prediction vs measurement in the output).
+CPU-seconds per token = threads x wall time / tokens: every thread of a session spins or works all the time.
+"""
+import json, os, sys, threading, time
+import numpy as np
+import torch
+from tokenizers import Tokenizer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+import tiny_infer as ti  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+import tinystories_common as tc  # noqa: E402
+import spec_decode as sd  # noqa: E402
+import spec_sim as ss  # noqa: E402
+
+NAME = sys.argv[1]
+A = dict(pred="", rounds=9, nseq=200, cpus="0,1,2,3", ref_rounds=2, machine="unlabelled", only="", tag="")
+for kv in sys.argv[2:]:
+    k, v = kv.split("=", 1)
+    A[k] = type(A[k])(v)
+torch.set_num_threads(1)
+T_START = time.time()
+CPUS = [int(c) for c in A["cpus"].split(",")]
+os.sched_setaffinity(0, {CPUS[0]})
+PROMPT, NEW, NSEQ, ROUNDS = 16, 100, int(A["nseq"]), int(A["rounds"])
+
+
+def load(name):
+    meta = json.load(open(os.path.join(ROOT, "results", f"exp06_ts_{name}.json")))
+    state = torch.load(os.path.join(ROOT, "data", "ckpt", f"ts_{name}.pt"), map_location="cpu")
+    return meta, ti.load_escape(state)
+
+
+meta, (W, heads, ew, eb, a, off) = load(NAME)
+m = int(meta["args"]["m"])
+d, L = int(W[0].shape[1]), int(W[4].shape[0])
+inf = tc.info()
+SEP = inf["sep_id"]
+tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.json"))
+ev = tc.load_eval().astype(np.int64)
+IDX = tc.cached_index(int(meta["index_tokens"]), W[0].shape[0])
+FW = tf.prepare(W); E = tf.prepare_index_escape(*IDX); SC = tf.prepare_screen(FW[0])
+HD = (ew, np.float32(eb), np.float32(a), off)
+story_starts = np.flatnonzero(ev[:-1] == SEP)
+starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]
+prompts = [np.ascontiguousarray(ev[s:s + PROMPT]) for s in starts]
+PREDS = {"index": "index", "self0": "self0"}
+own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
+PRED_ARRAYS = {"index": (0, own), "self0": (1, own)}
+if A["pred"]:
+    meta0, (W0, _, _, _, a0, off0) = load(A["pred"])
+    PREDS["L0"] = ("model", (W0, a0, off0))
+    PRED_ARRAYS["L0"] = (1, (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0))
+
+# ---------------------------------------------------------------------------------------------- configurations
+CONF = [("fast", None), ("fast:headonly", None), ("spec:single:index", {})]
+for sch in ("chain2", "chain3", "chain4", "wide3", "wide4", "mixed4", "fork4"):
+    CONF.append((f"spec:{sch}:index", {}))
+if "L0" in PREDS:
+    for sch in ("chain2", "chain3", "chain4", "mixed4"):
+        CONF.append((f"spec:{sch}:L0", {}))
+CONF += [("spec:chain4:self0", {}), ("spec:chain4:index:serialtail", dict(par_tail=False)),
+         ("spec:chain2:index:serialtail", dict(par_tail=False)),
+         ("spec:chain4:index:noprompt", dict(pipeline_prompt=False)), ("spec:chain4:index:headonly", dict(tail_mode=2)),
+         ("spec:chain2:index:headonly", dict(tail_mode=2)), ("spec:single:index:headonly", dict(tail_mode=2))]
+if A["only"]:
+    keep = set(A["only"].split(","))
+    CONF = [c for c in CONF if c[0] in keep or c[0] in ("fast", "spec:single:index")]
+DEC = {}
+first = None
+for name, kw in CONF:
+    if name.startswith("spec:"):
+        _, sch, pr = name.split(":")[:3]
+        DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr], cpus=CPUS, like=first, **kw)
+        first = first or DEC[name]
+
+
+def run_fast(mode, n_new):
+    return lambda p: tf.generate_escape_fast(p, n_new, m, mode, *FW, heads, *HD, *E, *SC)[0]
+
+
+def timed_pass(fn, plist):
+    """seconds for all prompts, seconds for the first 50, outputs."""
+    outs = []
+    t0 = time.perf_counter()
+    t50 = None
+    for i, p in enumerate(plist):
+        outs.append(fn(p))
+        if i == 49:
+            t50 = time.perf_counter() - t0
+    return time.perf_counter() - t0, t50, outs
+
+
+# reference outputs and warm-up (compilation) ----------------------------------------------------------------------
+REF = {mode: [run_fast(mode, NEW)(p) for p in prompts] for mode in (0, 2)}
+REF1 = {mode: [run_fast(mode, 1)(p) for p in prompts] for mode in (0, 2)}
+ti.generate_escape(prompts[0], 4, m, 0, *W, heads, ew, eb, a, off, *IDX)
+nbytes = [len(tk.decode([int(t) for t in o[PROMPT:]], skip_special_tokens=False).encode("utf-8")) for o in REF[0]]
+NB, NB50 = sum(nbytes), sum(nbytes[:50])
+for dec in DEC.values():
+    with dec:
+        dec.generate(prompts[0], NEW)
+R = {"name": NAME, "machine": A["machine"], "d": d, "L": L, "m": m, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
+     "rounds": ROUNDS, "cpus": CPUS, "eval_bits_per_byte_content": meta.get("eval", {}).get("bits_per_byte_content"),
+     "predictor_model": A["pred"] or None, "generated_utf8_bytes": NB, "generated_utf8_bytes_first_50": NB50,
+     "tsc_hz": sd.tsc_hz(0.2), "have_cldemote": sd.HAVE_CLDEMOTE,
+     "note": "cloud CPU child container, not target hardware; shared host: compare only numbers of this file",
+     "configs": {}}
+out_path = os.path.join(ROOT, "results", f"q5_spec_timing_{NAME}{A['tag']}.json")
+
+# hand-off of one word between two spinning threads ------------------------------------------------------------------
+R["handoff_round_trip_ns"] = {"pause": sorted(sd.handoff_ns(200000, True, (CPUS[0], CPUS[1])) for _ in range(5)),
+                              "no_pause": sorted(sd.handoff_ns(200000, False, (CPUS[0], CPUS[1])) for _ in range(5))}
+print("hand-off round trip ns", R["handoff_round_trip_ns"], flush=True)
+
+# the timed rounds ---------------------------------------------------------------------------------------------------
+T = {name: {"t": [], "t50": [], "t1": [], "stats": None} for name, _ in CONF}
+T["reference"] = {"t": [], "t50": [], "t1": [], "stats": None}
+mismatch = {name: 0 for name in T}
+compared = {name: 0 for name in T}
+names = [n for n, _ in CONF]
+for rnd in range(ROUNDS):
+    order = names[rnd % len(names):] + names[:rnd % len(names)]
+    if rnd < int(A["ref_rounds"]):
+        order = ["reference"] + order
+    for name in order:
+        mode = 2 if name.endswith("headonly") else 0
+        if name == "reference":
+            fn = lambda p: ti.generate_escape(p, NEW, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
+            fn1 = lambda p: ti.generate_escape(p, 1, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
+            dt, dt50, outs = timed_pass(fn, prompts); dt1, _, outs1 = timed_pass(fn1, prompts)
+            st = None
+        elif name.startswith("fast"):
+            dt, dt50, outs = timed_pass(run_fast(mode, NEW), prompts); dt1, _, outs1 = timed_pass(run_fast(mode, 1), prompts)
+            st = None
+        else:
+            dec = DEC[name]
+            with dec:
+                dec.generate(prompts[0], NEW)                         # threads warm
+                dec.reset_stats()
+                dt, dt50, outs = timed_pass(lambda p: dec.generate(p, NEW)[0], prompts)
+                st = dec.stats()
+                dt1, _, outs1 = timed_pass(lambda p: dec.generate(p, 1)[0], prompts)
+        bad = sum(int(not np.array_equal(x, y)) for x, y in zip(outs, REF[mode])) + sum(int(not np.array_equal(x, y)) for x, y in zip(outs1, REF1[mode]))
+        mismatch[name] += bad; compared[name] += 2 * len(prompts)
+        if not T[name]["t"] or dt < min(T[name]["t"]):
+            T[name]["stats"] = st
+        T[name]["t"].append(dt); T[name]["t50"].append(dt50); T[name]["t1"].append(dt1)
+    print("round", rnd, {n: round(NSEQ * NEW / T[n]["t"][-1]) for n in ("fast", "spec:single:index", "spec:chain2:index", "spec:chain4:index") if n in T and T[n]["t"]}, flush=True)
+
+base = T["fast"]
+for name, v in T.items():
+    if not v["t"]:
+        continue
+    tb, tmed, t50, t1 = min(v["t"]), float(np.median(v["t"])), min(v["t50"]), min(v["t1"])
+    threads = DEC[name].n if name in DEC else 1
+    ref = T["fast:headonly"] if name.endswith("headonly") else base
+    row = {"threads": threads, "seconds_best": tb, "seconds_median": tmed, "seconds_all_rounds": v["t"],
+           "new_tokens_per_s_best": NSEQ * NEW / tb, "new_tokens_per_s_median": NSEQ * NEW / tmed,
+           "generated_bytes_per_s_best": NB / tb, "generated_bytes_per_s_median": NB / tmed,
+           "first_50_prompts": {"new_tokens_per_s_best": 50 * NEW / t50, "generated_bytes_per_s_best": NB50 / t50},
+           "us_per_new_token_best": tb / (NSEQ * NEW) * 1e6,
+           "speedup_vs_baseline_best": min(ref["t"]) / tb, "speedup_vs_baseline_median": float(np.median(ref["t"])) / tmed,
+           "cpu_seconds_per_token_best": threads * tb / (NSEQ * NEW),
+           "cpu_per_token_relative_to_baseline": threads * tb / min(ref["t"]),
+           "prompt_only_seconds_best": t1, "us_per_prompt_position_best": t1 / (NSEQ * PROMPT) * 1e6,
+           "generation_only_new_tokens_per_s": NSEQ * (NEW - 1) / (tb - t1),
+           "generation_only_speedup_vs_baseline": (min(ref["t"]) - min(ref["t1"])) / (tb - t1),
+           "sequences_compared_with_fast_engine": compared[name], "sequences_different": mismatch[name],
+           "baseline": "fast:headonly" if name.endswith("headonly") else "fast"}
+    if v["stats"] is not None:
+        st = v["stats"]
+        row["stats_of_best_round"] = st
+        row["positions_per_cycle"] = st["positions_per_cycle"]
+        row["useful_fraction_of_started_steps"] = st["useful_fraction_of_started_steps"]
+    R["configs"][name] = row
+R["all_outputs_identical_to_fast_engine"] = bool(all(v == 0 for v in mismatch.values()))
+print("outputs identical:", R["all_outputs_identical_to_fast_engine"], flush=True)
+
+# k independent single-thread decoders at once: what busy neighbour cores cost ----------------------------------------
+ind = {}
+sdecs = [sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="single", like=first) for _ in CPUS]
+for dd in sdecs:
+    dd.generate(prompts[0], NEW)
+for k in range(1, len(CPUS) + 1):
+    best = None
+    for rep in range(3):
+        res = [0.0] * k
+
+        def job(i):
+            os.sched_setaffinity(0, {CPUS[i]})
+            barrier.wait()
+            t0 = time.perf_counter()
+            for p in prompts:
+                sdecs[i].generate(p, NEW)
+            res[i] = time.perf_counter() - t0
+        barrier = threading.Barrier(k)
+        ths = [threading.Thread(target=job, args=(i,)) for i in range(k)]
+        [t.start() for t in ths]; [t.join() for t in ths]
+        if best is None or sum(res) < sum(best):
+            best = list(res)
+    ind[str(k)] = {"seconds_per_decoder": best, "new_tokens_per_s_per_decoder": [NSEQ * NEW / x for x in best]}
+os.sched_setaffinity(0, {CPUS[0]})
+one = ind["1"]["seconds_per_decoder"][0]
+for k in ind:
+    ind[k]["slowdown_vs_one_decoder_alone"] = float(np.mean(ind[k]["seconds_per_decoder"]) / one)
+R["independent_single_thread_decoders_at_once"] = ind
+print("independent decoders:", {k: round(v["slowdown_vs_one_decoder_alone"], 3) for k, v in ind.items()}, flush=True)
+
+# per-stage times of the 1-thread decoder, and the model's prediction for every configuration --------------------------
+s1 = R["configs"]["spec:single:index"]["stats_of_best_round"]
+sl = s1["slots"][0]
+npos = s1["positions_committed"]
+ngen = NSEQ * NEW
+stage = {"look": sl["us_lookup_predict_publish"] / ngen, "step": (sl["us_step"] - sl["us_sync"]) / npos, "head": sl["us_head"] / ngen,
+         "fq": sl["us_step_until_first_rows_published"] / max(1e-9, sl["us_step"] / max(1, L)) if L else 0.25,
+         "tail": s1["main_us_tails"] / max(1, s1["tails"]), "L": max(1, L),
+         "open": max(0.0, (s1["main_us_total"] - s1["main_us_own_work"] - s1["main_us_tails"] - s1["main_us_commit_log"]) / npos),
+         "clog": s1["main_us_commit_log"] / npos / max(1, L), "hoff": R["handoff_round_trip_ns"]["pause"][0] / 2e3,
+         "pub": 0.1, "abort": 0.0}
+stage["abort"] = stage["step"] / max(1, L) / 8
+c2 = R["configs"].get("spec:chain2:index", {}).get("stats_of_best_round")
+if c2 is not None:
+    rows = sum(x["rows_copied_from_commit_log"] for x in c2["slots"])
+    stage["row"] = sum(x["us_sync"] for x in c2["slots"]) / max(1, rows) / max(1, L)
+else:
+    stage["row"] = 0.35
+stage["arow"] = stage["row"]
+pt = {}
+for pn, (pcode, PR) in PRED_ARRAYS.items():
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    stamp = np.full(W[0].shape[0], -1, dtype=np.int64)
+    h0 = np.zeros(PR[0].shape[1], dtype=np.float32); x0 = h0.copy(); g = np.zeros(sd.MAXS, dtype=np.int64); gs = np.zeros(sd.MAXS, dtype=np.float32)
+    seq = REF[0][0]
+    tf._cands_fast(seq, 60, m, *E, stamp, 1, cand, feat, lev)
+    sd.guesses(pcode, 3, seq, 60, m, cand, feat, lev, PR, h0, x0, gs, g)
+    t0 = time.perf_counter()
+    for i in range(20000):
+        sd.guesses(pcode, 3, seq, 16 + i % 90, m, cand, feat, lev, PR, h0, x0, gs, g)
+    pt[pn] = (time.perf_counter() - t0) / 20000 * 1e6
+stage["pred_us_incl_python_call"] = pt
+R["stage_times_us_single_thread"] = stage
+R["stage_times_note"] = ("look/step/head/tail/open/clog/fq: 1-thread decoder of this session; hoff: half the best round trip; "
+                         "row (= arow): cross-core fetch of one row of one layer, from the 2-thread chain profile; pub: assumed 0.1; "
+                         "pred: 0 for index order, else the measured call minus the index-order call")
+kap = {str(k): v["slowdown_vs_one_decoder_alone"] for k, v in ind.items()}
+ranks = {pn: [] for pn in PRED_ARRAYS}
+tails = []
+for o in REF[0]:
+    choice, tail, inlist, head = ss.trace_sequence(o, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
+    tails.append(tail)
+    for pn, (pcode, PR) in PRED_ARRAYS.items():
+        ranks[pn].append(ss.trace_ranks(o, o[PROMPT:], PROMPT, m, E, pcode, PR, 4))
+no_tail = [np.zeros_like(t) for t in tails]
+base_us = min(base["t"]) / (NSEQ * NEW) * 1e6
+for name, row in R["configs"].items():
+    if not name.startswith("spec:"):
+        continue
+    parts = name.split(":")
+    sch, pn = parts[1], parts[2]
+    var = parts[3] if len(parts) > 3 else ""
+    tm = dict(stage)
+    tm["pred"] = max(0.0, pt[pn] - pt["index"]) if pn != "index" else 0.0
+    tls = no_tail if var == "headonly" else tails
+    nthr = row["threads"]
+    pred = {}
+    for label, kappa in (("single_thread_stage_times", 1.0), ("with_measured_neighbour_slowdown", kap[str(nthr)])):
+        tm["kappa"] = kappa
+        tot = cyc = 0
+        for rk, tl in zip(ranks[pn], tls):
+            res = ss.simulate(rk, tl, PROMPT, sch, tm, pipeline_prompt=(var != "noprompt"))
+            tot += res["time_us"]; cyc += res["cycles"]
+        pred[label] = {"us_per_new_token": tot / (NSEQ * NEW), "new_tokens_per_s": NSEQ * NEW / tot * 1e6}
+    one_us = R["configs"]["spec:single:index:headonly" if var == "headonly" and "spec:single:index:headonly" in R["configs"] else "spec:single:index"]["us_per_new_token_best"]
+    row["model"] = {"cycles": cyc, "positions_per_cycle": NSEQ * (PROMPT + NEW - 1) / cyc, "predicted": pred,
+                    "predicted_speedup_vs_1_thread_decoder": {k: one_us / v["us_per_new_token"] for k, v in pred.items()},
+                    "measured_speedup_vs_1_thread_decoder": one_us / row["us_per_new_token_best"],
+                    "note": "the model leaves out the Python call per sequence (in the measurement) and the parallel tail product"}
+R["seconds_total"] = time.time() - T_START
+json.dump(R, open(out_path, "w"), indent=1)
+print(f"{'configuration':34s} thr  tok/s best (median)   bytes/s   x fast   gen-only x   CPU/token x   pos/cycle  model x(1-thr)  measured x(1-thr)")
+for name, row in R["configs"].items():
+    mo = row.get("model")
+    print(f"{name:34s} {row['threads']:3d}  {row['new_tokens_per_s_best']:9.0f} ({row['new_tokens_per_s_median']:7.0f}) {row['generated_bytes_per_s_best']:9.0f}"
+          f"  {row['speedup_vs_baseline_best']:6.2f}  {row['generation_only_speedup_vs_baseline']:9.2f}  {row['cpu_per_token_relative_to_baseline']:10.2f}"
+          f"  {row.get('positions_per_cycle', 1.0):9.2f}" + (f"  {mo['predicted_speedup_vs_1_thread_decoder']['single_thread_stage_times']:8.2f} / "
+                                                           f"{mo['predicted_speedup_vs_1_thread_decoder']['with_measured_neighbour_slowdown']:.2f}  {mo['measured_speedup_vs_1_thread_decoder']:10.2f}" if mo else ""))
