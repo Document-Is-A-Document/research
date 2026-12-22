@@ -1,0 +1,89 @@
+{
+ "name": "a1_d128L2_dense_all",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "mem_in": 0,
+  "mem_out": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "kn": 0,
+  "sl": 0,
+  "eval_only": 0,
+  "eval_tokens": 0,
+  "machine": "cloud CPU child container (4 vCPU, worker a1), 3 threads, not target hardware",
+  "train_from": 0.0,
+  "dump": 1
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "embedding_params": 1064960,
+ "memory_params": 0,
+ "steps": 2441,
+ "torch": "2.16.0+cu132",
+ "threads": 3,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "memory_rows_read_per_token": 0,
+ "memory_bytes_read_per_token": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.034398629686232,
+   "seconds": 0.7662069797515869,
+   "valid_bits": 13.023017319356239
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 8.045468816050592,
+   "seconds": 359.33147644996643
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 7.196036911670328,
+   "seconds": 685.8720896244049
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 6.841447112829263,
+   "seconds": 1019.9010705947876
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.63698083921513,
+   "seconds": 1356.4099912643433
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 6.572028377168201,
+   "seconds": 1629.993360042572,
+   "valid_bits": 6.355574131626247
+  }
+ ],
+ "train_from_token": 0,
+ "train_seconds": 1636.4530684947968,
+ "train_tokens_per_s_this_machine": 12219.520611362757,
+ "machine": "cloud CPU child container (4 vCPU, worker a1), 3 threads, not target hardware",
+ "valid": {
+  "bits_per_token": 6.4571692282814,
+  "perplexity": 87.8621092306137,
+  "tokens_scored": 281216,
+  "bits_per_byte": 1.5872615929214349
+ },
+ "test": {
+  "bits_per_token": 6.459657432897618,
+  "perplexity": 88.01377505959809,
+  "tokens_scored": 321472,
+  "bits_per_byte": 1.6129328005055772
+ }
+}
