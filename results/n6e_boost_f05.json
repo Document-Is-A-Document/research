@@ -1,0 +1,57 @@
+{
+ "name": "boost_f05",
+ "args": {
+  "mode": "boost",
+  "f": 0.05,
+  "K": "1024",
+  "bb": 0.0,
+  "W": 1024,
+  "reset": 1,
+  "keep": 2.0,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "index_frac": 0.8,
+  "threads": 3,
+  "block": 64,
+  "rseed": 0,
+  "eval_only": 0,
+  "merge_static": 0,
+  "boost": 20,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "shards": 1135,
+ "all_group_table_bytes": 4119036320,
+ "mean_loaded_table_bytes_test": 1445677894.3718152,
+ "mean_loaded_tokens_test": 113094579.54040605,
+ "mean_loaded_fraction_test": 1.0494592027902259,
+ "mean_groups_loaded_test": 51.8859474522293,
+ "steps": 2441,
+ "threads": 3,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 6.712191868530161,
+   "seconds": 2.012814521789551,
+   "seconds_in_list_lookup": 0.27771902084350586,
+   "train_bits_this_batch": 6.712191868530161,
+   "valid_bits": 6.515145840522235
+  }
+ ],
+ "step0_untrained_bits": {
+  "gradient_stream_first_300k": 6.509234966363542,
+  "validation_first_300k": 6.576343189711814,
+  "test_first_300k": 6.628821340501382
+ }
+}
