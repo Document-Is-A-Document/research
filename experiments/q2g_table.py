@@ -25,15 +25,16 @@ for n in order:
     kn = k.get("kn", {}); ix = k.get("index", {}).get("4")
     g = lambda o, key: kn[str(o)]["eval"][key] if str(o) in kn else None
     row = {"kind": t["kind"], "vocab": t["vocab"], "bytes_per_token_eval": t["eval"]["bytes_per_content_token"],
-           "index_tokens": t["index"]["tokens_incl_separators"], "gradient_tokens": t["grad"]["tokens_incl_separators"],
+           "index_tokens": t["index"]["tokens_incl_separators"] if "index" in t else None,
+           "gradient_tokens": t["grad"]["tokens_incl_separators"] if "grad" in t else None,
            "kn4_bits_per_byte_content": g(4, "bits_per_byte_content"), "kn5_bits_per_byte_content": g(5, "bits_per_byte_content"),
            "kn4_bits_per_byte_incl_end_of_story": g(4, "bits_per_byte_incl_end_of_story"), "kn5_bits_per_byte_incl_end_of_story": g(5, "bits_per_byte_incl_end_of_story"),
            "kn5_bits_per_token_content": g(5, "bits_per_token_content"), "kn5_table_bytes": kn["5"]["table_bytes"] if "5" in kn else None,
            "index4_bytes": ix["index_bytes"] if ix else None,
            "index4_entries_by_context_length": ix["successor_entries_by_context_length"] if ix else None,
-           "eval_tokens_unseen_in_index_text": t["vocab_stats"]["eval_content_tokens_never_seen_in_index_text"]}
+           "eval_tokens_unseen_in_index_text": t["vocab_stats"]["eval_content_tokens_never_seen_in_index_text"] if "vocab_stats" in t else None}
     S["tokenizers"][n] = row
-    print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {row['index_tokens'] / 1e6:.1f}M | {f(row['kn4_bits_per_byte_content'])} | "
+    print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {f(row['index_tokens'] / 1e6 if row['index_tokens'] else None, 1)}M | {f(row['kn4_bits_per_byte_content'])} | "
           f"{f(row['kn5_bits_per_byte_content'])} | {f(row['kn5_bits_per_token_content'], 2)} | {f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {row['eval_tokens_unseen_in_index_text']} |")
 
 print("\n### Two-level models\n")
