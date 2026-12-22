@@ -253,7 +253,7 @@ to a one-token pass (alpha) by k = 1, 2, 3, 4, 8, 12, 16: 1 thread 0.190, 0.177,
   the two curves agree within their intervals at every k and both thread counts (step 2→3: 31.3 / 32.8 ms with
   1 thread, 12.4 / 11.0 ms with 4).
 - Caches of 50 and 400 tokens (12 rounds): the step is at the same place (1 thread: 100.1 → 144.2 ms and
-  107.2 → 140.4 ms from k = 2 to 3; 4 threads: 49.4 → 57.1 and 49.3 → 60.8). A 400-token cache costs 1-3 ms more per pass than a 50-token one.
+  107.2 → 140.4 ms from k = 2 to 3; 4 threads: 49.4 → 57.1 and 49.3 → 60.8). A 400-token cache costs about 4 ms more per pass than a 50-token one with 1 thread and 1-2 ms more with 4 (fitted intercepts 99.4 against 95.3 ms and 45.4 against 44.0 ms).
 - Interleaving over 40 rounds leaves the step with an interval far from zero, so it is not drift. It is there
   with ONE thread (CPU / wall = 1.00), so it is not thread scheduling; the thread count changes its size
   (19 ms against 10 ms) but not its place.
@@ -282,11 +282,12 @@ to a one-token pass (alpha) by k = 1, 2, 3, 4, 8, 12, 16: 1 thread 0.190, 0.177,
 - The loop agrees with the benchmark: in part D the median time of a pass over n positions is 0.92-1.00 (1 thread)
   and 0.95-1.04 (4 threads) of the benchmark's median at the same n (5,025 passes per thread count; the loop's cache
   averages 107 tokens instead of 200). Regression over all loop passes: 1 thread 80.1 ms + 7.2 ms per position
-  + 5.0 ms per 100 cache tokens; 4 threads 35.2 + 3.0 + 2.7.
+  + 5.0 ms per 100 cache tokens; 4 threads 35.2 + 3.0 + 2.7 (the cache coefficient is larger than part B's direct
+  comparison of two cache lengths gives; in the loop the cache length is confounded with the prompt).
 
 **Why the earlier microbenchmark looked non-monotonic.** `results/exp03c_loop_SmolLM2-135M-Instruct.json`
 (4 threads, blocks of 12 passes per k, k ascending): 39.8, 45.2, 46.3, 62.1, 73.7, 78.9 ms for k = 0, 1, 2, 4, 8, 16.
-For k ≥ 1 these agree with the table above within 5%; its one-token pass (39.8 ms, the first block of the run) is
+For k ≥ 1 these agree with the table above within about 5%; its one-token pass (39.8 ms, the first block of the run) is
 12% above the interleaved 35.6 ms. With 35.6 ms as the baseline the old pass times give alpha = 0.150, 0.186, 0.134,
 0.076 at k = 2, 4, 8, 16, which is this benchmark's curve (0.171, 0.185, 0.132, 0.083). So the "non-monotonic alpha"
 was the real step at 4 positions seen through a baseline that was measured first and came out slow.
@@ -315,9 +316,10 @@ Reading:
    prompts, about 1.25× predicted for the 300-prompt workload. The policy the replay predicted (k = 2) is real;
    its size is closer to the replay's alpha = 0.2 column (1.21-1.23×) than to the alpha = 0.1 column (1.40×),
    because the true marginal cost of a drafted position at k = 2 is 0.17-0.18 of a one-token pass, not 0.08.
-2. **The step takes k = 3 and 4 out of the game.** Without it (4 positions at the slope of the first three) a
-   k = 4 pass would cost about 1.5 one-token passes instead of 1.74-1.89 and k = 4 would be the better policy
-   (1.85 / 1.5 ≈ 1.2-1.25×); as measured it is break-even with 4 threads and a loss with 1.
+2. **The step takes k = 3 and 4 out of the game.** Without it (the measured k = 4 time minus the step) a k = 4
+   pass would cost about 1.64 (1 thread) and 1.45 (4 threads) one-token passes instead of 1.89 and 1.74, and with
+   4 threads k = 4 would be the best policy (1.85 / 1.45 ≈ 1.28× predicted on the replay's token counts); as
+   measured it is break-even with 4 threads and a loss with 1.
 3. Draft lengths of 8-16 lose 13-27% even though they certify 1.77-1.79 tokens per pass: a pass over 9-17
    positions costs 2.1-2.5 one-token passes. Lossless speculation with suffix-store drafts cannot reach 2× on this
    CPU with this kernel; the ceiling measured here is 1.2×.
