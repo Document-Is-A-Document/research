@@ -107,7 +107,7 @@ def merge():
     for w in WORKLOADS:
         test = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(GEN, "test", f"{w}_*.json")))]
         tdone = {t["index"]: t for t in test}
-        sw = w if store[w] else "canitedit"            # hefix has no store of its own: the canitedit (EditPackFT) store
+        sw = "canitedit" if (w == "hefix" and not store[w]) else w    # hefix has no store of its own: the canitedit (EditPackFT) store
         res = {"model": name, "workload": w, "machine": OPT["machine"], "seed": 0, "max_new": MAX_NEW, "eos": EOS, "vocab": len(tok),
                "note": "test: batch-1 plain greedy with a KV cache (the greedy arm of experiments/x1c_loop.py, 1 thread); "
                        "store: left-padded batched greedy (draft material, need not be exact); 'human' = the dataset's "

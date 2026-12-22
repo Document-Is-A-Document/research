@@ -20,9 +20,20 @@ EditDrafter(prompt, k, store=None, mode=...)
                     the source from the anchor; on later passes fallback="ins" keeps drafting the source from the
                     anchor ("the model is inserting something and will come back"), fallback="none" drafts nothing;
                   * adaptive draft length: drafts backed by weak evidence (order < n_glob, hypotheses) are kweak
-                    tokens long, drafts that continue an established copy are k tokens long.
+                    tokens long, drafts that continue an established copy are k tokens long;
+                  * chain=j: a draft taken from the static store is followed into the context: if the store's first
+                    <= j tokens, appended to the context, form a suffix that occurs in the context (order >= n_glob),
+                    the draft continues with the context tokens after that occurrence (an answer that starts with
+                    "```python" + the file is drafted in one pass);
+                  * ctx_bonus / fwd_bonus: the store's draft replaces the context's only if its match order
+                    exceeds the context's order + ctx_bonus (+ fwd_bonus when the context match lies just after the
+                    anchor); 0 / 0 is the EXP-03 rule "longer match wins";
+                  * home=m: a copy of fewer than m tokens from somewhere else (a phrase borrowed from the
+                    instruction) does not move the anchor; fallback="rep": on later passes draft the source after as
+                    many tokens as the model has written since the divergence (equal-length replacement).
 
 replay(prompt, y, drafter, max_new)        pass-by-pass replay against the known greedy output y (no model)
+oracle_copy_replay(prompt, y, k, max_new)  bound: the best context position is chosen with knowledge of the future
 decode(model, prompt, drafter, ...)        the real loop (same accept / crop logic as spec_decode.decode)
 """
 import bisect
@@ -59,8 +70,12 @@ class OccIndex:
 
 class EditDrafter:
     def __init__(self, prompt, k=16, store=None, use_ctx=True, mode="longest", max_n=16, kweak=None, n_glob=3,
-                 w1=8, w2=64, fallback="ins", first=None, glob2=True, store_min_n=1, expire=None):
-        assert mode in ("longest", "sync") and fallback in ("ins", "none") and first in (None, "rep", "ins")
+                 w1=8, w2=64, fallback="ins", first=None, glob2=True, store_min_n=1, expire=None, chain=0, home=0,
+                 ctx_bonus=0, fwd_bonus=0):
+        assert mode in ("longest", "sync") and fallback in ("ins", "rep", "none") and first in (None, "rep", "ins")
+        self.chain, self.home, self.ctx_bonus, self.fwd_bonus = int(chain), int(home), int(ctx_bonus), int(fwd_bonus)
+        self.picked_fwd = False
+        self.chain_j, self.run, self.novel, self.last_anchor = 0, 0, 0, None
         self.k, self.kweak = int(k), (int(kweak) if kweak else None)
         self.store, self.use_ctx, self.mode, self.max_n = store, use_ctx, mode, max_n
         self.n_glob, self.w1, self.w2, self.fallback, self.first, self.glob2 = n_glob, w1, w2, fallback, first, glob2
@@ -88,11 +103,13 @@ class EditDrafter:
     def _pick(self, occ, n):
         """which occurrence (end position) of the matched n-gram supplies the draft; None = do not use this order"""
         a = self.anchor
+        self.picked_fwd = False
         if a is not None:
             i = bisect.bisect_left(occ, a)
             if i < len(occ):
                 w = None if n >= self.n_glob else (self.w2 if n >= 2 else self.w1)
                 if w is None or occ[i] - a < w:
+                    self.picked_fwd = True
                     return occ[i]
         if n >= self.n_glob or (n >= 2 and self.glob2):
             return occ[-1]                                # as the baseline: most recent occurrence
@@ -131,29 +148,44 @@ class EditDrafter:
             self.ptr = None
         if self.expire is not None and self.anchor is not None and self.since > self.expire:
             self.anchor = None
-        cn, cq = 0, None
+        cn, cq, cfwd = 0, None, False
         for n in range(min(self.max_n, L), 0, -1):
             occ = self.ix.occurrences(n)
             if occ:
                 q = self._pick(occ, n)
                 if q is not None:
-                    cn, cq = n, q
+                    cn, cq, cfwd = n, q, self.picked_fwd
                     break
         sd, sn = [], 0
         if self.store is not None:
             sd, sn, _, _ = self.store.draft(toks[-self.max_n:], self.k)
             if sn < self.store_min_n or not len(sd):
                 sd, sn = [], 0
-        if cn and cn >= sn:
+        if cn and cn + self.ctx_bonus + (self.fwd_bonus if cfwd else 0) >= sn:
             return toks[cq + 1:cq + 1 + self._klen(cn >= self.n_glob)], "ngram", cq + 1
         if sn:
-            return [int(x) for x in sd[:self._klen(sn >= self.n_glob)]], "store", None
+            d = [int(x) for x in sd[:self._klen(sn >= self.n_glob)]]
+            if self.chain:                                       # store tokens that lead back into the context: keep copying
+                tail = toks[-self.max_n:]
+                for j in range(1, min(len(d), self.chain) + 1):
+                    seq = tail + d[:j]
+                    for n in range(min(self.max_n, len(seq)), self.n_glob - 1, -1):
+                        occ = self.ix.idx[n].get(tuple(seq[-n:]))
+                        if occ:
+                            q = self._pick(occ, n)
+                            if q is not None:
+                                self.chain_j = j
+                                return d[:j] + toks[q + 1:q + 1 + self.k - j], "chain", q + 1 - j
+            return d, "store", None
         if self.anchor is not None:
             if self.since == 0 and self.first is not None:      # first pass after the divergence
                 p = self.anchor + (1 if self.first == "rep" else 0)
                 return toks[p:p + self._klen(False)], self.first, p
             if self.fallback == "ins":
                 return toks[self.anchor:self.anchor + self._klen(False)], "ins", self.anchor
+            if self.fallback == "rep":                          # as many source tokens replaced as the model has written
+                p = self.anchor + self.novel
+                return toks[p:p + self._klen(False)], "rep", p
         return [], "none", None
 
     # ---------------------------------------------------------------- feedback from the verification pass
@@ -166,12 +198,25 @@ class EditDrafter:
             n0 = len(self.toks)
             y = emitted[L] if len(emitted) > L else None
             p = self.pos
+            if self.kind == "chain" and L <= self.chain_j:    # the store part was not passed: no copy position learned
+                p = None
+            copied = L - (self.chain_j if self.kind == "chain" else 0)
+            self.novel += len(emitted)
             if p is not None and (L > 0 or self.kind == "ptr"):
                 nxt = p + L                                   # source position that faces the model's own token
+                self.run = (self.run if self.kind == "ptr" else 0) + copied
                 if y is not None and nxt < n0 and self.toks[nxt] == y:
+                    if self.anchor is not None:
+                        self.last_anchor = self.anchor
                     self.ptr, self.anchor = nxt + 1, None     # still copying
+                    self.run += 1
+                elif self.home and self.run < self.home and (self.anchor if self.anchor is not None else self.last_anchor) is not None:
+                    # a short borrowed phrase (e.g. from the instruction) ended: go back to the anchor in the source
+                    self.ptr = None
+                    self.anchor = self.anchor if self.anchor is not None else self.last_anchor
+                    self.since += 1
                 else:
-                    self.ptr, self.anchor, self.since = None, nxt, 0
+                    self.ptr, self.anchor, self.since, self.novel = None, nxt, 0, 1
             elif self.anchor is not None:
                 self.since += 1
             self.ix.extend(emitted)
@@ -195,6 +240,36 @@ def replay(prompt, y, drafter, max_new=None):
         adv = min(L + 1, T - t)
         drafter.accept(L, y[t:t + adv])
         t += adv; passes += 1; drafted += len(d); Ls.append(L)
+    return passes, drafted, Ls
+
+
+def oracle_copy_replay(prompt, y, k, max_new=None):
+    """Upper bound for ANY single-draft policy that copies from the running context: at every pass the draft is the
+    k tokens after the context position whose continuation agrees longest with the true future output (the choice
+    uses the future, so this is a bound, not a policy). Returns (passes, drafted positions, [L per pass])."""
+    T = len(y)
+    max_new = T if max_new is None else max_new
+    toks = np.asarray(list(prompt) + list(y), dtype=np.int64)
+    n0 = len(prompt)
+    t, passes, drafted, Ls = 0, 0, 0, []
+    while t < T:
+        room = min(k, max_new - t - 1, T - t)
+        best = 0
+        if room > 0:
+            cand = np.nonzero(toks[:n0 + t] == y[t])[0]              # copy sources: positions before the current end
+            cur = n0 + t
+            L = np.ones(len(cand), dtype=np.int64)
+            alive = np.arange(len(cand))
+            j = 1
+            while len(alive) and j < room:
+                src = cand[alive] + j
+                ok = (src < cur) & (toks[np.minimum(src, cur - 1)] == toks[cur + j])   # only tokens that exist before the pass can be drafted
+                alive = alive[ok]
+                L[alive] += 1
+                j += 1
+            best = int(L.max()) if len(cand) else 0
+        adv = min(best + 1, T - t)
+        t += adv; passes += 1; drafted += room if room > 0 else 0; Ls.append(best)
     return passes, drafted, Ls
 
 

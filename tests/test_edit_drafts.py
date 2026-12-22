@@ -144,7 +144,8 @@ def test_sync_never_proposes_more_than_k_and_kweak_limits_weak_drafts():
             d.accept(L, y[t:t + adv]); t += adv
 
 
-@pytest.mark.parametrize("kw", [dict(mode="longest"), dict(mode="sync"), dict(mode="sync", first="rep", kweak=4, glob2=False)])
+@pytest.mark.parametrize("kw", [dict(mode="longest"), dict(mode="sync"), dict(mode="sync", first="rep", kweak=4, glob2=False),
+                                dict(mode="sync", first="rep", fallback="rep", home=8)])
 def test_drafter_is_causal(kw):
     """drafts proposed before the pass that reaches position t do not depend on tokens at positions >= t"""
     rng = np.random.default_rng(4)
@@ -210,7 +211,9 @@ def setup():
 
 
 CONFIGS = [dict(mode="longest"), dict(mode="longest", kweak=2), dict(mode="sync"), dict(mode="sync", first="rep", kweak=3),
-           dict(mode="sync", glob2=False, fallback="none"), dict(mode="sync", w1=2, w2=4, n_glob=5, store_min_n=2, expire=3)]
+           dict(mode="sync", glob2=False, fallback="none"), dict(mode="sync", w1=2, w2=4, n_glob=5, store_min_n=2, expire=3),
+           dict(mode="sync", first="rep", fallback="rep", chain=8, home=8), dict(mode="sync", chain=3, home=4, n_glob=2, kweak=2),
+           dict(mode="sync", first="rep", fallback="rep", chain=8, ctx_bonus=2, fwd_bonus=4, store_min_n=2)]
 
 
 @pytest.mark.parametrize("kw", CONFIGS)
@@ -248,3 +251,38 @@ def test_null_drafter_is_plain_greedy(setup):
         g, passes, drafted, _, _, Ls = ed.decode(model, p, ed.NullDrafter(), eos=EOS, max_new=MAX_NEW, stats=st)
         assert g == r and passes == len(r) and drafted == 0 and set(Ls) == {0}
         assert len(st["pass_seconds"]) == passes and sum(st["drafted"]) == 0
+
+
+def test_oracle_copy_bound():
+    """the oracle (best context position chosen with knowledge of the future) never needs more passes than a policy
+    that copies from the context, and on a pure copy it needs ceil(T / (k + 1)) passes"""
+    rng = np.random.default_rng(7)
+    for _ in range(25):
+        p, y = rand_case(rng, vocab=int(rng.integers(6, 40)))
+        for k in (2, 8, 32):
+            o = ed.oracle_copy_replay(p, y, k)[0]
+            for kw in (dict(mode="longest"), dict(mode="sync"), dict(mode="sync", first="rep")):
+                assert o <= ed.replay(p, y, ed.EditDrafter(p, k=k, **kw))[0]
+    src = list(range(100, 300))
+    p = [1] + src + [5]
+    assert ed.oracle_copy_replay(p, src, 16)[0] == -(-len(src) // 17)
+    assert ed.oracle_copy_replay(p, [900, 901, 902], 16) == (3, 3, [0, 0, 0])      # nothing to copy: one token per pass
+
+
+def test_chain_drafts_store_tokens_then_the_context_copy():
+    """answers start with tokens the prompt does not end with (a code fence); the store knows them, and the chained
+    draft continues with the file: the whole beginning is accepted in one pass"""
+    src = list(range(100, 160))
+    fence = [7, 8, 9]
+    mk_prompt = lambda body: [1, 20, 21] + fence + body + [30, 31, 5, 40, 41, 42]          # ... file ... trailer + "assistant" tail
+    other = [mk_prompt(list(range(a, a + 30))) for a in (200, 300, 400)]
+    seq = []
+    for q in other:
+        seq += q[-16:] + fence + q[6:36] + [2, SEP]
+    store = SuffixStore(np.asarray(seq, dtype=np.int64), SEP, max_n=16)
+    p = mk_prompt(src)
+    y = fence + src + [2]
+    plain = ed.replay(p, y, ed.EditDrafter(p, k=32, store=store, mode="sync"))
+    chained = ed.replay(p, y, ed.EditDrafter(p, k=32, store=store, mode="sync", chain=8))
+    assert chained[2][0] == 32 and chained[0] < plain[0]
+    assert chained[0] == -(-len(y) // 33)

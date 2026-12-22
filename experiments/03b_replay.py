@@ -213,6 +213,13 @@ if XOPT["policies"]:
             sm["draft_kinds"] = {kk: {"drafts": v[0], "drafted_tokens": v[1], "accepted_tokens": v[2]} for kk, v in sorted(kinds.items())}
             R["edit_policies"][aname]["by_k"][str(k)] = sm
             print("policy", aname, k, round(sm["speed_ratio_alpha0"], 3), round(sm["drafted_positions_per_pass"], 1), flush=True)
+    # bound for any single-draft policy that copies from the context (the source position is chosen knowing the future)
+    R["oracle_copy_bound"] = {"note": "NOT a policy: at every pass the context position whose continuation agrees longest with the "
+                                      "true future output supplies the draft; upper bound for context-copy drafts of length k", "by_k": {}}
+    for k in KS:
+        rep = [(len(it["gen"]),) + edit_drafts.oracle_copy_replay(it["prompt"], it["gen"], k, G["max_new"]) for it in test]
+        R["oracle_copy_bound"]["by_k"][str(k)] = summarise(rep, test)
+        print("oracle copy bound", k, round(R["oracle_copy_bound"]["by_k"][str(k)]["speed_ratio_alpha0"], 3), flush=True)
 
 # 2. minimum match order (precision of drafts vs coverage), self store, k=16
 R["min_order"] = {}

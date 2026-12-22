@@ -8,6 +8,7 @@ output is compared token by token with the greedy output of step (1).
 
 Workers share a job queue through claim files; start one per core, pinned, 1 thread each:
   taskset -c 0 python experiments/x1c_loop.py worker [model_dir] n_loop=50 threads=1 machine="..."
+  taskset -c 0 python experiments/x1c_loop.py extra  [model_dir] ...   arms missing from already decoded loop prompts
   python experiments/x1c_loop.py summary [model_dir]        -> results/x1_loop_<model>.json
 Per-prompt records: data/x1/gen/test/<workload>_<index>.json (not in git; the summary file carries what matters).
 
@@ -77,6 +78,34 @@ def worker():
                    "pass_seconds": [round(x, 5) for x in st["pass_seconds"]], "drafted_by_pass": st["drafted"],
                    "kinds": {k: list(v) for k, v in getattr(drafter, "kinds", {}).items()}}
 
+    if mode == "extra":
+        # second pass: loop prompts decoded before an arm was added to the arms file get that arm now, together with a
+        # fresh plain-greedy run in this process (its timing reference; its tokens must equal the stored greedy output)
+        os.makedirs(os.path.join(OUT, "claims_extra"), exist_ok=True)
+        for w, i in order:
+            jid = f"{w}_{i:03d}"; path = os.path.join(OUT, jid + ".json")
+            if i >= n_loop or not os.path.exists(path):
+                continue
+            J = json.load(open(path))
+            missing = [a for a in ARMS if a not in J["arms"]]
+            if not missing:
+                continue
+            try:
+                os.close(os.open(os.path.join(OUT, "claims_extra", jid), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            except FileExistsError:
+                continue
+            g, rec = run(J["prompt"], ed.NullDrafter())
+            rec.pop("L"); rec.pop("drafted_by_pass")
+            rec["identical_to_first_greedy_run"] = bool(g == J["gen"])
+            for a in missing:
+                spec = dict(ARMS[a]); use_store = spec.pop("use_store", False)
+                ga, ra = run(J["prompt"], ed.EditDrafter(J["prompt"], store=stores[w][0] if use_store else None, **spec))
+                ra["identical_to_greedy"] = bool(ga == J["gen"]); ra["greedy_ref"] = rec; ra["added_in_extra_pass"] = True
+                J["arms"][a] = ra
+            json.dump(J, open(path + ".tmp", "w")); os.replace(path + ".tmp", path)
+            print("extra", jid, missing, rec["identical_to_first_greedy_run"],
+                  {a: (round(rec["wall_seconds"] / J["arms"][a]["wall_seconds"], 2), J["arms"][a]["identical_to_greedy"]) for a in missing}, flush=True)
+        return
     for w, i in order:
         jid = f"{w}_{i:03d}"
         try:
@@ -135,11 +164,14 @@ def summary():
             gw = sum(r["greedy"]["wall_seconds"] for r in loop); gf = sum(r["greedy"]["first_pass_seconds"] for r in loop)
             S["greedy"] = {"wall_seconds": gw, "tok_per_s": S["loop_tokens"] / gw, "prompt_pass_seconds": gf,
                            "seconds_per_token_after_prompt": (sum(r["greedy"]["model_seconds"] for r in loop) - gf) / max(1, S["loop_tokens"] - len(loop))}
-            for a in loop[0]["arms"]:
+            for a in R["arms"]["arms"]:
                 rs = [r for r in loop if a in r["arms"]]
+                if not rs:
+                    continue
                 f_tp = lambda rr: sum(x["arms"][a]["tokens"] for x in rr) / sum(x["arms"][a]["passes"] for x in rr)
-                f_w = lambda rr: sum(x["greedy"]["wall_seconds"] for x in rr) / sum(x["arms"][a]["wall_seconds"] for x in rr)
-                f_d = lambda rr: (sum(x["greedy"]["wall_seconds"] - x["greedy"]["first_pass_seconds"] for x in rr)
+                gr = lambda x: x["arms"][a].get("greedy_ref") or x["greedy"]       # the plain-greedy run of the same process
+                f_w = lambda rr: sum(gr(x)["wall_seconds"] for x in rr) / sum(x["arms"][a]["wall_seconds"] for x in rr)
+                f_d = lambda rr: (sum(gr(x)["wall_seconds"] - gr(x)["first_pass_seconds"] for x in rr)
                                   / sum(x["arms"][a]["wall_seconds"] - x["arms"][a]["first_pass_seconds"] for x in rr))
                 Ls = np.concatenate([np.asarray(x["arms"][a]["L"]) for x in rs])
                 cla = [P[w]["test"][r["index"]]["cluster"] for r in rs]
@@ -150,7 +182,9 @@ def summary():
                                 "mean_accepted_L": float(Ls.mean()), "frac_passes_L0": float((Ls == 0).mean()),
                                 "wall_clock_speedup_vs_greedy": f_w(rs), "wall_clock_speedup_ci95": boot(rs, f_w, cla),
                                 "speedup_excluding_the_prompt_pass": f_d(rs), "speedup_excluding_the_prompt_pass_ci95": boot(rs, f_d, cla),
-                                "per_prompt_speedup_median": float(np.median([x["greedy"]["wall_seconds"] / x["arms"][a]["wall_seconds"] for x in rs])),
+                                "per_prompt_speedup_median": float(np.median([gr(x)["wall_seconds"] / x["arms"][a]["wall_seconds"] for x in rs])),
+                                "prompts_added_in_extra_pass": sum(bool(x["arms"][a].get("added_in_extra_pass")) for x in rs),
+                                "extra_pass_greedy_identical_to_first_greedy": sum(bool(x["arms"][a]["greedy_ref"]["identical_to_first_greedy_run"]) for x in rs if x["arms"][a].get("greedy_ref")),
                                 "draft_seconds_share": sum(x["arms"][a]["draft_seconds"] for x in rs) / sum(x["arms"][a]["wall_seconds"] for x in rs)}
         R["workloads"][w] = S
         print(w, json.dumps({k: v for k, v in S.items() if k != "arms"})[:400])
@@ -161,4 +195,4 @@ def summary():
 
 
 if __name__ == "__main__":
-    worker() if mode == "worker" else summary()
+    worker() if mode in ("worker", "extra") else summary()
