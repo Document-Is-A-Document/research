@@ -2,7 +2,9 @@
 # Task p5: one decoding-speed session on an IDLE machine; ours and the published dense models interleaved.
 #   bash experiments/p5_run_timing.sh TAG NAME [NAME ...]
 # Everything strictly on one thread (the BLAS behind numba's np.dot is multi-threaded unless told otherwise).
-# Order: dense 3M, ours (round a), dense 1M, ours (round b), dense 3M again, dense 1M again.
+# Order: 06f dense 3M, ours (round a), dense 3M and 1M in both engines (round a), ours (round b), dense both engines
+# (round b), 06f dense 1M. "Dense in both engines" = experiments/p5_dense_fast_engine.py (the 06f functions copied
+# verbatim next to the same model in the tiny_infer_fast kernels, interleaved).
 # The dense engine is experiments/06f (worker w7), unchanged; it writes results/exp06_dense_engine_<M>.json, which is a
 # committed reference file, so that file is saved first, the new result moved to results/p5_dense_engine_<M>_<TAG>_<k>.json
 # and the reference restored.
@@ -22,13 +24,19 @@ dense() {  # dense MODEL k
 ours() {   # ours k
   $PY experiments/p5_trunk_cpu_inference.py ${TAG}_$1 "$LABEL" "${NAMES[@]}" > logs/p5_timing_${TAG}_$1.log 2>&1
 }
+densefast() {  # densefast MODEL k
+  $PY experiments/p5_dense_fast_engine.py $1 ${TAG}_$2 "$LABEL" > logs/p5_dense_fast_$1_${TAG}_$2.log 2>&1
+  grep -E "^(reference|fast)" logs/p5_dense_fast_$1_${TAG}_$2.log | cut -c1-200
+}
 NAMES=("$@")
 date -u
 dense 3M a
 ours a
-dense 1M a
+densefast 3M a
+densefast 1M a
 ours b
-dense 3M b
-dense 1M b
+densefast 3M b
+densefast 1M b
+dense 1M a
 date -u
 git status --short results/exp06_dense_engine_1M.json results/exp06_dense_engine_3M.json
