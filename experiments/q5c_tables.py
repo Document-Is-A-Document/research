@@ -112,6 +112,25 @@ for n in names:
     print("Mean time of one tail evaluation by number of threads (us): " + ", ".join(f"{k}: {v:.0f}" for k, v in R["us_per_tail_by_threads_measured"].items()) + ".")
     ind = R["independent_single_thread_decoders_at_once"]
     print("k independent 1-thread decoders at once, slowdown of each against one alone: " + ", ".join(f"k={k}: {v['slowdown_vs_one_decoder_alone']:.2f}" for k, v in ind.items()) + ".")
+    print()
+    print("Where the CPU time of a session goes (best round; threads x wall time = 100%; a slot's time per started step is "
+          "its lookup + step + scoring; 'used' = the main thread's steps and the accepted ones):\n")
+    print("| configuration | threads | steps that were used | steps thrown away | tail work (all threads) | waiting and spinning |")
+    print("|---|---|---|---|---|---|")
+    for cn in ("spec:single:index:s16", "spec:chain2:index:gt+s16", "spec:chain3:index:gt+s16", "spec:chain4:index:gt+s16", "spec:mixed4:index:gt+s16", "spec:wide4:index:gt+s16"):
+        st = C.get(cn, {}).get("stats_of_best_round")
+        if not st:
+            continue
+        tot = st["threads"] * st["main_us_total"]
+        used = thrown = 0.0
+        for x in st["slots"]:
+            w = x["us_lookup_predict_publish"] + x["us_step"] + x["us_head"] - x["us_wait_ancestor_rows"]
+            acc = st["cycles"] if x["slot"] == 0 else st["accepted_by_slot"][x["slot"] - 1]
+            f = acc / max(1, x["assignments_started"])
+            used += w * f; thrown += w * (1 - f)
+        tail = st["main_us_tails"] + sum(x["us_tail_blocks"] for x in st["slots"])
+        print(f"| `{cn}` | {st['threads']} | {pct(used / tot)} | {pct(thrown / tot)} | {pct(tail / tot)} | {pct(max(0.0, 1 - (used + thrown + tail) / tot))} |")
+    print()
     c4 = C.get("spec:chain4:index:gt+s16", {}).get("stats_of_best_round")
     if c4:
         us = c4["main_us_total"] / c4["cycles"]
