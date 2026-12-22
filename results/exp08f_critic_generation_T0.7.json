@@ -1,0 +1,190 @@
+{
+ "T": 0.7,
+ "prompts": 150,
+ "prompt_tokens": 20,
+ "new_tokens": 150,
+ "critic": "28M",
+ "judge": "33M",
+ "modes": {
+  "critic alone (28M)": {
+   "mean_length_tokens": 143.1133270263672,
+   "ended_before_limit": 0.2666666805744171,
+   "distinct_2": 0.9151591895803184,
+   "bits_per_byte_by_33M": 0.29465561103131305,
+   "bits_per_byte_by_33M_ci95": [
+    0.2842336192848083,
+    0.305420782785054
+   ]
+  },
+  "draft alone (1M)": {
+   "mean_length_tokens": 139.18666076660156,
+   "ended_before_limit": 0.3466666638851166,
+   "distinct_2": 0.8820574012434843,
+   "bits_per_byte_by_33M": 0.8485674174328948,
+   "bits_per_byte_by_33M_ci95": [
+    0.8312380302633221,
+    0.8666727496124559
+   ],
+   "bits_per_byte_by_28M": 0.838991429083375,
+   "bits_per_byte_by_28M_ci95": [
+    0.8215088434647861,
+    0.8566740423858008
+   ]
+  },
+  "draft alone (3M)": {
+   "mean_length_tokens": 143.4066619873047,
+   "ended_before_limit": 0.31333333253860474,
+   "distinct_2": 0.8938213444464577,
+   "bits_per_byte_by_33M": 0.5565094543258408,
+   "bits_per_byte_by_33M_ci95": [
+    0.5415444345121714,
+    0.572040158006042
+   ],
+   "bits_per_byte_by_28M": 0.5531022825301437,
+   "bits_per_byte_by_28M_ci95": [
+    0.5388370569553763,
+    0.5674331444105457
+   ]
+  },
+  "1M drafts, 28M vetoes, tau=0.3": {
+   "mean_length_tokens": 145.4199981689453,
+   "ended_before_limit": 0.23333333432674408,
+   "distinct_2": 0.9016656751933373,
+   "bits_per_byte_by_33M": 0.2510124414547355,
+   "bits_per_byte_by_33M_ci95": [
+    0.24211009617213705,
+    0.2602160069012949
+   ],
+   "acceptance": 0.5996882319450378,
+   "tokens_per_critic_pass_k16": 2.470888083371092,
+   "tokens_per_critic_pass_k8": 2.438569032979318,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.6104167699813843
+  },
+  "1M drafts, 28M vetoes, tau=0.1": {
+   "mean_length_tokens": 143.64666748046875,
+   "ended_before_limit": 0.2866666615009308,
+   "distinct_2": 0.8892270237370663,
+   "bits_per_byte_by_33M": 0.2701706310762304,
+   "bits_per_byte_by_33M_ci95": [
+    0.26198081252000344,
+    0.27916224341329315
+   ],
+   "acceptance": 0.6593028903007507,
+   "tokens_per_critic_pass_k16": 2.884471218206158,
+   "tokens_per_critic_pass_k8": 2.811456158663883,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.61406409740448
+  },
+  "1M drafts, 28M vetoes, tau=0.03": {
+   "mean_length_tokens": 145.24667358398438,
+   "ended_before_limit": 0.23333333432674408,
+   "distinct_2": 0.8860477708922447,
+   "bits_per_byte_by_33M": 0.3097981687170167,
+   "bits_per_byte_by_33M_ci95": [
+    0.3000385232784069,
+    0.31962740462796146
+   ],
+   "acceptance": 0.7117547392845154,
+   "tokens_per_critic_pass_k16": 3.3851771286513364,
+   "tokens_per_critic_pass_k8": 3.2143700206550605,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.612923800945282
+  },
+  "1M drafts, 28M vetoes, tau=0.01": {
+   "mean_length_tokens": 144.39332580566406,
+   "ended_before_limit": 0.2800000011920929,
+   "distinct_2": 0.8792427804907458,
+   "bits_per_byte_by_33M": 0.36723713750533105,
+   "bits_per_byte_by_33M_ci95": [
+    0.35830632533736556,
+    0.3762465946084362
+   ],
+   "acceptance": 0.7666097283363342,
+   "tokens_per_critic_pass_k16": 4.120030435609663,
+   "tokens_per_critic_pass_k8": 3.778611304954641,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.6108307838439941
+  },
+  "1M drafts, 28M vetoes, typical acceptance": {
+   "mean_length_tokens": 144.24667358398438,
+   "ended_before_limit": 0.273333340883255,
+   "distinct_2": 0.8912819268337074,
+   "bits_per_byte_by_33M": 0.2684214556866691,
+   "bits_per_byte_by_33M_ci95": [
+    0.2607985979547182,
+    0.27664176714725486
+   ],
+   "acceptance": 0.6510607004165649,
+   "tokens_per_critic_pass_k16": 2.818785825951016,
+   "tokens_per_critic_pass_k8": 2.7573595004460305,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.6147926449775696
+  },
+  "3M drafts, 28M vetoes, tau=0.3": {
+   "mean_length_tokens": 143.7866668701172,
+   "ended_before_limit": 0.24666666984558105,
+   "distinct_2": 0.9030925329606903,
+   "bits_per_byte_by_33M": 0.23764209361120317,
+   "bits_per_byte_by_33M_ci95": [
+    0.2290023975201349,
+    0.24608114673382436
+   ],
+   "acceptance": 0.7295994162559509,
+   "tokens_per_critic_pass_k16": 3.598264931598265,
+   "tokens_per_critic_pass_k8": 3.3795048574114697,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.731770396232605
+  },
+  "3M drafts, 28M vetoes, tau=0.1": {
+   "mean_length_tokens": 143.81333923339844,
+   "ended_before_limit": 0.25333333015441895,
+   "distinct_2": 0.8998483469821049,
+   "bits_per_byte_by_33M": 0.24850244338687694,
+   "bits_per_byte_by_33M_ci95": [
+    0.24046268422619427,
+    0.2564575233569816
+   ],
+   "acceptance": 0.7878731489181519,
+   "tokens_per_critic_pass_k16": 4.49791492910759,
+   "tokens_per_critic_pass_k8": 4.035166479610924,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.7313451170921326
+  },
+  "3M drafts, 28M vetoes, tau=0.03": {
+   "mean_length_tokens": 144.96665954589844,
+   "ended_before_limit": 0.273333340883255,
+   "distinct_2": 0.898295899319564,
+   "bits_per_byte_by_33M": 0.27978677695168763,
+   "bits_per_byte_by_33M_ci95": [
+    0.2708038908253164,
+    0.28939533526116773
+   ],
+   "acceptance": 0.842584490776062,
+   "tokens_per_critic_pass_k16": 5.737467018469657,
+   "tokens_per_critic_pass_k8": 4.823646850044366,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.73333740234375
+  },
+  "3M drafts, 28M vetoes, tau=0.01": {
+   "mean_length_tokens": 144.02667236328125,
+   "ended_before_limit": 0.25333333015441895,
+   "distinct_2": 0.8965306621060347,
+   "bits_per_byte_by_33M": 0.3220498304654531,
+   "bits_per_byte_by_33M_ci95": [
+    0.3117309202183347,
+    0.33192601711969766
+   ],
+   "acceptance": 0.8766894936561584,
+   "tokens_per_critic_pass_k16": 6.819444444444445,
+   "tokens_per_critic_pass_k8": 5.424052221943259,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.727770209312439
+  },
+  "3M drafts, 28M vetoes, typical acceptance": {
+   "mean_length_tokens": 143.14666748046875,
+   "ended_before_limit": 0.25999999046325684,
+   "distinct_2": 0.9046338183151974,
+   "bits_per_byte_by_33M": 0.24532592738871253,
+   "bits_per_byte_by_33M_ci95": [
+    0.23752114809730307,
+    0.2527965559513649
+   ],
+   "acceptance": 0.7785953879356384,
+   "tokens_per_critic_pass_k16": 4.328159645232816,
+   "tokens_per_critic_pass_k8": 3.9161043224512126,
+   "exact_speculative_sampling_acceptance_on_this_text": 0.7319093346595764
+  }
+ }
+}

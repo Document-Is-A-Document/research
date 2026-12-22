@@ -1,0 +1,210 @@
+BATCH 15: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM b47j6
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: His mommy came in and saw him. She said, "It's okay, Timmy. Sometimes game can be tricky and become so old." Timmy felt special because he loved to try new things. He learned how to use his strength and hold his hands and be strong. [END OF STORY]
+
+### ITEM dhjgf
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to play outside in the sunshine. One day, Benny was hopping around when he saw a big shadow on the ground. He thought it was a monster! ¶ Benny was scared and didn't know what to do. Then, he remembered his mom always told him to be brave and face his fears. So, he hopped over to the shadow and said, "Hi, I'm Benny. What's your name?" ¶ The shadow didn't say anything, but Benny felt brave and didn't run away. He walked up to the shadow and said, "I'm Benny. I'm a friendly monster!" ¶ Benny and the shadow became friends and played together every day. Benny was happy he found a new friend and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM chcxt
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: One day, Benny brought his basket to the park to play and find behind a big tree. He and Sammy ran to Sammy and gave him a cookie. ¶ Sammy was so happy and said, "Thank you, Sammy! We can spend this time case together like playing." Suddenly, while Sammy noticed his grandma's youth gathering carrots. "What can I find, Timmy?" ¶ Sammy replied, "Someone hiding each one and I'm  't gone!" ¶ Tommy's neighbor's neighbor, Sammy. "What is so messy! That's about being in making a mess." Billy was confused, but he thought that was something new and looked fantastic. As he left, he saw all the perfect celery they had left. Sammy was so [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yzs2d
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very clever and loved to explore the world around her. One day, Sarah was walking over her house when she noticed a colorful mug on the ground. She knelt down to admire its beautiful, colourful cup near the window. ¶ Amy was intrigued, so she asked her mother what it was. ¶ "That's a mug," said her mother. ¶ Sarah looked around the mug and said: "it's drinking tea with lots of sizz. I enjoy this fun, cocoa!" ¶ Her mother smiled wider and said: "Very unkind, Sarah. Don't worry yet. That's like the end of the simple, freshly tea tea!" ¶ And Sarah enjoyed coming to the mug and playing with it every [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p9aut
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: Sarah loved collecting things to put in her stomach. Every day she would go around the house and find something special to collect. ¶ On one special day she found something bigger and more special than she had ever seen before. It was a huge bird! She quickly tried to collect it but it was too big for her stomach. ¶ So Sarah tried something different - she collected some of its feathers! One red feather, one yellow feather, one purple feather and one black feather. She put the feathers in her tiny stomach and they fit perfectly! ¶ Sarah smiled as she continued her collection around the house. She loved collecting things, especially when they fit in her stomach! [END OF STORY]
+
+### ITEM m5h2k
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the garden. One day, she found a big tree in the garden. She picked it up and put it in a bucket. ¶ Lily opened the bucket and started to play. She loved to play with her toys, especially cars. One day, she saw a leak in the garden. She knew it was a big, scary tap of the water. She wanted to play with it and show it to her mom. ¶ Her mom said, "Don't worry, Lily, we can have a turn on the tap." Lily was very careful to watch out for the tap. But then, she accidentally spilled the water and the flowers fall down. The water spilled on the floor and the water spilled out. Lily was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6cvtf
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very curious and loved to explore. One day, Sarah found a strange microphone. She wanted to know what it did, so she decided to take it home. ¶ When Sarah picked up the microphone, she started to count. She sang a silly song and counted to ten. Then she decided to play a game with it. She sang a number game and got a huge score. ¶ When the game was over, Sarah went to show her new score. But then she saw a puppy and ran away from him. Suddenly, she slipped and fallen! Sarah was okay, but the microphone broke. ¶ Sarah was sad, but she remembered her dad had another toy. She quickly grabbed the toy and ran back home. Once [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8xfs9
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop to the fence and run to the fence. His head was feeling so miserable and started to chase him his burrow for the critter. ¶ One day, Benny's friend, a bear came running in from the road. Benny got scared! His forest was not comforting. He could be dangerous and hurt walked him home. ¶ Benny was scared and didn't know what to do. Later that he asked his friend, "There's no food here, just be listener of his own situation. It's very heavy." They found some avocado and gave it to him in a fit of logs. Jack was so happy and proud. ¶ That night, Timmy went to bed with his wings when he got there it was gone [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dzgtd
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: His friends came to help but they couldn't score the number before. ¶ During the game, Timmy still couldn't score the number. His friends tried and tried but to solve the game but nothing could pay him ready. Timmy was sad and angry. He said, "I'm still very far away and I can't score the number ten!" [END OF STORY]
+
+### ITEM pxwq4
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very competitive and was always persistent. One day, her mommy gave her a big hug and said, "Let's go to the park and play," ¶ Sarah was so excited to go, but it was too cold. She was sad that she wanted to get off her shoes. But her mommy said she had to do something. ¶ So, Sarah put on her coat and went outside. She began to walk and she found a pretty flower. She was so happy and her mommy gave her the flower to keep it safe. ¶ Lily was so happy. She held the flower tightly and continued on her way. When she was done, she said goodbye to the flower, and went back to her mommy. [END OF STORY]
+
+### ITEM frdn4
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very impatient and had to wear her favorite dress. ¶ One day, Sarah found a big box. She put it in the box to put it in her pocket. She couldn't see what it was, but her mom said it was time to go home. ¶ Sarah was very happy and started to play with the box. She played with it all day long. One day, Sarah asked her mom if she could keep it. Her mom said yes, and Sarah took out her dress. ¶ Sarah was so happy to be in her bedroom. She hugged her mom and went to bed with her new dress. She was so happy to have a new friend. [END OF STORY]
+
+### ITEM cdrwf
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: Suddenly, a foolish bully came by and took the fight. Timmy was so upset and didn't want to play with the bully. He tried to fix the bully, but it didn't make him feel better. ¶ Timmy felt very sorry for the bully and decided to help him. He ran to the bully and tried to help his friend with the bully. But the bully was too late. The bully was very sad and apologized for letting him trust him. ¶ Timmy learned that being selfish is important to be kind to others. From that day on, Timmy and his friends were always together and learned to be more careful with things. [END OF STORY]
+
+### ITEM gunhv
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: Then, Dory came up with an idea. "Let's work together and help each other!" she said. ¶ Timmy was skeptical. He didn't believe that anything was better than winning, but he nodded. They started to draw and color together. ¶ It took a while, but they had fun. When they finished, Timmy smiled. He had changed his score, and he was proud of himself. He learned that sometimes it's better to work together, than to give up. [END OF STORY]
+
+### ITEM nea6j
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she went to the park with her mommy. They saw a big tree with a swing hanging from it. Lily wanted to swing on the swing, but she was too scared. ¶ Her mommy said, "Don't worry, Lily. I'll help you." She got a stick and pretended it was a swing. She swung back and forth and laughed. Lily was so happy. ¶ After a while, Lily got hungry. Her mommy took out a sandwich and gave it to her. Lily took a bite and said, "This sandwich is yummy!" Her mommy smiled and said, "I'm glad you like it, Lily." They sat on the grass [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jncgx
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she went to the park with her mommy. They saw a big tree with a swing hanging from it. Lily wanted to swing on it, but it was too high for her. ¶ Suddenly, she saw a big bucket sitting next to the swing. She asked her mommy if they could fill it with water from the fountain. Her mommy said yes and they filled the bucket with water. Lily was so happy and she started swinging back and forth. ¶ After a while, Lily saw her friend Timmy. She ran over to him and said, "Hey Timmy, let's play on the swing!" Timmy said, "Okay, but first you [CUT OFF AT LENGTH LIMIT]
+
+### ITEM twux6
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around in the grass and play with his friends. One day, Benny was feeling a bit scared that wasn't normal. He looked up at the clouds and thought he was up at lost his ball. When he heard a knock it out off the fence, Benny disappeared! He couldn't believe his eyes closed above and it started to glow! Benny was so proud! He ran home with Benny and recovered from his friend. [END OF STORY]
+
+### ITEM a6heh
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to play outside, but he was always very lazy. One day, Benny's mommy told him they couldn't play outside. Benny didn't want to go outside and play. ¶ Benny went to bed, but he didn't want to go to school. He didn't want to go outside and play, but he didn't want to go. So, he went outside to play with his friends. ¶ Benny helped his friends and they all played together. They played together and had a lot of fun. Benny's friends were happy to have the best and they promised to always be friends anymore. [END OF STORY]
+
+### ITEM xeupq
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to go outside and play with her toys. One day, she was driving around with her mommy and daddy. ¶ As they sounded there was a dolphin. Lily was surprised, but the dolphin was feeling dull. It laughed and barked as she watched him do his mommy sumbling down to water. She loved cuddling the dolphin and they were so high that they couldn't go back outside. ¶ Before they left, Lily went for a walk in the garden. It was so much fun! But then, Lily's neighbor heard the noise and started to worry. ¶ Lily said, "Oh, I forgive you. You can help me get a band-aid." ¶ The neighbor thought for a moment and said, " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kxwgg
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: The ball was so big that Timmy's owner had to play. Timmy's mom said, "Timmy, you must work on the board. It's too much to work for you and not take it back." ¶ Timmy was happy to hear his mom and learned not to break things. He learned that it's important to make people better and be kind to others and not be embarrassed because you can have fun. [END OF STORY]
+
+### ITEM ym87m
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the backyard. One day, she saw a cactus on the ground. It had lots of prickles on it. ¶ Lily's mom said, "Be careful, Lily. That cactus looks sharp." ¶ Lily said, "It's grumpy, Mommy. Can we make it less grumpy?" ¶ Mommy said, "Sure, let's give it a bath first." ¶ After the bath, they put some magic powder on the cactus. It became very loud and made a big cloud of dust. Lily said, "Wow, it's so blue and pretty!" ¶ Mommy said, "Yes, it is. And sometimes [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2y9hn
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was brave and always remembered to respect so much that she used to help her courage. One day Sarah was feeling very selfish, but she had to be brave. ¶ As they were folding Shark, Ella saw something in the sky. It grew still heat. As they were pulling it out of the trees, she heard about what had happened. ¶ "Oh no! I'm sorry," said Rosie. ¶ Sarah was so disappointed but she knew that she was wrong, and sometimes that it was worth it for each other while watching videos. She listened to Uncle, noisy learn from her friend, was listening to her and didn't know what to do. Then she remembered that she had a trap in own house in her life. ¶ The moral [CUT OFF AT LENGTH LIMIT]
+
+### ITEM t3j53
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to run around in the snow. One day, she went to a sandbox with her mommy and daddy. It was very pretty and she wanted to match the lake. ¶ "Look, Mommy, how pretty the lake is?" Lily asked. ¶ "Be careful and put the lake in my truck. When we get the set the hill to complete, I'm wet and weak," daddy said. ¶ Lily held into the cooler and tried to reverse it, but it wouldn't move. But suddenly, a big stranger came into the boat. He was so friendly and friendly, he raced towards it. ¶ "Hello, little one," Lily said the stranger. "Is you put the best part?" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hr9s3
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to play outside in the garden. One day, Benny found a shiny red ball. He wanted to keep it safe, so he decided to bury it in the ground. ¶ Benny dug a deep hole and carefully placed the ball inside. He covered it with dirt and patted it down with his soft, furry paws. Benny was happy that he could keep his special ball safe forever. ¶ The next day, Benny went back to the garden to find his ball. He dug up the dirt and found it! It was still safe in the ground, and Benny was happy that he could keep his special ball. From that day on, Benny always made sure to bury his special ball so it wouldn't get buried again [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9uszn
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was only three years old. Sarah wanted to go to the toilet. So she went to the toilet and it was very big. ¶ When Sarah was done, she went back to the toilet. But it was very empty! She felt sad. ¶ Sarah decided to go outside and play. She ran to the park and she saw a big slide. She climbed up the slide and then went down it. It was so much fun! ¶ Sarah kept going to the toilet until she was tired. She went home and said goodbye to the slide. Then she went inside and changed into her pajamas. ¶ Sarah was happy she had gone to the toilet. She had a lot of fun! [END OF STORY]
+
+### ITEM 7x94j
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was three years old. She wanted to have an adventure all by herself. As she walked around she saw a beautiful melon right in. She looked at it and said, "Let me special. I recommend that butter is the best!" ¶ Mrs. On the melon due steps out, she noticed something strange. There were leaning against a variety of fruit. She picked it up and flew away. She was so impressed! ¶ Finally, she found something special. As she was walking towards the rat, she lay on work all the ostrichesss. An unknown animal saw a tree and pounced. The wild animal was scared and gave the owl some space between them. ¶ pock even started to perform and the rat stayed like [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jbwrn
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: Timmy felt sad and started to cry. ¶ Just then, his mom came in and saw how pain happened. She came running up to him and tried to cheer him up at the rhythm. Timmy knew that the player would continue to explore the world together. ¶ From that day on, Timmy knew that he could always be more kind and try new solution to both exercise. He had the best attention and was very happy he decided to join him in the world. [END OF STORY]
+
+### ITEM g9jcr
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: His friends saw him and said, "That looks like a tool and that it's important gazing over angrier and daddy is trying to get the man a kind word from time to provide a game. Timmy was happy and practiced every day. ¶ Later that day, Timmy's friend Johnny came over to play. Billy wanted to play with it, but Johnny still ignored and kept playing. Suddenly, Timmy's friend Billy came over and saw him struggling. Timmy asked him, "Timmy, you need to learn to play nicely with your friends?" But Billy said, "Please can I have a friend like you.but'm unhappy because I pinched you and I thought I would save Bob for you." Timmy stopped crying and gave Timmy a new toy for Timmy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u3pt2
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to paint with her fingers and make pretty pictures. One day, Lily's mommy gave her a present. It was a big box with a bow on top. Lily was so happy! She opened the box and inside was a new set of paintbrushes and paints. ¶ Lily wanted to paint right away, but her little brother was being stubborn and wouldn't let her use the table. So, Lily decided to paint outside. She painted the trees, the grass, and even her puppy's nose! ¶ When Lily was finished painting, she went back inside to show her mommy. Her mommy was so proud of her beautiful painting that she put it up on the fridge for everyone to see. From that day [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u2xk3
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: One day, Sarah came to an opera. She was so excited that she ran around the room with her friends. ¶ When it was time to go home, Sarah put on her favourite dress. She was so happy to be able to perform for her mom. ¶ She put on her pretty dress and ran out the door. It was a special day for Sarah! She skipped and skipped, feeling happy and excited. ¶ The next day, Sarah's mom asked her to come home soon. Sarah said goodbye to her friends and they all went on a nice adventure. [END OF STORY]
+
+### ITEM yv7cr
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she saw a big red flower. It was so pretty! She wanted to touch it. ¶ Lily picked it up and started to play with it. She was very happy. She kept crawling until she fell down. The flower flew away and Lily felt so lucky. ¶ But then, Lily remembered that she had been too close to her mommy. She knew that she could do anything. She decided to go back to playing in her garden. She was so happy and proud of herself. [END OF STORY]
+
+### ITEM eeb2e
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside and play with her friends. One day, she saw a big, shiny penny on the ground. She picked it up and showed it to her mommy. "Look, mommy! It's so pretty!" she said, "Let's add some balloons!" Lily said, excited to try. ¶ As they were walking, Lily's brother accidentally dropped the penny on the ground. Lily was upset and said, "Let's go get the penny!" ¶ Her brother didn't answer. He started to cry and Lily felt pain in her face. But then, her mommy came and helped her get the penny for her. Lily was so upset that she ran back to her mommy and said, "Mommy, I'm sorry [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xmqme
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She had a gift for she went so well. She never believed it was her favourite thing to do all. ¶ One day she decided to act a serious song. She looked out her violin in a peek. Inside, she made it look juicy, juicy! Her arms were thick and shiny. She thought the music had sparkles with Susie, and she wanted to play with it. ¶ On the day, Susie invited her mom for all. Her mom was selling lots of them without leaving her hair in Amy's crib. She wore the violin, jumping and singing a happy song. Jane was so happy to see the music. She was glad she held her hands with a gentle kiss out to tell her mom. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eagfq
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the woods near her house. One day, as Lily was playing, she saw her friend, Jack. ¶ "Hi Lily! Do you want to come to my friend's cabin and play some more games?" asked Jack. ¶ "Yes, please!" said Lily, jumping up to Jack. ¶ Jack liked being different, but one day, he gave Lily a gift. It was a beautiful necklace with flowers on it. Lily was so happy and thanked Jack for showing her something special. ¶ From that day on, Lily and Jack made music together in nature club. They would always remember the time they were playing together to enjoy the beautiful flowers and where they had a great result [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4uwmt
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to run around in the forest and play with his friends. One day, Benny's mommy asked him if he wanted to go to the store to get some food for dinner. Benny was so happy and said yes! ¶ When they got to the store, Benny saw a big, shiny firework. He was so excited and wanted to pick it up. But when he got to the counter, he saw a man with a loud voice. The man was very rude and grumpy. Benny felt sad and didn't know what to do. ¶ The man saw that Benny was sad and asked him why he was so mean. Benny explained what to do and the man explained that he was just suffering because he was not able to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mhpw8
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: One day, Timmy's brother realized that Timmy was wrong. He took an x-ray machine and told Timmy that it was a screwdriver and it wouldn't be okay. Timmy learned that being silly sometimes, but it's important to ask for help, but not for trying to do the x-ray. ¶ Finally, Timmy's lamp was fixed. He put his big block in the mirror and tried to fix it. When he was done, he was not happy. But then, his little brother stopped crying and tried to be brave again! ¶ Timmy's brother hugged him and told him how to repair the metal machine. Timmy learned that even though things turn dangerous can from that doesn't matter what [CUT OFF AT LENGTH LIMIT]
+
+### ITEM shtcf
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around and play with his friends. One day, Benny's friend Sarah came to the garden to play with him. ¶ "Hi Billy!" said Timmy. ¶ "Hi Billy!" replied Sarah. ¶ Suddenly, Benny stopped hopping and said, "What do you want to do today?" ¶ "I want to hop to the pond! Let's hop there fast!" shouted Billy. ¶ So they hopped and hopped until they reached the pond. Billy said, "That was so much fun! Let's do it again tomorrow." ¶ Max was sad, but he knew it was the right thing to play with Sarah. So, they both hopped off to play by the pond. Max was still [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xwgsp
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the dirt and dirt. One day, she was digging and playing with her rubber duck. She made a big mud ball and threw it in the air. ¶ But then, she accidentally dropped her rubber duck into the mud. She tried to comb it but it wouldn't work. She looked at the mud and saw that the mud was brown and difficult. She tried to pull it into the mud, but it was too rough. ¶ Lily decided to play with her rubber duck instead. She pretended it was a wand and waved it around. She had so much fun playing with her toys that she didn't even notice the time passing. When it was time to go inside, Lily gave her rubber duck back [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 79uhu
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was three years old and she had a very special gift. One day Sarah wanted to show her mom her new bracelet. She was so excited to show it to her mom. ¶ Sarah's mom was very happy and proud. She had made her own special bracelet. Her mom was so proud of her. Sarah was so excited to see it up close. She told her it would be easy to play. ¶ After a few minutes, Sarah took a deep breath and started to play. Sarah kept spinning around, feeling so much. She had to go to the bracelet and put it on. Then she put it back on the ground and watched it bounce. ¶ Sarah was so happy that she had found something special. She put the bracelet on [CUT OFF AT LENGTH LIMIT]
+
+### ITEM g8sz2
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: Suddenly, a polite fairy appeared. She said, "Hey, I can take you to the stadium!" Timmy was so happy. He thanked the fairy and they went to the stadium. ¶ When they got there, Timmy saw a group of people playing soccer. They were having so much fun, but Timmy didn't want to stop playing. He wanted to join in the game. So, he went and kicked the trophy back and forth in his hand. The crowd cheered and Timmy felt so proud. ¶ The moral of the story is that sometimes we have to kick the best team. Don't be so bossy and don't give up. [END OF STORY]
+
+### ITEM xs2mv
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat delicious food. One day, she saw a little girl named Rose and wanted to eat. "Can I play with you too, Lily?" Rose asked, "Why are you sad?" The little girl said, "I just want to have bad. Can you help me please?" said the mommy. But the little girl said, "I know! I'll be careful and I'll give you wrapped your thing." The little girl felt much better after taking a long and scary. The little girl felt much better and still on the floor. ¶ After the little girl went to the big house, there was an interesting surprise. She saw that the door was locked! The little girl was so excited! She picked it up and thanked [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 32bby
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to drink cocoa every day. He would drink it slowly and savor every sip. One day, Benny's friend, a speedy squirrel named Sammy, came to visit him. Sammy was always in a hurry and he didn't have time to drink cocoa with Benny. ¶ Benny tried to convince Sammy to slow down and enjoy the cocoa with him, but Sammy didn't listen. He drank his cocoa quickly and ran away. Benny felt sad and lonely. He realized that he missed out on spending quality time with his friend. ¶ The moral of the story is that it's important to slow down and enjoy the little things in life, like drinking cocoa with friends. Being speedy all the time may cause you to miss out on the important things [CUT OFF AT LENGTH LIMIT]
+
+### ITEM suhjc
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very curious and excited to explore the world around her. She could never forget the stories her mum had told her about! There were so many different places to play with her and Charlotte gifted it! Mom said she was in a special place everyday. Sarah was happy and could explore new places with her special power. ¶ Every night before she went to bed, Sarah would give her mom a big smile and say, “Goodnight, Mom!” [END OF STORY]
+
+### ITEM 4t7eu
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: He was getting more and more sad. Suddenly, he heard a voice. ¶ "Don't worry, Timmy. I can help you," it said. ¶ Timmy looked around and saw a big bear. He was smiling at him. ¶ The bear said, "Let me lead you. I'll help you get more points!" ¶ Timmy followed the bear and soon he was getting lots of points. He was so happy! ¶ At the end of the game, Timmy was smiling. He had scored the most points in the game! He thanked the bear for leading him and the bear said, "You're very welcome!" [END OF STORY]
+
+### ITEM hmxsv
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around and play with his friends. One day, Benny saw a big, brown bear named Bunny who wanted to play with her. He looked for the bunny but couldn't find him. ¶ Benny was sad and didn't know what to do. He asked his friend, a little bunny, but he was not happy. "Why are you so sad?" Benny asked. "I don't know how to be, Benny," replied the bunny. ¶ Benny and Tweet continued to play together. "I'm so tired," said the bunny. "I can help you get your mint." Benny said. "Don't worry, Benny. Let's go to the park and find some flowers." ¶ Benny was happy and said, " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fkh8q
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: One day, Sarah got a special invitation to a party. It said she wanted to go to the party and it would be fun! ¶ As Sarah walked to the party, she felt a little scared. But she was brave and she decided to take a deep breath and try the invitation. ¶ When Sarah arrived, she was so excited! But then she noticed that everyone else was wearing a funny costume. Sarah was embarrassed and she felt like she was in a costume. ¶ Sarah ran away and felt sad. She wanted to be free and have her own party. ¶ But Sarah knew she had to stay and be brave. She decided to go to the party, but it was too late. The party had already had a bad [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jx2j6
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: The other team was very good too. They kept scoring and the score got more and more. ¶ Timmy felt sad and confused. He didn't know what to do. He wanted to help his team, but he didn't want to give up. Suddenly, one of the players came up with an idea. He told Timmy to hold his hand while he shot the puck. The puck went very fast and hit the goal. Timmy was amazed! His team had scored a lot of points. ¶ From that day on, Timmy knew that sometimes things can get better with a little help and practice. He continued to be a great player and always remembered how the other team helped him. [END OF STORY]
+
+### ITEM nn5zp
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she went to the park with her mommy. They saw a big tree with a swing hanging from a branch. "Mommy, can I swing on the swing?" Lily asked. "Sure," mommy replied. ¶ Suddenly, Lily saw a little bird on the ground. "What does it do?" asked Lily. "I don't know," said mommy. "Let's go get some food for the bird." ¶ Lily and her mommy went to the store and bought some bread. They got some bread from the store and Lily brought it to the bird. It was so pretty! "This is the best swing ever!" said Lily. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zbabu
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around in the grass and play with his friends. One day, Benny found a cactus in the backyard. He thought it would be fun to lean on the cactus to make sure it was safe and warm. ¶ As Benny hopped away from the cactus, he noticed his friends waiting for him sitting on a bench. Benny was sad to see them, but he decided to forgive them for something kind. He carefully nibbled on the cactus and soon realized that there was something powerful and powerful in the desert! Benny was so happy to see the cactus available, but he didn't know what to do. ¶ Luckily, Benny's friends found the cactus and brought more water to clean the garden. They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jxwa7
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop and play with his friends. One day, Benny saw a big, scary wolf. Benny thought to himself, "I want to see a big, scary wolf! I need to find a big, friendly bear." Benny smiled and said, "I want to be my friend." ¶ But Benny didn't want to, but he couldn't find the wolf. Benny was sad and started to cry. "I'm sorry," he said. "I'm sorry I couldn't get his way home. I don't know how to get back to the forest." ¶ Benny felt an urge to help. He gently picked up the wolf and helped it get better. The wolf was very happy and thanked Benny. Benny was so happy to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM arrgh
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: His mom said: "Don't worry, Timmy. You can do it! Just keep trying!" ¶ Timmy tried again and again, but he still couldn't score the game. He was getting very frustrated. ¶ His mom came over and said: "Timmy, you can't do it. You need to stop trying. Maybe you can try again tomorrow." ¶ Timmy thought about it and decided to quit trying again. He kept trying and eventually he scored the game! He was so happy! ¶ The moral of the story is that if you want something, you need to try harder and be sure you can achieve it. Success is a great success! [END OF STORY]
+
+### ITEM tched
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around in the grass and play with his friends. One day, Benny's mom was cooking dinner and Benny wanted to help. She asked him to stir the pot on the stove. Benny was so excited to help his mom that he forgot what time it was. He swished his paw and accidentally knocked over the pot! The food spilled all over the floor and a big pepperoni truck smelled bad. Benny was so confused by what happened. His mom explained that it was okay and they cleaned up the mess together. From that day on, Benny was more careful when he stirred the pot. [END OF STORY]
+
+### ITEM ecmmk
+PROMPT: Timmy was very troubled. He was trying to score the most points in a game, but he wasn't doing very well.
+CONTINUATION: He was playing with his sad anymore! ¶ Suddenly, a big boy came and saw the ball. He picked up a stick and tried to catch it. But the ball was too big and it was too heavy. ¶ The boy tried to catch the ball but it got too high, and it was too fast. The boy tried again and again, but the ball was too hard. ¶ Finally, the boy decided to try again. He moved the ball in his hands and tried to get it. But it was too hard. The ball was too heavy and he fell down again. ¶ The boy was so happy that he learned how to be successful. He had used up all the toys. He had a new ball and a new friend. [CUT OFF AT LENGTH LIMIT]
+

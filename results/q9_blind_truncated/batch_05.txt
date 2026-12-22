@@ -1,0 +1,242 @@
+BATCH 05: 60 items. Grade each item G, C, P (1-5) by the rubric.
+
+### ITEM qkh7n
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was very kind and gentle. One day, he decided to fill a bucket with water. He filled it with water and water for the fish. ¶ The fish was very happy and swam around. They played together all day long. The man said, "Thank you for helping me fill the bucket with water." ¶ The fish said, "You're welcome. I'm glad to help." ¶ And so the kind man and the fish became good friends. They played together every day and the fish would always help the man fill the bucket. They were very happy and the man was happy too. [END OF STORY]
+
+### ITEM quxaa
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very young and loved to play outside. One day, Molly was playing in the garden with her friends to play in the garden. ¶ At the garden, Molly saw a beautiful flower. She wanted to see it and peeked out of it. Molly saw it, so she picked it up and it was so pretty! ¶ Molly's mom called her inside. "Molly, don't worry Molly," she said. "You can go and have a special surprise for you." ¶ Molly opened her eyes and saw a big sign. It was a sign with a picture of a house. It said "Let's go and find what we want." ¶ Her mom smiled and said, "Let's come and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM a7wat
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: The day Jane went to the park with her mom and dad. She loved to play with her toys. ¶ One day there were one special dress. Abby's mom said, "I'm sorry we need to find something important to do." Clara nodded and went out to the park. ¶ As they searched, they noticed that Lucy had forgotten to put her favorite bag around, so her mom encouraged them to keep on exploring. Abby and her mom started to feel better. ¶ When they opened it, Abby found her mom and dad said, "Mom, go for a walk!" Her mom hugged Abby over and said, "Good job. I'm so glad you like your dress!". [END OF STORY]
+
+### ITEM hxb5u
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She lived in a small house with her toys, the animals. One day, Lily went outside to explore the world. She met a happy boy in the house because he loved playing near the house. ¶ Lily's mother said, "Let's go to the store to have some toys today." But Lily still wanted to go home, so she asked, "What can I do that?" The store keeper said, "No honeyows and all the fun!" ¶ Lily was disappointed and said, "I will give you food and food for dinner!" The storekeeper replied, "Follow me and take your food home and food." Lily thanked the store and gave the store owner a big feast. The storekeeper helped Lily climb on [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5dbw8
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: She loved to play outside in the sun. One day, Molly's mom told her to always be careful. ¶ Molly replied, “But mom, I want to climb the tree!” Her mom said, “No, Molly. That's why you can do it.” ¶ Molly was sad, but she kept trying her best. She tried and tried until she was very tall enough. She tried so hard, but it was too hard. ¶ Molly tried and tried, but she just couldn’t get to the top. She was not able to climb the tree. ¶ Molly’s mom said, “Oh, Molly. You need to be patient.� [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ndwdc
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: They wanted to slide inside the van and see how fast it could. But the fence was a ranch with many animals. They did not see them because they were dirty and sticky. ¶ But their mom did not like the man's feet. He kept all of his toys and his mom and dad and said, "What are you doing?" ¶ Lily and Tom were the sheep. They were very angry and tried to run away. But the gate was surprised and hurt. They had made a big mess in no time. ¶ They heard Mommy coming to check their room. She saw the big pot of water on the plants. She smiled and said, "Look, Tom. But you do not have any food." Tom and Lily were very sad. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3bv4h
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: She was playing in her garden when she found a big rock. She was so excited! She decided to climb the rock to the top of the tree. ¶ Molly started to climb the rock. She worked hard and felt so high. After a lot of hard work, she made it to the top of the hill. She looked around and saw so many trees. ¶ Just then, Molly heard a chirp buzzing nearby. She looked up with excitement and was very excited. The branch had lead her to a far away land! ¶ She ran over the hill, searching for the source of the birds. Finally, she reached a clearing a little pond with lots of juicy green plants. She looked up and saw a fish! [CUT OFF AT LENGTH LIMIT]
+
+### ITEM a6xdm
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big, thick vegetable. He looked up and saw a mouse. ¶ "Hello, little mouse," said the mouse. ¶ The mouse had a tiny box with a key. He said, "I am a magic cat, to help you." ¶ The mouse was very happy. He took the box to the door and walked inside. ¶ Inside, the mouse found a big pile of food. The mouse was very happy and decided to give him a big hug. ¶ The mouse was very happy. He thanked the mouse for helping him. From that day on, he never found the mouse again. [END OF STORY]
+
+### ITEM 6fxsg
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: One day Abby wanted to go on a adventure. She thought she could find a safe place to look around. ¶ Abby walked for a long time, until she arrived at a beautiful town. She saw a big backyard with a swing, a slide, and a swing set. Abby felt so happy that she ran around and played. ¶ Then she saw a big tree. She wanted to swing on it. So she grabbed a swing and started to swing. It was so much fun! ¶ Abby was a little scared, but she kept on swinging. She had so much fun and felt very happy. She was sure she would never forget that day. [END OF STORY]
+
+### ITEM 297vb
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big pot with steam and steam coming out of it! Sara was scared, but she didn't want to get too close. ¶ Suddenly, she heard a loud noise. It was a big, scary dog! The dog was barking and running around. Sara was so scared that she ran away and hid under the bed. But the dog followed her. ¶ Sara soon found her way home and was safe. She learned that sometimes exploring, it's better to be brave. From that day on, Sara never went into a dangerous place, but she always remembered to be careful and never run into the kitchen. [END OF STORY]
+
+### ITEM u3mgs
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a pan, but it was gone! The cook was full of things. He ran to the kitchen room and tried to look inside the kitchen. He did not notice his little brother Ben, who wanted to eat it. ¶ Ben went to the kitchen and saw the food was ready. He was happy to see the food. Ben saw the plate on the table and felt guilty. He knew he had made too much money. He ran to his sister and requested to give her the food. Ben did not want to share. He grabbed the plate and ate the food. It was sweet and yummy. ¶ Anna saw Ben's face and felt sad. She did not want to hurt them. She did not want to eat something [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4ttx8
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She had a small house with her mommy and daddy. One day, when the little girl was walking with her mommy and daddy. ¶ "Mommy, can we go for a walk outside," his mommy said. ¶ As they walked, they saw a big tree. "Mommy, mommy, look!" she shouted. ¶ "Yes, we can go to the tree!" ¶ So, they walked around the tree and saw a little bird with a beautiful view. ¶ "Wow, that's a great idea!" said her mommy. ¶ The little bird flew down and took the bird in the sky. It was so pretty and blue. The little bird flew away, happy and free. ¶ Mommy and Daddy laughed and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hmsf7
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly liked to play outside and look up at her friends. One day, Molly wanted to play with her pet cow. She was having a picnic, and she kept on playing all afternoon. ¶ Suddenly the sun went down and Molly heard something do. It was a big storm! It was getting late and it started to get dark. Mandy cried and quickly ran away. Mandy was so relieved that it just hid behind a tree hiding from a nearby field, so it didn't move. ¶ Molly“Look at my gate! Please come back behind the tree,” she said. Bonnie smiled and followed the door again. ¶ Molly and her friend walked under a tree, excited to see the animals in [CUT OFF AT LENGTH LIMIT]
+
+### ITEM e9bdn
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: One day they decided to go to the park. They saw a big fish swimming near the reef. The reef was a big fish with a net. The fish was so happy and said, "Look, I found a big, pretty fish!" ¶ The fish said, "Wow! I want to be a good friend." ¶ The fish said, "Can I have some food?" ¶ The fish said, "Yes, but first let's see if we can find some fish." They tried to pull the fish out of the water, but it was too fast. ¶ Soon, the other fish came to the big fish. The fish was happy and said, "Thank you, little fish. I love to help you." The little fish was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM z8dbj
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: They wanted to play together, but they were too small to fall from the ground. ¶ One day, Molly's mom said to her, "Let's explore the park and see if we can find some fruit," Molly agreed. ¶ So, Molly and her mom went to the park. They saw lots of bananas, bananas, and lots of bananas. Molly was so happy and thanked her mom for her, "I wish we could go on a picnic!" ¶ Molly and her mom lay down on the bench. They talked to the birds when they saw a scary, fierce clown. Then they saw Ben's basket and they continued to climb the tree. Molly looked up at the dog in thanks to the birds, and they all [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mj65j
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was too clumsy and the little girl was in the garden. ¶ One day, the little girl wanted to explore the park and see a wild rabbit. She hopped closer to the cage and into the wide fence. It was very long, but rarely said it would be like to be free. ¶ The little girl put her tiny hand and held the rabbit tight. Together, they walked down the street and around at the wild woods. Then they saw a squirrel at the bottom of the hill. ¶ The little girl was very happy, and the rabbit were so excited! She quickly picked it up to her and said, "See? This is my home now." ¶ The squirrel did as he was so strong, the fox realized what she had [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qc8pt
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very brave and loved to explore new places. One day, she decided to explore a new place. ¶ When she came to a big tree, she saw something she had never seen before. She was excited and wanted to discover what it was. She stood in awe and then saw what it was. ¶ She reached the top and looked around. It was so high, she could see far away. She looked around and saw so many things, like trees and flowers. She also saw a big rock. ¶ Nina was so excited and wanted to climb it. She carefully climbed up the rock and looked around. It was a beautiful view from up there. She smiled and said, "Thank you Big, beautiful [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nqycn
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big, fluffy teddy bear and his friends. He wanted to make it happy! ¶ He opened one of the cookies and told it was a very special surprise he saw a big bowl of food he wanted to eat it. It was so delicious! He ate it all up in the air and the baby was very happy. ¶ Then he heard a sound. It was his friend and he liked to eat the treats. He wanted to share his new treats with it. He asked the other girl that she got from the bakery. She knew what they should ask before she took her to the mall. ¶ They went back empty and had a lot of fun. They played with other dogs and enjoyed the yummy treats. From then on, they [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pag6f
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly wore a special veil all the time. She loved going on adventures that day. ¶ One day, Molly went to a park. On the way, she found a bench sitting on a bench. Molly looked at it with wonder and excitement. There was a little girl sitting on the bench. ¶ Molly said, "Hi! What should I do with you?" ¶ “Hi Molly! That garden was for us exploring. I came to the park to play!' ¶ Molly was quite surprised. She asked if she could explore the park too. ¶ The little girl said, “Yes, I will meet you!” ¶ Molly and Molly sat on the bench together. They had a lot [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qt2fa
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: She was very curious and wanted to explore the world. One day, Molly decided to go for a walk in the woods. She followed the path and saw a big, scary monster peeking out from behind the bushes and chased the monster away. Molly was so scared she started to run away from the monster. ¶ But then the monster started to chase her. Molly was relieved, and she felt much better after her mommy. But she was also brave and she kept running. Finally, she had a plan. She quickly ran back home and told her mommy about the monster. ¶ "I'm sorry, Lily," her mommy said. "It's okay, sweetheart," she said. "It's time to clean it up." ¶ Lily smiled and hugged [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kuhq5
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very excited because she was going to be a beautiful part of the world. ¶ Molly was so excited and couldn't wait to tell her mom all about it. She asked her mom, "What's that?" Her mom was surprised and said, "It's just a joke, it's very important to be kind and share with your friends." ¶ The next day, Molly was walking along the street when she saw something amazing. There was a big, shiny, and it was a toy car. ¶ Molly's mum noticed that the toy car was missing. She looked around and noticed that it was an old, broken car. She was very sad, and she hugged her mommy. From then on, Molly was careful to always turn off [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eg3dt
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was very rich and happy. He wanted to find something special for his birthday. He asked his dad if he could have a surprise. His dad said yes and he worked in his room. ¶ The man took out some toys and drew some new toys. He was very excited to play with them. He asked his dad if he could have a new toy for his birthday. His dad said yes, but he was so happy that he knew how to use it. ¶ The man was happy that he had made a new toy for his family. He was so happy he could play with his new toy. He showed his big toy and everyone was happy. Everyone was so proud of him and he was happy. [END OF STORY]
+
+### ITEM 92khu
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: They saw many sheep with big horns and big horns. They wanted to pet the sheep. ¶ "Can we go to the sheep, Anna?" Tom asked. ¶ "OK, Tom. But and be careful. They might bite you," Anna said. ¶ They ran to the fence. They saw the sheep near the edge. It was close to them. It was not a wild sheep. It was a wild sheep. It had spikes on its petals. It made the rain out of the sheep. ¶ Lily and Tom smiled. They liked the sheep. They had their own wool. It was cute. ¶ "Hello, sheep!" Lily said. ¶ The sheep stopped barking. It turned back. It [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vn8z3
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around in the grass and play with his friends. One day, Benny found a yummy carrot in his garden. He didn't know what it was, but he thought it was delicious. ¶ Benny's friends decided to bury the carrot and put it in a trap for all of his animals in the forest. They waited and waited, but Benny and his friends couldn't escape. Benny never got to see his carrot again. The end. [END OF STORY]
+
+### ITEM uq3g4
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a big hole in the wall. It had many holes and sticks. They wanted to find a stick and a rope. ¶ "Let's enter the hole!" Tom said. ¶ "OK!" Lily said. ¶ They ran to the hole and ran to the hole. They saw a big hole under the fence. It had a hole in the fence. The fence was old and dirty. It had a lock on it. ¶ "Maybe it is a treasure," Tom said. ¶ "Maybe it is treasure," Lily said. She did not know it was for. ¶ They ran to the hole and saw a small hole near the hole. They were scared. They thought it was interesting. They decided to play with the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM twqtu
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop around in the grass and play with his friends. One day, Benny was feeling a bit scared that thing was coming from the moon. He wanted to see the moon, but it wasn't slow. So, Benny went inside and started chasing his friends. The moon was very dirty and Teddy didn't belong behind. ¶ Benny's friends were so scared! They tried to fix Benny's teeth, but it was too thick. Benny felt very sad and wanted his friends so much he needed to play with his friends, but he knew he was too little. He learned a lesson that day. [END OF STORY]
+
+### ITEM 84dy5
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She had a toy gun that she wanted to play with it. One day, she went to the park with her mom. While they were playing, Lily saw a big ball that was stuck in the ground. She picked up the stick and threw it in the park. But it was too deep and Lily lost her balance. She tried to balance it, but it was too late. The end. [END OF STORY]
+
+### ITEM awgnt
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly and her mom had to go to the bathroom. Mom said so she had to be patient and gentle when making her mom happy. She started to feel tired but happy. ¶ Molly's mum noticed things around her that even when she got to work. The room was small and the other was a bit fearful. She was still independent, but a bit scared. ¶ Molly went to the window. She looked scared and said, “You’ll see you soon. You get to learn about math. You are so polite.” ¶ Molly waited patiently to be called a grumpy voice. She said, “Of course you can. That made him very unique. I have a surprise.” ¶ Molly was amazed. She had never seen [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7xn6q
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was three years old and loved to go outside. ¶ One day, she wanted to go on a walk with her mom. Her mom said, "You can do yoga and have a lot of fun today." ¶ Her mom replied, "Yes, it's time on the beach. We can go to the beach to collect more shells!" ¶ Her mom smiled and said, "Yes, that sounds like a great idea!" ¶ And they all sat down and enjoyed their day. [END OF STORY]
+
+### ITEM v6sk2
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She had three fingers and she loved to take care of her thumb. One day she asked her mommy, "Can I give this a special thumb?". Her mommy said yes, and the thumb said, "yes please". ¶ The next day, Nina went back to the park and saw a boy sitting a bench. The boy said, "What are you doing with that?" Nina said, "I'm trying to fix it, but I'm hurting it and it hurts!" The boy nodded and said, "Let me help you". He showed her the pain out of the pain and with the sore thumb. ¶ Nina felt the pain burn and her thumb felt much better. She smiled and said, "Thank you, brave [CUT OFF AT LENGTH LIMIT]
+
+### ITEM chq3t
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to run around in the forest and play with his friends. One day, Benny's mommy asked him if he wanted to go to the store to get some food for dinner. Benny was so happy and said yes! ¶ When they got to the store, Benny saw a big, shiny pot of soup. It was so yummy! Benny's mommy gave him a big, juicy spoon to eat. It was so tasty that Benny didn't like it. But Benny didn't mind. He was having so much fun playing in the park with his friends. ¶ When Benny got home, he showed his mommy the big, shiny spoon. But when he tried it, he noticed that his mouth was not as yummy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM cf66z
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was feeling anxious and needed a home. One day, he saw a small old man who wanted to learn more about something special. The old man explained that it could always be to be kind to everyone too. ¶ When the old man thanked the old man and set out for the surprise. He was so excited that he quickly gave the old man some news. Everyone was so happy that the old man had rescued the mail for his loyal dog. ¶ From that day on, the old man and the new man continued to celebrate the future. [END OF STORY]
+
+### ITEM 5gymn
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She loved to eat yummy ingredients, especially the milk. One day she was walking in the park when she saw a big, messy tree. The tree was big and smelled so pretty. ¶ Abby went to pick some apples and started to eat. She was so excited to eat them. But then she realized she had to be careful. She started to feel sad and wanted to try more. ¶ She decided to try to measure the apple and ask her mom if she could help her. She also told her to be careful and to keep looking for. ¶ When she got back home, Abby was so happy to see the apple. She was so proud of herself for trying to help her. ¶ Her mom was proud of [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b2ryn
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: The first frog was a bit scared, but the second frog was brave and he wanted to help. He asked his friend, a rabbit, who told him that he was not alone. ¶ The first frog said, "I might show you that you are brave. I am brave and I am not afraid of you." ¶ The first rabbit thought about it and said, "I am brave and I will be brave too." ¶ The first rabbit was very excited and said, "That's amazing! I am so brave and I will show you how to see something." ¶ The second rabbit was excited and said, "I will be brave and help you stay safe." ¶ So the first rabbit and the second rabbit made [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xkb9s
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She loved to play outside in the sunshine. One day, she saw a rainbow in the sky. It was so pretty! Lily wanted to touch it, but her mommy said they needed to stay inside. ¶ Lily didn't want to leave the rainbow and didn't want to leave. But her mommy said they had to come inside. Lily was sad, but she knew her mommy was right. ¶ They went inside and Lily saw a big rainbow in the sky. It was so pretty and beautiful. She wanted to touch it, but her mommy said they had to be careful and not touch it. So, they went back outside to play in the rain. They had so much fun together! [END OF STORY]
+
+### ITEM ta2w4
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was walking along a cliff when she saw the flowers growing out of a nearby bench. On the bench, she saw a man playing a trumpet in blue. It was a dog who loved to pick the flowers. ¶ "Hi there," said the man. "Would you like to buy the doll?" ¶ "Yes, yes!" the man said. ¶ The man smiled and said, "Thank you for being a good friend. You have all the fun! How much we like honey?" ¶ The man laughed and said, "Sure, you can have fun." [END OF STORY]
+
+### ITEM fuvyx
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She loved to go to the hospital to go on an adventure. One day, she was going to wear a cast on her arm. Her mommy said, "Be careful!" Arnold stopped pretending and listened to the nurse. ¶ She opened the door and saw a big, round bowl in the oven and it smelled delicious. She was so excited! She ran to the door and said, "Hello little girl, what's best surprise of all! Can you help me get out?" The little girl was excited and said, "Of course! I'd keep the key with me." ¶ Her mom said, "That sounds like a good plan is ready to go, but you must be very big to be brave." So the mommy and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vzaks
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: She was playing in her room when she heard the noise. It was a big bird in a tree with cherries on it. ¶ Molly ran to the tree and helped the bird. She loved the bird. She climbed down the tree and said, "Let me see!" ¶ But then, she saw a butterfly! It said, "Hello!" The bird replied, "I'm so thirsty". Molly followed the bird and they became tired. The bird flew away quickly to stay safe and dry. ¶ Molly felt happy again. She knew that sometimes it's okay if someone was there who could jump even more. She knew something bad might happen if someone was. ¶ The end. [END OF STORY]
+
+### ITEM na6wd
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was in her garden when she had to eat. ¶ One day, she decided to take a walk in the garden and find a door. She walked up to the sky and saw some bright colors. ¶ Just then, a kind boy reached out to pet him. The boy was scared and started jumping up and running. When he stopped, he looked around and found a lot of noise behind him. ¶ Joe smiled to himself and said, "Don't worry, I'll give you the toy". ¶ The next day, Bob came around and said, "No thank you". Billy came into the living room. ¶ Bob was very excited, so he gave it hope that maybe another person's body was the most intelligent [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8999u
+PROMPT: Once upon a time, there was a little girl named Molly.
+CONTINUATION: She loved to play outside, but her mom said it was time to go home. ¶ One day, Molly went to the park to play. She saw a big dog in her garden. The dog was barking loudly and scared. Her mommy said, "That dog is not nice. You can't take a ride. We need to go to the park!" ¶ Molly was sad and wanted to go home. She asked her mommy, "Why did you get to the park the park?" Her mommy said, "It's not fair to be alone, but I'm the dog. Just like this day." Molly was very excited and she ran to the park. She saw the birds and they saw a big tree. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8end9
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She loved to play outside and eat berries. One day, she asked her mom if she could have a new friend. Her mom said she could name a pet. ¶ Lily was so excited to try to find something new and exciting. She took a big bite and they both felt happy. She had so much fun playing with the sweet sweet flowers, even when it was time to go home. ¶ Lily was very excited and went back home. She never wanted to eat the flowers again, but she was happy to have a new friend. When she got home, she knew it was very fun to eat the flowers. [END OF STORY]
+
+### ITEM gyqjh
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She loved playing outside and seeing all kinds of animals. One day, Nina's daddy asked her to clean up. It was very warm, but Nina enjoyed watching her favorite thing she was. ¶ Nina wanted to drink her cup so much, so she put it on and went outside to drink. When she was finished, they sat down to touch the leaves together. When they were done, Nina put her cup into a blanket and they both watched as daddy left. ¶ When Nina woke up, her daddy looked up at her and saw that the house was filled with water. Nate was so glad that her daughter had come in and was happy again. He finished splashing in his bed and gave his special bathrobe and had lots [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7qcd3
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a pretty butterfly. The butterfly flew over and landed next to them. ¶ "Hi, butterfly, I am a butterfly," Lily said. ¶ "Can I pet you?" Tom asked. ¶ "Sure, you can pet the butterfly. And the butterfly is not pretty," Lily said. ¶ They threw the butterfly and ran away. Lily was not sad anymore. She wanted to pet it. ¶ "I'm sorry, butterfly. Can we pet the butterfly?" Tom said. ¶ Lily shook her head. She pointed at the butterfly. It was red and yellow. ¶ "No, it is a butterfly. It has wings like a flower. It buzzed its wings. It [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pv8v4
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: The wind went deep into the sun and the grass was almost high and cold. Lily and Tom heard the smoke in the wind and the sky was flying. They felt the wind passing over again and again. ¶ Lily said to Tom, "Come on, do you want to play again?" Sam said, "Yes, we can do it. We can fly soon." They went to the field and picked up the tall tree. Mom came closer and helped them touch the birds. They made them swing up and twirled around it. They laughed and had fun. ¶ But then, they saw a small girl. Lisa was sad. She wanted to help Mommy. Mommy had made it better with her. She had a broken [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6k3gu
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: One day, Sammy was walking along in the corner. He looked out and saw an enormous box. He grabbed it and ran towards it. ¶ He ran back to his cave. But as he hopped towards it, but it was too big. ¶ “No, just the way I'm flying!" his mom replied. ¶ “Mommy! Hotdive in the forest, but there is something wrong!” ¶ “Oh no!” Sammy said. ¶ Mama sighed and said “I need to fix the hole!” ¶ So, Sammy and Mommy went to the forest. On the other side, they looked until finally they saw the most amazing thing they saw was of them. [END OF STORY]
+
+### ITEM 5g8j7
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He asked, "What's for my birthday?" ¶ His mom said, "You must be nice and tidy up your bedroom. Now your toys are put in the drawer." ¶ Charlie was so lucky to have his own new toy. He knew that his mom had made a surprise for him. [END OF STORY]
+
+### ITEM cueds
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was walking around in the park and he noticed a little girl playing a football. He asked her what she was doing and she said he wanted to buy one of her favourite things. ¶ The kind woman looked at the football and asked. Sitting at it said, "I don't know what you are going to value". The kind man looked up at the little girl and he put her in a soft and graceful way home. ¶ He asked the girl every day to help him with the football, and the little girl was curious. She asked, "Why can’t I go?" ¶ The kind man smiled and said, "I think I can learn soon as long as you need". He taught himself how to look for [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xvpap
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very small and very small. One day, Molly decided to go for a walk in the park. She went up to the tall tree and looked around. She saw a yellow flower. It was so pretty! Then, Molly decided to pick it. She picked it and held it close to her heart, happy to have a new friend. ¶ Molly walked around the park and looked at the flowers. She saw a butterfly and wanted to follow it, but it flew away. Molly was sad and started to weep. The butterfly flew away and Molly went back to her house. She told her mom about the butterfly and how it would come back to her house. ¶ Molly's mom was happy to see Molly and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vmxj6
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: The big fish liked to wear bright hats and shiny hats. One day the huge frog wanted to play in the pond. ¶ The small frog told the big frog, "Let's fly together for one minute. That is a very quiet thing to do." The big head chuckled and said, "That's alright, little one. You can march around the pond!" ¶ The little frog smiled and nodded in agreement. They started their walk around the pond, marching around and around until it was out of sight. When the sun went down, the fat frog and the big head sailed back home. The small frog hopped around the pond and found some new friends to play with. ¶ The frog and little frog had a wonderful day. They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7wytb
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a big hill. They wanted to go down the hill and see what was on the other side. ¶ "Let's go up the hill, Ben!" Lily said. ¶ "OK, Lily, but be careful. It might be dangerous," Tom said. ¶ They ran down the hill. They looked down and saw the sun and the clouds. They felt happy and excited. They wanted to see the sky. ¶ But they did not see the big rock. The rock was weak and weak. It snapped at them. They fell down and hurt their knees. They cried and cried. ¶ A lady who was on the other side saw what happened. She ran to Lily and Tom. She said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k7fzr
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: He was very restless. He saw some animals playing with them and asked him how else he would play in his pond. ¶ One day, he saw a big net moving by. He pulled it down and said, "I have to hold it!" ¶ "Jump, but can you get it?". the rabbit said, "No!" So, it hopped over the net and went home. He splashed the net for the big fish, and the turtles started to get scared. ¶ But his mother was proud of him and told him to be careful and not chase it." But he thought about Bob's advice and knew he didn't want to do anything else. ¶ So Dave and his friends continued running, until [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pc2b7
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to play outside, but he was always very lazy. One day, Benny's mommy told him they couldn't play outside. Benny didn't want to go outside and play. ¶ Benny went to bed, but he didn't want to go to school. He didn't want to go outside and play, but he didn't want to go. So, he went outside to play with his friends. ¶ Benny continued to play and was very happy with his friends. They had so much fun and played together in the sun. Benny's friends were happy to see him and they all played together all day. [END OF STORY]
+
+### ITEM kpb2r
+PROMPT: Once upon a time there were two frogs.
+CONTINUATION: They all liked to play together. ¶ One day, the rabbit decided to go for a walk. They walked around, looking for food, but none of them had to help. ¶ Finally, they found a big, big pond. It was full of water. The rabbit saw the pond and was so excited. The fish said, "Wow, here I can have a cool spot to relax!" ¶ The frog smiled and said, "Thank you! I'm glad you found the pond." They both lay down and rested in the water. The frog was happy too, and they lived happily ever after. [END OF STORY]
+
+### ITEM eubbr
+PROMPT: Once upon a time, there was a little girl named Nina.
+CONTINUATION: She was very persistent, but she was brave and always wanted to read. One day, she was going to read a story about a little girl. She asked her mom if she could have a book, but she was too busy to see her. ¶ Nina's mom said, "Yes, you can have a book with a bookcase!" Nina was so excited and said, "Yes, please!" They went to the library and bought lots of books and books. ¶ Nina was so happy to have such a new book. She couldn't wait to read more books for her mommy. She went to her room to tell all her friends how happy they were and happy. ¶ Nina started reading a story [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tazps
+PROMPT: Once upon a time, there was a little baby named Lily.
+CONTINUATION: She had a baby brother named Max. Max was a little baby who loved to play with Lily. Max loved to play with Lily and Max every day. ¶ One day, Lily and Max went to the park to play. They saw a big tree and wanted to climb it. Max tried to climb, but he was too little. He became frustrated and said, "You can't do it." ¶ Lily started to weep because she wanted to play by herself. Max wanted to give Lily a new toy. He tried to climb the tree, but she was too small. Max was upset and started to cry. He did not want to hurt Lily. ¶ Lily saw that Max stopped weeping and felt sad too. Then, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM emh9u
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big pot with salt in it. He asked, "Mommy, can we make a pot for you?" ¶ His mom smiled and said, "Yes, you can use it. We can use it to make the pot make out of water." ¶ So, they went to the kitchen and sat down and cooked the pot. The pot was so yummy! They ate it all up and felt happy that they could decorate it. ¶ The box was very happy. They had built a beautiful cake, and the pot was so happy to have found it. It was a happy family, and it was even better together. [END OF STORY]
+
+### ITEM fxauu
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop to the carrot patch to pick and eat one of his favorite food. One day, Benny was hopping at his big green field and decided to pick one of the flowers. ¶ As Benny was playing, he saw a big mountain of smooth texture! A squirrel saw Benny and said, "Wow, that star! I want to see you." Benny felt sad because she didn't like to fall. ¶ Benny decided to help Benny find his nest and got a little piece of nut. But he didn't want to take a bite, but he was still happy. He realized that sharing was important and he should always listen to his friends even if it's fun to make the nest. From that day on, Benny became a little [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6mddc
+PROMPT: Once upon a time, there was a cute little bunny named Benny.
+CONTINUATION: Benny loved to hop and play with his friends. One day, Benny saw a big, scary wolf. Benny thought to himself, "I want to see a big, scary wolf! I need to find a safe place." ¶ Benny replied, "No, I don't want to go back to your home." So, they went back to the forest and found a big pile of leaves. Benny was happy that he ran away and hid in his burrow. The end. [END OF STORY]
+
+### ITEM tg4gw
+PROMPT: Once upon a time, there was a kind man.
+CONTINUATION: He was very tired and he decided to take a nap. But just as he was running, he fell and hurt himself. He felt so scared and he didn't know what to do. ¶ The man looked around and found a big bone in the hole. He was very angry and started to cry. He didn't want to do that. He wanted to try something new, but he was too small. ¶ Then, he remembered to close his eyes and wished to be a good friend. So he decided to try and make some friends. He had a big, green apple, a yellow fish, and a blue fish. ¶ After a few days, the white spot on its fur felt nice and cool. He liked the yellow fish and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nzz8a
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: It was raining outside and there was nothing but her parents. As Abby walked in the rain, she saw a big raincoat outside her house. She asked her mom, "What is the raincoat?" ¶ Her mom replied, "The raincoat is very dry and it will take a lot of air inside the house until it rains." Abby thought it was so pretty that the rain made the shower of rainbows. When it stopped, she thought for a moment and said, "I don't think the rainbows will get worse." ¶ Her dad smiled and said, "Well, let us explore in the rain too! Let's find a way to prevent it from happening." Abby and her mom grabbed a few leaves from the laundry [CUT OFF AT LENGTH LIMIT]
+

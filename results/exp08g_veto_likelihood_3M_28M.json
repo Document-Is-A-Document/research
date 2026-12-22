@@ -1,0 +1,93 @@
+{
+ "small": "3M",
+ "large": "28M",
+ "utf8_bytes": 1500161,
+ "temperatures": {
+  "1.0": {
+   "tokens": 360241,
+   "bits_per_byte_draft_model": 0.6171639977784366,
+   "bits_per_byte_critic": 0.4591092989300901,
+   "veto": {
+    "1.0": {
+     "acceptance": 0.5136918645373793,
+     "bits_per_byte": 0.501796413133902,
+     "bits_per_byte_minus_critic": 0.04268711420381193,
+     "tokens_per_critic_pass_long_drafts_independence": 2.056309420052594
+    },
+    "0.5": {
+     "acceptance": 0.5740301470672595,
+     "bits_per_byte": 0.5062001216623062,
+     "bits_per_byte_minus_critic": 0.047090822732216084,
+     "tokens_per_critic_pass_long_drafts_independence": 2.347583973643077
+    },
+    "0.3": {
+     "acceptance": 0.6173058999764693,
+     "bits_per_byte": 0.5091758925746619,
+     "bits_per_byte_minus_critic": 0.050066593644571736,
+     "tokens_per_critic_pass_long_drafts_independence": 2.613053088455017
+    },
+    "0.1": {
+     "acceptance": 0.6989437737493597,
+     "bits_per_byte": 0.5144888032436992,
+     "bits_per_byte_minus_critic": 0.055379504313609065,
+     "tokens_per_critic_pass_long_drafts_independence": 3.3216386601732775
+    },
+    "0.03": {
+     "acceptance": 0.7719949059555861,
+     "bits_per_byte": 0.5219666997232988,
+     "bits_per_byte_minus_critic": 0.06285740079320871,
+     "tokens_per_critic_pass_long_drafts_independence": 4.385866921925904
+    },
+    "0.01": {
+     "acceptance": 0.8254089313983692,
+     "bits_per_byte": 0.5301357166064139,
+     "bits_per_byte_minus_critic": 0.07102641767632378,
+     "tokens_per_critic_pass_long_drafts_independence": 5.727669851667656
+    }
+   }
+  },
+  "0.7": {
+   "tokens": 360241,
+   "bits_per_byte_draft_model": 0.687503626689227,
+   "bits_per_byte_critic": 0.522026073184653,
+   "veto": {
+    "1.0": {
+     "acceptance": 0.60303116979677,
+     "bits_per_byte": 0.6204645025713459,
+     "bits_per_byte_minus_critic": 0.0984384293866929,
+     "tokens_per_critic_pass_long_drafts_independence": 2.5190894697904755
+    },
+    "0.5": {
+     "acceptance": 0.6553452659498403,
+     "bits_per_byte": 0.631232269974562,
+     "bits_per_byte_minus_critic": 0.10920619678990899,
+     "tokens_per_critic_pass_long_drafts_independence": 2.9014544156949373
+    },
+    "0.3": {
+     "acceptance": 0.6907287283859599,
+     "bits_per_byte": 0.6379687316044906,
+     "bits_per_byte_minus_critic": 0.11594265841983754,
+     "tokens_per_critic_pass_long_drafts_independence": 3.2334073410089172
+    },
+    "0.1": {
+     "acceptance": 0.75957397924654,
+     "bits_per_byte": 0.6484672322221737,
+     "bits_per_byte_minus_critic": 0.12644115903752073,
+     "tokens_per_critic_pass_long_drafts_independence": 4.159283578649874
+    },
+    "0.03": {
+     "acceptance": 0.8191418075819359,
+     "bits_per_byte": 0.6536192840605721,
+     "bits_per_byte_minus_critic": 0.13159321087591908,
+     "tokens_per_critic_pass_long_drafts_independence": 5.5291938210266
+    },
+    "0.01": {
+     "acceptance": 0.8615843885826632,
+     "bits_per_byte": 0.6562715101828404,
+     "bits_per_byte_minus_critic": 0.1342454369981873,
+     "tokens_per_critic_pass_long_drafts_independence": 7.224618594393234
+    }
+   }
+  }
+ }
+}

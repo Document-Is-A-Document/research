@@ -1,0 +1,93 @@
+{
+ "small": "1M",
+ "large": "28M",
+ "utf8_bytes": 1500161,
+ "temperatures": {
+  "1.0": {
+   "tokens": 360241,
+   "bits_per_byte_draft_model": 0.7729109868784825,
+   "bits_per_byte_critic": 0.4591092989300901,
+   "veto": {
+    "1.0": {
+     "acceptance": 0.41251597828940356,
+     "bits_per_byte": 0.48906185555153575,
+     "bits_per_byte_minus_critic": 0.029952556621445664,
+     "tokens_per_critic_pass_long_drafts_independence": 1.7021739537498692
+    },
+    "0.5": {
+     "acceptance": 0.4611771611096925,
+     "bits_per_byte": 0.49311923331755747,
+     "bits_per_byte_minus_critic": 0.034009934387467376,
+     "tokens_per_critic_pass_long_drafts_independence": 1.855897574905094
+    },
+    "0.3": {
+     "acceptance": 0.49794840559875775,
+     "bits_per_byte": 0.4963837508065144,
+     "bits_per_byte_minus_critic": 0.037274451876424336,
+     "tokens_per_critic_pass_long_drafts_independence": 1.9918271571124517
+    },
+    "0.1": {
+     "acceptance": 0.5699340018891212,
+     "bits_per_byte": 0.5033464963465869,
+     "bits_per_byte_minus_critic": 0.04423719741649678,
+     "tokens_per_critic_pass_long_drafts_independence": 2.3252245106393694
+    },
+    "0.03": {
+     "acceptance": 0.6411348570291567,
+     "bits_per_byte": 0.5148116977883374,
+     "bits_per_byte_minus_critic": 0.05570239885824729,
+     "tokens_per_critic_pass_long_drafts_independence": 2.786562082128013
+    },
+    "0.01": {
+     "acceptance": 0.6992797015181836,
+     "bits_per_byte": 0.5282113663697332,
+     "bits_per_byte_minus_critic": 0.06910206743964305,
+     "tokens_per_critic_pass_long_drafts_independence": 3.325349186764215
+    }
+   }
+  },
+  "0.7": {
+   "tokens": 360241,
+   "bits_per_byte_draft_model": 0.8542934819166333,
+   "bits_per_byte_critic": 0.522026073184653,
+   "veto": {
+    "1.0": {
+     "acceptance": 0.503166063615506,
+     "bits_per_byte": 0.5964240910702053,
+     "bits_per_byte_minus_critic": 0.07439801788555231,
+     "tokens_per_critic_pass_long_drafts_independence": 2.012744957152266
+    },
+    "0.5": {
+     "acceptance": 0.5472140892387766,
+     "bits_per_byte": 0.6059205292677656,
+     "bits_per_byte_minus_critic": 0.08389445608311255,
+     "tokens_per_critic_pass_long_drafts_independence": 2.2085492861710305
+    },
+    "0.3": {
+     "acceptance": 0.5782242149383467,
+     "bits_per_byte": 0.6122511507193661,
+     "bits_per_byte_minus_critic": 0.09022507753471304,
+     "tokens_per_critic_pass_long_drafts_independence": 2.3709279560793766
+    },
+    "0.1": {
+     "acceptance": 0.6415541051340742,
+     "bits_per_byte": 0.6235792244197125,
+     "bits_per_byte_minus_critic": 0.10155315123505944,
+     "tokens_per_critic_pass_long_drafts_independence": 2.789821321217929
+    },
+    "0.03": {
+     "acceptance": 0.7014824055765422,
+     "bits_per_byte": 0.6328511888895116,
+     "bits_per_byte_minus_critic": 0.1108251157048586,
+     "tokens_per_critic_pass_long_drafts_independence": 3.3498863004418573
+    },
+    "0.01": {
+     "acceptance": 0.7487228919498249,
+     "bits_per_byte": 0.6414845940924746,
+     "bits_per_byte_minus_critic": 0.11945852090782161,
+     "tokens_per_critic_pass_long_drafts_independence": 3.979670124985359
+    }
+   }
+  }
+ }
+}

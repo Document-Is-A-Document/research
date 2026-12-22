@@ -1,0 +1,1950 @@
+{
+ "stories": 1888,
+ "utf8_bytes": 1500161,
+ "tokens_scored": 360241,
+ "models": {
+  "1M": {
+   "bits_per_byte": 0.7729109897499463,
+   "bits_per_token": 3.218653410617529,
+   "top1_acc": 0.49785560222184594,
+   "mean_entropy_bits": 3.1321170330047607
+  },
+  "3M": {
+   "bits_per_byte": 0.6171640001415898,
+   "bits_per_token": 2.5700721561854634,
+   "top1_acc": 0.5691439897179943,
+   "mean_entropy_bits": 2.4409983158111572
+  },
+  "8M": {
+   "bits_per_byte": 0.5159005984796706,
+   "bits_per_token": 2.1483783292736285,
+   "top1_acc": 0.6198072956715088,
+   "mean_entropy_bits": 2.0056204795837402
+  },
+  "28M": {
+   "bits_per_byte": 0.4591092993521961,
+   "bits_per_token": 1.911880839841911,
+   "top1_acc": 0.6502868912755627,
+   "mean_entropy_bits": 1.6657555103302002
+  },
+  "33M": {
+   "bits_per_byte": 0.4683008776599517,
+   "bits_per_token": 1.950157569325065,
+   "top1_acc": 0.6459564569274457,
+   "mean_entropy_bits": 1.6396528482437134
+  }
+ },
+ "pairs": {
+  "1M->28M": {
+   "bits_per_byte_small": 0.7729109897499463,
+   "bits_per_byte_large": 0.4591092993521961,
+   "gap_bits_per_byte": 0.3138016903977502,
+   "share_tokens_large_better": 0.8065433973367829,
+   "share_tokens_holding_half_of_net_gap": 0.09422858586335259,
+   "share_tokens_holding_80pct_of_net_gap": 0.21067007919698202,
+   "share_tokens_holding_all_of_net_gap": 0.3480808680855316,
+   "oracle_best_mix_bits_per_byte": 0.4082099781638558,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.7429583832415119,
+      "share_of_gap_closed": 0.09545074939038392
+     },
+     "0.02": {
+      "bits_per_byte": 0.7212137801988387,
+      "share_of_gap_closed": 0.16474484087571462
+     },
+     "0.05": {
+      "bits_per_byte": 0.6708277669289809,
+      "share_of_gap_closed": 0.32531125849441017
+     },
+     "0.1": {
+      "bits_per_byte": 0.6099223466423712,
+      "share_of_gap_closed": 0.5194001437690907
+     },
+     "0.2": {
+      "bits_per_byte": 0.5285256835793766,
+      "share_of_gap_closed": 0.7787890048036591
+     },
+     "0.3": {
+      "bits_per_byte": 0.4768929304272249,
+      "share_of_gap_closed": 0.9433284407981115
+     },
+     "0.5": {
+      "bits_per_byte": 0.4239287427825029,
+      "share_of_gap_closed": 1.1121107936834282
+     },
+     "0.7": {
+      "bits_per_byte": 0.40904845903211406,
+      "share_of_gap_closed": 1.1595301805309874
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.764755644429487,
+      "share_of_gap_closed": 0.02598885082525289
+     },
+     "0.02": {
+      "bits_per_byte": 0.757224544561895,
+      "share_of_gap_closed": 0.04998840244668032
+     },
+     "0.05": {
+      "bits_per_byte": 0.7362734414268812,
+      "share_of_gap_closed": 0.11675382715952314
+     },
+     "0.1": {
+      "bits_per_byte": 0.7052503793186433,
+      "share_of_gap_closed": 0.21561582522242567
+     },
+     "0.2": {
+      "bits_per_byte": 0.6502473744724122,
+      "share_of_gap_closed": 0.390895329856431
+     },
+     "0.3": {
+      "bits_per_byte": 0.6050061253498557,
+      "share_of_gap_closed": 0.5350667938954305
+     },
+     "0.5": {
+      "bits_per_byte": 0.5326399254446914,
+      "share_of_gap_closed": 0.7656780433550446
+     },
+     "0.7": {
+      "bits_per_byte": 0.4841245120976458,
+      "share_of_gap_closed": 0.9202833715977043
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.7651322901066021,
+      "share_of_gap_closed": 0.024788584259965368
+     },
+     "0.02": {
+      "bits_per_byte": 0.7580759356189657,
+      "share_of_gap_closed": 0.04727525244423266
+     },
+     "0.05": {
+      "bits_per_byte": 0.7384229615590739,
+      "share_of_gap_closed": 0.10990389550533666
+     },
+     "0.1": {
+      "bits_per_byte": 0.7080725068863596,
+      "share_of_gap_closed": 0.20662247797774022
+     },
+     "0.2": {
+      "bits_per_byte": 0.6556771983839172,
+      "share_of_gap_closed": 0.373591968919711
+     },
+     "0.3": {
+      "bits_per_byte": 0.6116451117242024,
+      "share_of_gap_closed": 0.51391016352186
+     },
+     "0.5": {
+      "bits_per_byte": 0.5399208194189347,
+      "share_of_gap_closed": 0.7424758293548124
+     },
+     "0.7": {
+      "bits_per_byte": 0.48758757023019217,
+      "share_of_gap_closed": 0.9092475542693884
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.7696939096323716,
+      "share_of_gap_closed": 0.01025195279699427
+     },
+     "0.02": {
+      "bits_per_byte": 0.7666260240437651,
+      "share_of_gap_closed": 0.020028463512146214
+     },
+     "0.05": {
+      "bits_per_byte": 0.7569103147778382,
+      "share_of_gap_closed": 0.05098976666386648
+     },
+     "0.1": {
+      "bits_per_byte": 0.741101225126678,
+      "share_of_gap_closed": 0.10136900340768973
+     },
+     "0.2": {
+      "bits_per_byte": 0.7097641608448378,
+      "share_of_gap_closed": 0.20123164035562932
+     },
+     "0.3": {
+      "bits_per_byte": 0.6781997895407825,
+      "share_of_gap_closed": 0.30181864249716234
+     },
+     "0.5": {
+      "bits_per_byte": 0.6154631042557677,
+      "share_of_gap_closed": 0.501743267522269
+     },
+     "0.7": {
+      "bits_per_byte": 0.5522570565805308,
+      "share_of_gap_closed": 0.7031636218712908
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.7949816928112013,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.7287732379157287,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 0.5871513792155807,
+   "greedy_agreement_top1": 0.600514655466757,
+   "large_choice_in_small_top2": 0.7348719329559934,
+   "large_choice_in_small_top4": 0.830999247725828,
+   "large_choice_in_small_top8": 0.89413475978581,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.2942779972296324,
+     "agreement": 0.2825178519210271,
+     "gap_bits_per_token": 2.248233508157073,
+     "share_of_net_gap": 0.5062898234023434
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.253186061553238,
+     "agreement": 0.5192746250328919,
+     "gap_bits_per_token": 1.4371354045073608,
+     "share_of_net_gap": 0.278443748455764
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.1772896477635805,
+     "agreement": 0.7243177227676265,
+     "gap_bits_per_token": 1.0214673544838238,
+     "share_of_net_gap": 0.13858232987775876
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.1477011223042352,
+     "agreement": 0.8922718388212298,
+     "gap_bits_per_token": 0.6216356058025639,
+     "share_of_net_gap": 0.0702618639958256
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.0957025990933847,
+     "agreement": 0.981001276250145,
+     "gap_bits_per_token": 0.15308965298177923,
+     "share_of_net_gap": 0.011211650758758006
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.031842572055929226,
+     "agreement": 0.9991282364222823,
+     "gap_bits_per_token": -0.1965506457439172,
+     "share_of_net_gap": -0.004789416490449708
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 1.9270716872529248,
+    "4": 2.2463536762550897,
+    "8": 2.422407068696541,
+    "16": 2.468638428803443,
+    "32": 2.4770748813862338
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 3.647123737015814,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 5.393959811936633,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.2675988248164036,
+     "bits_per_token_large": 1.0612797601043382,
+     "gap_bits_per_token": 0.2063190647120657,
+     "share_of_net_gap": 0.005792235896963985
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.8054199945669485,
+     "bits_per_token_large": 1.9306417397726638,
+     "gap_bits_per_token": 0.8747782547942847,
+     "share_of_net_gap": 0.08420115734888714
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 3.266909207087393,
+     "bits_per_token_large": 1.9995395825506723,
+     "gap_bits_per_token": 1.2673696245367203,
+     "share_of_net_gap": 0.3244202865550012
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 3.3449066845775697,
+     "bits_per_token_large": 1.8641962764130222,
+     "gap_bits_per_token": 1.4807104081645477,
+     "share_of_net_gap": 0.44693730585378755
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 3.7492281206868956,
+     "bits_per_token_large": 2.0807009095349764,
+     "gap_bits_per_token": 1.668527211151919,
+     "share_of_net_gap": 0.1386490143453602
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 3.054674421170308,
+     "bits_per_token_large": 1.9271373965088983,
+     "gap_bits_per_token": 1.12753702466141,
+     "share_of_net_gap": 0.06573324506493157,
+     "greedy_agreement": 0.6183136569013263
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 3.615421756031158,
+     "bits_per_token_large": 2.0538028117713667,
+     "gap_bits_per_token": 1.5616189442597908,
+     "share_of_net_gap": 0.8458794506967713,
+     "greedy_agreement": 0.5488995733199473
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 3.015596893695538,
+     "bits_per_token_large": 2.3311808744437363,
+     "gap_bits_per_token": 0.6844160192518016,
+     "share_of_net_gap": 0.03615641301845522,
+     "greedy_agreement": 0.7387108448268929
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.487833136550928,
+     "bits_per_token_large": 1.0233505208167206,
+     "gap_bits_per_token": 0.4644826157342072,
+     "share_of_net_gap": 0.05223089121984194,
+     "greedy_agreement": 0.7749924437056067
+    }
+   }
+  },
+  "3M->28M": {
+   "bits_per_byte_small": 0.6171640001415898,
+   "bits_per_byte_large": 0.4591092993521961,
+   "gap_bits_per_byte": 0.15805470078939368,
+   "share_tokens_large_better": 0.73400584608637,
+   "share_tokens_holding_half_of_net_gap": 0.05798340555350446,
+   "share_tokens_holding_80pct_of_net_gap": 0.12690115783600422,
+   "share_tokens_holding_all_of_net_gap": 0.19848101687481437,
+   "oracle_best_mix_bits_per_byte": 0.4053423468902672,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.5947266046308177,
+      "share_of_gap_closed": 0.14195968483512345
+     },
+     "0.02": {
+      "bits_per_byte": 0.5793931318179028,
+      "share_of_gap_closed": 0.2389733942428982
+     },
+     "0.05": {
+      "bits_per_byte": 0.5454424661309171,
+      "share_of_gap_closed": 0.45377665866604633
+     },
+     "0.1": {
+      "bits_per_byte": 0.5066017310486176,
+      "share_of_gap_closed": 0.6995190180410725
+     },
+     "0.2": {
+      "bits_per_byte": 0.45856890676862505,
+      "share_of_gap_closed": 1.0034190225337942
+     },
+     "0.3": {
+      "bits_per_byte": 0.4314645452234181,
+      "share_of_gap_closed": 1.1749062444249248
+     },
+     "0.5": {
+      "bits_per_byte": 0.4088702666193384,
+      "share_of_gap_closed": 1.3178585165891443
+     },
+     "0.7": {
+      "bits_per_byte": 0.40535212666425835,
+      "share_of_gap_closed": 1.3401175189314276
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.6127395654471238,
+      "share_of_gap_closed": 0.027993059822760343
+     },
+     "0.02": {
+      "bits_per_byte": 0.6086623802990516,
+      "share_of_gap_closed": 0.053789098331637517
+     },
+     "0.05": {
+      "bits_per_byte": 0.5975595178857794,
+      "share_of_gap_closed": 0.12403605940156875
+     },
+     "0.1": {
+      "bits_per_byte": 0.5812740091514735,
+      "share_of_gap_closed": 0.22707322724895948
+     },
+     "0.2": {
+      "bits_per_byte": 0.5526703960873297,
+      "share_of_gap_closed": 0.40804609880092824
+     },
+     "0.3": {
+      "bits_per_byte": 0.5295515390504313,
+      "share_of_gap_closed": 0.5543173385769857
+     },
+     "0.5": {
+      "bits_per_byte": 0.49517589983212845,
+      "share_of_gap_closed": 0.7718093780203935
+     },
+     "0.7": {
+      "bits_per_byte": 0.47226708343693824,
+      "share_of_gap_closed": 0.9167517067254156
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.6129604608662472,
+      "share_of_gap_closed": 0.026595471405458385
+     },
+     "0.02": {
+      "bits_per_byte": 0.6090196204141406,
+      "share_of_gap_closed": 0.05152886745394235
+     },
+     "0.05": {
+      "bits_per_byte": 0.598240331082228,
+      "share_of_gap_closed": 0.11972860639290615
+     },
+     "0.1": {
+      "bits_per_byte": 0.582701502718772,
+      "share_of_gap_closed": 0.21804158465833154
+     },
+     "0.2": {
+      "bits_per_byte": 0.5558046577798366,
+      "share_of_gap_closed": 0.38821586485753373
+     },
+     "0.3": {
+      "bits_per_byte": 0.5335890095105956,
+      "share_of_gap_closed": 0.5287725718601499
+     },
+     "0.5": {
+      "bits_per_byte": 0.49925335598698267,
+      "share_of_gap_closed": 0.7460116248723404
+     },
+     "0.7": {
+      "bits_per_byte": 0.4729336721791904,
+      "share_of_gap_closed": 0.9125342507502189
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.6156664388483616,
+      "share_of_gap_closed": 0.009474955732089486
+     },
+     "0.02": {
+      "bits_per_byte": 0.6141143426683358,
+      "share_of_gap_closed": 0.01929494952078461
+     },
+     "0.05": {
+      "bits_per_byte": 0.6091312070379109,
+      "share_of_gap_closed": 0.05082286742222537
+     },
+     "0.1": {
+      "bits_per_byte": 0.6010871696465779,
+      "share_of_gap_closed": 0.1017168765921996
+     },
+     "0.2": {
+      "bits_per_byte": 0.585140201114874,
+      "share_of_gap_closed": 0.20261212647757426
+     },
+     "0.3": {
+      "bits_per_byte": 0.5689753412170337,
+      "share_of_gap_closed": 0.30488595836682497
+     },
+     "0.5": {
+      "bits_per_byte": 0.5375693632674533,
+      "share_of_gap_closed": 0.503589178155451
+     },
+     "0.7": {
+      "bits_per_byte": 0.5059780451453766,
+      "share_of_gap_closed": 0.7034650310361059
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.7357824345368795,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.6289345188360015,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 0.4106667480936373,
+   "greedy_agreement_top1": 0.7025907656263446,
+   "large_choice_in_small_top2": 0.8334698160398177,
+   "large_choice_in_small_top4": 0.9130443231059208,
+   "large_choice_in_small_top8": 0.9547802720956249,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.19231292384820162,
+     "agreement": 0.337129577505449,
+     "gap_bits_per_token": 1.2861009430182966,
+     "share_of_net_gap": 0.3757780246779776
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.23652499299080337,
+     "agreement": 0.556240170879985,
+     "gap_bits_per_token": 0.8379571878371777,
+     "share_of_net_gap": 0.3011249359545327
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.19435322464683366,
+     "agreement": 0.7550775559173879,
+     "gap_bits_per_token": 0.6051617035305326,
+     "share_of_net_gap": 0.1786944397372439
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.18461807512193226,
+     "agreement": 0.9165802096019968,
+     "gap_bits_per_token": 0.38541645470018393,
+     "share_of_net_gap": 0.10810662830125684
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.12872216099777647,
+     "agreement": 0.9854434883871385,
+     "gap_bits_per_token": 0.158943915885516,
+     "share_of_net_gap": 0.031084585624574324
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.0634686223944526,
+     "agreement": 0.9985129461161651,
+     "gap_bits_per_token": 0.054043851707461066,
+     "share_of_net_gap": 0.005211385704414635
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.163245820522675,
+    "4": 2.7128215555153923,
+    "8": 3.1254641679680724,
+    "16": 3.284952217683105,
+    "32": 3.3121040775984922
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 5.4728742232958085,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 8.490642971622513,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.1429134498925482,
+     "bits_per_token_large": 1.0612797601043382,
+     "gap_bits_per_token": 0.08163368978821009,
+     "share_of_net_gap": 0.004550133814335599
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.345494834879342,
+     "bits_per_token_large": 1.9306417397726638,
+     "gap_bits_per_token": 0.41485309510667834,
+     "share_of_net_gap": 0.07927975118776656
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 2.6254310678002155,
+     "bits_per_token_large": 1.9995395825506723,
+     "gap_bits_per_token": 0.6258914852495427,
+     "share_of_net_gap": 0.3180911708237699
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 2.6065629502756296,
+     "bits_per_token_large": 1.8641962764130222,
+     "gap_bits_per_token": 0.7423666738626074,
+     "share_of_net_gap": 0.4448799228885042
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 3.0092922647088503,
+     "bits_per_token_large": 2.0807009095349764,
+     "gap_bits_per_token": 0.9285913551738735,
+     "share_of_net_gap": 0.15319902128562377
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 2.4653947241615155,
+     "bits_per_token_large": 1.9271373965088983,
+     "gap_bits_per_token": 0.5382573276526175,
+     "share_of_net_gap": 0.06230057769267285,
+     "greedy_agreement": 0.7108657630083078
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 2.8357743519185363,
+     "bits_per_token_large": 2.0538028117713667,
+     "gap_bits_per_token": 0.7819715401471692,
+     "share_of_net_gap": 0.8409539498107514,
+     "greedy_agreement": 0.664060048942712
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 2.7441200204093836,
+     "bits_per_token_large": 2.3311808744437363,
+     "gap_bits_per_token": 0.4129391459656468,
+     "share_of_net_gap": 0.043311087620742546,
+     "greedy_agreement": 0.8193735172302867
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.2626903520202972,
+     "bits_per_token_large": 1.0233505208167206,
+     "gap_bits_per_token": 0.23933983120357646,
+     "share_of_net_gap": 0.05343438487583314,
+     "greedy_agreement": 0.8290388393531812
+    }
+   }
+  },
+  "8M->28M": {
+   "bits_per_byte_small": 0.5159005984796706,
+   "bits_per_byte_large": 0.4591092993521961,
+   "gap_bits_per_byte": 0.05679129912747448,
+   "share_tokens_large_better": 0.6488600686762472,
+   "share_tokens_holding_half_of_net_gap": 0.02352036553307369,
+   "share_tokens_holding_80pct_of_net_gap": 0.04793735304976391,
+   "share_tokens_holding_all_of_net_gap": 0.06930082916714089,
+   "oracle_best_mix_bits_per_byte": 0.3999944395036059,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.5005189067213001,
+      "share_of_gap_closed": 0.27084592172904254
+     },
+     "0.02": {
+      "bits_per_byte": 0.4905363980907254,
+      "share_of_gap_closed": 0.4466212391446169
+     },
+     "0.05": {
+      "bits_per_byte": 0.46925495953174245,
+      "share_of_gap_closed": 0.8213518560867353
+     },
+     "0.1": {
+      "bits_per_byte": 0.4462520378034236,
+      "share_of_gap_closed": 1.2263949186989533
+     },
+     "0.2": {
+      "bits_per_byte": 0.4203702604091415,
+      "share_of_gap_closed": 1.6821298251357213
+     },
+     "0.3": {
+      "bits_per_byte": 0.40786127563001884,
+      "share_of_gap_closed": 1.9023921711518754
+     },
+     "0.5": {
+      "bits_per_byte": 0.40034864954058985,
+      "share_of_gap_closed": 2.0346769789455132
+     },
+     "0.7": {
+      "bits_per_byte": 0.4000900605636305,
+      "share_of_gap_closed": 2.0392302992768374
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.5144901245339006,
+      "share_of_gap_closed": 0.024836092278924096
+     },
+     "0.02": {
+      "bits_per_byte": 0.5129816878614791,
+      "share_of_gap_closed": 0.05139714468654256
+     },
+     "0.05": {
+      "bits_per_byte": 0.5089829448933957,
+      "share_of_gap_closed": 0.12180833494841338
+     },
+     "0.1": {
+      "bits_per_byte": 0.5025849257570705,
+      "share_of_gap_closed": 0.234466774438662
+     },
+     "0.2": {
+      "bits_per_byte": 0.4919720676341755,
+      "share_of_gap_closed": 0.42134149443887126
+     },
+     "0.3": {
+      "bits_per_byte": 0.4834824043862369,
+      "share_of_gap_closed": 0.5708302960400221
+     },
+     "0.5": {
+      "bits_per_byte": 0.4710949287704554,
+      "share_of_gap_closed": 0.7889530684734615
+     },
+     "0.7": {
+      "bits_per_byte": 0.4631042733790067,
+      "share_of_gap_closed": 0.9296551745040486
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.5143849454283363,
+      "share_of_gap_closed": 0.026688120797028286
+     },
+     "0.02": {
+      "bits_per_byte": 0.5130840260913523,
+      "share_of_gap_closed": 0.049595139248290496
+     },
+     "0.05": {
+      "bits_per_byte": 0.5090688596957588,
+      "share_of_gap_closed": 0.12029551865994786
+     },
+     "0.1": {
+      "bits_per_byte": 0.5031683429596138,
+      "share_of_gap_closed": 0.2241937711528282
+     },
+     "0.2": {
+      "bits_per_byte": 0.4933807065485694,
+      "share_of_gap_closed": 0.3965377140000406
+     },
+     "0.3": {
+      "bits_per_byte": 0.48500967480470836,
+      "share_of_gap_closed": 0.543937612795652
+     },
+     "0.5": {
+      "bits_per_byte": 0.47264112002110636,
+      "share_of_gap_closed": 0.7617272209509316
+     },
+     "0.7": {
+      "bits_per_byte": 0.4634381877327757,
+      "share_of_gap_closed": 0.9237754999958214
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.5153153009146213,
+      "share_of_gap_closed": 0.010306113331473389
+     },
+     "0.02": {
+      "bits_per_byte": 0.5148142344817902,
+      "share_of_gap_closed": 0.019129056995895417
+     },
+     "0.05": {
+      "bits_per_byte": 0.5129021083785631,
+      "share_of_gap_closed": 0.052798406572405206
+     },
+     "0.1": {
+      "bits_per_byte": 0.5099609243434442,
+      "share_of_gap_closed": 0.1045877489594695
+     },
+     "0.2": {
+      "bits_per_byte": 0.504269654365391,
+      "share_of_gap_closed": 0.2048015152492416
+     },
+     "0.3": {
+      "bits_per_byte": 0.4984907474126595,
+      "share_of_gap_closed": 0.30655842240785397
+     },
+     "0.5": {
+      "bits_per_byte": 0.48695533226197,
+      "share_of_gap_closed": 0.5096778320342646
+     },
+     "0.7": {
+      "bits_per_byte": 0.4753622570184157,
+      "share_of_gap_closed": 0.7138125396684798
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.5356969362176988,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.36248233821247444,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 0.049036617153516676,
+   "greedy_agreement_top1": 0.7809244366965448,
+   "large_choice_in_small_top2": 0.8996366321434818,
+   "large_choice_in_small_top4": 0.9590635158130252,
+   "large_choice_in_small_top8": 0.9832917408068488,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.13468483598479908,
+     "agreement": 0.40555246398318184,
+     "gap_bits_per_token": 0.5088979425978222,
+     "share_of_net_gap": 0.2898163363022881
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.21430375776216476,
+     "agreement": 0.6052900869159726,
+     "gap_bits_per_token": 0.3460869718322384,
+     "share_of_net_gap": 0.31360898906113444
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.19781479620587328,
+     "agreement": 0.7961577861663462,
+     "gap_bits_per_token": 0.2461851202873909,
+     "share_of_net_gap": 0.20591787048390328
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.19919720409392602,
+     "agreement": 0.9378335818503603,
+     "gap_bits_per_token": 0.16170259049093502,
+     "share_of_net_gap": 0.13619892540059866
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.16092282666326155,
+     "agreement": 0.9895637473909369,
+     "gap_bits_per_token": 0.06144264264231143,
+     "share_of_net_gap": 0.041808155153867634
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.09307657928997533,
+     "agreement": 0.9995824634655532,
+     "gap_bits_per_token": 0.03214157520401644,
+     "share_of_net_gap": 0.012649723598208002
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.3638171104607673,
+    "4": 3.1652842456726122,
+    "8": 3.9380069524913095,
+    "16": 4.359740526933643,
+    "32": 4.4627363048487405
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 7.8485587921305475,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 11.679072783271195,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.0908250878643915,
+     "bits_per_token_large": 1.0612797601043382,
+     "gap_bits_per_token": 0.0295453277600534,
+     "share_of_net_gap": 0.004583203784308275
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.0774226187340745,
+     "bits_per_token_large": 1.9306417397726638,
+     "gap_bits_per_token": 0.14678087896141095,
+     "share_of_net_gap": 0.07806620027177437
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 2.2450526698969075,
+     "bits_per_token_large": 1.9995395825506723,
+     "gap_bits_per_token": 0.2455130873462357,
+     "share_of_net_gap": 0.347258457971303
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 2.1240239841893147,
+     "bits_per_token_large": 1.8641962764130222,
+     "gap_bits_per_token": 0.2598277077762922,
+     "share_of_net_gap": 0.43334662127679335
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 2.378522465682084,
+     "bits_per_token_large": 2.0807009095349764,
+     "gap_bits_per_token": 0.2978215561471077,
+     "share_of_net_gap": 0.13674551669582094
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 2.1400844687871716,
+     "bits_per_token_large": 1.9271373965088983,
+     "gap_bits_per_token": 0.2129470722782737,
+     "share_of_net_gap": 0.06859609764032168,
+     "greedy_agreement": 0.7883690424136424
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 2.3386849838980184,
+     "bits_per_token_large": 2.0538028117713667,
+     "gap_bits_per_token": 0.2848821721266514,
+     "share_of_net_gap": 0.8526526634327759,
+     "greedy_agreement": 0.7542236619188053
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 2.4773359454088952,
+     "bits_per_token_large": 2.3311808744437363,
+     "gap_bits_per_token": 0.146155070965159,
+     "share_of_net_gap": 0.04266311248146242,
+     "greedy_agreement": 0.8617958100446339
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.0814313607746828,
+     "bits_per_token_large": 1.0233505208167206,
+     "gap_bits_per_token": 0.05808083995796197,
+     "share_of_net_gap": 0.03608812644544008,
+     "greedy_agreement": 0.8676892851745504
+    }
+   }
+  },
+  "8M->33M": {
+   "bits_per_byte_small": 0.5159005984796706,
+   "bits_per_byte_large": 0.4683008776599517,
+   "gap_bits_per_byte": 0.04759972081971889,
+   "share_tokens_large_better": 0.6431305709233541,
+   "share_tokens_holding_half_of_net_gap": 0.01843765701294411,
+   "share_tokens_holding_80pct_of_net_gap": 0.03673374213373825,
+   "share_tokens_holding_all_of_net_gap": 0.052159526539177936,
+   "oracle_best_mix_bits_per_byte": 0.40224057899581267,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.5006289080214529,
+      "share_of_gap_closed": 0.32083571489963825
+     },
+     "0.02": {
+      "bits_per_byte": 0.4906948489132615,
+      "share_of_gap_closed": 0.5295356597126777
+     },
+     "0.05": {
+      "bits_per_byte": 0.46952864926286875,
+      "share_of_gap_closed": 0.974206327647023
+     },
+     "0.1": {
+      "bits_per_byte": 0.4467777060425322,
+      "share_of_gap_closed": 1.4521701229916306
+     },
+     "0.2": {
+      "bits_per_byte": 0.42159425320784216,
+      "share_of_gap_closed": 1.98123736122336
+     },
+     "0.3": {
+      "bits_per_byte": 0.40958055729356707,
+      "share_of_gap_closed": 2.2336274111519345
+     },
+     "0.5": {
+      "bits_per_byte": 0.4025558292480285,
+      "share_of_gap_closed": 2.3812065970077567
+     },
+     "0.7": {
+      "bits_per_byte": 0.4023593815696747,
+      "share_of_gap_closed": 2.3853336732798605
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.514910131014218,
+      "share_of_gap_closed": 0.020808262073720985
+     },
+     "0.02": {
+      "bits_per_byte": 0.5137925128668397,
+      "share_of_gap_closed": 0.04428777262823065
+     },
+     "0.05": {
+      "bits_per_byte": 0.5105055035849926,
+      "share_of_gap_closed": 0.1133429944917466
+     },
+     "0.1": {
+      "bits_per_byte": 0.5049896767378577,
+      "share_of_gap_closed": 0.22922238941563217
+     },
+     "0.2": {
+      "bits_per_byte": 0.495948631026191,
+      "share_of_gap_closed": 0.4191614385522655
+     },
+     "0.3": {
+      "bits_per_byte": 0.4888882539628808,
+      "share_of_gap_closed": 0.567489557745463
+     },
+     "0.5": {
+      "bits_per_byte": 0.4785322023088478,
+      "share_of_gap_closed": 0.7850549441740086
+     },
+     "0.7": {
+      "bits_per_byte": 0.47198419401499736,
+      "share_of_gap_closed": 0.9226189504556975
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.5148304281404393,
+      "share_of_gap_closed": 0.02248270201593118
+     },
+     "0.02": {
+      "bits_per_byte": 0.5137620711837204,
+      "share_of_gap_closed": 0.04492730753715488
+     },
+     "0.05": {
+      "bits_per_byte": 0.5102885372567078,
+      "share_of_gap_closed": 0.11790113736629111
+     },
+     "0.1": {
+      "bits_per_byte": 0.5051328892140687,
+      "share_of_gap_closed": 0.22621370630268808
+     },
+     "0.2": {
+      "bits_per_byte": 0.4970648202855336,
+      "share_of_gap_closed": 0.3957119468300328
+     },
+     "0.3": {
+      "bits_per_byte": 0.4904254834267453,
+      "share_of_gap_closed": 0.5351946316956518
+     },
+     "0.5": {
+      "bits_per_byte": 0.4801026618106062,
+      "share_of_gap_closed": 0.7520619039898778
+     },
+     "0.7": {
+      "bits_per_byte": 0.47233638298756864,
+      "share_of_gap_closed": 0.9152199790645598
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.5153858535633173,
+      "share_of_gap_closed": 0.010814032256677741
+     },
+     "0.02": {
+      "bits_per_byte": 0.5150050896040623,
+      "share_of_gap_closed": 0.01881332201505919
+     },
+     "0.05": {
+      "bits_per_byte": 0.5133901572441156,
+      "share_of_gap_closed": 0.05274067142248869
+     },
+     "0.1": {
+      "bits_per_byte": 0.5109780472753356,
+      "share_of_gap_closed": 0.10341554781337772
+     },
+     "0.2": {
+      "bits_per_byte": 0.5064007511415127,
+      "share_of_gap_closed": 0.19957779530132144
+     },
+     "0.3": {
+      "bits_per_byte": 0.5014220343452069,
+      "share_of_gap_closed": 0.30417329944644805
+     },
+     "0.5": {
+      "bits_per_byte": 0.4914194335348684,
+      "share_of_gap_closed": 0.5143132044308238
+     },
+     "0.7": {
+      "bits_per_byte": 0.4817853671142993,
+      "share_of_gap_closed": 0.7167107448924075
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.5043595815023831,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.3092457549251751,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 2.775919453921125e-06,
+   "greedy_agreement_top1": 0.7767355742405778,
+   "large_choice_in_small_top2": 0.8954644252042383,
+   "large_choice_in_small_top4": 0.9558295696492071,
+   "large_choice_in_small_top8": 0.9810127109351795,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.13468483598479908,
+     "agreement": 0.3959685896246831,
+     "gap_bits_per_token": 0.42397728777594107,
+     "share_of_net_gap": 0.28807936908424975
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.21430375776216476,
+     "agreement": 0.6019870208935117,
+     "gap_bits_per_token": 0.2829261206777636,
+     "share_of_net_gap": 0.3058818402575496
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.19781479620587328,
+     "agreement": 0.7901797617209975,
+     "gap_bits_per_token": 0.2100506445011795,
+     "share_of_net_gap": 0.2096204526997848
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.19919720409392602,
+     "agreement": 0.9338898256664669,
+     "gap_bits_per_token": 0.13016057731793274,
+     "share_of_net_gap": 0.1308017540226943
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.16092282666326155,
+     "agreement": 0.9882699970674993,
+     "gap_bits_per_token": 0.054229336863349895,
+     "share_of_net_gap": 0.04402534920352945
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.09307657928997533,
+     "agreement": 0.9994333432746794,
+     "gap_bits_per_token": 0.04598182474572145,
+     "share_of_net_gap": 0.021591234732191916
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.348866777945856,
+    "4": 3.1380151395046996,
+    "8": 3.8817400112064133,
+    "16": 4.285318328892273,
+    "32": 4.382920478878723
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 7.629799851742031,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 11.354040595057993,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.0908250878643915,
+     "bits_per_token_large": 1.0587236067112689,
+     "gap_bits_per_token": 0.03210148115312258,
+     "share_of_net_gap": 0.005941318366214071
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.0774226187340745,
+     "bits_per_token_large": 1.9305488676814115,
+     "gap_bits_per_token": 0.146873751052663,
+     "share_of_net_gap": 0.09319983466342506
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 2.2450526698969075,
+     "bits_per_token_large": 2.0188212950024487,
+     "gap_bits_per_token": 0.22623137489445938,
+     "share_of_net_gap": 0.381775819122135
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 2.1240239841893147,
+     "bits_per_token_large": 1.903380794748319,
+     "gap_bits_per_token": 0.22064318944099537,
+     "share_of_net_gap": 0.4390539386949997
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 2.378522465682084,
+     "bits_per_token_large": 2.232434813985796,
+     "gap_bits_per_token": 0.14608765169628846,
+     "share_of_net_gap": 0.080029089153226
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 2.1400844687871716,
+     "bits_per_token_large": 2.0255828962167453,
+     "gap_bits_per_token": 0.11450157257042645,
+     "share_of_net_gap": 0.044006475352752296,
+     "greedy_agreement": 0.7884054802506923
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 2.3386849838980184,
+     "bits_per_token_large": 2.0907681624585206,
+     "gap_bits_per_token": 0.24791682143949775,
+     "share_of_net_gap": 0.8852996124296226,
+     "greedy_agreement": 0.7497529334253623
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 2.4773359454088952,
+     "bits_per_token_large": 2.374378897461001,
+     "gap_bits_per_token": 0.1029570479478945,
+     "share_of_net_gap": 0.03585684944347967,
+     "greedy_agreement": 0.8558848365434879
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.0814313607746828,
+     "bits_per_token_large": 1.0344384132703204,
+     "gap_bits_per_token": 0.04699294750436226,
+     "share_of_net_gap": 0.03483706277414523,
+     "greedy_agreement": 0.8634766510503249
+    }
+   }
+  },
+  "1M->8M": {
+   "bits_per_byte_small": 0.7729109897499463,
+   "bits_per_byte_large": 0.5159005984796706,
+   "gap_bits_per_byte": 0.2570103912702757,
+   "share_tokens_large_better": 0.7828314933613886,
+   "share_tokens_holding_half_of_net_gap": 0.08652540937872147,
+   "share_tokens_holding_80pct_of_net_gap": 0.19342051571031615,
+   "share_tokens_holding_all_of_net_gap": 0.31566923254154855,
+   "oracle_best_mix_bits_per_byte": 0.4668686249931961,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.7462217530012506,
+      "share_of_gap_closed": 0.10384497146899035
+     },
+     "0.02": {
+      "bits_per_byte": 0.7272328575670812,
+      "share_of_gap_closed": 0.17772873679192733
+     },
+     "0.05": {
+      "bits_per_byte": 0.6838672740235525,
+      "share_of_gap_closed": 0.34645959366193185
+     },
+     "0.1": {
+      "bits_per_byte": 0.6321067815430187,
+      "share_of_gap_closed": 0.5478541451612202
+     },
+     "0.2": {
+      "bits_per_byte": 0.5637521962912606,
+      "share_of_gap_closed": 0.8138145404351819
+     },
+     "0.3": {
+      "bits_per_byte": 0.5210025552423669,
+      "share_of_gap_closed": 0.9801488308022105
+     },
+     "0.5": {
+      "bits_per_byte": 0.4782923213953791,
+      "share_of_gap_closed": 1.1463297919528173
+     },
+     "0.7": {
+      "bits_per_byte": 0.46726681813775445,
+      "share_of_gap_closed": 1.1892288483027607
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.7662294442730951,
+      "share_of_gap_closed": 0.02599718028453117
+     },
+     "0.02": {
+      "bits_per_byte": 0.7600114320782232,
+      "share_of_gap_closed": 0.050190802044878434
+     },
+     "0.05": {
+      "bits_per_byte": 0.7425899444619372,
+      "share_of_gap_closed": 0.11797595084831874
+     },
+     "0.1": {
+      "bits_per_byte": 0.7174563030227699,
+      "share_of_gap_closed": 0.21576826700699278
+     },
+     "0.2": {
+      "bits_per_byte": 0.67256411136999,
+      "share_of_gap_closed": 0.39043899308503155
+     },
+     "0.3": {
+      "bits_per_byte": 0.6357065565075102,
+      "share_of_gap_closed": 0.5338478050023667
+     },
+     "0.5": {
+      "bits_per_byte": 0.5761551484161235,
+      "share_of_gap_closed": 0.7655559775671156
+     },
+     "0.7": {
+      "bits_per_byte": 0.5361750151679087,
+      "share_of_gap_closed": 0.9211144086897359
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.766644516063772,
+      "share_of_gap_closed": 0.02438218025038682
+     },
+     "0.02": {
+      "bits_per_byte": 0.7608462620041436,
+      "share_of_gap_closed": 0.0469425679100861
+     },
+     "0.05": {
+      "bits_per_byte": 0.7447295601116859,
+      "share_of_gap_closed": 0.10965093473059014
+     },
+     "0.1": {
+      "bits_per_byte": 0.7198099529633608,
+      "share_of_gap_closed": 0.2066104663089037
+     },
+     "0.2": {
+      "bits_per_byte": 0.6773020711284095,
+      "share_of_gap_closed": 0.37200409737905593
+     },
+     "0.3": {
+      "bits_per_byte": 0.6412204875836213,
+      "share_of_gap_closed": 0.512393687723846
+     },
+     "0.5": {
+      "bits_per_byte": 0.5823856786145871,
+      "share_of_gap_closed": 0.7413136495909229
+     },
+     "0.7": {
+      "bits_per_byte": 0.5390795194391865,
+      "share_of_gap_closed": 0.9098132925873
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.7702792071974209,
+      "share_of_gap_closed": 0.010239985004177374
+     },
+     "0.02": {
+      "bits_per_byte": 0.7677123880416455,
+      "share_of_gap_closed": 0.02022720436557684
+     },
+     "0.05": {
+      "bits_per_byte": 0.7599088048789457,
+      "share_of_gap_closed": 0.05059011352318209
+     },
+     "0.1": {
+      "bits_per_byte": 0.7470408992629046,
+      "share_of_gap_closed": 0.10065776079783624
+     },
+     "0.2": {
+      "bits_per_byte": 0.7213951049591171,
+      "share_of_gap_closed": 0.20044280908725778
+     },
+     "0.3": {
+      "bits_per_byte": 0.6956096406077916,
+      "share_of_gap_closed": 0.3007712986237334
+     },
+     "0.5": {
+      "bits_per_byte": 0.6444083704734705,
+      "share_of_gap_closed": 0.4999899756634377
+     },
+     "0.7": {
+      "bits_per_byte": 0.5927953980417978,
+      "share_of_gap_closed": 0.7008105423984063
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.7737348053108891,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.7016858158843663,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 0.5442134571023287,
+   "greedy_agreement_top1": 0.635424618519269,
+   "large_choice_in_small_top2": 0.7708478490788111,
+   "large_choice_in_small_top4": 0.8629056659291974,
+   "large_choice_in_small_top8": 0.9190625164820218,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.2942779972296324,
+     "agreement": 0.31903293054494347,
+     "gap_bits_per_token": 1.8366823788808317,
+     "share_of_net_gap": 0.5050058825300597
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.253186061553238,
+     "agreement": 0.5659481624418911,
+     "gap_bits_per_token": 1.1787178442261477,
+     "share_of_net_gap": 0.278839462736448
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.1772896477635805,
+     "agreement": 0.7687068439100004,
+     "gap_bits_per_token": 0.8481894245639608,
+     "share_of_net_gap": 0.14050145326089314
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.1477011223042352,
+     "agreement": 0.918640054127199,
+     "gap_bits_per_token": 0.5197671006331555,
+     "share_of_net_gap": 0.07172939502986302
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.0957025990933847,
+     "agreement": 0.9871214758092586,
+     "gap_bits_per_token": 0.12739764447623325,
+     "share_of_net_gap": 0.01139173088047715
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.031842572055929226,
+     "agreement": 0.9990410600645105,
+     "gap_bits_per_token": -0.25100778357460335,
+     "share_of_net_gap": -0.0074679244377410395
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.0064777012236896,
+    "4": 2.394741740344346,
+    "8": 2.6311288025417228,
+    "16": 2.699162320925493,
+    "32": 2.7100664274376163
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 4.173948810641083,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 6.3499850170101,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.2675988248164036,
+     "bits_per_token_large": 1.0908250878643915,
+     "gap_bits_per_token": 0.17677373695201234,
+     "share_of_net_gap": 0.006059394372639572
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.8054199945669485,
+     "bits_per_token_large": 2.0774226187340745,
+     "gap_bits_per_token": 0.7279973758328736,
+     "share_of_net_gap": 0.08555679196264143
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 3.266909207087393,
+     "bits_per_token_large": 2.2450526698969075,
+     "gap_bits_per_token": 1.0218565371904846,
+     "share_of_net_gap": 0.3193737613230164
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 3.3449066845775697,
+     "bits_per_token_large": 2.1240239841893147,
+     "gap_bits_per_token": 1.2208827003882552,
+     "share_of_net_gap": 0.449940424246567
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 3.7492281206868956,
+     "bits_per_token_large": 2.378522465682084,
+     "gap_bits_per_token": 1.3707056550048111,
+     "share_of_net_gap": 0.13906962809513557
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 3.054674421170308,
+     "bits_per_token_large": 2.1400844687871716,
+     "gap_bits_per_token": 0.9145899523831363,
+     "share_of_net_gap": 0.06510064372860715,
+     "greedy_agreement": 0.6532939804693193
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 3.615421756031158,
+     "bits_per_token_large": 2.3386849838980184,
+     "gap_bits_per_token": 1.2767367721331393,
+     "share_of_net_gap": 0.8443827814428813,
+     "greedy_agreement": 0.5873321515969129
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 3.015596893695538,
+     "bits_per_token_large": 2.4773359454088952,
+     "gap_bits_per_token": 0.5382609482866428,
+     "share_of_net_gap": 0.03471863490485506,
+     "greedy_agreement": 0.7639229562909646
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.487833136550928,
+     "bits_per_token_large": 1.0814313607746828,
+     "gap_bits_per_token": 0.40640177577624514,
+     "share_of_net_gap": 0.0557979399236565,
+     "greedy_agreement": 0.7974535287894816
+    }
+   }
+  },
+  "1M->3M": {
+   "bits_per_byte_small": 0.7729109897499463,
+   "bits_per_byte_large": 0.6171640001415898,
+   "gap_bits_per_byte": 0.1557469896083565,
+   "share_tokens_large_better": 0.7259973184618075,
+   "share_tokens_holding_half_of_net_gap": 0.06268858902790077,
+   "share_tokens_holding_80pct_of_net_gap": 0.1359395515779714,
+   "share_tokens_holding_all_of_net_gap": 0.20933486193964596,
+   "oracle_best_mix_bits_per_byte": 0.5599816021519214,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.7519910889711509,
+      "share_of_gap_closed": 0.1343197761407845
+     },
+     "0.02": {
+      "bits_per_byte": 0.7377050373203405,
+      "share_of_gap_closed": 0.22604579721338564
+     },
+     "0.05": {
+      "bits_per_byte": 0.7058484451796039,
+      "share_of_gap_closed": 0.4305864578119862
+     },
+     "0.1": {
+      "bits_per_byte": 0.6685965238919676,
+      "share_of_gap_closed": 0.6697687455808253
+     },
+     "0.2": {
+      "bits_per_byte": 0.6205211471750628,
+      "share_of_gap_closed": 0.9784448672689287
+     },
+     "0.3": {
+      "bits_per_byte": 0.591521605362998,
+      "share_of_gap_closed": 1.1646413509697522
+     },
+     "0.5": {
+      "bits_per_byte": 0.5649386630078043,
+      "share_of_gap_closed": 1.3353216474046279
+     },
+     "0.7": {
+      "bits_per_byte": 0.560001162200414,
+      "share_of_gap_closed": 1.3670237099600984
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.7688939021598912,
+      "share_of_gap_closed": 0.025792393163788195
+     },
+     "0.02": {
+      "bits_per_byte": 0.7651142936133318,
+      "share_of_gap_closed": 0.05006001179361557
+     },
+     "0.05": {
+      "bits_per_byte": 0.7545516109825356,
+      "share_of_gap_closed": 0.11787950966870939
+     },
+     "0.1": {
+      "bits_per_byte": 0.7390510970123139,
+      "share_of_gap_closed": 0.21740319233634656
+     },
+     "0.2": {
+      "bits_per_byte": 0.71142970706979,
+      "share_of_gap_closed": 0.39475101788328665
+     },
+     "0.3": {
+      "bits_per_byte": 0.6886467001888075,
+      "share_of_gap_closed": 0.5410331831968693
+     },
+     "0.5": {
+      "bits_per_byte": 0.6519352765557905,
+      "share_of_gap_closed": 0.7767451139721098
+     },
+     "0.7": {
+      "bits_per_byte": 0.6274675359590228,
+      "share_of_gap_closed": 0.9338443982555141
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.7690102536442673,
+      "share_of_gap_closed": 0.02504533869635459
+     },
+     "0.02": {
+      "bits_per_byte": 0.7655413976211024,
+      "share_of_gap_closed": 0.0473177179692237
+     },
+     "0.05": {
+      "bits_per_byte": 0.7557657510224625,
+      "share_of_gap_closed": 0.11008391732384373
+     },
+     "0.1": {
+      "bits_per_byte": 0.7405400706851856,
+      "share_of_gap_closed": 0.2078429839713828
+     },
+     "0.2": {
+      "bits_per_byte": 0.7141347980155757,
+      "share_of_gap_closed": 0.3773825220132351
+     },
+     "0.3": {
+      "bits_per_byte": 0.6919755870062166,
+      "share_of_gap_closed": 0.519659499982959
+     },
+     "0.5": {
+      "bits_per_byte": 0.6558996521493303,
+      "share_of_gap_closed": 0.751291167134943
+     },
+     "0.7": {
+      "bits_per_byte": 0.6296143195347148,
+      "share_of_gap_closed": 0.9200606096821979
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.7711914709255998,
+      "share_of_gap_closed": 0.01104046266750008
+     },
+     "0.02": {
+      "bits_per_byte": 0.7696756815170194,
+      "share_of_gap_closed": 0.020772846018164537
+     },
+     "0.05": {
+      "bits_per_byte": 0.7649431078815169,
+      "share_of_gap_closed": 0.05115913886018363
+     },
+     "0.1": {
+      "bits_per_byte": 0.7571780556216895,
+      "share_of_gap_closed": 0.10101597576825844
+     },
+     "0.2": {
+      "bits_per_byte": 0.7417879598715547,
+      "share_of_gap_closed": 0.1998306994995802
+     },
+     "0.3": {
+      "bits_per_byte": 0.726388448465341,
+      "share_of_gap_closed": 0.29870587804998067
+     },
+     "0.5": {
+      "bits_per_byte": 0.6950577411299076,
+      "share_of_gap_closed": 0.49987000593597086
+     },
+     "0.7": {
+      "bits_per_byte": 0.6634430115767452,
+      "share_of_gap_closed": 0.7028577467113218
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 0.7033014010065484,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 0.6099333501739114,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 0.4073273169905702,
+   "greedy_agreement_top1": 0.6881754159021322,
+   "large_choice_in_small_top2": 0.8233349341135517,
+   "large_choice_in_small_top4": 0.9070066982936423,
+   "large_choice_in_small_top8": 0.9517600717297587,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.2942779972296324,
+     "agreement": 0.38274330022356173,
+     "gap_bits_per_token": 1.1287478991665723,
+     "share_of_net_gap": 0.5121419542640914
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.253186061553238,
+     "agreement": 0.6373783001491097,
+     "gap_bits_per_token": 0.7224148009824268,
+     "share_of_net_gap": 0.2820083945051251
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.1772896477635805,
+     "agreement": 0.8277670784599245,
+     "gap_bits_per_token": 0.5161110498922012,
+     "share_of_net_gap": 0.1410789251416211
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.1477011223042352,
+     "agreement": 0.9515298451360698,
+     "gap_bits_per_token": 0.29877709555960574,
+     "share_of_net_gap": 0.06804037586870434
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.0957025990933847,
+     "agreement": 0.9930386355725722,
+     "gap_bits_per_token": 0.03073896130775384,
+     "share_of_net_gap": 0.004535743934133643
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.031842572055929226,
+     "agreement": 0.9997384709266847,
+     "gap_bits_per_token": -0.15898313858755161,
+     "share_of_net_gap": -0.007805393713675624
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.133168715507236,
+    "4": 2.645368561735376,
+    "8": 3.0131570142861923,
+    "16": 3.1419014975099646,
+    "32": 3.1605077994771102
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 5.240402659179844,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 8.205945330296128,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.2675988248164036,
+     "bits_per_token_large": 1.1429134498925482,
+     "gap_bits_per_token": 0.12468537492385562,
+     "share_of_net_gap": 0.007052742270238878
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 2.8054199945669485,
+     "bits_per_token_large": 2.345494834879342,
+     "gap_bits_per_token": 0.45992515968760617,
+     "share_of_net_gap": 0.08919548423902467
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 3.266909207087393,
+     "bits_per_token_large": 2.6254310678002155,
+     "gap_bits_per_token": 0.6414781392871775,
+     "share_of_net_gap": 0.3308431811205828
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 3.3449066845775697,
+     "bits_per_token_large": 2.6065629502756296,
+     "gap_bits_per_token": 0.7383437343019403,
+     "share_of_net_gap": 0.44902517316862134
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 3.7492281206868956,
+     "bits_per_token_large": 3.0092922647088503,
+     "gap_bits_per_token": 0.7399358559780455,
+     "share_of_net_gap": 0.12388341920153233
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 3.054674421170308,
+     "bits_per_token_large": 2.4653947241615155,
+     "gap_bits_per_token": 0.5892796970087925,
+     "share_of_net_gap": 0.0692167744467589,
+     "greedy_agreement": 0.7012826118641597
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 3.615421756031158,
+     "bits_per_token_large": 2.8357743519185363,
+     "gap_bits_per_token": 0.7796474041126216,
+     "share_of_net_gap": 0.8508779329835583,
+     "greedy_agreement": 0.6485026981238627
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 3.015596893695538,
+     "bits_per_token_large": 2.7441200204093836,
+     "gap_bits_per_token": 0.27147687328615505,
+     "share_of_net_gap": 0.02889572723342917,
+     "greedy_agreement": 0.7908641280308818
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.487833136550928,
+     "bits_per_token_large": 1.2626903520202972,
+     "gap_bits_per_token": 0.2251427845306307,
+     "share_of_net_gap": 0.051009565336253775,
+     "greedy_agreement": 0.8242405924134805
+    }
+   }
+  },
+  "28M->33M": {
+   "bits_per_byte_small": 0.4591092993521961,
+   "bits_per_byte_large": 0.4683008776599517,
+   "gap_bits_per_byte": -0.009191578307755596,
+   "share_tokens_large_better": 0.5001207524962455,
+   "share_tokens_holding_half_of_net_gap": 2.775919453921125e-06,
+   "share_tokens_holding_80pct_of_net_gap": 2.775919453921125e-06,
+   "share_tokens_holding_all_of_net_gap": 2.775919453921125e-06,
+   "oracle_best_mix_bits_per_byte": 0.3866700213427669,
+   "gating": {
+    "oracle": {
+     "0.01": {
+      "bits_per_byte": 0.4466147441773666,
+      "share_of_gap_closed": -1.3593481724772913
+     },
+     "0.02": {
+      "bits_per_byte": 0.4389430107714742,
+      "share_of_gap_closed": -2.193996276320267
+     },
+     "0.05": {
+      "bits_per_byte": 0.42346010262976697,
+      "share_of_gap_closed": -3.8784630374469318
+     },
+     "0.1": {
+      "bits_per_byte": 0.4081024480067225,
+      "share_of_gap_closed": -5.54930281151339
+     },
+     "0.2": {
+      "bits_per_byte": 0.3932985657310149,
+      "share_of_gap_closed": -7.159894788216287
+     },
+     "0.3": {
+      "bits_per_byte": 0.38808035679224745,
+      "share_of_gap_closed": -7.727611100262984
+     },
+     "0.5": {
+      "bits_per_byte": 0.3866700213491698,
+      "share_of_gap_closed": -7.881048888187582
+     },
+     "0.7": {
+      "bits_per_byte": 0.3883498175850803,
+      "share_of_gap_closed": -7.698295047697187
+     }
+    },
+    "small_model_entropy": {
+     "0.01": {
+      "bits_per_byte": 0.4596784476341254,
+      "share_of_gap_closed": 0.06192062591133754
+     },
+     "0.02": {
+      "bits_per_byte": 0.4600400747152357,
+      "share_of_gap_closed": 0.10126393225135982
+     },
+     "0.05": {
+      "bits_per_byte": 0.46092506280425155,
+      "share_of_gap_closed": 0.19754642687680354
+     },
+     "0.1": {
+      "bits_per_byte": 0.46140334558368046,
+      "share_of_gap_closed": 0.2495813183192645
+     },
+     "0.2": {
+      "bits_per_byte": 0.46314118946228183,
+      "share_of_gap_closed": 0.4386504662299111
+     },
+     "0.3": {
+      "bits_per_byte": 0.46490222808765624,
+      "share_of_gap_closed": 0.6302430922633011
+     },
+     "0.5": {
+      "bits_per_byte": 0.4675049298105779,
+      "share_of_gap_closed": 0.9134046599263385
+     },
+     "0.7": {
+      "bits_per_byte": 0.4689918622657441,
+      "share_of_gap_closed": 1.0751758384312897
+     }
+    },
+    "small_model_top1_prob": {
+     "0.01": {
+      "bits_per_byte": 0.45965422787222143,
+      "share_of_gap_closed": 0.05928563101785941
+     },
+     "0.02": {
+      "bits_per_byte": 0.4600669252016075,
+      "share_of_gap_closed": 0.1041851374538583
+     },
+     "0.05": {
+      "bits_per_byte": 0.4607420661181487,
+      "share_of_gap_closed": 0.17763725785536916
+     },
+     "0.1": {
+      "bits_per_byte": 0.4615219074143991,
+      "share_of_gap_closed": 0.2624802815602725
+     },
+     "0.2": {
+      "bits_per_byte": 0.4631075013848805,
+      "share_of_gap_closed": 0.43498536364650925
+     },
+     "0.3": {
+      "bits_per_byte": 0.46473278578722166,
+      "share_of_gap_closed": 0.6118085759309271
+     },
+     "0.5": {
+      "bits_per_byte": 0.46740473716066666,
+      "share_of_gap_closed": 0.9025041761838754
+     },
+     "0.7": {
+      "bits_per_byte": 0.4688518421919855,
+      "share_of_gap_closed": 1.0599423204139964
+     }
+    },
+    "random": {
+     "0.01": {
+      "bits_per_byte": 0.4591798520008922,
+      "share_of_gap_closed": 0.007675792593371136
+     },
+     "0.02": {
+      "bits_per_byte": 0.4593001544744682,
+      "share_of_gap_closed": 0.020764129497877096
+     },
+     "0.05": {
+      "bits_per_byte": 0.45959734821774856,
+      "share_of_gap_closed": 0.05309739516016265
+     },
+     "0.1": {
+      "bits_per_byte": 0.46012642228408757,
+      "share_of_gap_closed": 0.11065813702889378
+     },
+     "0.2": {
+      "bits_per_byte": 0.4612403961283179,
+      "share_of_gap_closed": 0.2318531926474089
+     },
+     "0.3": {
+      "bits_per_byte": 0.4620405862847436,
+      "share_of_gap_closed": 0.31891007554971207
+     },
+     "0.5": {
+      "bits_per_byte": 0.4635734006250928,
+      "share_of_gap_closed": 0.485672984924692
+     },
+     "0.7": {
+      "bits_per_byte": 0.46553240944807595,
+      "share_of_gap_closed": 0.6988038268096131
+     }
+    }
+   },
+   "entropy_gate_fraction_for_within_0.01_bits_per_byte_of_large": 2.775919453921125e-06,
+   "entropy_gate_fraction_for_within_0.02_bits_per_byte_of_large": 2.775919453921125e-06,
+   "entropy_gate_fraction_for_within_0.05_bits_per_byte_of_large": 2.775919453921125e-06,
+   "greedy_agreement_top1": 0.8040339661504382,
+   "large_choice_in_small_top2": 0.9168473327577927,
+   "large_choice_in_small_top4": 0.9685127456341727,
+   "large_choice_in_small_top8": 0.9873445832095736,
+   "agreement_by_small_top1_prob": {
+    "0-0.3": {
+     "share_of_tokens": 0.0954527663425318,
+     "agreement": 0.4221776304309894,
+     "gap_bits_per_token": -0.10417163448856227,
+     "share_of_net_gap": 0.25977848213841115
+    },
+    "0.3-0.5": {
+     "share_of_tokens": 0.1920353319028095,
+     "agreement": 0.5976669220428165,
+     "gap_bits_per_token": -0.06584513460717711,
+     "share_of_net_gap": 0.3303467263063682
+    },
+    "0.5-0.7": {
+     "share_of_tokens": 0.19624640171440785,
+     "agreement": 0.7754328391988231,
+     "gap_bits_per_token": -0.05701041667992267,
+     "share_of_net_gap": 0.2922948037814419
+    },
+    "0.7-0.9": {
+     "share_of_tokens": 0.2045186416870928,
+     "agreement": 0.9200418046582334,
+     "gap_bits_per_token": -0.031891171939116156,
+     "share_of_net_gap": 0.17039959408413113
+    },
+    "0.9-0.99": {
+     "share_of_tokens": 0.17753948051443338,
+     "agreement": 0.983363822568288,
+     "gap_bits_per_token": -0.01878076532543315,
+     "share_of_net_gap": 0.08711108196974726
+    },
+    "0.99-1.01": {
+     "share_of_tokens": 0.13420737783872463,
+     "agreement": 0.9987176039878379,
+     "gap_bits_per_token": 0.03990905111137257,
+     "share_of_net_gap": -0.1399306882800998
+    }
+   },
+   "tokens_per_large_pass_draft_k": {
+    "2": 2.420502724603404,
+    "4": 3.3070567607017285,
+    "8": 4.225254811808724,
+    "16": 4.797136959850856,
+    "32": 4.966717679337111
+   },
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top2_counts (tree ceiling)": 8.680296860316618,
+   "tokens_per_large_pass_draft_16_if_large_choice_in_small_top4_counts (tree ceiling)": 12.475014717595318,
+   "gap_by_position_in_story": {
+    "1-8": {
+     "share_of_tokens": 0.03668655150302159,
+     "bits_per_token_small": 1.0612797601043382,
+     "bits_per_token_large": 1.0587236067112689,
+     "gap_bits_per_token": 0.0025561533930691855,
+     "share_of_net_gap": -0.0024499599200534534
+    },
+    "8-32": {
+     "share_of_tokens": 0.125782462296074,
+     "bits_per_token_small": 1.9306417397726638,
+     "bits_per_token_large": 1.9305488676814115,
+     "gap_bits_per_token": 9.287209125204951e-05,
+     "share_of_net_gap": -0.00030519013703638506
+    },
+    "32-96": {
+     "share_of_tokens": 0.33450662195585734,
+     "bits_per_token_small": 1.9995395825506723,
+     "bits_per_token_large": 2.0188212950024487,
+     "gap_bits_per_token": -0.019281712451776335,
+     "share_of_net_gap": 0.16850605014742748
+    },
+    "96-192": {
+     "share_of_tokens": 0.3944359470465605,
+     "bits_per_token_small": 1.8641962764130222,
+     "bits_per_token_large": 1.903380794748319,
+     "gap_bits_per_token": -0.03918451833529689,
+     "share_of_net_gap": 0.40379057479161923
+    },
+    "192-1000000": {
+     "share_of_tokens": 0.10858841719848657,
+     "bits_per_token_small": 2.0807009095349764,
+     "bits_per_token_large": 2.232434813985796,
+     "gap_bits_per_token": -0.15173390445081927,
+     "share_of_net_gap": 0.43045852511804306
+    }
+   },
+   "gap_by_token_type": {
+    "capitalised word start": {
+     "share_of_tokens": 0.07618233349341136,
+     "bits_per_token_small": 1.9271373965088983,
+     "bits_per_token_large": 2.0255828962167453,
+     "gap_bits_per_token": -0.09844549970784726,
+     "share_of_net_gap": 0.19593648650074613,
+     "greedy_agreement": 0.8044381285526891
+    },
+    "other word start": {
+     "share_of_tokens": 0.7078372533942555,
+     "bits_per_token_small": 2.0538028117713667,
+     "bits_per_token_large": 2.0907681624585206,
+     "gap_bits_per_token": -0.03696535068715362,
+     "share_of_net_gap": 0.6835864154137269,
+     "greedy_agreement": 0.7825539624772542
+    },
+    "word continuation": {
+     "share_of_tokens": 0.06903434089956446,
+     "bits_per_token_small": 2.3311808744437363,
+     "bits_per_token_large": 2.374378897461001,
+     "gap_bits_per_token": -0.04319802301726451,
+     "share_of_net_gap": 0.07791018426674964,
+     "greedy_agreement": 0.8713257469138285
+    },
+    "punctuation / other": {
+     "share_of_tokens": 0.14694607221276867,
+     "bits_per_token_small": 1.0233505208167206,
+     "bits_per_token_large": 1.0344384132703204,
+     "gap_bits_per_token": -0.011087892453599705,
+     "share_of_net_gap": 0.04256691381877728,
+     "greedy_agreement": 0.8756800664953907
+    }
+   }
+  }
+ }
+}

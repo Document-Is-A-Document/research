@@ -2,8 +2,12 @@
 same core with a full softmax (implementations/tiny_lm.py; full=1) as the same-core baseline (worker w7).
 
   python experiments/06d_tinystories_escape.py NAME d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=6e7 [full=0 T=128 seed=0 lr=3e-3 bs=64 threads=3 machine=...]
+     [state_every=0 resume=0]  optional exact resume after an interruption (added by worker q9; off by default)
      n_index: the successor index is built from train[:n_index]; gradient training samples windows from
               train[n_index : n_index+n_grad] (disjoint, see M17). full=1: no index, ordinary softmax over 8,192.
+     device=cpu|cuda|auto (default cpu = the behaviour before worker r2 added the option); the candidate lookup
+              stays on the CPU. eval_bs: evaluation windows per batch (default 128). GPU and CPU runs are not
+              bit-identical.
 Out: results/exp06_ts_<NAME>.json, data/ckpt/ts_<NAME>.pt
 Evaluation: the fixed TinyStories evaluation stream (SEP story SEP ... SEP), every token after the leading separator
 is scored once (windows of T, stride T/2, second half scored, so each scored token has >= T/2 tokens of context
@@ -21,10 +25,11 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 import tinystories_common as tc  # noqa: E402
 from escape_lm import Head  # noqa: E402
 from tiny_lm import LM  # noqa: E402
+from gpu_info import cuda_memory  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled")
+         eval_only=0, machine="unlabelled", device="cpu", eval_bs=128, state_every=0, resume=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -46,6 +51,8 @@ else:
     index_bytes = sum(a.nbytes for a in IDX)
     model = Head(V, d, L, T, M_, IDX, 0, bool(int(A["prior"])))
     core_named = [(n, p) for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n]
+dev = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if A["device"] == "auto" else A["device"])
+model.to(dev)                                    # initialised on the CPU (same initial weights as a CPU run), then moved
 dense = [p for p in model.parameters() if p.requires_grad]
 opt = torch.optim.AdamW(dense, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
 steps = int(A["tokens"] / (BS * T)); warm = min(500, steps // 10)
@@ -79,10 +86,11 @@ def evaluate(arr, limit=0):
     if covered < n:                                         # tail: one more window, only the uncovered positions scored
         starts.append(n - T); lo_of[n - T] = covered - (n - T)
     outs = [np.zeros(n) for _ in range(6)]
-    for b in range(0, len(starts), 128):
-        st = starts[b:b + 128]
+    EB = int(A["eval_bs"])
+    for b in range(0, len(starts), EB):
+        st = starts[b:b + EB]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
-        res = logp(x, y)
+        res = [o.cpu() for o in logp(x.to(dev), y.to(dev))]
         res = (res[0].double(), (res[1] == y).double(), (res[2] == y).double(), res[3].double(), res[4].double(), res[5].double())
         for i, s in enumerate(st):
             lo = lo_of[s]
@@ -105,8 +113,10 @@ n_total = sum(p.numel() for p in model.parameters() if p.requires_grad)
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_trainable_params": int(n_total),
      "embedding_params": int(V * d + T * d), "shortlist_index_bytes": int(index_bytes), "index_tokens": 0 if FULL else n_index,
      "gradient_train_tokens_available": int(len(train)), "steps": steps, "threads": torch.get_num_threads(),
+     "device": str(dev), "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else None, "torch": torch.__version__,
      "madds_per_token_core": int(L * 12 * d * d), "madds_per_token_full_softmax": int(V * d),
      "madds_per_token_head": 0 if FULL else int((M_ + 1) * d), "curve": []}
+R.update(cuda_memory("start", dev))
 out_path = os.path.join(ROOT, "results", f"exp06_ts_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}.pt")
 print(NAME, "core", n_core, "total", n_total, "steps", steps, flush=True)
@@ -117,12 +127,24 @@ if int(A["eval_only"]):
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+# Optional exact resume (worker q9; both options default to off = the behaviour above is unchanged): with
+# state_every=N the full training state (model, optimiser, batch-sampler generator, running loss, curve, elapsed
+# seconds) is saved every N steps; with resume=1 a run restarts from that state, e.g. after a container restart.
+state_path = os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}.state.pt")
+STATE_EVERY, start = int(A["state_every"]), 0
+if steps and int(A["resume"]) and os.path.exists(state_path):
+    S_ = torch.load(state_path, map_location="cpu", weights_only=False)
+    model.load_state_dict(S_["model"]); opt.load_state_dict(S_["opt"]); g.set_state(S_["gen"])
+    run, start, R["curve"] = S_["run"], S_["step"] + 1, S_["curve"]
+    R["resumed_after_steps"] = S_.get("resumed_after_steps", []) + [S_["step"]]
+    t0 = time.time() - S_["seconds"]
+    print("resumed after step", S_["step"], flush=True)
+for s in range(start, steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
-    loss = -logp(x, y)[0].mean()
+    loss = -logp(x.to(dev), y.to(dev))[0].mean()
     opt.zero_grad(set_to_none=True)
     loss.backward()
     torch.nn.utils.clip_grad_norm_(dense, 1.0)
@@ -138,12 +160,19 @@ for s in range(steps):
         json.dump(R, open(out_path, "w"), indent=1)
     if s % 1000 == 999:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
-        torch.save(model.state_dict(), ckpt)                # so a run cut short by the deadline can still be evaluated
+        torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ckpt)                # so a run cut short by the deadline can still be evaluated
+    if STATE_EVERY and s % STATE_EVERY == STATE_EVERY - 1:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "run": run, "step": s,
+                    "curve": R["curve"], "seconds": time.time() - t0, "resumed_after_steps": R.get("resumed_after_steps", [])},
+                   state_path + ".tmp")
+        os.replace(state_path + ".tmp", state_path)
 if steps:
     R["train_seconds"] = time.time() - t0
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
-    torch.save(model.state_dict(), ckpt)
+    torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ckpt)
 R["machine"] = A["machine"]
+R.update(cuda_memory("end", dev))
 if not FULL:
     R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 t1 = time.time()

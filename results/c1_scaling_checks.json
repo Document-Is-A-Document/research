@@ -1,0 +1,834 @@
+{
+ "note": "arithmetic on result files; nothing here is a new measurement",
+ "M13_count_tier_vs_corpus": {
+  "file": "results/exp04b_ngram_scaling_gpt2.json",
+  "quantity": "test bits/token",
+  "x": "training tokens",
+  "order_1": {
+   "slope_per_decade": -0.0558,
+   "intercept": 11.2037,
+   "rms_residual": 0.0186,
+   "n_points": 5,
+   "x_min": 1000000,
+   "x_max": 117920140,
+   "decades": 2.072,
+   "end_to_end_slope_per_decade": -0.0576,
+   "neighbour_slopes_per_decade": [
+    -0.132,
+    -0.076,
+    -0.026,
+    -0.007
+   ],
+   "points": [
+    [
+     1000000,
+     10.893
+    ],
+    [
+     3000000,
+     10.83
+    ],
+    [
+     10000000,
+     10.79
+    ],
+    [
+     30000000,
+     10.778
+    ],
+    [
+     117920140,
+     10.774
+    ]
+   ]
+  },
+  "order_2": {
+   "slope_per_decade": -0.7369,
+   "intercept": 13.3434,
+   "rms_residual": 0.1114,
+   "n_points": 5,
+   "x_min": 1000000,
+   "x_max": 117920140,
+   "decades": 2.072,
+   "end_to_end_slope_per_decade": -0.736,
+   "neighbour_slopes_per_decade": [
+    -1.112,
+    -0.91,
+    -0.607,
+    -0.385
+   ],
+   "points": [
+    [
+     1000000,
+     9.053
+    ],
+    [
+     3000000,
+     8.522
+    ],
+    [
+     10000000,
+     8.046
+    ],
+    [
+     30000000,
+     7.757
+    ],
+    [
+     117920140,
+     7.528
+    ]
+   ]
+  },
+  "order_3": {
+   "slope_per_decade": -1.0646,
+   "intercept": 15.1572,
+   "rms_residual": 0.0774,
+   "n_points": 5,
+   "x_min": 1000000,
+   "x_max": 117920140,
+   "decades": 2.072,
+   "end_to_end_slope_per_decade": -1.0612,
+   "neighbour_slopes_per_decade": [
+    -1.308,
+    -1.191,
+    -0.992,
+    -0.805
+   ],
+   "points": [
+    [
+     1000000,
+     8.858
+    ],
+    [
+     3000000,
+     8.234
+    ],
+    [
+     10000000,
+     7.611
+    ],
+    [
+     30000000,
+     7.138
+    ],
+    [
+     117920140,
+     6.659
+    ]
+   ]
+  },
+  "order_4": {
+   "slope_per_decade": -1.1804,
+   "intercept": 15.8619,
+   "rms_residual": 0.0467,
+   "n_points": 5,
+   "x_min": 1000000,
+   "x_max": 117920140,
+   "decades": 2.072,
+   "end_to_end_slope_per_decade": -1.1792,
+   "neighbour_slopes_per_decade": [
+    -1.33,
+    -1.259,
+    -1.128,
+    -1.03
+   ],
+   "points": [
+    [
+     1000000,
+     8.833
+    ],
+    [
+     3000000,
+     8.198
+    ],
+    [
+     10000000,
+     7.54
+    ],
+    [
+     30000000,
+     7.002
+    ],
+    [
+     117920140,
+     6.39
+    ]
+   ]
+  },
+  "order_5": {
+   "slope_per_decade": -1.2363,
+   "intercept": 16.1949,
+   "rms_residual": 0.0327,
+   "n_points": 5,
+   "x_min": 1000000,
+   "x_max": 117920140,
+   "decades": 2.072,
+   "end_to_end_slope_per_decade": -1.2372,
+   "neighbour_slopes_per_decade": [
+    -1.35,
+    -1.289,
+    -1.185,
+    -1.143
+   ],
+   "points": [
+    [
+     1000000,
+     8.816
+    ],
+    [
+     3000000,
+     8.172
+    ],
+    [
+     10000000,
+     7.498
+    ],
+    [
+     30000000,
+     6.933
+    ],
+    [
+     117920140,
+     6.253
+    ]
+   ]
+  },
+  "order_6": {
+   "slope_per_decade": -1.2865,
+   "intercept": 16.516,
+   "rms_residual": 0.018,
+   "n_points": 4,
+   "x_min": 1000000,
+   "x_max": 30000000,
+   "decades": 1.477,
+   "end_to_end_slope_per_decade": -1.2853,
+   "neighbour_slopes_per_decade": [
+    -1.354,
+    -1.296,
+    -1.204
+   ],
+   "points": [
+    [
+     1000000,
+     8.814
+    ],
+    [
+     3000000,
+     8.168
+    ],
+    [
+     10000000,
+     7.49
+    ],
+    [
+     30000000,
+     6.915
+    ]
+   ]
+  },
+  "order_5_table_bytes_per_training_token": [
+   [
+    1000000,
+    81.9
+   ],
+   [
+    3000000,
+    74.1
+   ],
+   [
+    10000000,
+    65.2
+   ],
+   [
+    30000000,
+    56.9
+   ],
+   [
+    117920140,
+    46.4
+   ]
+  ]
+ },
+ "M15_135M_speculation_vs_store": {
+  "file": "results/exp03b_replay_SmolLM2-135M-Instruct.json",
+  "x": "store tokens",
+  "self+context_tokens_per_pass": {
+   "slope_per_decade": 0.161,
+   "intercept": 1.0512,
+   "rms_residual": 0.0202,
+   "n_points": 25,
+   "x_min": 3292,
+   "x_max": 931245,
+   "decades": 2.452,
+   "end_to_end_slope_per_decade": 0.1741,
+   "neighbour_slopes_per_decade": [
+    -0.372,
+    89.415,
+    0.067,
+    1.791,
+    -1.069,
+    0.111,
+    3.023,
+    -6.025,
+    0.172,
+    44.125,
+    -5.407,
+    0.192,
+    3.74,
+    -2.814,
+    0.159,
+    0.21,
+    -1.474,
+    0.146,
+    4.495,
+    -14.264,
+    0.172,
+    17.879,
+    14.192,
+    0.214
+   ],
+   "stored_fit_per_decade": 0.161,
+   "stored_fit_intercept": 1.0512
+  },
+  "self+context_accepted_length_power_law_exponent_stored": 0.0866,
+  "self+context_accepted_length_power_law_refit": {
+   "exponent": 0.0866,
+   "rms_residual_log10": 0.0077
+  },
+  "self_tokens_per_pass": {
+   "slope_per_decade": 0.1305,
+   "intercept": 0.6552,
+   "rms_residual": 0.0164,
+   "n_points": 25,
+   "x_min": 3292,
+   "x_max": 931245,
+   "decades": 2.452,
+   "end_to_end_slope_per_decade": 0.1396,
+   "neighbour_slopes_per_decade": [
+    -0.28,
+    44.459,
+    0.074,
+    0.915,
+    -0.644,
+    0.091,
+    2.017,
+    -4.466,
+    0.138,
+    25.4,
+    -3.799,
+    0.157,
+    2.793,
+    -2.457,
+    0.154,
+    0.112,
+    -13.872,
+    0.166,
+    0.252,
+    2.599,
+    0.154,
+    9.288,
+    6.588,
+    0.208
+   ],
+   "stored_fit_per_decade": 0.1305,
+   "stored_fit_intercept": 0.6552
+  },
+  "self_accepted_length_power_law_exponent_stored": 0.2207,
+  "self_accepted_length_power_law_refit": {
+   "exponent": 0.2207,
+   "rms_residual_log10": 0.0144
+  },
+  "human_tokens_per_pass": {
+   "slope_per_decade": 0.0653,
+   "intercept": 0.8496,
+   "rms_residual": 0.0067,
+   "n_points": 25,
+   "x_min": 2060,
+   "x_max": 588057,
+   "decades": 2.456,
+   "end_to_end_slope_per_decade": 0.0697,
+   "neighbour_slopes_per_decade": [
+    0.224,
+    0.593,
+    -0.035,
+    0.326,
+    0.205,
+    -0.002,
+    6.2,
+    -0.18,
+    0.056,
+    -0.824,
+    -0.079,
+    0.076,
+    0.271,
+    -0.385,
+    0.112,
+    -0.603,
+    -0.805,
+    0.114,
+    -0.342,
+    -3.917,
+    0.108,
+    -2.73,
+    5.069,
+    0.078
+   ],
+   "stored_fit_per_decade": 0.0653,
+   "stored_fit_intercept": 0.8496
+  },
+  "human_accepted_length_power_law_exponent_stored": 0.2044,
+  "human_accepted_length_power_law_refit": {
+   "exponent": 0.2044,
+   "rms_residual_log10": 0.0265
+  }
+ },
+ "M19_360M_speculation_vs_store": {
+  "file": "results/exp03b_replay_SmolLM2-360M-Instruct.json",
+  "x": "store tokens",
+  "self+context_tokens_per_pass": {
+   "slope_per_decade": 0.1498,
+   "intercept": 1.0297,
+   "rms_residual": 0.0135,
+   "n_points": 25,
+   "x_min": 1519,
+   "x_max": 492004,
+   "decades": 2.51,
+   "end_to_end_slope_per_decade": 0.168,
+   "neighbour_slopes_per_decade": [
+    0.663,
+    -6.602,
+    0.213,
+    0.315,
+    -6.313,
+    0.125,
+    0.469,
+    -1.392,
+    0.099,
+    1.074,
+    -0.009,
+    0.197,
+    -13.673,
+    0.267,
+    0.121,
+    5.816,
+    -1.896,
+    0.217,
+    -10.104,
+    9.51,
+    0.17,
+    4.571,
+    -3.653,
+    0.226
+   ],
+   "stored_fit_per_decade": 0.1498,
+   "stored_fit_intercept": 1.0297
+  },
+  "self+context_accepted_length_power_law_exponent_stored": 0.0958,
+  "self+context_accepted_length_power_law_refit": {
+   "exponent": 0.0958,
+   "rms_residual_log10": 0.0079
+  },
+  "self_tokens_per_pass": {
+   "slope_per_decade": 0.1158,
+   "intercept": 0.7118,
+   "rms_residual": 0.0102,
+   "n_points": 25,
+   "x_min": 1519,
+   "x_max": 492004,
+   "decades": 2.51,
+   "end_to_end_slope_per_decade": 0.1259,
+   "neighbour_slopes_per_decade": [
+    0.244,
+    -2.08,
+    0.154,
+    0.205,
+    -3.708,
+    0.073,
+    0.375,
+    -0.452,
+    0.08,
+    0.47,
+    0.092,
+    0.127,
+    -6.004,
+    0.137,
+    0.102,
+    4.28,
+    -1.894,
+    0.196,
+    -15.398,
+    5.447,
+    0.141,
+    5.11,
+    -5.524,
+    0.189
+   ],
+   "stored_fit_per_decade": 0.1158,
+   "stored_fit_intercept": 0.7118
+  },
+  "self_accepted_length_power_law_exponent_stored": 0.2479,
+  "self_accepted_length_power_law_refit": {
+   "exponent": 0.2479,
+   "rms_residual_log10": 0.0325
+  },
+  "human_tokens_per_pass": {
+   "slope_per_decade": 0.0653,
+   "intercept": 0.8465,
+   "rms_residual": 0.0071,
+   "n_points": 25,
+   "x_min": 1285,
+   "x_max": 380765,
+   "decades": 2.472,
+   "end_to_end_slope_per_decade": 0.0688,
+   "neighbour_slopes_per_decade": [
+    0.658,
+    -0.815,
+    0.07,
+    0.217,
+    -0.009,
+    0.033,
+    0.186,
+    -14.869,
+    0.089,
+    -0.701,
+    0.644,
+    0.05,
+    -4.18,
+    4.555,
+    0.05,
+    -1.48,
+    4.617,
+    0.027,
+    2.402,
+    -0.444,
+    0.068,
+    -1.78,
+    1.189,
+    0.092
+   ],
+   "stored_fit_per_decade": 0.0653,
+   "stored_fit_intercept": 0.8465
+  },
+  "human_accepted_length_power_law_exponent_stored": 0.227,
+  "human_accepted_length_power_law_refit": {
+   "exponent": 0.227,
+   "rms_residual_log10": 0.0326
+  }
+ },
+ "M18d_index_size": {
+  "file": "results/w4_index_scaling.json",
+  "x": "index tokens",
+  "quantity": "test bits/token",
+  "two_level_m64_seed0": {
+   "slope_per_decade": -0.4444,
+   "rms_residual": 0.0155,
+   "n_points": 6,
+   "x_min": 3367644,
+   "x_max": 107764627,
+   "decades": 1.505
+  },
+  "kn4": {
+   "slope_per_decade": -0.9457,
+   "rms_residual": 0.0233,
+   "n_points": 6,
+   "x_min": 3367644,
+   "x_max": 107764627,
+   "decades": 1.505
+  },
+  "kn5": {
+   "slope_per_decade": -1.0096,
+   "rms_residual": 0.0166,
+   "n_points": 6,
+   "x_min": 3367644,
+   "x_max": 107764627,
+   "decades": 1.505
+  },
+  "two_level_m64_seed0_frac>=0.1": {
+   "slope_per_decade": -0.4885,
+   "rms_residual": 0.0065,
+   "n_points": 4,
+   "x_min": 13470578,
+   "x_max": 107764627,
+   "decades": 0.903
+  },
+  "kn4_frac>=0.1": {
+   "slope_per_decade": -0.8978,
+   "rms_residual": 0.0049,
+   "n_points": 4,
+   "x_min": 13470578,
+   "x_max": 107764627,
+   "decades": 0.903
+  },
+  "kn5_frac>=0.1": {
+   "slope_per_decade": -0.9916,
+   "rms_residual": 0.0081,
+   "n_points": 4,
+   "x_min": 13470578,
+   "x_max": 107764627,
+   "decades": 0.903
+  },
+  "true_token_in_shortlist_points_per_decade": {
+   "slope_per_decade": 6.5912,
+   "intercept": 23.5904,
+   "rms_residual": 0.1075,
+   "n_points": 6,
+   "x_min": 3367644,
+   "x_max": 107764627,
+   "decades": 1.505,
+   "end_to_end_slope_per_decade": 6.6686,
+   "neighbour_slopes_per_decade": [
+    7.567,
+    6.266,
+    6.875,
+    5.893,
+    6.742
+   ]
+  },
+  "greedy_needs_tail_fraction_per_decade": {
+   "slope_per_decade": -0.1226,
+   "intercept": 1.3617,
+   "rms_residual": 0.0023,
+   "n_points": 6,
+   "x_min": 3367644,
+   "x_max": 107764627,
+   "decades": 1.505,
+   "end_to_end_slope_per_decade": -0.1238,
+   "neighbour_slopes_per_decade": [
+    -0.143,
+    -0.121,
+    -0.124,
+    -0.114,
+    -0.118
+   ]
+  },
+  "index_bytes_per_token": [
+   [
+    3367644,
+    25.2
+   ],
+   [
+    6735289,
+    22.8
+   ],
+   [
+    13470578,
+    20.5
+   ],
+   [
+    26941156,
+    18.2
+   ],
+   [
+    53882313,
+    16.0
+   ],
+   [
+    107764627,
+    13.8
+   ]
+  ],
+  "seed_noise": {
+   "n_seeds": 2,
+   "bits": [
+    5.4766216967498105,
+    5.482330087474179
+   ],
+   "mean": 5.479475892111995,
+   "max_minus_min": 0.005708390724368684,
+   "sample_std": 0.004036441790863485
+  }
+ },
+ "M18e_core_size_20M_tokens": {
+  "files": "results/exp04g_esc64_prior*.json",
+  "points": [
+   {
+    "name": "esc64_prior_L0",
+    "core_params": 256,
+    "test_bits_per_token": 6.0564,
+    "top1": 0.3146
+   },
+   {
+    "name": "esc64_prior_d64L1",
+    "core_params": 49856,
+    "test_bits_per_token": 5.6032,
+    "top1": 0.3356
+   },
+   {
+    "name": "esc64_prior_L1",
+    "core_params": 198016,
+    "test_bits_per_token": 5.5076,
+    "top1": 0.3406
+   },
+   {
+    "name": "esc64_prior",
+    "core_params": 395776,
+    "test_bits_per_token": 5.4766,
+    "top1": 0.3425
+   },
+   {
+    "name": "esc64_prior_L4",
+    "core_params": 791296,
+    "test_bits_per_token": 5.4851,
+    "top1": 0.3426
+   }
+  ],
+  "fit_excluding_the_zero_layer_model": {
+   "slope_per_decade": -0.1057,
+   "intercept": 6.086,
+   "rms_residual": 0.0184,
+   "n_points": 4,
+   "x_min": 49856,
+   "x_max": 791296,
+   "decades": 1.201,
+   "end_to_end_slope_per_decade": -0.0984,
+   "neighbour_slopes_per_decade": [
+    -0.16,
+    -0.103,
+    0.028
+   ]
+  }
+ },
+ "M18b_training_tokens_d128": {
+  "files": [
+   "results/exp04e_d128L2_dense.json",
+   "results/exp04e_w1_d128L2_dense_60M.json",
+   "results/exp04g_esc64_prior.json",
+   "results/exp04g_w1_esc64_d128L2_60M_idx80.json"
+  ],
+  "full_softmax": {
+   "20M": 6.4597,
+   "60M": 5.8976,
+   "change": -0.5621,
+   "per_decade_two_points": -1.178
+  },
+  "two_level_80pct_index": {
+   "20M": 5.4766,
+   "60M": 5.2584,
+   "change": -0.2183,
+   "per_decade_two_points": -0.457
+  },
+  "note": "two points per model: a slope, not a fit; no residual can be given"
+ },
+ "M18b_training_curves_validation_subset": {
+  "two_level_60M_idx50": {
+   "slope_per_decade": -0.5852,
+   "intercept": 9.7689,
+   "rms_residual": 0.0134,
+   "n_points": 3,
+   "x_min": 20488192,
+   "x_max": 59998208,
+   "decades": 0.467,
+   "end_to_end_slope_per_decade": -0.5736,
+   "neighbour_slopes_per_decade": [
+    -0.669,
+    -0.4
+   ],
+   "points": [
+    [
+     20488192,
+     5.497
+    ],
+    [
+     40968192,
+     5.296
+    ],
+    [
+     59998208,
+     5.229
+    ]
+   ],
+   "caveat": "in-training validation subset under a decaying learning-rate schedule: a trend, not a scaling law"
+  },
+  "two_level_60M_idx80": {
+   "slope_per_decade": -0.5421,
+   "intercept": 9.394,
+   "rms_residual": 0.0115,
+   "n_points": 3,
+   "x_min": 20488192,
+   "x_max": 59998208,
+   "decades": 0.467,
+   "end_to_end_slope_per_decade": -0.5322,
+   "neighbour_slopes_per_decade": [
+    -0.614,
+    -0.383
+   ],
+   "points": [
+    [
+     20488192,
+     5.436
+    ],
+    [
+     40968192,
+     5.251
+    ],
+    [
+     59998208,
+     5.188
+    ]
+   ],
+   "caveat": "in-training validation subset under a decaying learning-rate schedule: a trend, not a scaling law"
+  },
+  "full_softmax_60M": {
+   "slope_per_decade": -1.2297,
+   "intercept": 15.3336,
+   "rms_residual": 0.0328,
+   "n_points": 3,
+   "x_min": 20488192,
+   "x_max": 59998208,
+   "decades": 0.467,
+   "end_to_end_slope_per_decade": -1.2013,
+   "neighbour_slopes_per_decade": [
+    -1.436,
+    -0.776
+   ],
+   "points": [
+    [
+     20488192,
+     6.359
+    ],
+    [
+     40968192,
+     5.927
+    ],
+    [
+     59998208,
+     5.799
+    ]
+   ],
+   "caveat": "in-training validation subset under a decaying learning-rate schedule: a trend, not a scaling law"
+  }
+ },
+ "M18c_speed_advantage_vs_core_width": {
+  "d128": {
+   "exact_tok_s": 5539,
+   "always_tail_tok_s": 3359,
+   "head_only_tok_s": 12931,
+   "exact_over_always_tail": 1.649,
+   "head_only_over_always_tail": 3.849
+  },
+  "d256": {
+   "exact_tok_s": 1896,
+   "always_tail_tok_s": 1556,
+   "head_only_tok_s": 2859,
+   "exact_over_always_tail": 1.219,
+   "head_only_over_always_tail": 1.838
+  },
+  "analytic_cap_of_removing_the_output_product": {
+   "formula": "1 + V*d / (12*L*d*d): multiply-adds of the full vocabulary product over the core's (formula of worker_w7_notes.md)",
+   "values": {
+    "d=64,L=1": 11.67,
+    "d=128,L=1": 6.33,
+    "d=128,L=2": 3.67,
+    "d=256,L=2": 2.33,
+    "d=512,L=2": 1.67,
+    "d=1024,L=2": 1.33
+   },
+   "label": "DERIVED arithmetic, not a measurement; only d=128 and d=256 at L=2 were measured"
+  },
+  "files": [
+   "results/exp05b_cpu_inference_w2_esc64_d128L2_ctrl.json",
+   "results/exp05b_cpu_inference_w2_esc64_d256L2.json"
+  ]
+ }
+}

@@ -1,0 +1,377 @@
+{
+ "tokens": 360241,
+ "pairs": {
+  "1M->28M": {
+   "1.0": {
+    "acceptance": 0.6005562942585658,
+    "accepted_non_argmax_share": 4.1638791808816874e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 2.2465217798010664,
+    "tokens_per_pass_k8": 2.4226188474703934,
+    "tokens_per_pass_k16": 2.4688922090026866,
+    "tokens_per_pass_k32": 2.477330399202283
+   },
+   "0.7": {
+    "acceptance": 0.641126357077623,
+    "accepted_non_argmax_share": 0.04061170161086606,
+    "target_bits_given_up_per_token": 0.010291335167733725,
+    "undecidable_share": 2.775919453921125e-06,
+    "tokens_per_pass_k4": 2.412737428670935,
+    "tokens_per_pass_k8": 2.660588335216656,
+    "tokens_per_pass_k16": 2.7380802176837657,
+    "tokens_per_pass_k32": 2.7524105682981617
+   },
+   "0.5": {
+    "acceptance": 0.6766053836181889,
+    "accepted_non_argmax_share": 0.07609072815143196,
+    "target_bits_given_up_per_token": 0.03696745061335126,
+    "undecidable_share": 0.00012491637542645062,
+    "tokens_per_pass_k4": 2.573058105067676,
+    "tokens_per_pass_k8": 2.906270925270062,
+    "tokens_per_pass_k16": 3.0250491241623703,
+    "tokens_per_pass_k32": 3.0483689443621746
+   },
+   "0.3": {
+    "acceptance": 0.7247953453382596,
+    "accepted_non_argmax_share": 0.12428068987150269,
+    "target_bits_given_up_per_token": 0.10245888244840795,
+    "undecidable_share": 0.001687759027984044,
+    "tokens_per_pass_k4": 2.8139870955646864,
+    "tokens_per_pass_k8": 3.30399332306112,
+    "tokens_per_pass_k16": 3.5222781715961866,
+    "tokens_per_pass_k32": 3.569463848676714
+   },
+   "0.2": {
+    "acceptance": 0.7571181514597173,
+    "accepted_non_argmax_share": 0.15660349599296028,
+    "target_bits_given_up_per_token": 0.16792007132431883,
+    "undecidable_share": 0.005177089781562898,
+    "tokens_per_pass_k4": 2.9915131081788062,
+    "tokens_per_pass_k8": 3.621677323360277,
+    "tokens_per_pass_k16": 3.948625482286917,
+    "tokens_per_pass_k32": 4.030488145985075
+   },
+   "0.1": {
+    "acceptance": 0.8016966419702366,
+    "accepted_non_argmax_share": 0.20118198650347963,
+    "target_bits_given_up_per_token": 0.2926681561767998,
+    "undecidable_share": 0.016011503410217048,
+    "tokens_per_pass_k4": 3.2619297705499917,
+    "tokens_per_pass_k8": 4.146611262028639,
+    "tokens_per_pass_k16": 4.721252391811486,
+    "tokens_per_pass_k32": 4.9009047003605195
+   }
+  },
+  "3M->28M": {
+   "1.0": {
+    "acceptance": 0.7026379562570613,
+    "accepted_non_argmax_share": 4.7190630716659124e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 2.713066726916704,
+    "tokens_per_pass_k8": 3.1258438470749526,
+    "tokens_per_pass_k16": 3.2853716370269037,
+    "tokens_per_pass_k32": 3.31262184132122
+   },
+   "0.7": {
+    "acceptance": 0.7486710285614353,
+    "accepted_non_argmax_share": 0.046080262935090675,
+    "target_bits_given_up_per_token": 0.011519974595498778,
+    "undecidable_share": 2.775919453921125e-06,
+    "tokens_per_pass_k4": 2.9554840879816884,
+    "tokens_per_pass_k8": 3.5495920699984236,
+    "tokens_per_pass_k16": 3.8385989962385585,
+    "tokens_per_pass_k32": 3.9016679302501895
+   },
+   "0.5": {
+    "acceptance": 0.7865900883019978,
+    "accepted_non_argmax_share": 0.08399932267565324,
+    "target_bits_given_up_per_token": 0.03988391747313356,
+    "undecidable_share": 9.715718088723937e-05,
+    "tokens_per_pass_k4": 3.17790539706064,
+    "tokens_per_pass_k8": 3.972443072172906,
+    "tokens_per_pass_k16": 4.438761428324995,
+    "tokens_per_pass_k32": 4.570078400527745
+   },
+   "0.3": {
+    "acceptance": 0.8336780099988619,
+    "accepted_non_argmax_share": 0.1310872443725173,
+    "target_bits_given_up_per_token": 0.10365966853405247,
+    "undecidable_share": 0.0011880935262782416,
+    "tokens_per_pass_k4": 3.4904706076138248,
+    "tokens_per_pass_k8": 4.621436818473381,
+    "tokens_per_pass_k16": 5.464903897207178,
+    "tokens_per_pass_k32": 5.789887333451197
+   },
+   "0.2": {
+    "acceptance": 0.86379951199336,
+    "accepted_non_argmax_share": 0.1612087463670154,
+    "target_bits_given_up_per_token": 0.16448340233626638,
+    "undecidable_share": 0.003442140122862195,
+    "tokens_per_pass_k4": 3.710038208426451,
+    "tokens_per_pass_k8": 5.1279857651245555,
+    "tokens_per_pass_k16": 6.3535688460113935,
+    "tokens_per_pass_k32": 6.954996524828172
+   },
+   "0.1": {
+    "acceptance": 0.9002056956315355,
+    "accepted_non_argmax_share": 0.19761493000519098,
+    "target_bits_given_up_per_token": 0.2660168014820998,
+    "undecidable_share": 0.01004605250374055,
+    "tokens_per_pass_k4": 3.997880321392107,
+    "tokens_per_pass_k8": 5.852248359217623,
+    "tokens_per_pass_k16": 7.807563935847421,
+    "tokens_per_pass_k32": 9.09538717903401
+   }
+  },
+  "8M->28M": {
+   "1.0": {
+    "acceptance": 0.7809632995688998,
+    "accepted_non_argmax_share": 3.886287235489575e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 3.1655345735098988,
+    "tokens_per_pass_k8": 3.9384805448959734,
+    "tokens_per_pass_k16": 4.360479331840465,
+    "tokens_per_pass_k32": 4.463510432670863
+   },
+   "0.7": {
+    "acceptance": 0.8314767058719024,
+    "accepted_non_argmax_share": 0.05055226917535761,
+    "target_bits_given_up_per_token": 0.012533528456879479,
+    "undecidable_share": 2.775919453921125e-06,
+    "tokens_per_pass_k4": 3.4945337433430015,
+    "tokens_per_pass_k8": 4.6247592882635375,
+    "tokens_per_pass_k16": 5.433171452702703,
+    "tokens_per_pass_k32": 5.730208217347734
+   },
+   "0.5": {
+    "acceptance": 0.8695956318131474,
+    "accepted_non_argmax_share": 0.0886711951166025,
+    "target_bits_given_up_per_token": 0.0410195269850579,
+    "undecidable_share": 7.494982525587037e-05,
+    "tokens_per_pass_k4": 3.7698675150170575,
+    "tokens_per_pass_k8": 5.26922345576082,
+    "tokens_per_pass_k16": 6.587444684197052,
+    "tokens_per_pass_k32": 7.247143316971111
+   },
+   "0.3": {
+    "acceptance": 0.911062316615821,
+    "accepted_non_argmax_share": 0.13013787991927625,
+    "target_bits_given_up_per_token": 0.09682169100582994,
+    "undecidable_share": 0.0007911370443675206,
+    "tokens_per_pass_k4": 4.09984408253383,
+    "tokens_per_pass_k8": 6.126756012109255,
+    "tokens_per_pass_k16": 8.383351562681808,
+    "tokens_per_pass_k32": 10.000305360464148
+   },
+   "0.2": {
+    "acceptance": 0.9340941203250046,
+    "accepted_non_argmax_share": 0.15316968362845984,
+    "target_bits_given_up_per_token": 0.1432255470169397,
+    "undecidable_share": 0.002179096771328083,
+    "tokens_per_pass_k4": 4.3027722370196955,
+    "tokens_per_pass_k8": 6.701285413992596,
+    "tokens_per_pass_k16": 9.7378223495702,
+    "tokens_per_pass_k32": 12.468106461772747
+   },
+   "0.1": {
+    "acceptance": 0.9581863252655861,
+    "accepted_non_argmax_share": 0.1772618885690413,
+    "target_bits_given_up_per_token": 0.2100099106406065,
+    "undecidable_share": 0.00572394591398536,
+    "tokens_per_pass_k4": 4.529851872343636,
+    "tokens_per_pass_k8": 7.379114688953072,
+    "tokens_per_pass_k16": 11.567689936420269,
+    "tokens_per_pass_k32": 16.382037289677125
+   }
+  },
+  "1M->8M": {
+   "1.0": {
+    "acceptance": 0.6354801369083475,
+    "accepted_non_argmax_share": 5.55183890784225e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 2.39498055380115,
+    "tokens_per_pass_k8": 2.6314555362386596,
+    "tokens_per_pass_k16": 2.6995668595066094,
+    "tokens_per_pass_k32": 2.7104742413868346
+   },
+   "0.7": {
+    "acceptance": 0.6830316371540164,
+    "accepted_non_argmax_share": 0.0476070186347473,
+    "target_bits_given_up_per_token": 0.012068320711298666,
+    "undecidable_share": 1.6655516723526752e-05,
+    "tokens_per_pass_k4": 2.6119372684362787,
+    "tokens_per_pass_k8": 2.9631905372947718,
+    "tokens_per_pass_k16": 3.0878241117730254,
+    "tokens_per_pass_k32": 3.109681039319781
+   },
+   "0.5": {
+    "acceptance": 0.7246204624126626,
+    "accepted_non_argmax_share": 0.08919584389339359,
+    "target_bits_given_up_per_token": 0.04340963866061625,
+    "undecidable_share": 0.00020819395904408437,
+    "tokens_per_pass_k4": 2.820177395742815,
+    "tokens_per_pass_k8": 3.3142675768671683,
+    "tokens_per_pass_k16": 3.5273480338398873,
+    "tokens_per_pass_k32": 3.568933404664249
+   },
+   "0.3": {
+    "acceptance": 0.7785010590132717,
+    "accepted_non_argmax_share": 0.14307644049400262,
+    "target_bits_given_up_per_token": 0.1164330307206607,
+    "undecidable_share": 0.002437257280542748,
+    "tokens_per_pass_k4": 3.1254641679680724,
+    "tokens_per_pass_k8": 3.8796079909536374,
+    "tokens_per_pass_k16": 4.30318341993669,
+    "tokens_per_pass_k32": 4.410880239007726
+   },
+   "0.2": {
+    "acceptance": 0.8130334970200505,
+    "accepted_non_argmax_share": 0.17760887850078141,
+    "target_bits_given_up_per_token": 0.18614468001819112,
+    "undecidable_share": 0.006864848809546942,
+    "tokens_per_pass_k4": 3.3460988296488945,
+    "tokens_per_pass_k8": 4.323791348600509,
+    "tokens_per_pass_k16": 4.983413567950421,
+    "tokens_per_pass_k32": 5.191540567805159
+   },
+   "0.1": {
+    "acceptance": 0.8569874056534376,
+    "accepted_non_argmax_share": 0.22156278713416852,
+    "target_bits_given_up_per_token": 0.30875983229564125,
+    "undecidable_share": 0.01887902820611757,
+    "tokens_per_pass_k4": 3.6589777967375627,
+    "tokens_per_pass_k8": 5.012048695652174,
+    "tokens_per_pass_k16": 6.15260200508958,
+    "tokens_per_pass_k32": 6.670882559905189
+   }
+  },
+  "3M->8M": {
+   "1.0": {
+    "acceptance": 0.7499757107047782,
+    "accepted_non_argmax_share": 4.4414711262738e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 2.977075327465807,
+    "tokens_per_pass_k8": 3.578043523604255,
+    "tokens_per_pass_k16": 3.8667818769253888,
+    "tokens_per_pass_k32": 3.924407647475353
+   },
+   "0.7": {
+    "acceptance": 0.8042393841900284,
+    "accepted_non_argmax_share": 0.05430808819651289,
+    "target_bits_given_up_per_token": 0.01353551100956429,
+    "undecidable_share": 8.327758361763376e-06,
+    "tokens_per_pass_k4": 3.3070567607017285,
+    "tokens_per_pass_k8": 4.223471481329503,
+    "tokens_per_pass_k16": 4.802893140457303,
+    "tokens_per_pass_k32": 4.970143899780632
+   },
+   "0.5": {
+    "acceptance": 0.8467720220630078,
+    "accepted_non_argmax_share": 0.09684072606949237,
+    "target_bits_given_up_per_token": 0.045326599110712976,
+    "undecidable_share": 0.000111036778156845,
+    "tokens_per_pass_k4": 3.5971940686005293,
+    "tokens_per_pass_k8": 4.853364769282587,
+    "tokens_per_pass_k16": 5.854530975752454,
+    "tokens_per_pass_k32": 6.259617723718506
+   },
+   "0.3": {
+    "acceptance": 0.8947621175823962,
+    "accepted_non_argmax_share": 0.14483082158888078,
+    "target_bits_given_up_per_token": 0.11000702508767315,
+    "undecidable_share": 0.0014934446662095652,
+    "tokens_per_pass_k4": 3.961434839504272,
+    "tokens_per_pass_k8": 5.75464856230032,
+    "tokens_per_pass_k16": 7.604192172921856,
+    "tokens_per_pass_k32": 8.739895191421224
+   },
+   "0.2": {
+    "acceptance": 0.9209501417106881,
+    "accepted_non_argmax_share": 0.17101884571717266,
+    "target_bits_given_up_per_token": 0.1626758477815139,
+    "undecidable_share": 0.0040334109665473945,
+    "tokens_per_pass_k4": 4.181458352678986,
+    "tokens_per_pass_k8": 6.346852481544777,
+    "tokens_per_pass_k16": 8.947419402910933,
+    "tokens_per_pass_k32": 10.979609875038099
+   },
+   "0.1": {
+    "acceptance": 0.9486843529748141,
+    "accepted_non_argmax_share": 0.19875305698129864,
+    "target_bits_given_up_per_token": 0.2395197845977394,
+    "undecidable_share": 0.009643544182921989,
+    "tokens_per_pass_k4": 4.430627129275462,
+    "tokens_per_pass_k8": 7.075341255032898,
+    "tokens_per_pass_k16": 10.78468999790438,
+    "tokens_per_pass_k32": 14.677952980483234
+   }
+  },
+  "28M->33M": {
+   "1.0": {
+    "acceptance": 0.8040672771838853,
+    "accepted_non_argmax_share": 3.3311033447053504e-05,
+    "target_bits_given_up_per_token": 0.0,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 3.3072996520477767,
+    "tokens_per_pass_k8": 4.225800018768769,
+    "tokens_per_pass_k16": 4.7978397528101855,
+    "tokens_per_pass_k32": 4.967471042471042
+   },
+   "0.7": {
+    "acceptance": 0.854333626655489,
+    "accepted_non_argmax_share": 0.05029966050505079,
+    "target_bits_given_up_per_token": 0.01244786730393203,
+    "undecidable_share": 0.0,
+    "tokens_per_pass_k4": 3.654115737688289,
+    "tokens_per_pass_k8": 4.989349325503449,
+    "tokens_per_pass_k16": 6.074787946240367,
+    "tokens_per_pass_k32": 6.550670085283581
+   },
+   "0.5": {
+    "acceptance": 0.8907370343742106,
+    "accepted_non_argmax_share": 0.08670306822377243,
+    "target_bits_given_up_per_token": 0.03974983261895012,
+    "undecidable_share": 6.662206689410701e-05,
+    "tokens_per_pass_k4": 3.9301447725859417,
+    "tokens_per_pass_k8": 5.678004570888171,
+    "tokens_per_pass_k16": 7.406118295265311,
+    "tokens_per_pass_k32": 8.427872917836421
+   },
+   "0.3": {
+    "acceptance": 0.9294888699509495,
+    "accepted_non_argmax_share": 0.12545490380051133,
+    "target_bits_given_up_per_token": 0.09173253574423981,
+    "undecidable_share": 0.0006745484273028334,
+    "tokens_per_pass_k4": 4.25685959397821,
+    "tokens_per_pass_k8": 6.567628666751745,
+    "tokens_per_pass_k16": 9.411422002769287,
+    "tokens_per_pass_k32": 11.833295010347205
+   },
+   "0.2": {
+    "acceptance": 0.9495254565693522,
+    "accepted_non_argmax_share": 0.14549149041891402,
+    "target_bits_given_up_per_token": 0.13201213828899797,
+    "undecidable_share": 0.0018293309201340214,
+    "tokens_per_pass_k4": 4.43985555473391,
+    "tokens_per_pass_k8": 7.104644512375505,
+    "tokens_per_pass_k16": 10.805717199592056,
+    "tokens_per_pass_k32": 14.659436803125255
+   },
+   "0.1": {
+    "acceptance": 0.9699034812805871,
+    "accepted_non_argmax_share": 0.16586951513014897,
+    "target_bits_given_up_per_token": 0.18837815938054783,
+    "undecidable_share": 0.004599698535147304,
+    "tokens_per_pass_k4": 4.633205576705422,
+    "tokens_per_pass_k8": 7.724360486309154,
+    "tokens_per_pass_k16": 12.574295786938462,
+    "tokens_per_pass_k32": 18.858810595749137
+   }
+  }
+ }
+}

@@ -1,7 +1,10 @@
 """EXP-05e: decoding speed of the TRAINED tiny models with the faster engine (implementations/tiny_infer_fast.py,
 worker w8) next to the reference engine, on one thread, with a token-for-token equality check between engines.
 
-  python experiments/05e_fast_engine_real_models.py "machine label" [name ...]
+  python experiments/05e_fast_engine_real_models.py "machine label" [name ...] [out=PATH reps=5 nseq=200 full=NAME|none]
+     key=value options (worker r2, for the laptop kit; defaults = the behaviour before): out = result file relative to
+     the repository root (so a laptop run never overwrites the cloud file), reps / nseq = repetitions and prompts,
+     full = name of the full-softmax 04e checkpoint to time as well (default d128L2_min18, "none" to skip).
 Models: every two-level checkpoint data/ckpt/<name>.pt that has results/exp04g_<name>.json (default: all found),
 plus the full-softmax model d128L2_min18 if present. Out: results/exp05e_fast_engine_real_models.json
 Protocol as EXP-05/05b: greedy, KV cache, 200 prompts of 16 test tokens, 112 new tokens, best of 5 (median also
@@ -18,13 +21,16 @@ import tiny_infer_fast as tf  # noqa: E402
 from escape_lm import build_index, build_index_kn  # noqa: E402
 
 machine = sys.argv[1] if len(sys.argv) > 1 else "unlabelled"
-names = sys.argv[2:] or sorted(os.path.basename(p)[len("exp04g_"):-5] for p in glob.glob(os.path.join(ROOT, "results", "exp04g_*.json"))
+opt = dict(a.split("=", 1) for a in sys.argv[2:] if "=" in a)
+assert not set(opt) - {"out", "reps", "nseq", "full"}, f"unknown options {sorted(opt)}"
+names = [a for a in sys.argv[2:] if "=" not in a] or sorted(os.path.basename(p)[len("exp04g_"):-5] for p in glob.glob(os.path.join(ROOT, "results", "exp04g_*.json"))
                                if os.path.exists(os.path.join(ROOT, "data", "ckpt", os.path.basename(p)[len("exp04g_"):-5] + ".pt")))
 train = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_train.npy"))
 test = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_test.npy")).astype(np.int64)
-PROMPT, NEW, NSEQ, REPS = 16, 112, 200, 5
+PROMPT, NEW, NSEQ, REPS = 16, 112, int(opt.get("nseq", 200)), int(opt.get("reps", 5))
 starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
-out_path = os.path.join(ROOT, "results", "exp05e_fast_engine_real_models.json")
+out_path = os.path.join(ROOT, opt["out"]) if "out" in opt else os.path.join(ROOT, "results", "exp05e_fast_engine_real_models.json")
+_cpu0, _wall0 = time.process_time(), time.perf_counter()
 R = {"machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "reps": REPS, "models": {}}
 
 
@@ -73,7 +79,7 @@ for (n_index, kn), items in sorted(groups.items()):
     del IDX, E
 
 # the full-softmax model with input memory (the baseline of EXP-05)
-n = "d128L2_min18"
+n = opt.get("full", "d128L2_min18")
 if os.path.exists(os.path.join(ROOT, "data", "ckpt", f"{n}.pt")):
     from ngram import KneserNey
     meta = json.load(open(os.path.join(ROOT, "results", f"exp04e_{n}.json")))
@@ -96,4 +102,7 @@ if os.path.exists(os.path.join(ROOT, "data", "ckpt", f"{n}.pt")):
             row[label]["fast_engine_without_int8_screen"] = tn2
     R["models"][n] = row
     print(n, row, flush=True)
+# whole-process CPU seconds over wall seconds (index builds included): a value near 1 confirms nothing ran multi-threaded for long
+R["process_cpu_seconds_over_wall_seconds"] = (time.process_time() - _cpu0) / (time.perf_counter() - _wall0)
+R["thread_env"] = {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS")}
 json.dump(R, open(out_path, "w"), indent=1)

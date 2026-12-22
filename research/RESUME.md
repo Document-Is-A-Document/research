@@ -1,12 +1,12 @@
 # RESUME — read this first
 
-Last checkpoint: 2026-12-22 ~02:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
+Last checkpoint: 2026-12-22 ~08:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). Merged so far: w1-w9, a1, c1, r1, r2 (final), p0 (interim). Clean results: MATHEMATICAL_RESULTS.md M22. The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
 
 ## How to continue in one minute
 
 1. Laptop: `git fetch origin main-io9rgj && git merge origin/main-io9rgj`.
 2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md`.
-3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M19). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
+3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M22; M20 = audit corrections, M21 = the 20-microsecond budget, M22 = clean re-measurements). Next experiments as ranked by the controller: `research/NEXT_EXPERIMENTS.md` (`python3 implementations/research_controller.py select`). Laptop measurements: `laptop/README.md` (one command). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
 
 ## AUDIT AND DIRECTIVE (2026-12-22 ~02:40-03:10 UTC) — read before anything else
 
@@ -78,6 +78,18 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
 
+Phase 3 (started 06:47-08:12 UTC on 2026-12-22; picked from `research/NEXT_EXPERIMENTS.md` to bring replication, prior art and implementation up to the directive's shares; briefs in `experiments/tasks/`):
+
+| Worker (effort) | Branch | Session id | Question | Deadline |
+|---|---|---|---|---|
+| v1 (extra) | `-v1` | `session_0173x55wU5guqYxd7TbTcgzL` | Replication / falsification: two-level vs plain mixture at d=256 on identical clean tokens (V-D256-MIX); the pass-time step between k=2 and k=4 (AN3); training loss above evaluation loss on TinyStories (AN5) | 16:00 |
+| r3 (extra) | `-r3` | `session_0173x55wrckpbBwDL5sggh2e` | Prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas (lookup-table layers, memoised local stack, look-ahead short-lists); re-verification of every [S]/[U] and 2026 citation | 15:00 |
+| b1 (max) | `-b1` | `session_0173x55yVFwE2iL5VmygkYNg` | A core made of table lookups instead of matrix products (N9 / C2): post-hoc and native, quality at equal measured time, falsifier fixed in advance | 23:00 |
+| x1 (extra) | `-x1` | `session_0173x55zCWu1YJiSPxYptjXE` | Lossless speculation on code-edit and rewriting workloads with a small code model (A2-REP; falsifier: <= 2.5 tokens per pass) | 18:00 |
+| m1 (max) | `-m1` | `session_0173x55zkPHmfsfpYzDYCZqL` | Speculative cascades with the project's tiny draft models: exact speculative sampling, mixture targets, context-dependent weights, generation judged by a third model (follows M25) | 23:00 |
+
+State at 10:25 UTC: a1, c1, r1, r2, q9, p9, r3 finished and merged (results in MATHEMATICAL_RESULTS.md M22-M26; prior art in PRIOR_ART.md section 11); p0 merged up to its 05:03 commit (seed 1 since done: 0.761 / 0.783; 40M tokens, full softmax and timings pending); v1 items 1-3 done (extra runs until ~16:00), not merged yet; all others running. Parent experiments EXP-08 (M23, M25) are local scripts `experiments/08a-08g_*.py`. The parent's own container was restarted twice (05:50, 08:11): background jobs started here die with it, so anything longer than a few minutes belongs in a worker.
+
 The parent session scheduled wake-up checks for itself at 05:00, 09:00, 13:00, 16:30 and 20:30 UTC on 2026-12-22 (it also wakes when a background poll or sub-agent returns). At each check: fetch, verify, merge, fold results into the research files, push.
 
 Two local sub-agents were started at 02:15 UTC: an "invention hypotheses" report (returned 02:35 UTC, saved as `research/IDEAS_ROUND3.md`; its top ideas became workers n1-n7) and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
@@ -106,3 +118,10 @@ See `research/CURRENT_STATE.md`. In one paragraph: exact acceleration of real mo
 ## Rules that still bind
 
 Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together. Prior art is checked before the word "new" is used.
+
+## Operating the swarm: what actually works (learned 2026-12-22 05:00-06:10 UTC)
+
+- A `send_message` to a worker whose turn is running (it is polling a job) is NOT read, with default priority or with `priority: "next"`: it waits until that turn ends, which may be hours. To make a busy worker read its queue: send the message, then `interrupt_session` on it; the interrupt ends the current tool call (background jobs keep running) and the queued message starts a new turn. Verified on 13 workers.
+- Workers treat a peer message as information, not as an order, and prefer the non-destructive remedy. Ask for the cheapest fix that restores validity (e.g. re-score existing checkpoints on clean stories) rather than "stop everything and rebuild".
+- The contamination notice of 02:45 UTC reached nobody until 05:50-06:05 UTC. Workers p1-p8, q1, q2, q5, q6, q9 therefore worked about three hours on the raw TinyStories files; they were told to re-score on the clean stories of the original evaluation set (`results/tinystories_eval_v1_flags.json`: dup = 0, 1,289 stories; strict: 1,133) and got 2-3 hours more. Round-3 workers (n1, n2, n4, p0) were started after the fix and use the rebuilt clean data (`experiments/06a0_tinystories_dedup.py`). So two valid TinyStories evaluation variants exist: "clean-v2" (rebuilt data, 1,888 stories) and "clean-v1" (original set minus duplicates, 1,289 stories). Compare only within a variant; worker p0 reports the reference models on both.
+- Poll workers through `git fetch` and one line per branch; `list_sessions` and `list_events` are too large to use routinely.

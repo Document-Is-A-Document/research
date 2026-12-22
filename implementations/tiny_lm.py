@@ -51,7 +51,7 @@ class LM(nn.Module):
         self.mout = nn.ModuleList([nn.Embedding(self.rows_out, d, sparse=True) for _ in ORDERS]) if self.rows_out else None
 
     def hidden(self, x):
-        h = self.emb(x) + self.pos(torch.arange(x.shape[1]))[None]
+        h = self.emb(x) + self.pos(torch.arange(x.shape[1], device=x.device))[None]
         if self.min is not None:
             for n, e in zip(ORDERS, self.min):
                 h = h + e(hash_idx(x, n, self.rows_in))

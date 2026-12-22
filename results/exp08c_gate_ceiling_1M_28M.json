@@ -1,0 +1,239 @@
+{
+ "small": "1M",
+ "large": "28M",
+ "stories_eval_half": 944,
+ "tokens_eval_half": 180898,
+ "utf8_bytes_eval_half": 750446,
+ "bits_per_byte_small": 0.7585209431420936,
+ "bits_per_byte_large": 0.44560298114489755,
+ "mean_kl_bits_per_token": 1.4789054634247394,
+ "realised_gap_bits_per_token": 1.298123986380698,
+ "greedy_agreement": 0.6064909507015003,
+ "gates": {
+  "outcome_oracle": {
+   "0.01": {
+    "bits_per_byte": 0.7285432594788052,
+    "share_of_gap_closed": 0.0958004566902859,
+    "agreement_on_tokens_left_to_small": 0.6113273288700032
+   },
+   "0.02": {
+    "bits_per_byte": 0.7068182644055648,
+    "share_of_gap_closed": 0.1652275836487107,
+    "agreement_on_tokens_left_to_small": 0.6160198555956679
+   },
+   "0.05": {
+    "bits_per_byte": 0.6566241764277536,
+    "share_of_gap_closed": 0.3256341249091175,
+    "agreement_on_tokens_left_to_small": 0.6305621665027669
+   },
+   "0.1": {
+    "bits_per_byte": 0.5958489262631465,
+    "share_of_gap_closed": 0.5198551590167625,
+    "agreement_on_tokens_left_to_small": 0.6566016411969928
+   },
+   "0.2": {
+    "bits_per_byte": 0.5145004060207846,
+    "share_of_gap_closed": 0.7798227228162643,
+    "agreement_on_tokens_left_to_small": 0.7134841553918656
+   },
+   "0.3": {
+    "bits_per_byte": 0.4631900749057481,
+    "share_of_gap_closed": 0.9437964710538577,
+    "agreement_on_tokens_left_to_small": 0.7667280006949435
+   },
+   "0.5": {
+    "bits_per_byte": 0.4110033960022631,
+    "share_of_gap_closed": 1.1105707865165868,
+    "agreement_on_tokens_left_to_small": 0.800860153235525
+   },
+   "0.7": {
+    "bits_per_byte": 0.3965278933329848,
+    "share_of_gap_closed": 1.1568305236635426,
+    "agreement_on_tokens_left_to_small": 0.7343234627503732
+   },
+   "fraction_needed_for_within_0.01_bits_per_byte": 0.3195226038983294,
+   "fraction_needed_for_within_0.02_bits_per_byte": 0.2941381330915765,
+   "fraction_needed_for_within_0.05_bits_per_byte": 0.23182124733275106
+  },
+  "kl_oracle": {
+   "0.01": {
+    "bits_per_byte": 0.7376308100670623,
+    "share_of_gap_closed": 0.06675913694291455,
+    "agreement_on_tokens_left_to_small": 0.6126171903355315
+   },
+   "0.02": {
+    "bits_per_byte": 0.7231136945193517,
+    "share_of_gap_closed": 0.11315185743851024,
+    "agreement_on_tokens_left_to_small": 0.6188120487364621
+   },
+   "0.05": {
+    "bits_per_byte": 0.6886537356375273,
+    "share_of_gap_closed": 0.2232764366250631,
+    "agreement_on_tokens_left_to_small": 0.6378009112439119
+   },
+   "0.1": {
+    "bits_per_byte": 0.6449302123744983,
+    "share_of_gap_closed": 0.36300482737581885,
+    "agreement_on_tokens_left_to_small": 0.6710481057441895
+   },
+   "0.2": {
+    "bits_per_byte": 0.5820756622197988,
+    "share_of_gap_closed": 0.5638707340788369,
+    "agreement_on_tokens_left_to_small": 0.7383186611202477
+   },
+   "0.3": {
+    "bits_per_byte": 0.5377775838734268,
+    "share_of_gap_closed": 0.705435245324966,
+    "agreement_on_tokens_left_to_small": 0.802264884031304
+   },
+   "0.5": {
+    "bits_per_byte": 0.47991972445699427,
+    "share_of_gap_closed": 0.8903330985905429,
+    "agreement_on_tokens_left_to_small": 0.9055379274508286
+   },
+   "0.7": {
+    "bits_per_byte": 0.4512181331511103,
+    "share_of_gap_closed": 0.9820555140288274,
+    "agreement_on_tokens_left_to_small": 0.970756785641895
+   },
+   "fraction_needed_for_within_0.01_bits_per_byte": 0.657326228040111,
+   "fraction_needed_for_within_0.02_bits_per_byte": 0.5823502747404615,
+   "fraction_needed_for_within_0.05_bits_per_byte": 0.43332154031553693
+  },
+  "learned_gate_on_small_features": {
+   "0.01": {
+    "bits_per_byte": 0.7499346436818022,
+    "share_of_gap_closed": 0.027439458592420023,
+    "agreement_on_tokens_left_to_small": 0.6113831670286841
+   },
+   "0.02": {
+    "bits_per_byte": 0.7418586017349996,
+    "share_of_gap_closed": 0.053248274091433206,
+    "agreement_on_tokens_left_to_small": 0.6157829422382671
+   },
+   "0.05": {
+    "bits_per_byte": 0.7201069612828307,
+    "share_of_gap_closed": 0.12276055237438076,
+    "agreement_on_tokens_left_to_small": 0.6283567933059068
+   },
+   "0.1": {
+    "bits_per_byte": 0.6877244751756372,
+    "share_of_gap_closed": 0.22624609824512776,
+    "agreement_on_tokens_left_to_small": 0.6482728121468233
+   },
+   "0.2": {
+    "bits_per_byte": 0.6323056225913454,
+    "share_of_gap_closed": 0.403349554484761,
+    "agreement_on_tokens_left_to_small": 0.6886496496634834
+   },
+   "0.3": {
+    "bits_per_byte": 0.5859260687303017,
+    "share_of_gap_closed": 0.5515658907062598,
+    "agreement_on_tokens_left_to_small": 0.7297064653436417
+   },
+   "0.5": {
+    "bits_per_byte": 0.5139250709574226,
+    "share_of_gap_closed": 0.7816613359138972,
+    "agreement_on_tokens_left_to_small": 0.8165927760395361
+   },
+   "0.7": {
+    "bits_per_byte": 0.46750215837113185,
+    "share_of_gap_closed": 0.9300162347317202,
+    "agreement_on_tokens_left_to_small": 0.915568740901804
+   },
+   "fraction_needed_for_within_0.01_bits_per_byte": 0.7725237426616104,
+   "fraction_needed_for_within_0.02_bits_per_byte": 0.7104390319406516,
+   "fraction_needed_for_within_0.05_bits_per_byte": 0.5730245773861513
+  },
+  "small_entropy": {
+   "0.01": {
+    "bits_per_byte": 0.7503326764434395,
+    "share_of_gap_closed": 0.02616745503234364,
+    "agreement_on_tokens_left_to_small": 0.6110313866289945
+   },
+   "0.02": {
+    "bits_per_byte": 0.7425604056388341,
+    "share_of_gap_closed": 0.05100550125916474,
+    "agreement_on_tokens_left_to_small": 0.6151568140794224
+   },
+   "0.05": {
+    "bits_per_byte": 0.7207839522091554,
+    "share_of_gap_closed": 0.12059707501417011,
+    "agreement_on_tokens_left_to_small": 0.6274955921630696
+   },
+   "0.1": {
+    "bits_per_byte": 0.6896286905370047,
+    "share_of_gap_closed": 0.22016074811251965,
+    "agreement_on_tokens_left_to_small": 0.6471979263918235
+   },
+   "0.2": {
+    "bits_per_byte": 0.6343472148836738,
+    "share_of_gap_closed": 0.3968251853514663,
+    "agreement_on_tokens_left_to_small": 0.687143271742285
+   },
+   "0.3": {
+    "bits_per_byte": 0.5892334396883738,
+    "share_of_gap_closed": 0.540996440051354,
+    "agreement_on_tokens_left_to_small": 0.7256947460692258
+   },
+   "0.5": {
+    "bits_per_byte": 0.5168945773786241,
+    "share_of_gap_closed": 0.7721716076716774,
+    "agreement_on_tokens_left_to_small": 0.8140609625313713
+   },
+   "0.7": {
+    "bits_per_byte": 0.4687363112912129,
+    "share_of_gap_closed": 0.926072220421028,
+    "agreement_on_tokens_left_to_small": 0.9166743444692181
+   },
+   "fraction_needed_for_within_0.01_bits_per_byte": 0.7845305089055711,
+   "fraction_needed_for_within_0.02_bits_per_byte": 0.7163871352917114,
+   "fraction_needed_for_within_0.05_bits_per_byte": 0.5786962818826079
+  },
+  "random": {
+   "0.01": {
+    "bits_per_byte": 0.7552156109388253,
+    "share_of_gap_closed": 0.01056293535360793,
+    "agreement_on_tokens_left_to_small": 0.6066592588042816
+   },
+   "0.02": {
+    "bits_per_byte": 0.7521712341250711,
+    "share_of_gap_closed": 0.020291928839923385,
+    "agreement_on_tokens_left_to_small": 0.6065715252707581
+   },
+   "0.05": {
+    "bits_per_byte": 0.742857609534841,
+    "share_of_gap_closed": 0.05005571910496623,
+    "agreement_on_tokens_left_to_small": 0.6067278429820835
+   },
+   "0.1": {
+    "bits_per_byte": 0.7275145225301939,
+    "share_of_gap_closed": 0.09908801788407565,
+    "agreement_on_tokens_left_to_small": 0.6066716623261756
+   },
+   "0.2": {
+    "bits_per_byte": 0.6960252960224781,
+    "share_of_gap_closed": 0.199718951019091,
+    "agreement_on_tokens_left_to_small": 0.6068630025290566
+   },
+   "0.3": {
+    "bits_per_byte": 0.6642570087685565,
+    "share_of_gap_closed": 0.3012416857766443,
+    "agreement_on_tokens_left_to_small": 0.6071200120035695
+   },
+   "0.5": {
+    "bits_per_byte": 0.601729032997836,
+    "share_of_gap_closed": 0.5010639502997012,
+    "agreement_on_tokens_left_to_small": 0.6068392132583003
+   },
+   "0.7": {
+    "bits_per_byte": 0.540022109103758,
+    "share_of_gap_closed": 0.6982623581688469,
+    "agreement_on_tokens_left_to_small": 0.6050968324457794
+   },
+   "fraction_needed_for_within_0.01_bits_per_byte": 0.9675231345841303,
+   "fraction_needed_for_within_0.02_bits_per_byte": 0.9340512332916893,
+   "fraction_needed_for_within_0.05_bits_per_byte": 0.8394786012006766
+  }
+ }
+}

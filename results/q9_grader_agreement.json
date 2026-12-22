@@ -1,0 +1,163 @@
+{
+ "items": 780,
+ "criteria": {
+  "G": {
+   "n": 779,
+   "pearson": 0.9304687233880322,
+   "spearman": 0.9241992181852619,
+   "mean_grader1": 3.9011553273427473,
+   "mean_grader2": 3.9614890885750964,
+   "mean_difference_2_minus_1": 0.06033376123234917,
+   "mean_abs_difference": 0.16559691912708602,
+   "exact_agreement": 0.8356867779204108,
+   "within_one": 0.9987163029525032,
+   "quadratic_weighted_kappa": 0.927506931485032
+  },
+  "C": {
+   "n": 780,
+   "pearson": 0.916443141390091,
+   "spearman": 0.9009123249919756,
+   "mean_grader1": 4.4653846153846155,
+   "mean_grader2": 4.31025641025641,
+   "mean_difference_2_minus_1": -0.15512820512820513,
+   "mean_abs_difference": 0.17564102564102563,
+   "exact_agreement": 0.8294871794871795,
+   "within_one": 0.9948717948717949,
+   "quadratic_weighted_kappa": 0.8982994151541964
+  },
+  "P": {
+   "n": 780,
+   "pearson": 0.9340331472463231,
+   "spearman": 0.9300951297441125,
+   "mean_grader1": 2.8884615384615384,
+   "mean_grader2": 2.924358974358974,
+   "mean_difference_2_minus_1": 0.035897435897435895,
+   "mean_abs_difference": 0.1794871794871795,
+   "exact_agreement": 0.8205128205128205,
+   "within_one": 1.0,
+   "quadratic_weighted_kappa": 0.9296071537696916
+  },
+  "overall": {
+   "n": 780,
+   "pearson": 0.9638848248693745,
+   "spearman": 0.9659618458265884,
+   "mean_grader1": 3.75042735042735,
+   "mean_grader2": 3.730769230769231,
+   "mean_difference_2_minus_1": -0.019658119658119665,
+   "mean_abs_difference": 0.14017094017094017
+  }
+ },
+ "sources": {
+  "two_level_40M|1.0": {
+   "n": 60,
+   "overall_grader1": 2.488888888888889,
+   "overall_grader2": 2.5388888888888888
+  },
+  "full_softmax_40M|1.0": {
+   "n": 60,
+   "overall_grader1": 2.5333333333333337,
+   "overall_grader2": 2.6000000000000005
+  },
+  "ts1M|1.0": {
+   "n": 60,
+   "overall_grader1": 2.7888888888888888,
+   "overall_grader2": 2.811111111111111
+  },
+  "ts3M|1.0": {
+   "n": 60,
+   "overall_grader1": 3.4944444444444445,
+   "overall_grader2": 3.4499999999999997
+  },
+  "ts8M|1.0": {
+   "n": 60,
+   "overall_grader1": 4.0,
+   "overall_grader2": 3.922222222222222
+  },
+  "ts33M|1.0": {
+   "n": 60,
+   "overall_grader1": 4.377777777777778,
+   "overall_grader2": 4.3
+  },
+  "two_level_40M|0.7": {
+   "n": 60,
+   "overall_grader1": 3.516666666666666,
+   "overall_grader2": 3.466666666666667
+  },
+  "full_softmax_40M|0.7": {
+   "n": 60,
+   "overall_grader1": 3.5388888888888883,
+   "overall_grader2": 3.5333333333333328
+  },
+  "ts1M|0.7": {
+   "n": 60,
+   "overall_grader1": 3.6999999999999997,
+   "overall_grader2": 3.7
+  },
+  "ts3M|0.7": {
+   "n": 60,
+   "overall_grader1": 4.166666666666667,
+   "overall_grader2": 4.111111111111112
+  },
+  "ts8M|0.7": {
+   "n": 60,
+   "overall_grader1": 4.533333333333334,
+   "overall_grader2": 4.500000000000001
+  },
+  "ts33M|0.7": {
+   "n": 60,
+   "overall_grader1": 4.677777777777778,
+   "overall_grader2": 4.644444444444445
+  },
+  "human|None": {
+   "n": 60,
+   "overall_grader1": 4.938888888888889,
+   "overall_grader2": 4.922222222222222
+  }
+ },
+ "by_batches": {
+  "batches_01_11": {
+   "items": 572,
+   "G": {
+    "exact_agreement": 0.8353765323992994,
+    "within_one": 0.9982486865148862,
+    "quadratic_weighted_kappa": 0.926340707640953,
+    "pearson": 0.9303902081398273
+   },
+   "C": {
+    "exact_agreement": 0.8304195804195804,
+    "within_one": 0.9947552447552448,
+    "quadratic_weighted_kappa": 0.9025685195659999,
+    "pearson": 0.9186358015025802
+   },
+   "P": {
+    "exact_agreement": 0.8111888111888111,
+    "within_one": 1.0,
+    "quadratic_weighted_kappa": 0.9292228444680715,
+    "pearson": 0.9350604270305461
+   }
+  },
+  "batches_12_15": {
+   "items": 208,
+   "G": {
+    "exact_agreement": 0.8365384615384616,
+    "within_one": 1.0,
+    "quadratic_weighted_kappa": 0.9306707448581456,
+    "pearson": 0.931712832098768
+   },
+   "C": {
+    "exact_agreement": 0.8269230769230769,
+    "within_one": 0.9951923076923077,
+    "quadratic_weighted_kappa": 0.879850702055809,
+    "pearson": 0.9071985767119372
+   },
+   "P": {
+    "exact_agreement": 0.8461538461538461,
+    "within_one": 1.0,
+    "quadratic_weighted_kappa": 0.9307978623858935,
+    "pearson": 0.9319609658874459
+   }
+  }
+ },
+ "pearson_of_source_means": 0.9991433853501355,
+ "spearman_of_source_means": 1.0
+}

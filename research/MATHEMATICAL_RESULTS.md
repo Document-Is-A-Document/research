@@ -257,7 +257,7 @@ This is a proper distribution over the vocabulary (an adaptive softmax whose hea
 - **Against the same core with a full softmax:** 0.98 bit/token better, +4.7 points of top-1 accuracy, and 1.38× (exact greedy) to 3.07× (head-only) faster on the same machine and engine. Better and faster at once, because the index supplies information and removes the largest matrix product.
 - **Against the count tier alone on the same index:** 0.25 bit better than order 4, 0.13 better than order 5. So most of the gain over the plain network is the index; the 0.4 M-parameter core contributes the last 0.13–0.25 bit. **Correction (worker w1):** the 5.48 here is over the whole test set while M16's mixture figure (5.49) is over its second half, which is harder (by 0.28 bit for this model family); on identical positions the two-level model is somewhat WORSE than the mixture (measured at 60 M tokens in M18(b): 0.03–0.13 bit behind). The earlier sentence "one model reaches what the mixture reaches" was too generous.
 - **Without the count prior** the structure alone is worth 0.47 bit over the full softmax (the model learns which tokens are plausible from set membership), but top-1 accuracy drops to 26.3%: the prior is what ranks the candidates.
-- **Exact decoding cost:** the escape test fires on 42% of tokens (m = 64, with prior), so exact greedy saves 58% of the tail products: 5,089 vs 3,100 tok/s for the same model computing the tail every time (1.64×), identical outputs on 200 prompts. Head-only decoding (never computing the tail) reaches 11,308 tok/s; its teacher-forced top-1 accuracy is 34.23% vs 34.25% exact, and 73% of free-running 112-token continuations are identical to exact greedy.
+- **Exact decoding cost:** the escape test fires on 42% of free-running generated tokens (37.9% of teacher-forced test positions; m = 64, with prior), so exact greedy saves 58% of the tail products: 5,089 vs 3,100 tok/s for the same model computing the tail every time (1.64×), identical outputs on 200 prompts. Head-only decoding (never computing the tail) reaches 11,308 tok/s; its teacher-forced top-1 accuracy is 34.23% vs 34.25% exact, and 73% of free-running 112-token continuations are identical to exact greedy.
 - **Memory cost:** the index is 1.8 GB of RAM (successor lists with shares for 107.8 M tokens) and 3 binary searches per token.
 - **What this is not:** a strong model. 1.37 bits/byte is far from SmolLM2-135M's 0.98 on the same text, the core is tiny and trained for 20 M tokens on a CPU, one seed, one corpus. Whether the two-level head keeps its advantage as the core grows is the open question (NEXT_ACTIONS section 2).
 - **Level:** Level 1 on "single-stream CPU tokens/s of a tiny in-domain LM at equal or better quality" (3.07× head-only with better loss and accuracy than the full-softmax baseline; 1.38× exact), provisional until timed on the laptop.
@@ -279,7 +279,7 @@ This is a proper distribution over the vocabulary (an adaptive softmax whose hea
 
 Eight worker sessions, each in its own cloud container (4 vCPU, no GPU), ran the experiments below on 2026-12-21/22; their notes with exact commands are `results/worker_w*_notes.md`. Every timing is a cloud CPU container, NOT the laptop, and containers differ by up to ±20%, so only same-container ratios are compared. Prior art: the head is Bengio et al.'s short list (PRIOR_ART.md 10b); nothing here is claimed as a new idea.
 
-**(a) Run-to-run noise (w4).** Seeds 0 and 1 of the main configuration: 5.477 and 5.482 bits/token (standard deviation 0.004). Differences ≥ 0.03 bit are real at this scale.
+**(a) Run-to-run noise (w4).** Seeds 0, 1 and 2 of the main configuration: 5.477, 5.482 and 5.483 bits/token (standard deviation 0.0036). With m = 128 instead of 64: 5.434 (−0.043), coverage of the true token 81.8% instead of 76.5%: five more points of coverage buy only 0.04 bit, so coverage is not what limits the model. Differences ≥ 0.03 bit are real at this scale.
 
 **(b) Longer training, d = 128 (w1), 60 M tokens.** Index on the first 50% of the corpus, gradient on the second 50%.
 
@@ -410,3 +410,158 @@ Gap of existing dense models to the GPU arithmetic budget alone (2N FLOP per tok
 3. **[PROVEN]** The GPU is usable at 50,000 tok/s only by architectures that emit many tokens per call (>= 4, realistically 20-100): parallel or block-wise generation, or a heavy network off the per-token critical path (the lagged/trunk designs under test: p5, n1). Its ceiling is a ~1.8e7-parameter dense-equivalent per token.
 4. **[MEASURED, cloud CPU]** Single-thread CPU engines of this project already run at 16-40 us per token for 0.05-0.4 M-parameter cores (M18 h): the 20 us budget is met only by cores of about 0.2 M parameters or less. Everything such a system knows beyond that must come from lookups or from computation amortised over many tokens.
 5. The target therefore decomposes into three independent deficits, each a research branch: (i) quality per multiply-add of the per-token core (Path C: sparse-stream cores n2, gated computation q1, context mixing n7, large vocabulary q2); (ii) quality per byte read of a memory touched at 1e-5 or less per token (Path D: index scaling p3, neural keys n3, topic paging n6, soft index n4, writing to memory q6); (iii) heavy computation amortised over many tokens or moved off the critical path (Path C/B: trunk p5, lagged heavy lane n1, distillation p6). Path A (p7, p9, p10) bounds what can be had without changing the model.
+
+## M22. Clean re-measurements after the audit (workers a1, p0; merged 2026-12-22 06:10 UTC) [MEASURED, cloud CPU containers, not target hardware]
+
+Everything here replaces the corresponding numbers in M15-M19. Sources: `results/worker_a1_notes.md`, `results/a1_*.json`, `results/exp06_summary_clean.json` (p0, interim), `results/worker_p0_notes.md`. All checked against the JSON files before recording.
+
+**(a) WikiText-103, all models on the SAME 321,472 test tokens; "clean" = outside the 32-token spans that occur verbatim in train (6.38% of test; one whole test article, *The Hustler (film)*, is also a train article, the rest is text shared between sibling Wikipedia articles).** d = 128, 2 layers, 0.40 M core parameters, 2e7 gradient tokens, index = first 80% of train, gradient data = last 20% for both networks, seed 0. Bits/token:
+
+| Test tokens | Two-level | Full softmax, same core | Count tier 4 | Count tier 5 | Full softmax + tier 4 | Full softmax + tier 5 |
+|---|---|---|---|---|---|---|
+| all | 5.477 | 6.516 | 5.723 | 5.606 | 5.462 | 5.361 |
+| clean | 5.618 | 6.538 | 5.880 | 5.813 | 5.587 | 5.531 |
+| inside the spans | 3.391 | 6.187 | 3.421 | 2.566 | 3.629 | 2.850 |
+
+Margins of the two-level model on clean tokens (95% paired block bootstrap; one training seed each): +0.920 [0.88, 0.96] over the same core with a full softmax; +0.261 / +0.195 over the count tiers of order 4 / 5; **-0.031 [-0.041, -0.021] and -0.087 [-0.097, -0.078] against the plain mixtures** with tier 4 / 5. No M17/M18 conclusion changes sign on clean tokens: mixture quality or slightly worse, without the vocabulary product. The copied passages were worth 0.14 bit to the two-level model and 0.02 to the plain network. The two-level retraining reproduced the M17 run to eight digits (training is deterministic across containers).
+
+**(b) The learned escape is worth 0.015 bit, not 0.30 (and not 0.51).** With the list mass taken from the order-4 count model that supplies the list (which is Bengio et al.'s construction), fixed mass scores 5.707 (bigram tail) / 5.605 (order-4 tail) against 5.692 / 5.589 with the learned escape: 0.015 [0.011, 0.019] bit (0.020 on clean tokens). The earlier 0.30 came from a mis-specified arm (list mass from a bigram: 0.555 where the true token is in the list 76.5% of the time). Bengio's original short-list model built from this index scores 5.605: 0.119 better than the order-4 count model alone, 0.128 behind the two-level model with a neural tail (5.477). What the project's variant adds over the 2000 design is therefore the neural tail (0.11 bit over an order-4 count tail, at the price of the vocabulary product on 38% of tokens) and 0.015 bit from the learned escape. **D13 is withdrawn in its earlier form.**
+
+**(c) Like-for-like timing: 1.3-1.45x exact, 2.6-2.9x head-only (approximate).** One process, one verified thread (affinity, 1 OS thread, CPU/wall 0.996), 15 interleaved rounds, same core shape and vocabulary on both sides, same engine on both sides. Tokens/s best / median:
+
+| Decoder | Reference engine | Faster engine (int8 screen) |
+|---|---|---|
+| Full softmax | 3,348 / 3,007 | 6,075 / 4,875 |
+| Two-level, exact greedy | 4,492 / 3,856 | 8,650 / 6,810 |
+| Two-level, head-only (APPROXIMATE) | 9,607 / 8,218 | 20,856 / 13,947 |
+| Count-only greedy (no network; 32.7% top-1) | ~1.8e6 | |
+
+Ratios two-level exact / full softmax: 1.28 (free-running, medians), 1.43 (teacher-forced on identical text), 1.40 / 1.45 with the faster engine. Faster engine / reference: 1.6-1.8x on both models. Head-only reproduces 99.8% of exact greedy decisions teacher-forced and 73% of 112-token free continuations. **"10,500 tok/s exact" is replaced by 6,800-7,100 (median) / 8,650 (best) for the two-level WikiText model in an idle one-thread process.** No Level-1 (2x) exact speed-up over an equal-vocabulary baseline exists on this evidence.
+
+**(d) Dolly prompt duplicates removed.** Tokens per weight pass at draft length 16, own answers + context: **2.00** [1.93, 2.09] for SmolLM2-135M (was 2.06) and **1.87** [1.78, 1.98] for -360M (was 1.90). Unverified emission at "order >= 16 and unanimous" drops from 4.5% of tokens at 97.1% precision to 2.0% at 93.0%: most of it was duplicated prompts replaying stored answers.
+
+**(e) TinyStories on de-duplicated data (p0, interim; rebuilt evaluation set of 1,888 stories, 1.50 MB; "strict" = the 1,641 stories that do not share their first 120 normalised characters with a train story).** Bits per UTF-8 byte, first token not charged:
+
+| Model | Multiply-adds per token | All | Strict |
+|---|---|---|---|
+| Count tier, Kneser-Ney order 4 / 5 (200M tokens) | lookups | 0.919 / 0.886 | 0.942 / 0.912 |
+| Published TinyStories-1M | 3.61 M (0.39 M core + 3.22 M output layer) | 0.773 | 0.789 |
+| Published 3M | 8.01 M | 0.617 | 0.633 |
+| Published 8M | 19.2 M | 0.516 | 0.531 |
+| Published 28M | 50.9 M | 0.459 | 0.474 |
+| Published 33M | 66.9 M | 0.468 | 0.484 |
+| **Ours: two-level, d = 128, 2 layers, 64 candidates, 20M gradient tokens, seed 0** | 0.50 M (0.39 M core) | **0.761** | **0.783** |
+
+Ours minus the published 1M model: -0.012 / -0.007 bits/byte (about level); ours minus 3M: +0.144 / +0.150. Contamination effect measured on the OLD evaluation set by splitting it: on its 602 in-train stories our model scored 0.669 and on the 1,289 others 0.759 (published 1M: 0.798 / 0.776); the copies were worth 0.113 bits/byte to our model relative to the 1M model on the copied stories and 0.035 on the whole old set; for the count tier of order 5 the same figures are 0.268 and 0.082; for the published models at most 0.025. **Reading: at equal core cost (0.39 M multiply-adds) our 2-layer core with the index is level with the published 8-layer d = 64 core with its full 50k output layer; the whole multiply-add advantage (7.2x per token) is the output layer.** Pending in p0: second seed, 40M tokens, same-core full softmax, same-session timings; p4 supplies equal-vocabulary dense opponents.
+
+**(f) Prior-art verdicts for the round-2 ideas (worker r1, `results/prior_art_round2.md`, about 47,000 words; searches logged):** every one of the nine ideas is published at least in parts; the certified int8 screen is already published (Song & Shah, arXiv:2612.18824 App. G.2; CertEx); speculative pipelined decoding is published as Predictive Pipelined Decoding (arXiv:2307.05908); a memory-restricted output layer that is "more accurate and faster than the same model with its full output layer on one CPU core" is reported post hoc by van den Bosch (arXiv:2612.28930, 17 Dec 2026). No close match was found in 58 searches only for KL distillation through a short-list head. [SECONDARY: produced by a worker's searches; the 2026 identifiers have not been re-opened by the parent.]
+
+**Level status: none claimed.** The strongest surviving statements are (1) exact lossless speculation at 2.0 / 1.87 tokens per weight pass (token counts; wall-clock gain awaits the laptop GPU), and (2) the short-list head as a way to remove the vocabulary product at mixture-level quality, 1.3-1.45x exact on one CPU thread.
+
+## M23. Where the large published models' advantage sits, token by token (EXP-08, parent session) [MEASURED, hardware-independent]
+
+Published TinyStories-1M / 3M / 8M / 28M / 33M scored teacher-forced on the 1,888 clean evaluation stories: 360,241 scored tokens, the same GPT-2 token for every model (totals reproduce p0's clean table to eight digits: 0.77291, 0.61716, 0.51590, 0.45911, 0.46830 bits/byte). Scripts `experiments/08a_gap_score.py`, `08b_gap_analysis.py`, `08c_gate_ceiling.py`; results `results/exp08a_*.json`, `exp08b_gap_analysis.json`, `exp08c_gate_ceiling_*.json`.
+
+**(a) The gap is concentrated in hindsight and diffuse in foresight.** g = bits saved by the large model on the token that occurred. "Outcome oracle" picks tokens by g (needs the answer). "KL oracle" picks by KL(P_large || P_small): it needs the large model's output at every token and is the ceiling for any gate that predicts where the large model would differ. "Small-model gates" use only the small model: its entropy, or a small network on its entropy, top-4 probabilities, margin and position, trained to predict the KL on the first half of the stories. Columns 5-8: share of tokens on which the large model must be used to stay within 0.02 bits/byte of using it everywhere (second half of the stories, 944 stories; columns 2-4 on all stories).
+
+| Small -> large | bits/byte | Large better on | Half / 80% / all of the net gap sits in (outcome oracle) | Outcome oracle | KL oracle | Small-model entropy / learned gate | Random |
+|---|---|---|---|---|---|---|---|
+| 1M -> 28M | 0.773 -> 0.459 | 80.7% of tokens | 9.4% / 21.1% / 34.8% of tokens | 29% | 58% | 72% / 71% | 93% |
+| 3M -> 28M | 0.617 -> 0.459 | 73.4% | 5.8% / 12.7% / 19.8% | 15% | 45% | 62% / 60% | 87% |
+| 8M -> 28M | 0.516 -> 0.459 | 64.9% | 2.4% / 4.8% / 6.9% | 4% | 21% | 36% / 34% | 66% |
+
+Share of the gap closed when the large model is used on 20% of the tokens: outcome oracle 0.78 / 1.00 / 1.65; KL oracle 0.56 / 0.60 / 0.64; small-model entropy 0.40 / 0.42 / 0.43; learned gate 0.40 / 0.43 / 0.45; random 0.20. A learned function of the small model's confidence is no better than its entropy.
+
+**Reading.** Per-token switching between a small and a large model cannot reach a factor 2 at near-matched quality from a 1M- or 3M-class small model, even with a perfect predictor of where the large model would differ (58% / 45%), and the small model's own confidence needs the large model on 60-72% of the tokens. Only when the small model is already 8M-class (0.057 bits/byte behind) does a realisable gate get to a third of the tokens. And per-token switching does not spare the large model from reading every token. This is the published-model version of CE-M14-GATE (count confidence does not identify skippable positions); it does not cover two exits trained jointly with their gate (worker q1).
+
+**(b) Greedy agreement, and what a draft model can be worth** (teacher-forced on human-written text; on the target's own greedy text agreement is a few points higher: worker p7 reports 64-65% for 1M and 75-76% for 3M against 28M):
+
+| Draft -> target | Top-1 agreement | Target's choice in the draft model's top 2 / 4 / 8 | Tokens per target pass, drafts of 4 / 8 / 16 |
+|---|---|---|---|
+| 1M -> 28M | 60.1% | 73.5 / 83.1 / 89.4% | 2.25 / 2.42 / 2.47 |
+| 3M -> 28M | 70.3% | 83.3 / 91.3 / 95.5% | 2.71 / 3.13 / 3.28 |
+| 8M -> 28M | 78.1% | 90.0 / 95.9 / 98.3% | 3.17 / 3.94 / 4.36 |
+| 28M -> 33M | 80.4% | 91.7 / 96.9 / 98.7% | 3.31 / 4.23 / 4.80 |
+
+Two models of equal quality (28M, 33M) agree on only 80% of greedy choices: a single-draft scheme tops out near 5 tokens per pass on such text however good the drafter is; more needs several candidates per position (tree drafts).
+
+**(c) The advantage grows with the amount of context.** Gap in bits/token by position of the token in its story, 1M -> 28M: 0.21 (tokens 1-8), 0.88 (8-32), 1.27 (32-96), 1.48 (96-192), 1.67 (192+); 8M -> 28M: 0.03, 0.15, 0.25, 0.26, 0.30.
+
+**(d) By token type** (1M -> 28M): ordinary word starts are 70.8% of tokens and hold 85% of the gap; capitalised word starts 7.6% / 6.6%; word continuations 6.9% / 3.6%; punctuation and other 14.7% / 5.2%. The larger model's advantage is word choice throughout the story, not a few identifiable hard spots.
+
+Layout caveat (worker p7, measured on the old evaluation set only, not yet merged): the published models write paragraph breaks as two newlines while the text files have one; in their own layout they score about 0.02 bits/byte better (1M 0.764 instead of 0.783). The ratios and concentrations above do not depend on it; the clean table of M22(e) should be read with it ("level with the 1M model" = within 0.01-0.02 either way).
+
+**(e) What a LENIENT verifier would add (proxy, `experiments/08d_lenient_acceptance.py`, `results/exp08d_lenient_acceptance.json`).** Exact greedy speculation accepts a drafted token only if it is the target's best token. If the target instead accepts the draft model's token whenever it gives it at least tau times the probability of its own best token (tau = 1 is exact), tokens per target pass with 16-token drafts and the target's log-probability given up per token (teacher-forced on human text; no text was generated, so output quality is NOT measured here) are:
+
+| Draft -> target | tau = 1 (exact) | 0.7 | 0.5 | 0.3 | 0.1 |
+|---|---|---|---|---|---|
+| 1M -> 28M | 2.47 | 2.74 (0.010 bit) | 3.03 (0.037) | 3.52 (0.102) | 4.72 (0.293) |
+| 3M -> 28M | 3.29 | 3.84 (0.012) | 4.44 (0.040) | 5.46 (0.104) | 7.81 (0.266) |
+| 8M -> 28M | 4.36 | 5.43 (0.013) | 6.59 (0.041) | 8.38 (0.097) | 11.57 (0.210) |
+| 28M -> 33M | 4.80 | 6.07 (0.012) | 7.41 (0.040) | 9.41 (0.092) | 12.57 (0.188) |
+
+A draft model with about 70% exact agreement (the 3M model here; worker p7's agreement-trained tiny model is at 68-70%) would go from 3.3 to 4.4-5.5 tokens per pass at tau = 0.5-0.3. Lenient ("typical") acceptance is published (Medusa; lenience in Leviathan et al. 2023; judge decoding); the open question for this project is the quality of the text it produces, measured by generation (EXP-08f).
+
+## M24. Equal bits per byte did not mean equal stories: sample-quality audit (worker q9, merged 2026-12-22 09:10 UTC) [MEASURED; graders are model instances, not people]
+
+Source: `results/worker_q9_notes.md`, `results/q9_*.json` (checked against the files). Our two-level model (d = 128, 2 layers, 4e7 tokens; its index and tokenizer are from the raw train file) and the same core with a full softmax, against the published 1M and 3M models. 150-token continuations of clean prompts, plain ancestral sampling at T = 1.0 and 0.7; blind grades 1-5 by two independent sets of model instances (agreement: weighted kappa 0.90-0.93); plausibility = bits/byte that TinyStories-28M gives the sample.
+
+| | Ours, two-level | Ours, full softmax | TinyStories-1M | TinyStories-3M |
+|---|---|---|---|---|
+| bits/byte on 1,289 clean stories (in brackets: published models in the blank-line layout they write themselves) | 0.725 | 0.767 | 0.776 (0.756) | 0.620 (0.595) |
+| blind grade, T = 1.0 (grader 1 / grader 2), 45 clean prompts | 2.44 / 2.52 | 2.55 / 2.63 | 2.82 / 2.87 | 3.57 / 3.50 |
+| blind grade, T = 0.7 | 3.51 / 3.48 | 3.59 / 3.57 | 3.75 / 3.76 | 4.17 / 4.11 |
+| bits/byte TinyStories-28M gives the samples, T = 1.0 / 0.7 (lower = more plausible) | 1.352 / 0.818 | 1.324 / 0.829 | 1.253 / 0.787 | 0.909 / 0.557 |
+
+1. **In next-token prediction the two-level model is 0.03-0.05 bits/byte ahead of TinyStories-1M on clean stories; in what it writes it is behind**: paired win rate against 1M 0.26 [0.18, 0.35] (grader 2: 0.28), mean difference -0.31 grade points, mostly grammar and consistency with the prompt; against 3M the win rate is 0.07.
+2. **The bits the index buys do not show in the samples.** The same core with a full softmax needs 0.042 bits/byte more and its samples are graded the same or slightly better. The core decides the quality of generated text; the short-list layer is an inference-cost and bits/byte device.
+3. The plausibility measure and the blind grades correlate at -0.88 (T = 1.0) and -0.84 (T = 0.7): bits/byte of samples under a strong published model is a cheap check that ranks models as the grades do.
+4. Our samples fall behind in the second half of the continuation (after about token 75), i.e. as the model's own output fills the context; the 128-token window is at most a small part of it.
+5. With both sides truncated to 64 candidates (head-only sampling for ours, top-64 for 1M) the difference is within noise at T = 1.0 and small at T = 0.7: the head-only path does not cost sample quality.
+6. The published models score about 0.02 bits/byte better in their own paragraph layout (two newlines) than in the text files' layout (one): every reference number for them in the file layout is that much too high (also found by worker p7).
+
+**Consequence for the project's method:** teacher-forced bits/byte rewards local predictability, which is exactly what an n-gram index adds. From here on a comparison between models of different construction needs a sample-based check next to bits/byte (plausibility under TinyStories-28M / -33M at fixed temperature).
+
+## M25. A large model as critic of a small one: exact speculative sampling and lenient vetoes (EXP-08e/f/g, parent session) [MEASURED, hardware-independent]
+
+Published TinyStories models, de-duplicated data. Scripts `experiments/08e_sampling_acceptance.py`, `08f_critic_generation.py`, `08g_veto_likelihood.py`; results `results/exp08e_*.json`, `exp08f_*.json`, `exp08g_*.json`.
+
+**(a) Exact speculative sampling accepts as often as exact greedy verification.** Speculative sampling keeps the target's distribution exactly and accepts a drafted token with probability 1 - TV(P_draft, P_target). 3M drafting for 28M, teacher-forced on the clean evaluation stories: 0.691 at temperature 1.0, 0.703 at 0.7, 0.705 at 0.5, against a greedy agreement of 0.703; tokens per target pass with 16-token drafts 3.17 / 3.29 / 3.31 (greedy: 3.28). Along text generated at T = 0.7 by the veto sampler of (b) (150 unseen prompts, 150 tokens; the context is model-written text, as in real decoding): 0.61 for the 1M draft model, 0.73 for the 3M. **The project's greedy speculation results carry over to ordinary sampling without loss** (not yet measured for the project's own tiny draft model).
+
+**(b) Veto sampler: the draft model samples every token; the critic accepts it if P_critic(x) >= tau x its own best probability, otherwise draws from its own distribution.** Text generated at T = 0.7 from 150 unseen prompts (strict subset), 150 new tokens, judged by a third model that took no part (TinyStories-33M: bits/byte it gives the continuation; lower = more plausible; worker q9 found this measure to track blind grades at r = -0.84 to -0.88):
+
+| Sampler | Judge bits/byte [95%] | Tokens taken from the draft model | Tokens per critic pass (16 / 8-token drafts) | distinct-2 |
+|---|---|---|---|---|
+| 28M alone, T = 0.7 / 0.6 / 0.5 | 0.295 [0.284, 0.305] / 0.261 / 0.230 | - | 1 | 0.915 / 0.911 / 0.907 |
+| 1M alone | 0.849 [0.831, 0.867] | all | - | 0.882 |
+| 3M alone | 0.557 [0.542, 0.572] | all | - | 0.894 |
+| 1M drafts, 28M vetoes, tau = 0.3 / 0.1 / 0.03 / 0.01 | 0.251 / 0.270 / 0.310 / 0.367 | 60% / 66% / 71% / 77% | 2.47 / 2.88 / 3.39 / 4.12 | 0.902 / 0.889 / 0.886 / 0.879 |
+| 3M drafts, 28M vetoes, tau = 0.3 / 0.1 / 0.03 / 0.01 | 0.238 / 0.249 / 0.280 / 0.322 | 73% / 79% / 84% / 88% | 3.60 / 4.50 / 5.74 / 6.82 (k = 8: 4.04 at tau = 0.1, 5.42 at 0.01) | 0.903 / 0.900 / 0.898 / 0.897 |
+| Medusa-style typical acceptance, 1M / 3M drafts | 0.268 / 0.245 | 65% / 78% | 2.82 / 4.33 | 0.891 / 0.905 |
+
+Down to tau = 0.03 the vetoed text is judged at least as plausible as the critic's own T = 0.7 samples while the small model writes 71-84% of the tokens; the draft models alone are far off (0.56 / 0.85). The vetoed text is also slightly less varied: at equal distinct-2 (about 0.90-0.905) the critic alone sits near T = 0.5 (0.230), so the 3M-drafted text at tau = 0.3-0.1 is about 0.01-0.02 bits/byte less plausible than the critic at matched variety, and 0.05 at tau = 0.03 (distinct-2 is a coarse measure; one random stream).
+
+**(c) The same sampler as a probability model** (its exact next-token distribution is q(x) = P_S(x)[x in A] + (1 - P_S(A)) P_L(x), A = {x : P_L(x) >= tau max P_L}); bits/byte on the clean evaluation stories at temperature 1, same tokens as M22(e):
+
+| | Draft model | Critic | tau = 1 | 0.3 | 0.1 | 0.03 | 0.01 |
+|---|---|---|---|---|---|---|---|
+| 3M -> 28M: bits/byte (acceptance) | 0.617 | 0.459 | 0.502 (0.51) | 0.509 (0.62) | 0.515 (0.70) | 0.522 (0.77) | 0.530 (0.83) |
+| 1M -> 28M | 0.773 | 0.459 | 0.489 (0.41) | 0.496 (0.50) | 0.503 (0.57) | 0.515 (0.64) | 0.528 (0.70) |
+
+As a distribution the veto sampler gives up 0.03-0.07 bits/byte against the critic and keeps 55-90% of the critic's advantage over the draft model. **Exact speculative sampling dominates it up to its own acceptance** (0.69 at zero cost for the 3M draft model, where a veto at tau = 0.1 costs 0.055); leniency only buys the range above that (0.77-0.83 acceptance for 0.06-0.07 bits/byte).
+
+**Reading.** (1) A critic that only vetoes keeps the text at the critic's level while a model 9-28 times smaller writes most of it; tokens per critic pass rise from 2.5-3.6 (exact) to 3.4-6.8 (lenient). This is the published family of speculative sampling, typical acceptance and judge decoding (r1's report, idea 7); nothing here is new as a mechanism. (2) It answers the GPU's tokens-per-call problem (M21), not its arithmetic: the critic still reads every token, so at 50,000 tok/s it can have at most 1.8e7 parameters, and its weights are streamed once per call, so a critic of B bytes needs B <= 3.58 MB x (tokens per call): at 5 tokens per call 18 MB (4.5 M fp32 parameters, 9 M fp16), at 7 tokens 25 MB. (3) For a general-purpose critic that fits this laptop's 2.9 GB of free VRAM (about 3e9 parameters at 4-6 bits) the arithmetic bound is about 300 tok/s and the one-token-per-pass traffic bound about 90 tok/s (community-measured: 44 tok/s for a 3B model on a GTX 1650): drafts that are accepted 3-6 at a time are what moves a real model from the traffic bound toward the arithmetic bound, a factor of up to about 3-7 on this GPU [PREDICTION from M0 constants and these acceptance rates, not a measurement].
+
+## M26. Tree-shaped free drafts on SmolLM2: 2.5-2.9 tokens per pass, ceiling near 4 (worker p9, merged 2026-12-22 10:20 UTC) [MEASURED token counts; timings cloud CPU, not target hardware]
+
+Source: `results/worker_p9_notes.md`, `results/p9_tables.md`. De-duplicated store (M22(d)); 300 Dolly test prompts; trees cross-fitted between the two halves of the prompts; the real loop with a tree attention mask is exact (output equals plain greedy on 100 prompts for both models; pass counts equal the replay).
+
+| Tokens per weight pass | SmolLM2-135M | SmolLM2-360M |
+|---|---|---|
+| single 16-token chain (M22(d)) | 2.001 | 1.867 |
+| tree of 16 nodes | 2.503 [2.41, 2.62] | 2.315 [2.21, 2.45] |
+| tree of 64 nodes | 2.910 [2.79, 3.06] | 2.632 [2.49, 2.79] |
+| tree of 256 nodes | 3.221 | 2.873 |
+| limit of unlimited nodes with 16 candidates per position | 4.27 | 3.58 |
+
+A 16-node tree gives 1.25x the chain's tokens per pass, 64 nodes 1.45x / 1.41x, 256 nodes 1.61x / 1.54x; each doubling adds about 0.2 tokens per pass and the increment shrinks; at 23-27% of positions none of the drafter's 16 candidates is the model's token. Every node is paid for: 6.7 verified positions per emitted token at 16 nodes and 22 at 64 (the 16-token chain: 7.4). Predicted wall-clock ratio to plain greedy where an extra verified position costs a fraction alpha of a pass [PREDICTION, alpha not measured on the target GPU]: 2.36x at alpha = 0.005, 2.16x at 0.01, 1.96x at 0.02, 1.67x at 0.05 (the chain alone: 1.88, 1.82, 1.72, 1.56). Measured on the cloud CPU (alpha = 0.04-0.3): 1.05-1.13x for 16 nodes, 0.69-0.80x for 64. With trees a bigger store is worth 0.27-0.47 tokens per pass per decade instead of 0.15, and a smaller model's answers serve as store text almost as well as the model's own. **Free-drafter speculation on open chat answers stays a 2-3x technique in passes and about 2x in time; it does not lead to 10x.** The allocation rule was published four days earlier (CalTree-LR, arXiv:2612.31111; Goose App. D.10), with 2.51 tokens per pass at budget 16 on Qwen2.5-1.5B [worker r3, SECONDARY].

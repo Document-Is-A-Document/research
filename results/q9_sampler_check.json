@@ -1,0 +1,26 @@
+{
+ "prompts": 12,
+ "note": "debugging prompts only (never graded)",
+ "two_level": {
+  "max_abs_logprob_difference_compiled_vs_pytorch": 2.04378689190321e-05,
+  "sum_of_probabilities_min_max": [
+   0.9999999999999964,
+   1.0000000000000036
+  ],
+  "bits_per_token_true_tokens_compiled": 3.2362555033072034,
+  "bits_per_token_true_tokens_pytorch": 3.236255476759548,
+  "positions": 1514,
+  "greedy_200_tokens_identical_to_pytorch": "12 of 12",
+  "first_100_greedy_tokens_identical_to_generate_escape": "12 of 12",
+  "temperature_1_tail_draws": 175,
+  "temperature_1_draws": 1800
+ },
+ "full_softmax": {
+  "max_abs_logprob_difference_compiled_vs_pytorch": 2.8931047609148663e-05,
+  "sum_of_probabilities_min_max": [
+   0.9999999809264831,
+   1.0000000181644102
+  ],
+  "greedy_200_tokens_identical_to_pytorch": "12 of 12"
+ }
+}

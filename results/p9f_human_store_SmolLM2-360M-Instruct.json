@@ -1,0 +1,46 @@
+{
+ "model": "SmolLM2-360M-Instruct",
+ "store_version": "dedup",
+ "store_prompts_in_generation_file": 4999,
+ "store_entries_whose_prompt_equals_a_test_prompt": 7,
+ "store_entries_removed": 7,
+ "test_prompts_with_an_identical_store_prompt": [75, 77, 121, 185, 189, 263],
+ "store_prompts_used": 4992,
+ "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
+ "stores": {
+  "self": {
+   "store_tokens": 491302,
+   "p_rank1": 0.4959569856618873,
+   "p_rank_le4": 0.6398799599866623,
+   "p_rank_le16": 0.7317439146382128,
+   "tokens_per_pass_bf2": {
+    "16": 2.3151597027887676,
+    "64": 2.63156740155753,
+    "256": 2.872949347383547
+   }
+  },
+  "self+human pooled": {
+   "store_tokens": 871300,
+   "p_rank1": 0.49116372124041346,
+   "p_rank_le4": 0.6411720573524509,
+   "p_rank_le16": 0.7390380126708903,
+   "tokens_per_pass_bf2": {
+    "16": 2.3349878345498785,
+    "64": 2.658393351800554,
+    "256": 2.9151883353584447
+   }
+  },
+  "human": {
+   "store_tokens": 379998,
+   "p_rank1": 0.41097032344114703,
+   "p_rank_le4": 0.5439313104368123,
+   "p_rank_le16": 0.6389629876625542,
+   "tokens_per_pass_bf2": {
+    "16": 2.021059725381181,
+    "64": 2.237642230927066,
+    "256": 2.3834691039141664
+   }
+  }
+ },
+ "seconds": 38.39830040931702
+}

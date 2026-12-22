@@ -134,6 +134,28 @@
    "train_seconds": 2237.102664709091
   },
   {
+   "name": "w4_idx_0p8_m128",
+   "index_frac": 0.8,
+   "seed": 0,
+   "m": 128,
+   "index_tokens": 107764627,
+   "index_bytes": 1490844696,
+   "threads": 3,
+   "test_bits_per_token": 5.434092082110448,
+   "valid_bits_per_token": 5.435376225225928,
+   "top1_exact": 0.3440081775188446,
+   "top1_head_only": 0.34398019313812256,
+   "true_in_shortlist": 0.8181241154670715,
+   "mean_p_escape": 0.17649206519126892,
+   "greedy_needs_tail": 0.3128950595855713,
+   "kn4": 5.72273195966756,
+   "kn5": 5.605821608809126,
+   "minus_kn4": -0.2886398775571122,
+   "minus_kn5": -0.17172952669867847,
+   "prior_scale_a": 0.9213970899581909,
+   "train_seconds": 2584.3175435066223
+  },
+  {
    "name": "w4_idx_0p8_seed1",
    "index_frac": 0.8,
    "seed": 1,

@@ -1,0 +1,780 @@
+{"id": "2k7gm", "batch": 1, "model": "full_softmax_40M", "prompt_id": 19, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "postman role dropped; chair, stars, nest for our nest"}
+{"id": "3ec2p", "batch": 1, "model": "ts8M", "prompt_id": 122, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "tired boy finds home; wakes 'back in his house' lapse"}
+{"id": "3krp4", "batch": 1, "model": "full_softmax_40M", "prompt_id": 122, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "boy suddenly flies; bird/Jack confusion, logic fails throughout"}
+{"id": "48v34", "batch": 1, "model": "ts33M", "prompt_id": 122, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "emergency, Jack helps; name slip, garbled 'hurt' clause"}
+{"id": "4dthf", "batch": 1, "model": "full_softmax_40M", "prompt_id": 122, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "snow theme only; broken sentences, non-word, Jim appears"}
+{"id": "4rx32", "batch": 1, "model": "ts8M", "prompt_id": 19, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "job becomes protector; Steve, Pete appear; garbled dialogue"}
+{"id": "4s4vz", "batch": 1, "model": "human", "prompt_id": 19, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "postman takes shortcut, lost, rescued; coherent"}
+{"id": "4zmcu", "batch": 1, "model": "ts8M", "prompt_id": 168, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "castle with dad; knock on door, hidden castle non sequiturs"}
+{"id": "58wdf", "batch": 1, "model": "full_softmax_40M", "prompt_id": 19, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "postman is three; hat, animals, sheep; broken dialogue"}
+{"id": "5wz4c", "batch": 1, "model": "two_level_40M", "prompt_id": 122, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "cave adventure jumps to angry mom, mess, blocks"}
+{"id": "5xkh7", "batch": 1, "model": "full_softmax_40M", "prompt_id": 189, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "scissors, voice, Becky from nowhere; no resolution"}
+{"id": "5zqyc", "batch": 1, "model": "human", "prompt_id": 168, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "toy cat, dirty dish, mom explains, cleans; fully coherent"}
+{"id": "62uge", "batch": 1, "model": "ts3M", "prompt_id": 168, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "birthday; puts on a balloon, eats cake first, odd praise"}
+{"id": "6ftxh", "batch": 1, "model": "ts3M", "prompt_id": 122, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "hive and honey; follow a flower, laser, Benny appears"}
+{"id": "8ayzz", "batch": 1, "model": "ts33M", "prompt_id": 168, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "falls, gets up with stick; standing on a stick odd"}
+{"id": "8kk7w", "batch": 1, "model": "two_level_40M", "prompt_id": 189, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Abby becomes Amy; dolphin is a shark; garbled wish"}
+{"id": "8uvbw", "batch": 1, "model": "ts1M", "prompt_id": 168, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "his/her clash, broken clauses; Amy called Lily; cats fly"}
+{"id": "8wvpz", "batch": 1, "model": "ts3M", "prompt_id": 189, "temperature": 1.0, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "grammatical nonsense: monster, snowman in rain, no logic"}
+{"id": "a26b5", "batch": 1, "model": "full_softmax_40M", "prompt_id": 168, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "kayak theme; several unparseable sentences, hot winter"}
+{"id": "a9j69", "batch": 1, "model": "ts8M", "prompt_id": 122, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "butterfly chase coherent; doubled word, missing verb, barking bee"}
+{"id": "abejh", "batch": 1, "model": "ts1M", "prompt_id": 19, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "cake for mom; hugs pan, buys cake after; postman unused"}
+{"id": "bg5u7", "batch": 1, "model": "ts1M", "prompt_id": 189, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "apple thread; cheese/fruit, ate it then too sour, his/her"}
+{"id": "bgm9y", "batch": 1, "model": "ts3M", "prompt_id": 19, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "post office present; open the ball, idea never stated"}
+{"id": "c3dyn", "batch": 1, "model": "two_level_40M", "prompt_id": 189, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "Abby vanishes; Nick, Julie, Kim, Mark; broken ending"}
+{"id": "cxwyx", "batch": 1, "model": "two_level_40M", "prompt_id": 122, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "Jack talks to Jack; passport, jellyfish; many broken sentences"}
+{"id": "cytnf", "batch": 1, "model": "two_level_40M", "prompt_id": 19, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "postman is someone else; non-word; ends in word salad"}
+{"id": "dt2mu", "batch": 1, "model": "ts8M", "prompt_id": 168, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "talking balloon; circular 'balloon in the balloon'"}
+{"id": "eh5tm", "batch": 1, "model": "ts8M", "prompt_id": 189, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "city walk coherent; girl pulling a bus absurd"}
+{"id": "ezbs9", "batch": 1, "model": "ts3M", "prompt_id": 168, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "leaf collecting; Tim becomes Tom, terrible leaf, pot from nowhere"}
+{"id": "g5m34", "batch": 1, "model": "ts1M", "prompt_id": 168, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "clean sentences; coin/teddy bear non sequiturs, village thread holds"}
+{"id": "ghp8e", "batch": 1, "model": "ts8M", "prompt_id": 19, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "surprise for family coherent; postman unused, 'competitive' odd"}
+{"id": "h8295", "batch": 1, "model": "ts1M", "prompt_id": 189, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Lucy, Saggie, Abigail; broken sentences; Abby returns at end"}
+{"id": "hnbwe", "batch": 1, "model": "ts8M", "prompt_id": 189, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "block tower thread; run-on quote, ran outside for toys"}
+{"id": "hwchn", "batch": 1, "model": "ts1M", "prompt_id": 19, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "word salad, non-word, new names, enters oven; Farmer Joe"}
+{"id": "jd3th", "batch": 1, "model": "ts33M", "prompt_id": 122, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "popcorn thread; feels stupid, odd question and answer"}
+{"id": "jee94", "batch": 1, "model": "two_level_40M", "prompt_id": 168, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Amy replaced by Mia, Lily, Tom; broken sentences"}
+{"id": "kgrx6", "batch": 1, "model": "human", "prompt_id": 189, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "forgot mittens, blanket, lesson; clean and complete"}
+{"id": "mq3ze", "batch": 1, "model": "ts33M", "prompt_id": 19, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "postman cheers boy with special post; Joe plays with it"}
+{"id": "p8q2b", "batch": 1, "model": "ts1M", "prompt_id": 122, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "play in the moon, mailbox tools; broken clauses, no logic"}
+{"id": "razr2", "batch": 1, "model": "two_level_40M", "prompt_id": 168, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "sad because hugged, tree in a stick, ate the flower"}
+{"id": "rjdax", "batch": 1, "model": "ts3M", "prompt_id": 189, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "swimming with fish; fast/slow contradiction, wants to swim again"}
+{"id": "s8wez", "batch": 1, "model": "human", "prompt_id": 122, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "broken drum repaired by dad; clean and complete"}
+{"id": "sm2j9", "batch": 1, "model": "full_softmax_40M", "prompt_id": 189, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "Amelia then Maggie; unparseable sentences, no thread"}
+{"id": "tkwbg", "batch": 1, "model": "ts3M", "prompt_id": 19, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "mailman kept; broken offer sentence, regret stealing post unexplained"}
+{"id": "u8tyz", "batch": 1, "model": "ts3M", "prompt_id": 122, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "sad monkey sign; mostly coherent, 'go to the park' while there"}
+{"id": "vnvgz", "batch": 1, "model": "two_level_40M", "prompt_id": 19, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "postman is three years old; hops, flies, pokes tree"}
+{"id": "wgcn5", "batch": 1, "model": "ts33M", "prompt_id": 189, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "clean; 'honest tree' odd, moral loosely earned"}
+{"id": "xaavh", "batch": 1, "model": "ts33M", "prompt_id": 189, "temperature": 1.0, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "plane trip coherent; two awkward clauses"}
+{"id": "yhq9m", "batch": 1, "model": "ts1M", "prompt_id": 122, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "surprise repeated without content; who surprises whom flips"}
+{"id": "z72yq", "batch": 1, "model": "ts33M", "prompt_id": 168, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "sharing the olive toy; jealous-of-cat non sequitur"}
+{"id": "zts5e", "batch": 1, "model": "full_softmax_40M", "prompt_id": 168, "temperature": 0.7, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "birthday thread; non-word, unclosed quote, Amy speaks to Amy"}
+{"id": "zvkva", "batch": 1, "model": "ts33M", "prompt_id": 19, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "postman helps girl; 'stuck me' slip, odd cat resolution"}
+{"id": "2k8v8", "batch": 2, "model": "ts1M", "prompt_id": 11, "temperature": 1.0, "G": 3, "C": 4, "P": 1, "overall": 2.6666666666666665, "note": "undefined 'it', rough and crunchy, garbled moral"}
+{"id": "2uwpy", "batch": 2, "model": "human", "prompt_id": 148, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "monkey card, brother, mom, lesson; clean"}
+{"id": "2xnrp", "batch": 2, "model": "full_softmax_40M", "prompt_id": 52, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "'brave girl', Tim; only the man speaks, incoherent"}
+{"id": "3bamh", "batch": 2, "model": "full_softmax_40M", "prompt_id": 148, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "red ball; tail, camera, repeated question"}
+{"id": "3dp4k", "batch": 2, "model": "full_softmax_40M", "prompt_id": 11, "temperature": 1.0, "G": 1, "C": 2, "P": 1, "overall": 1.3333333333333333, "note": "word salad with many non-words; Nina, Zoey"}
+{"id": "3fsay", "batch": 2, "model": "ts3M", "prompt_id": 141, "temperature": 0.7, "G": 5, "C": 3, "P": 4, "overall": 4.0, "note": "car play coherent but Lily is replaced by Mia"}
+{"id": "3h79u", "batch": 2, "model": "ts1M", "prompt_id": 148, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "Mr. Fox, Bear, Bart, Teddy; cooler; broken sentences"}
+{"id": "3q7nj", "batch": 2, "model": "ts3M", "prompt_id": 11, "temperature": 1.0, "G": 3, "C": 2, "P": 3, "overall": 2.6666666666666665, "note": "baking onion pie replaces decorating; mommy becomes child's mommy"}
+{"id": "3w384", "batch": 2, "model": "ts8M", "prompt_id": 148, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "dog attack coherent; warm/cold contradiction"}
+{"id": "4bu4v", "batch": 2, "model": "ts8M", "prompt_id": 141, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "apples with Mommy; 'named apples', valuable apples odd"}
+{"id": "5j53n", "batch": 2, "model": "ts8M", "prompt_id": 141, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "mom tells them to be quiet; 'share' non sequitur"}
+{"id": "6jtfg", "batch": 2, "model": "two_level_40M", "prompt_id": 52, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "garbled opening with non-word; adventure to lake vague"}
+{"id": "7dckr", "batch": 2, "model": "ts3M", "prompt_id": 52, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "voice calls Tom down hill; Tom addresses Tom, vague events"}
+{"id": "7kecy", "batch": 2, "model": "human", "prompt_id": 11, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "caterpillar decorates house, worry resolved; whimsical, coherent"}
+{"id": "7nxnd", "batch": 2, "model": "full_softmax_40M", "prompt_id": 141, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "shiny toy, needle and glue; pronoun confusion"}
+{"id": "89aaz", "batch": 2, "model": "ts3M", "prompt_id": 11, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "decorating with daughter; phone, 'my room' small lapses"}
+{"id": "89v5t", "batch": 2, "model": "ts1M", "prompt_id": 52, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "walk, tree, hill adventure; hill appears from nowhere"}
+{"id": "976x2", "batch": 2, "model": "ts1M", "prompt_id": 141, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "pretend play list; many garbled short sentences"}
+{"id": "9f9pj", "batch": 2, "model": "full_softmax_40M", "prompt_id": 52, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Tom becomes Jack; mommy ant, mosquito, angry birds"}
+{"id": "9xdaq", "batch": 2, "model": "full_softmax_40M", "prompt_id": 11, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "wants to hear ink; lady takes over, decorating dropped"}
+{"id": "aktxe", "batch": 2, "model": "two_level_40M", "prompt_id": 141, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "doll, dog, store, bowl in freezer, spaghetti; disconnected"}
+{"id": "bnpbn", "batch": 2, "model": "full_softmax_40M", "prompt_id": 148, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "yogurt/store; many broken clauses, planted cup"}
+{"id": "c9fh3", "batch": 2, "model": "ts33M", "prompt_id": 52, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "helps bird find food; 'ran back inside' small lapse"}
+{"id": "ca885", "batch": 2, "model": "two_level_40M", "prompt_id": 148, "temperature": 1.0, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "Max talks to Max; Tim, Lizzy, Sally; entity confusion"}
+{"id": "eeeyu", "batch": 2, "model": "ts3M", "prompt_id": 148, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "monster fear to fun; vague advice, park/toy detour"}
+{"id": "fe67a", "batch": 2, "model": "two_level_40M", "prompt_id": 11, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Maria, Lisa, Sue; non-word; no thread"}
+{"id": "fegwt", "batch": 2, "model": "ts1M", "prompt_id": 141, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "Ben lost ('Lily and Lily'); repetitive contradictory truck"}
+{"id": "fherr", "batch": 2, "model": "ts33M", "prompt_id": 52, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "school thread; broken first sentence, vague logic"}
+{"id": "fhgwd", "batch": 2, "model": "ts33M", "prompt_id": 11, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "decorates house; dictionary and hung drawers odd"}
+{"id": "fkk7b", "batch": 2, "model": "two_level_40M", "prompt_id": 11, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "special box; she becomes Lily; circular dialogue"}
+{"id": "gdqaw", "batch": 2, "model": "ts3M", "prompt_id": 148, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "radio, owl, dragon; two broken sentences, no logic"}
+{"id": "jgs6p", "batch": 2, "model": "ts1M", "prompt_id": 11, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "ring, flower in pocket, flies home; contradictions"}
+{"id": "kbzpz", "batch": 2, "model": "ts33M", "prompt_id": 148, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "stick, brother takes it, ask mom; coherent"}
+{"id": "kjes7", "batch": 2, "model": "ts33M", "prompt_id": 141, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "Ben grabs doll, chase, mom hears; coherent"}
+{"id": "kkfus", "batch": 2, "model": "ts8M", "prompt_id": 148, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "light fascination; 'made of light', room/outside lapse"}
+{"id": "mffzw", "batch": 2, "model": "ts33M", "prompt_id": 148, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "book belt becomes shoe buckle; brother's odd reason"}
+{"id": "mmrwu", "batch": 2, "model": "ts3M", "prompt_id": 52, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "boy and bird; odd teaching offer and reply"}
+{"id": "nf2y3", "batch": 2, "model": "ts3M", "prompt_id": 141, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "microphone, butter, kitchen collapse; broken, non-word"}
+{"id": "p9rfy", "batch": 2, "model": "ts33M", "prompt_id": 141, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "toy mouse vs spider argument; 'real mouse' lapse"}
+{"id": "pa9z8", "batch": 2, "model": "two_level_40M", "prompt_id": 52, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "party to sea to beach; Tom called Tim; non sequiturs"}
+{"id": "pemta", "batch": 2, "model": "human", "prompt_id": 141, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "truck/doll envy, wallet idea; clean and coherent"}
+{"id": "qjw7g", "batch": 2, "model": "ts1M", "prompt_id": 148, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "factory vs playing outside; speakers and reasons muddled"}
+{"id": "qyeh4", "batch": 2, "model": "human", "prompt_id": 52, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "mud and being humble; coherent dialogue"}
+{"id": "rmtq7", "batch": 2, "model": "ts33M", "prompt_id": 11, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "holiday decorations; decorator becomes the daughter"}
+{"id": "rvwf5", "batch": 2, "model": "ts8M", "prompt_id": 52, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "rich yet wants riches; market; garbled final sentences"}
+{"id": "s2h8b", "batch": 2, "model": "two_level_40M", "prompt_id": 148, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "puddle start, then rock nonsense, dryer, kitchen"}
+{"id": "sxpbk", "batch": 2, "model": "full_softmax_40M", "prompt_id": 141, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "grown rooms, alarm, jug; many broken sentences"}
+{"id": "uuh3g", "batch": 2, "model": "ts1M", "prompt_id": 52, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "forest walk; pill with rocks, 'the reality', odd nouns"}
+{"id": "vvqud", "batch": 2, "model": "ts8M", "prompt_id": 52, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cave, stuck, mum rescues; coherent"}
+{"id": "wmvxh", "batch": 2, "model": "two_level_40M", "prompt_id": 141, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "tall man, enormous mom, Johnny; no thread"}
+{"id": "x4yak", "batch": 2, "model": "ts8M", "prompt_id": 11, "temperature": 0.7, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "store for decorations; storekeeper takes over, his house"}
+{"id": "y9tg3", "batch": 2, "model": "ts8M", "prompt_id": 11, "temperature": 1.0, "G": 4, "C": 3, "P": 4, "overall": 3.6666666666666665, "note": "decorating coherent but Mommy turns into a little girl"}
+{"id": "28k42", "batch": 3, "model": "ts33M", "prompt_id": 76, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "hole in pine, nest with eggs, watch quietly; coherent"}
+{"id": "2ctf6", "batch": 3, "model": "ts8M", "prompt_id": 182, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "sport is a red ball resting in sun; 'shade of the sun'"}
+{"id": "36kam", "batch": 3, "model": "ts8M", "prompt_id": 130, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "van ride; dreams come true as a fight; parents laugh"}
+{"id": "3nprt", "batch": 3, "model": "ts1M", "prompt_id": 2, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "chair, door, book, flower, bee; non-word; park dropped"}
+{"id": "3vy73", "batch": 3, "model": "ts33M", "prompt_id": 2, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bus to the park, slides; clean and coherent"}
+{"id": "48pjx", "batch": 3, "model": "ts3M", "prompt_id": 76, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "bear at cave coherent; leaves repetition, run toward cave"}
+{"id": "4dgye", "batch": 3, "model": "two_level_40M", "prompt_id": 2, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "show, mom calls, park gets smaller; broken sentence"}
+{"id": "5r9u3", "batch": 3, "model": "full_softmax_40M", "prompt_id": 2, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "Ben talks to Ben about dress; Anna, Sam; non-word"}
+{"id": "79x6c", "batch": 3, "model": "two_level_40M", "prompt_id": 2, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "box in mouth, box in box, empty yet full; broken"}
+{"id": "7beqx", "batch": 3, "model": "ts33M", "prompt_id": 2, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "bus to park coherent; gate man owns bus, zoo, cheap"}
+{"id": "7rsnv", "batch": 3, "model": "two_level_40M", "prompt_id": 76, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "Tom becomes Ben; dog is a snake; lesson without event"}
+{"id": "7tzaf", "batch": 3, "model": "full_softmax_40M", "prompt_id": 182, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Ellie, game, score; unparseable sentences, no thread"}
+{"id": "85b75", "batch": 3, "model": "ts8M", "prompt_id": 2, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "car and song fine; then printer, blocks non sequitur"}
+{"id": "89hwg", "batch": 3, "model": "two_level_40M", "prompt_id": 76, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Sara appears; garbled dialogue; no thread"}
+{"id": "9w68g", "batch": 3, "model": "full_softmax_40M", "prompt_id": 2, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "Lisa; sliding loop; Ben answers himself, contradictory warning"}
+{"id": "a5r7n", "batch": 3, "model": "two_level_40M", "prompt_id": 182, "temperature": 0.7, "G": 4, "C": 2, "P": 3, "overall": 3.0, "note": "sport becomes Fred going to school; star, pond, frogs"}
+{"id": "aybbk", "batch": 3, "model": "ts8M", "prompt_id": 2, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "plane to the park; candles, pilot calls the pilot"}
+{"id": "b5h6s", "batch": 3, "model": "full_softmax_40M", "prompt_id": 182, "temperature": 0.7, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "purple player hears sad girl; icy feet, pronoun slips"}
+{"id": "b5ut8", "batch": 3, "model": "ts1M", "prompt_id": 182, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "kids play the sport, it tires and leaves; circular lines"}
+{"id": "csbuz", "batch": 3, "model": "ts3M", "prompt_id": 130, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "shower, seat, flew next week; broken clauses, no logic"}
+{"id": "dfrff", "batch": 3, "model": "ts33M", "prompt_id": 76, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "bear chase coherent; 'where is the bear' while watching"}
+{"id": "dhrsd", "batch": 3, "model": "ts3M", "prompt_id": 130, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "meadow and frog; frog makes a wish, hops away with him"}
+{"id": "dnvwy", "batch": 3, "model": "full_softmax_40M", "prompt_id": 130, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "box thread vague; family put in box; Joe slip"}
+{"id": "dxrmp", "batch": 3, "model": "ts8M", "prompt_id": 76, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "raven on rock snaps at hand; 'of a raven' slip"}
+{"id": "fpeq2", "batch": 3, "model": "ts33M", "prompt_id": 182, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "personified sport takes up jumping; circular, quits twice"}
+{"id": "geeeg", "batch": 3, "model": "ts8M", "prompt_id": 76, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "log argument; walk becomes pull, 'mean' odd"}
+{"id": "grqd7", "batch": 3, "model": "ts33M", "prompt_id": 182, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "everyone improves the sport, party; 'useful again' vague"}
+{"id": "mcrpx", "batch": 3, "model": "human", "prompt_id": 130, "temperature": null, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "bully pokes, John makes tools; coherent; 'pocking'"}
+{"id": "mrh3w", "batch": 3, "model": "two_level_40M", "prompt_id": 182, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "motor race; motor walks, frog, parents; disconnected"}
+{"id": "msjms", "batch": 3, "model": "full_softmax_40M", "prompt_id": 76, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "magnet; Lily/Lila; garbled dialogue, magnet struggling"}
+{"id": "nyz7g", "batch": 3, "model": "ts1M", "prompt_id": 130, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "John becomes Peter; Frank, Sprink; treasure nonsense"}
+{"id": "p6a35", "batch": 3, "model": "ts1M", "prompt_id": 76, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Lila becomes Jen; fence/fire repetition, flying fence"}
+{"id": "p8rj4", "batch": 3, "model": "ts3M", "prompt_id": 2, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "drive to park twice; 'where are everyone'; relax first"}
+{"id": "pc2ra", "batch": 3, "model": "ts33M", "prompt_id": 130, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "beach trip; little door unresolved, bucket of tastes"}
+{"id": "pz8e8", "batch": 3, "model": "ts3M", "prompt_id": 182, "temperature": 1.0, "G": 3, "C": 2, "P": 3, "overall": 2.6666666666666665, "note": "boy and girl at slide, old lady; sport absent"}
+{"id": "r49cy", "batch": 3, "model": "two_level_40M", "prompt_id": 130, "temperature": 0.7, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "climb a bird, prettiest stove, made his nest; broken"}
+{"id": "r729y", "batch": 3, "model": "human", "prompt_id": 76, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "pine cones, stick breaks, hits Tom; coherent"}
+{"id": "rfvq2", "batch": 3, "model": "ts1M", "prompt_id": 76, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "lion monkey, play success, soda; no thread"}
+{"id": "rsxp3", "batch": 3, "model": "ts3M", "prompt_id": 76, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "cobweb pretend play; wall vs trees, pot, vase"}
+{"id": "s9cxn", "batch": 3, "model": "ts3M", "prompt_id": 2, "temperature": 1.0, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "Ben becomes Sam; thunder, helmets, pants; disconnected"}
+{"id": "shmay", "batch": 3, "model": "human", "prompt_id": 182, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "boy joins the empty sport, happy end; simple, coherent"}
+{"id": "syxwy", "batch": 3, "model": "ts3M", "prompt_id": 182, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "jogging sport visits building; vague friend, circular end"}
+{"id": "sz3yr", "batch": 3, "model": "human", "prompt_id": 2, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "lake, ducks, picnic, swings; clean and coherent"}
+{"id": "t7yev", "batch": 3, "model": "ts8M", "prompt_id": 182, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "sport and new game; disappointed that it was fun; vague"}
+{"id": "u69te", "batch": 3, "model": "ts33M", "prompt_id": 130, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "presents 'not normal', never explained; consistent but empty"}
+{"id": "ucymk", "batch": 3, "model": "two_level_40M", "prompt_id": 130, "temperature": 1.0, "G": 2, "C": 5, "P": 1, "overall": 2.6666666666666665, "note": "explore server, fighting a dresser, sword; no thread"}
+{"id": "v2xc8", "batch": 3, "model": "full_softmax_40M", "prompt_id": 130, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "John becomes Joe; ship, tunnel, steaming pot; dreamlike"}
+{"id": "w6c2c", "batch": 3, "model": "ts1M", "prompt_id": 182, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "soccer team, dancer; fragments, no thread"}
+{"id": "wwcbk", "batch": 3, "model": "ts8M", "prompt_id": 130, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "feeds puppy, it barks; mom's explanation odd"}
+{"id": "yjkj9", "batch": 3, "model": "ts1M", "prompt_id": 130, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "young boy has trunk, is a man with business; disconnected"}
+{"id": "ywfew", "batch": 3, "model": "full_softmax_40M", "prompt_id": 76, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "old box found; Lila called Lily; repetitive, box from box"}
+{"id": "zqx9b", "batch": 3, "model": "ts1M", "prompt_id": 2, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "grammatical but incoherent gift/doll dialogue; park dropped"}
+{"id": "2dv2d", "batch": 4, "model": "ts8M", "prompt_id": 42, "temperature": 0.7, "G": 3, "C": 3, "P": 3, "overall": 3.0, "note": "father pulls the girl out (roles reversed); garbled thanks"}
+{"id": "3xdhf", "batch": 4, "model": "human", "prompt_id": 42, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "wants reindeer to come out; rain, sees them shivering; coherent"}
+{"id": "49779", "batch": 4, "model": "ts3M", "prompt_id": 160, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "messy Tim cleans with Sam; remain awake, wet sheet lapses"}
+{"id": "4a2k8", "batch": 4, "model": "full_softmax_40M", "prompt_id": 160, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "game with Sue and a boy; vague, 'won win'; messy unused"}
+{"id": "4dyjt", "batch": 4, "model": "ts8M", "prompt_id": 140, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "black dog wants ball, children flee; coherent"}
+{"id": "4ndje", "batch": 4, "model": "ts8M", "prompt_id": 160, "temperature": 1.0, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "messy Tim keeps room neat; nap in kitchen, 'best dinner'"}
+{"id": "4qdv9", "batch": 4, "model": "ts1M", "prompt_id": 140, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "two sentences of having fun, then ends; no story"}
+{"id": "5g3eg", "batch": 4, "model": "full_softmax_40M", "prompt_id": 140, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "pit of water; ball 'deep and soon'; garbled lesson"}
+{"id": "5hq5v", "batch": 4, "model": "ts3M", "prompt_id": 42, "temperature": 0.7, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "Lily runs, manager bags her, officer scolds; referents unclear"}
+{"id": "5kpm9", "batch": 4, "model": "ts33M", "prompt_id": 140, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "dog grabs squeaky ball, growls at Tom; coherent"}
+{"id": "6adx5", "batch": 4, "model": "full_softmax_40M", "prompt_id": 104, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Bob, Jimmy; garbled quotes; forest gone; no thread"}
+{"id": "6fxyd", "batch": 4, "model": "ts1M", "prompt_id": 160, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "climb so he could get down, no key, eat his toys"}
+{"id": "8rmfq", "batch": 4, "model": "ts8M", "prompt_id": 160, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "muddy Tim plays ball with Sue, friends; coherent"}
+{"id": "95mke", "batch": 4, "model": "ts8M", "prompt_id": 104, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "helps bird find feathers; excited not grumbling; feathery bee"}
+{"id": "9q7vw", "batch": 4, "model": "full_softmax_40M", "prompt_id": 160, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "wagon in hut; Danny; broken sentences"}
+{"id": "a4zj4", "batch": 4, "model": "full_softmax_40M", "prompt_id": 42, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "mask, flew into dress, seed; missing subjects; no thread"}
+{"id": "ammtu", "batch": 4, "model": "two_level_40M", "prompt_id": 140, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "mole and hole; Anna, Sam replace Lily; garbled speech"}
+{"id": "bdfsv", "batch": 4, "model": "full_softmax_40M", "prompt_id": 140, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "Ben appears; contradictory wants about the ball; 'dog loud'"}
+{"id": "ctbvq", "batch": 4, "model": "ts1M", "prompt_id": 104, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "door, fire bear's house, toy horse, pot; no thread"}
+{"id": "edpa2", "batch": 4, "model": "full_softmax_40M", "prompt_id": 104, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "undefined 'it'; dad, mom appear; broken opening"}
+{"id": "fmwm9", "batch": 4, "model": "ts1M", "prompt_id": 140, "temperature": 1.0, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "butterflies, golf, bikes; Mia replaces Lily; ball dropped"}
+{"id": "fqdhm", "batch": 4, "model": "two_level_40M", "prompt_id": 140, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "band-aid, won't share yet nice; dialogue contradicts itself"}
+{"id": "g25ew", "batch": 4, "model": "two_level_40M", "prompt_id": 42, "temperature": 0.7, "G": 5, "C": 2, "P": 3, "overall": 3.3333333333333335, "note": "ice cream at shop; calling-out scene ignored; heavy ice cream"}
+{"id": "jmrhx", "batch": 4, "model": "ts33M", "prompt_id": 42, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "family won't come out; dog; parents leave girl outside"}
+{"id": "k494a", "batch": 4, "model": "ts3M", "prompt_id": 140, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "police/fire truck muddle; ball needs saving for no reason"}
+{"id": "kajz4", "batch": 4, "model": "ts33M", "prompt_id": 42, "temperature": 1.0, "G": 5, "C": 3, "P": 4, "overall": 4.0, "note": "boy trapped in barn by big man; girl dropped"}
+{"id": "kkz2m", "batch": 4, "model": "ts33M", "prompt_id": 140, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "dog takes ball, nice lady explains; coherent"}
+{"id": "mj4nc", "batch": 4, "model": "ts1M", "prompt_id": 160, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "brother Sam, screen, friends; 'Thank you, Tim' to himself"}
+{"id": "ms8rs", "batch": 4, "model": "ts3M", "prompt_id": 140, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "dragon wants ball, flies away, then they flee it"}
+{"id": "mvm7p", "batch": 4, "model": "human", "prompt_id": 104, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bad feeling, glowing talking journal offers help; coherent"}
+{"id": "nu75e", "batch": 4, "model": "ts33M", "prompt_id": 104, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "one sentence then ends; grumbler suddenly excited"}
+{"id": "nxmq3", "batch": 4, "model": "two_level_40M", "prompt_id": 160, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "queen, king, a boy, the man; non-word; no thread"}
+{"id": "qdf67", "batch": 4, "model": "human", "prompt_id": 140, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "ball over fence to road, Lily stops Tom; coherent"}
+{"id": "qhqfs", "batch": 4, "model": "ts3M", "prompt_id": 160, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "mud lover at store; clean puddle, odd reasoning"}
+{"id": "qnwgv", "batch": 4, "model": "ts3M", "prompt_id": 42, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "town, club, blue girl, blue room; garbled ending"}
+{"id": "qzhc2", "batch": 4, "model": "ts1M", "prompt_id": 42, "temperature": 1.0, "G": 3, "C": 1, "P": 2, "overall": 2.0, "note": "Tim, man, woman at bench; girl and scene gone"}
+{"id": "rqvbt", "batch": 4, "model": "ts8M", "prompt_id": 104, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "talking bird, flying, wakes in crib; door in forest, odd end"}
+{"id": "s3cb3", "batch": 4, "model": "two_level_40M", "prompt_id": 104, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "golden castle replaces forest; excited; mom's odd lines"}
+{"id": "t34x8", "batch": 4, "model": "two_level_40M", "prompt_id": 104, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "paws, trumpet, non-words; no thread"}
+{"id": "thrh3", "batch": 4, "model": "ts3M", "prompt_id": 104, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "kind man in woods; runs toward noise; odd phrasal verbs"}
+{"id": "tp8nu", "batch": 4, "model": "ts33M", "prompt_id": 104, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "whistle, locked door, fairy; second door and tray odd"}
+{"id": "tq498", "batch": 4, "model": "ts8M", "prompt_id": 140, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "fetch with dog; odd 'Hi, Tom' and goodbye lines"}
+{"id": "vp92s", "batch": 4, "model": "human", "prompt_id": 160, "temperature": null, "G": 5, "C": 4, "P": 5, "overall": 4.666666666666667, "note": "pinches snowman's icy nose, hurts hand; coherent; messy unused"}
+{"id": "wqxzn", "batch": 4, "model": "ts8M", "prompt_id": 42, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "robot won't come out; obedient yet refuses; very short"}
+{"id": "wsw7q", "batch": 4, "model": "full_softmax_40M", "prompt_id": 42, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "girl and mom talk past each other; tree, park, safe"}
+{"id": "xaavs", "batch": 4, "model": "ts33M", "prompt_id": 160, "temperature": 1.0, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "choosing diapers; toilets confusion, non-word, fragment"}
+{"id": "xn665", "batch": 4, "model": "ts33M", "prompt_id": 160, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "muddy Tim and dog bathe; 'very dirty' after bath"}
+{"id": "xt3me", "batch": 4, "model": "two_level_40M", "prompt_id": 160, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "wear a toy, dislikes blue yet wants it; suit muddle"}
+{"id": "zndew", "batch": 4, "model": "ts1M", "prompt_id": 104, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "hates tree, wants to climb, branch in pocket; non sequiturs"}
+{"id": "zqw8e", "batch": 4, "model": "ts3M", "prompt_id": 104, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "grumbler now excited; animals thanked for nothing"}
+{"id": "zwt56", "batch": 4, "model": "two_level_40M", "prompt_id": 42, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "gym dish, balloon cookies, theYum; no thread"}
+{"id": "zxpn5", "batch": 4, "model": "ts1M", "prompt_id": 42, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "scared but afraid; box too high yet taken; repetitive sad"}
+{"id": "2qss4", "batch": 5, "model": "ts3M", "prompt_id": 177, "temperature": 0.7, "G": 5, "C": 3, "P": 3, "overall": 3.6666666666666665, "note": "Max replaces Miley; ball tied around her neck"}
+{"id": "36j5f", "batch": 5, "model": "human", "prompt_id": 95, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "switch lowers the mountain; imaginative and coherent"}
+{"id": "395u3", "batch": 5, "model": "ts33M", "prompt_id": 162, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "weak soldier seeks help, wise owl; war/battlefield order"}
+{"id": "3t5mt", "batch": 5, "model": "two_level_40M", "prompt_id": 183, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "hill in park; dog suddenly Spot; go to park while there"}
+{"id": "3zvka", "batch": 5, "model": "ts1M", "prompt_id": 95, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "fix the world, cat picture, adventure; broken sentences"}
+{"id": "54zmq", "batch": 5, "model": "ts8M", "prompt_id": 177, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "adventure to a gate; Mia slip; stuck without entering"}
+{"id": "5amcp", "batch": 5, "model": "full_softmax_40M", "prompt_id": 183, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "Sue becomes Lily; contradictory slide talk; dog non sequitur"}
+{"id": "6p2tb", "batch": 5, "model": "full_softmax_40M", "prompt_id": 183, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "Tim for Tom; violin, doll, flute muddle; lady"}
+{"id": "72rqb", "batch": 5, "model": "ts33M", "prompt_id": 183, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "box of toys, disagreement; Sue takes toys after refusing"}
+{"id": "778pu", "batch": 5, "model": "ts33M", "prompt_id": 183, "temperature": 1.0, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "locked machine by the fence, plan; 'pushed and pulls'"}
+{"id": "7vzza", "batch": 5, "model": "ts1M", "prompt_id": 177, "temperature": 1.0, "G": 3, "C": 3, "P": 1, "overall": 2.3333333333333335, "note": "Mama, owl, Sara, Ben; non-word; no thread; Miley gone"}
+{"id": "8s5v8", "batch": 5, "model": "ts8M", "prompt_id": 162, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "soldier helps lost girl home; coherent"}
+{"id": "93rth", "batch": 5, "model": "ts1M", "prompt_id": 183, "temperature": 1.0, "G": null, "C": 1, "P": 1, "overall": 1.0, "note": "empty continuation"}
+{"id": "9ru35", "batch": 5, "model": "full_softmax_40M", "prompt_id": 95, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "Emma, Anna; seat, chair, window; missing subjects"}
+{"id": "b3mb4", "batch": 5, "model": "ts1M", "prompt_id": 162, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "sailing soldier, new country, boy, king; no logic"}
+{"id": "d7k7j", "batch": 5, "model": "ts3M", "prompt_id": 162, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "lost soldier at river; vague, 'until it was the river'"}
+{"id": "dx3ft", "batch": 5, "model": "two_level_40M", "prompt_id": 95, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "wants to eat teddy bear; fragment; then toy store"}
+{"id": "ejmhr", "batch": 5, "model": "human", "prompt_id": 177, "temperature": null, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "yoga mat lent and returned; 'play yoga', 'lend back'"}
+{"id": "f46ca", "batch": 5, "model": "ts3M", "prompt_id": 183, "temperature": 1.0, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "rain ruins painting, they argue; fix the tree, Tim slip"}
+{"id": "fjuh9", "batch": 5, "model": "full_softmax_40M", "prompt_id": 177, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "Miley dropped; Lily, mom, teddy; speaker confusion"}
+{"id": "fm7zz", "batch": 5, "model": "ts3M", "prompt_id": 95, "temperature": 0.7, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "growing flower frightens Nina, mom warns; two small slips"}
+{"id": "frbtc", "batch": 5, "model": "ts1M", "prompt_id": 95, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "nods and says no; eats the toy; can't reach it"}
+{"id": "gd4c6", "batch": 5, "model": "human", "prompt_id": 183, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "rain, pillow fort at home, coin under sofa; coherent"}
+{"id": "gnsfh", "batch": 5, "model": "ts33M", "prompt_id": 177, "temperature": 0.7, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "Molly for Miley; scared of bird; cage of steel nonsense"}
+{"id": "gqd9j", "batch": 5, "model": "two_level_40M", "prompt_id": 162, "temperature": 1.0, "G": 3, "C": 2, "P": 2, "overall": 2.3333333333333335, "note": "soldier replaced by a girl; rock, queen; garbled end"}
+{"id": "gwnq3", "batch": 5, "model": "ts33M", "prompt_id": 162, "temperature": 0.7, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "soldier walks girl through woods, carries her home"}
+{"id": "h9pqh", "batch": 5, "model": "full_softmax_40M", "prompt_id": 162, "temperature": 0.7, "G": 3, "C": 3, "P": 3, "overall": 3.0, "note": "soldier is three; barber friend, vest; vet and bike dropped"}
+{"id": "hf6zx", "batch": 5, "model": "ts8M", "prompt_id": 95, "temperature": 1.0, "G": 3, "C": 5, "P": 4, "overall": 4.0, "note": "helps mom open door; one garbled sentence; garden inside"}
+{"id": "hws2g", "batch": 5, "model": "full_softmax_40M", "prompt_id": 162, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "non-word; soldier becomes little boy; no thread"}
+{"id": "j9yxr", "batch": 5, "model": "ts1M", "prompt_id": 177, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Quack, Ben, teacher; Miley gone; contradictory dialogue"}
+{"id": "k9zek", "batch": 5, "model": "two_level_40M", "prompt_id": 183, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "swan, rope, rock, fish; broken clauses, garbled lesson"}
+{"id": "kac6c", "batch": 5, "model": "ts3M", "prompt_id": 95, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "friend Jack visits, garden, lunch; Nate, 'Nina's head'"}
+{"id": "khutd", "batch": 5, "model": "two_level_40M", "prompt_id": 177, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "dolls with friend; Lily answers herself, 'play with you' muddle"}
+{"id": "khyfv", "batch": 5, "model": "ts8M", "prompt_id": 183, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "Tom opens box, throws balls; 'stole my toys', bad man"}
+{"id": "kkmn7", "batch": 5, "model": "ts33M", "prompt_id": 177, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "build hedge, storm; girls among 'other animals'"}
+{"id": "mk42u", "batch": 5, "model": "ts3M", "prompt_id": 177, "temperature": 1.0, "G": 3, "C": 3, "P": 3, "overall": 3.0, "note": "Lily and Tom do a puzzle; Miley gone; 'were did it'"}
+{"id": "nak9z", "batch": 5, "model": "two_level_40M", "prompt_id": 162, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "soldier vanishes; squirrel offers squirrel to squirrel"}
+{"id": "ne99a", "batch": 5, "model": "ts3M", "prompt_id": 183, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "Tom keeps ball in his room, then wants it back"}
+{"id": "nn2mj", "batch": 5, "model": "ts3M", "prompt_id": 162, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "solve a mop, scale makes drink, handle on sword"}
+{"id": "rvdb2", "batch": 5, "model": "full_softmax_40M", "prompt_id": 177, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "slow uncle Sam, Timmy; Miley gone; garbled"}
+{"id": "s46t6", "batch": 5, "model": "human", "prompt_id": 162, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "scared soldier comforted by girl; bear left unresolved"}
+{"id": "t9jvy", "batch": 5, "model": "ts8M", "prompt_id": 95, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "butterfly flies off, mum comforts; 'still be friends' odd"}
+{"id": "u59x3", "batch": 5, "model": "ts8M", "prompt_id": 177, "temperature": 1.0, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "Miley becomes Emma; cat and dog confusion; nothing bad happens"}
+{"id": "ux8j9", "batch": 5, "model": "two_level_40M", "prompt_id": 177, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "purse, coin, oak tree, fridge, ornament; Miley gone"}
+{"id": "vazu2", "batch": 5, "model": "ts33M", "prompt_id": 95, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "shy Nina at a play building, slide; coherent"}
+{"id": "w5yk7", "batch": 5, "model": "ts8M", "prompt_id": 162, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "soldier and young man, tower; locked up, lock the door"}
+{"id": "ww94j", "batch": 5, "model": "ts33M", "prompt_id": 95, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "coal, stuck bunny helped; 'resist the coal' odd"}
+{"id": "y4ah8", "batch": 5, "model": "two_level_40M", "prompt_id": 95, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "non-words, garbled lesson; Katy at the end"}
+{"id": "y73ue", "batch": 5, "model": "ts8M", "prompt_id": 183, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "dog steals toy car, chase; odd opening, Sue's claim"}
+{"id": "z4x3b", "batch": 5, "model": "full_softmax_40M", "prompt_id": 95, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "circular who-plays-with-whom dialogue; sad boy dropped"}
+{"id": "zvate", "batch": 5, "model": "ts1M", "prompt_id": 183, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "'did not see the slide' repeated six times; angry man"}
+{"id": "zz7rq", "batch": 5, "model": "ts1M", "prompt_id": 162, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "finds spear then must find it; rock is a magnet"}
+{"id": "448p3", "batch": 6, "model": "ts3M", "prompt_id": 125, "temperature": 0.7, "G": 5, "C": 2, "P": 4, "overall": 3.6666666666666665, "note": "little girl finds perfect egg; bee replaced; tiny story"}
+{"id": "4gc7x", "batch": 6, "model": "full_softmax_40M", "prompt_id": 18, "temperature": 0.7, "G": 3, "C": 2, "P": 2, "overall": 2.3333333333333335, "note": "John and a mountain; Sarah, envelope, Grandma gone"}
+{"id": "4tt2j", "batch": 6, "model": "full_softmax_40M", "prompt_id": 131, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "blanket, hole, hero, bear; broken sentences; no thread"}
+{"id": "4z9qw", "batch": 6, "model": "ts3M", "prompt_id": 131, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "finds a bone, plays with brother; 'time to go home'"}
+{"id": "6bp5p", "batch": 6, "model": "two_level_40M", "prompt_id": 131, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "beach, pond growing, crab, Timmy; broken phrases"}
+{"id": "77989", "batch": 6, "model": "ts33M", "prompt_id": 131, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "beach shelter with toys; 'drier', 'could not sleep' lapses"}
+{"id": "7vjsg", "batch": 6, "model": "ts8M", "prompt_id": 163, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "unpacks box of toys with mom; hammer mentioned then ignored"}
+{"id": "8j58b", "batch": 6, "model": "full_softmax_40M", "prompt_id": 131, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "tree with a tree, flew, tree moves through tree"}
+{"id": "8usvs", "batch": 6, "model": "ts33M", "prompt_id": 125, "temperature": 1.0, "G": 4, "C": 4, "P": 4, "overall": 4.0, "note": "fairy draws with crayon; egg search dropped; one garbled sentence"}
+{"id": "asbpy", "batch": 6, "model": "ts33M", "prompt_id": 18, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "deliver envelope to Grandma; Grandma in car and at home"}
+{"id": "b6mk4", "batch": 6, "model": "ts33M", "prompt_id": 125, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "mouse helps bee to a flower; vague 'the spot'"}
+{"id": "buqs2", "batch": 6, "model": "ts1M", "prompt_id": 163, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "plays with talking dog; Lily answers her own question"}
+{"id": "bw7qv", "batch": 6, "model": "ts1M", "prompt_id": 18, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "standing in the mailbox; unparseable sentences"}
+{"id": "cde8e", "batch": 6, "model": "ts3M", "prompt_id": 163, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "drink tuna, making tuna with juice; nonsense"}
+{"id": "dh3uc", "batch": 6, "model": "two_level_40M", "prompt_id": 131, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "tree shakes; can't find way home; 'get your body'"}
+{"id": "dm4ab", "batch": 6, "model": "ts33M", "prompt_id": 18, "temperature": 1.0, "G": 5, "C": 3, "P": 3, "overall": 3.6666666666666665, "note": "Lyn and Emily replace John; too poor; 'To Speedy'"}
+{"id": "dphkj", "batch": 6, "model": "ts8M", "prompt_id": 18, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "stupid mail, Grandma's garbled welcome; tense shifts"}
+{"id": "e2nzw", "batch": 6, "model": "human", "prompt_id": 163, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "cookies, leak, dad fixes; 'had helped' not quite true"}
+{"id": "e96pw", "batch": 6, "model": "two_level_40M", "prompt_id": 125, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "bee, Mommy, sunflower; broken sentences; eggs dropped"}
+{"id": "ejdab", "batch": 6, "model": "ts33M", "prompt_id": 131, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "Jack bakes a cake, mom praises; coherent"}
+{"id": "ek7zf", "batch": 6, "model": "human", "prompt_id": 18, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "picture, poem, thank-you note mailed to Grandma; complete"}
+{"id": "eq6r7", "batch": 6, "model": "human", "prompt_id": 125, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bee finds mountain spot, eggs hatch; coherent"}
+{"id": "fk53x", "batch": 6, "model": "ts8M", "prompt_id": 163, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "gray food, broccoli made by the sun; nonsense"}
+{"id": "k6fpw", "batch": 6, "model": "ts8M", "prompt_id": 131, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "gets a toy 'up on his foot'; back to his room"}
+{"id": "kv2q6", "batch": 6, "model": "two_level_40M", "prompt_id": 125, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "bee and bee confused; contradictory; eggs dropped"}
+{"id": "m5v76", "batch": 6, "model": "ts1M", "prompt_id": 163, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "ride her arms, pedal a chair, hospital, dinner of books"}
+{"id": "m9sw9", "batch": 6, "model": "ts1M", "prompt_id": 18, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "Tom and Lily replace John and Sarah; letter circular"}
+{"id": "mrpjf", "batch": 6, "model": "ts3M", "prompt_id": 18, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "mailbox, fake key, money, cookies; broken sentences"}
+{"id": "n2qa3", "batch": 6, "model": "ts3M", "prompt_id": 18, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "bracelet for Grandma; asks Grandma about Grandma; thanks reversed"}
+{"id": "natzw", "batch": 6, "model": "ts3M", "prompt_id": 131, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "spicy idea, cereal bowl, paws; fish gone then held"}
+{"id": "nbs3s", "batch": 6, "model": "ts33M", "prompt_id": 163, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "ball over fence, talking dog; moral off, ball never returned"}
+{"id": "nggst", "batch": 6, "model": "two_level_40M", "prompt_id": 163, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "collecting theme only; most sentences broken"}
+{"id": "prkz2", "batch": 6, "model": "ts3M", "prompt_id": 163, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "game with sister Bella; game goes home, 'new friend'"}
+{"id": "q7dpp", "batch": 6, "model": "ts8M", "prompt_id": 125, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "bear finds spot; bear lays the eggs; bee flies off with eggs"}
+{"id": "qgqun", "batch": 6, "model": "human", "prompt_id": 131, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "mom explains wheat, planting; clean and coherent"}
+{"id": "rh7st", "batch": 6, "model": "ts8M", "prompt_id": 125, "temperature": 1.0, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "bee is 'he'; asks another bee; branch, nest muddle"}
+{"id": "t66wj", "batch": 6, "model": "ts1M", "prompt_id": 131, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "pink frog; Jack sees Jack; garbled speech"}
+{"id": "tuadk", "batch": 6, "model": "ts33M", "prompt_id": 163, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "nuggets in a surprise box; farm friends non sequitur"}
+{"id": "tvwg6", "batch": 6, "model": "ts1M", "prompt_id": 125, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "'the honey' helps the bee; mommy and mommy; nonsense"}
+{"id": "ucs78", "batch": 6, "model": "ts1M", "prompt_id": 131, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "box confusion: ran out of the box, brother the box"}
+{"id": "umj97", "batch": 6, "model": "two_level_40M", "prompt_id": 163, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "carrot too big and too small; inside the carrot"}
+{"id": "vdfg9", "batch": 6, "model": "full_softmax_40M", "prompt_id": 125, "temperature": 1.0, "G": 3, "C": 2, "P": 1, "overall": 2.0, "note": "girl, sailor, dragon, kitten; bee gone; no thread"}
+{"id": "wdk2u", "batch": 6, "model": "full_softmax_40M", "prompt_id": 125, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "bee and mom hug; bee hugs the bee; eggs dropped"}
+{"id": "wnjjk", "batch": 6, "model": "two_level_40M", "prompt_id": 18, "temperature": 1.0, "G": 1, "C": 3, "P": 1, "overall": 1.6666666666666667, "note": "oasis, umbrella, toilet; most sentences broken"}
+{"id": "wwqwu", "batch": 6, "model": "full_softmax_40M", "prompt_id": 163, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "meeting, sit on the street, fountain, guitar; no logic"}
+{"id": "xffya", "batch": 6, "model": "full_softmax_40M", "prompt_id": 163, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "boy with candy, man's cane; garbled questions"}
+{"id": "xp8cy", "batch": 6, "model": "ts1M", "prompt_id": 125, "temperature": 1.0, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "two sentences: someone takes her; abrupt 'bad ending'"}
+{"id": "y87rk", "batch": 6, "model": "ts3M", "prompt_id": 125, "temperature": 1.0, "G": 2, "C": 2, "P": 2, "overall": 2.0, "note": "little girl, egg with honey; non-word; bee gone"}
+{"id": "yzptd", "batch": 6, "model": "full_softmax_40M", "prompt_id": 18, "temperature": 1.0, "G": 3, "C": 3, "P": 1, "overall": 2.3333333333333335, "note": "Grandma purrs, baby fairy in van; children gone"}
+{"id": "zbwfp", "batch": 6, "model": "ts8M", "prompt_id": 131, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "collects a stone; Spike appears; ends not wanting it"}
+{"id": "zkcaj", "batch": 6, "model": "ts8M", "prompt_id": 18, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "open the envelope, run inside the mail, park; Grandma absent"}
+{"id": "zzu7u", "batch": 6, "model": "two_level_40M", "prompt_id": 18, "temperature": 0.7, "G": 5, "C": 3, "P": 2, "overall": 3.3333333333333335, "note": "airport, boat, boxes, cabin; envelope and Grandma dropped"}
+{"id": "22436", "batch": 7, "model": "ts3M", "prompt_id": 28, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "brother barks, 'W side', shrugged her cocoon, eats lemonade"}
+{"id": "2m6bz", "batch": 7, "model": "human", "prompt_id": 78, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "clay with friend, clean-up station; coherent and complete"}
+{"id": "4rgry", "batch": 7, "model": "ts8M", "prompt_id": 78, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "missing bowl; princess's house, lunch, sandwich lapses"}
+{"id": "59xnn", "batch": 7, "model": "full_softmax_40M", "prompt_id": 28, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "shiny rock; Lily addresses 'Lily'; odd statements"}
+{"id": "67zdb", "batch": 7, "model": "full_softmax_40M", "prompt_id": 133, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "soft dog, car with zipper, car angry; doubled words"}
+{"id": "6npts", "batch": 7, "model": "two_level_40M", "prompt_id": 133, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "igloo, penguins, Thomas, Wishy; dog gone; garbled"}
+{"id": "6nt9c", "batch": 7, "model": "ts3M", "prompt_id": 28, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "eaten cake played with; 'trade my toys for my toys'"}
+{"id": "7adtp", "batch": 7, "model": "full_softmax_40M", "prompt_id": 133, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "pond scary yet exciting; frog, boy, turtle, bird appear"}
+{"id": "7v77w", "batch": 7, "model": "ts8M", "prompt_id": 133, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "wild dog jumps, stays disobedient; 'was been', vague end"}
+{"id": "8m4kb", "batch": 7, "model": "ts33M", "prompt_id": 133, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "kitten, then bear outside; 'opened its eyes', who barks"}
+{"id": "8m55k", "batch": 7, "model": "ts1M", "prompt_id": 78, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "sack, store, metal ticket; Timmy, Blue; nonsense"}
+{"id": "9g567", "batch": 7, "model": "ts1M", "prompt_id": 28, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "ball in backyard; 'great idea', repeated I-love-yous"}
+{"id": "a68r7", "batch": 7, "model": "ts3M", "prompt_id": 133, "temperature": 1.0, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "wild dog is timid; phone voice, screen, taken away"}
+{"id": "b5bct", "batch": 7, "model": "ts8M", "prompt_id": 198, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "store, balloons, flying ride, cake; non-word; garbled"}
+{"id": "bmqac", "batch": 7, "model": "ts3M", "prompt_id": 133, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "dog and blueberry bush; jumped off the bush into the bush"}
+{"id": "c6pq4", "batch": 7, "model": "full_softmax_40M", "prompt_id": 28, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "park no, outside yes, fair, store; 'mommy clap'"}
+{"id": "d6qq9", "batch": 7, "model": "ts3M", "prompt_id": 78, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "ice-cream makes Max sick; red clothes, moral mismatched"}
+{"id": "dj9hw", "batch": 7, "model": "two_level_40M", "prompt_id": 133, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "small dog, big dog, bear; bear ignores the bear"}
+{"id": "dp5m5", "batch": 7, "model": "two_level_40M", "prompt_id": 28, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "story restarts; expensive, can't buy, then store"}
+{"id": "ef9mv", "batch": 7, "model": "ts1M", "prompt_id": 133, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "river makes a wish; bird lands on bird; frustrated then happy"}
+{"id": "ejn49", "batch": 7, "model": "ts33M", "prompt_id": 198, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "one sentence, old man from nowhere, then ends"}
+{"id": "et9ju", "batch": 7, "model": "two_level_40M", "prompt_id": 198, "temperature": 1.0, "G": 1, "C": 2, "P": 1, "overall": 1.3333333333333333, "note": "non-words, Flo, beetle; trip gone; no thread"}
+{"id": "ewpnq", "batch": 7, "model": "ts3M", "prompt_id": 78, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "new ball; ball rising in the air at night unexplained"}
+{"id": "f2ze5", "batch": 7, "model": "full_softmax_40M", "prompt_id": 78, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "new toy, 'fix it for me', known for helping; disconnected"}
+{"id": "fqfm4", "batch": 7, "model": "ts33M", "prompt_id": 28, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "popcorn sharing; decides not to share then shares"}
+{"id": "gae3k", "batch": 7, "model": "full_softmax_40M", "prompt_id": 198, "temperature": 1.0, "G": 1, "C": 2, "P": 1, "overall": 1.3333333333333333, "note": "word salad, non-words; Mothie, Emma, Mittens"}
+{"id": "gyqgm", "batch": 7, "model": "ts1M", "prompt_id": 133, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "spear, football, non-word; dog apologises to dog; no thread"}
+{"id": "j7236", "batch": 7, "model": "full_softmax_40M", "prompt_id": 198, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "packed her dad; spoons; park was over; disconnected"}
+{"id": "jrux9", "batch": 7, "model": "two_level_40M", "prompt_id": 28, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "sing into a garden, bench, bird's nest; broken"}
+{"id": "kmtfy", "batch": 7, "model": "ts8M", "prompt_id": 133, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "chases car, sleeps; then man surprised to see the man"}
+{"id": "kttup", "batch": 7, "model": "full_softmax_40M", "prompt_id": 78, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "thirsty because cold; thanks the ball; Max and Max"}
+{"id": "kx3m6", "batch": 7, "model": "ts33M", "prompt_id": 198, "temperature": 1.0, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "three sentences; Callie becomes Mixie; arrives, ends"}
+{"id": "mh6s7", "batch": 7, "model": "ts8M", "prompt_id": 78, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "laundry chore; mom's illogical reason; toys as laundry"}
+{"id": "mwzq9", "batch": 7, "model": "ts33M", "prompt_id": 133, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "wild dog digs leaves, hears a voice; coherent"}
+{"id": "nkzaz", "batch": 7, "model": "ts8M", "prompt_id": 28, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "fishing with dad; garbled sign explanation; pole to climb"}
+{"id": "qthm7", "batch": 7, "model": "ts33M", "prompt_id": 28, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "new doll lost, Lily searches; coherent"}
+{"id": "rcd4m", "batch": 7, "model": "ts1M", "prompt_id": 198, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "boat; Callie becomes Lucy; dialogue non sequiturs"}
+{"id": "snwmy", "batch": 7, "model": "ts33M", "prompt_id": 78, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "surprise box with fire truck; coherent"}
+{"id": "tc8p5", "batch": 7, "model": "two_level_40M", "prompt_id": 198, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "trip dropped; buys a car to read; car to the car"}
+{"id": "udpgt", "batch": 7, "model": "ts3M", "prompt_id": 198, "temperature": 0.7, "G": 5, "C": 3, "P": 3, "overall": 3.6666666666666665, "note": "thanks the quiz; trip dropped; short"}
+{"id": "uu82r", "batch": 7, "model": "human", "prompt_id": 133, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "slow dog who loves jumping chases rabbit; coherent"}
+{"id": "vcgfs", "batch": 7, "model": "ts1M", "prompt_id": 198, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "walking train, Billy, Jonny, measuring; Callie gone"}
+{"id": "vcynp", "batch": 7, "model": "ts1M", "prompt_id": 78, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "speakers reversed; go to park; scattering the tree"}
+{"id": "vdpuu", "batch": 7, "model": "ts1M", "prompt_id": 28, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "loves berries yet dislikes taste; 'too clean', mommy sad"}
+{"id": "vpqw5", "batch": 7, "model": "human", "prompt_id": 198, "temperature": null, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "first kayak trip with parents; coherent; one tense slip"}
+{"id": "vxnhs", "batch": 7, "model": "two_level_40M", "prompt_id": 78, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "shield in forest protects Max; 'I want to be my shield'"}
+{"id": "x3nqf", "batch": 7, "model": "two_level_40M", "prompt_id": 78, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Max becomes Sam, Bob; store; broken sentences"}
+{"id": "x9bbt", "batch": 7, "model": "ts8M", "prompt_id": 198, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "leaves castle, journey over hills, new kingdom; coherent"}
+{"id": "xtajb", "batch": 7, "model": "ts33M", "prompt_id": 78, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "shrinking box, ball grows and pops; mouse's moral off"}
+{"id": "ygsxp", "batch": 7, "model": "ts8M", "prompt_id": 28, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "crystal vase breaks; mom 'finds out' again next day"}
+{"id": "zaq6g", "batch": 7, "model": "human", "prompt_id": 28, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "pink parrot on swing blown away, lesson; coherent"}
+{"id": "zdpy7", "batch": 7, "model": "ts3M", "prompt_id": 198, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "four garbled sentences about a car journey; Lily"}
+{"id": "22bjh", "batch": 8, "model": "ts3M", "prompt_id": 99, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "crying girl becomes boy; truck, glue, ride the truck"}
+{"id": "2urdg", "batch": 8, "model": "ts8M", "prompt_id": 134, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "climbs tree, view, back to mommy; friends line odd"}
+{"id": "3nw8b", "batch": 8, "model": "ts1M", "prompt_id": 99, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "greedy box, 'I are', sorry for mom, bad ending"}
+{"id": "4ub6f", "batch": 8, "model": "human", "prompt_id": 116, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "fridge heart and star, feelings, sharing; coherent"}
+{"id": "5cmww", "batch": 8, "model": "ts8M", "prompt_id": 99, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "clean up toys, filthy puzzle piece; order of cleaning odd"}
+{"id": "6ry7a", "batch": 8, "model": "two_level_40M", "prompt_id": 134, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "box, lost friend, fireplace; missing noun; disconnected"}
+{"id": "743wj", "batch": 8, "model": "ts8M", "prompt_id": 116, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "magnets fall, mom coming; 'too heavy and too loose'"}
+{"id": "7nc34", "batch": 8, "model": "two_level_40M", "prompt_id": 99, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "feather; 'Lily was the feather'; bear, boy appear"}
+{"id": "7wynr", "batch": 8, "model": "ts33M", "prompt_id": 116, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "magnet shapes; star/heart swapped, paper, mom inconsistent"}
+{"id": "7xndn", "batch": 8, "model": "ts1M", "prompt_id": 116, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "stir the cable, cable goes down the street, watch TV"}
+{"id": "8nzwm", "batch": 8, "model": "two_level_40M", "prompt_id": 10, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "scary yet pretty bug; loves ball so won't play; contradictions"}
+{"id": "92myy", "batch": 8, "model": "two_level_40M", "prompt_id": 99, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "at beach, go to the beach; car falls out of water"}
+{"id": "9gr6e", "batch": 8, "model": "ts3M", "prompt_id": 116, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "sand in kitchen, mom angry; magnets 'yummy', sand in sand"}
+{"id": "9kvy5", "batch": 8, "model": "human", "prompt_id": 99, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "sandwich shared with brother, play outside; complete"}
+{"id": "9n2mq", "batch": 8, "model": "full_softmax_40M", "prompt_id": 134, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "tree as friend; on the tree yet cannot reach it"}
+{"id": "9qsf3", "batch": 8, "model": "full_softmax_40M", "prompt_id": 99, "temperature": 1.0, "G": 3, "C": 5, "P": 1, "overall": 3.0, "note": "cat becomes puppy, too fast to eat; no thread"}
+{"id": "9zg9n", "batch": 8, "model": "ts33M", "prompt_id": 99, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "slide, helps boy find toy car; coherent"}
+{"id": "bvj5q", "batch": 8, "model": "ts33M", "prompt_id": 116, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "magnet star; 'not real magnets' yet they stick"}
+{"id": "bxuvt", "batch": 8, "model": "ts1M", "prompt_id": 116, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Tim and Jake replace Lily and Ben; non-word; magnets"}
+{"id": "cgr6h", "batch": 8, "model": "ts33M", "prompt_id": 134, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "'normal foot', follows rabbit, dances in a pond"}
+{"id": "cwp6u", "batch": 8, "model": "ts8M", "prompt_id": 10, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "journal, learns to write name, rips it; non-word"}
+{"id": "d2rck", "batch": 8, "model": "ts33M", "prompt_id": 10, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "sparkly rock dirty at home, mom comforts; moral muddled"}
+{"id": "e62s5", "batch": 8, "model": "ts33M", "prompt_id": 99, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "toys break, bookshelf 'broken' and 'polite'; fixed"}
+{"id": "efe3k", "batch": 8, "model": "two_level_40M", "prompt_id": 10, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "necklace; Lily talks to Lily; garbled quotes"}
+{"id": "exg8f", "batch": 8, "model": "ts1M", "prompt_id": 134, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "noise, box on box, mouse; many broken sentences"}
+{"id": "fss8h", "batch": 8, "model": "two_level_40M", "prompt_id": 116, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "non-word, pastry in garden, Sam, Mia; magnets gone"}
+{"id": "fvmp6", "batch": 8, "model": "ts3M", "prompt_id": 134, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "cat; doorknob, food rots, chased yet bitten"}
+{"id": "gpmqr", "batch": 8, "model": "ts8M", "prompt_id": 10, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "park, bird, home; 'went back to the park', rain dropped"}
+{"id": "hhgzp", "batch": 8, "model": "ts3M", "prompt_id": 116, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "fridge magnets, mom angry; 'sink sand on the fridge'"}
+{"id": "hrwra", "batch": 8, "model": "ts33M", "prompt_id": 10, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "'wealthy' explained, then dad explains her song; drift"}
+{"id": "hzkwj", "batch": 8, "model": "ts8M", "prompt_id": 99, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "cardboard fort, brother knocks it down, rebuild; Lily says sorry"}
+{"id": "jymrv", "batch": 8, "model": "ts1M", "prompt_id": 99, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "Lily meets 'a little girl named Lily'; clown; garbled"}
+{"id": "k96c6", "batch": 8, "model": "full_softmax_40M", "prompt_id": 99, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "wants ball then dislikes it; cat appears; mom hugs ball"}
+{"id": "mwyme", "batch": 8, "model": "full_softmax_40M", "prompt_id": 116, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "string, kite, talking balloon; magnets dropped"}
+{"id": "n47h9", "batch": 8, "model": "human", "prompt_id": 10, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "lost pillow speaks from behind the bed; complete"}
+{"id": "n5w69", "batch": 8, "model": "ts3M", "prompt_id": 10, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "finds stone, then looks for it again and finds it"}
+{"id": "nptez", "batch": 8, "model": "ts8M", "prompt_id": 116, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "spider jumps on Lily's hand; Ben's odd reply"}
+{"id": "nxnfx", "batch": 8, "model": "ts3M", "prompt_id": 99, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "walk through the ocean with Timmy; garbled explanation"}
+{"id": "phw6n", "batch": 8, "model": "ts3M", "prompt_id": 10, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "timer, walk to a hotel, birthday; no logic"}
+{"id": "pnvx7", "batch": 8, "model": "ts1M", "prompt_id": 10, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "penny; 'drinking the penny'; fragment, garbled moral"}
+{"id": "r2gtf", "batch": 8, "model": "two_level_40M", "prompt_id": 134, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Jack is a big boat; garbled quotes; no thread"}
+{"id": "r2ydm", "batch": 8, "model": "ts1M", "prompt_id": 134, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "perfume on head, invitation, mommy didn't care; no logic"}
+{"id": "rba8b", "batch": 8, "model": "ts1M", "prompt_id": 10, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "bird and bird confused; climb the bird"}
+{"id": "rrvtz", "batch": 8, "model": "full_softmax_40M", "prompt_id": 116, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "garbled dialogue, non-words; magnets absent; no thread"}
+{"id": "sdjb4", "batch": 8, "model": "ts8M", "prompt_id": 134, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "jam walks, frog with jam; question/answer slightly off"}
+{"id": "vapqt", "batch": 8, "model": "ts33M", "prompt_id": 134, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "camera on floor, mom says no, Jack cries; coherent"}
+{"id": "wg6rz", "batch": 8, "model": "ts3M", "prompt_id": 134, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "village tree climb, then flower nest of bricks"}
+{"id": "xens8", "batch": 8, "model": "full_softmax_40M", "prompt_id": 10, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "red balloon; odd questions; ends in the park"}
+{"id": "ymdvt", "batch": 8, "model": "full_softmax_40M", "prompt_id": 10, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "song, tea party, snakes; garbled quotes"}
+{"id": "yv3gz", "batch": 8, "model": "full_softmax_40M", "prompt_id": 134, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "bike, homework, party; broken sentences, disconnected"}
+{"id": "zmpjb", "batch": 8, "model": "two_level_40M", "prompt_id": 116, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "dough instead of magnets; tray on the tray; Tom"}
+{"id": "zzh7s", "batch": 8, "model": "human", "prompt_id": 134, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bull stuck in mud, Jack fetches string; coherent"}
+{"id": "3c2jx", "batch": 9, "model": "human", "prompt_id": 171, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "dad's new sports game, Daisy plays; coherent"}
+{"id": "3j9e8", "batch": 9, "model": "ts33M", "prompt_id": 173, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "taxi, ambulance, fireworks; garbled clause"}
+{"id": "3jnrw", "batch": 9, "model": "ts8M", "prompt_id": 171, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "mail a letter to grandma; daddy's nonsense definition"}
+{"id": "49neh", "batch": 9, "model": "human", "prompt_id": 173, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "kind man teaches kids kindness; coherent"}
+{"id": "4jzcp", "batch": 9, "model": "ts8M", "prompt_id": 171, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "sad Daisy finds friends and a parade; waves in street"}
+{"id": "4zvp4", "batch": 9, "model": "two_level_40M", "prompt_id": 114, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "candy bought or not; old man's request; contradictions"}
+{"id": "5dbtz", "batch": 9, "model": "ts8M", "prompt_id": 114, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "scary dog, old man protects; dog then plays unexplained"}
+{"id": "5s8z2", "batch": 9, "model": "full_softmax_40M", "prompt_id": 173, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "shark at home talks to itself; grabbed the shark"}
+{"id": "8trmh", "batch": 9, "model": "full_softmax_40M", "prompt_id": 120, "temperature": 1.0, "G": 1, "C": 2, "P": 1, "overall": 1.3333333333333333, "note": "word salad; fox, rabbits, squirrels replace frogs"}
+{"id": "98dvc", "batch": 9, "model": "two_level_40M", "prompt_id": 171, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "picks 'the perfect drawer'; store; Lily slip"}
+{"id": "9kwnv", "batch": 9, "model": "ts33M", "prompt_id": 114, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "copper tower, Tom helps her climb; coherent"}
+{"id": "a2bxt", "batch": 9, "model": "ts3M", "prompt_id": 120, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "big fish, Blinky, Hinky; frogs secondary; fragments"}
+{"id": "chsq4", "batch": 9, "model": "human", "prompt_id": 114, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cleans room, finds mirror, brushes hair; coherent"}
+{"id": "d7gr9", "batch": 9, "model": "ts1M", "prompt_id": 173, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "writer; boy and man exchange thanks; moral unrelated"}
+{"id": "dsqsy", "batch": 9, "model": "ts3M", "prompt_id": 171, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "hill dropped; wants and doesn't want to play; odd boy"}
+{"id": "duprg", "batch": 9, "model": "ts33M", "prompt_id": 120, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "frog race, mean cat; 'two worms', 'could spotted'"}
+{"id": "eawh5", "batch": 9, "model": "ts8M", "prompt_id": 173, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "man leashes a dog, walk; dog with a pen"}
+{"id": "fcrjd", "batch": 9, "model": "full_softmax_40M", "prompt_id": 114, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "shiny stone; mommy speaks to mommy; bathroom glass"}
+{"id": "fyd2s", "batch": 9, "model": "ts1M", "prompt_id": 173, "temperature": 1.0, "G": 3, "C": 4, "P": 1, "overall": 2.6666666666666665, "note": "newspaper, field of food, 'the man and the man'; no thread"}
+{"id": "g4qzt", "batch": 9, "model": "ts1M", "prompt_id": 114, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "safari bear; 'Can I sell me to you'; dialogue nonsense"}
+{"id": "h8bcv", "batch": 9, "model": "ts33M", "prompt_id": 120, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "frogs befriend big frog who answers himself; play"}
+{"id": "hqj67", "batch": 9, "model": "two_level_40M", "prompt_id": 171, "temperature": 1.0, "G": 1, "C": 3, "P": 1, "overall": 1.6666666666666667, "note": "Emily, Blue; unparseable; Daisy gone"}
+{"id": "htk9y", "batch": 9, "model": "ts3M", "prompt_id": 173, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "kids, dog by a zipper, boss; broken sentences"}
+{"id": "jmv7c", "batch": 9, "model": "two_level_40M", "prompt_id": 120, "temperature": 1.0, "G": 1, "C": 5, "P": 1, "overall": 2.3333333333333335, "note": "Alex and Simon; unparseable sentences, non-word"}
+{"id": "jrrz7", "batch": 9, "model": "full_softmax_40M", "prompt_id": 173, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "non-word; man vanishes; dog, meowing bird, wild cloud"}
+{"id": "kpz8d", "batch": 9, "model": "ts8M", "prompt_id": 114, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "mysterious basket holds a smiley face; mom appears"}
+{"id": "kycue", "batch": 9, "model": "two_level_40M", "prompt_id": 173, "temperature": 1.0, "G": 1, "C": 4, "P": 1, "overall": 2.0, "note": "mostly unparseable; gate, haircut, market"}
+{"id": "m9ewd", "batch": 9, "model": "ts3M", "prompt_id": 171, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "emergency box, doctors; several broken sentences"}
+{"id": "mv8v4", "batch": 9, "model": "ts8M", "prompt_id": 173, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "kind man shares food with lonely boy; complete"}
+{"id": "nhbmu", "batch": 9, "model": "ts1M", "prompt_id": 120, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "frogs, tree, loud noise, park; vague and repetitive"}
+{"id": "nzqej", "batch": 9, "model": "ts3M", "prompt_id": 114, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "garbled opening; mom says watch, then they take the bird"}
+{"id": "nzwrf", "batch": 9, "model": "two_level_40M", "prompt_id": 114, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "hide-and-seek, something disgusting, goose; garbled"}
+{"id": "pepx5", "batch": 9, "model": "ts8M", "prompt_id": 120, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "frogs record their plan; contradictory, adventures before trip"}
+{"id": "pxn8t", "batch": 9, "model": "ts1M", "prompt_id": 114, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "forest invitation, goes home, outside, in; garbled lesson"}
+{"id": "q3csc", "batch": 9, "model": "ts1M", "prompt_id": 120, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "one frog only; fishes, ducks, alligator; no sequence"}
+{"id": "qfbfg", "batch": 9, "model": "ts3M", "prompt_id": 173, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "man finds bird; bird says yes and flies away, 'new friend'"}
+{"id": "r7pkz", "batch": 9, "model": "two_level_40M", "prompt_id": 173, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "always cold, finds warm coat; boy with ball tacked on"}
+{"id": "rmwvp", "batch": 9, "model": "ts33M", "prompt_id": 173, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "polite man teaches girl to flex muscles; coherent"}
+{"id": "syepp", "batch": 9, "model": "full_softmax_40M", "prompt_id": 114, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "make the park, pack toys, queen, band, pony"}
+{"id": "t78gq", "batch": 9, "model": "ts33M", "prompt_id": 171, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "family picnic; breakfast remark and 'next time' odd"}
+{"id": "thbev", "batch": 9, "model": "ts33M", "prompt_id": 114, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "slide, new friend with ball, mom calls; coherent"}
+{"id": "uak26", "batch": 9, "model": "full_softmax_40M", "prompt_id": 171, "temperature": 1.0, "G": 2, "C": 5, "P": 1, "overall": 2.6666666666666665, "note": "non-words, firework umbrella, tiger; no thread"}
+{"id": "ukm64", "batch": 9, "model": "ts3M", "prompt_id": 114, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "family walk, tree; drum at treetop odd"}
+{"id": "vg6dc", "batch": 9, "model": "ts33M", "prompt_id": 171, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "birthday decorations; repeats 'perfect' after 'But then'"}
+{"id": "vp2tu", "batch": 9, "model": "full_softmax_40M", "prompt_id": 171, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "Daisy speaks to Daisy as a sailor; new home; garbled quote"}
+{"id": "w5v8a", "batch": 9, "model": "human", "prompt_id": 120, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "frog friends swim and say goodbye; complete"}
+{"id": "wtv4y", "batch": 9, "model": "ts1M", "prompt_id": 171, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "toy mouse Poppy; Poppy answers Poppy; mouse a bunny"}
+{"id": "xgn65", "batch": 9, "model": "ts3M", "prompt_id": 120, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "white frog's secret rock; owner's hand; vague"}
+{"id": "xnuaw", "batch": 9, "model": "ts1M", "prompt_id": 171, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "falls in park; Jessie; several unparseable sentences"}
+{"id": "yybya", "batch": 9, "model": "full_softmax_40M", "prompt_id": 120, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "frogs 'wet and wet and wet'; muddled, repetitive"}
+{"id": "zpydr", "batch": 9, "model": "two_level_40M", "prompt_id": 120, "temperature": 0.7, "G": 5, "C": 3, "P": 3, "overall": 3.6666666666666665, "note": "frogs watch a couple; woman answers herself; frogs dropped"}
+{"id": "zx8pt", "batch": 9, "model": "ts8M", "prompt_id": 120, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "frogs and snail; faces cut off feet; children appear"}
+{"id": "2haky", "batch": 10, "model": "full_softmax_40M", "prompt_id": 9, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "box, stamp, kitten, mailbox in pocket, girl inside"}
+{"id": "2hv55", "batch": 10, "model": "ts1M", "prompt_id": 85, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "Lucy and Sam climb tree; doubled words; treehouse"}
+{"id": "2qbmx", "batch": 10, "model": "two_level_40M", "prompt_id": 9, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "church repeated, 'orange cured'; broken sentences"}
+{"id": "327jm", "batch": 10, "model": "full_softmax_40M", "prompt_id": 9, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "yellow treat, village girl; broken sentences; no thread"}
+{"id": "3zde7", "batch": 10, "model": "two_level_40M", "prompt_id": 85, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Sam talks to Sam, motorcycle, wave; non-word; Lucy gone"}
+{"id": "42bkp", "batch": 10, "model": "ts3M", "prompt_id": 81, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "boy 'behaves', walks up to the sun; nothing happens"}
+{"id": "43nkk", "batch": 10, "model": "ts33M", "prompt_id": 85, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "catch and snacks; Lucy becomes Amy midway"}
+{"id": "6q6x9", "batch": 10, "model": "ts8M", "prompt_id": 9, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "new ball, tummy ache, mommy makes soup; coherent"}
+{"id": "7rk5c", "batch": 10, "model": "ts33M", "prompt_id": 81, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "asks for the siren truck, mom agrees; hugs the truck"}
+{"id": "9hd45", "batch": 10, "model": "ts1M", "prompt_id": 81, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "hurt the shoes, socks in boat; unparseable sentences"}
+{"id": "9zyxs", "batch": 10, "model": "ts3M", "prompt_id": 45, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "pretend fire and hose; contradictory lines"}
+{"id": "ad8s2", "batch": 10, "model": "full_softmax_40M", "prompt_id": 85, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "Sam answers Sam; Lisa, Jenny, Max, Tommy appear"}
+{"id": "aeu4n", "batch": 10, "model": "ts1M", "prompt_id": 45, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "Mom shows them to mom and dad; Mom says 'Mom, mom'"}
+{"id": "ah2e2", "batch": 10, "model": "ts1M", "prompt_id": 81, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "bear follows bear, thanks bear; fox; boy drops out"}
+{"id": "at5mn", "batch": 10, "model": "two_level_40M", "prompt_id": 81, "temperature": 1.0, "G": 3, "C": 2, "P": 2, "overall": 2.3333333333333335, "note": "boy becomes Lily; light in the sky, baking; garbled"}
+{"id": "b5d6y", "batch": 10, "model": "ts33M", "prompt_id": 85, "temperature": 1.0, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "Lucy becomes Tim; motor race; faster loses; moral odd"}
+{"id": "be8wb", "batch": 10, "model": "two_level_40M", "prompt_id": 45, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "cat, wings, watch, scrolls, book; garbled"}
+{"id": "bqm5c", "batch": 10, "model": "ts8M", "prompt_id": 81, "temperature": 0.7, "G": 5, "C": 4, "P": 5, "overall": 4.666666666666667, "note": "boy with safe box meets truck driver Mr. Brown; coherent"}
+{"id": "bzagg", "batch": 10, "model": "ts3M", "prompt_id": 85, "temperature": 0.7, "G": 5, "C": 4, "P": 4, "overall": 4.333333333333333, "note": "tree then hole in ground; Tim slip; 'tree not empty'"}
+{"id": "d3gwt", "batch": 10, "model": "ts33M", "prompt_id": 45, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "fragile box for Grandma, Tom tempted, Lily stops him"}
+{"id": "duq66", "batch": 10, "model": "full_softmax_40M", "prompt_id": 45, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "mom crawling, Tom shows toy to Tom; garbled clauses"}
+{"id": "e86vx", "batch": 10, "model": "ts33M", "prompt_id": 9, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "crib while walking to store; 'ignorant' man"}
+{"id": "emxp9", "batch": 10, "model": "full_softmax_40M", "prompt_id": 81, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "mom sorry for being naughty, rude doctor; no logic"}
+{"id": "fabrt", "batch": 10, "model": "ts8M", "prompt_id": 81, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "cup, stand, ran into the cup; broken clauses"}
+{"id": "gb6ms", "batch": 10, "model": "two_level_40M", "prompt_id": 9, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "sack, clean up, cook them; Lily praises Lily"}
+{"id": "gptb7", "batch": 10, "model": "human", "prompt_id": 45, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "fireman toy rescues doll with scarf; coherent pretend play"}
+{"id": "gvt58", "batch": 10, "model": "ts3M", "prompt_id": 9, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "music-loving Lily performs; toy 'left behind', dad proud of himself"}
+{"id": "hgaar", "batch": 10, "model": "ts1M", "prompt_id": 45, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "button is loop is chain; Tim, Sue; needle; garbled"}
+{"id": "j2vz4", "batch": 10, "model": "ts1M", "prompt_id": 85, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "screw, tire, mud bag, lost foot; broken sentences"}
+{"id": "k5wxm", "batch": 10, "model": "ts33M", "prompt_id": 45, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "armchair hole, Tom finds a coin; coherent"}
+{"id": "k8yqb", "batch": 10, "model": "ts8M", "prompt_id": 45, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "locked box in garage; key needed yet used; 'door'"}
+{"id": "kgsuf", "batch": 10, "model": "ts3M", "prompt_id": 45, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Sara replaces Lily; board in hole; 'Mexico wrote'"}
+{"id": "kmyc3", "batch": 10, "model": "two_level_40M", "prompt_id": 81, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "cereal box, store, oil, dog, freezer; disconnected"}
+{"id": "mc83z", "batch": 10, "model": "ts8M", "prompt_id": 45, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "mom scolds for not sharing; apology; truncated clause"}
+{"id": "mcav8", "batch": 10, "model": "two_level_40M", "prompt_id": 85, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "Lucy becomes Molly; box of toys, fight; idea nonsense"}
+{"id": "n6x3j", "batch": 10, "model": "ts1M", "prompt_id": 9, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "new friend request, picnic, eat rocks; no logic"}
+{"id": "p5v3e", "batch": 10, "model": "human", "prompt_id": 85, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "growing powder unpacked with Lucy, plants grow; complete"}
+{"id": "pv4bv", "batch": 10, "model": "ts3M", "prompt_id": 9, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "squirrel dialogue non sequiturs; owner's food"}
+{"id": "q5reh", "batch": 10, "model": "two_level_40M", "prompt_id": 45, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "bad cake, miss my doll, new friend; disconnected dialogue"}
+{"id": "qgx7g", "batch": 10, "model": "ts8M", "prompt_id": 9, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "bath with dog Max, toy breaks; mom's saying irrelevant"}
+{"id": "qnubx", "batch": 10, "model": "full_softmax_40M", "prompt_id": 45, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "share or not; Lily addresses Lily; sorry to absent Mom"}
+{"id": "rhazw", "batch": 10, "model": "ts3M", "prompt_id": 81, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "tool, fox, feathered tree; vague; broken clauses"}
+{"id": "tz4mz", "batch": 10, "model": "ts8M", "prompt_id": 85, "temperature": 1.0, "G": 4, "C": 4, "P": 4, "overall": 4.0, "note": "video of lake, frog show; Lily and Tom slips"}
+{"id": "un93e", "batch": 10, "model": "full_softmax_40M", "prompt_id": 85, "temperature": 1.0, "G": 1, "C": 3, "P": 1, "overall": 1.6666666666666667, "note": "mostly unparseable; Tom a kind lady, bald woman"}
+{"id": "v3sfj", "batch": 10, "model": "full_softmax_40M", "prompt_id": 81, "temperature": 1.0, "G": 3, "C": 4, "P": 1, "overall": 2.6666666666666665, "note": "Billy punished for being careful; rain, magic; no thread"}
+{"id": "vjjtx", "batch": 10, "model": "ts33M", "prompt_id": 9, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "park too hot, home for cookies; complete"}
+{"id": "wvgmx", "batch": 10, "model": "ts1M", "prompt_id": 9, "temperature": 1.0, "G": 4, "C": 2, "P": 2, "overall": 2.6666666666666665, "note": "Gigi, Betsy, Mickey, Tweety; not a cat yet play with cat"}
+{"id": "x7uj5", "batch": 10, "model": "human", "prompt_id": 9, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "baby's picnic, ducks, rainbow; coherent"}
+{"id": "yc3y7", "batch": 10, "model": "ts33M", "prompt_id": 81, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "hurts driver's knee, apologises, learns; moral garbled"}
+{"id": "ynb8f", "batch": 10, "model": "ts3M", "prompt_id": 85, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "feathers, creative toys; Lily, Tim, Sarah, Tom appear"}
+{"id": "yp7mb", "batch": 10, "model": "ts8M", "prompt_id": 85, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "park, play under tree; odd self-introductions"}
+{"id": "zz38w", "batch": 10, "model": "human", "prompt_id": 81, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "well-behaved boy watches little brother; coherent, on topic"}
+{"id": "2ftjc", "batch": 11, "model": "full_softmax_40M", "prompt_id": 27, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "box in the box; angry mom wants to play; called Sara"}
+{"id": "2hhdg", "batch": 11, "model": "ts1M", "prompt_id": 193, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "lily is a girl; dog flies away, squirrel; lollipop nonsense"}
+{"id": "3eng2", "batch": 11, "model": "human", "prompt_id": 175, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "Jane practises and succeeds; what she does never said"}
+{"id": "3x2kz", "batch": 11, "model": "ts1M", "prompt_id": 17, "temperature": 0.7, "G": 5, "C": 3, "P": 2, "overall": 3.3333333333333335, "note": "song, lady, yoga class, school, man; show dropped"}
+{"id": "7s6y4", "batch": 11, "model": "ts1M", "prompt_id": 175, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "flower with a dress; taken home, in garden, goodbye, home"}
+{"id": "7xdym", "batch": 11, "model": "ts33M", "prompt_id": 17, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bird's flying performance cheered; complete"}
+{"id": "82jxc", "batch": 11, "model": "ts3M", "prompt_id": 17, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "stage shakes; 'make it fall', man with beautiful arm"}
+{"id": "8558w", "batch": 11, "model": "ts8M", "prompt_id": 17, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "singing show; Nania, Maria, Anna, Lily, Emily shifts"}
+{"id": "9a2aa", "batch": 11, "model": "ts33M", "prompt_id": 17, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "stage show, judge; audience confused; May appears"}
+{"id": "9egqk", "batch": 11, "model": "ts1M", "prompt_id": 193, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "lily with tail, limes, Ben; broken sentences"}
+{"id": "9jbdw", "batch": 11, "model": "ts3M", "prompt_id": 193, "temperature": 1.0, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "lily is a rabbit; bottle of sauce shown to friends"}
+{"id": "b6j4w", "batch": 11, "model": "ts3M", "prompt_id": 193, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "lily a girl; mouse becomes lizard; talks to herself"}
+{"id": "bd6m2", "batch": 11, "model": "full_softmax_40M", "prompt_id": 27, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Max, Spot, Lily, Teddy, Whiskers, Pandy; garbled"}
+{"id": "bt56p", "batch": 11, "model": "ts3M", "prompt_id": 17, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "Tony, band, sheep speech; vague; odd constructions"}
+{"id": "cfk43", "batch": 11, "model": "ts1M", "prompt_id": 27, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "wake up and take a nap, put on the tent; fragments"}
+{"id": "cs2b8", "batch": 11, "model": "ts8M", "prompt_id": 193, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "lily and birds; 'What is motion', 'deaf people'"}
+{"id": "d3bny", "batch": 11, "model": "ts8M", "prompt_id": 27, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "waits on her ball until bird can fly; odd 'help'"}
+{"id": "d4gc7", "batch": 11, "model": "ts1M", "prompt_id": 175, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "grandma a ghost, bell, Amy; garbled quotes"}
+{"id": "d68u8", "batch": 11, "model": "ts1M", "prompt_id": 17, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "Max, George, Billy, Thomas; calendar; garbled"}
+{"id": "efwqb", "batch": 11, "model": "full_softmax_40M", "prompt_id": 17, "temperature": 1.0, "G": 3, "C": 2, "P": 1, "overall": 2.0, "note": "lion versus lion, non-word; no show; no thread"}
+{"id": "egfsh", "batch": 11, "model": "ts33M", "prompt_id": 27, "temperature": 1.0, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "Kitty lends ball to Birdy, sharing; coherent"}
+{"id": "fp9qz", "batch": 11, "model": "ts33M", "prompt_id": 27, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "talks to silent balls; sad first, happy second"}
+{"id": "fqe34", "batch": 11, "model": "ts8M", "prompt_id": 175, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "trampoline; mom jumps in garden, puddles in living room"}
+{"id": "fxads", "batch": 11, "model": "ts8M", "prompt_id": 193, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "secret door, treats; leaves then 'stayed forever'"}
+{"id": "g8meg", "batch": 11, "model": "two_level_40M", "prompt_id": 193, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "lily helps the lily, sad for the lily; confusion"}
+{"id": "ghyqb", "batch": 11, "model": "full_softmax_40M", "prompt_id": 175, "temperature": 1.0, "G": 3, "C": 5, "P": 1, "overall": 3.0, "note": "blackboard, wheel, elephant, flag, calendar; no thread"}
+{"id": "gnztd", "batch": 11, "model": "human", "prompt_id": 17, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "actor's show applauded; 'sour print' on the wall odd"}
+{"id": "hfr43", "batch": 11, "model": "ts33M", "prompt_id": 193, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "flexible lily races creature; swam before 'first time'"}
+{"id": "j7nfe", "batch": 11, "model": "two_level_40M", "prompt_id": 193, "temperature": 1.0, "G": 1, "C": 3, "P": 1, "overall": 1.6666666666666667, "note": "non-words, 'famous oink', queen; unparseable"}
+{"id": "jjhen", "batch": 11, "model": "two_level_40M", "prompt_id": 27, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "leaf, herb, pebble, spark, necklace; garbled"}
+{"id": "jpqeq", "batch": 11, "model": "two_level_40M", "prompt_id": 27, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "bird, sharp pain, hot dogs, barking dog; garbled"}
+{"id": "jwrvy", "batch": 11, "model": "ts33M", "prompt_id": 175, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "picks up a puddle, washes it; surreal, vague events"}
+{"id": "k4afm", "batch": 11, "model": "full_softmax_40M", "prompt_id": 175, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "toys; 'make her own toy but couldn't find it'; thin"}
+{"id": "m326p", "batch": 11, "model": "ts1M", "prompt_id": 27, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "Kitty and Kitty; Lucy; lady; garbled park sentence"}
+{"id": "mp2w2", "batch": 11, "model": "ts8M", "prompt_id": 27, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "lost ball found with Tim; special place vs lost, 'new home'"}
+{"id": "mzyk8", "batch": 11, "model": "two_level_40M", "prompt_id": 17, "temperature": 1.0, "G": 2, "C": 1, "P": 1, "overall": 1.3333333333333333, "note": "caterpillar, Peppa, Davey, bunny; no show; no thread"}
+{"id": "n4eja", "batch": 11, "model": "ts3M", "prompt_id": 175, "temperature": 1.0, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "Jane sings; Sue slip; odd quotes, telephone"}
+{"id": "q3v6q", "batch": 11, "model": "ts3M", "prompt_id": 27, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "hot Sunday, friends; 'cookies took the cookies'"}
+{"id": "qety9", "batch": 11, "model": "ts3M", "prompt_id": 27, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "tries to break ball; Fluffy helped yet not nice"}
+{"id": "rve39", "batch": 11, "model": "two_level_40M", "prompt_id": 17, "temperature": 0.7, "G": 4, "C": 2, "P": 3, "overall": 3.0, "note": "boy prints a picture with dad; show absent"}
+{"id": "rxq8a", "batch": 11, "model": "two_level_40M", "prompt_id": 175, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "unknown animal, Millie, Maddie, Lisa, vet; disconnected"}
+{"id": "s7cuk", "batch": 11, "model": "ts8M", "prompt_id": 17, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "girl performs, parents proud; complete"}
+{"id": "s93wr", "batch": 11, "model": "full_softmax_40M", "prompt_id": 17, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "everyone happy after the show; no events; town/village"}
+{"id": "sep7w", "batch": 11, "model": "ts3M", "prompt_id": 175, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "clean room; 'get a suit', 'perfect spot to wear'"}
+{"id": "tsak2", "batch": 11, "model": "full_softmax_40M", "prompt_id": 193, "temperature": 0.7, "G": 3, "C": 2, "P": 2, "overall": 2.3333333333333335, "note": "sky, sun, birds description; lily absent; missing nouns"}
+{"id": "tycu3", "batch": 11, "model": "two_level_40M", "prompt_id": 175, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "nest, bird to the little bird; thanks herself"}
+{"id": "v8j2n", "batch": 11, "model": "full_softmax_40M", "prompt_id": 193, "temperature": 1.0, "G": 2, "C": 3, "P": 1, "overall": 2.0, "note": "'tall swim', obedient old lake, bee trusts bee"}
+{"id": "wutrp", "batch": 11, "model": "ts33M", "prompt_id": 193, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "lily melts in sun, bird brings water; 'cool place' unstated"}
+{"id": "xz5gf", "batch": 11, "model": "ts8M", "prompt_id": 175, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "mug in garden; didn't listen yet stayed away; 'expensive and cheaper'"}
+{"id": "y67ur", "batch": 11, "model": "human", "prompt_id": 27, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "hungry Kitty, Doggy's stick idea catches fish; coherent"}
+{"id": "y888t", "batch": 11, "model": "human", "prompt_id": 193, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "lily hurt by mean words, kindness heals; coherent"}
+{"id": "z5yra", "batch": 11, "model": "ts33M", "prompt_id": 175, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "locked shiny box, look for key with mom; coherent"}
+{"id": "2c2mv", "batch": 12, "model": "ts33M", "prompt_id": 102, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "tablet stops, mom fixes; TV channel, 'red again'"}
+{"id": "37gus", "batch": 12, "model": "ts3M", "prompt_id": 110, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "poor patch, giant, stronger; middle unparseable"}
+{"id": "3bwsh", "batch": 12, "model": "ts33M", "prompt_id": 110, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "Farmer Joe fills the patch; filled yet 'ready to be filled'"}
+{"id": "3dewh", "batch": 12, "model": "full_softmax_40M", "prompt_id": 100, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "doll so hot, tree with metal, 'you're a great idea'"}
+{"id": "3egwm", "batch": 12, "model": "two_level_40M", "prompt_id": 100, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "caterpillar, then kite, apple, monkeys; broken"}
+{"id": "556nd", "batch": 12, "model": "ts3M", "prompt_id": 62, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "four sentences of feelings, no events, then ends"}
+{"id": "5pp64", "batch": 12, "model": "ts8M", "prompt_id": 102, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "dancer called little bird, internet, non-word"}
+{"id": "6652k", "batch": 12, "model": "ts3M", "prompt_id": 110, "temperature": 0.7, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "patch picks up rock, noise, stuck; one broken sentence"}
+{"id": "76ag9", "batch": 12, "model": "ts1M", "prompt_id": 102, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "park not fun, boat too fast, break the water, snow"}
+{"id": "77huc", "batch": 12, "model": "two_level_40M", "prompt_id": 62, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "red bird is a bald boy; scared, run; Sam; no logic"}
+{"id": "7mwfw", "batch": 12, "model": "ts1M", "prompt_id": 62, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "two sentences then ends; 'talk to Tim'"}
+{"id": "8db6y", "batch": 12, "model": "ts8M", "prompt_id": 100, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "rain, towel, then play in the rain; small reversal"}
+{"id": "94p5q", "batch": 12, "model": "ts8M", "prompt_id": 62, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "play with a nail; beat baby brother who then talks"}
+{"id": "9dkbt", "batch": 12, "model": "full_softmax_40M", "prompt_id": 62, "temperature": 1.0, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "clay, dragon, castle, oven; Tom for Tim; broken clauses"}
+{"id": "bfwtx", "batch": 12, "model": "ts8M", "prompt_id": 110, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "old lady and pink fairy marry; who asks whom twice"}
+{"id": "bh5rn", "batch": 12, "model": "ts1M", "prompt_id": 62, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "list of wishes without events; contradictory; garbled"}
+{"id": "c4q2y", "batch": 12, "model": "ts8M", "prompt_id": 100, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "rain at park, go to park; wind warning; goodbye to mom"}
+{"id": "cgau7", "batch": 12, "model": "two_level_40M", "prompt_id": 102, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "toy car muddle; put on the car; doll request"}
+{"id": "chvvc", "batch": 12, "model": "human", "prompt_id": 110, "temperature": null, "G": 4, "C": 5, "P": 5, "overall": 4.666666666666667, "note": "three friends invent a game on the boring patch; 'had to propped'"}
+{"id": "crvva", "batch": 12, "model": "ts3M", "prompt_id": 102, "temperature": 1.0, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "angry lion; tell the truth, talking lion; non sequiturs"}
+{"id": "d47vz", "batch": 12, "model": "human", "prompt_id": 102, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "marbles with Tommy on the sidewalk; complete"}
+{"id": "dajw7", "batch": 12, "model": "ts1M", "prompt_id": 110, "temperature": 1.0, "G": 2, "C": 1, "P": 1, "overall": 1.3333333333333333, "note": "Mark, John, a pear; patch absent; unparseable"}
+{"id": "dvkqh", "batch": 12, "model": "two_level_40M", "prompt_id": 62, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "dinner with image, blue frame, Sam; non-word; no thread"}
+{"id": "f2r5u", "batch": 12, "model": "two_level_40M", "prompt_id": 110, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "boy makes flower patterns in a park; patch dropped; repetitive"}
+{"id": "f4m3f", "batch": 12, "model": "ts1M", "prompt_id": 100, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "bossy Lily, sharing; Sarah, Max; garbled thoughts"}
+{"id": "gtn8h", "batch": 12, "model": "ts33M", "prompt_id": 100, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "rain, hide and seek; fears bath yet asks; second bath"}
+{"id": "gwec7", "batch": 12, "model": "ts8M", "prompt_id": 102, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "box and new toys; coherent but aimless, box unopened"}
+{"id": "h4srf", "batch": 12, "model": "full_softmax_40M", "prompt_id": 102, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "step in grass, 'sandstand', Billy's swim; broken"}
+{"id": "h7c9g", "batch": 12, "model": "ts1M", "prompt_id": 110, "temperature": 0.7, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "field of flowers; undefined 'she'; doubled phrases"}
+{"id": "jtzyv", "batch": 12, "model": "full_softmax_40M", "prompt_id": 62, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "ball found; Jen becomes Sue; odd lines about bucket"}
+{"id": "k84ps", "batch": 12, "model": "full_softmax_40M", "prompt_id": 110, "temperature": 1.0, "G": 2, "C": 1, "P": 1, "overall": 1.3333333333333333, "note": "girl, map, shell, rug, pillow; unparseable; patch absent"}
+{"id": "kfgj3", "batch": 12, "model": "two_level_40M", "prompt_id": 102, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "envelope sign, then fireworks and popcorn; garbled"}
+{"id": "ktu5q", "batch": 12, "model": "ts33M", "prompt_id": 102, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "dishwasher is not a toy, learns to be careful; coherent"}
+{"id": "m76n2", "batch": 12, "model": "two_level_40M", "prompt_id": 110, "temperature": 1.0, "G": 2, "C": 1, "P": 1, "overall": 1.3333333333333333, "note": "bird, rocket, theKitty, John's novel; patch absent"}
+{"id": "me2uv", "batch": 12, "model": "two_level_40M", "prompt_id": 100, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "squirrel; who wants what; 'we can share' a toy"}
+{"id": "mwp7a", "batch": 12, "model": "ts1M", "prompt_id": 102, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "kitten to eat, punishment, egg, chick; no logic"}
+{"id": "nac98", "batch": 12, "model": "full_softmax_40M", "prompt_id": 102, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "thing on wall asks questions; toys; non sequiturs"}
+{"id": "nkfnj", "batch": 12, "model": "ts33M", "prompt_id": 110, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "lonely patch befriends a boy; sees patch twice"}
+{"id": "nq7zk", "batch": 12, "model": "ts33M", "prompt_id": 62, "temperature": 1.0, "G": 5, "C": 3, "P": 4, "overall": 4.0, "note": "soil tunnel; Tim replaced by Ben; 'compasses' odd"}
+{"id": "pa4vs", "batch": 12, "model": "human", "prompt_id": 62, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "soaking the garden, mom angry, they ask how to help"}
+{"id": "pbyqh", "batch": 12, "model": "full_softmax_40M", "prompt_id": 100, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "toy from purse; 'this torn'; searching till it falls apart"}
+{"id": "ps4st", "batch": 12, "model": "ts8M", "prompt_id": 62, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "hole in fence, park pond, angry dog; coherent"}
+{"id": "py6ux", "batch": 12, "model": "ts33M", "prompt_id": 100, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "sunburn, mask, toy in hole; last sentence nonsense"}
+{"id": "qaxnw", "batch": 12, "model": "ts33M", "prompt_id": 62, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "net for butterflies; a fast-moving flower is odd"}
+{"id": "rxjqn", "batch": 12, "model": "ts3M", "prompt_id": 62, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "puzzle box to rocket, then backyard, circus truck; drift"}
+{"id": "scjz6", "batch": 12, "model": "ts8M", "prompt_id": 110, "temperature": 1.0, "G": 4, "C": 2, "P": 2, "overall": 2.6666666666666665, "note": "sad 'he' in tunnel, river ended, duck; patch lost"}
+{"id": "scmfn", "batch": 12, "model": "ts3M", "prompt_id": 100, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "clean up, roll down stairs; sharing lesson without event"}
+{"id": "sy6d7", "batch": 12, "model": "ts3M", "prompt_id": 100, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "wet in rain, go in, then 'beautiful day' go out"}
+{"id": "v6bxd", "batch": 12, "model": "full_softmax_40M", "prompt_id": 110, "temperature": 0.7, "G": 4, "C": 2, "P": 2, "overall": 2.6666666666666665, "note": "Jack asks and answers himself; swimming, jumping; patch lost"}
+{"id": "w7vgx", "batch": 12, "model": "ts1M", "prompt_id": 100, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "neighbor and dog; who helps whom unclear"}
+{"id": "x6kmv", "batch": 12, "model": "human", "prompt_id": 100, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cave, glowing rock, stuck bunny; coherent"}
+{"id": "zerdk", "batch": 12, "model": "ts3M", "prompt_id": 102, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "toy store; no because not hers; must sell new toys"}
+{"id": "28wtm", "batch": 13, "model": "ts1M", "prompt_id": 126, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "lab speaks, red bow, little man; odd exchange"}
+{"id": "35pbw", "batch": 13, "model": "ts3M", "prompt_id": 199, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "vest, dangerous dog; 'no vest', helps the dog get up"}
+{"id": "3fkjs", "batch": 13, "model": "ts1M", "prompt_id": 138, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "every entity is 'the rhinoceros'; events unreadable"}
+{"id": "3ks8r", "batch": 13, "model": "two_level_40M", "prompt_id": 126, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "cloud, pipe, snake walks to the snake; broken sentence"}
+{"id": "3wqat", "batch": 13, "model": "ts8M", "prompt_id": 138, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "birdhouse in window; bear accuses him of biting"}
+{"id": "4g2ac", "batch": 13, "model": "full_softmax_40M", "prompt_id": 126, "temperature": 1.0, "G": 3, "C": 4, "P": 1, "overall": 2.6666666666666665, "note": "tall lake, river, guitar, bathtub; no thread; 'small'"}
+{"id": "4mzrv", "batch": 13, "model": "ts3M", "prompt_id": 138, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "bleeding daisy; small rabbit called big; reply off"}
+{"id": "5e3au", "batch": 13, "model": "full_softmax_40M", "prompt_id": 126, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "park with friends; 'the boy was a band-aid'"}
+{"id": "5xjyq", "batch": 13, "model": "two_level_40M", "prompt_id": 199, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "chews until it is gone; room/grass; little girl appears"}
+{"id": "77jv9", "batch": 13, "model": "full_softmax_40M", "prompt_id": 118, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "bird with a mane dropped; generic mutual praise"}
+{"id": "7dkwd", "batch": 13, "model": "ts8M", "prompt_id": 118, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "old coin of ash, label, triangle; wants to show dad"}
+{"id": "7ee2f", "batch": 13, "model": "ts33M", "prompt_id": 126, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "park, rainbow, collects the colours in his bag; coherent"}
+{"id": "7jrkf", "batch": 13, "model": "ts33M", "prompt_id": 138, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "rhino's wet hat dried by a bird; coherent"}
+{"id": "7su3f", "batch": 13, "model": "full_softmax_40M", "prompt_id": 138, "temperature": 1.0, "G": 1, "C": 3, "P": 1, "overall": 1.6666666666666667, "note": "non-words, unparseable; Lila, Daisy"}
+{"id": "88q38", "batch": 13, "model": "ts3M", "prompt_id": 199, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "skipping in field coherent; then garbled sound and voice"}
+{"id": "8rx7p", "batch": 13, "model": "two_level_40M", "prompt_id": 138, "temperature": 0.7, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "rhino and Lucy; two broken sentences; vague"}
+{"id": "9dfyc", "batch": 13, "model": "ts8M", "prompt_id": 199, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "sad Jack, friend Jimmy, snow; vague; broken opening"}
+{"id": "9fqtj", "batch": 13, "model": "full_softmax_40M", "prompt_id": 199, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "holding a shelf; the man, Lily appear; 'you are fake'"}
+{"id": "c8ur2", "batch": 13, "model": "ts33M", "prompt_id": 118, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "mysterious sound, mom's keys; key 'next to her head'"}
+{"id": "cdrxa", "batch": 13, "model": "ts33M", "prompt_id": 118, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "forgotten shield, mommy brings it; coherent"}
+{"id": "cukg8", "batch": 13, "model": "ts3M", "prompt_id": 138, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "zoo; non-word, broken clause; lesson unexplained"}
+{"id": "e7baa", "batch": 13, "model": "ts1M", "prompt_id": 126, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "the boy meets the boy; head into dishes; card"}
+{"id": "g6nb6", "batch": 13, "model": "ts8M", "prompt_id": 138, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "helps hurt bird; 'get the wing back'; repetitive"}
+{"id": "gdm5n", "batch": 13, "model": "ts1M", "prompt_id": 199, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "runs after a rock; kind man; who helps whom confused"}
+{"id": "h9xfh", "batch": 13, "model": "two_level_40M", "prompt_id": 138, "temperature": 1.0, "G": 1, "C": 4, "P": 1, "overall": 2.0, "note": "mostly unparseable; hippo, Twinkle, Carl's house"}
+{"id": "hrsw7", "batch": 13, "model": "ts1M", "prompt_id": 118, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "park/garden dog; go to park, go home; contradictory"}
+{"id": "j6j33", "batch": 13, "model": "ts3M", "prompt_id": 126, "temperature": 1.0, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "big boy is three; juicy shell floats away yet in hand"}
+{"id": "jp98m", "batch": 13, "model": "ts1M", "prompt_id": 199, "temperature": 1.0, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "'what's the weather', scratching the widest tree; no logic"}
+{"id": "kg98a", "batch": 13, "model": "ts8M", "prompt_id": 118, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "rain, pond; 'dry water', rushed outside while outside"}
+{"id": "kqzbm", "batch": 13, "model": "ts1M", "prompt_id": 138, "temperature": 1.0, "G": 2, "C": 5, "P": 1, "overall": 2.6666666666666665, "note": "rhinoceros clauses that do not parse; Sammy; no thread"}
+{"id": "m83by", "batch": 13, "model": "human", "prompt_id": 126, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "boy and friends build and fly a kite; complete"}
+{"id": "mmgqc", "batch": 13, "model": "ts33M", "prompt_id": 138, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "up a tree then runs to pond; frog's advice muddled"}
+{"id": "nhwpg", "batch": 13, "model": "ts33M", "prompt_id": 199, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "falls, bridge, 'lucky spot', ashamed; mom's odd line"}
+{"id": "rmvra", "batch": 13, "model": "two_level_40M", "prompt_id": 118, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "pink bunny; then unparseable sentences, 'white novel'"}
+{"id": "rp48a", "batch": 13, "model": "ts3M", "prompt_id": 126, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "acorn becomes treasure chest in pocket; give it back"}
+{"id": "s5k2u", "batch": 13, "model": "ts8M", "prompt_id": 126, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "finds wire, mom buys more for project; odd pride"}
+{"id": "srgac", "batch": 13, "model": "ts1M", "prompt_id": 118, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "lock with Ben, then story restarts with a tidy hill"}
+{"id": "tr39x", "batch": 13, "model": "human", "prompt_id": 138, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "rhino and laughing rabbit become friends; coherent"}
+{"id": "trfuw", "batch": 13, "model": "human", "prompt_id": 199, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cap flies off, dog takes it, ball scares dog; coherent"}
+{"id": "ttapy", "batch": 13, "model": "two_level_40M", "prompt_id": 118, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "woods walk, falls; dark then sunny; tree a 'new friend'"}
+{"id": "u8wgg", "batch": 13, "model": "ts33M", "prompt_id": 199, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "bird flies off; old man's advice is a non sequitur"}
+{"id": "uxc67", "batch": 13, "model": "two_level_40M", "prompt_id": 126, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "Milo, Kiki, Kayla, parade; broken sentences"}
+{"id": "v5th7", "batch": 13, "model": "ts33M", "prompt_id": 126, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "race in favourite sock; 'racing water' sentence odd"}
+{"id": "v87em", "batch": 13, "model": "ts3M", "prompt_id": 118, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "chalk shapes; slippery chalk, 'went outside' while outside"}
+{"id": "vjv28", "batch": 13, "model": "full_softmax_40M", "prompt_id": 138, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "rock, whip, skirt, skeleton; no logic"}
+{"id": "vwty9", "batch": 13, "model": "full_softmax_40M", "prompt_id": 199, "temperature": 1.0, "G": 2, "C": 5, "P": 1, "overall": 2.6666666666666665, "note": "non-words; Jack and Jack at church; no thread"}
+{"id": "xafmw", "batch": 13, "model": "full_softmax_40M", "prompt_id": 118, "temperature": 1.0, "G": 3, "C": 3, "P": 1, "overall": 2.3333333333333335, "note": "Molly becomes Anna; Lisa, Lily, Alice, Katie; garbled"}
+{"id": "xsjat", "batch": 13, "model": "two_level_40M", "prompt_id": 199, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "broken sentences; 'his new east'; Bob"}
+{"id": "xub42", "batch": 13, "model": "ts8M", "prompt_id": 199, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "hurt bird taken home by bike; many pedals; small gap"}
+{"id": "yc6tb", "batch": 13, "model": "ts3M", "prompt_id": 118, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "seed; Molly answers herself; worms line; friend's reply"}
+{"id": "ymnh2", "batch": 13, "model": "human", "prompt_id": 118, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "igloo, mails a note to friends; envelope from the ground"}
+{"id": "zn9tj", "batch": 13, "model": "ts8M", "prompt_id": 126, "temperature": 1.0, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "school is fun; 'little boy'; lunchtime/good morning lapses"}
+{"id": "2r49q", "batch": 14, "model": "ts3M", "prompt_id": 167, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "sheep thread; swims in air, has flowers and trees, growled again"}
+{"id": "2s6yq", "batch": 14, "model": "two_level_40M", "prompt_id": 167, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "speaker confusion, man reintroduced, Sara slip, unfinished sentence"}
+{"id": "3bkzr", "batch": 14, "model": "two_level_40M", "prompt_id": 167, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "tree and squirrel theme, most sentences nonsense"}
+{"id": "3epjk", "batch": 14, "model": "human", "prompt_id": 167, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "kite chase, coherent"}
+{"id": "3mf83", "batch": 14, "model": "ts8M", "prompt_id": 174, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "hill thread; fall then run down, cannot find snow while snowing"}
+{"id": "3pvj6", "batch": 14, "model": "ts33M", "prompt_id": 174, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "cannot fit inside a very big cave they had entered"}
+{"id": "49tne", "batch": 14, "model": "ts33M", "prompt_id": 174, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "who is first contradicts itself, repeated hop, odd remark"}
+{"id": "4eg8q", "batch": 14, "model": "ts3M", "prompt_id": 119, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "milk theme; asks the cup, cookies ate milk, two broken sentences"}
+{"id": "4hv3f", "batch": 14, "model": "ts3M", "prompt_id": 174, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "walk thread; two broken quotes; pushed her back odd"}
+{"id": "4ktnp", "batch": 14, "model": "ts3M", "prompt_id": 174, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "followed girl to the park while already there"}
+{"id": "52xwj", "batch": 14, "model": "two_level_40M", "prompt_id": 119, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "sauce theme; many broken sentences; events incoherent"}
+{"id": "6ty5q", "batch": 14, "model": "ts33M", "prompt_id": 167, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "nice people unfounded; 'her doll and her doll'"}
+{"id": "6uc7r", "batch": 14, "model": "full_softmax_40M", "prompt_id": 174, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "many broken sentences; Jack vanishes; mommy, daddy, Sally appear"}
+{"id": "75ctv", "batch": 14, "model": "ts33M", "prompt_id": 88, "temperature": 1.0, "G": 3, "C": 5, "P": 4, "overall": 4.0, "note": "herb thread clear; comma splice, 'not outdo it' broken"}
+{"id": "77gyy", "batch": 14, "model": "ts8M", "prompt_id": 119, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "ladder in peanut box, inside the ladder, ice block lapses"}
+{"id": "8d3pt", "batch": 14, "model": "full_softmax_40M", "prompt_id": 174, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Jack becomes Max, exploring dropped; Mittens, doll disconnected"}
+{"id": "8w3am", "batch": 14, "model": "two_level_40M", "prompt_id": 88, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "Molly and Lily alternate; broken sentences; drawing theme only"}
+{"id": "9qykj", "batch": 14, "model": "ts1M", "prompt_id": 88, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "garden theme only; trees on head, Daisy, puff of tea"}
+{"id": "ashrf", "batch": 14, "model": "two_level_40M", "prompt_id": 88, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "park outing; excited to be sleepy, park smiling, doubled attributions"}
+{"id": "av3vp", "batch": 14, "model": "human", "prompt_id": 119, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cereal and old man, coherent"}
+{"id": "b4e4d", "batch": 14, "model": "ts1M", "prompt_id": 174, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "Max, Emma, Tim, Amy appear; broken sentences; park theme only"}
+{"id": "b94v7", "batch": 14, "model": "human", "prompt_id": 88, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "office visit, coherent and complete"}
+{"id": "cg2cp", "batch": 14, "model": "ts8M", "prompt_id": 88, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "secret coin thread; inch-lock, practiced secret, come undone lapses"}
+{"id": "cnmpe", "batch": 14, "model": "ts3M", "prompt_id": 88, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "sat then walked, asks to go where, arrives at park twice"}
+{"id": "ed7yb", "batch": 14, "model": "ts33M", "prompt_id": 119, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "pot and mouse, coherent"}
+{"id": "eup6k", "batch": 14, "model": "full_softmax_40M", "prompt_id": 119, "temperature": 1.0, "G": 2, "C": 2, "P": 1, "overall": 1.6666666666666667, "note": "hunger dropped, Bobby and Emily, unparseable sentences, no thread"}
+{"id": "gdf8b", "batch": 14, "model": "ts3M", "prompt_id": 119, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "short; rain non-sequitur, runs to kitchen twice while there"}
+{"id": "gp5n7", "batch": 14, "model": "full_softmax_40M", "prompt_id": 88, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "speaker roles swapped, doll dialogue nonsense, park dropped"}
+{"id": "h7ktg", "batch": 14, "model": "ts33M", "prompt_id": 88, "temperature": 0.7, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "'said to him' slip; carrying a big step odd"}
+{"id": "he8hp", "batch": 14, "model": "ts3M", "prompt_id": 167, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "Ben slip; up/down hill confusion; rock sentence nonsense"}
+{"id": "k4rkj", "batch": 14, "model": "ts8M", "prompt_id": 167, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "flowers in leaf pile small lapse; otherwise coherent"}
+{"id": "k9vgj", "batch": 14, "model": "ts1M", "prompt_id": 119, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "already in kitchen; cheese becomes salad, sandwich; vague wants"}
+{"id": "khstf", "batch": 14, "model": "human", "prompt_id": 174, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "clean symbol adventure, coherent ending"}
+{"id": "met22", "batch": 14, "model": "full_softmax_40M", "prompt_id": 88, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Molly replaced by Bob, Sarah, John, Jim; fragments; play theme only"}
+{"id": "n6r8s", "batch": 14, "model": "ts8M", "prompt_id": 167, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "Sam's lesson and apology unfounded"}
+{"id": "p7k9q", "batch": 14, "model": "two_level_40M", "prompt_id": 174, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Lily becomes Jill; lumber nonsense; broken ending sentences"}
+{"id": "ppeqj", "batch": 14, "model": "ts1M", "prompt_id": 174, "temperature": 0.7, "G": 5, "C": 4, "P": 2, "overall": 3.6666666666666665, "note": "grammatical; inside/outside confusion, pretend castle, aimless"}
+{"id": "q6gve", "batch": 14, "model": "full_softmax_40M", "prompt_id": 167, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "many broken sentences; truck theme only; field unused"}
+{"id": "qaqkt", "batch": 14, "model": "ts33M", "prompt_id": 119, "temperature": 1.0, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "radio not food; dinner boy, pan, bond ending unfounded"}
+{"id": "r3xxv", "batch": 14, "model": "ts1M", "prompt_id": 167, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "fence theme only; broken sentences; Grandma and grocery tree"}
+{"id": "rxsvh", "batch": 14, "model": "ts1M", "prompt_id": 119, "temperature": 1.0, "G": 2, "C": 2, "P": 2, "overall": 2.0, "note": "Charlie becomes Spot, hunger dropped, broken sentences, disconnected"}
+{"id": "s5d75", "batch": 14, "model": "ts1M", "prompt_id": 167, "temperature": 0.7, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "lake and fish thread, two broken sentences, non-sequiturs"}
+{"id": "txcgm", "batch": 14, "model": "full_softmax_40M", "prompt_id": 119, "temperature": 0.7, "G": 4, "C": 3, "P": 3, "overall": 3.3333333333333335, "note": "hunger and kitchen dropped for tree and leaves; friend, ticket unfounded"}
+{"id": "u7584", "batch": 14, "model": "ts8M", "prompt_id": 119, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "spoiled yet yummy, scratch mom, pronoun slip, fridge cookies"}
+{"id": "vnmv5", "batch": 14, "model": "ts33M", "prompt_id": 167, "temperature": 0.7, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "circus tent in the field, coherent"}
+{"id": "vrxdm", "batch": 14, "model": "two_level_40M", "prompt_id": 119, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "meat thread; red nose, bird in mud, role confusion"}
+{"id": "w5bj6", "batch": 14, "model": "ts8M", "prompt_id": 174, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "'a lake, and a big lake'; otherwise simple and coherent"}
+{"id": "xhykr", "batch": 14, "model": "ts1M", "prompt_id": 88, "temperature": 0.7, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "flower thread; 'passed away' then runs; two broken sentences"}
+{"id": "y48zt", "batch": 14, "model": "ts8M", "prompt_id": 88, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "promise never made; 'get safe' odd"}
+{"id": "yn8ea", "batch": 14, "model": "full_softmax_40M", "prompt_id": 167, "temperature": 0.7, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "grammatical but loops on the hole with nonsense"}
+{"id": "zqd8u", "batch": 14, "model": "two_level_40M", "prompt_id": 174, "temperature": 0.7, "G": 3, "C": 4, "P": 2, "overall": 3.0, "note": "crab from nowhere, pronoun muddle, broken phrases"}
+{"id": "zqsy6", "batch": 14, "model": "ts3M", "prompt_id": 88, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "bird-catching thread, broken sentence, nonsense ending"}
+{"id": "2y9hn", "batch": 15, "model": "full_softmax_40M", "prompt_id": 22, "temperature": 1.0, "G": 2, "C": 4, "P": 1, "overall": 2.3333333333333335, "note": "word salad; Ella, Rosie, Shark, videos; no thread"}
+{"id": "32bby", "batch": 15, "model": "human", "prompt_id": 146, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "cocoa and speedy squirrel, coherent with moral"}
+{"id": "4t7eu", "batch": 15, "model": "human", "prompt_id": 180, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "bear helps score, coherent and complete"}
+{"id": "4uwmt", "batch": 15, "model": "ts3M", "prompt_id": 146, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "role confusion: man asks Benny why he was mean"}
+{"id": "6cvtf", "batch": 15, "model": "ts33M", "prompt_id": 22, "temperature": 1.0, "G": 4, "C": 5, "P": 4, "overall": 4.333333333333333, "note": "'slipped and fallen'; puppy flight unmotivated, toy location unclear"}
+{"id": "79uhu", "batch": 15, "model": "two_level_40M", "prompt_id": 22, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "bracelet thread; easy to play, bounce, found something special"}
+{"id": "7x94j", "batch": 15, "model": "two_level_40M", "prompt_id": 22, "temperature": 1.0, "G": 2, "C": 5, "P": 1, "overall": 2.6666666666666665, "note": "fragments and non-words; melon, rat, owl; no thread"}
+{"id": "8xfs9", "batch": 15, "model": "two_level_40M", "prompt_id": 146, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "broken sentences; bear scare theme; Jack, Timmy slips"}
+{"id": "9uszn", "batch": 15, "model": "ts33M", "prompt_id": 22, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "toilet empty and sad, kept going to toilet, goodbye to slide"}
+{"id": "a6heh", "batch": 15, "model": "ts1M", "prompt_id": 146, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "contradictory wants in the middle; 'friends anymore'"}
+{"id": "arrgh", "batch": 15, "model": "ts8M", "prompt_id": 180, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "mom reverses advice; quit then kept trying; 'score the game'"}
+{"id": "b47j6", "batch": 15, "model": "ts3M", "prompt_id": 180, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "short; 'become so old', felt special non-sequitur"}
+{"id": "cdrwf", "batch": 15, "model": "ts1M", "prompt_id": 180, "temperature": 0.7, "G": 4, "C": 3, "P": 2, "overall": 3.0, "note": "game dropped for bully; 'fix the bully', contradictory moral"}
+{"id": "chcxt", "batch": 15, "model": "full_softmax_40M", "prompt_id": 146, "temperature": 1.0, "G": 2, "C": 3, "P": 2, "overall": 2.3333333333333335, "note": "Benny replaced by Sammy, Timmy, Tommy, Billy; garbled sentences"}
+{"id": "dhjgf", "batch": 15, "model": "ts8M", "prompt_id": 146, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "Benny calls himself a friendly monster; repeated greeting"}
+{"id": "dzgtd", "batch": 15, "model": "ts8M", "prompt_id": 180, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "short, unresolved; one broken sentence; 'score the number'"}
+{"id": "eagfq", "batch": 15, "model": "ts3M", "prompt_id": 86, "temperature": 1.0, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "cabin dropped; 'liked being different, but'; nature club unfounded"}
+{"id": "ecmmk", "batch": 15, "model": "two_level_40M", "prompt_id": 180, "temperature": 0.7, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "Timmy replaced by a boy; ball loop; broken first sentence"}
+{"id": "eeb2e", "batch": 15, "model": "full_softmax_40M", "prompt_id": 86, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "penny thread; balloons, face pain, upset after getting it"}
+{"id": "fkh8q", "batch": 15, "model": "ts8M", "prompt_id": 22, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "felt in a costume, ran away then had to stay"}
+{"id": "frdn4", "batch": 15, "model": "ts1M", "prompt_id": 22, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "box in the box, dress from nowhere, new friend unfounded"}
+{"id": "g8sz2", "batch": 15, "model": "ts3M", "prompt_id": 180, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "stadium; kicked trophy in his hand; moral nonsense"}
+{"id": "g9jcr", "batch": 15, "model": "two_level_40M", "prompt_id": 180, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "broken run-on quote, garbled token; friends theme only"}
+{"id": "gunhv", "batch": 15, "model": "ts33M", "prompt_id": 180, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "game becomes drawing; 'changed his score' vague"}
+{"id": "hmxsv", "batch": 15, "model": "full_softmax_40M", "prompt_id": 146, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "bear named Bunny, Tweet, mint; speaker confusion"}
+{"id": "hr9s3", "batch": 15, "model": "ts33M", "prompt_id": 146, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "bury so it would not get buried again; repetition"}
+{"id": "jbwrn", "batch": 15, "model": "full_softmax_40M", "prompt_id": 180, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "consolation theme; wrong words throughout, nonsense lessons"}
+{"id": "jncgx", "batch": 15, "model": "ts33M", "prompt_id": 86, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "bucket of water unrelated to swing, then swings anyway"}
+{"id": "jx2j6", "batch": 15, "model": "ts33M", "prompt_id": 180, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "wrong connective; own player versus other team helped"}
+{"id": "jxwa7", "batch": 15, "model": "two_level_40M", "prompt_id": 146, "temperature": 0.7, "G": 4, "C": 5, "P": 2, "overall": 3.6666666666666665, "note": "saw wolf then cannot find it; bear; picked up wolf"}
+{"id": "kxwgg", "batch": 15, "model": "full_softmax_40M", "prompt_id": 180, "temperature": 0.7, "G": 4, "C": 4, "P": 2, "overall": 3.3333333333333335, "note": "short; Timmy's owner, board, unrelated morals"}
+{"id": "m5h2k", "batch": 15, "model": "two_level_40M", "prompt_id": 86, "temperature": 0.7, "G": 4, "C": 5, "P": 3, "overall": 4.0, "note": "tree in a bucket, second 'one day', scary tap, tense slip"}
+{"id": "mhpw8", "batch": 15, "model": "ts1M", "prompt_id": 180, "temperature": 1.0, "G": 3, "C": 3, "P": 2, "overall": 2.6666666666666665, "note": "game dropped; x-ray, lamp, block nonsense; two broken sentences"}
+{"id": "nea6j", "batch": 15, "model": "ts8M", "prompt_id": 86, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "stick pretended as swing odd; otherwise coherent"}
+{"id": "nn5zp", "batch": 15, "model": "ts3M", "prompt_id": 86, "temperature": 0.7, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "best swing ever after feeding bird; repeated bread sentence"}
+{"id": "p9aut", "batch": 15, "model": "human", "prompt_id": 22, "temperature": null, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "consistent story but collecting into her stomach is nonsense"}
+{"id": "pxwq4", "batch": 15, "model": "full_softmax_40M", "prompt_id": 22, "temperature": 0.7, "G": 4, "C": 4, "P": 3, "overall": 3.6666666666666665, "note": "Lily slip; shoes sentence nonsense; mommy gives found flower"}
+{"id": "shtcf", "batch": 15, "model": "ts8M", "prompt_id": 146, "temperature": 1.0, "G": 5, "C": 4, "P": 3, "overall": 4.0, "note": "hop to pond clear; Billy, Timmy, Max name confusion"}
+{"id": "suhjc", "batch": 15, "model": "ts8M", "prompt_id": 22, "temperature": 1.0, "G": 3, "C": 5, "P": 3, "overall": 3.6666666666666665, "note": "short, static; Charlotte clause broken; special power unfounded"}
+{"id": "t3j53", "batch": 15, "model": "ts1M", "prompt_id": 86, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "lake in truck, cooler, boat; broken dialogue"}
+{"id": "tched", "batch": 15, "model": "ts33M", "prompt_id": 146, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "pepperoni truck clause nonsense; otherwise coherent"}
+{"id": "twux6", "batch": 15, "model": "ts1M", "prompt_id": 146, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "most sentences broken; scare, glow, ran home with himself"}
+{"id": "u2xk3", "batch": 15, "model": "ts3M", "prompt_id": 22, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "order of events confused; goodbye then adventure together"}
+{"id": "u3pt2", "batch": 15, "model": "human", "prompt_id": 86, "temperature": null, "G": 5, "C": 5, "P": 5, "overall": 5.0, "note": "painting story, coherent"}
+{"id": "xeupq", "batch": 15, "model": "full_softmax_40M", "prompt_id": 86, "temperature": 1.0, "G": 3, "C": 5, "P": 2, "overall": 3.3333333333333335, "note": "dolphin, garden, neighbor, band-aid disconnected; two broken sentences"}
+{"id": "xmqme", "batch": 15, "model": "ts1M", "prompt_id": 22, "temperature": 1.0, "G": 2, "C": 4, "P": 2, "overall": 2.6666666666666665, "note": "violin theme only; broken sentences; Susie, Amy, Jane"}
+{"id": "xs2mv", "batch": 15, "model": "two_level_40M", "prompt_id": 86, "temperature": 1.0, "G": 2, "C": 5, "P": 2, "overall": 3.0, "note": "broken dialogue; who speaks unclear; locked door picked up"}
+{"id": "xwgsp", "batch": 15, "model": "ts8M", "prompt_id": 86, "temperature": 1.0, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "duck in mud; comb it, mud difficult, pull into mud"}
+{"id": "ym87m", "batch": 15, "model": "ts33M", "prompt_id": 86, "temperature": 1.0, "G": 5, "C": 5, "P": 4, "overall": 4.666666666666667, "note": "whimsical grumpy cactus; 'became very loud' odd"}
+{"id": "yv7cr", "batch": 15, "model": "ts1M", "prompt_id": 86, "temperature": 0.7, "G": 5, "C": 5, "P": 3, "overall": 4.333333333333333, "note": "crawling, flower flew away lucky, too close to mommy"}
+{"id": "yzs2d", "batch": 15, "model": "ts3M", "prompt_id": 22, "temperature": 1.0, "G": 3, "C": 4, "P": 3, "overall": 3.3333333333333335, "note": "mug thread; Amy slip; dialogue nonsense, 'sizz', 'tea tea'"}
+{"id": "zbabu", "batch": 15, "model": "ts3M", "prompt_id": 146, "temperature": 1.0, "G": 5, "C": 5, "P": 2, "overall": 4.0, "note": "grammatical; cactus theme only, each step nonsense"}

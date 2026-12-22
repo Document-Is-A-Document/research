@@ -1,0 +1,134 @@
+{
+ "model": "roneneldan/TinyStories-3M",
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 128,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 512,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_layers": [
+  "global",
+  "local",
+  "global",
+  "local",
+  "global",
+  "local",
+  "global",
+  "local"
+ ],
+ "window_size": 256,
+ "params_total_unique": 8278400,
+ "params_token_embedding": 6432896,
+ "params_position_embedding": 262144,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 1583360,
+ "madds_per_token_core": 1572864,
+ "madds_per_token_output_layer": 6432896,
+ "madds_per_token_total": 8005760,
+ "definition": "bits of tokens 2.. of every story (context = the story so far, no leading token) / UTF-8 bytes of ALL text of the stories of the group; first token and end-of-story marker not charged (w7's convention)",
+ "clean": {
+  "all": {
+   "stories": 1888,
+   "utf8_bytes": 1500161,
+   "content_tokens": 362129,
+   "bytes_per_content_token": 4.14261492451585,
+   "tokens_scored": 360241,
+   "bits_per_byte_excl_first_token": 0.6171639976164681,
+   "bits_per_token_scored": 2.570072145670033,
+   "top1_acc_scored": 0.5691439897179943
+  },
+  "strict_flag0": {
+   "stories": 1641,
+   "utf8_bytes": 1305076,
+   "content_tokens": 314592,
+   "bytes_per_content_token": 4.148471671244024,
+   "tokens_scored": 312951,
+   "bits_per_byte_excl_first_token": 0.6329671169960277,
+   "bits_per_token_scored": 2.6396151256289575,
+   "top1_acc_scored": 0.558605021233356
+  },
+  "neardup_flag1": {
+   "stories": 247,
+   "utf8_bytes": 195085,
+   "content_tokens": 47537,
+   "bytes_per_content_token": 4.103855943791152,
+   "tokens_scored": 47290,
+   "bits_per_byte_excl_first_token": 0.511444583887077,
+   "bits_per_token_scored": 2.1098576157244753,
+   "top1_acc_scored": 0.6388877141044619
+  }
+ },
+ "old": {
+  "all": {
+   "stories": 1891,
+   "utf8_bytes": 1500706,
+   "content_tokens": 359586,
+   "bytes_per_content_token": 4.173427219079719,
+   "tokens_scored": 357695,
+   "bits_per_byte_excl_first_token": 0.6269318483134741,
+   "bits_per_token_scored": 2.630286658620111,
+   "top1_acc_scored": 0.560768252281972
+  },
+  "in_train": {
+   "stories": 602,
+   "utf8_bytes": 458507,
+   "content_tokens": 108069,
+   "bytes_per_content_token": 4.2427245556079916,
+   "tokens_scored": 107467,
+   "bits_per_byte_excl_first_token": 0.6434707477844993,
+   "bits_per_token_scored": 2.745362224258865,
+   "top1_acc_scored": 0.5412731350088864
+  },
+  "not_in_train": {
+   "stories": 1289,
+   "utf8_bytes": 1042199,
+   "content_tokens": 251517,
+   "bytes_per_content_token": 4.143652317735978,
+   "tokens_scored": 250228,
+   "bits_per_byte_excl_first_token": 0.6196556935870146,
+   "bits_per_token_scored": 2.580864428444031,
+   "top1_acc_scored": 0.5691409434595649
+  },
+  "in_train_copy_in_index": {
+   "stories": 552,
+   "utf8_bytes": 422662,
+   "content_tokens": 99274,
+   "bytes_per_content_token": 4.2575296653705905,
+   "tokens_scored": 98722,
+   "bits_per_byte_excl_first_token": 0.6565924578690525,
+   "bits_per_token_scored": 2.811092577417895,
+   "top1_acc_scored": 0.5320799821721602
+  },
+  "in_train_copy_in_gradient": {
+   "stories": 0
+  },
+  "in_train_copy_in_straddle": {
+   "stories": 0
+  },
+  "in_train_copy_in_unused": {
+   "stories": 50,
+   "utf8_bytes": 35845,
+   "content_tokens": 8795,
+   "bytes_per_content_token": 4.075611142694713,
+   "tokens_scored": 8745,
+   "bits_per_byte_excl_first_token": 0.48874768382139483,
+   "bits_per_token_scored": 2.003334559928862,
+   "top1_acc_scored": 0.64505431675243
+  }
+ },
+ "convention_check_first300_clean": {
+  "stories": 300,
+  "utf8_bytes": 257636,
+  "bits_per_byte_excl_first_token": 0.5765292809305762,
+  "raw_layout": "<|endoftext|>\\n story \\n<|endoftext|> (the layout of the training text file)",
+  "raw_layout_bits_per_token_2on": 2.3406654802086346,
+  "plain_bits_per_token_2on": 2.344223632805624,
+  "raw_layout_mean_bits_first_token": 3.2004333821422266,
+  "raw_layout_mean_bits_newline_plus_endoftext_after_story": 1.0682891712771723,
+  "raw_layout_bits_per_byte_everything_charged": 0.5806248463840663
+ },
+ "eval_seconds": 661.5286633968353
+}

@@ -25,20 +25,21 @@ New code + tests, `results/*.json`, and `results/worker_<id>_notes.md`: the desi
 ## DATA CONTAMINATION NOTICE (2026-12-22 ~03:00 UTC) — read before trusting any TinyStories number
 An audit (`research/AUDIT_SESSION2.md`) found that 30% of the TinyStories validation stories occur verbatim in the train file (602 of the 1,891 evaluation stories used so far) and that 15% of train stories repeat an earlier train story. An n-gram index over the raw train file therefore CONTAINS a third of the evaluation text. Every TinyStories number produced from the raw files, including the reference table below, is on contaminated data and is superseded.
 - The fix is `experiments/06a0_tinystories_dedup.py` (now part of `experiments/setup_tinystories.sh`): it removes repeated train stories and removes from the validation file every story that occurs in train; all later scripts then read clean files unchanged. If your container was set up before the fix: `git fetch origin main-io9rgj && git merge --no-edit origin/main-io9rgj`, then re-run `bash experiments/setup_tinystories.sh` (it deletes the old token streams and indexes, de-duplicates, re-tokenises and rebuilds the index; ~20 min), re-run `06h` if you use GPT-2 tokens, and redo your runs on the clean data. Label anything measured before as "contaminated data, superseded" in your notes; do not delete it.
+- **Alternative for work already done on the raw files (no rebuild, no retraining):** `results/tinystories_eval_v1_flags.json` (made by `experiments/06a1_eval_v1_flags.py`) flags each of the 1,891 original evaluation stories, in order: `dup` = 1 if the story is verbatim in the raw train file, `near` = 1 if it shares its first 120 normalised characters with a train story. Re-score existing checkpoints on the CLEAN stories (dup = 0: 1,289 stories, 1,042,199 bytes) and on the STRICT ones (dup = 0 and near = 0: 1,133 stories, 915,266 bytes), with the same bits/byte convention restricted to those stories; make the clean number the headline and keep the all-stories number beside it labelled "contaminated". Prompts for generation or speculation experiments must come from stories with dup = 0. This removes the evaluation leak; it leaves the smaller training-side flaw (11% of gradient-slice stories also occur in the index slice), which works against the two-level model and must be stated. Reference numbers for the published models and the standard two-level model on the same clean stories: worker p0's table (the section on the original evaluation set split by duplicates).
 - The clean train stream has 386,421,480 tokens (8k BPE) instead of 458,320,100: check `n_index + n_grad` against the stream length.
 - Report every evaluation number twice: on all evaluation stories of the clean set, and on the strict subset without near-duplicates (`data/tinystories/valid_clean_neardup_flags.json`: 1 = the story shares its first 120 normalised characters with a train story; the evaluation stories are the first entries, in order). Conclusions must hold on both.
 - Clean reference numbers for the published models and for our reference models are being produced by worker p0 (branch `main-io9rgj-p0`, file `results/reference_table_clean.md`); until they exist, compare within your own container and do not quote the old table.
 - The same audit found that 6.4% of WikiText-103 test tokens lie inside spans of 32 or more tokens that occur verbatim in the train split (a property of the standard split). WikiText tasks: report headline numbers also on the test tokens outside such spans (worker a1 provides `implementations/overlap_mask.py`; if it is not on `main-io9rgj` yet, write the mask yourself: hash every 32-token window of train, mark test positions covered by a matching window).
 
-## Reference numbers — CONTAMINATED, kept for the record only (worker w7; TinyStories; same evaluation bytes; cloud CPU, one thread, compiled reference engine)
-| Model | bits/byte | bytes/s | multiply-adds per byte |
+## Reference numbers on CLEAN data (worker p0, interim, merged 2026-12-22 06:10 UTC; `research/MATHEMATICAL_RESULTS.md` M22; `results/exp06_summary_clean.json`)
+TinyStories, de-duplicated; rebuilt evaluation set of 1,888 stories (1,500,161 bytes); "strict" = the 1,641 stories that do not share their first 120 normalised characters with a train story. Bits per UTF-8 byte, first token of each story not charged (convention of `experiments/p0_dense_eval.py`).
+| Model | multiply-adds per token | all | strict |
 |---|---|---|---|
-| Published TinyStories-1M (GPT-Neo d=64, 8 layers, 50,257-token vocabulary) | 0.783 | 4,730-4,866 | 865k |
-| Published TinyStories-3M (d=128, 8 layers) | 0.627 | 2,590 | 1,918k |
-| Published TinyStories-8M (d=256, 8 layers) | 0.524 | 715 | 4,590k |
-| Published TinyStories-28M / -33M | 0.461 / 0.467 | 242 / 183 | 12.2M / 16.0M |
-| Count tier alone, Kneser-Ney order 4 / 5 on 200M tokens | 0.884 / 0.815 | - | - |
-| Ours, full softmax, d=128, 2 layers, 8,192-token vocabulary, 20M gradient tokens | 0.831 | 16,936 | 341k |
-| Ours, two-level short-list model, d=128, 2 layers, 64 candidates, 0.81 GB index, 20M gradient tokens | 0.735 | 36,800-40,300 | 118k |
-| Same, 40M gradient tokens | 0.701 | 48,200 | 119k |
-| Same, d=256, 2 layers, 20M gradient tokens | 0.709 | 9,300-10,500 | 421k |
+| Count tier alone, Kneser-Ney order 4 / 5 on the first 200M clean tokens | lookups | 0.919 / 0.886 | 0.942 / 0.912 |
+| Published TinyStories-1M (GPT-Neo d=64, 8 layers, 50,257-token vocabulary) | 3.61 M (core 0.39 M) | 0.773 | 0.789 |
+| Published TinyStories-3M (d=128, 8 layers) | 8.01 M (core 1.57 M) | 0.617 | 0.633 |
+| Published TinyStories-8M (d=256, 8 layers) | 19.2 M (core 6.29 M) | 0.516 | 0.531 |
+| Published TinyStories-28M (d=512, 8 layers) / -33M (d=768, 4 layers) | 50.9 M / 66.9 M | 0.459 / 0.468 | 0.474 / 0.484 |
+| Ours, two-level short-list model, d=128, 2 layers, 64 candidates, 0.85 GB index, 20M gradient tokens, seed 0 | 0.50 M (core 0.39 M) | 0.761 | 0.783 |
+
+The old table (w7; 0.735 for our model, "7.6-8.5x") was measured on contaminated data and is withdrawn (M20, M22). Like-for-like timing on WikiText (a1, one process, one verified thread, 15 interleaved rounds): two-level exact greedy is 1.3-1.45x faster than the full softmax of the same core at equal vocabulary; head-only (approximate) 2.6-2.9x. Prior art for the ideas of rounds 2-3: `results/prior_art_round2.md` (worker r1): read the section of your idea before claiming novelty.

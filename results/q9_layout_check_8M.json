@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-8M",
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "stories": 1891,
+ "utf8_bytes_original_layout": 1500706,
+ "convention": "w7 (06b): tokens 2.. of each story charged, no leading token, bits / UTF-8 bytes of all story text in the original layout",
+ "layouts": {
+  "orig": {
+   "bits_per_byte": 0.524340515606646,
+   "tokens_scored": 357695,
+   "bits_per_token": 2.199865689523161,
+   "newline_tokens": 6399,
+   "mean_bits_newline_token": 0.7337204034182531,
+   "mean_bits_token_after_newline": 7.155708220112016,
+   "bits_per_byte_from_newline_tokens": 0.0031285787232631854,
+   "bits_per_byte_from_tokens_after_newline": 0.030507122109378306,
+   "bits_per_byte_all_other_tokens": 0.4907048147740044,
+   "seconds": 317.9142963886261
+  },
+  "double": {
+   "bits_per_byte": 0.5027404954240472,
+   "tokens_scored": 364080,
+   "bits_per_token": 2.07225246628719,
+   "newline_tokens": 12784,
+   "mean_bits_newline_token": 0.42345613210492705,
+   "mean_bits_token_after_newline": 2.205727012693503,
+   "bits_per_byte_from_newline_tokens": 0.003607277636545324,
+   "bits_per_byte_from_tokens_after_newline": 0.009403734926903093,
+   "bits_per_byte_all_other_tokens": 0.4897294828605987,
+   "seconds": 299.99875354766846
+  },
+  "parquet": {
+   "bits_per_byte": 0.5136649628756563,
+   "tokens_scored": 364573,
+   "bits_per_token": 2.1144190375515324,
+   "newline_tokens": 12653,
+   "mean_bits_newline_token": 0.42917564969603095,
+   "mean_bits_token_after_newline": 2.277921385008195,
+   "bits_per_byte_from_newline_tokens": 0.0036185365392048005,
+   "bits_per_byte_from_tokens_after_newline": 0.009711523123971274,
+   "bits_per_byte_all_other_tokens": 0.5003349032124803,
+   "seconds": 311.7567369937897
+  }
+ },
+ "w7_reference_bits_per_byte": 0.5243405156163041,
+ "parquet_stories_identical_to_txt_up_to_white_space": 1788,
+ "parquet_stories_with_other_characters": 103,
+ "bits_per_byte_orig_minus_double": 0.021600020182598767,
+ "bits_per_byte_orig_minus_parquet": 0.010675552730989635
+}
