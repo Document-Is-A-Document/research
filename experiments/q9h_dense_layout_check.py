@@ -15,7 +15,8 @@ ALL story text IN THE ORIGINAL LAYOUT, so the two numbers are code lengths for t
 It also reports where the difference sits: bits on the newline tokens and on the token after each newline.
 
   python experiments/q9h_dense_layout_check.py MODEL [max_stories=0] [machine=...] [layouts=orig,double,parquet]
-Out: results/q9_layout_check_<MODEL>.json  (layouts already in the file are kept; the listed ones are recomputed)
+Out: results/q9_layout_check_<MODEL>.json  (layouts already in the file are kept and not recomputed unless force=1,
+     so the script can be re-launched after an interruption)
 """
 import json, math, os, re, sys, time
 import numpy as np
@@ -54,7 +55,7 @@ def score_texts(model, ids_list, max_positions=2048):
 
 if __name__ == "__main__":
     MODEL = sys.argv[1]
-    A = dict(max_stories=0, machine="unlabelled", layouts="orig,double,parquet")
+    A = dict(max_stories=0, machine="unlabelled", layouts="orig,double,parquet", force=0)
     for kv in sys.argv[2:]:
         k, v = kv.split("=", 1); A[k] = int(v) if isinstance(A[k], int) else v
     torch.set_num_threads(1)
@@ -93,6 +94,9 @@ if __name__ == "__main__":
         return pv
     texts["parquet"] = parquet_texts
     for name in A["layouts"].split(","):
+        if name in R["layouts"] and not A["force"]:
+            print(MODEL, name, "already in", out_path, flush=True)
+            continue
         t0 = time.time()
         ids = [tok(t, add_special_tokens=False)["input_ids"] for t in texts[name]()]
         bits = score_texts(model, ids)
@@ -112,6 +116,7 @@ if __name__ == "__main__":
                               "bits_per_byte_all_other_tokens": (tot - nl_bits - after_bits) / nbytes,
                               "seconds": time.time() - t0}
         print(MODEL, name, R["layouts"][name], flush=True)
+        json.dump(R, open(out_path, "w"), indent=1)
     for other in ("double", "parquet"):
         if "orig" in R["layouts"] and other in R["layouts"]:
             R[f"bits_per_byte_orig_minus_{other}"] = R["layouts"]["orig"]["bits_per_byte"] - R["layouts"][other]["bits_per_byte"]
