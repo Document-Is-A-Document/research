@@ -391,6 +391,18 @@
      "all_content_convention": 0.627221096957077,
      "all_incl_end_marker": 0.6282868612636988,
      "top1_all_contaminated": 0.554986830849579
+    },
+    {
+     "tokens": 210001920,
+     "seconds": 26356.431163072586,
+     "lr": 0.00016506687190880146,
+     "holdout_bits_per_token": 2.445903830459368,
+     "train_bits": 2.8030309374960556,
+     "final": null,
+     "all_contaminated": 0.6235328501727387,
+     "all_content_convention": 0.6254973038594048,
+     "all_incl_end_marker": 0.6266978392594152,
+     "top1_all_contaminated": 0.5555074062401513
     }
    ],
    "speed": {}
@@ -531,8 +543,8 @@
    "first_point_tokens": 40001536,
    "first_point_bpb": 0.7302689535621271,
    "interpolated_crossing_tokens": 37342410.9869909,
-   "dense_last_bpb": 0.6252484996442683,
-   "dense_last_tokens": 200007680,
+   "dense_last_bpb": 0.6235328501727387,
+   "dense_last_tokens": 210001920,
    "dense_finished": false
   },
   {
@@ -543,8 +555,8 @@
    "first_point_tokens": 70000640,
    "first_point_bpb": 0.6916055225852381,
    "interpolated_crossing_tokens": 60147967.622594364,
-   "dense_last_bpb": 0.6252484996442683,
-   "dense_last_tokens": 200007680,
+   "dense_last_bpb": 0.6235328501727387,
+   "dense_last_tokens": 210001920,
    "dense_finished": false
   }
  ]
