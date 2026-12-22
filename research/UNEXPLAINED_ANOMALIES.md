@@ -4,17 +4,17 @@ Generated from the anomaly nodes of `RESEARCH_GRAPH.json` by `implementations/re
 
 | ID | Anomaly | Status | Leading explanation tested? |
 |---|---|---|---|
-| AN1 | The first half of the WikiText-103 test set is 0.28-0.44 bit easier for index-based models | open | in progress (worker a1) |
+| AN1 | The first half of the WikiText-103 test set is 0.28-0.44 bit easier for index-based models | partially_supported | in progress (worker a1) |
 | AN2 | The zero-layer two-level model scores worse than the count tier it reads (6.06 vs 5.72) | open | in progress (worker n7, form A) |
 | AN3 | Pass time steps up between k = 2 and k = 4 in speculative verification | open | no |
-| AN4 | Timing drift of 18-26% inside 'idle' sessions | open | in progress (worker a1) |
+| AN4 | Timing drift of 18-26% inside 'idle' sessions | partially_supported | in progress (worker a1) |
 | AN5 | Training loss above evaluation loss on TinyStories | open | no |
 | AN6 | Four layers no better than one at 20 M training tokens | open | in progress (workers p1, p4) |
 
 ## AN1 — The first half of the WikiText-103 test set is 0.28-0.44 bit easier for index-based models
 
 - **What was observed:** Two-level model at 60 M tokens: 5.194 / 5.474 bits/token on the first / second half (50% index), 5.088 / 5.429 (80% index): 0.28 and 0.34 bit. Count tier: 5.749 on the second half against 5.527 overall; the audit puts the index's half-to-half difference at 0.44 bit and the network's at 0.12.
-- **Where:** M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json` (two-level: 5.194 first half / 5.474 second half); M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json` (5.088 / 5.429); M16: `results/exp04e_d128L2_dense.json` (Kneser-Ney 5.749 on the second half against 5.527 on the whole set); M17 correction, M20.5: `research/MATHEMATICAL_RESULTS.md`; findings 4-5: `research/AUDIT_SESSION2.md`
+- **Where:** M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json` (two-level: 5.194 first half / 5.474 second half); M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json` (5.088 / 5.429); M16: `results/exp04e_d128L2_dense.json` (Kneser-Ney 5.749 on the second half against 5.527 on the whole set); M17 correction, M20.5: `research/MATHEMATICAL_RESULTS.md`; findings 4-5: `research/AUDIT_SESSION2.md`; M22a: `results/worker_a1_notes.md` (a quarter to a third of the half-to-half gap of the index-based models is the verbatim overlap (0.35 -> 0.26 bit on clean tokens); the rest is the text)
 - **Leading explanation:** Verbatim train/test overlap: 8.7% of first-half test tokens lie in spans of >= 32 tokens that occur verbatim in train, against 4.0% in the second half (M20.5). M20 says this explains part of the anomaly, not all of it.
 - **Competing explanations:** Untested candidate (worker c1): the topic mix of the articles in each half. The audit did not inspect what the overlapping passages are.
 - **Experiment that would settle it:** Worker a1, item 2: bits/token per half for each model on the tokens OUTSIDE the n = 32 overlap spans (implementations/overlap_mask.py). If the half-to-half gap of index-based models falls to the network's 0.12, overlap is the whole explanation.
@@ -39,12 +39,12 @@ Generated from the anomaly nodes of `RESEARCH_GRAPH.json` by `implementations/re
 - **Competing explanations:** Baseline drift between runs (5.6% for plain greedy, up to a factor 2 for alpha at k = 1 between two runs: worker_w5_notes.md item 2).
 - **Experiment that would settle it:** One process, interleaved: time a verification pass for 1..8 positions on a fixed cache, with 1 and 4 threads, medians of >= 20 repeats (experiments/03c_speculative_loop.py's alpha microbenchmark with a finer k grid). A step that survives interleaving and moves with the thread count is a kernel threshold; one that disappears was drift.
 - **Why it matters:** The best CPU policy predicted by the replay is k = 2 (1.35-1.42x at alpha = 0.1); whether k = 2 sits below the step decides if that policy is real.
-- **Graph edges:** AN3 derived_from NR-M15-CPU
+- **Graph edges:** AN3 derived_from NR-M15-CPU; IMPL-v1 derived_from AN3
 
 ## AN4 — Timing drift of 18-26% inside 'idle' sessions
 
 - **What was observed:** w1: the same always-tail arithmetic at 3,605 and 4,271 tok/s 100 minutes apart (18%). exp05d_same_session: 7 interleaved rounds of one configuration between 3.79 and 4.77 s (26%). w7: always-tail 2,246 -> 3,003 tok/s between runs. w5: plain greedy 18.30 vs 17.33 tok/s (5.6%).
-- **Where:** 'Suspicious / caveat': `results/worker_w1_notes.md` (always-tail 3,605 vs 4,271 tok/s 100 minutes apart: 18%); audit finding 3: `results/exp05d_same_session.json` (rounds within one session vary by 26%); caveat 8: `results/worker_w7_notes.md` (repeats differ by ~10% (exact) and ~25% (head-only)); finding 3: `research/AUDIT_SESSION2.md`
+- **Where:** 'Suspicious / caveat': `results/worker_w1_notes.md` (always-tail 3,605 vs 4,271 tok/s 100 minutes apart: 18%); audit finding 3: `results/exp05d_same_session.json` (rounds within one session vary by 26%); caveat 8: `results/worker_w7_notes.md` (repeats differ by ~10% (exact) and ~25% (head-only)); finding 3: `research/AUDIT_SESSION2.md`; M22c: `results/a1_timing_one_session.json` (one-thread, affinity-pinned, interleaved protocol: per-round ratios still vary by +-15-25%, medians are stable; timings are compared only within one process)
 - **Leading explanation:** Shared cloud hosts: other tenants and frequency changes on the 4-vCPU containers (RESUME.md: 'containers differ by +-20%'); in some runs the project's own jobs (a training job on the other cores; the audit's scans overlapped the 05e re-run).
 - **Competing explanations:** Thread-count settings not enforced in early scripts (audit finding 3: EXP-05 writes threads = 1 as a constant). Untested candidate (worker c1): compilation or cache warm-up inside the first rounds.
 - **Experiment that would settle it:** Worker a1, item 3: one process, >= 9 interleaved rounds, best AND median, thread count verified from inside the process. On the laptop (worker r2's kit) the same protocol gives the drift of the target machine. Record the round-by-round times, not only the best.
@@ -59,7 +59,7 @@ Generated from the anomaly nodes of `RESEARCH_GRAPH.json` by `implementations/re
 - **Competing explanations:** On TinyStories the evaluation set was contaminated (602 of its 1,891 stories verbatim in the train file, 502 of them inside the indexed part: M20.1), which would lower the evaluation loss of an index-based model [the link to this gap is an untested inference of worker c1]; the train file may differ along its length (worker w7: index = first 43.6%, gradient data = the next 13%).
 - **Experiment that would settle it:** Score a held-out slice of the TRAIN stream (after the gradient slice) with the evaluation protocol (>= 64 tokens of context) next to the running training loss; do it on the clean data of worker p0. Equal numbers on the train slice and the evaluation set mean the gap is the convention; a remaining gap on raw data that vanishes on clean data was contamination.
 - **Why it matters:** 'Training loss stays above validation loss' is used in M18(b) as the evidence that the 80/20 split does not overfit; if the gap is a convention artefact that check is weaker than it reads.
-- **Graph edges:** CE-M20-CONTAM contradicts AN5
+- **Graph edges:** CE-M20-CONTAM contradicts AN5; IMPL-v1 derived_from AN5
 
 ## AN6 — Four layers no better than one at 20 M training tokens
 

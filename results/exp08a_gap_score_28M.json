@@ -1,0 +1,10 @@
+{
+ "model": "roneneldan/TinyStories-28M",
+ "stories": 1888,
+ "utf8_bytes": 1500161,
+ "tokens_scored": 360241,
+ "bits_per_byte_excl_first_token": 0.4591092993521962,
+ "bits_per_token_scored": 1.9118808398419112,
+ "top1_acc": 0.6502868912755627,
+ "seconds": 246.55013489723206
+}

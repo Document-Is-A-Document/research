@@ -164,16 +164,16 @@
     "info_gain": 0.6,
     "success": "wall-clock ratio >= 1.5x over plain greedy on the laptop GPU with exact output (NEXT_ACTIONS.md section 1.1 predicts ~1.75x if alpha <= 0.02 and ~1.4x at alpha ~ 0.1)",
     "basis": "judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured",
-    "p_current": 0.4305,
+    "p_current": 0.4366,
     "impact_current": 4.4,
     "graph_terms": [
      "p x0.80: generalises [general] H1 (refuted)",
      "p x0.85: shares_structure_with [peer] D3 (refuted)",
      "p x1.15: supports [source] P-M7 (stands)",
-     "p x1.02: supports [source] R-M15 (stands_with_correction, verification pending)",
+     "p x1.05: supports [source] R-M15 (stands_with_correction)",
      "p x1.05: supports [source] R-M19 (stands_with_correction)",
      "impact x1.10: can_combine_with [peer] ALG-2LEVEL (stands_with_correction)",
-     "net of the direct terms after saturation: p x0.86, impact x1.10"
+     "net of the direct terms after saturation: p x0.87, impact x1.10"
     ]
    },
    "allocation": "implementation_evaluation",
@@ -1270,17 +1270,17 @@
     "info_gain": 0.8,
     "success": "Level 1 is re-earned under both conditions of M20: (a) same-process interleaved median timing against a full-softmax model of the same dense core at equal vocabulary, (b) the clean TinyStories comparison against equal-vocabulary dense baselines",
     "basis": "judgment of worker c1: the only same-container exact ratio so far is 1.45x (below 2x); the analytic gap to a 1M-style 8k-vocabulary core is 1.8x (M20.2)",
-    "p_current": 0.3046,
+    "p_current": 0.3083,
     "impact_current": 5.5,
     "graph_terms": [
      "impact x1.10: can_combine_with [peer] C1 (partially_supported)",
      "p x1.15: supports [source] P-M9 (stands)",
      "p x0.80: contradicts [source] R-M14 (stands_with_correction)",
-     "p x1.02: supports [source] R-M17 (stands_with_correction, verification pending)",
+     "p x1.05: supports [source] R-M17 (stands_with_correction)",
      "p x1.05: supports [source] R-M18B (stands_with_correction)",
      "p x0.80: contradicts [source] NR-M18B-MIX (stands, verification pending)",
      "p x1.15: supports [source] R-M18E (stands)",
-     "net of the direct terms after saturation: p x0.87, impact x1.10"
+     "net of the direct terms after saturation: p x0.88, impact x1.10"
     ]
    },
    "allocation": "existing_generalisation",
@@ -3954,9 +3954,16 @@
      "ref": "findings 4-5",
      "note": "",
      "kind": "result"
+    },
+    {
+     "file": "results/worker_a1_notes.md",
+     "ref": "M22a",
+     "outcome": "mixed",
+     "note": "a quarter to a third of the half-to-half gap of the index-based models is the verbatim overlap (0.35 -> 0.26 bit on clean tokens); the rest is the text",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
-   "status": "open",
+   "status": "partially_supported",
    "classification": "experimental observation",
    "stage": 3,
    "observed": "Two-level model at 60 M tokens: 5.194 / 5.474 bits/token on the first / second half (50% index), 5.088 / 5.429 (80% index): 0.28 and 0.34 bit. Count tier: 5.749 on the second half against 5.527 overall; the audit puts the index's half-to-half difference at 0.44 bit and the network's at 0.12.",
@@ -3978,7 +3985,19 @@
     "graph_terms": [
      "p x1.15: supports [source] CE-M20-OVERLAP (stands)"
     ]
-   }
+   },
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "mixed",
+     "file": "results/worker_a1_notes.md",
+     "status": [
+      "open",
+      "partially_supported"
+     ]
+    }
+   ]
   },
   {
    "id": "AN2",
@@ -4143,9 +4162,16 @@
      "ref": "finding 3",
      "note": "",
      "kind": "result"
+    },
+    {
+     "file": "results/a1_timing_one_session.json",
+     "ref": "M22c",
+     "outcome": "supports",
+     "note": "one-thread, affinity-pinned, interleaved protocol: per-round ratios still vary by +-15-25%, medians are stable; timings are compared only within one process",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
-   "status": "open",
+   "status": "partially_supported",
    "classification": "experimental observation",
    "stage": 3,
    "observed": "w1: the same always-tail arithmetic at 3,605 and 4,271 tok/s 100 minutes apart (18%). exp05d_same_session: 7 interleaved rounds of one configuration between 3.79 and 4.77 s (26%). w7: always-tail 2,246 -> 3,003 tok/s between runs. w5: plain greedy 18.30 vs 17.33 tok/s (5.6%).",
@@ -4167,7 +4193,19 @@
     "graph_terms": [
      "p x1.10: shares_structure_with [peer] CE-M20-TIMING (stands)"
     ]
-   }
+   },
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/a1_timing_one_session.json",
+     "status": [
+      "open",
+      "partially_supported"
+     ]
+    }
+   ]
   },
   {
    "id": "AN5",
@@ -4966,9 +5004,16 @@
      "ref": "task brief",
      "note": "",
      "kind": "source"
+    },
+    {
+     "file": "results/worker_a1_notes.md",
+     "ref": "",
+     "outcome": "supports",
+     "note": "finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
-   "status": "running",
+   "status": "done",
    "classification": "none",
    "stage": 0,
    "worker": "a1",
@@ -4978,7 +5023,19 @@
    "cost_basis": "budget from the launch time stated in RESUME.md to the deadline, one 4-vCPU container; not measured use",
    "allocation": "replication_falsification",
    "bottleneck": [],
-   "registry": "research/EXPERIMENT_REGISTRY.json#a1"
+   "registry": "research/EXPERIMENT_REGISTRY.json#a1",
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_a1_notes.md",
+     "status": [
+      "running",
+      "done"
+     ]
+    }
+   ]
   },
   {
    "id": "IMPL-r1",
@@ -4994,9 +5051,16 @@
      "ref": "task brief",
      "note": "",
      "kind": "source"
+    },
+    {
+     "file": "results/worker_r1_notes.md",
+     "ref": "",
+     "outcome": "supports",
+     "note": "finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
-   "status": "running",
+   "status": "done",
    "classification": "none",
    "stage": 0,
    "worker": "r1",
@@ -5008,7 +5072,19 @@
    "bottleneck": [
     "Q3"
    ],
-   "registry": "research/EXPERIMENT_REGISTRY.json#r1"
+   "registry": "research/EXPERIMENT_REGISTRY.json#r1",
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_r1_notes.md",
+     "status": [
+      "running",
+      "done"
+     ]
+    }
+   ]
   },
   {
    "id": "IMPL-r2",
@@ -5024,9 +5100,16 @@
      "ref": "task brief",
      "note": "",
      "kind": "source"
+    },
+    {
+     "file": "results/worker_r2_notes.md",
+     "ref": "",
+     "outcome": "supports",
+     "note": "finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
-   "status": "running",
+   "status": "done",
    "classification": "none",
    "stage": 0,
    "worker": "r2",
@@ -5036,7 +5119,19 @@
    "cost_basis": "budget from the launch time stated in RESUME.md to the deadline, one 4-vCPU container; not measured use",
    "allocation": "implementation_evaluation",
    "bottleneck": [],
-   "registry": "research/EXPERIMENT_REGISTRY.json#r2"
+   "registry": "research/EXPERIMENT_REGISTRY.json#r2",
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_r2_notes.md",
+     "status": [
+      "running",
+      "done"
+     ]
+    }
+   ]
   },
   {
    "id": "IMPL-c1",
@@ -5052,6 +5147,13 @@
      "ref": "task brief",
      "note": "",
      "kind": "source"
+    },
+    {
+     "file": "results/worker_c1_notes.md",
+     "ref": "",
+     "outcome": "supports",
+     "note": "finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC",
+     "at": "2026-12-22T08:15:37Z"
     }
    ],
    "status": "done",
@@ -5064,7 +5166,19 @@
    "cost_basis": "budget from the launch time stated in RESUME.md to the deadline, one 4-vCPU container; not measured use",
    "allocation": "infrastructure",
    "bottleneck": [],
-   "registry": "research/EXPERIMENT_REGISTRY.json#c1"
+   "registry": "research/EXPERIMENT_REGISTRY.json#c1",
+   "history": [
+    {
+     "at": "2026-12-22T08:15:37Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_c1_notes.md",
+     "status": [
+      "done",
+      "done"
+     ]
+    }
+   ]
   },
   {
    "id": "CI-TRUNK-SHORTLIST",
@@ -5364,7 +5478,7 @@
      "kind": "result"
     }
    ],
-   "status": "planned",
+   "status": "running",
    "classification": "none",
    "stage": 0,
    "selection": {
@@ -5462,7 +5576,7 @@
      "kind": "source"
     }
    ],
-   "status": "planned",
+   "status": "running",
    "classification": "none",
    "stage": 0,
    "selection": {
@@ -5511,7 +5625,7 @@
      "kind": "source"
     }
    ],
-   "status": "planned",
+   "status": "running",
    "classification": "none",
    "stage": 0,
    "selection": {
@@ -5637,6 +5751,267 @@
    "branch": "main-io9rgj-w4",
    "cost_hours": 2,
    "cost_basis": "one training run of about 40 minutes plus evaluation (wall-clock of the sweep runs in worker_w4_notes.md); judgment"
+  },
+  {
+   "id": "R-M22A",
+   "type": "result",
+   "path": "C",
+   "title": "M22(a): two-level head against full softmax, count tiers and mixtures on identical clean WikiText tokens",
+   "summary": "d=128 L=2, 2e7 tokens, index 80% / gradient 20%: two-level 5.618 bits/token on the 301,006 clean test tokens; same-core full softmax 6.538; count tiers 5.880 / 5.813; plain mixtures 5.587 / 5.531. Margin +0.920 over the full softmax, -0.031 and -0.087 against the mixtures (paired block bootstrap intervals exclude zero). No M17/M18 conclusion changes sign on clean tokens.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/a1_clean_tokens.json",
+     "ref": "M22a",
+     "outcome": "supports",
+     "note": "worker a1 item 2; per-position log-probabilities in results/a1_clean_tokens_lp.npz",
+     "at": "2026-12-22T08:15:35Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 6,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:35Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:15:35Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/a1_clean_tokens.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NR-M22B",
+   "type": "negative_result",
+   "path": "C",
+   "title": "M22(b): the learned escape is worth 0.015 bit over Bengio's fixed list mass",
+   "summary": "With the list mass taken from the order-4 count model that supplies the list, fixed mass scores 5.707 / 5.605 (bigram / order-4 tail) against 5.692 / 5.589 with the learned escape: 0.015 [0.011, 0.019] bit. The earlier 0.30 (and 0.51) came from a mis-specified arm. What the project's variant adds to the 2000 design is the neural tail (0.11 bit over an order-4 count tail).",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/worker_a1_notes.md",
+     "ref": "M22b",
+     "outcome": "supports",
+     "note": "worker a1 item 5 (a1_fixed_mass_kn4.py)",
+     "at": "2026-12-22T08:15:35Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 5,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:35Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:15:35Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/worker_a1_notes.md",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R-M22C",
+   "type": "result",
+   "path": "C",
+   "title": "M22(c): like-for-like timing of the two-level head, one process, one verified thread",
+   "summary": "15 interleaved rounds, same core and vocabulary on both sides: two-level exact / full softmax = 1.28 (free-running) and 1.43 (teacher-forced, identical text) with the reference engine, 1.40 / 1.45 with the faster engine; head-only (approximate) 2.6-2.9x. Two-level exact 6,810-7,127 tok/s median (best 8,650), cloud CPU. Below Level 1.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/a1_timing_one_session.json",
+     "ref": "M22c",
+     "outcome": "supports",
+     "note": "worker a1 item 3; replaces R-M17-SPEED and the 10,500 tok/s figure",
+     "at": "2026-12-22T08:15:36Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 5,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:35Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:15:36Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/a1_timing_one_session.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R-M22D",
+   "type": "result",
+   "path": "A",
+   "title": "M22(d): lossless speculation with duplicate prompts removed: 2.00 (135M) and 1.87 (360M) tokens per weight pass",
+   "summary": "Removing the 7 (6) test prompts that have a token-identical prompt in the store: own answers + context 2.001 [1.93, 2.09] for SmolLM2-135M and 1.867 [1.78, 1.98] for -360M at draft length 16. Unverified emission at order >= 16 and unanimous drops to 2.0% of tokens at 93.0% precision.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp03b_replay_SmolLM2-135M-Instruct_dedup.json",
+     "ref": "M22d",
+     "outcome": "supports",
+     "note": "worker a1 item 4",
+     "at": "2026-12-22T08:15:36Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "reproduced discovery",
+   "stage": 8,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:36Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:15:36Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/exp03b_replay_SmolLM2-135M-Instruct_dedup.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R-M22E",
+   "type": "result",
+   "path": "C",
+   "title": "M22(e): on de-duplicated TinyStories the tiny two-level model is level with the published 1M model",
+   "summary": "Clean evaluation set (1,888 stories): ours (d=128, 2 layers, 0.85 GB index, 20M tokens) 0.761 / 0.783 bits/byte (all / strict); published 1M 0.773 / 0.789; 3M 0.617; 8M 0.516; 28M 0.459; count tiers 0.919 / 0.886. Equal core cost (0.39 M multiply-adds per token); the 7.2x multiply-add difference is the published model's 50k output layer. Contamination was worth 0.035 bits/byte to our model on the old set (0.113 on the copied stories).",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp06_summary_clean.json",
+     "ref": "M22e",
+     "outcome": "supports",
+     "note": "worker p0, interim (seed 1, 40M tokens, same-core full softmax and timings pending)",
+     "at": "2026-12-22T08:15:36Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 6,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:36Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T08:15:36Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/exp06_summary_clean.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "IMPL-v1",
+   "type": "implementation",
+   "path": "none",
+   "title": "Worker v1: d=256 mixture comparison, pass-time step, train/eval loss gap",
+   "summary": "Experiment of worker v1 (branch main-io9rgj-v1, session_0173x55wU5guqYxd7TbTcgzL); deadline 16:00 Dec 22 UTC. Brief: experiments/tasks/v1.md.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [],
+   "status": "running",
+   "classification": "none",
+   "stage": 0,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:38Z",
+     "op": "generate"
+    }
+   ]
+  },
+  {
+   "id": "IMPL-r3",
+   "type": "implementation",
+   "path": "none",
+   "title": "Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification",
+   "summary": "Experiment of worker r3 (branch main-io9rgj-r3, session_0173x55wrckpbBwDL5sggh2e); deadline 15:00 Dec 22 UTC. Brief: experiments/tasks/r3.md.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [],
+   "status": "running",
+   "classification": "none",
+   "stage": 0,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:38Z",
+     "op": "generate"
+    }
+   ]
+  },
+  {
+   "id": "IMPL-b1",
+   "type": "implementation",
+   "path": "B",
+   "title": "Worker b1: a core made of table lookups instead of matrix products",
+   "summary": "Experiment of worker b1 (branch main-io9rgj-b1, session_0173x55yVFwE2iL5VmygkYNg); deadline 23:00 Dec 22 UTC. Brief: experiments/tasks/b1.md. Falsifier fixed in advance: feed-forward-only lookup model at d=256 loses more than 0.02 bits/byte against dense d=256, or its engine is less than 2x faster per token.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [],
+   "status": "running",
+   "classification": "none",
+   "stage": 0,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:38Z",
+     "op": "generate"
+    }
+   ]
+  },
+  {
+   "id": "IMPL-x1",
+   "type": "implementation",
+   "path": "A",
+   "title": "Worker x1: lossless speculation on code-edit and rewriting workloads",
+   "summary": "Experiment of worker x1 (branch main-io9rgj-x1, session_0173x55zCWu1YJiSPxYptjXE); deadline 18:00 Dec 22 UTC. Brief: experiments/tasks/x1.md. Falsifier: tokens per pass <= 2.5 on such a workload.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [],
+   "status": "running",
+   "classification": "none",
+   "stage": 0,
+   "history": [
+    {
+     "at": "2026-12-22T08:15:38Z",
+     "op": "generate"
+    }
+   ]
   }
  ],
  "edges": [
@@ -6583,6 +6958,101 @@
   {
    "from": "V-M128",
    "to": "NR-M18D",
+   "type": "derived_from"
+  },
+  {
+   "from": "R-M22A",
+   "to": "R-M17",
+   "type": "supports"
+  },
+  {
+   "from": "R-M22A",
+   "to": "NR-M18B-MIX",
+   "type": "supports"
+  },
+  {
+   "from": "R-M22A",
+   "to": "CE-M20-OVERLAP",
+   "type": "derived_from"
+  },
+  {
+   "from": "NR-M22B",
+   "to": "R-M18F",
+   "type": "contradicts"
+  },
+  {
+   "from": "NR-M22B",
+   "to": "ALG-2LEVEL",
+   "type": "specialises"
+  },
+  {
+   "from": "R-M22C",
+   "to": "CE-M20-TIMING",
+   "type": "derived_from"
+  },
+  {
+   "from": "R-M22C",
+   "to": "ALG-2LEVEL",
+   "type": "supports"
+  },
+  {
+   "from": "R-M22D",
+   "to": "R-M15",
+   "type": "supports"
+  },
+  {
+   "from": "R-M22D",
+   "to": "CE-M20-DOLLY",
+   "type": "derived_from"
+  },
+  {
+   "from": "R-M22E",
+   "to": "CE-M20-CONTAM",
+   "type": "derived_from"
+  },
+  {
+   "from": "R-M22E",
+   "to": "R-M18I",
+   "type": "contradicts"
+  },
+  {
+   "from": "IMPL-v1",
+   "to": "V-D256-MIX",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-v1",
+   "to": "AN3",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-v1",
+   "to": "AN5",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-r3",
+   "to": "V-PRIOR-N",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-r3",
+   "to": "V-PRIOR-2026",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-b1",
+   "to": "C2",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-b1",
+   "to": "N9",
+   "type": "derived_from"
+  },
+  {
+   "from": "IMPL-x1",
+   "to": "A2-REP",
    "type": "derived_from"
   }
  ]

@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-140 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 32 implementation, 7 negative_result, 7 proposition, 5 question, 14 result, 1 verified_discovery), 189 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+149 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 36 implementation, 8 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 208 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -105,10 +105,10 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | N8 | hypothesis | C | proposed | speculative insight | 2 | Stateless on-demand core |
 | N9 | hypothesis | C | proposed | speculative insight | 2 | Linear-cost lookup core (C2 refined) |
 | X-PIPE | hypothesis | A | proposed | speculative insight | 2 | Speculative pipelined decoding of one stream on idle cores |
-| AN1 | anomaly | none | open | experimental observation | 3 | The first half of the WikiText-103 test set is 0.28-0.44 bit easier for index-based models |
+| AN1 | anomaly | none | partially_supported | experimental observation | 3 | The first half of the WikiText-103 test set is 0.28-0.44 bit easier for index-based models |
 | AN2 | anomaly | C | open | experimental observation | 3 | The zero-layer two-level model scores worse than the count tier it reads (6.06 vs 5.72) |
 | AN3 | anomaly | A | open | experimental observation | 3 | Pass time steps up between k = 2 and k = 4 in speculative verification |
-| AN4 | anomaly | none | open | experimental observation | 3 | Timing drift of 18-26% inside 'idle' sessions |
+| AN4 | anomaly | none | partially_supported | experimental observation | 3 | Timing drift of 18-26% inside 'idle' sessions |
 | AN5 | anomaly | none | open | experimental observation | 3 | Training loss above evaluation loss on TinyStories |
 | AN6 | anomaly | C | open | experimental observation | 3 | Four layers no better than one at 20 M training tokens |
 | IMPL-p0 | implementation | C | running | none | 0 | Worker p0: Clean re-baseline of the TinyStories comparison and the size of the contamination |
@@ -133,21 +133,30 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-n4 | implementation | D | running | none | 0 | Worker n4: Teacher-compiled soft index |
 | IMPL-n6 | implementation | D | running | none | 0 | Worker n6: Topic-paged index: working-set curve, RAM at matched bits |
 | IMPL-n7 | implementation | C | running | none | 0 | Worker n7: Context-mixing head with no matrix product; the fast baseline at tiny-model quality |
-| IMPL-a1 | implementation | none | running | none | 0 | Worker a1: Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates |
-| IMPL-r1 | implementation | none | running | none | 0 | Worker r1: Prior-art sweep for all round-2 ideas, reading the papers |
-| IMPL-r2 | implementation | none | running | none | 0 | Worker r2: Laptop kit: one command for every pending target-hardware measurement |
+| IMPL-a1 | implementation | none | done | none | 0 | Worker a1: Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates |
+| IMPL-r1 | implementation | none | done | none | 0 | Worker r1: Prior-art sweep for all round-2 ideas, reading the papers |
+| IMPL-r2 | implementation | none | done | none | 0 | Worker r2: Laptop kit: one command for every pending target-hardware measurement |
 | IMPL-c1 | implementation | none | done | none | 0 | Worker c1: Research controller, typed graph, experiment registry, lineage and memory files |
 | CI-TRUNK-SHORTLIST | combined_invention | C | proposed | speculative insight | 2 | Global trunk once per K tokens + short-list local decoder |
 | CI-TINY-DRAFTER | combined_invention | A | proposed | speculative insight | 2 | The tiny two-level model as a free draft model for lossless speculation |
 | CI-BIGVOCAB-COUNTTAIL | combined_invention | C | proposed | speculative insight | 2 | Very large vocabulary made free by the short-list head and a count tail |
 | CI-MIXHEAD-TRUNK | combined_invention | C | proposed | speculative insight | 1 | Context-mixing head under a larger, amortised core |
 | A2-REP | hypothesis | A | proposed | speculative insight | 2 | Lossless speculation on a repetitive workload (code edits, SQL) |
-| V-D256-MIX | implementation | C | planned | none | 0 | Like-for-like mixture comparison at d = 256 |
+| V-D256-MIX | implementation | C | running | none | 0 | Like-for-like mixture comparison at d = 256 |
 | V-CACHE-DECODE | implementation | C | planned | none | 0 | Decoding path and timing for the context-cache head |
-| V-PRIOR-2026 | implementation | none | planned | none | 0 | Re-verify the 2026 citations of PRIOR_ART.md |
-| V-PRIOR-N | implementation | none | planned | none | 0 | Read the closest prior art for N1-N9 |
+| V-PRIOR-2026 | implementation | none | running | none | 0 | Re-verify the 2026 citations of PRIOR_ART.md |
+| V-PRIOR-N | implementation | none | running | none | 0 | Read the closest prior art for N1-N9 |
 | V-LAPTOP | implementation | none | planned | none | 0 | Run the laptop kit: every pending target-hardware measurement |
 | V-M128 | implementation | D | running | none | 0 | m = 128 at the 80% index: is the flat index slope a coverage effect? |
+| R-M22A | result | C | stands | experimental observation | 6 | M22(a): two-level head against full softmax, count tiers and mixtures on identical clean WikiText tokens |
+| NR-M22B | negative_result | C | stands | experimental observation | 5 | M22(b): the learned escape is worth 0.015 bit over Bengio's fixed list mass |
+| R-M22C | result | C | stands | experimental observation | 5 | M22(c): like-for-like timing of the two-level head, one process, one verified thread |
+| R-M22D | result | A | stands | reproduced discovery | 8 | M22(d): lossless speculation with duplicate prompts removed: 2.00 (135M) and 1.87 (360M) tokens per weight pass |
+| R-M22E | result | C | stands | experimental observation | 6 | M22(e): on de-duplicated TinyStories the tiny two-level model is level with the published 1M model |
+| IMPL-v1 | implementation | none | running | none | 0 | Worker v1: d=256 mixture comparison, pass-time step, train/eval loss gap |
+| IMPL-r3 | implementation | none | running | none | 0 | Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification |
+| IMPL-b1 | implementation | B | running | none | 0 | Worker b1: a core made of table lookups instead of matrix products |
+| IMPL-x1 | implementation | A | running | none | 0 | Worker x1: lossless speculation on code-edit and rewriting workloads |
 
 ## Track A — Exact computational acceleration
 
@@ -166,7 +175,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (2.06 tokens per pass, own answers + context); M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json` (real loop exact on 100/100 prompts; cloud CPU 1.02x-1.22x); M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json` (1.90 tokens per pass on SmolLM2-360M); M19: `results/worker_w5_notes.md`
 - **Confidence:** high (one model, one prompt set)
 - **Status:** partially_supported; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — Stages 1-4 have evidence (law M7, predictions, replay EXP-03b, exact loop EXP-03c). Stage 5 is open: the wall-clock baseline is plain greedy in the same framework on a cloud CPU; no tuned baseline and no target-hardware timing exist. Later stages with evidence: 7 (store size over 2.4 decades, two model sizes), 8 in the weak sense (the same code re-run on SmolLM2-360M by a separate worker session, M19), 9 (PRIOR_ART.md section 1).
-- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4305, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
+- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4366, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
 - **Edges:** H1 generalises A1; A2 depends_on A1; A6 competes_with A1; D3 shares_structure_with A1; H6 contradicts A1; IMPL-p7 derived_from A1; IMPL-p9 derived_from A1; IMPL-p10 derived_from A1; P-M7 supports A1; R-M15 supports A1; R-M19 supports A1; NR-M15-CPU derived_from A1; ALG-SUFFIXSPEC derived_from A1; CI-TINY-DRAFTER derived_from A1; A1 can_combine_with ALG-2LEVEL; A1 depends_on V-LAPTOP
 
 ### A2 — Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size?
@@ -379,7 +388,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Confidence:** low-medium
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
 - **Selection priors (judgment):** p = 0.2, impact = 5/10, cost = 6 container-hours, information gain = 0.4; allocation class unconventional; after propagation p = 0.2, impact = 5. Basis: judgment of worker c1 from the node's v1 confidence label ('low-medium') and its stated experiment; not a measurement
-- **Edges:** C2 competes_with C3; N9 specialises C2
+- **Edges:** C2 competes_with C3; N9 specialises C2; IMPL-b1 derived_from C2
 
 ### C3 — Can tree-routed feed-forward layers cut MLP cost to log time?
 
@@ -569,7 +578,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M14: `results/exp04c_shortlist_SmolLM2-135M-Instruct_125690275.json` (pretrained models: argmax inside 64 successors 86.6%); M17: `results/exp04g_esc64_prior.json` (5.477 bits/token vs 6.460 for the same core with a full softmax); M18(b): `results/exp04g_w1_esc64_d128L2_60M.json` (5.334 at 60 M tokens); M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json` (identical positions: 5.474 vs mixtures 5.442 / 5.387); M18(c): `results/exp04g_w2_esc64_d256L2.json` (d=256: 5.384); M18(d): `results/w4_index_scaling.json` (-0.444 bit per decade of index)
 - **Confidence:** high that it fails for pretrained models; medium that the trained-in form scales
 - **Status:** partially_supported; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 have evidence for the trained-in two-level form on tiny cores: quality against the same core with a full softmax, against the count tier and against a plain mixture on identical positions (M17, M18 b). Stage 6 is not clean: many variants were compared on the test split (M20.9) and the WikiText test set shares verbatim passages with train (M20.5). Evidence also exists for stage 7 (index size, core size, training tokens: M18 b-e) and stage 9 (PRIOR_ART.md 10b: Bengio et al. 2000).
-- **Selection priors (judgment):** p = 0.35, impact = 5/10, cost = 14 container-hours, information gain = 0.8; allocation class existing_generalisation; after propagation p = 0.3046, impact = 5.5. Basis: judgment of worker c1: the only same-container exact ratio so far is 1.45x (below 2x); the analytic gap to a 1M-style 8k-vocabulary core is 1.8x (M20.2)
+- **Selection priors (judgment):** p = 0.35, impact = 5/10, cost = 14 container-hours, information gain = 0.8; allocation class existing_generalisation; after propagation p = 0.3083, impact = 5.5. Basis: judgment of worker c1: the only same-container exact ratio so far is 1.45x (below 2x); the analytic gap to a 1M-style 8k-vocabulary core is 1.8x (M20.2)
 - **Edges:** C1 can_combine_with E3; E3 competes_with A5; IMPL-p0 derived_from E3; IMPL-p1 derived_from E3; IMPL-p2 derived_from E3; IMPL-p8 derived_from E3; P-M9 supports E3; R-M14 contradicts E3; R-M17 supports E3; R-M18B supports E3; NR-M18B-MIX contradicts E3; R-M18E supports E3; ALG-2LEVEL derived_from E3; N7 competes_with E3
 
 ### E4 — How often is the final greedy token already decided at an intermediate layer?
@@ -1057,7 +1066,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** N9: `research/IDEAS_ROUND3.md`
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
 - **Selection priors (judgment):** p = 0.15, impact = 5/10, cost = 120 container-hours, information gain = 0.4; allocation class unconventional; after propagation p = 0.15, impact = 6. Basis: IDEAS_ROUND3.md: prior 15% for >= 2x on its stated metric (2% for >= 10x), cost 5 container-days in its ranking table; impact and information gain are judgments of worker c1 from the report's text; the report calls it the least likely of the nine
-- **Edges:** N9 invalidates_assumption_of NR-M18C; N9 specialises C2; N2 competes_with N9
+- **Edges:** N9 invalidates_assumption_of NR-M18C; N9 specialises C2; N2 competes_with N9; IMPL-b1 derived_from N9
 
 ### X-PIPE — Speculative pipelined decoding of one stream on idle cores
 
@@ -1084,7 +1093,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** section 4: `research/NEXT_ACTIONS.md`; A2 'Reopen if': `research/FAILED_APPROACHES.md`; M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (information extraction 3.70, closed QA 3.24 tokens per pass)
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
 - **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 6 container-hours, information gain = 0.5; allocation class existing_generalisation; after propagation p = 0.6, impact = 4. Basis: judgment of worker c1 from the task breakdown of M15
-- **Edges:** A2-REP specialises A2
+- **Edges:** A2-REP specialises A2; IMPL-x1 derived_from A2-REP
 
 
 ## Nodes of type proposition
@@ -1146,7 +1155,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: bits/token stand subject to the WikiText overlap (M20.5); every Level-1 statement is withdrawn; speed ratios await worker a1's one-process timing.
 - **Evidence:** M17: `implementations/escape_lm.py`; M17: `experiments/04g_escape_softmax.py`; M17: `results/exp04g_esc64_prior.json` (5.477 bits/token, top-1 34.2%); M17: `tests/test_tiny_infer.py` (engine reproduces PyTorch)
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — As E3: quality comparisons through stage 5; held-out evaluation not clean (M20.5, M20.9); prior art checked (Bengio et al. 2000: not a new idea).
-- **Edges:** NR-M18C derived_from ALG-2LEVEL; ALG-2LEVEL derived_from E3; ALG-COUNTTAIL specialises ALG-2LEVEL; ALG-CACHEHEAD specialises ALG-2LEVEL; R-M18I derived_from ALG-2LEVEL; N5 depends_on ALG-2LEVEL; X-PIPE depends_on ALG-2LEVEL; N6 can_combine_with ALG-2LEVEL; G4 can_combine_with ALG-2LEVEL; C5 can_combine_with ALG-2LEVEL; F1 can_combine_with ALG-2LEVEL; N1 can_combine_with ALG-2LEVEL; CI-TRUNK-SHORTLIST derived_from ALG-2LEVEL; CI-TINY-DRAFTER derived_from ALG-2LEVEL; A1 can_combine_with ALG-2LEVEL
+- **Edges:** NR-M18C derived_from ALG-2LEVEL; ALG-2LEVEL derived_from E3; ALG-COUNTTAIL specialises ALG-2LEVEL; ALG-CACHEHEAD specialises ALG-2LEVEL; R-M18I derived_from ALG-2LEVEL; N5 depends_on ALG-2LEVEL; X-PIPE depends_on ALG-2LEVEL; N6 can_combine_with ALG-2LEVEL; G4 can_combine_with ALG-2LEVEL; C5 can_combine_with ALG-2LEVEL; F1 can_combine_with ALG-2LEVEL; N1 can_combine_with ALG-2LEVEL; CI-TRUNK-SHORTLIST derived_from ALG-2LEVEL; CI-TINY-DRAFTER derived_from ALG-2LEVEL; A1 can_combine_with ALG-2LEVEL; NR-M22B specialises ALG-2LEVEL; R-M22C supports ALG-2LEVEL
 
 ### ALG-COUNTTAIL — Count-model (Kneser-Ney bigram) tail: no vocabulary-sized product anywhere
 
@@ -1394,8 +1403,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
 - **Summary:** Experiment of worker a1 (branch main-io9rgj-a1); deadline 16:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/a1.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** task brief: `experiments/tasks/a1.md`; `results/worker_a1_notes.md` (finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-a1 derived_from AN1; IMPL-a1 derived_from AN4; R-M18H requires_verification IMPL-a1; R-M17-SPEED requires_verification IMPL-a1; R-M17 requires_verification IMPL-a1; R-M15 requires_verification IMPL-a1; VD-SPEC requires_verification IMPL-a1
 
 ### IMPL-r1 — Worker r1: Prior-art sweep for all round-2 ideas, reading the papers
@@ -1403,8 +1412,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / none (No single path (bounds, methods, cross-path)); bottleneck Q3
 - **Summary:** Experiment of worker r1 (branch main-io9rgj-r1); deadline 12:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/r1.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** task brief: `experiments/tasks/r1.md`; `results/worker_r1_notes.md` (finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** IMPL-r1 derived_from Q3
 
 ### IMPL-r2 — Worker r2: Laptop kit: one command for every pending target-hardware measurement
@@ -1412,8 +1421,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
 - **Summary:** Experiment of worker r2 (branch main-io9rgj-r2); deadline 12:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/r2.md`
-- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Evidence:** task brief: `experiments/tasks/r2.md`; `results/worker_r2_notes.md` (finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC)
+- **Status:** done; **classification:** none; **stage reached:** 0 (none)
 - **Edges:** V-LAPTOP depends_on IMPL-r2
 
 ### IMPL-c1 — Worker c1: Research controller, typed graph, experiment registry, lineage and memory files
@@ -1421,7 +1430,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
 - **Summary:** Experiment of worker c1 (branch main-io9rgj-c1); deadline 10:00 Dec 22 UTC. No result has been merged and checked by the parent session yet.
 - **Assumptions:** (none stated)
-- **Evidence:** task brief: `experiments/tasks/c1.md`
+- **Evidence:** task brief: `experiments/tasks/c1.md`; `results/worker_c1_notes.md` (finished, checked against its result files and merged by the parent 2026-12-22 06:10-06:35 UTC)
 - **Status:** done; **classification:** none; **stage reached:** 0 (none)
 
 ### V-D256-MIX — Like-for-like mixture comparison at d = 256
@@ -1432,9 +1441,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Falsifier:** the head is within 0.03 bit of the same-index mixture at d = 256
 - **Experiment:** experiments/w1_two_level_halves.py plus the 50%-index Kneser-Ney mixture (experiments/w1_count_baseline_50pct.py) for the w2 / w3 pair; the checkpoints are not in git, so both d = 256 models are retrained (about 66 min each)
 - **Evidence:** finding 4: `research/AUDIT_SESSION2.md`; M20.4: `research/MATHEMATICAL_RESULTS.md`
-- **Status:** planned; **classification:** none; **stage reached:** 0 (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
 - **Selection priors (judgment):** p = 0.7, impact = 3/10, cost = 3 container-hours, information gain = 0.5; allocation class replication_falsification; after propagation p = 0.7, impact = 3. Basis: judgment of worker c1 from audit finding 4; cost from the wall-clock of worker_w2_notes.md and worker_w3_notes.md
-- **Edges:** V-D256-MIX derived_from NR-M18B-MIX; NR-M18B-MIX requires_verification V-D256-MIX
+- **Edges:** V-D256-MIX derived_from NR-M18B-MIX; NR-M18B-MIX requires_verification V-D256-MIX; IMPL-v1 derived_from V-D256-MIX
 
 ### V-CACHE-DECODE — Decoding path and timing for the context-cache head
 
@@ -1456,9 +1465,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Falsifier:** a cited 2026 paper does not exist or says something else
 - **Experiment:** fetch the abstract of every [S] / [U] entry of PRIOR_ART.md and mark it [V] or remove it
 - **Evidence:** section 4: `research/NEXT_ACTIONS.md`; References that could not be verified in this pass: `research/PRIOR_ART.md`
-- **Status:** planned; **classification:** none; **stage reached:** 0 (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
 - **Selection priors (judgment):** p = 0.8, impact = 2/10, cost = 3 container-hours, information gain = 0.4; allocation class prior_art_cross_discipline; after propagation p = 0.8, impact = 2. Basis: judgment of worker c1
-- **Edges:** V-PRIOR-2026 derived_from Q3
+- **Edges:** V-PRIOR-2026 derived_from Q3; IMPL-r3 derived_from V-PRIOR-2026
 
 ### V-PRIOR-N — Read the closest prior art for N1-N9
 
@@ -1468,9 +1477,9 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Falsifier:** one of the running ideas is already published in full
 - **Experiment:** read Tandem Transformers, N-vium, TopK Language Models, Lngram v1/v2, COUNT, gated linear networks in full and compare point by point (method of experiments/tasks/r1.md)
 - **Evidence:** Prior-art limits; References: `research/IDEAS_ROUND3.md`; scope of r1: `experiments/tasks/r1.md`
-- **Status:** planned; **classification:** none; **stage reached:** 0 (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
 - **Selection priors (judgment):** p = 0.5, impact = 3/10, cost = 6 container-hours, information gain = 0.6; allocation class prior_art_cross_discipline; after propagation p = 0.5, impact = 3. Basis: judgment of worker c1: the project re-discovered a 26-year-old idea once (PRIOR_ART.md 10b)
-- **Edges:** V-PRIOR-N derived_from Q3; N1 requires_verification V-PRIOR-N; N2 requires_verification V-PRIOR-N; N3 requires_verification V-PRIOR-N; N7 requires_verification V-PRIOR-N
+- **Edges:** V-PRIOR-N derived_from Q3; N1 requires_verification V-PRIOR-N; N2 requires_verification V-PRIOR-N; N3 requires_verification V-PRIOR-N; N7 requires_verification V-PRIOR-N; IMPL-r3 derived_from V-PRIOR-N
 
 ### V-LAPTOP — Run the laptop kit: every pending target-hardware measurement
 
@@ -1496,6 +1505,42 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Selection priors (judgment):** p = 0.5, impact = 3/10, cost = 2 container-hours, information gain = 0.4; allocation class replication_falsification; after propagation p = 0.5, impact = 3. Basis: judgment of worker c1; m = 256 bought only 0.06 bit at the 80% index (M17 variants)
 - **Edges:** V-M128 derived_from NR-M18D
 
+### IMPL-v1 — Worker v1: d=256 mixture comparison, pass-time step, train/eval loss gap
+
+- **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
+- **Summary:** Experiment of worker v1 (branch main-io9rgj-v1, session_0173x55wU5guqYxd7TbTcgzL); deadline 16:00 Dec 22 UTC. Brief: experiments/tasks/v1.md.
+- **Assumptions:** (none stated)
+- **Evidence:** (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Edges:** IMPL-v1 derived_from V-D256-MIX; IMPL-v1 derived_from AN3; IMPL-v1 derived_from AN5
+
+### IMPL-r3 — Worker r3: prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas; citation re-verification
+
+- **Type / path:** implementation / none (No single path (bounds, methods, cross-path))
+- **Summary:** Experiment of worker r3 (branch main-io9rgj-r3, session_0173x55wrckpbBwDL5sggh2e); deadline 15:00 Dec 22 UTC. Brief: experiments/tasks/r3.md.
+- **Assumptions:** (none stated)
+- **Evidence:** (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Edges:** IMPL-r3 derived_from V-PRIOR-N; IMPL-r3 derived_from V-PRIOR-2026
+
+### IMPL-b1 — Worker b1: a core made of table lookups instead of matrix products
+
+- **Type / path:** implementation / B (Representational transformation)
+- **Summary:** Experiment of worker b1 (branch main-io9rgj-b1, session_0173x55yVFwE2iL5VmygkYNg); deadline 23:00 Dec 22 UTC. Brief: experiments/tasks/b1.md. Falsifier fixed in advance: feed-forward-only lookup model at d=256 loses more than 0.02 bits/byte against dense d=256, or its engine is less than 2x faster per token.
+- **Assumptions:** (none stated)
+- **Evidence:** (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Edges:** IMPL-b1 derived_from C2; IMPL-b1 derived_from N9
+
+### IMPL-x1 — Worker x1: lossless speculation on code-edit and rewriting workloads
+
+- **Type / path:** implementation / A (Exact execution)
+- **Summary:** Experiment of worker x1 (branch main-io9rgj-x1, session_0173x55zCWu1YJiSPxYptjXE); deadline 18:00 Dec 22 UTC. Brief: experiments/tasks/x1.md. Falsifier: tokens per pass <= 2.5 on such a workload.
+- **Assumptions:** (none stated)
+- **Evidence:** (none)
+- **Status:** running; **classification:** none; **stage reached:** 0 (none)
+- **Edges:** IMPL-x1 derived_from A2-REP
+
 
 ## Nodes of type result
 
@@ -1517,7 +1562,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20.7: 7 of 300 test prompts are token-identical to a store prompt with the identical answer; estimate 2.06 -> about 2.01 [ESTIMATE until worker a1's rerun]. M20.10: human-answer accepted length is 0.233.
 - **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json`; M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json`
 - **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype)
-- **Edges:** R-M15 supports A1; R-M19 supports R-M15; R-M15 supports A2; VD-SPEC derived_from R-M15; CE-M20-DOLLY invalidates_assumption_of R-M15; R-M15 requires_verification IMPL-a1
+- **Edges:** R-M15 supports A1; R-M19 supports R-M15; R-M15 supports A2; VD-SPEC derived_from R-M15; CE-M20-DOLLY invalidates_assumption_of R-M15; R-M15 requires_verification IMPL-a1; R-M22D supports R-M15
 
 ### R-M16 — M16: hashed n-gram memory helps a tiny core, and the count tier absorbs the gain
 
@@ -1547,7 +1592,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: stands subject to item 5 (6.4% of test tokens lie in spans of >= 32 tokens that occur verbatim in train; numbers outside those spans are owed by worker a1). M20.8: on the same index the count model alone scores 5.61 at lookup speed, so the network buys 0.13 bit. M20.10: the index is 1.49 GB, not 1.8. The baseline saw 15% of one epoch; one seed for the baseline.
 - **Evidence:** M17: `results/exp04g_esc64_prior.json`; M17: `results/exp04g_count_baseline.json`; M16: `results/exp04e_d128L2_dense.json` (full-softmax baseline 6.460); M18(a): `results/exp04g_w4_idx_0p8_seed1.json` (seed 1: 5.482)
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** R-M17 supports E3; R-M17-SPEED derived_from R-M17; R-M18A supports R-M17; CE-M20-OVERLAP invalidates_assumption_of R-M17; R-M17 requires_verification IMPL-a1
+- **Edges:** R-M17 supports E3; R-M17-SPEED derived_from R-M17; R-M18A supports R-M17; CE-M20-OVERLAP invalidates_assumption_of R-M17; R-M17 requires_verification IMPL-a1; R-M22A supports R-M17
 
 ### R-M17-SPEED — M17 timing ratios of the two-level head (1.38x exact, 3.07x head-only)
 
@@ -1596,7 +1641,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20.6: the learned escape is worth 0.30 bit, not 0.51 (corrected in M18 f; DISCOVERIES.md D13 still says 0.51); the fixed-mass arm takes the list's mass from a bigram while the list comes from 3-token contexts, so it is mis-specified as a test of Bengio's form (worker a1 item 5). One seed.
 - **Evidence:** M18(f): `results/exp04j_tail_bi64.json`; M18(f): `results/exp04j_tail_bi256.json`; M18(f): `results/exp04j_tail_uni64.json`; M18(f): `results/exp04j_tail_bi64_fixedmass.json`; M18(f): `results/exp05d_same_session.json`; M18(f): `results/worker_w9_notes.md`
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** R-M18F supports ALG-COUNTTAIL
+- **Edges:** R-M18F supports ALG-COUNTTAIL; NR-M22B contradicts R-M18F
 
 ### R-M18G — M18(g): context cache in the head
 
@@ -1626,7 +1671,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20.1-2: WITHDRAWN / UNVERIFIED. 602 of the 1,891 evaluation stories (31.8%) occur verbatim in the train file (502 inside the indexed 200 M tokens); the reviewer's proxy puts the effect at 0.06-0.11 bits/byte, as large as the margin claimed (0.048). The whole 7.3x is the published model's 50,257 x 64 output product; against a 1M-style core with an 8,192-token output the analytic gap is 1.8x at unknown quality. Every TinyStories number of M18(i), D16 and the w7 files is superseded pending workers p0 and p4.
 - **Evidence:** M18(i): `results/exp06_summary.json`; M18(i): `results/worker_w7_notes.md`; M20.1: `results/exp06a0_tinystories_dedup.json` (320,241 of 2,119,489 train stories repeat an earlier one; 6,601 of 21,990 validation stories occur in train)
 - **Status:** withdrawn; **classification:** none; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** R-M18I derived_from ALG-2LEVEL; CE-M20-CONTAM invalidates_assumption_of R-M18I; CE-M20-VOCAB invalidates_assumption_of R-M18I; R-M18I requires_verification IMPL-p0; R-M18I requires_verification IMPL-p4; R-M18I requires_verification IMPL-q9; Q2 derived_from R-M18I
+- **Edges:** R-M18I derived_from ALG-2LEVEL; CE-M20-CONTAM invalidates_assumption_of R-M18I; CE-M20-VOCAB invalidates_assumption_of R-M18I; R-M18I requires_verification IMPL-p0; R-M18I requires_verification IMPL-p4; R-M18I requires_verification IMPL-q9; Q2 derived_from R-M18I; R-M22E contradicts R-M18I
 
 ### R-M19 — M19: lossless speculation replicated on SmolLM2-360M
 
@@ -1637,6 +1682,42 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json`; M19: `results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json`; M19: `results/worker_w5_notes.md`
 - **Status:** stands_with_correction; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — Stages 1-4 in order (as A1). Stage 8 evidence in the weak sense: the same code on a second model by a separate worker session, not an independent re-implementation.
 - **Edges:** R-M19 supports A1; R-M19 supports R-M15; VD-SPEC derived_from R-M19
+
+### R-M22A — M22(a): two-level head against full softmax, count tiers and mixtures on identical clean WikiText tokens
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** d=128 L=2, 2e7 tokens, index 80% / gradient 20%: two-level 5.618 bits/token on the 301,006 clean test tokens; same-core full softmax 6.538; count tiers 5.880 / 5.813; plain mixtures 5.587 / 5.531. Margin +0.920 over the full softmax, -0.031 and -0.087 against the mixtures (paired block bootstrap intervals exclude zero). No M17/M18 conclusion changes sign on clean tokens.
+- **Assumptions:** (none stated)
+- **Evidence:** M22a: `results/a1_clean_tokens.json` (worker a1 item 2; per-position log-probabilities in results/a1_clean_tokens_lp.npz)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** R-M22A supports R-M17; R-M22A supports NR-M18B-MIX; R-M22A derived_from CE-M20-OVERLAP
+
+### R-M22C — M22(c): like-for-like timing of the two-level head, one process, one verified thread
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** 15 interleaved rounds, same core and vocabulary on both sides: two-level exact / full softmax = 1.28 (free-running) and 1.43 (teacher-forced, identical text) with the reference engine, 1.40 / 1.45 with the faster engine; head-only (approximate) 2.6-2.9x. Two-level exact 6,810-7,127 tok/s median (best 8,650), cloud CPU. Below Level 1.
+- **Assumptions:** (none stated)
+- **Evidence:** M22c: `results/a1_timing_one_session.json` (worker a1 item 3; replaces R-M17-SPEED and the 10,500 tok/s figure)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
+- **Edges:** R-M22C derived_from CE-M20-TIMING; R-M22C supports ALG-2LEVEL
+
+### R-M22D — M22(d): lossless speculation with duplicate prompts removed: 2.00 (135M) and 1.87 (360M) tokens per weight pass
+
+- **Type / path:** result / A (Exact execution)
+- **Summary:** Removing the 7 (6) test prompts that have a token-identical prompt in the store: own answers + context 2.001 [1.93, 2.09] for SmolLM2-135M and 1.867 [1.78, 1.98] for -360M at draft length 16. Unverified emission at order >= 16 and unanimous drops to 2.0% of tokens at 93.0% precision.
+- **Assumptions:** (none stated)
+- **Evidence:** M22d: `results/exp03b_replay_SmolLM2-135M-Instruct_dedup.json` (worker a1 item 4)
+- **Status:** stands; **classification:** reproduced discovery; **stage reached:** 8 (Independent reproduction)
+- **Edges:** R-M22D supports R-M15; R-M22D derived_from CE-M20-DOLLY
+
+### R-M22E — M22(e): on de-duplicated TinyStories the tiny two-level model is level with the published 1M model
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** Clean evaluation set (1,888 stories): ours (d=128, 2 layers, 0.85 GB index, 20M tokens) 0.761 / 0.783 bits/byte (all / strict); published 1M 0.773 / 0.789; 3M 0.617; 8M 0.516; 28M 0.459; count tiers 0.919 / 0.886. Equal core cost (0.39 M multiply-adds per token); the 7.2x multiply-add difference is the published model's 50k output layer. Contamination was worth 0.035 bits/byte to our model on the old set (0.113 on the copied stories).
+- **Assumptions:** (none stated)
+- **Evidence:** M22e: `results/exp06_summary_clean.json` (worker p0, interim (seed 1, 40M tokens, same-core full softmax and timings pending))
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** R-M22E derived_from CE-M20-CONTAM; R-M22E contradicts R-M18I
 
 
 ## Nodes of type counterexample
@@ -1667,7 +1748,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** M20.1: `results/exp06a0_tinystories_dedup.json`; finding 1: `research/AUDIT_SESSION2.md`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
-- **Edges:** CE-M20-CONTAM invalidates_assumption_of R-M18I; CE-M20-CONTAM contradicts AN5
+- **Edges:** CE-M20-CONTAM invalidates_assumption_of R-M18I; CE-M20-CONTAM contradicts AN5; R-M22E derived_from CE-M20-CONTAM
 
 ### CE-M20-VOCAB — Audit finding 2: the TinyStories speed factor was the published model's vocabulary
 
@@ -1685,7 +1766,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** finding 3: `research/AUDIT_SESSION2.md`; `results/exp05d_same_session.json` (round-to-round spread inside one session)
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
-- **Edges:** CE-M20-TIMING invalidates_assumption_of R-M17-SPEED; CE-M20-TIMING invalidates_assumption_of R-M16-SPEED; AN4 shares_structure_with CE-M20-TIMING
+- **Edges:** CE-M20-TIMING invalidates_assumption_of R-M17-SPEED; CE-M20-TIMING invalidates_assumption_of R-M16-SPEED; AN4 shares_structure_with CE-M20-TIMING; R-M22C derived_from CE-M20-TIMING
 
 ### CE-M20-OVERLAP — Audit finding 5: WikiText-103 test shares long verbatim passages with train
 
@@ -1694,7 +1775,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** finding 5: `research/AUDIT_SESSION2.md`; M20.5: `research/MATHEMATICAL_RESULTS.md`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment) — Measured by the reviewer's scratch scripts, which are not in the repository; worker a1 re-measures it with implementations/overlap_mask.py.
-- **Edges:** CE-M20-OVERLAP invalidates_assumption_of R-M17; CE-M20-OVERLAP supports AN1
+- **Edges:** CE-M20-OVERLAP invalidates_assumption_of R-M17; CE-M20-OVERLAP supports AN1; R-M22A derived_from CE-M20-OVERLAP
 
 ### CE-M20-DOLLY — Audit finding 7: Dolly test and store prompts are not disjoint in content
 
@@ -1703,7 +1784,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** finding 7: `research/AUDIT_SESSION2.md`; M20.7: `research/MATHEMATICAL_RESULTS.md`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
-- **Edges:** CE-M20-DOLLY invalidates_assumption_of R-M15
+- **Edges:** CE-M20-DOLLY invalidates_assumption_of R-M15; R-M22D derived_from CE-M20-DOLLY
 
 
 ## Nodes of type negative_result
@@ -1755,7 +1836,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20.4: confirmed; at d = 256 the like-for-like comparison was not made and the available numbers suggest the head loses by more than 0.1 bit.
 - **Evidence:** M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json`; M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json`; M18(b): `results/w1_count_baseline_50pct.json`; M18(b): `results/w1_count_baseline_80pct.json`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** NR-M18B-MIX contradicts E3; AN1 derived_from NR-M18B-MIX; V-D256-MIX derived_from NR-M18B-MIX; NR-M18B-MIX requires_verification V-D256-MIX
+- **Edges:** NR-M18B-MIX contradicts E3; AN1 derived_from NR-M18B-MIX; V-D256-MIX derived_from NR-M18B-MIX; NR-M18B-MIX requires_verification V-D256-MIX; R-M22A supports NR-M18B-MIX
 
 ### NR-M18C — M18(c): the short list's speed advantage shrinks as the core grows
 
@@ -1776,6 +1857,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M18(d): `results/w4_index_scaling.json`; M18(d): `results/w4_count_baselines.json`; M18(d): `results/worker_w4_notes.md`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: six index sizes over 1.5 decades.
 - **Edges:** NR-M18D contradicts G1; NR-M18D supports BN2; N3 invalidates_assumption_of NR-M18D; V-M128 derived_from NR-M18D
+
+### NR-M22B — M22(b): the learned escape is worth 0.015 bit over Bengio's fixed list mass
+
+- **Type / path:** negative_result / C (New architecture)
+- **Summary:** With the list mass taken from the order-4 count model that supplies the list, fixed mass scores 5.707 / 5.605 (bigram / order-4 tail) against 5.692 / 5.589 with the learned escape: 0.015 [0.011, 0.019] bit. The earlier 0.30 (and 0.51) came from a mis-specified arm. What the project's variant adds to the 2000 design is the neural tail (0.11 bit over an order-4 count tail).
+- **Assumptions:** (none stated)
+- **Evidence:** M22b: `results/worker_a1_notes.md` (worker a1 item 5 (a1_fixed_mass_kn4.py))
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
+- **Edges:** NR-M22B contradicts R-M18F; NR-M22B specialises ALG-2LEVEL
 
 
 ## Nodes of type verified_discovery
@@ -1801,8 +1891,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Observed:** Two-level model at 60 M tokens: 5.194 / 5.474 bits/token on the first / second half (50% index), 5.088 / 5.429 (80% index): 0.28 and 0.34 bit. Count tier: 5.749 on the second half against 5.527 overall; the audit puts the index's half-to-half difference at 0.44 bit and the network's at 0.12.
 - **Leading explanation:** Verbatim train/test overlap: 8.7% of first-half test tokens lie in spans of >= 32 tokens that occur verbatim in train, against 4.0% in the second half (M20.5). M20 says this explains part of the anomaly, not all of it.
 - **Experiment that would settle it:** Worker a1, item 2: bits/token per half for each model on the tokens OUTSIDE the n = 32 overlap spans (implementations/overlap_mask.py). If the half-to-half gap of index-based models falls to the network's 0.12, overlap is the whole explanation.
-- **Evidence:** M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json` (two-level: 5.194 first half / 5.474 second half); M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json` (5.088 / 5.429); M16: `results/exp04e_d128L2_dense.json` (Kneser-Ney 5.749 on the second half against 5.527 on the whole set); M17 correction, M20.5: `research/MATHEMATICAL_RESULTS.md`; findings 4-5: `research/AUDIT_SESSION2.md`
-- **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
+- **Evidence:** M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M.json` (two-level: 5.194 first half / 5.474 second half); M18(b): `results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json` (5.088 / 5.429); M16: `results/exp04e_d128L2_dense.json` (Kneser-Ney 5.749 on the second half against 5.527 on the whole set); M17 correction, M20.5: `research/MATHEMATICAL_RESULTS.md`; findings 4-5: `research/AUDIT_SESSION2.md`; M22a: `results/worker_a1_notes.md` (a quarter to a third of the half-to-half gap of the index-based models is the verbatim overlap (0.35 -> 0.26 bit on clean tokens); the rest is the text)
+- **Status:** partially_supported; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Selection priors (judgment):** p = 0.6, impact = 3/10, cost = 4 container-hours, information gain = 0.6; allocation class replication_falsification; after propagation p = 0.69, impact = 3. Basis: judgment of worker c1; M20.5 says overlap explains part of it
 - **Edges:** IMPL-a1 derived_from AN1; CE-M20-OVERLAP supports AN1; AN1 derived_from NR-M18B-MIX
 
@@ -1830,7 +1920,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** 'Suspicious' item 1: `results/worker_w5_notes.md` (360M: 68 -> 99 ms; 135M: 46 -> 62 ms); M19: `results/exp03c_loop_SmolLM2-360M-Instruct_k4.json`; M19: `results/exp03c_loop_SmolLM2-360M-Instruct_k16.json`; M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json` (alpha_by_k)
 - **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Selection priors (judgment):** p = 0.5, impact = 2/10, cost = 2 container-hours, information gain = 0.4; allocation class replication_falsification; after propagation p = 0.5, impact = 2. Basis: judgment of worker c1; the source gives no explanation
-- **Edges:** AN3 derived_from NR-M15-CPU
+- **Edges:** AN3 derived_from NR-M15-CPU; IMPL-v1 derived_from AN3
 
 ### AN4 — Timing drift of 18-26% inside 'idle' sessions
 
@@ -1840,8 +1930,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Observed:** w1: the same always-tail arithmetic at 3,605 and 4,271 tok/s 100 minutes apart (18%). exp05d_same_session: 7 interleaved rounds of one configuration between 3.79 and 4.77 s (26%). w7: always-tail 2,246 -> 3,003 tok/s between runs. w5: plain greedy 18.30 vs 17.33 tok/s (5.6%).
 - **Leading explanation:** Shared cloud hosts: other tenants and frequency changes on the 4-vCPU containers (RESUME.md: 'containers differ by +-20%'); in some runs the project's own jobs (a training job on the other cores; the audit's scans overlapped the 05e re-run).
 - **Experiment that would settle it:** Worker a1, item 3: one process, >= 9 interleaved rounds, best AND median, thread count verified from inside the process. On the laptop (worker r2's kit) the same protocol gives the drift of the target machine. Record the round-by-round times, not only the best.
-- **Evidence:** 'Suspicious / caveat': `results/worker_w1_notes.md` (always-tail 3,605 vs 4,271 tok/s 100 minutes apart: 18%); audit finding 3: `results/exp05d_same_session.json` (rounds within one session vary by 26%); caveat 8: `results/worker_w7_notes.md` (repeats differ by ~10% (exact) and ~25% (head-only)); finding 3: `research/AUDIT_SESSION2.md`
-- **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
+- **Evidence:** 'Suspicious / caveat': `results/worker_w1_notes.md` (always-tail 3,605 vs 4,271 tok/s 100 minutes apart: 18%); audit finding 3: `results/exp05d_same_session.json` (rounds within one session vary by 26%); caveat 8: `results/worker_w7_notes.md` (repeats differ by ~10% (exact) and ~25% (head-only)); finding 3: `research/AUDIT_SESSION2.md`; M22c: `results/a1_timing_one_session.json` (one-thread, affinity-pinned, interleaved protocol: per-round ratios still vary by +-15-25%, medians are stable; timings are compared only within one process)
+- **Status:** partially_supported; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Selection priors (judgment):** p = 0.7, impact = 3/10, cost = 3 container-hours, information gain = 0.5; allocation class replication_falsification; after propagation p = 0.77, impact = 3. Basis: judgment of worker c1 from the within-run ratios of worker_w1_notes.md (1.78-1.81x)
 - **Edges:** IMPL-a1 derived_from AN4; AN4 shares_structure_with CE-M20-TIMING
 
@@ -1856,7 +1946,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** 'Failures and things that looked suspicious': `results/worker_w7_notes.md` (3.28 bits/token running training loss vs 3.10 on the evaluation set (d = 128, 20 M tokens)); Reading: `results/worker_w1_notes.md` (WikiText: 5.41 train / 5.23 valid (run B), 5.31 / 5.19 (run E)); item 10: `results/worker_w9_notes.md` (at step 0 training loss is ~0.2 bit above held-out in every run); M18(i): `results/exp06_ts_esc64_prior.json`
 - **Status:** open; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
 - **Selection priors (judgment):** p = 0.7, impact = 2/10, cost = 2 container-hours, information gain = 0.4; allocation class replication_falsification; after propagation p = 0.42, impact = 2. Basis: judgment of worker c1 from the step-0 gap reported in worker_w9_notes.md
-- **Edges:** CE-M20-CONTAM contradicts AN5
+- **Edges:** CE-M20-CONTAM contradicts AN5; IMPL-v1 derived_from AN5
 
 ### AN6 — Four layers no better than one at 20 M training tokens
 
