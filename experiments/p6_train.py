@@ -4,7 +4,7 @@ published model's stored top-k next-token distributions (experiments/p6_teacher.
 
   python experiments/p6_train.py NAME [w=0 d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=2e7 teacher=28M k=64
                                  T=128 seed=0 lr=3e-3 bs=64 threads=2 chunk=2048 n_use=0 eval_only=0 machine=...]
-     kd=head: the cheap distillation term distill_lm.head_only_terms (no full-vocabulary product per position)
+     kd=head | headesc: the cheap distillation terms of distill_lm.head_only_terms (no full-vocabulary product per position)
      n_use > 0: sample windows only from the first n_use positions of the gradient slice (and require the teacher only there)
      index    = successor index over train[:n_index] of the gpt2c stream (cached, memory-mapped)
      gradient = windows sampled from the whole stories inside train[n_index : n_index+n_grad]  (disjoint, M17)

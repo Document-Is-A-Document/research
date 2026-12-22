@@ -101,22 +101,27 @@ def _dense_chunk(model, h, cand, feat, lev, ids, t_p, t_rem, w, N, backward):
     return float(part.detach()), float(ce.detach()), float(kl.detach()), dh
 
 
-def head_only_terms(model, h, cand, feat, lev, y, t_ids, t_p, t_rem):
+def head_only_terms(model, h, cand, feat, lev, y, t_ids, t_p, t_rem, esc_cell=False):
     """Cheap variant (mode "head"): the teacher's top-k tokens that are in the candidate list are matched one by
     one, everything else (its other top-k tokens and its remainder) in aggregate:
         KL_head = sum_{i in K and S(c)} p_i (log p_i - log q(v_i)) + r' (log r' - log(1 - sum_{i in K and S(c)} q(v_i)))
         r' = 1 - sum_{i in K and S(c)} p_i
     Still a KL between coarsened distributions (coarser than kd_terms), but it never needs the tail normaliser:
     only the true token's own probability does, at the positions where it is outside the list (as for w = 0).
-    Returns (CE per position, KL_head per position)."""
+    esc_cell=True (mode "headesc"): the aggregate cell is the student's ESCAPE mass (= its whole tail) instead of
+    "everything else": cells {each token of K and S(c)}, {tail} with teacher mass r', and {candidates outside K}
+    with teacher mass taken as 0 (they are below the teacher's k-th probability):
+        KL_headesc = sum_{i in K and S(c)} p_i (log p_i - log q(v_i)) + r' (log r' - log q(ESC))
+    This tells the escape unit how much mass the teacher puts outside the list, which mode "head" leaves open.
+    Returns (CE per position, KL per position)."""
     lq_y, head = logq(model, h, cand, feat, lev, y[:, None], dense=False)
     match = t_ids[:, :, None] == cand[:, None, :]
     in_head = match.any(-1)
     lq = head.gather(1, match.to(torch.uint8).argmax(-1))
     p = t_p * in_head
     rem = (1.0 - p.sum(1)).clamp_min(0.0)
-    q_rem = (1.0 - (lq.exp() * in_head).sum(1)).clamp_min(1e-6)
-    kl = (torch.xlogy(p, p) - p * lq).sum(1) + torch.xlogy(rem, rem) - rem * q_rem.log()
+    log_q_rem = head[:, model.m] if esc_cell else (1.0 - (lq.exp() * in_head).sum(1)).clamp_min(1e-6).log()
+    kl = (torch.xlogy(p, p) - p * lq).sum(1) + torch.xlogy(rem, rem) - rem * log_q_rem
     return -lq_y[:, 0], kl
 
 
@@ -138,12 +143,12 @@ def loss_backward(model, x, y, w=0.0, t_ids=None, t_p=None, t_rem=None, chunk=20
     if kd:
         t_ids, t_p, t_rem = t_ids.reshape(N, -1), t_p.reshape(N, -1), t_rem.reshape(N)
     tot = ce_sum = kl_sum = 0.0
-    if kd and mode == "head":
+    if kd and mode in ("head", "headesc"):
         hd.requires_grad_(backward)
         with torch.set_grad_enabled(backward):
             for i in range(0, N, chunk):
                 s = slice(i, i + chunk)
-                ce, kl = head_only_terms(model, hd[s], cand[s], feat[s], lev[s], yf[s], t_ids[s], t_p[s], t_rem[s])
+                ce, kl = head_only_terms(model, hd[s], cand[s], feat[s], lev[s], yf[s], t_ids[s], t_p[s], t_rem[s], mode == "headesc")
                 part = ((1 - w) * ce.sum() + w * kl.sum()) / N
                 if backward:
                     part.backward()

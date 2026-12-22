@@ -120,6 +120,29 @@ def test_head_only_distillation_equals_brute_force():
     assert 0 < kl2 <= full + 1e-5                                # a coarser partition can only lower the KL
 
 
+def test_head_escape_cell_distillation_equals_brute_force():
+    model, x, y, rng = make(7)
+    P, ids, p, rem = teacher(rng, x.numel(), 9)
+    w = 0.6
+    h, cand, feat, lev = flat(model, x)
+    allv = torch.arange(V)[None].expand(x.numel(), V)
+    q = dl.logq(model, h, cand, feat, lev, allv, dense=True)[0].double().exp()
+    in_head = (ids[:, :, None] == cand[:, None, :]).any(-1)
+    pk, qk = p.double() * in_head, q.gather(1, ids)
+    q_tail = 1 - q.gather(1, cand).sum(1)                        # the student's mass outside its candidate list = q(ESC)
+    kl = (torch.xlogy(pk, pk) - pk * torch.where(in_head, qk, torch.ones_like(qk)).log()).sum(1) \
+        + torch.xlogy(1 - pk.sum(1), 1 - pk.sum(1)) - (1 - pk.sum(1)) * q_tail.log()
+    ce = -q.gather(1, y.reshape(-1, 1))[:, 0].log()
+    ref_loss = ((1 - w) * ce + w * kl).mean()
+    ref_loss.backward()
+    ref = {n: p_.grad.clone() for n, p_ in model.named_parameters()}
+    model.zero_grad()
+    loss, ce2, kl2 = dl.loss_backward(model, x, y, w, ids.view(3, T, -1), p.view(3, T, -1), rem.view(3, T), chunk=10, mode="headesc")
+    assert abs(loss - float(ref_loss.detach())) < 2e-4 and abs(kl2 - float(kl.mean().detach())) < 2e-4
+    for n, p_ in model.named_parameters():
+        assert torch.allclose(p_.grad, ref[n], atol=1e-4, rtol=2e-3), n
+
+
 def test_kl_is_zero_when_teacher_equals_student():
     model, x, y, _ = make(3)
     with torch.no_grad():
