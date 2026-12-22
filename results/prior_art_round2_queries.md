@@ -209,7 +209,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 5 citation-graph walks, 57 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 5 citation-graph walks, 58 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -406,7 +406,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 7. Near-free tiny neural draft model for lossless speculative decoding
 
-38 searches (Semantic Scholar 3, arXiv 30, web 4, patents 1), 5 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 2 failed requests.
+40 searches (Semantic Scholar 3, arXiv 32, web 4, patents 1), 5 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 2 failed requests.
 
 - arXiv search: `speculative decoding n-gram draft` (29)
 - Semantic Scholar search: `n-gram and neural hybrid draft model speculative decoding` (5)
@@ -451,10 +451,12 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2411.03786` (20)
 - citations of: `ARXIV:2411.03786` (20)
 - citations of: `ARXIV:2611.16714` (2)
+- arXiv search: `IGTree OR TiMBL OR Olifant speculative decoding draft (recent first)` (25)
+- arXiv search: `van den Bosch memory-based next-token CPU (recent first)` (1)
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 2 citation-graph walks, 52 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 2 citation-graph walks, 55 abstract pages, 13 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
@@ -513,7 +515,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 9. Exact output-layer acceleration with certificates
 
-57 searches (Semantic Scholar 0, arXiv 47, web 8, patents 2), 3 citation-graph walks, 44 abstract pages, 7 other page or PDF fetches; 6 failed requests.
+57 searches (Semantic Scholar 0, arXiv 47, web 8, patents 2), 4 citation-graph walks, 44 abstract pages, 7 other page or PDF fetches; 6 failed requests.
 
 - arXiv search: `"maximum inner product search" exact pruning` (1)
 - arXiv search: `softmax "top-k" exact certificate vocabulary` (1)
@@ -575,6 +577,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `"exact sampling" head bounds "Gumbel-max" partial vocabulary` (0)
 - arXiv search: `certified sampling "LM head" quantized exact tokens` (0)
 - arXiv search: `"lm_head" OR "LM head" int8 exact argmax certificate` (0)
+- citations of: `ARXIV:1806.04189` (33)
 
 ## Idea x. Cross-field check: lossless text compression (section 10), and the worker's own second-opinion searches
 
