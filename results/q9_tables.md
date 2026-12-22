@@ -583,6 +583,46 @@ Two-level sampler, Ours, two-level, head-only sampler, T=0.7: 98.7% of the sampl
 | Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 1.0 | +0.240 [+0.212, +0.270] | +0.250 [+0.205, +0.293] | +0.223 [+0.187, +0.259] | +0.256 [+0.215, +0.298] |
 | Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 0.7 | +0.242 [+0.218, +0.264] | +0.251 [+0.217, +0.288] | +0.195 [+0.167, +0.225] | +0.290 [+0.256, +0.324] |
 
+### Table 8e (clean). Appendix, truncated samplers: blind grades by fresh model instances only (same rubric and procedure; separate batches from the audit proper), 45 prompts
+
+| Source | grammar | prompt consistency | plot coherence | overall | empty continuations |
+|---|---|---|---|---|---|
+| Ours, two-level, head-only sampler, T=1.0 | 3.42 [3.20, 3.64] | 3.84 [3.49, 4.18] | 2.09 [2.00, 2.20] | 3.12 [2.97, 3.27] | 0 |
+| TinyStories-1M, top-64, T=1.0 | 3.31 [3.09, 3.53] | 4.07 [3.78, 4.33] | 2.16 [2.04, 2.29] | 3.18 [3.04, 3.31] | 0 |
+| TinyStories-3M, top-64, T=1.0 | 3.84 [3.60, 4.09] | 4.47 [4.22, 4.69] | 2.84 [2.67, 3.04] | 3.72 [3.57, 3.86] | 0 |
+| Ours, two-level, head-only sampler, T=0.7 | 4.36 [4.16, 4.56] | 4.11 [3.80, 4.40] | 2.60 [2.44, 2.76] | 3.69 [3.53, 3.84] | 0 |
+| TinyStories-1M, top-64, T=0.7 | 4.44 [4.24, 4.62] | 4.47 [4.24, 4.69] | 2.64 [2.49, 2.80] | 3.85 [3.73, 3.97] | 0 |
+| TinyStories-3M, top-64, T=0.7 | 4.42 [4.24, 4.58] | 4.64 [4.40, 4.84] | 3.31 [3.16, 3.49] | 4.13 [4.01, 4.24] | 0 |
+
+| Head-only two-level sampler vs | T | wins / ties / losses | win rate [95%] | sign test p | mean difference [95%] |
+|---|---|---|---|---|---|
+| TinyStories-1M, top-64 | 1.0 | 13 / 11 / 21 | 0.41 [0.29, 0.53] | 0.229 | -0.06 [-0.22, +0.10] |
+| TinyStories-1M, top-64 | 0.7 | 9 / 15 / 21 | 0.37 [0.26, 0.48] | 0.043 | -0.16 [-0.30, -0.02] |
+| TinyStories-1M, top-64 | both | 22 / 26 / 42 | 0.39 [0.29, 0.48] | 0.017 | -0.11 [-0.23, +0.01] |
+| TinyStories-3M, top-64 | 1.0 | 3 / 6 / 36 | 0.13 [0.06, 0.22] | 0.000 | -0.60 [-0.78, -0.44] |
+| TinyStories-3M, top-64 | 0.7 | 7 / 6 / 32 | 0.22 [0.12, 0.33] | 0.000 | -0.44 [-0.60, -0.28] |
+| TinyStories-3M, top-64 | both | 10 / 12 / 68 | 0.18 [0.11, 0.24] | 0.000 | -0.52 [-0.66, -0.39] |
+
+### Table 8e (memorised). Appendix, truncated samplers: blind grades by fresh model instances only (same rubric and procedure; separate batches from the audit proper), 15 prompts
+
+| Source | grammar | prompt consistency | plot coherence | overall | empty continuations |
+|---|---|---|---|---|---|
+| Ours, two-level, head-only sampler, T=1.0 | 3.33 [3.00, 3.60] | 4.07 [3.73, 4.40] | 2.00 [2.00, 2.00] | 3.13 [3.02, 3.24] | 0 |
+| TinyStories-1M, top-64, T=1.0 | 3.21 [2.93, 3.50] | 3.53 [2.93, 4.13] | 2.00 [1.80, 2.20] | 2.87 [2.53, 3.13] | 1 |
+| TinyStories-3M, top-64, T=1.0 | 4.20 [3.80, 4.60] | 4.40 [4.07, 4.67] | 3.00 [2.73, 3.27] | 3.87 [3.62, 4.09] | 0 |
+| Ours, two-level, head-only sampler, T=0.7 | 4.27 [3.93, 4.60] | 4.07 [3.60, 4.53] | 2.47 [2.20, 2.73] | 3.60 [3.36, 3.84] | 0 |
+| TinyStories-1M, top-64, T=0.7 | 4.47 [4.07, 4.80] | 4.33 [3.93, 4.73] | 2.73 [2.47, 2.93] | 3.84 [3.62, 4.07] | 0 |
+| TinyStories-3M, top-64, T=0.7 | 4.53 [4.27, 4.80] | 4.40 [3.87, 4.80] | 3.40 [3.13, 3.67] | 4.11 [3.91, 4.31] | 0 |
+
+| Head-only two-level sampler vs | T | wins / ties / losses | win rate [95%] | sign test p | mean difference [95%] |
+|---|---|---|---|---|---|
+| TinyStories-1M, top-64 | 1.0 | 8 / 2 / 5 | 0.60 [0.37, 0.83] | 0.581 | +0.27 [-0.00, +0.56] |
+| TinyStories-1M, top-64 | 0.7 | 2 / 6 / 7 | 0.33 [0.17, 0.50] | 0.180 | -0.24 [-0.56, +0.04] |
+| TinyStories-1M, top-64 | both | 10 / 8 / 12 | 0.47 [0.30, 0.63] | 0.832 | +0.01 [-0.21, +0.24] |
+| TinyStories-3M, top-64 | 1.0 | 1 / 2 / 12 | 0.13 [0.00, 0.30] | 0.003 | -0.73 [-1.00, -0.44] |
+| TinyStories-3M, top-64 | 0.7 | 0 / 3 / 12 | 0.10 [0.00, 0.20] | 0.000 | -0.51 [-0.73, -0.29] |
+| TinyStories-3M, top-64 | both | 1 / 5 / 24 | 0.12 [0.03, 0.22] | 0.000 | -0.62 [-0.78, -0.47] |
+
 ### Table 9 (clean). Where the samples lose plausibility: bits per GPT-2 token under TinyStories-28M by position in the continuation (147 prompts)
 
 Last three columns: the 20 tokens before and after the text position at which our models' 128-token window drops the prompt (about 114 new tokens; our models: where it happened; the other sources: the same text position, as control), samples long enough only.

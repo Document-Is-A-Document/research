@@ -7,6 +7,8 @@ text are copied from those tables.
 ## The answer
 
 **Is the two-level model at least as good as TinyStories-1M in what it generates, or only in bits/byte? Only in bits/byte.**
+That is for samples from each model's exact distribution, which is what the task specifies. With both models truncated to 64
+candidates the gap shrinks: within noise at T = 1.0, a small deficit at T = 0.7 (point 8).
 
 On data that is not in the train file (clean evaluation stories, prompts from clean stories):
 
@@ -59,7 +61,11 @@ On data that is not in the train file (clean evaluation stories, prompts from cl
    [-0.066, -0.005] bits/byte) and slightly less at T = 0.7 (+0.023 [+0.003, +0.044], again from the second half of the
    continuation: +0.057 [+0.025, +0.090]). The non-words disappear (0.03% of words). So much of the T = 1.0 deficit under exact
    sampling comes from what the model draws outside its 64 candidates (9.9% of its tokens; samples with more tail draws are graded
-   lower, Spearman -0.46, Table 10). (Blind grades of these samplers by fresh instances: being collected at this commit.)
+   lower, Spearman -0.46, Table 10). Blind grades of these samplers (Table 8e; six fresh instances, same rubric, 45 clean
+   prompts): head-only two-level 3.12 [2.97, 3.27] against TinyStories-1M top-64 3.18 [3.04, 3.31] at T = 1.0, 3.69 [3.53, 3.84]
+   against 3.85 [3.73, 3.97] at T = 0.7. Paired: 13 wins, 11 ties, 21 losses at T = 1.0 (difference -0.06 [-0.22, +0.10], win
+   rate 0.41 [0.29, 0.53]: not distinguishable), 9 / 15 / 21 at T = 0.7 (-0.16 [-0.30, -0.02]); pooled win rate 0.39
+   [0.29, 0.48], against 0.26 to 0.28 under exact sampling. Against TinyStories-3M top-64 the win rate stays low (0.18 [0.11, 0.24]).
 
 ## What the data-contamination notice changed
 
@@ -151,6 +157,11 @@ published form before a published model scores it; Table 2 gives the published m
   to its own full-softmax baseline.
 - The shortlist-plus-index output layer is an inference-cost and bits/byte device. This audit finds no sign that it makes
   generated text better or worse than the same core with a full softmax; the core decides.
+- The cheap decoding path does not cost sample quality. The head-only sampler never forms the product with the 8,192-row
+  output matrix; its text is more plausible to TinyStories-28M than exact samples (1.073 against 1.352 bits/byte at T = 1.0,
+  0.793 against 0.818 at T = 0.7), as truncated sampling generally is, and against TinyStories-1M under a top-64 truncation it
+  is graded within noise at T = 1.0 and a little lower at T = 0.7. Exact sampling from the full distribution, tail included, is
+  where the two-level model looks worst.
 - Bits/byte with teacher forcing rewards local predictability, which is what an n-gram index adds. A check that looks at
   samples should go with every bits/byte comparison between models of different construction. The cheapest one used here,
   bits/byte of the samples under a strong published model, ranks the models as the blind grades do (our two models, which
@@ -173,8 +184,9 @@ published form before a published model scores it; Table 2 gives the published m
   before any prompt was classified and before the key or any measure was opened.
 - **60 graded prompts**, 45 clean and 15 memorised; one continuation per prompt, model and temperature. The memorised group is
   small: its intervals are wide and it supports no conclusion of its own.
-- **Sampling.** Plain ancestral sampling at T = 1.0 and 0.7 only, one stream of random numbers. Truncated samplers (top-k,
-  head-only) were measured automatically but not graded (Table 8).
+- **Sampling.** Plain ancestral sampling at T = 1.0 and 0.7 only, one stream of random numbers. The truncated samplers
+  (top-64, head-only) are an appendix: measured automatically and graded by fresh instances only, in batches of their own, so
+  their grades compare the three truncated samplers with each other and are not on a common footing with the main round.
 - **Our models**: one training seed each, 4e7 gradient tokens, a window of 128 tokens that drops the prompt after about 114 new
   tokens. This is the model as built and part of what is measured, but a longer window would be a different model.
 - **Length.** 150 tokens of each model's own tokenizer: 103 to 117 words on average, not identical across models (Table 6b).
@@ -353,14 +365,14 @@ Wall-clock is of this shared 4-core container, mostly with other jobs running ne
 - `results/exp06_index_200000000.json`: the setup run rewrote its timing fields; restored with `git checkout` (successor-entry
   counts identical).
 - Nothing under `research/` was touched. `main-io9rgj` and `main-io9rgj-p0` were only read (`git fetch`, `git show`), not merged.
-- New code: `implementations/tiny_sample.py`, `implementations/overlap.py`, `experiments/q9_common.py`, `q9a` to `q9q`,
+- New code: `implementations/tiny_sample.py`, `implementations/overlap.py`, `experiments/q9_common.py`, `q9a` to `q9r`,
   `q9_check_grades.py`, `q9_merge_samples.py`, run scripts `q9_run_*.sh`; tests `tests/test_tiny_sample.py`,
   `tests/test_q9_text.py`, `tests/test_q9_overlap.py`. All tests pass: 124 (94 existing + 30 new).
 - Results: `results/q9_prompts.json`, `q9_prompt_flags.json`, `q9_samples.jsonl` (model, prompt id, temperature, text),
   `q9_samples_truncated.jsonl`, `q9_samples_greedy.jsonl`, `q9_scores_*.jsonl`, `q9_measures*.json(l)`, `q9_measures_groups.json`,
   `q9_memorisation*.json(l)`, `q9_position_28M*.json(l)`, `q9_correlations.json`, `q9_clean_eval_*.json`, `q9_clean_eval_summary.json`,
   `q9_layout_check_*.json`, `q9_sampler_check.json`, `q9_blind/` (rubric, batches, key, both graders' grade files),
-  `q9_grades*.jsonl`, `q9_grades*_summary.json`, `q9_grader_agreement.json`, `q9_tables.md`,
+  `q9_blind_truncated/` (appendix), `q9_grades*.jsonl`, `q9_grades*_summary.json`, `q9_grader_agreement.json`, `q9_tables.md`,
   `exp06_ts_q9_esc64_prior_40M.json`, `exp06_ts_q9_full_d128L2_40M.json`.
 
 ## Incidents and anything suspicious
@@ -372,8 +384,8 @@ Wall-clock is of this shared 4-core container, mostly with other jobs running ne
   255 s per 250 steps) until I stopped running extras. No timing in this file is a speed claim.
 - **The contamination notice arrived late**: queued at 02:40 and 05:03 UTC, read at 06:03 UTC, because my turn was running.
   By then 13 of 15 batches were graded. Nothing had to be redone, because the prompts could be classified afterwards.
-- **A layout trap in my own code**, caught by an assertion: the stories in both dataset forms have a blank before 40% of their
-  paragraph breaks; `canon` removes it, so "the published form of the canonical text" is not the parquet text. The per-group
+- **A layout trap in my own code**, caught by an assertion: in both dataset forms 771 of the 1,891 evaluation stories have a
+  blank before at least one paragraph break; `canon` removes it, so "the published form of the canonical text" is not the parquet text. The per-group
   re-scoring (`q9n`) therefore uses the .txt layout and the blank-line layout only (both reproduce `q9h` exactly); the exact
   parquet form is in Table L for all stories. Samples are always scored in the canonical-then-published form, the same for every source.
 - Duplicated validation stories come in blocks of the file (e.g. evaluation stories 89 to 138 are all in train), so the share of
@@ -968,6 +980,46 @@ Two-level sampler, Ours, two-level, head-only sampler, T=0.7: 98.7% of the sampl
 | Ours, two-level, head-only sampler - TinyStories-1M, top-64 | 0.7 | +0.023 [+0.003, +0.044] | +0.023 [-0.011, +0.058] | -0.011 [-0.039, +0.020] | +0.057 [+0.025, +0.090] |
 | Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 1.0 | +0.240 [+0.212, +0.270] | +0.250 [+0.205, +0.293] | +0.223 [+0.187, +0.259] | +0.256 [+0.215, +0.298] |
 | Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 0.7 | +0.242 [+0.218, +0.264] | +0.251 [+0.217, +0.288] | +0.195 [+0.167, +0.225] | +0.290 [+0.256, +0.324] |
+
+### Table 8e (clean). Appendix, truncated samplers: blind grades by fresh model instances only (same rubric and procedure; separate batches from the audit proper), 45 prompts
+
+| Source | grammar | prompt consistency | plot coherence | overall | empty continuations |
+|---|---|---|---|---|---|
+| Ours, two-level, head-only sampler, T=1.0 | 3.42 [3.20, 3.64] | 3.84 [3.49, 4.18] | 2.09 [2.00, 2.20] | 3.12 [2.97, 3.27] | 0 |
+| TinyStories-1M, top-64, T=1.0 | 3.31 [3.09, 3.53] | 4.07 [3.78, 4.33] | 2.16 [2.04, 2.29] | 3.18 [3.04, 3.31] | 0 |
+| TinyStories-3M, top-64, T=1.0 | 3.84 [3.60, 4.09] | 4.47 [4.22, 4.69] | 2.84 [2.67, 3.04] | 3.72 [3.57, 3.86] | 0 |
+| Ours, two-level, head-only sampler, T=0.7 | 4.36 [4.16, 4.56] | 4.11 [3.80, 4.40] | 2.60 [2.44, 2.76] | 3.69 [3.53, 3.84] | 0 |
+| TinyStories-1M, top-64, T=0.7 | 4.44 [4.24, 4.62] | 4.47 [4.24, 4.69] | 2.64 [2.49, 2.80] | 3.85 [3.73, 3.97] | 0 |
+| TinyStories-3M, top-64, T=0.7 | 4.42 [4.24, 4.58] | 4.64 [4.40, 4.84] | 3.31 [3.16, 3.49] | 4.13 [4.01, 4.24] | 0 |
+
+| Head-only two-level sampler vs | T | wins / ties / losses | win rate [95%] | sign test p | mean difference [95%] |
+|---|---|---|---|---|---|
+| TinyStories-1M, top-64 | 1.0 | 13 / 11 / 21 | 0.41 [0.29, 0.53] | 0.229 | -0.06 [-0.22, +0.10] |
+| TinyStories-1M, top-64 | 0.7 | 9 / 15 / 21 | 0.37 [0.26, 0.48] | 0.043 | -0.16 [-0.30, -0.02] |
+| TinyStories-1M, top-64 | both | 22 / 26 / 42 | 0.39 [0.29, 0.48] | 0.017 | -0.11 [-0.23, +0.01] |
+| TinyStories-3M, top-64 | 1.0 | 3 / 6 / 36 | 0.13 [0.06, 0.22] | 0.000 | -0.60 [-0.78, -0.44] |
+| TinyStories-3M, top-64 | 0.7 | 7 / 6 / 32 | 0.22 [0.12, 0.33] | 0.000 | -0.44 [-0.60, -0.28] |
+| TinyStories-3M, top-64 | both | 10 / 12 / 68 | 0.18 [0.11, 0.24] | 0.000 | -0.52 [-0.66, -0.39] |
+
+### Table 8e (memorised). Appendix, truncated samplers: blind grades by fresh model instances only (same rubric and procedure; separate batches from the audit proper), 15 prompts
+
+| Source | grammar | prompt consistency | plot coherence | overall | empty continuations |
+|---|---|---|---|---|---|
+| Ours, two-level, head-only sampler, T=1.0 | 3.33 [3.00, 3.60] | 4.07 [3.73, 4.40] | 2.00 [2.00, 2.00] | 3.13 [3.02, 3.24] | 0 |
+| TinyStories-1M, top-64, T=1.0 | 3.21 [2.93, 3.50] | 3.53 [2.93, 4.13] | 2.00 [1.80, 2.20] | 2.87 [2.53, 3.13] | 1 |
+| TinyStories-3M, top-64, T=1.0 | 4.20 [3.80, 4.60] | 4.40 [4.07, 4.67] | 3.00 [2.73, 3.27] | 3.87 [3.62, 4.09] | 0 |
+| Ours, two-level, head-only sampler, T=0.7 | 4.27 [3.93, 4.60] | 4.07 [3.60, 4.53] | 2.47 [2.20, 2.73] | 3.60 [3.36, 3.84] | 0 |
+| TinyStories-1M, top-64, T=0.7 | 4.47 [4.07, 4.80] | 4.33 [3.93, 4.73] | 2.73 [2.47, 2.93] | 3.84 [3.62, 4.07] | 0 |
+| TinyStories-3M, top-64, T=0.7 | 4.53 [4.27, 4.80] | 4.40 [3.87, 4.80] | 3.40 [3.13, 3.67] | 4.11 [3.91, 4.31] | 0 |
+
+| Head-only two-level sampler vs | T | wins / ties / losses | win rate [95%] | sign test p | mean difference [95%] |
+|---|---|---|---|---|---|
+| TinyStories-1M, top-64 | 1.0 | 8 / 2 / 5 | 0.60 [0.37, 0.83] | 0.581 | +0.27 [-0.00, +0.56] |
+| TinyStories-1M, top-64 | 0.7 | 2 / 6 / 7 | 0.33 [0.17, 0.50] | 0.180 | -0.24 [-0.56, +0.04] |
+| TinyStories-1M, top-64 | both | 10 / 8 / 12 | 0.47 [0.30, 0.63] | 0.832 | +0.01 [-0.21, +0.24] |
+| TinyStories-3M, top-64 | 1.0 | 1 / 2 / 12 | 0.13 [0.00, 0.30] | 0.003 | -0.73 [-1.00, -0.44] |
+| TinyStories-3M, top-64 | 0.7 | 0 / 3 / 12 | 0.10 [0.00, 0.20] | 0.000 | -0.51 [-0.73, -0.29] |
+| TinyStories-3M, top-64 | both | 1 / 5 / 24 | 0.12 [0.03, 0.22] | 0.000 | -0.62 [-0.78, -0.47] |
 
 ### Table 9 (clean). Where the samples lose plausibility: bits per GPT-2 token under TinyStories-28M by position in the continuation (147 prompts)
 
