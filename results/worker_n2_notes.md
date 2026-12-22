@@ -98,6 +98,8 @@ Evaluations DURING training (mid-schedule, learning rate still high; not final n
 
 At the half-way point the d=512 k=32 arm is level with the dense reference (+0.0003 bits/byte on all stories, +0.0009 on the strict subset, −0.007 bits/token on the dev slice) and the d=1024 k=16 arm is 0.036 bits/byte behind. Final numbers: pending.
 
+Dead units, at the half-way evaluation (units selected at least once on the 359k evaluation tokens, and exp(entropy) of the usage distribution): in the d=1024 k=16 arm the read that feeds the second layer's attention uses only 38% of its 1,024 units (effective number 79), and the second-layer attention heads select only 25–35% of the units (effective 57–80); every other site of that arm is above 92% (effective 255–734 of 1,024; hidden layers 1,980–2,130 of 4,096). In the d=512 k=32 arm every site is above 96% (effective 156–427 of 512; hidden layers 1,275–1,478 of 2,048). The 390-step pilots did not show the collapse (89–97% at that read): it develops during longer training, in the arm with the fewer active units, despite the straight-through bands.
+
 ## Decoding time
 
 PRELIMINARY (pilot checkpoints, 20 prompts × 100 new tokens, best of 2, one thread, training jobs paused with SIGSTOP for the measurement; `results/n2_decode_timing_prelim.json`; cloud CPU, not target hardware; the final measurement on the stage-1 models is pending):
