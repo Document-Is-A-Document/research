@@ -1,8 +1,19 @@
-# Worker p0 — clean re-baseline of the TinyStories comparison, and the size of the contamination (IN PROGRESS: the seed-1 run and/or the 40M full-softmax run are still training; everything else is final)
+# Worker p0 — clean re-baseline of the TinyStories comparison, and the size of the contamination
 
 Branch `main-io9rgj-p0`. All timings: **cloud CPU child container (4 vCPU Xeon 2.8 GHz, 15 GB, no GPU), not target hardware**, one thread
 for decoding. Setup line: `TinyStories CLEAN data identical to the reference`. Nothing was tuned on the evaluation set.
 Deliverables: `results/reference_table_clean.md` (every table, both evaluation variants), `results/exp06_summary_clean.json`.
+
+## State at 10:34 UTC, 2026-12-22
+
+- **Finished, checked and pushed:** clean evaluation sets and story groups; count tier order 4 and 5; all five published models; our five
+  training runs (two-level 20M seed 0 and seed 1, two-level 40M, full softmax 20M and 40M), each scored on the clean set, the strict
+  subset and the old set by group; the like-for-like leak check; the index-without-copies control for the two seed-0 two-level models
+  and both count tiers; decoding-speed session run1 (9 interleaved rounds); `results/reference_table_clean.md`,
+  `results/exp06_summary_clean.json`; all 108 tests pass.
+- **Still running when this was written:** decoding-speed session run2 (the repeat on the idle machine, with the 40M model added; in
+  round 5 of 7), to be followed by a 30-second memory-traffic micro-benchmark and the seed-1 model scored with the index without
+  copies. If this section is still here, those three are NOT in the notes below; everything else is final.
 
 ## Plain answers
 
@@ -12,16 +23,18 @@ Deliverables: `results/reference_table_clean.md` (every table, both evaluation v
    |---|---|---|
    | Published TinyStories-1M | 0.773 | 0.789 |
    | Ours two-level, 20M gradient tokens, seed 0 | 0.761 (better by 0.012) | 0.783 (better by 0.007) |
-   | Ours two-level, 20M gradient tokens, seed 1 | still training | still training |
+   | Ours two-level, 20M gradient tokens, seed 1 | 0.761 (better by 0.012); to four decimals 0.7609 against 0.7612 for seed 0 | 0.7825 (better by 0.007); seed 0: 0.7826 |
    | Ours two-level, 40M gradient tokens, seed 0 | 0.723 (better by 0.050) | 0.744 (better by 0.045) |
-   | Ours, same core, full softmax, 20M / 40M | 0.818 / still training (worse by 0.045 / -) | 0.837 / still training (worse by 0.048 / -) |
+   | Ours, same core, full softmax (no index), 20M gradient tokens | 0.818 (worse by 0.045) | 0.837 (worse by 0.048) |
+   | Ours, same core, full softmax (no index), 40M gradient tokens | 0.766 (better by 0.007) | 0.785 (better by 0.004) |
    | Published TinyStories-3M | 0.617 | 0.633 |
 
    The model of w7's headline (20M tokens) is **not worse** than the published 1M model on clean data, but the margin is
-   0.012 bits/byte on all stories and 0.007 on the strict subset (seed 0), not the 0.048 that was reported; the seed-1 run is still training, so how much of that is seed noise is not known yet. The 40M-token model is ahead by 0.050 / 0.045, on both variants
+   0.012 bits/byte on all stories and 0.007 on the strict subset, with either seed, not the 0.048 that was reported; the two seeds differ by 0.0003 (all) and 0.0002 (strict), so this small margin is not training noise (what two seeds can say; the evaluation set is the same for both). The 40M-token model is ahead by 0.050 / 0.045, on both variants
    (w7 reported 0.082). Nothing here is near the published 3M model: 0.144 / 0.150 behind at 20M tokens, 0.106 / 0.111 at 40M.
-   Conclusions are the same on "all" and on "strict"; the strict numbers are 0.015-0.026 higher for every model and the margins are
-   0.005 smaller.
+   A plain full softmax on the same core and the same 8,192-token vocabulary, with no index at all, scores 0.766 / 0.785 at 40M tokens (better by 0.007 / better by 0.004 against the published 1M model): the published 1M model is matched by a 0.40M-parameter dense core trained in about four hours on one CPU thread, so being level with it says little about the index. What the two-level head adds over that full softmax is 0.057 bits/byte at 20M tokens and 0.042 at 40M (all; strict 0.055 and 0.041): the gain shrinks as training goes on.
+   Conclusions are the same on "all" and on "strict"; the strict numbers are 0.015-0.026 higher for every model and the margins of
+   ours over the published 1M model are 0.003-0.005 smaller.
 
 2. **How large was the contamination?** Measured three ways, all on w7's old evaluation set (1,891 stories, 602 of them verbatim in
    the train file, 552 of those with their copy inside the indexed 200M tokens):
@@ -75,18 +88,22 @@ Deliverables: `results/reference_table_clean.md` (every table, both evaluation v
 | Published TinyStories-28M (GPT-Neo d=512, 8 layers, 50,257-token vocabulary) | 25.21M / 51.99M | 0 | **0.459** | **0.474** | 65.0% / 63.9% | 4.14 | 12,286k |
 | Published TinyStories-33M (GPT-Neo d=768, 4 layers, 50,257-token vocabulary) | 28.34M / 68.51M | 0 | **0.468** | **0.484** | 64.6% / 63.4% | 4.14 | 16,151k |
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 0.40M / 1.46M | 0.85 GB | **0.761** | **0.783** | 49.0% / 47.9% | 4.20 | 120k / 214k |
+| Same, seed 1 | 0.40M / 1.46M | 0.85 GB | **0.761** | **0.782** | 49.0% / 48.0% | 4.20 | 121k / 214k |
 | Same, 40M gradient tokens, seed 0 | 0.40M / 1.46M | 0.85 GB | **0.723** | **0.744** | 50.5% / 49.4% | 4.20 | 120k / 214k |
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | 0.40M / 1.46M | 0 | **0.818** | **0.837** | 46.8% / 45.9% | 4.20 | 343k / 437k |
+| Same, 40M gradient tokens, seed 0 | 0.40M / 1.46M | 0 | **0.766** | **0.785** | 49.0% / 48.0% | 4.20 | 343k / 437k |
 
 Two-level models, clean set (all / strict): true token among the 64 candidates, positions where exact greedy needs the tail, head-only top-1.
 
 | Model | bits/token (tokens 2..) | true token in the head | exact greedy needs tail | head-only top-1 | everything charged, bits/byte | step 0: train batch / held-out, bits/token |
 |---|---|---|---|---|---|---|
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 3.214 / 3.304 | 92.2% / 91.7% | 9.8% / 10.4% | 48.7% / 47.6% | 0.765 / 0.787 | 5.20 / 4.66 |
+| Same, seed 1 | 3.213 / 3.303 | 92.2% / 91.7% | 10.1% / 10.8% | 48.7% / 47.6% | 0.765 / 0.786 | 5.25 / 4.81 |
 | Same, 40M gradient tokens, seed 0 | 3.054 / 3.140 | 92.2% / 91.7% | 9.8% / 10.5% | 50.1% / 49.0% | 0.727 / 0.748 | 5.20 / 4.70 |
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | 3.454 / 3.535 | - | - | - | 0.822 / 0.841 | 13.04 / 13.03 |
+| Same, 40M gradient tokens, seed 0 | 3.233 / 3.314 | - | - | - | 0.769 / 0.789 | 13.04 / 13.04 |
 
-Step 0 = before any gradient step (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). The train number is one batch of 8,192 tokens whose windows start anywhere (positions with 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context.
+Step 0 as printed by `06d` (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). The train number is the loss of the first batch before any update (8,192 tokens, windows starting anywhere, so 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context, measured right after that first update (learning rate about 1e-5). The two are not measured alike; the like-for-like check is `experiments/p0_leak_check.py` (`results/exp06clean_leak_check.json`): before any update, same windowing, held-out stream 5.07 bits/token, gradient slice 4.82 / 5.20 / 5.02 in three chunks.
 
 ### Ours against the published 1M model (clean data)
 
@@ -95,8 +112,10 @@ Positive = ours is WORSE (more bits per byte).
 | Ours | ours - published 1M, all | ours - published 1M, strict | ours - published 3M, all | strict |
 |---|---|---|---|---|
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | -0.012 | -0.007 | +0.144 | +0.150 |
+| Same, seed 1 | -0.012 | -0.007 | +0.144 | +0.149 |
 | Same, 40M gradient tokens, seed 0 | -0.050 | -0.045 | +0.106 | +0.111 |
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | +0.045 | +0.048 | +0.201 | +0.204 |
+| Same, 40M gradient tokens, seed 0 | -0.007 | -0.004 | +0.149 | +0.152 |
 
 ## The contamination effect, per model
 
@@ -114,8 +133,10 @@ Old evaluation set = first 1,891 stories of the RAW validation file (1,500,706 b
 | Published TinyStories-28M (GPT-Neo d=512, 8 layers, 50,257-token vocabulary) | 0.461 (0.461) | 0.469 | 0.482 | 0.312 | 0.458 | +0.011 | +0.329 / +0.318 | +0.011 / +0.003 |
 | Published TinyStories-33M (GPT-Neo d=768, 4 layers, 50,257-token vocabulary) | 0.467 (0.467) | 0.465 | 0.477 | 0.314 | 0.468 | -0.003 | +0.333 / +0.308 | +0.025 / +0.008 |
 | Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 | 0.732 (0.735) | 0.669 | 0.671 | 0.641 | 0.759 | -0.091 | +0.129 / +0.017 | +0.113 / +0.034 |
+| Same, seed 1 | 0.731 (-) | 0.668 | 0.671 | 0.641 | 0.759 | -0.090 | +0.130 / +0.017 | +0.112 / +0.034 |
 | Same, 40M gradient tokens, seed 0 | 0.698 (0.701) | 0.646 | 0.649 | 0.605 | 0.721 | -0.076 | +0.152 / +0.055 | +0.098 / +0.030 |
 | Ours, full softmax over 8,192 tokens, same core d=128, 2 layers, 20M gradient tokens, seed 0 | 0.828 (0.831) | 0.854 | 0.868 | 0.698 | 0.816 | +0.039 | -0.056 / -0.040 | -0.016 / -0.005 |
+| Same, 40M gradient tokens, seed 0 | 0.776 (-) | 0.805 | 0.819 | 0.643 | 0.763 | +0.042 | -0.007 / +0.013 | -0.020 / -0.006 |
 
 Reading: "advantage over published 1M" = published 1M bits/byte minus the model's (positive = better than the 1M model). The contamination effect is the difference of that advantage between the two groups; the last number is how much the whole-set comparison against the 1M model was shifted by the in-train stories. In brackets: the number in worker w7's contaminated table (its models used the raw-file index and tokenizer; the published models are the same files, so their bracket must agree).
 
@@ -206,7 +227,7 @@ Analytic multiply-adds per token (attention over the cache ignored):
   the excess is this machine, not the models.** The published models read their whole output matrix once per token (12.9 MB for 1M,
   25.7 MB for 3M); at 454 and 184 tokens/s that is 5.8 and 4.7 GB/s, i.e. they run at the memory traffic one core of this container
   gets, and reach 1.6 G multiply-adds/s where ours reaches 2.6 G (reference engine, TF). In w7's container the same engine ran the 1M
-  model at 1,300 tokens/s (16.8 GB/s, 4.7 G multiply-adds/s) and the same-engine ratio equalled the arithmetic ratio (7.6-8.5x against
+  model at 1,300 tokens/s (16.7 GB/s, 4.7 G multiply-adds/s) and the same-engine ratio equalled the arithmetic ratio (7.6-8.5x against
   7.3x). So the wall-clock ratio moves by a factor of 1.5-1.7 between two cloud containers; only the multiply-add ratio is
   hardware-independent, and the laptop number is unknown until it is measured there.
 - TF text is the first 100 clean stories, which are easier than the set (tail needed on 6.9% of their positions, 9.8% on the whole clean
@@ -215,14 +236,14 @@ Analytic multiply-adds per token (attention over the cache ignored):
 ## My honest reading
 
 - **The quality claim survives in direction and shrinks in size.** On clean data the 20M-token two-level model is level with the
-  published 1M model (ahead by about 0.01 bits/byte, one seed so far); the 40M-token model is ahead by 0.05. Neither is close to the
-  published 3M model. Two thirds to four fifths of the margin w7 reported was verbatim copies of evaluation stories in the index.
+  published 1M model (ahead by about 0.01 bits/byte, two seeds: 0.7612 and 0.7609 against 0.7729); the 40M-token model is ahead by 0.05. Neither is close to the
+  published 3M model. And the published 1M model is a weak yardstick: our index-free full softmax reaches it at 40M tokens. Two thirds to four fifths of the margin w7 reported was verbatim copies of evaluation stories in the index.
 - **The index-based models were the ones the leak flattered, in proportion to how much they rely on counts.** Removing the copies costs
   Kneser-Ney order 5 0.31 bits/byte on the affected stories, order 4 0.17, the two-level model 0.14 (20M) and 0.13 (40M), and a model
   without an index nothing. The longer-trained network leans on the index a little less.
 - **What the network adds over counts is larger on clean data than it looked.** Two-level 0.761 against Kneser-Ney order 5 0.886 on the
   same 200M tokens: 0.125 bits/byte (w7's contaminated table: 0.080). The two-level head against the same core with a full softmax:
-  0.057 at 20M tokens (w7: 0.096).
+  0.057 at 20M tokens, 0.042 at 40M (w7: 0.096).
 - **The speed claim does not survive as a claim about the method.** In this session the two-level model decodes 7.2x faster than the
   published 1M model over the same bytes, but 3.93x of the 7.16x arithmetic ratio is the published model's 50,257-token output layer,
   the remaining 1.82x falls to 1.02x on long text in the configuration whose bits/byte I report, and the rest of the wall-clock
@@ -234,7 +255,7 @@ Analytic multiply-adds per token (attention over the cache ignored):
 
 ## What I did, exactly
 
-**Data.** `bash experiments/setup_tinystories.sh` (02:45-03:03 UTC). It printed `TinyStories CLEAN data identical to the reference`.
+**Data.** `bash experiments/setup_tinystories.sh` (02:42-03:05 UTC). It printed `TinyStories CLEAN data identical to the reference`.
 De-duplication counts equal `results/exp06a0_tinystories_dedup.json`: 1,799,248 train stories kept of 2,119,489; 15,389 validation
 stories kept of 21,990 (6,601 removed because they occur in train). Clean train stream 386,421,480 tokens (8,192-token BPE trained on
 the first 300 MB of the clean train file). Index = `train[0:200,000,000)`, gradient data = `train[200,000,000:260,000,000)`;
@@ -267,13 +288,14 @@ two-level m=64 prior=1 at 2e7 (seed 0, seed 1) and 4e7 tokens; full softmax (ful
 gradient step (random network, count prior), same windowing on both sides: held-out clean evaluation stream 5.07 bits/token; three
 120,000-token chunks of the gradient slice (start, middle, end) 4.82, 5.20, 5.02 (mean 5.01). Held-out minus gradient slice = +0.06
 bits/token, inside the chunk-to-chunk spread (0.38). The index does not know the gradient text better than the held-out text.
-(`06d` prints 5.20 for one training batch against 4.66 for the first 40,000 evaluation tokens at step 0; those two are not measured
-alike: the batch has windows with 0-127 tokens of context, the evaluation number only positions with >= 64, and the first evaluation stories are easy.)
+(`06d` prints 5.20 for the first training batch against 4.66 for the first 40,000 evaluation tokens at step 0; those two are not
+measured alike: the batch has windows with 0-127 tokens of context; the evaluation number uses only positions with >= 64 tokens of
+context, is taken after the first update, and covers an easy prefix of the set: 4.74 bits/token before any update, against 5.07 for the whole stream.)
 
 ## Commands
 
 ```
-bash experiments/setup_tinystories.sh                                  # 18 min here
+bash experiments/setup_tinystories.sh                                  # 23 min here
 .venv/bin/python experiments/p0_evalsets.py                            # 307 s
 .venv/bin/python experiments/p0_score_stream.py kn 4 2e8               # 158 s, peak 8.1 GB      (kn 5: 245 s, 9.1 GB)
 .venv/bin/python experiments/p0_dense_eval.py 1M threads=1 machine=..  # 598 s; 3M 662 s; 8M 1,090 s; 28M 1,507 s; 33M 1,455 s (beside other jobs)
@@ -287,7 +309,7 @@ bash experiments/setup_tinystories.sh                                  # 18 min 
 .venv/bin/python experiments/p0_index_minus.py 2e8                     # index without the 552 copies: 198 s, peak 8.7 GB
 .venv/bin/python experiments/p0_score_stream.py model NAME index=minus ;  ... kn 4 2e8 minus ;  ... kn 5 2e8 minus
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/p0_timing.py run1 rounds=9 tf_stories=100 fr_prompts=100 esc=clean_esc64_prior full=clean_full_d128L2 dense=1M,3M machine=..
-... experiments/p0_timing.py run2 rounds=9 tf_stories=100 fr_prompts=100 esc=clean_esc64_prior,clean_esc64_prior_40M full=clean_full_d128L2 dense=1M,3M machine=..
+... experiments/p0_timing.py run2 rounds=7 tf_stories=40 fr_prompts=40 esc=clean_esc64_prior,clean_esc64_prior_40M full=clean_full_d128L2 dense=1M,3M machine=..
 .venv/bin/python experiments/p0_table.py                               # results/reference_table_clean.md, results/exp06_summary_clean.json
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/p0_membw.py rounds=9
 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q   # 108 passed (94 existing + 14 new), 66 s
@@ -341,9 +363,9 @@ New files only; no existing file was edited, nothing under `research/` was touch
 - **The published 28M and 33M models show a small positive "contamination effect"** against the 1M model (+0.011 and +0.025 on the
   in-train stories; 3M and 8M: -0.002 and -0.008). These models were trained on those very stories for many epochs; a 52-68M-parameter
   model may retain a little of them. It is 4-10 times smaller than the effect on our index-based model and does not change any ranking.
-- **`06d` step-0 numbers are not a like-for-like leak check** (5.20 for one train batch against 4.66 for the first 40,000 evaluation
-  tokens): different context lengths and an easy prefix of the evaluation set. The like-for-like check is `experiments/p0_leak_check.py`
-  (held-out 5.07, gradient slice 5.01 +- 0.19).
+- **`06d` step-0 numbers are not a like-for-like leak check** (5.20 for the first train batch against 4.66 for the first 40,000 evaluation
+  tokens): different context lengths, one update in between, and an easy prefix of the evaluation set (4.74 before any update, 5.07 for
+  the whole stream). The like-for-like check is `experiments/p0_leak_check.py` (held-out 5.07; gradient slice 4.82 / 5.20 / 5.02, mean 5.01).
 - Setup overwrote w7's `results/exp06_index_200000000.json`; restored, the clean record is `results/exp06clean_index_200000000.json`.
 - I edited `experiments/p0_lanes.sh` while two shells were executing it (bash reads scripts incrementally). Nothing went wrong that I can
   see (each shell was inside an already parsed `case`), but those shells were killed and replaced by `experiments/p0_ctl.sh`; later scripts were
