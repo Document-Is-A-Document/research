@@ -48,6 +48,24 @@ def base_tail(IDX, TAB, name="q6_tail"):
     return model
 
 
+def base_cache(IDX, name="q6_cache"):
+    from escape_cache_lm import CacheHead
+    model = CacheHead(V, D_, L_, T_, M_, IDX, c=16, feats=True, recent=True)
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"ts_{name}.pt"), map_location="cpu"))
+    return model
+
+
+def set_memory(model, IDX, overlay=None, TAB=None):
+    """one call for the three model kinds: neural tail (HeadMW), count tail (TailHeadMW: TAB is its tail table),
+    context cache (escape_cache_lm.CacheHead: reads a plain index, so main + overlay is materialised)."""
+    if isinstance(model, mw.TailHeadMW):
+        model.set_memory(IDX, overlay, TAB)
+    elif isinstance(model, mw.HeadMW):
+        model.set_memory(IDX, overlay)
+    else:
+        model.IDX = IDX if overlay is None else mw.materialize(IDX, overlay)
+
+
 def domains():
     return json.load(open(os.path.join(ROOT, "results", "q6_domains.json")))
 
@@ -93,8 +111,8 @@ def logp_fn(model):
             return r["lp"], r["exact_tok"], r["in_sl"].float(), r["pesc"], r["tail_wins"].float()
         return f
 
-    def f(x, y):
-        lp, in_sl, pesc, ht, et, need = model.logp(x, y)
+    def f(x, y):                                               # HeadMW and CacheHead (which returns two more items)
+        lp, in_sl, pesc, ht, et, need = model.logp(x, y)[:6]
         return lp, et, in_sl.float(), pesc, need.float()
     return f
 
@@ -168,6 +186,21 @@ def summarize(E, D, two_level=True):
                  bits_per_token_non_name=float(bits[~mk].mean()))
         if two_level:
             R["name_tokens_in_shortlist"] = float((E["in_sl"][mk] > 0.5).mean())
+            R["first_name_piece_in_shortlist"] = float((E["in_sl"][starts] > 0.5).mean())
+        # first piece of the name against the rest; first mention of a name in its story against later mentions
+        pos = np.flatnonzero(starts)
+        end = np.flatnonzero(mk & ~np.r_[mk[1:], False]) + 1
+        story = np.cumsum(arr == SEP)[:-1]
+        seen, later, tot = set(), np.zeros(len(pos), dtype=bool), np.zeros(len(pos))
+        for j, (p, q) in enumerate(zip(pos, end)):
+            key = (int(story[p]), tuple(tg[p:q].tolist()))
+            later[j] = key in seen
+            seen.add(key)
+            tot[j] = bits[p:q].sum()
+        R.update(bits_first_piece_of_name=float(bits[pos].mean()), bits_rest_of_name=float((tot - bits[pos]).mean()),
+                 first_mentions=int((~later).sum()), later_mentions=int(later.sum()),
+                 bits_per_name_first_mention_in_story=float(tot[~later].mean()), bits_per_name_later_mention=float(tot[later].mean()),
+                 bits_token_after_a_name=float(bits[np.r_[False, mk[:-1]] & ~mk].mean()))
     return R
 
 
