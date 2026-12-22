@@ -1,4 +1,4 @@
-Prompt subsets, target 28M: clean 300 prompts / 37,679 tokens, memorised 200 prompts / 25,067 tokens, strict 153 prompts / 18,902 tokens, all 500 prompts / 62,746 tokens; own-output documents: 16,384
+Prompt subsets, target 28M: clean 300 prompts / 37,679 tokens, memorised 200 prompts / 25,067 tokens, strict 140 prompts / 17,256 tokens, all 500 prompts / 62,746 tokens; own-output documents: 51,456
 Prompt subsets, target 8M: clean 300 prompts / 37,653 tokens, memorised 200 prompts / 25,239 tokens, strict 153 prompts / 19,125 tokens, all 500 prompts / 62,892 tokens; own-output documents: 16,384
 Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prompts / 25,311 tokens, strict 153 prompts / 18,909 tokens, all 500 prompts / 63,003 tokens; own-output documents: 16,384
 
@@ -13,21 +13,27 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 | (b) human text, 1e8 tokens | 2.22 | 2.17–2.27 | 2.14 | 2.10–2.18 | 2.14 | 2.10–2.18 | 1.22 | 46% |
 | (b) human text, whole train file (4.64e8 tokens) | 2.35 | 2.29–2.41 | 2.26 | 2.22–2.31 | 2.20 | 2.16–2.23 | 1.35 | 44% |
 | (a+b) human text (whole file) + context | 2.35 | 2.29–2.41 | 2.27 | 2.22–2.31 | 2.22 | 2.18–2.25 | 1.36 | 44% |
-| (c) target's own outputs, all prompts generated | 3.67 | 3.36–4.03 | 4.15 | 3.80–4.53 | 4.75 | 4.37–5.19 | 2.67 | 47% |
-| (a+c) own outputs + context | 3.69 | 3.39–4.06 | 4.17 | 3.82–4.56 | 4.89 | 4.50–5.35 | 2.69 | 47% |
-| (a+b+c) own outputs + human text + context | 3.81 | 3.50–4.19 | 4.10 | 3.76–4.49 | 4.55 | 4.19–4.97 | 2.81 | 43% |
+| (c) target's own outputs, first 16,384 prompts (when more exist) | 3.67 | 3.36–4.03 | — | — | — | — | 2.67 | 47% |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 4.31 | 3.93–4.75 | 4.15 | 3.80–4.53 | 4.75 | 4.37–5.19 | 3.31 | 42% |
+| (a+c) own outputs + context | 4.34 | 3.96–4.78 | 4.17 | 3.82–4.56 | 4.89 | 4.50–5.35 | 3.34 | 42% |
+| (a+b+c) own outputs + human text + context | 4.30 | 3.93–4.73 | 4.10 | 3.76–4.49 | 4.55 | 4.19–4.97 | 3.30 | 41% |
 | (d) tiny two-level model | 2.85 | 2.80–2.90 | 3.07 | 3.03–3.12 | 3.76 | 3.66–3.87 | 1.85 | 36% |
 | (d) tiny model, head-only drafts | 2.84 | 2.79–2.89 | 3.05 | 3.00–3.09 | 3.73 | 3.62–3.83 | 1.84 | 36% |
-| (e) tiny model trained for agreement (16k documents) | 4.67 | 4.36–5.03 | 5.44 | 5.09–5.81 | 6.47 | 6.09–6.91 | 3.67 | 30% |
-| (f) own outputs + context if match order >= n0, else (d) (n0 = 8/10/10) | 4.63 | 4.31–5.05 | 5.22 | 4.84–5.66 | 5.89 | 5.48–6.39 | 3.64 | 33% |
+| (e) tiny model trained for agreement (16,384 documents) | 4.67 | 4.36–5.03 | 5.44 | 5.09–5.81 | 6.47 | 6.09–6.91 | 3.67 | 30% |
+| (e+) the same, trained on 51,456 documents (28M only) | 4.99 | 4.65–5.35 | — | — | — | — | 3.99 | 29% |
+| (f) own outputs + context if match order >= n0, else (d) (n0 = 10/10/10) | 5.13 | 4.72–5.60 | 5.22 | 4.84–5.66 | 5.89 | 5.48–6.39 | 4.13 | 31% |
 | (f) context if match order >= n0, else (e) (n0 = 5/8/10) | 4.68 | 4.37–5.04 | 5.44 | 5.09–5.82 | 6.48 | 6.11–6.93 | 3.68 | 30% |
-| (f) own outputs + context if >= n0, else (e) (n0 = 16/16/16) | 5.08 | 4.71–5.51 | 5.93 | 5.52–6.42 | 6.91 | 6.47–7.43 | 4.08 | 29% |
-| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 5.03 | 4.67–5.46 | 5.85 | 5.45–6.33 | 6.80 | 6.36–7.29 | 4.04 | 29% |
+| (f) own outputs + context if >= n0, else (e) (n0 = 12/16/16) | 5.51 | 5.10–6.00 | 5.93 | 5.52–6.42 | 6.91 | 6.47–7.43 | 4.52 | 28% |
+| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 5.45 | 5.04–5.93 | 5.85 | 5.45–6.33 | 6.80 | 6.36–7.29 | 4.46 | 28% |
+| (f) own outputs + context if >= n0, else (e+) (n0 = 16/-/-) | 5.66 | 5.23–6.13 | — | — | — | — | 4.66 | 28% |
 | 2 drafts per pass: (d) and its second choice | 3.28 | 3.23–3.34 | 3.53 | 3.48–3.57 | 4.26 | 4.16–4.37 | 2.29 | 22% |
 | 2 drafts per pass: (e) and its second choice | 5.21 | 4.88–5.56 | 6.04 | 5.68–6.43 | 7.14 | 6.75–7.59 | 4.21 | 18% |
-| 2 drafts per pass: own outputs + context, (e) | 5.58 | 5.18–6.05 | 6.51 | 6.07–7.03 | 7.66 | 7.17–8.18 | 4.58 | 24% |
-| 3 drafts per pass: own outputs + context, (e) x2 | 6.06 | 5.66–6.54 | 7.01 | 6.57–7.52 | 8.21 | 7.72–8.74 | 5.07 | 16% |
-| 3 drafts per pass: own + human + context, (e) x2 | 6.13 | 5.72–6.62 | 7.01 | 6.57–7.51 | 8.12 | 7.64–8.66 | 5.14 | 14% |
+| 2 drafts per pass: own outputs + context, (e) | 6.15 | 5.68–6.68 | 6.51 | 6.07–7.03 | 7.66 | 7.17–8.18 | 5.15 | 22% |
+| 3 drafts per pass: own outputs + context, (e) x2 | 6.62 | 6.14–7.16 | 7.01 | 6.57–7.52 | 8.21 | 7.72–8.74 | 5.62 | 14% |
+| 3 drafts per pass: own + human + context, (e) x2 | 6.61 | 6.14–7.15 | 7.01 | 6.57–7.51 | 8.12 | 7.64–8.66 | 5.62 | 13% |
+| 2 drafts per pass: (e+) and its second choice | 5.57 | 5.21–5.95 | — | — | — | — | 4.57 | 17% |
+| 3 drafts per pass: own outputs + context, (e+) x2 | 6.75 | 6.26–7.28 | — | — | — | — | 5.75 | 14% |
+| 3 drafts per pass: own + human + context, (e+) x2 | 6.77 | 6.29–7.31 | — | — | — | — | 5.78 | 14% |
 
 ### Tokens per target weight pass, draft length k = 16, STRICT prompts (clean, no near-duplicate story, prompt not among the own-output prompts)
 
@@ -35,26 +41,32 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 |---|---|---|---|---|---|---|---|---|
 | none (plain greedy) | 1.00 | 1.00–1.00 | 1.00 | 1.00–1.00 | 1.00 | 1.00–1.00 | 0.00 | 100% |
 | (a) prompt lookup (context) | 1.08 | 1.07–1.09 | 1.09 | 1.08–1.10 | 1.15 | 1.13–1.17 | 0.08 | 96% |
-| (b) human text, 1e6 tokens | 1.62 | 1.60–1.65 | 1.70 | 1.67–1.72 | 1.74 | 1.71–1.76 | 0.62 | 61% |
-| (b) human text, 1e7 tokens | 1.77 | 1.74–1.80 | 1.84 | 1.80–1.87 | 1.84 | 1.81–1.88 | 0.77 | 55% |
-| (b) human text, 1e8 tokens | 1.93 | 1.89–1.98 | 1.97 | 1.93–2.01 | 1.94 | 1.90–1.97 | 0.94 | 50% |
-| (b) human text, whole train file (4.64e8 tokens) | 2.03 | 1.98–2.08 | 2.05 | 2.01–2.09 | 1.99 | 1.95–2.03 | 1.03 | 49% |
-| (a+b) human text (whole file) + context | 2.03 | 1.99–2.08 | 2.06 | 2.02–2.10 | 2.02 | 1.98–2.06 | 1.03 | 48% |
-| (c) target's own outputs, all prompts generated | 2.13 | 2.05–2.22 | 2.47 | 2.36–2.59 | 2.88 | 2.72–3.05 | 1.13 | 53% |
-| (a+c) own outputs + context | 2.15 | 2.07–2.24 | 2.49 | 2.37–2.61 | 2.97 | 2.82–3.13 | 1.15 | 53% |
-| (a+b+c) own outputs + human text + context | 2.22 | 2.13–2.31 | 2.43 | 2.33–2.54 | 2.73 | 2.60–2.86 | 1.22 | 49% |
-| (d) tiny two-level model | 2.67 | 2.60–2.74 | 2.96 | 2.89–3.03 | 3.30 | 3.20–3.40 | 1.67 | 38% |
-| (d) tiny model, head-only drafts | 2.65 | 2.58–2.72 | 2.94 | 2.87–3.00 | 3.26 | 3.16–3.36 | 1.65 | 39% |
-| (e) tiny model trained for agreement (16k documents) | 3.07 | 2.96–3.20 | 3.68 | 3.55–3.83 | 4.47 | 4.28–4.68 | 2.08 | 35% |
-| (f) own outputs + context if match order >= n0, else (d) (n0 = 8/10/10) | 2.78 | 2.69–2.89 | 3.23 | 3.12–3.36 | 3.72 | 3.57–3.88 | 1.79 | 38% |
-| (f) context if match order >= n0, else (e) (n0 = 5/8/10) | 3.08 | 2.97–3.21 | 3.68 | 3.55–3.83 | 4.49 | 4.29–4.68 | 2.09 | 35% |
-| (f) own outputs + context if >= n0, else (e) (n0 = 16/16/16) | 3.11 | 2.99–3.25 | 3.77 | 3.63–3.94 | 4.56 | 4.34–4.78 | 2.11 | 35% |
-| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 3.08 | 2.96–3.22 | 3.71 | 3.57–3.88 | 4.46 | 4.27–4.67 | 2.08 | 35% |
-| 2 drafts per pass: (d) and its second choice | 3.05 | 2.97–3.13 | 3.39 | 3.32–3.46 | 3.79 | 3.69–3.90 | 2.05 | 24% |
-| 2 drafts per pass: (e) and its second choice | 3.49 | 3.37–3.62 | 4.18 | 4.04–4.34 | 5.05 | 4.84–5.26 | 2.49 | 22% |
-| 2 drafts per pass: own outputs + context, (e) | 3.45 | 3.31–3.61 | 4.21 | 4.03–4.43 | 5.14 | 4.89–5.40 | 2.45 | 29% |
-| 3 drafts per pass: own outputs + context, (e) x2 | 3.81 | 3.66–3.98 | 4.64 | 4.44–4.85 | 5.62 | 5.36–5.91 | 2.82 | 19% |
-| 3 drafts per pass: own + human + context, (e) x2 | 3.87 | 3.71–4.04 | 4.63 | 4.44–4.84 | 5.55 | 5.30–5.83 | 2.87 | 18% |
+| (b) human text, 1e6 tokens | 1.62 | 1.59–1.64 | 1.70 | 1.67–1.72 | 1.74 | 1.71–1.76 | 0.62 | 61% |
+| (b) human text, 1e7 tokens | 1.77 | 1.73–1.80 | 1.84 | 1.80–1.87 | 1.84 | 1.81–1.88 | 0.77 | 56% |
+| (b) human text, 1e8 tokens | 1.93 | 1.88–1.97 | 1.97 | 1.93–2.01 | 1.94 | 1.90–1.97 | 0.93 | 50% |
+| (b) human text, whole train file (4.64e8 tokens) | 2.02 | 1.97–2.07 | 2.05 | 2.01–2.09 | 1.99 | 1.95–2.03 | 1.02 | 48% |
+| (a+b) human text (whole file) + context | 2.03 | 1.98–2.08 | 2.06 | 2.02–2.10 | 2.02 | 1.98–2.06 | 1.03 | 48% |
+| (c) target's own outputs, first 16,384 prompts (when more exist) | 2.12 | 2.04–2.21 | — | — | — | — | 1.12 | 53% |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 2.34 | 2.24–2.46 | 2.47 | 2.36–2.59 | 2.88 | 2.72–3.05 | 1.34 | 49% |
+| (a+c) own outputs + context | 2.36 | 2.26–2.47 | 2.49 | 2.37–2.61 | 2.97 | 2.82–3.13 | 1.36 | 49% |
+| (a+b+c) own outputs + human text + context | 2.34 | 2.24–2.44 | 2.43 | 2.33–2.54 | 2.73 | 2.60–2.86 | 1.34 | 48% |
+| (d) tiny two-level model | 2.66 | 2.59–2.73 | 2.96 | 2.89–3.03 | 3.30 | 3.20–3.40 | 1.66 | 38% |
+| (d) tiny model, head-only drafts | 2.64 | 2.57–2.71 | 2.94 | 2.87–3.00 | 3.26 | 3.16–3.36 | 1.64 | 39% |
+| (e) tiny model trained for agreement (16,384 documents) | 3.06 | 2.94–3.18 | 3.68 | 3.55–3.83 | 4.47 | 4.28–4.68 | 2.06 | 35% |
+| (e+) the same, trained on 51,456 documents (28M only) | 3.20 | 3.08–3.33 | — | — | — | — | 2.21 | 35% |
+| (f) own outputs + context if match order >= n0, else (d) (n0 = 10/10/10) | 2.88 | 2.78–3.00 | 3.23 | 3.12–3.36 | 3.72 | 3.57–3.88 | 1.89 | 38% |
+| (f) context if match order >= n0, else (e) (n0 = 5/8/10) | 3.07 | 2.95–3.18 | 3.68 | 3.55–3.83 | 4.49 | 4.29–4.68 | 2.07 | 35% |
+| (f) own outputs + context if >= n0, else (e) (n0 = 12/16/16) | 3.15 | 3.02–3.29 | 3.77 | 3.63–3.94 | 4.56 | 4.34–4.78 | 2.15 | 35% |
+| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 3.11 | 2.98–3.25 | 3.71 | 3.57–3.88 | 4.46 | 4.27–4.67 | 2.12 | 35% |
+| (f) own outputs + context if >= n0, else (e+) (n0 = 16/-/-) | 3.25 | 3.12–3.41 | — | — | — | — | 2.26 | 35% |
+| 2 drafts per pass: (d) and its second choice | 3.04 | 2.97–3.11 | 3.39 | 3.32–3.46 | 3.79 | 3.69–3.90 | 2.04 | 24% |
+| 2 drafts per pass: (e) and its second choice | 3.48 | 3.35–3.61 | 4.18 | 4.04–4.34 | 5.05 | 4.84–5.26 | 2.48 | 22% |
+| 2 drafts per pass: own outputs + context, (e) | 3.59 | 3.43–3.76 | 4.21 | 4.03–4.43 | 5.14 | 4.89–5.40 | 2.59 | 28% |
+| 3 drafts per pass: own outputs + context, (e) x2 | 3.94 | 3.78–4.13 | 4.64 | 4.44–4.85 | 5.62 | 5.36–5.91 | 2.95 | 19% |
+| 3 drafts per pass: own + human + context, (e) x2 | 3.94 | 3.77–4.12 | 4.63 | 4.44–4.84 | 5.55 | 5.30–5.83 | 2.95 | 17% |
+| 2 drafts per pass: (e+) and its second choice | 3.65 | 3.51–3.80 | — | — | — | — | 2.65 | 21% |
+| 3 drafts per pass: own outputs + context, (e+) x2 | 4.04 | 3.87–4.23 | — | — | — | — | 3.05 | 19% |
+| 3 drafts per pass: own + human + context, (e+) x2 | 4.06 | 3.88–4.26 | — | — | — | — | 3.07 | 18% |
 
 ### Tokens per target weight pass, draft length k = 16, MEMORISED prompts (source story verbatim in the train file)
 
@@ -67,21 +79,27 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 | (b) human text, 1e8 tokens | 1.98 | 1.94–2.03 | 1.95 | 1.91–1.99 | 1.93 | 1.90–1.97 | 0.98 | 49% |
 | (b) human text, whole train file (4.64e8 tokens) | 2.07 | 2.02–2.12 | 2.03 | 1.98–2.07 | 1.98 | 1.95–2.02 | 1.07 | 48% |
 | (a+b) human text (whole file) + context | 2.07 | 2.03–2.13 | 2.05 | 2.00–2.09 | 2.01 | 1.98–2.05 | 1.07 | 48% |
-| (c) target's own outputs, all prompts generated | 2.21 | 2.12–2.31 | 2.34 | 2.25–2.45 | 2.78 | 2.64–2.92 | 1.21 | 51% |
-| (a+c) own outputs + context | 2.23 | 2.14–2.32 | 2.38 | 2.29–2.49 | 2.83 | 2.69–2.97 | 1.23 | 51% |
-| (a+b+c) own outputs + human text + context | 2.34 | 2.25–2.44 | 2.40 | 2.31–2.51 | 2.65 | 2.52–2.76 | 1.34 | 47% |
+| (c) target's own outputs, first 16,384 prompts (when more exist) | 2.21 | 2.12–2.31 | — | — | — | — | 1.21 | 51% |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 2.47 | 2.35–2.60 | 2.34 | 2.25–2.45 | 2.78 | 2.64–2.92 | 1.47 | 48% |
+| (a+c) own outputs + context | 2.48 | 2.36–2.61 | 2.38 | 2.29–2.49 | 2.83 | 2.69–2.97 | 1.48 | 47% |
+| (a+b+c) own outputs + human text + context | 2.52 | 2.40–2.64 | 2.40 | 2.31–2.51 | 2.65 | 2.52–2.76 | 1.52 | 46% |
 | (d) tiny two-level model | 2.73 | 2.68–2.80 | 2.85 | 2.78–2.91 | 3.24 | 3.17–3.32 | 1.74 | 37% |
 | (d) tiny model, head-only drafts | 2.71 | 2.65–2.77 | 2.82 | 2.76–2.89 | 3.21 | 3.13–3.29 | 1.71 | 38% |
-| (e) tiny model trained for agreement (16k documents) | 3.15 | 3.05–3.26 | 3.45 | 3.33–3.58 | 4.46 | 4.28–4.64 | 2.15 | 34% |
-| (f) own outputs + context if match order >= n0, else (d) (n0 = 8/10/10) | 2.95 | 2.84–3.06 | 3.09 | 2.98–3.21 | 3.66 | 3.51–3.80 | 1.95 | 37% |
+| (e) tiny model trained for agreement (16,384 documents) | 3.15 | 3.05–3.26 | 3.45 | 3.33–3.58 | 4.46 | 4.28–4.64 | 2.15 | 34% |
+| (e+) the same, trained on 51,456 documents (28M only) | 3.33 | 3.21–3.45 | — | — | — | — | 2.34 | 34% |
+| (f) own outputs + context if match order >= n0, else (d) (n0 = 10/10/10) | 3.10 | 2.96–3.24 | 3.09 | 2.98–3.21 | 3.66 | 3.51–3.80 | 2.10 | 36% |
 | (f) context if match order >= n0, else (e) (n0 = 5/8/10) | 3.15 | 3.05–3.25 | 3.47 | 3.34–3.60 | 4.48 | 4.30–4.66 | 2.15 | 34% |
-| (f) own outputs + context if >= n0, else (e) (n0 = 16/16/16) | 3.24 | 3.12–3.37 | 3.54 | 3.40–3.70 | 4.50 | 4.30–4.69 | 2.24 | 34% |
-| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 3.23 | 3.11–3.36 | 3.49 | 3.36–3.65 | 4.40 | 4.21–4.58 | 2.23 | 34% |
+| (f) own outputs + context if >= n0, else (e) (n0 = 12/16/16) | 3.35 | 3.20–3.50 | 3.54 | 3.40–3.70 | 4.50 | 4.30–4.69 | 2.35 | 34% |
+| (f) own + human + context if >= n0, else (e) (n0 = 16/16/16) | 3.32 | 3.18–3.48 | 3.49 | 3.36–3.65 | 4.40 | 4.21–4.58 | 2.33 | 34% |
+| (f) own outputs + context if >= n0, else (e+) (n0 = 16/-/-) | 3.48 | 3.33–3.65 | — | — | — | — | 2.49 | 34% |
 | 2 drafts per pass: (d) and its second choice | 3.13 | 3.06–3.19 | 3.26 | 3.19–3.34 | 3.70 | 3.62–3.78 | 2.13 | 23% |
 | 2 drafts per pass: (e) and its second choice | 3.57 | 3.46–3.69 | 3.93 | 3.79–4.07 | 5.03 | 4.85–5.22 | 2.57 | 21% |
-| 2 drafts per pass: own outputs + context, (e) | 3.61 | 3.47–3.77 | 3.96 | 3.79–4.14 | 5.08 | 4.84–5.32 | 2.61 | 28% |
-| 3 drafts per pass: own outputs + context, (e) x2 | 3.96 | 3.81–4.12 | 4.37 | 4.19–4.56 | 5.58 | 5.33–5.82 | 2.97 | 19% |
-| 3 drafts per pass: own + human + context, (e) x2 | 4.06 | 3.91–4.22 | 4.40 | 4.23–4.60 | 5.48 | 5.24–5.72 | 3.06 | 17% |
+| 2 drafts per pass: own outputs + context, (e) | 3.80 | 3.62–4.00 | 3.96 | 3.79–4.14 | 5.08 | 4.84–5.32 | 2.80 | 27% |
+| 3 drafts per pass: own outputs + context, (e) x2 | 4.15 | 3.96–4.36 | 4.37 | 4.19–4.56 | 5.58 | 5.33–5.82 | 3.15 | 18% |
+| 3 drafts per pass: own + human + context, (e) x2 | 4.23 | 4.04–4.43 | 4.40 | 4.23–4.60 | 5.48 | 5.24–5.72 | 3.23 | 17% |
+| 2 drafts per pass: (e+) and its second choice | 3.80 | 3.66–3.94 | — | — | — | — | 2.80 | 20% |
+| 3 drafts per pass: own outputs + context, (e+) x2 | 4.35 | 4.15–4.57 | — | — | — | — | 3.36 | 17% |
+| 3 drafts per pass: own + human + context, (e+) x2 | 4.42 | 4.22–4.63 | — | — | — | — | 3.42 | 16% |
 
 ### Target 28M: tokens per pass by draft length, clean prompts
 
@@ -93,21 +111,27 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 | (b) human text, 1e8 tokens | 2.089 | 2.183 | 2.218 | 2.220 | 14.7 |
 | (b) human text, whole train file (4.64e8 tokens) | 2.187 | 2.310 | 2.349 | 2.352 | 14.6 |
 | (a+b) human text (whole file) + context | 2.191 | 2.315 | 2.354 | 2.358 | 14.7 |
-| (c) target's own outputs, all prompts generated | 2.803 | 3.313 | 3.667 | 3.915 | 14.2 |
-| (a+c) own outputs + context | 2.815 | 3.332 | 3.692 | 3.943 | 14.2 |
-| (a+b+c) own outputs + human text + context | 2.884 | 3.436 | 3.809 | 4.073 | 14.7 |
+| (c) target's own outputs, first 16,384 prompts (when more exist) | 2.803 | 3.313 | 3.667 | 3.915 | 14.2 |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 3.066 | 3.766 | 4.309 | 4.689 | 14.2 |
+| (a+c) own outputs + context | 3.077 | 3.785 | 4.335 | 4.720 | 14.2 |
+| (a+b+c) own outputs + human text + context | 3.073 | 3.766 | 4.295 | 4.665 | 14.6 |
 | (d) tiny two-level model | 2.514 | 2.770 | 2.852 | 2.858 | 14.7 |
 | (d) tiny model, head-only drafts | 2.501 | 2.756 | 2.836 | 2.841 | 14.7 |
-| (e) tiny model trained for agreement (16k documents) | 3.273 | 4.100 | 4.671 | 4.978 | 14.8 |
-| (f) own outputs + context if match order >= n0, else (d) | 3.269 | 4.095 | 4.635 | 5.032 | 14.8 |
+| (e) tiny model trained for agreement (16,384 documents) | 3.273 | 4.100 | 4.671 | 4.978 | 14.8 |
+| (e+) the same, trained on 51,456 documents (28M only) | 3.374 | 4.313 | 4.990 | 5.377 | 14.7 |
+| (f) own outputs + context if match order >= n0, else (d) | 3.408 | 4.373 | 5.128 | 5.663 | 14.8 |
 | (f) context if match order >= n0, else (e) | 3.276 | 4.105 | 4.679 | 4.990 | 14.8 |
-| (f) own outputs + context if >= n0, else (e) | 3.407 | 4.367 | 5.080 | 5.556 | 14.8 |
-| (f) own + human + context if >= n0, else (e) | 3.389 | 4.335 | 5.035 | 5.504 | 14.8 |
+| (f) own outputs + context if >= n0, else (e) | 3.526 | 4.624 | 5.513 | 6.141 | 14.8 |
+| (f) own + human + context if >= n0, else (e) | 3.514 | 4.587 | 5.453 | 6.062 | 14.8 |
+| (f) own outputs + context if >= n0, else (e+) | 3.568 | 4.714 | 5.656 | 6.329 | 14.7 |
 | 2 drafts per pass: (d) and its second choice | 2.854 | 3.178 | 3.284 | 3.290 | 29.3 |
 | 2 drafts per pass: (e) and its second choice | 3.555 | 4.514 | 5.206 | 5.584 | 29.6 |
-| 2 drafts per pass: own outputs + context, (e) | 3.604 | 4.693 | 5.575 | 6.127 | 29.1 |
-| 3 drafts per pass: own outputs + context, (e) x2 | 3.811 | 5.041 | 6.065 | 6.716 | 43.9 |
-| 3 drafts per pass: own + human + context, (e) x2 | 3.844 | 5.101 | 6.133 | 6.798 | 44.4 |
+| 2 drafts per pass: own outputs + context, (e) | 3.766 | 5.043 | 6.146 | 6.915 | 29.1 |
+| 3 drafts per pass: own outputs + context, (e) x2 | 3.939 | 5.360 | 6.617 | 7.515 | 43.9 |
+| 3 drafts per pass: own + human + context, (e) x2 | 3.952 | 5.367 | 6.614 | 7.500 | 44.3 |
+| 2 drafts per pass: (e+) and its second choice | 3.657 | 4.753 | 5.570 | 6.047 | 29.5 |
+| 3 drafts per pass: own outputs + context, (e+) x2 | 3.970 | 5.429 | 6.749 | 7.691 | 43.8 |
+| 3 drafts per pass: own + human + context, (e+) x2 | 3.983 | 5.450 | 6.771 | 7.708 | 44.2 |
 
 ### Target 8M: tokens per pass by draft length, clean prompts
 
@@ -119,12 +143,12 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 | (b) human text, 1e8 tokens | 2.049 | 2.126 | 2.144 | 2.145 | 14.8 |
 | (b) human text, whole train file (4.64e8 tokens) | 2.134 | 2.241 | 2.265 | 2.267 | 14.8 |
 | (a+b) human text (whole file) + context | 2.136 | 2.243 | 2.267 | 2.270 | 14.8 |
-| (c) target's own outputs, all prompts generated | 3.011 | 3.671 | 4.146 | 4.451 | 14.1 |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 3.011 | 3.671 | 4.146 | 4.451 | 14.1 |
 | (a+c) own outputs + context | 3.020 | 3.685 | 4.165 | 4.473 | 14.1 |
 | (a+b+c) own outputs + human text + context | 3.000 | 3.640 | 4.095 | 4.390 | 14.6 |
 | (d) tiny two-level model | 2.644 | 2.977 | 3.075 | 3.100 | 14.9 |
 | (d) tiny model, head-only drafts | 2.630 | 2.959 | 3.054 | 3.078 | 14.9 |
-| (e) tiny model trained for agreement (16k documents) | 3.521 | 4.621 | 5.439 | 5.906 | 14.8 |
+| (e) tiny model trained for agreement (16,384 documents) | 3.521 | 4.621 | 5.439 | 5.906 | 14.8 |
 | (f) own outputs + context if match order >= n0, else (d) | 3.439 | 4.462 | 5.221 | 5.709 | 14.8 |
 | (f) context if match order >= n0, else (e) | 3.522 | 4.620 | 5.440 | 5.912 | 14.8 |
 | (f) own outputs + context if >= n0, else (e) | 3.636 | 4.909 | 5.934 | 6.613 | 14.8 |
@@ -145,12 +169,12 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 | (b) human text, 1e8 tokens | 2.054 | 2.127 | 2.140 | 2.140 | 14.8 |
 | (b) human text, whole train file (4.64e8 tokens) | 2.082 | 2.180 | 2.197 | 2.197 | 14.8 |
 | (a+b) human text (whole file) + context | 2.095 | 2.198 | 2.216 | 2.217 | 14.8 |
-| (c) target's own outputs, all prompts generated | 3.242 | 4.089 | 4.754 | 5.206 | 14.0 |
+| (c) target's own outputs, all prompts generated (28M: 51,456; 8M, 3M: 16,384) | 3.242 | 4.089 | 4.754 | 5.206 | 14.0 |
 | (a+c) own outputs + context | 3.297 | 4.184 | 4.891 | 5.372 | 14.1 |
 | (a+b+c) own outputs + human text + context | 3.170 | 3.947 | 4.545 | 4.949 | 14.5 |
 | (d) tiny two-level model | 2.973 | 3.534 | 3.759 | 3.789 | 14.9 |
 | (d) tiny model, head-only drafts | 2.959 | 3.508 | 3.727 | 3.756 | 14.9 |
-| (e) tiny model trained for agreement (16k documents) | 3.770 | 5.205 | 6.466 | 7.261 | 14.8 |
+| (e) tiny model trained for agreement (16,384 documents) | 3.770 | 5.205 | 6.466 | 7.261 | 14.8 |
 | (f) own outputs + context if match order >= n0, else (d) | 3.611 | 4.835 | 5.889 | 6.572 | 14.7 |
 | (f) context if match order >= n0, else (e) | 3.775 | 5.213 | 6.479 | 7.279 | 14.8 |
 | (f) own outputs + context if >= n0, else (e) | 3.858 | 5.432 | 6.915 | 7.991 | 14.8 |
@@ -165,9 +189,10 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 
 | Target | drafter | clean | strict | memorised | clean, ordinary tokens only | 1/(1-p), clean | measured tokens/pass k = 32, clean | second choice right when first is wrong (clean) | first or second right (clean) |
 |---|---|---|---|---|---|---|---|---|---|
-| 28M | tiny | 65.3% | 63.0% | 63.9% | 64.8% | 2.88 | 2.86 | 40.5% | 79.4% |
-| 28M | tinyho | 65.1% | 62.7% | 63.6% | 64.5% | 2.87 | 2.84 | — | — |
-| 28M | tinyA | 81.3% | 68.0% | 69.0% | 81.1% | 5.36 | 4.98 | 41.7% | 89.1% |
+| 28M | tiny | 65.3% | 62.8% | 63.9% | 64.8% | 2.88 | 2.86 | 40.5% | 79.4% |
+| 28M | tinyho | 65.1% | 62.5% | 63.6% | 64.5% | 2.87 | 2.84 | — | — |
+| 28M | tinyA | 81.3% | 67.8% | 69.0% | 81.1% | 5.36 | 4.98 | 41.7% | 89.1% |
+| 28M | tinyA_65k | 82.9% | 69.4% | 70.9% | 82.7% | 5.85 | 5.38 | 42.8% | 90.2% |
 | 28M | published 1M (NOT free: 3.6M multiply-adds per token) | 65.4% | — | 64.2% | 64.8% | 2.89 | not replayed | — | — |
 | 28M | published 3M (NOT free: 8.0M multiply-adds per token) | 76.0% | — | 74.5% | 75.6% | 4.17 | not replayed | — | — |
 | 28M | published 8M (NOT free: 19.2M multiply-adds per token) | 83.0% | — | 82.1% | 82.7% | 5.88 | not replayed | — | — |
@@ -187,10 +212,12 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 |---|---|---|---|---|---|
 | 28M | tiny | 2.49 (tau=0.02, k=12; 4.8 drafted/pass) | 2.20 (tau=0.02, k=12; 4.8 drafted/pass) | 1.91 (tau=0.1, k=12; 2.8 drafted/pass) | 1.59 (tau=0.2, k=12; 2.0 drafted/pass) |
 | 28M | tinyA | 4.08 (tau=0.05, k=32; 7.8 drafted/pass) | 3.45 (tau=0.1, k=32; 6.4 drafted/pass) | 2.85 (tau=0.2, k=32; 4.9 drafted/pass) | 2.19 (tau=0.3, k=32; 4.0 drafted/pass) |
-| 28M | self+context>=n0|tinyA | 4.59 (n0=16, tau=0.05, k=32; 8.9 drafted/pass) | 3.81 (n0=16, tau=0.1, k=32; 7.6 drafted/pass) | 2.94 (n0=16, tau=0.2, k=12; 5.1 drafted/pass) | 2.25 (n0=16, tau=0.3, k=12; 4.4 drafted/pass) |
+| 28M | self+context>=n0|tinyA | 4.99 (n0=16, tau=0.05, k=32; 9.6 drafted/pass) | 4.00 (n0=16, tau=0.1, k=24; 7.7 drafted/pass) | 3.10 (n0=16, tau=0.2, k=12; 5.4 drafted/pass) | 2.27 (n0=16, tau=0.3, k=8; 4.1 drafted/pass) |
+| 28M | tinyA_65k | 4.34 (tau=0.05, k=32; 8.3 drafted/pass) | 3.65 (tau=0.1, k=32; 6.8 drafted/pass) | 2.99 (tau=0.2, k=32; 5.3 drafted/pass) | 2.28 (tau=0.3, k=32; 4.3 drafted/pass) |
+| 28M | self+context>=n0|tinyA_65k | 5.14 (n0=16, tau=0.05, k=32; 10.0 drafted/pass) | 4.10 (n0=16, tau=0.1, k=24; 8.0 drafted/pass) | 3.16 (n0=16, tau=0.2, k=12; 5.6 drafted/pass) | 2.37 (n0=16, tau=0.3, k=12; 4.9 drafted/pass) |
 | 28M | context | 1.05 (k=3; 0.3 drafted/pass) | 1.04 (k=2; 0.2 drafted/pass) | 1.03 (k=2; 0.2 drafted/pass) | 1.02 (k=1; 0.1 drafted/pass) |
 | 28M | human_all+context | 2.03 (k=4; 3.9 drafted/pass) | 1.81 (k=3; 2.9 drafted/pass) | 1.60 (k=2; 2.0 drafted/pass) | 1.37 (k=2; 2.0 drafted/pass) |
-| 28M | self+context | 2.81 (k=6; 5.7 drafted/pass) | 2.36 (k=4; 3.9 drafted/pass) | 1.98 (k=3; 2.9 drafted/pass) | 1.59 (k=2; 2.0 drafted/pass) |
+| 28M | self+context | 3.29 (k=8; 7.5 drafted/pass) | 2.58 (k=4; 3.9 drafted/pass) | 2.14 (k=3; 2.9 drafted/pass) | 1.68 (k=2; 2.0 drafted/pass) |
 | 8M | tiny | 2.63 (tau=0.02, k=12; 4.9 drafted/pass) | 2.32 (tau=0.02, k=12; 4.9 drafted/pass) | 2.00 (tau=0.05, k=12; 3.8 drafted/pass) | 1.63 (tau=0.1, k=12; 2.9 drafted/pass) |
 | 8M | tinyA | 4.70 (tau=0.05, k=32; 9.5 drafted/pass) | 3.86 (tau=0.1, k=32; 7.8 drafted/pass) | 3.09 (tau=0.3, k=32; 4.9 drafted/pass) | 2.32 (tau=0.3, k=32; 4.9 drafted/pass) |
 | 8M | self+context>=n0|tinyA | 5.26 (n0=16, tau=0.05, k=32; 11.0 drafted/pass) | 4.05 (n0=16, tau=0.1, k=16; 8.0 drafted/pass) | 3.17 (n0=16, tau=0.3, k=12; 5.3 drafted/pass) | 2.30 (n0=16, tau=0.3, k=8; 4.6 drafted/pass) |
@@ -207,11 +234,11 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 ### Store-size scaling (k = 16): tokens per pass, store alone
 
 - 28M, human store, clean prompts — 1e+06: 1.730; 1e+07: 1.928; 1e+08: 2.218; 4.64e+08: 2.349. Slope 0.239 tokens/pass per decade of store tokens.
-- 28M, human store, strict prompts — 1e+06: 1.620; 1e+07: 1.769; 1e+08: 1.934; 4.64e+08: 2.026. Slope 0.154 tokens/pass per decade of store tokens.
+- 28M, human store, strict prompts — 1e+06: 1.618; 1e+07: 1.765; 1e+08: 1.930; 4.64e+08: 2.019. Slope 0.152 tokens/pass per decade of store tokens.
 - 28M, human store, memorised prompts — 1e+06: 1.626; 1e+07: 1.811; 1e+08: 1.981; 4.64e+08: 2.070. Slope 0.168 tokens/pass per decade of store tokens.
-- 28M, self store, clean prompts — 3.63e+04: 1.768; 1.46e+05: 2.692; 5.82e+05: 3.111; 2.33e+06: 3.667. Slope 1.016 tokens/pass per decade of store tokens.
-- 28M, self store, strict prompts — 3.63e+04: 1.562; 1.46e+05: 1.715; 5.82e+05: 1.903; 2.33e+06: 2.130. Slope 0.314 tokens/pass per decade of store tokens.
-- 28M, self store, memorised prompts — 3.63e+04: 1.565; 1.46e+05: 1.713; 5.82e+05: 1.962; 2.33e+06: 2.213. Slope 0.364 tokens/pass per decade of store tokens.
+- 28M, self store, clean prompts — 3.63e+04: 1.768; 1.46e+05: 2.692; 5.82e+05: 3.111; 2.33e+06: 3.667; 7.3e+06: 4.309. Slope 1.042 tokens/pass per decade of store tokens.
+- 28M, self store, strict prompts — 3.63e+04: 1.562; 1.46e+05: 1.711; 5.82e+05: 1.896; 2.33e+06: 2.118; 7.3e+06: 2.341. Slope 0.337 tokens/pass per decade of store tokens.
+- 28M, self store, memorised prompts — 3.63e+04: 1.565; 1.46e+05: 1.713; 5.82e+05: 1.962; 2.33e+06: 2.213; 7.3e+06: 2.473. Slope 0.397 tokens/pass per decade of store tokens.
 - 8M, human store, clean prompts — 1e+06: 1.774; 1e+07: 1.972; 1e+08: 2.144; 4.64e+08: 2.265. Slope 0.183 tokens/pass per decade of store tokens.
 - 8M, human store, strict prompts — 1e+06: 1.697; 1e+07: 1.836; 1e+08: 1.969; 4.64e+08: 2.054. Slope 0.134 tokens/pass per decade of store tokens.
 - 8M, human store, memorised prompts — 1e+06: 1.629; 1e+07: 1.798; 1e+08: 1.952; 4.64e+08: 2.027. Slope 0.151 tokens/pass per decade of store tokens.
@@ -227,40 +254,51 @@ Prompt subsets, target 3M: clean 300 prompts / 37,692 tokens, memorised 200 prom
 
 ### Tree speculation (offline replay from rank sequences): tokens per target pass, clean prompts
 
-**Target 28M** (clean prompts: 300; fitted trees: 252 clean dev prompts ('fitted on strict dev': 216 strict dev prompts); chain check against the single-chain replay all equal: True)
+**Target 28M** (clean prompts: 300; fitted trees: 252 clean dev prompts ('fitted on strict dev': 204 strict dev prompts); chain check against the single-chain replay all equal: True)
 
 Drafter `tiny`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 64.8% / 79.0% / 88.7% / 94.0% / 96.4%
 
 | nodes N | chain | 2 chains | 4 chains | comb2 | binary | fitted on dev | fitted: 95% CI | STRICT prompts: chain | STRICT: tree fitted on strict dev | MEMORISED: chain | MEMORISED: tree fitted on strict dev | fitted, clean: predicted ratio at alpha = 0.02 / 0.05 / 0.1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 2.51 | 2.32 | — | 2.31 | 2.31 | 2.53 | 2.50–2.56 | 2.41 | 2.43 | 2.44 | 2.46 | 2.34 / 2.11 / 1.81 |
-| 8 | 2.77 | 2.87 | 2.48 | 2.85 | 2.76 | 2.98 | 2.94–3.01 | 2.62 | 2.85 | 2.68 | 2.91 | 2.57 / 2.13 / 1.65 |
-| 16 | 2.85 | 3.19 | 3.09 | 3.15 | 3.14 | 3.44 | 3.40–3.49 | 2.67 | 3.24 | 2.73 | 3.32 | 2.61 / 1.91 / 1.32 |
-| 32 | 2.86 | 3.29 | 3.45 | 3.25 | 3.43 | 3.89 | 3.83–3.94 | 2.67 | 3.67 | 2.74 | 3.74 | 2.37 / 1.49 / 0.93 |
-| 64 | 2.86 | 3.29 | 3.56 | 3.25 | 3.66 | 4.39 | 4.32–4.46 | 2.67 | 4.09 | 2.74 | 4.19 | 1.93 / 1.05 / 0.59 |
-| 128 | 2.86 | 3.29 | 3.56 | 3.25 | 3.91 | 4.81 | 4.74–4.88 | 2.67 | 4.52 | 2.74 | 4.61 | 1.35 / 0.65 / 0.35 |
+| 4 | 2.51 | 2.32 | — | 2.31 | 2.31 | 2.53 | 2.50–2.56 | 2.40 | 2.42 | 2.44 | 2.46 | 2.34 / 2.11 / 1.81 |
+| 8 | 2.77 | 2.87 | 2.48 | 2.85 | 2.76 | 2.98 | 2.94–3.01 | 2.61 | 2.84 | 2.68 | 2.91 | 2.57 / 2.13 / 1.65 |
+| 16 | 2.85 | 3.19 | 3.09 | 3.15 | 3.14 | 3.44 | 3.40–3.49 | 2.66 | 3.24 | 2.73 | 3.32 | 2.61 / 1.91 / 1.32 |
+| 32 | 2.86 | 3.29 | 3.45 | 3.25 | 3.43 | 3.89 | 3.83–3.94 | 2.66 | 3.65 | 2.74 | 3.74 | 2.37 / 1.49 / 0.93 |
+| 64 | 2.86 | 3.29 | 3.56 | 3.25 | 3.66 | 4.39 | 4.32–4.46 | 2.66 | 4.08 | 2.74 | 4.19 | 1.93 / 1.05 / 0.59 |
+| 128 | 2.86 | 3.29 | 3.56 | 3.25 | 3.91 | 4.81 | 4.74–4.88 | 2.66 | 4.50 | 2.74 | 4.61 | 1.35 / 0.65 / 0.35 |
 
 Drafter `tinyA`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 81.1% / 89.0% / 93.9% / 96.5% / 97.7%
 
 | nodes N | chain | 2 chains | 4 chains | comb2 | binary | fitted on dev | fitted: 95% CI | STRICT prompts: chain | STRICT: tree fitted on strict dev | MEMORISED: chain | MEMORISED: tree fitted on strict dev | fitted, clean: predicted ratio at alpha = 0.02 / 0.05 / 0.1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 3.27 | 2.62 | — | 2.62 | 2.62 | 3.29 | 3.18–3.41 | 2.62 | 2.64 | 2.66 | 2.69 | 3.05 / 2.74 / 2.35 |
-| 8 | 4.10 | 3.58 | 2.72 | 3.58 | 3.25 | 4.15 | 3.93–4.39 | 2.96 | 3.07 | 3.02 | 3.13 | 3.58 / 2.97 / 2.31 |
-| 16 | 4.67 | 4.58 | 3.75 | 4.58 | 3.80 | 4.84 | 4.53–5.20 | 3.07 | 3.56 | 3.15 | 3.63 | 3.67 / 2.69 / 1.86 |
-| 32 | 4.98 | 5.21 | 4.84 | 5.21 | 4.34 | 5.18 | 4.79–5.63 | 3.09 | 4.02 | 3.18 | 4.13 | 3.16 / 1.99 / 1.23 |
-| 64 | 5.13 | 5.58 | 5.54 | 5.59 | 4.78 | 5.75 | 5.31–6.27 | 3.09 | 4.48 | 3.18 | 4.59 | 2.52 / 1.37 / 0.78 |
-| 128 | 5.21 | 5.78 | 5.97 | 5.79 | 5.13 | 6.83 | 6.30–7.46 | 3.09 | 4.94 | 3.18 | 5.11 | 1.92 / 0.92 / 0.50 |
+| 4 | 3.27 | 2.62 | — | 2.62 | 2.62 | 3.29 | 3.18–3.41 | 2.62 | 2.63 | 2.66 | 2.69 | 3.05 / 2.74 / 2.35 |
+| 8 | 4.10 | 3.58 | 2.72 | 3.58 | 3.25 | 4.15 | 3.93–4.39 | 2.95 | 3.06 | 3.02 | 3.13 | 3.58 / 2.97 / 2.31 |
+| 16 | 4.67 | 4.58 | 3.75 | 4.58 | 3.80 | 4.84 | 4.53–5.20 | 3.06 | 3.55 | 3.15 | 3.63 | 3.67 / 2.69 / 1.86 |
+| 32 | 4.98 | 5.21 | 4.84 | 5.21 | 4.34 | 5.18 | 4.79–5.63 | 3.07 | 4.01 | 3.18 | 4.13 | 3.16 / 1.99 / 1.23 |
+| 64 | 5.13 | 5.58 | 5.54 | 5.59 | 4.78 | 5.75 | 5.31–6.27 | 3.07 | 4.46 | 3.18 | 4.59 | 2.52 / 1.37 / 0.78 |
+| 128 | 5.21 | 5.78 | 5.97 | 5.79 | 5.13 | 6.83 | 6.30–7.46 | 3.07 | 4.92 | 3.18 | 5.11 | 1.92 / 0.92 / 0.50 |
+
+Drafter `tinyA_65k`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 82.7% / 90.1% / 94.6% / 96.9% / 98.0%
+
+| nodes N | chain | 2 chains | 4 chains | comb2 | binary | fitted on dev | fitted: 95% CI | STRICT prompts: chain | STRICT: tree fitted on strict dev | MEMORISED: chain | MEMORISED: tree fitted on strict dev | fitted, clean: predicted ratio at alpha = 0.02 / 0.05 / 0.1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 3.37 | 2.65 | — | 2.66 | 2.66 | 3.40 | 3.28–3.51 | 2.68 | 2.70 | 2.74 | 2.77 | 3.14 / 2.83 / 2.43 |
+| 8 | 4.31 | 3.68 | 2.75 | 3.69 | 3.31 | 4.38 | 4.15–4.62 | 3.07 | 3.18 | 3.15 | 3.26 | 3.78 / 3.13 / 2.43 |
+| 16 | 4.99 | 4.83 | 3.85 | 4.84 | 3.89 | 4.99 | 4.65–5.35 | 3.20 | 3.61 | 3.33 | 3.77 | 3.78 / 2.77 / 1.92 |
+| 32 | 5.38 | 5.57 | 5.09 | 5.58 | 4.47 | 5.60 | 5.16–6.09 | 3.22 | 4.11 | 3.37 | 4.30 | 3.42 / 2.16 / 1.33 |
+| 64 | 5.57 | 6.05 | 5.91 | 6.06 | 4.95 | 6.12 | 5.62–6.68 | 3.23 | 4.60 | 3.38 | 4.82 | 2.68 / 1.46 / 0.83 |
+| 128 | 5.67 | 6.29 | 6.44 | 6.31 | 5.35 | 7.37 | 6.77–8.06 | 3.23 | 5.09 | 3.38 | 5.33 | 2.07 / 1.00 / 0.53 |
 
 Drafter `ngram index order`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 51.3% / 66.6% / 77.9% / 86.2% / 92.2%
 
 | nodes N | chain | 2 chains | 4 chains | comb2 | binary | fitted on dev | fitted: 95% CI | STRICT prompts: chain | STRICT: tree fitted on strict dev | MEMORISED: chain | MEMORISED: tree fitted on strict dev | fitted, clean: predicted ratio at alpha = 0.02 / 0.05 / 0.1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 2.00 | 2.04 | — | 2.05 | 2.05 | 2.09 | 2.07–2.10 | 1.90 | 2.00 | 1.91 | 2.01 | 1.93 / 1.74 / 1.49 |
-| 8 | 2.07 | 2.29 | 2.21 | 2.30 | 2.31 | 2.38 | 2.35–2.41 | 1.95 | 2.26 | 1.95 | 2.30 | 2.05 / 1.70 / 1.32 |
-| 16 | 2.07 | 2.38 | 2.51 | 2.39 | 2.51 | 2.68 | 2.64–2.71 | 1.95 | 2.53 | 1.95 | 2.58 | 2.03 / 1.49 / 1.03 |
-| 32 | 2.07 | 2.38 | 2.61 | 2.39 | 2.66 | 3.01 | 2.97–3.05 | 1.95 | 2.83 | 1.95 | 2.89 | 1.84 / 1.16 / 0.72 |
-| 64 | 2.07 | 2.38 | 2.62 | 2.39 | 2.73 | 3.32 | 3.28–3.36 | 1.95 | 3.12 | 1.95 | 3.16 | 1.45 / 0.79 / 0.45 |
-| 128 | 2.07 | 2.38 | 2.62 | 2.39 | 2.85 | 3.63 | 3.57–3.67 | 1.95 | 3.41 | 1.95 | 3.45 | 1.02 / 0.49 / 0.26 |
+| 4 | 2.00 | 2.04 | — | 2.05 | 2.05 | 2.09 | 2.07–2.10 | 1.89 | 2.00 | 1.91 | 2.01 | 1.93 / 1.74 / 1.49 |
+| 8 | 2.07 | 2.29 | 2.21 | 2.30 | 2.31 | 2.38 | 2.35–2.41 | 1.94 | 2.25 | 1.95 | 2.30 | 2.05 / 1.70 / 1.32 |
+| 16 | 2.07 | 2.38 | 2.51 | 2.39 | 2.51 | 2.68 | 2.64–2.71 | 1.94 | 2.53 | 1.95 | 2.58 | 2.03 / 1.49 / 1.03 |
+| 32 | 2.07 | 2.38 | 2.61 | 2.39 | 2.66 | 3.01 | 2.97–3.05 | 1.94 | 2.82 | 1.95 | 2.89 | 1.84 / 1.16 / 0.72 |
+| 64 | 2.07 | 2.38 | 2.62 | 2.39 | 2.73 | 3.32 | 3.28–3.36 | 1.94 | 3.11 | 1.95 | 3.16 | 1.45 / 0.79 / 0.45 |
+| 128 | 2.07 | 2.38 | 2.62 | 2.39 | 2.85 | 3.63 | 3.57–3.67 | 1.94 | 3.40 | 1.95 | 3.45 | 1.02 / 0.49 / 0.26 |
 
 **Target 8M** (clean prompts: 300; fitted trees: 252 clean dev prompts ('fitted on strict dev': 216 strict dev prompts); chain check against the single-chain replay all equal: True)
 
@@ -334,6 +372,18 @@ Drafter `ngram index order`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 5
 
 
 ### The real loop (PyTorch, one thread; cloud CPU child container, not target hardware)
+
+**28M_check** — drafter `self+context>=16|tinyA`; prompts {'clean': 300, 'memorised': 200, 'all': 500}
+- baseline loop (k = 0) vs reference: 500 of 500 prompts identical
+- k = 4: 500 of 500 prompts identical to the reference; clean: passes 11,060 (replay 11,060), tokens/pass 3.407, pass counts equal the replay on identical prompts: True; memorised: passes 9,286 (replay 9,286), tokens/pass 2.699, pass counts equal the replay on identical prompts: True; all: passes 20,346 (replay 20,346), tokens/pass 3.084, pass counts equal the replay on identical prompts: True
+- k = 8: 500 of 500 prompts identical to the reference; clean: passes 8,628 (replay 8,628), tokens/pass 4.367, pass counts equal the replay on identical prompts: True; memorised: passes 8,148 (replay 8,148), tokens/pass 3.076, pass counts equal the replay on identical prompts: True; all: passes 16,776 (replay 16,776), tokens/pass 3.740, pass counts equal the replay on identical prompts: True
+- k = 16: 500 of 500 prompts identical to the reference; clean: passes 7,417 (replay 7,417), tokens/pass 5.080, pass counts equal the replay on identical prompts: True; memorised: passes 7,742 (replay 7,742), tokens/pass 3.238, pass counts equal the replay on identical prompts: True; all: passes 15,159 (replay 15,159), tokens/pass 4.139, pass counts equal the replay on identical prompts: True
+
+**8M_check** — drafter `self+context>=16|tinyA`; prompts {'clean': 300, 'memorised': 200, 'all': 500}
+- baseline loop (k = 0) vs reference: 500 of 500 prompts identical
+- k = 4: 500 of 500 prompts identical to the reference; clean: passes 10,355 (replay 10,355), tokens/pass 3.636, pass counts equal the replay on identical prompts: True; memorised: passes 8,896 (replay 8,896), tokens/pass 2.837, pass counts equal the replay on identical prompts: True; all: passes 19,251 (replay 19,251), tokens/pass 3.267, pass counts equal the replay on identical prompts: True
+- k = 8: 500 of 500 prompts identical to the reference; clean: passes 7,670 (replay 7,670), tokens/pass 4.909, pass counts equal the replay on identical prompts: True; memorised: passes 7,565 (replay 7,565), tokens/pass 3.336, pass counts equal the replay on identical prompts: True; all: passes 15,235 (replay 15,235), tokens/pass 4.128, pass counts equal the replay on identical prompts: True
+- k = 16: 500 of 500 prompts identical to the reference; clean: passes 6,345 (replay 6,345), tokens/pass 5.934, pass counts equal the replay on identical prompts: True; memorised: passes 7,131 (replay 7,131), tokens/pass 3.539, pass counts equal the replay on identical prompts: True; all: passes 13,476 (replay 13,476), tokens/pass 4.667, pass counts equal the replay on identical prompts: True
 
 
 ### Verbatim reproduction of train text (runs of >= 32 tokens found in the raw train file), test + extra prompts
