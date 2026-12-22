@@ -1,0 +1,338 @@
+{
+ "note": "see the docstring of experiments/a1_fixed_mass_kn4.py and implementations/bengio_fixed_mass.py. Hardware-independent.",
+ "fixed_mass_network": "a1_tail_bi64_fixedmass",
+ "learned_escape_network": "a1_tail_bi64",
+ "index_tokens": 107764627,
+ "m": 64,
+ "splits": {
+  "valid": {
+   "tokens_scored": 281216,
+   "bits_per_token": {
+    "all": {
+     "fixed_mass_bigram__tail_bigram": 5.988552125705259,
+     "fixed_mass_order4__tail_bigram": 5.701460043718486,
+     "fixed_mass_order4__tail_order4": 5.5958239489711055,
+     "learned_escape__tail_bigram": 5.687987175319644,
+     "learned_escape__tail_order4": 5.5823510805722645,
+     "count_model_order4_alone": 5.693971184445729,
+     "count_model_bigram_alone": 7.180339955832999,
+     "learned_escape__tail_neural (04g model)": 5.4760211206075695
+    },
+    "clean_n32": {
+     "fixed_mass_bigram__tail_bigram": 6.077257602496466,
+     "fixed_mass_order4__tail_bigram": 5.808585804923241,
+     "fixed_mass_order4__tail_order4": 5.701538127665332,
+     "learned_escape__tail_bigram": 5.79216628212381,
+     "learned_escape__tail_order4": 5.685118604865902,
+     "count_model_order4_alone": 5.802503649001184,
+     "count_model_bigram_alone": 7.195368050173508,
+     "learned_escape__tail_neural (04g model)": 5.571204765150833
+    },
+    "inside_spans_n32": {
+     "fixed_mass_bigram__tail_bigram": 3.773896627305642,
+     "fixed_mass_order4__tail_bigram": 3.0269165470325343,
+     "fixed_mass_order4__tail_order4": 2.956522571277968,
+     "learned_escape__tail_bigram": 3.087011000587285,
+     "learned_escape__tail_order4": 3.0166170248327187,
+     "count_model_order4_alone": 2.984307383772472,
+     "count_model_bigram_alone": 6.805142696705347,
+     "learned_escape__tail_neural (04g model)": 3.099629161837962
+    }
+   },
+   "list_statistics": {
+    "all": {
+     "true_token_in_list": 0.7644266329085116,
+     "mean_list_mass_order4_model": 0.8031256254416335,
+     "mean_list_mass_bigram": 0.5527063447202994,
+     "mean_learned_list_mass_1_minus_p_escape": 0.7649624588742726,
+     "head_top1_fixed_mass_network": 0.34598315885298137,
+     "head_top1_learned_escape_network": 0.34595471096950386
+    },
+    "clean_n32": {
+     "true_token_in_list": 0.7569363798421516,
+     "mean_list_mass_order4_model": 0.8014786863654092,
+     "mean_list_mass_bigram": 0.5530474302634255,
+     "mean_learned_list_mass_1_minus_p_escape": 0.7632086355583857,
+     "head_top1_fixed_mass_network": 0.3368184743292922,
+     "head_top1_learned_escape_network": 0.33685545849267345
+    },
+    "inside_spans_n32": {
+     "true_token_in_list": 0.9514312096029548,
+     "mean_list_mass_order4_model": 0.8442437481622194,
+     "mean_list_mass_bigram": 0.5441906701437814,
+     "mean_learned_list_mass_1_minus_p_escape": 0.8087490951706184,
+     "head_top1_fixed_mass_network": 0.574792243767313,
+     "head_top1_learned_escape_network": 0.5731301939058172
+    }
+   },
+   "bits_per_token_from_in_list_positions": {
+    "fixed_mass_bigram__tail_bigram": 3.160279764127847,
+    "fixed_mass_order4__tail_bigram": 2.650239233569235,
+    "fixed_mass_order4__tail_order4": 2.650239233569235,
+    "learned_escape__tail_bigram": 2.6980719300824925,
+    "learned_escape__tail_order4": 2.6980719300824925,
+    "count_model_order4_alone": 2.748386469043858,
+    "count_model_bigram_alone": 4.352067594255589,
+    "learned_escape__tail_neural (04g model)": 2.6947457453492416
+   },
+   "bits_per_token_from_tail_positions": {
+    "fixed_mass_bigram__tail_bigram": 2.8282723615774117,
+    "fixed_mass_order4__tail_bigram": 3.0512208101492506,
+    "fixed_mass_order4__tail_order4": 2.9455847154018713,
+    "learned_escape__tail_bigram": 2.9899152452371522,
+    "learned_escape__tail_order4": 2.884279150489773,
+    "count_model_order4_alone": 2.9455847154018713,
+    "count_model_bigram_alone": 2.8282723615774117,
+    "learned_escape__tail_neural (04g model)": 2.781275375258328
+   },
+   "cross_check": {
+    "fixed_mass_bigram__tail_bigram_vs_exp04j_json": [
+     5.988552125705259,
+     5.988552127258158
+    ],
+    "learned_escape__tail_bigram_vs_exp04j_json": [
+     5.687987175319644,
+     5.687987176479751
+    ]
+   },
+   "learned_escape_gain_over_fixed_mass_bits": {
+    "all": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": 0.013472868398841282,
+      "ci95": [
+       0.009544049617376921,
+       0.017469996443218182
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": 0.013472868398841285,
+      "ci95": [
+       0.009544049617376925,
+       0.01746999644321818
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.3005649503856138,
+      "ci95": [
+       0.2848690781768555,
+       0.3167082664890381
+      ]
+     }
+    },
+    "clean_n32": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": 0.016419522799429327,
+      "ci95": [
+       0.012689112306671583,
+       0.02041652142628112
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": 0.01641952279942933,
+      "ci95": [
+       0.012689112306671581,
+       0.020416521426281125
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.28509132037265605,
+      "ci95": [
+       0.2720672841139482,
+       0.2973982473693381
+      ]
+     }
+    },
+    "inside_spans_n32": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": -0.06009445355475053,
+      "ci95": [
+       -0.08586416795369972,
+       -0.038932354455581984
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": -0.06009445355475053,
+      "ci95": [
+       -0.08586416795369974,
+       -0.03893235445558199
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.6868856267183563,
+      "ci95": [
+       0.6381145486616754,
+       0.7323888964311179
+      ]
+     }
+    }
+   }
+  },
+  "test": {
+   "tokens_scored": 321472,
+   "bits_per_token": {
+    "all": {
+     "fixed_mass_bigram__tail_bigram": 5.988523762863676,
+     "fixed_mass_order4__tail_bigram": 5.707299560106263,
+     "fixed_mass_order4__tail_order4": 5.604487094070027,
+     "learned_escape__tail_bigram": 5.692144034024943,
+     "learned_escape__tail_order4": 5.589331567988709,
+     "count_model_order4_alone": 5.723090204052248,
+     "count_model_bigram_alone": 7.195582261373007,
+     "learned_escape__tail_neural (04g model)": 5.476621638815459
+    },
+    "clean_n32": {
+     "fixed_mass_bigram__tail_bigram": 6.122867059850722,
+     "fixed_mass_order4__tail_bigram": 5.866475788070479,
+     "fixed_mass_order4__tail_order4": 5.762484516055374,
+     "learned_escape__tail_bigram": 5.847020695790752,
+     "learned_escape__tail_order4": 5.743029423775647,
+     "count_model_order4_alone": 5.8795972259012155,
+     "count_model_bigram_alone": 7.215769882529658,
+     "learned_escape__tail_neural (04g model)": 5.618408402455582
+    },
+    "inside_spans_n32": {
+     "fixed_mass_bigram__tail_bigram": 4.012654591902909,
+     "fixed_mass_order4__tail_bigram": 3.366197259969601,
+     "fixed_mass_order4__tail_order4": 3.280722215631603,
+     "learned_escape__tail_bigram": 3.414278087993508,
+     "learned_escape__tail_order4": 3.328803043655511,
+     "count_model_order4_alone": 3.42124555347712,
+     "count_model_bigram_alone": 6.898670549564212,
+     "learned_escape__tail_neural (04g model)": 3.3912768437280216
+    }
+   },
+   "list_statistics": {
+    "all": {
+     "true_token_in_list": 0.7649095411108899,
+     "mean_list_mass_order4_model": 0.8032189654138772,
+     "mean_list_mass_bigram": 0.5553315729674806,
+     "mean_learned_list_mass_1_minus_p_escape": 0.770414935221491,
+     "head_top1_fixed_mass_network": 0.3428572317340235,
+     "head_top1_learned_escape_network": 0.3430127662751344
+    },
+    "clean_n32": {
+     "true_token_in_list": 0.7529318352458091,
+     "mean_list_mass_order4_model": 0.8011974178952096,
+     "mean_list_mass_bigram": 0.5549667661246762,
+     "mean_learned_list_mass_1_minus_p_escape": 0.7679871555563246,
+     "head_top1_fixed_mass_network": 0.3301229875816429,
+     "head_top1_learned_escape_network": 0.33029241942021087
+    },
+    "inside_spans_n32": {
+     "true_token_in_list": 0.9410729991204925,
+     "mean_list_mass_order4_model": 0.8329511032231232,
+     "mean_list_mass_bigram": 0.5606970106946956,
+     "mean_learned_list_mass_1_minus_p_escape": 0.8061217780775997,
+     "head_top1_fixed_mass_network": 0.5301475618098309,
+     "head_top1_learned_escape_network": 0.5300987002833969
+    }
+   },
+   "bits_per_token_from_in_list_positions": {
+    "fixed_mass_bigram__tail_bigram": 3.1674984022036883,
+    "fixed_mass_order4__tail_bigram": 2.6644370481962545,
+    "fixed_mass_order4__tail_order4": 2.6644370481962545,
+    "learned_escape__tail_bigram": 2.702029589290502,
+    "learned_escape__tail_order4": 2.702029589290502,
+    "count_model_order4_alone": 2.7830401581784745,
+    "count_model_bigram_alone": 4.37455690071302,
+    "learned_escape__tail_neural (04g model)": 2.6989663718662102
+   },
+   "bits_per_token_from_tail_positions": {
+    "fixed_mass_bigram__tail_bigram": 2.8210253606599873,
+    "fixed_mass_order4__tail_bigram": 3.0428625119100077,
+    "fixed_mass_order4__tail_order4": 2.9400500458737735,
+    "learned_escape__tail_bigram": 2.99011444473444,
+    "learned_escape__tail_order4": 2.8873019786982064,
+    "count_model_order4_alone": 2.9400500458737735,
+    "count_model_bigram_alone": 2.8210253606599873,
+    "learned_escape__tail_neural (04g model)": 2.7776552669492487
+   },
+   "cross_check": {
+    "fixed_mass_bigram__tail_bigram_vs_exp04j_json": [
+     5.988523762863676,
+     5.988523763620894
+    ],
+    "learned_escape__tail_bigram_vs_exp04j_json": [
+     5.692144034024943,
+     5.692144036234904
+    ]
+   },
+   "learned_escape_gain_over_fixed_mass_bits": {
+    "all": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": 0.015155526081319443,
+      "ci95": [
+       0.011224525435718566,
+       0.01884518654249886
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": 0.015155526081319443,
+      "ci95": [
+       0.011224525435718564,
+       0.01884518654249886
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.2963797288387331,
+      "ci95": [
+       0.28161240250498976,
+       0.31185933939510235
+      ]
+     }
+    },
+    "clean_n32": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": 0.01945509227972602,
+      "ci95": [
+       0.016061566686093685,
+       0.022853811130651224
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": 0.01945509227972602,
+      "ci95": [
+       0.01606156668609368,
+       0.022853811130651217
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.27584636405997026,
+      "ci95": [
+       0.26385541175458965,
+       0.2879310391982029
+      ]
+     }
+    },
+    "inside_spans_n32": {
+     "bigram_tail__mass_from_order4_model": {
+      "bits": -0.04808082802390728,
+      "ci95": [
+       -0.0648429320712886,
+       -0.03411993492308486
+      ]
+     },
+     "order4_tail__mass_from_order4_model (Bengio's original)": {
+      "bits": -0.04808082802390727,
+      "ci95": [
+       -0.0648429320712886,
+       -0.034119934923084856
+      ]
+     },
+     "bigram_tail__mass_from_BIGRAM (the earlier arm, mis-specified)": {
+      "bits": 0.598376503909401,
+      "ci95": [
+       0.5600453421711559,
+       0.6305243285040242
+      ]
+     }
+    }
+   }
+  }
+ },
+ "bootstrap": {
+  "block_tokens": 2000,
+  "resamples": 2000,
+  "seed": 0
+ }
+}

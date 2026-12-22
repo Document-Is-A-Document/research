@@ -1,0 +1,117 @@
+{
+ "name": "a1_tail_bi64_fixedmass",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": 0.8,
+  "tail": "bigram",
+  "fixed_mass": 1,
+  "kn_check": 1,
+  "machine": "cloud CPU child container (4 vCPU, worker a1), 2 threads, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "memory_params": 0,
+ "shortlist_index_bytes": 1490844696,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 2441,
+ "threads": 2,
+ "tail_table_seconds": 2.8280348777770996,
+ "tail_table_bytes": 56698428,
+ "tail_table_bigram_entries": 4530991,
+ "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+ "kn_check_positions": 20000,
+ "kn_bigram_bits_per_token_on_those_positions": 7.189289722864732,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 6.404955869653409,
+   "seconds": 0.8580245971679688,
+   "valid_bits": 6.2723971168942505
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.148870479486618,
+   "seconds": 354.1232717037201
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 6.112426253002684,
+   "seconds": 714.9337265491486
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 6.077138265775015,
+   "seconds": 1082.2279448509216
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.035507922241275,
+   "seconds": 1446.3296637535095
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 6.030199612241399,
+   "seconds": 1762.3796226978302,
+   "valid_bits": 5.95767903404389
+  }
+ ],
+ "train_seconds": 1765.3170261383057,
+ "machine": "cloud CPU child container (4 vCPU, worker a1), 2 threads, not target hardware",
+ "prior_scale_a": 0.9157078862190247,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.33652663230896,
+  -0.25817403197288513,
+  0.008313602767884731,
+  0.36990824341773987
+ ],
+ "valid": {
+  "bits_per_token": 5.988552127258158,
+  "perplexity": 63.49416568145187,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7644266486167908,
+  "mean_p_escape": 0.44729363918304443,
+  "top1_acc_exact_greedy": 0.33845868706703186,
+  "top1_acc_head_only_greedy": 0.3459831476211548,
+  "frac_positions_p_escape_exceeds_best_candidate": 1.0,
+  "frac_positions_exact_greedy_token_is_tail_token": 0.06756728142499924,
+  "bits_per_position_when_true_token_in_list": 4.134183228555651,
+  "bits_per_position_when_true_token_in_tail": 12.00590880431794,
+  "bits_per_token_contributed_by_in_list_positions": 3.1602797652316355,
+  "bits_per_token_contributed_by_tail_positions": 2.8282723620265227,
+  "bits_per_byte": 1.4720690216964825
+ },
+ "test": {
+  "bits_per_token": 5.988523763620894,
+  "perplexity": 63.49291738730129,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.764909565448761,
+  "mean_p_escape": 0.4446684420108795,
+  "top1_acc_exact_greedy": 0.335316926240921,
+  "top1_acc_head_only_greedy": 0.3428572416305542,
+  "frac_positions_p_escape_exceeds_best_candidate": 1.0,
+  "frac_positions_exact_greedy_token_is_tail_token": 0.06591864675283432,
+  "bits_per_position_when_true_token_in_list": 4.1410104496348135,
+  "bits_per_position_when_true_token_in_tail": 11.9997441588473,
+  "bits_per_token_contributed_by_in_list_positions": 3.167498402765565,
+  "bits_per_token_contributed_by_tail_positions": 2.8210253608553297,
+  "bits_per_byte": 1.4952939076551708
+ }
+}

@@ -1,0 +1,2935 @@
+{
+ "note": "WikiText-103 raw, 8k byte-level BPE (experiments/04d_bpe8k.py). A token is 'covered' when it lies inside a window of n consecutive tokens of the split that occurs verbatim in the train split (implementations/overlap_mask.py, matches verified token by token). Halves: token positions below / from len // 2.",
+ "train_tokens": 134705784,
+ "by_split": {
+  "test": {
+   "tokens": 321519,
+   "by_n": {
+    "16": {
+     "covered_tokens": 28383,
+     "covered_fraction": 0.08827783117016413,
+     "covered_fraction_first_half": 0.12088903265136011,
+     "covered_fraction_second_half": 0.05566683254540931,
+     "spans": 526,
+     "span_tokens_median": 24.0,
+     "span_tokens_mean": 53.960076045627375,
+     "span_tokens_max": 4583,
+     "span_length_histogram": {
+      "16-31": 331,
+      "32-63": 113,
+      "64-127": 53,
+      "128-255": 18,
+      "256-999999999": 11
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 16933,
+      "128": 12221,
+      "256": 9006,
+      "512": 6291,
+      "1024": 5746
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.8
+    },
+    "32": {
+     "covered_tokens": 20512,
+     "covered_fraction": 0.06379716284263139,
+     "covered_fraction_first_half": 0.0872112914362493,
+     "covered_fraction_second_half": 0.04038317989549639,
+     "spans": 179,
+     "span_tokens_median": 49.0,
+     "span_tokens_mean": 114.59217877094972,
+     "span_tokens_max": 4583,
+     "span_length_histogram": {
+      "32-63": 103,
+      "64-127": 49,
+      "128-255": 16,
+      "256-511": 8,
+      "512-999999999": 3
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 16231,
+      "128": 11867,
+      "256": 8908,
+      "512": 6291,
+      "1024": 5746
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.7,
+     "n32_passages": {
+      "tokens_whose_train_copy_is_in_an_article_of_the_same_title": 4583,
+      "tokens_whose_train_copy_is_in_another_article": 15929,
+      "test_articles_with_a_span": 32,
+      "articles_in_split": 62,
+      "top_articles_by_covered_tokens": [
+       {
+        "article": "Second Battle of Naktong Bulge",
+        "covered_tokens": 6242,
+        "spans": 37
+       },
+       {
+        "article": "The Hustler ( film )",
+        "covered_tokens": 4583,
+        "spans": 1
+       },
+       {
+        "article": "2003 Pacific typhoon season",
+        "covered_tokens": 3899,
+        "spans": 42
+       },
+       {
+        "article": "Ise @-@ class battleship",
+        "covered_tokens": 1393,
+        "spans": 17
+       },
+       {
+        "article": "Operation Eastern Exit",
+        "covered_tokens": 635,
+        "spans": 10
+       },
+       {
+        "article": "Nerva",
+        "covered_tokens": 458,
+        "spans": 6
+       },
+       {
+        "article": "Light Tank Mk VII Tetrarch",
+        "covered_tokens": 374,
+        "spans": 8
+       },
+       {
+        "article": "Independiente ( Ricardo Arjona album )",
+        "covered_tokens": 356,
+        "spans": 8
+       },
+       {
+        "article": "Josepha Petrick Kemarre",
+        "covered_tokens": 241,
+        "spans": 2
+       },
+       {
+        "article": "Dvorak technique",
+        "covered_tokens": 211,
+        "spans": 5
+       },
+       {
+        "article": "Zrinski Battalion",
+        "covered_tokens": 208,
+        "spans": 3
+       },
+       {
+        "article": "1 henry and capacitance C",
+        "covered_tokens": 198,
+        "spans": 4
+       },
+       {
+        "article": "Brock Lesnar",
+        "covered_tokens": 192,
+        "spans": 5
+       },
+       {
+        "article": "Battle of D\u00fcrenstein",
+        "covered_tokens": 183,
+        "spans": 4
+       },
+       {
+        "article": "Olmec colossal heads",
+        "covered_tokens": 149,
+        "spans": 3
+       }
+      ],
+      "share_of_covered_tokens_in_top_5_articles": 0.8166926677067082
+     },
+     "n32_examples_longest_then_random": [
+      {
+       "start": 316936,
+       "tokens": 4583,
+       "article": "The Hustler ( film )",
+       "train_pos": 17781036,
+       "train_article": "The Hustler ( film )",
+       "text_first_400_chars": " . \n = The Hustler ( film ) = \n The Hustler is a 1961 American drama film directed by Robert Rossen from Walter Tevis 's 1959 novel of the same name , adapted for the screen by Rossen and Sidney Carroll . It tells the story of small @-@ time pool hustler \" Fast Eddie \" Felson and his desire to break into the \" major league \" of professional hustling and high @-@ stakes wagering by high @-@ rollers"
+      },
+      {
+       "start": 25639,
+       "tokens": 1163,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 84360123,
+       "train_article": "Battle of Yongsan",
+       "text_first_400_chars": " . \n = = Background = = \n = = = Pusan Perimeter = = = \n From the outbreak of the Korean War and the invasion of South Korea by the North , the North Korean People 's Army had enjoyed superiority in both manpower and equipment over both the Republic of Korea Army and the United Nations forces dispatched to South Korea to prevent it from collapsing . The North Korean strategy was to aggressively pur"
+      },
+      {
+       "start": 35386,
+       "tokens": 545,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 59261725,
+       "train_article": "The Great Naktong Offensive",
+       "text_first_400_chars": " = = = \n On the morning of September 1 the 1st and 2nd Regiments of the NK 9th Division , in their first offensive of the war , stood only a few miles short of Yongsan after a successful river crossing and penetration of the American line . The 3rd Regiment had been left at Inch 'on , but division commander Major General Pak Kyo Sam felt the chances of capturing Yongsan were strong . \n On the morn"
+      },
+      {
+       "start": 119480,
+       "tokens": 402,
+       "article": "2003 Pacific typhoon season",
+       "train_pos": 32875474,
+       "train_article": "Tropical Storm Morakot ( 2003 )",
+       "text_first_400_chars": " Morakot spawned from an area of disturbed weather in the Philippine Sea on July 31 . Tracking northwest , favorable conditions allowed for the intensification of the system to tropical storm strength on August 2 . Morakot reached peak intensity later that day with winds of 85 km / h ( 50 mph ) and a minimum barometric pressure of 992 mbar ( hPa ; 28 @.@ 29 inHg ) . This intensity was held for sev"
+      },
+      {
+       "start": 36399,
+       "tokens": 368,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 84362959,
+       "train_article": "Battle of Yongsan",
+       "text_first_400_chars": " A decision was reached that the marines would attack west at 08 : 00 on September 3 astride the Yongsan @-@ Naktong River road ; the 9th Infantry , B Company of the 72nd Tank Battalion , and D Battery of the 82d AAA Battalion would attack northwest above the marines and attempt to re @-@ establish contact with the US 23rd Infantry ; the 2nd Engineer Combat Battalion , remnants of the 1st Battalio"
+      },
+      {
+       "start": 35934,
+       "tokens": 366,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 84361821,
+       "train_article": "Battle of Yongsan",
+       "text_first_400_chars": " fight . In this action , Sergeant First Class Charles W. Turner of the Reconnaissance Company particularly distinguished himself . He mounted a tank , operated its exposed turret machine gun , and directed tank fire which reportedly destroyed seven North Korean machine guns . Turner and this tank came under heavy North Korean fire which shot away the tank 's periscope and antennae and scored more"
+      },
+      {
+       "start": 35024,
+       "tokens": 353,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 59260895,
+       "train_article": "The Great Naktong Offensive",
+       "text_first_400_chars": " On the morning of September 1 , 3rd Battalion , 38th Infantry moved in an attack westward from the 23rd Regiment command post near Mosan @-@ ni to open the road to the 1st Battalion . On the second day of the fighting at the pass , the relief force broke through the roadblock with the help of air strikes and artillery and tank fire . The advanced elements of the battalion joined 1st Battalion at "
+      },
+      {
+       "start": 36979,
+       "tokens": 307,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 59261359,
+       "train_article": "The Great Naktong Offensive",
+       "text_first_400_chars": " . \n The attack tapered off with the coming of daylight , but that night it resumed . The North Koreans struck repeatedly at the defense line . This time they continued the fighting into the daylight hours of 9 September . The Air Force then concentrated strong air support over the regimental perimeter to aid the ground troops . Casualties came to the aid stations from the infantry companies in an"
+      },
+      {
+       "start": 166043,
+       "tokens": 35,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_pos": 35779407,
+       "train_article": "General Aircraft Hamilcar",
+       "text_first_400_chars": " lifts were made with an average of 50 lifts per crew . Only three incidents resulted in fatalities or injuries , with seven pilots killed during the training ."
+      },
+      {
+       "start": 169112,
+       "tokens": 43,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_pos": 86407575,
+       "train_article": "M22 Locust",
+       "text_first_400_chars": " been re @-@ designated as an airborne tank by the War Office . ' C ' Squadron was officially transferred to the 1st Airborne Division on 24 June 1942 , bringing with it seven Tetrarchs among"
+      },
+      {
+       "start": 11543,
+       "tokens": 172,
+       "article": "Ise @-@ class battleship",
+       "train_pos": 131703249,
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_400_chars": " cruisers , 18 @,@ 000 long tons ( 18 @,@ 289 t ) each . This was the genesis of the Eight @-@ Eight Fleet Program , the development of a cohesive battle line of sixteen capital ships . \n The launch of HMS Dreadnought in 1906 by the Royal Navy raised the stakes , and complicated Japan 's plans . Displacing 17 @,@ 900 long tons ( 18 @,@ 200 t ) and armed with ten 12 @-@ inch ( 30 @.@ 5 cm ) guns , "
+      },
+      {
+       "start": 119289,
+       "tokens": 176,
+       "article": "2003 Pacific typhoon season",
+       "train_pos": 95133040,
+       "train_article": "Tropical Storm Koni",
+       "text_first_400_chars": " Koni tracked through the Philippines , killing two people . After moving into the South China Sea , turbulence produced by the storm resulted in an aviation incident involving a commercial airliner off the western Philippines . Three of the plane 's occupants received minor injuries . In Hainan , Koni caused heavy rainfall , peaking at 189 mm ( 7 @.@ 44 in ) at a station on Wuzhi Mountain . The r"
+      },
+      {
+       "start": 109327,
+       "tokens": 39,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_pos": 105634460,
+       "train_article": "Metamorfosis World Tour",
+       "text_first_400_chars": " \" a producer , friend of mine , told them [ the record label ] that if they did not sign me in , they won 't sign two artists he had [ at that time ] \""
+      },
+      {
+       "start": 115987,
+       "tokens": 213,
+       "article": "2003 Pacific typhoon season",
+       "train_pos": 115651923,
+       "train_article": "Typhoon Kujira ( 2003 )",
+       "text_first_400_chars": " , Kujira quickly intensified in its early stages , and was upgraded to a tropical storm just two days after cyclogenesis . Strengthening slowed afterwards , though the storm attained typhoon intensity on April 14 . Intensification continued and late on April 15 , Kujira reached its peak intensity with winds of 165 km / h ( 105 mph ) and a minimum barometric pressure of 930 mbar ( hPa ; 27 @.@ 46 "
+      },
+      {
+       "start": 141069,
+       "tokens": 36,
+       "article": "Brock Lesnar",
+       "train_pos": 117644848,
+       "train_article": "Lisa Marie Varon",
+       "text_first_400_chars": " . \n = = Professional wrestling career = = \n = = = World Wrestling Federation / Entertainment = = = \n = = = = Training and debut ( 2000 \u2013"
+      },
+      {
+       "start": 31263,
+       "tokens": 144,
+       "article": "Second Battle of Naktong Bulge",
+       "train_pos": 59260372,
+       "train_article": "The Great Naktong Offensive",
+       "text_first_400_chars": " . As information slowly built up at division headquarters it became apparent that the North Koreans had punched a hole 6 miles ( 9 @.@ 7 km ) wide and 8 miles ( 13 km ) deep in the middle of the division line and made less severe penetrations elsewhere . The front @-@ line battalions of the US 9th and 23rd Regiments were in various states of disorganization and some companies had virtually disapp"
+      }
+     ],
+     "n32_all_spans": [
+      {
+       "start": 1433,
+       "tokens": 34,
+       "article": "Robert Boulter",
+       "train_article": "Ben Daniels",
+       "text_first_80_chars": " . \n = = Filmography = = \n = = = Film = = = \n = = = Television = = = \n = = = The"
+      },
+      {
+       "start": 9575,
+       "tokens": 32,
+       "article": "Kiss You ( One Direction song )",
+       "train_article": "Little Things ( One Direction song )",
+       "text_first_80_chars": " \" has received a gold certification from the Recording Industry Association of "
+      },
+      {
+       "start": 10862,
+       "tokens": 32,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " @-@ gata senkan ) were a pair of dreadnought battleships built for the Imperial"
+      },
+      {
+       "start": 11242,
+       "tokens": 266,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " . \n = = Background = = \n The design of the Fus\u014d @-@ class battleships was shape"
+      },
+      {
+       "start": 11509,
+       "tokens": 33,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " Policy called for the construction of a battle fleet of eight modern battleship"
+      },
+      {
+       "start": 11543,
+       "tokens": 172,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " cruisers , 18 @,@ 000 long tons ( 18 @,@ 289 t ) each . This was the genesis of"
+      },
+      {
+       "start": 11716,
+       "tokens": 111,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " cruisers , launched by 1911 , were outclassed by their British counterparts , t"
+      },
+      {
+       "start": 12497,
+       "tokens": 37,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " . \n During the ships ' modernization during the 1930s , their forward superstru"
+      },
+      {
+       "start": 12740,
+       "tokens": 33,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Kong\u014d @-@ class battlecruiser",
+       "text_first_80_chars": " . The high @-@ pressure turbines drove the wing shafts while the low @-@ pressu"
+      },
+      {
+       "start": 13309,
+       "tokens": 35,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Japanese battleship Yamashiro",
+       "text_first_80_chars": " mi ) at a speed of 16 knots ( 30 km / h ; 18 mph ) . \n = = = Armament = = = \n T"
+      },
+      {
+       "start": 13561,
+       "tokens": 33,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Kong\u014d @-@ class battlecruiser",
+       "text_first_80_chars": " @-@ piercing , capped shells . Each of these shells weighed 673 @.@ 5 kilograms"
+      },
+      {
+       "start": 13639,
+       "tokens": 73,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Kong\u014d @-@ class battlecruiser",
+       "text_first_80_chars": " ( 27 @,@ 000 yd ) at + 20 degrees of elevation and 35 @,@ 450 meters ( 38 @,@ 7"
+      },
+      {
+       "start": 13713,
+       "tokens": 44,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Kong\u014d @-@ class battlecruiser",
+       "text_first_80_chars": " per second ( 2 @,@ 640 ft / s ) . A special Type 3 Sanshikidan incendiary shrap"
+      },
+      {
+       "start": 13906,
+       "tokens": 81,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Nagato @-@ class battleship",
+       "text_first_80_chars": " ) high @-@ angle guns had a maximum elevation of + 75 degrees , and had a rate "
+      },
+      {
+       "start": 14175,
+       "tokens": 117,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Kong\u014d @-@ class battlecruiser",
+       "text_first_80_chars": " superstructures in four twin @-@ gun mounts . When firing at surface targets , "
+      },
+      {
+       "start": 14379,
+       "tokens": 207,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Japanese battleship Mutsu",
+       "text_first_80_chars": " twin @-@ gun mounts . This was the standard Japanese light AA gun during World "
+      },
+      {
+       "start": 15559,
+       "tokens": 48,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " ships were equipped to operate three floatplanes , although no hangar was provi"
+      },
+      {
+       "start": 17248,
+       "tokens": 33,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Nagato @-@ class battleship",
+       "text_first_80_chars": " hosted Edward , Prince of Wales , and his aide @-@ de @-@ camp Lieutenant Louis"
+      },
+      {
+       "start": 17846,
+       "tokens": 38,
+       "article": "Ise @-@ class battleship",
+       "train_article": "Fus\u014d @-@ class battleship",
+       "text_first_80_chars": " set sail with the Aleutian Support Group on 28 May , at the same time that most"
+      },
+      {
+       "start": 21185,
+       "tokens": 74,
+       "article": "Dick Rifenburg",
+       "train_article": "Gene Derricotte",
+       "text_first_80_chars": " In the Associated Press poll at the end of the 1947 season , the Notre Dame Fig"
+      },
+      {
+       "start": 25352,
+       "tokens": 75,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Nam River",
+       "text_first_80_chars": " the Naktong River in South Korea . It was a part of the Battle of Pusan Perimet"
+      },
+      {
+       "start": 25639,
+       "tokens": 1163,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Yongsan",
+       "text_first_80_chars": " . \n = = Background = = \n = = = Pusan Perimeter = = = \n From the outbreak of the"
+      },
+      {
+       "start": 26803,
+       "tokens": 207,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " North Koreans organizing the high ground on the west side of the Naktong agains"
+      },
+      {
+       "start": 27015,
+       "tokens": 95,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " aware that the US 2nd Infantry Division had recently replaced the US 24th Infan"
+      },
+      {
+       "start": 27132,
+       "tokens": 195,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Ernest R. Kouma",
+       "text_first_80_chars": " river line , just above the junction of the Nam River with the Naktong , A Comp"
+      },
+      {
+       "start": 27364,
+       "tokens": 85,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Ernest R. Kouma",
+       "text_first_80_chars": " . Kouma placed his patrol on the west side of Agok near the Kihang ferry . At 2"
+      },
+      {
+       "start": 27462,
+       "tokens": 64,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Ernest R. Kouma",
+       "text_first_80_chars": " noises on the opposite side of the river and splashes in the water . \n At 22 : "
+      },
+      {
+       "start": 27555,
+       "tokens": 45,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Ernest R. Kouma",
+       "text_first_80_chars": " . At 23 : 00 a small arms fight flared around the left side of A Company north "
+      },
+      {
+       "start": 28680,
+       "tokens": 36,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " men at the base of Hill 209 , .5 miles ( 0 @.@ 80 km ) from the crossing site ."
+      },
+      {
+       "start": 28750,
+       "tokens": 193,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . The first heavy weapons carrying party was on its way up the hill when the No"
+      },
+      {
+       "start": 28979,
+       "tokens": 53,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . The hills on both sides of B Company were already under attack as was also Hi"
+      },
+      {
+       "start": 29128,
+       "tokens": 105,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " to move west along the Yongsan @-@ Naktong River road and take a blocking posit"
+      },
+      {
+       "start": 29329,
+       "tokens": 80,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . With the critical parts of Cloverleaf Hill and Obong @-@ ni Ridge , the best "
+      },
+      {
+       "start": 29420,
+       "tokens": 73,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " \n North of the 9th Infantry sector of the 2nd Infantry Division front along the"
+      },
+      {
+       "start": 29979,
+       "tokens": 85,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . \n At 21 : 00 the first shells of what proved to be a two @-@ hour North Korea"
+      },
+      {
+       "start": 30175,
+       "tokens": 107,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . As the North Korean attack developed during the night , 1st Battalion succeed"
+      },
+      {
+       "start": 30369,
+       "tokens": 76,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " collected stragglers from it and seized high ground astride this main approach "
+      },
+      {
+       "start": 30446,
+       "tokens": 93,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " Regiment in front of Changnyong . North Korean troops during the night passed a"
+      },
+      {
+       "start": 30550,
+       "tokens": 138,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " \n Before the morning of 1 September had passed , reports coming in to US 2nd Di"
+      },
+      {
+       "start": 30722,
+       "tokens": 96,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . Southward , in the Yongsan area , Keiser placed Brigadier General Joseph S. B"
+      },
+      {
+       "start": 30837,
+       "tokens": 111,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " crossed during the night to the east side of the Naktong River into the 23rd Re"
+      },
+      {
+       "start": 30999,
+       "tokens": 118,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . The massive North Korean attack had made deep penetrations everywhere in the "
+      },
+      {
+       "start": 31263,
+       "tokens": 144,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . As information slowly built up at division headquarters it became apparent th"
+      },
+      {
+       "start": 32023,
+       "tokens": 46,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " Walker decided that the situation was most critical in the Naktong Bulge area o"
+      },
+      {
+       "start": 34233,
+       "tokens": 131,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " Infantry Regiment after daylight of September 1 was in a very precarious positi"
+      },
+      {
+       "start": 34853,
+       "tokens": 40,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " \n Meanwhile , during these actions in its rear , the 1st Battalion , 23rd Infan"
+      },
+      {
+       "start": 35024,
+       "tokens": 353,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " On the morning of September 1 , 3rd Battalion , 38th Infantry moved in an attac"
+      },
+      {
+       "start": 35386,
+       "tokens": 545,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " = = = \n On the morning of September 1 the 1st and 2nd Regiments of the NK 9th D"
+      },
+      {
+       "start": 35934,
+       "tokens": 366,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Yongsan",
+       "text_first_80_chars": " fight . In this action , Sergeant First Class Charles W. Turner of the Reconnai"
+      },
+      {
+       "start": 36308,
+       "tokens": 70,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " attached the 1st Provisional Marine Brigade to the US 2nd Division and ordered "
+      },
+      {
+       "start": 36399,
+       "tokens": 368,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Yongsan",
+       "text_first_80_chars": " A decision was reached that the marines would attack west at 08 : 00 on Septemb"
+      },
+      {
+       "start": 36776,
+       "tokens": 112,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " \n The NK 2nd Division made a new effort against the 23rd Infantry 's perimeter "
+      },
+      {
+       "start": 36979,
+       "tokens": 307,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " . \n The attack tapered off with the coming of daylight , but that night it resu"
+      },
+      {
+       "start": 37287,
+       "tokens": 233,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "The Great Naktong Offensive",
+       "text_first_80_chars": " North Korean and US troops remained locked in combat along the Naktong River fo"
+      },
+      {
+       "start": 37589,
+       "tokens": 60,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Tabu @-@ dong",
+       "text_first_80_chars": " troops had been killed , captured or deserted . All of NK II Corps was in a sim"
+      },
+      {
+       "start": 37679,
+       "tokens": 110,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Yongsan",
+       "text_first_80_chars": " . This included about 180 casualties it suffered during the First Battle of Nak"
+      },
+      {
+       "start": 37910,
+       "tokens": 64,
+       "article": "Second Battle of Naktong Bulge",
+       "train_article": "Battle of Yongsan",
+       "text_first_80_chars": " its communications and supply were not capable of exploiting a breakthrough and"
+      },
+      {
+       "start": 41779,
+       "tokens": 43,
+       "article": "Ironclad warship",
+       "train_article": "Battleship",
+       "text_first_80_chars": " . Napol\u00e9on was armed as a conventional ship @-@ of @-@ the @-@ line , but her s"
+      },
+      {
+       "start": 61192,
+       "tokens": 37,
+       "article": "Temnospondyli",
+       "train_article": "Massospondylus",
+       "text_first_80_chars": " \" ) and \u03c3\u03c0\u03cc\u03bd\u03b4\u03c5\u03bb\u03bf\u03c2 ( spondylos , \" vertebra \" ) ) is a"
+      },
+      {
+       "start": 75283,
+       "tokens": 42,
+       "article": "Dvorak technique",
+       "train_article": "Central dense overcast",
+       "text_first_80_chars": " Within the Dvorak satellite strength estimate for tropical cyclones , there are"
+      },
+      {
+       "start": 76548,
+       "tokens": 45,
+       "article": "Dvorak technique",
+       "train_article": "Central dense overcast",
+       "text_first_80_chars": " = = \n Within the Dvorak satellite strength estimate for tropical cyclones , the"
+      },
+      {
+       "start": 76744,
+       "tokens": 37,
+       "article": "Dvorak technique",
+       "train_article": "Central dense overcast",
+       "text_first_80_chars": " ) . The shape of the central dense overcast is also considered . The farther th"
+      },
+      {
+       "start": 76805,
+       "tokens": 40,
+       "article": "Dvorak technique",
+       "train_article": "Central dense overcast",
+       "text_first_80_chars": " ( 160 km / h ) can have their center of circulations obscured by cloudiness wit"
+      },
+      {
+       "start": 76984,
+       "tokens": 47,
+       "article": "Dvorak technique",
+       "train_article": "Central dense overcast",
+       "text_first_80_chars": " . Winds within tropical cyclones can also be estimated by tracking features wit"
+      },
+      {
+       "start": 89908,
+       "tokens": 196,
+       "article": "Josepha Petrick Kemarre",
+       "train_article": "Wintjiya Napaltjarri",
+       "text_first_80_chars": " = = \n Contemporary Indigenous art of the western desert began in 1971 when Indi"
+      },
+      {
+       "start": 90108,
+       "tokens": 45,
+       "article": "Josepha Petrick Kemarre",
+       "train_article": "Ngoia Pollard Napaltjarri",
+       "text_first_80_chars": " Kintore , Yuendumu , Balgo , and on the outstations , people were beginning to "
+      },
+      {
+       "start": 93177,
+       "tokens": 79,
+       "article": "Head VI",
+       "train_article": "Three Studies for Figures at the Base of a Crucifixion",
+       "text_first_80_chars": " , and observed that in his earlier career the artist seemed preoccupied with th"
+      },
+      {
+       "start": 93257,
+       "tokens": 44,
+       "article": "Head VI",
+       "train_article": "Three Studies for Figures at the Base of a Crucifixion",
+       "text_first_80_chars": " , \" It should be all much more colour , should have got more of the interior of"
+      },
+      {
+       "start": 98371,
+       "tokens": 36,
+       "article": "Imagism",
+       "train_article": "H.D.",
+       "text_first_80_chars": " whether subjective or objective . \n To use absolutely no word that does not con"
+      },
+      {
+       "start": 101648,
+       "tokens": 35,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " , Bishop was overseeing the voluntary evacuation of embassy staff and civilians"
+      },
+      {
+       "start": 101703,
+       "tokens": 40,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " appointed to a taskforce to deal with the crisis in Liberia , which included a "
+      },
+      {
+       "start": 101886,
+       "tokens": 64,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " with military experts to review the embassy 's Emergencies and Evacuation ( E &"
+      },
+      {
+       "start": 102403,
+       "tokens": 106,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " , the defense attach\u00e9 was nearly killed when his vehicle was sprayed with bulle"
+      },
+      {
+       "start": 102600,
+       "tokens": 98,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " Ambassador Bishop specifically requested an evacuation by the US military , the"
+      },
+      {
+       "start": 103162,
+       "tokens": 57,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " exchanges of gunfire , suggested that the embassy 's security detail was insuff"
+      },
+      {
+       "start": 103221,
+       "tokens": 78,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " . The embassy had just six Marine guards , whose job was limited to protecting "
+      },
+      {
+       "start": 106353,
+       "tokens": 45,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " \n Armed looters were observed entering the embassy compound as the final wave d"
+      },
+      {
+       "start": 106402,
+       "tokens": 42,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " within two hours of the embassy 's evacuation . Somali employees of the embassy"
+      },
+      {
+       "start": 106507,
+       "tokens": 70,
+       "article": "Operation Eastern Exit",
+       "train_article": "Embassy of the United States , Mogadishu",
+       "text_first_80_chars": " . Local banks had been closed for some time and the embassy was unable to pay t"
+      },
+      {
+       "start": 109195,
+       "tokens": 67,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Puente ( song )",
+       "text_first_80_chars": " songs ] are like women ; they get things up and are so concerned about this tha"
+      },
+      {
+       "start": 109327,
+       "tokens": 39,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Metamorfosis World Tour",
+       "text_first_80_chars": " \" a producer , friend of mine , told them [ the record label ] that if they did"
+      },
+      {
+       "start": 109440,
+       "tokens": 49,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Metamorfosis World Tour",
+       "text_first_80_chars": " director Ricardo Calder\u00f3n , Universal Music M\u00e9xico executive Humberto Calderon "
+      },
+      {
+       "start": 109502,
+       "tokens": 50,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Te Quiero ( Ricardo Arjona song )",
+       "text_first_80_chars": " that \" Inside the word ' Independent ' , even when it sounds like extreme freed"
+      },
+      {
+       "start": 111321,
+       "tokens": 35,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Fuiste T\u00fa",
+       "text_first_80_chars": " Antigua Guatemala , R\u00edo Dulce , the Atitl\u00e1n lake , Semuc Champey and the Tikal "
+      },
+      {
+       "start": 111881,
+       "tokens": 33,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Metamorfosis World Tour",
+       "text_first_80_chars": " \" Arjona knows how to handle his ' girls ' , with a mix of attitudes from a ' r"
+      },
+      {
+       "start": 111939,
+       "tokens": 33,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Metamorfosis World Tour",
+       "text_first_80_chars": " finest lyricists : observant , nuanced , sometimes wry , sometimes melancholy a"
+      },
+      {
+       "start": 112952,
+       "tokens": 50,
+       "article": "Independiente ( Ricardo Arjona album )",
+       "train_article": "Ricardo Arjona",
+       "text_first_80_chars": " \" Returning fans will revel in this combination of freedom and growth , and app"
+      },
+      {
+       "start": 113687,
+       "tokens": 49,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "1982 Pacific typhoon season",
+       "text_first_80_chars": " The scope of this article is limited to the Pacific Ocean , north of the equato"
+      },
+      {
+       "start": 113801,
+       "tokens": 62,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "1985 Pacific typhoon season",
+       "text_first_80_chars": " . Tropical depressions that enter or form in the Philippine area of responsibil"
+      },
+      {
+       "start": 114292,
+       "tokens": 44,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "2002 Pacific typhoon season",
+       "text_first_80_chars": " . \n During the year , the Japan Meteorological Agency ( JMA ) issued advisories"
+      },
+      {
+       "start": 114347,
+       "tokens": 36,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "2002 Pacific typhoon season",
+       "text_first_80_chars": " as the official Regional Specialized Meteorological Center , as designated by t"
+      },
+      {
+       "start": 115987,
+       "tokens": 213,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Kujira ( 2003 )",
+       "text_first_80_chars": " , Kujira quickly intensified in its early stages , and was upgraded to a tropic"
+      },
+      {
+       "start": 116222,
+       "tokens": 40,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Kujira ( 2003 )",
+       "text_first_80_chars": " the International Dateline towards the end of April 2003 . \n Shortly after deve"
+      },
+      {
+       "start": 116264,
+       "tokens": 47,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Kujira ( 2003 )",
+       "text_first_80_chars": " damage ; similar effects were felt in Guam . Several days later , the typhoon p"
+      },
+      {
+       "start": 116326,
+       "tokens": 186,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Kujira ( 2003 )",
+       "text_first_80_chars": " remained minimal . The typhoon also prompted warning products in Taiwan , makin"
+      },
+      {
+       "start": 117117,
+       "tokens": 271,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Linfa ( 2003 )",
+       "text_first_80_chars": " Linfa developed as a tropical depression just off the western coast of Luzon on"
+      },
+      {
+       "start": 117402,
+       "tokens": 86,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Linfa ( 2003 )",
+       "text_first_80_chars": " . In addition , strong winds caused widespread power outages . Overall damage f"
+      },
+      {
+       "start": 117489,
+       "tokens": 106,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Linfa ( 2003 )",
+       "text_first_80_chars": " southwestern regions . Rainfall there peaked at 727 mm ( 28 @.@ 62 in ) . Flood"
+      },
+      {
+       "start": 118161,
+       "tokens": 36,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Soudelor ( 2003 )",
+       "text_first_80_chars": " the Japanese island of Iriomote @-@ jima at around 2030 UTC on June 17 . At 060"
+      },
+      {
+       "start": 118347,
+       "tokens": 92,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Soudelor ( 2003 )",
+       "text_first_80_chars": " the Japanese island of Iriomote @-@ jima , where wind gusts reached 204 km / h "
+      },
+      {
+       "start": 118473,
+       "tokens": 73,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Imbudo",
+       "text_first_80_chars": " the JTWC initiated advisories on Tropical Depression 09W about 665 km ( 415 mi "
+      },
+      {
+       "start": 118634,
+       "tokens": 32,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Imbudo",
+       "text_first_80_chars": " the same time , the JTWC estimated 1 minute sustained winds of 240 km / h ( 150"
+      },
+      {
+       "start": 118681,
+       "tokens": 49,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Imbudo",
+       "text_first_80_chars": " an eyewall replacement cycle . At 0300 UTC on July 22 , Imbudo struck northern "
+      },
+      {
+       "start": 119106,
+       "tokens": 45,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Koni",
+       "text_first_80_chars": " east of the Philippines on July 15 . Tracking westward , intensification was sl"
+      },
+      {
+       "start": 119186,
+       "tokens": 102,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Koni",
+       "text_first_80_chars": " ) , making it a severe tropical storm . However , atmospheric conditions began "
+      },
+      {
+       "start": 119289,
+       "tokens": 176,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Koni",
+       "text_first_80_chars": " Koni tracked through the Philippines , killing two people . After moving into t"
+      },
+      {
+       "start": 119480,
+       "tokens": 402,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Tropical Storm Morakot ( 2003 )",
+       "text_first_80_chars": " Morakot spawned from an area of disturbed weather in the Philippine Sea on July"
+      },
+      {
+       "start": 119934,
+       "tokens": 284,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Etau ( 2003 )",
+       "text_first_80_chars": " . Etau formed an eye and became a large storm by the time it approached Okinawa"
+      },
+      {
+       "start": 120259,
+       "tokens": 163,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Krovanh ( 2003 )",
+       "text_first_80_chars": " on August 13 . Despite rather favorable conditions , the initial tropical depre"
+      },
+      {
+       "start": 120423,
+       "tokens": 225,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Krovanh ( 2003 )",
+       "text_first_80_chars": "an before moving over the Leizhou Peninsula on its way to a final landfall near "
+      },
+      {
+       "start": 120649,
+       "tokens": 49,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Krovanh ( 2003 )",
+       "text_first_80_chars": " \u00a5 2 @.@ 1 billion ( US $ 253 million ) . Due to its positioning and track , of "
+      },
+      {
+       "start": 120701,
+       "tokens": 45,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Krovanh ( 2003 )",
+       "text_first_80_chars": " in those regions , and 1 @,@ 000 homes were flattened . One person was killed a"
+      },
+      {
+       "start": 121339,
+       "tokens": 46,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Dujuan ( 2003 )",
+       "text_first_80_chars": " the strongest typhoon to strike the Pearl River Delta since Typhoon Hope in 197"
+      },
+      {
+       "start": 121408,
+       "tokens": 40,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Dujuan ( 2003 )",
+       "text_first_80_chars": " . While in the vicinity , Dujuan produced gusts of 100 km / h ( 62 mph ) on Yon"
+      },
+      {
+       "start": 121610,
+       "tokens": 37,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Dujuan ( 2003 )",
+       "text_first_80_chars": " . Overall damage in China was estimated at \u00a5 2 @.@ 3 billion ( CNY , $ 277 mill"
+      },
+      {
+       "start": 121853,
+       "tokens": 49,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Maemi",
+       "text_first_80_chars": " . On Jeju Island , Maemi produced a peak wind gust of 216 km / h ( 134 mph ) an"
+      },
+      {
+       "start": 122025,
+       "tokens": 37,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Maemi",
+       "text_first_80_chars": " and 402 @.@ 5 mm ( 15 @.@ 85 in ) in 24 hours , the latter setting a record . O"
+      },
+      {
+       "start": 122180,
+       "tokens": 45,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Maemi",
+       "text_first_80_chars": " exports in the months following the storm . Nationwide , the high winds destroy"
+      },
+      {
+       "start": 122241,
+       "tokens": 32,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Maemi",
+       "text_first_80_chars": " in 23 years . Across South Korea , Maemi killed 117 people , and overall damage"
+      },
+      {
+       "start": 124446,
+       "tokens": 93,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Nepartak ( 2003 )",
+       "text_first_80_chars": " . Simultaneously , the cyclone entered the area of responsibility of the Philip"
+      },
+      {
+       "start": 124840,
+       "tokens": 47,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Lupit ( 2003 )",
+       "text_first_80_chars": " from the monsoon trough to the west of the Marshall Islands . Early in its dura"
+      },
+      {
+       "start": 124901,
+       "tokens": 43,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Lupit ( 2003 )",
+       "text_first_80_chars": " an eye . Lupit later began a prolonged movement to the northwest , during which"
+      },
+      {
+       "start": 124972,
+       "tokens": 36,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Lupit ( 2003 )",
+       "text_first_80_chars": " , and after recurving to the northeast , Lupit became extratropical south of Ja"
+      },
+      {
+       "start": 125011,
+       "tokens": 77,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Lupit ( 2003 )",
+       "text_first_80_chars": " winds , and later it damaged or destroyed about 200 homes in Chuuk State . Ther"
+      },
+      {
+       "start": 125089,
+       "tokens": 117,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Lupit ( 2003 )",
+       "text_first_80_chars": " crops . Rainfall reached 263 mm ( 10 @.@ 35 in ) on Ulithi , and gusts reached "
+      },
+      {
+       "start": 126291,
+       "tokens": 35,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "Typhoon Rammasun ( 2008 )",
+       "text_first_80_chars": " both the Japan Meteorological Agency ( JMA ) and the Philippine Atmospheric , G"
+      },
+      {
+       "start": 126370,
+       "tokens": 37,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "2002 Pacific typhoon season",
+       "text_first_80_chars": " assigns international names to tropical cyclones on behalf of the World Meteoro"
+      },
+      {
+       "start": 126487,
+       "tokens": 35,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "2002 Pacific typhoon season",
+       "text_first_80_chars": " even if the cyclone has had an international name assigned to it . The names of"
+      },
+      {
+       "start": 126582,
+       "tokens": 180,
+       "article": "2003 Pacific typhoon season",
+       "train_article": "2002 Pacific typhoon season",
+       "text_first_80_chars": " named tropical cyclones developed in the Western Pacific and were named by the "
+      },
+      {
+       "start": 131168,
+       "tokens": 63,
+       "article": "Battle of D\u00fcrenstein",
+       "train_article": "Johann von Klenau",
+       "text_first_80_chars": " campaigns , resulting in the restoration of the Bourbon monarchy in France . Al"
+      },
+      {
+       "start": 131751,
+       "tokens": 36,
+       "article": "Battle of D\u00fcrenstein",
+       "train_article": "Johann von Klenau",
+       "text_first_80_chars": " was unable to take full charge of the army . Consequently , command further dev"
+      },
+      {
+       "start": 132190,
+       "tokens": 35,
+       "article": "Battle of D\u00fcrenstein",
+       "train_article": "Ulm Campaign",
+       "text_first_80_chars": " October Mack sent two columns out of Ulm in preparation for a breakout to the n"
+      },
+      {
+       "start": 138480,
+       "tokens": 49,
+       "article": "Battle of D\u00fcrenstein",
+       "train_article": "Battle of Austerlitz",
+       "text_first_80_chars": " did not establish a lasting peace on the continent . Prussian worries about gro"
+      },
+      {
+       "start": 141069,
+       "tokens": 36,
+       "article": "Brock Lesnar",
+       "train_article": "Lisa Marie Varon",
+       "text_first_80_chars": " . \n = = Professional wrestling career = = \n = = = World Wrestling Federation / "
+      },
+      {
+       "start": 146320,
+       "tokens": 39,
+       "article": "Brock Lesnar",
+       "train_article": "Triple H",
+       "text_first_80_chars": " stitches . The following week , Triple H issued a challenge to Lesnar , request"
+      },
+      {
+       "start": 146372,
+       "tokens": 48,
+       "article": "Brock Lesnar",
+       "train_article": "Triple H",
+       "text_first_80_chars": " the stipulation . The following week , after Triple H signed the contract and a"
+      },
+      {
+       "start": 146482,
+       "tokens": 34,
+       "article": "Brock Lesnar",
+       "train_article": "Triple H",
+       "text_first_80_chars": " Heyman challenged Triple H to face Lesnar in a steel cage match at Extreme Rule"
+      },
+      {
+       "start": 152471,
+       "tokens": 35,
+       "article": "Brock Lesnar",
+       "train_article": "John Cena",
+       "text_first_80_chars": " , WWE ' 12 , WWE ' 13 , WWE 2K14 , WWE 2K15 , WWE 2K16 , and WWE 2K17 . \n"
+      },
+      {
+       "start": 155099,
+       "tokens": 52,
+       "article": "Constant k filter",
+       "train_article": "Prototype filter",
+       "text_first_80_chars": " . \n Parts of this article or section rely on the reader 's knowledge of the com"
+      },
+      {
+       "start": 155800,
+       "tokens": 39,
+       "article": "Constant k filter",
+       "train_article": "1 , and the frequencies in those expressions are all scaled to the cut @-@ off frequency \u03c9c",
+       "text_first_80_chars": " a low @-@ pass prototype filter section . The prototype has a cut @-@ off frequ"
+      },
+      {
+       "start": 155872,
+       "tokens": 76,
+       "article": "1 henry and capacitance C",
+       "train_article": "1 henry and C",
+       "text_first_80_chars": " C = \n 1 farad . This prototype can be impedance scaled and frequency scaled to "
+      },
+      {
+       "start": 155950,
+       "tokens": 46,
+       "article": "1 henry and capacitance C",
+       "train_article": "1 henry and C",
+       "text_first_80_chars": " half @-@ sections may be cascaded to form a composite filter . Like impedance m"
+      },
+      {
+       "start": 156086,
+       "tokens": 43,
+       "article": "1 henry and capacitance C",
+       "train_article": "1 henry and C",
+       "text_first_80_chars": " in mind that the characteristics of the filter predicted by the image method ar"
+      },
+      {
+       "start": 156130,
+       "tokens": 33,
+       "article": "1 henry and capacitance C",
+       "train_article": "1 henry and C",
+       "text_first_80_chars": " which are usually terminated with a fixed resistance . The further the section "
+      },
+      {
+       "start": 161769,
+       "tokens": 39,
+       "article": "The Snowmen",
+       "train_article": "The Angels Take Manhattan",
+       "text_first_80_chars": " . \n The episode was nominated for the 2013 Hugo Award for Best Dramatic Present"
+      },
+      {
+       "start": 161939,
+       "tokens": 34,
+       "article": "The Snowmen",
+       "train_article": "The Doctor , the Widow and the Wardrobe",
+       "text_first_80_chars": " in a boxset titled Doctor Who \u2013 The 10 Christmas Specials on 19 October 2015 . "
+      },
+      {
+       "start": 166043,
+       "tokens": 35,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "General Aircraft Hamilcar",
+       "text_first_80_chars": " lifts were made with an average of 50 lifts per crew . Only three incidents res"
+      },
+      {
+       "start": 166511,
+       "tokens": 35,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "M22 Locust",
+       "text_first_80_chars": " too few crew members to operate the Tetrarch effectively . The gunner or comman"
+      },
+      {
+       "start": 169112,
+       "tokens": 43,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "M22 Locust",
+       "text_first_80_chars": " been re @-@ designated as an airborne tank by the War Office . ' C ' Squadron w"
+      },
+      {
+       "start": 169588,
+       "tokens": 79,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "General Aircraft Hamilcar",
+       "text_first_80_chars": " . The operation began on the night of 5 June , with the deployment of 6th Airbo"
+      },
+      {
+       "start": 170025,
+       "tokens": 36,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "General Aircraft Hamilcar",
+       "text_first_80_chars": " broke loose of its shackles and crashed through the nose of the glider that was"
+      },
+      {
+       "start": 170073,
+       "tokens": 66,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "General Aircraft Hamilcar",
+       "text_first_80_chars": " collided with each other in the landing zone , destroying themselves and the Te"
+      },
+      {
+       "start": 170466,
+       "tokens": 41,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "M22 Locust",
+       "text_first_80_chars": " the planned breakout from the Normandy bridgehead , the majority of Tetrarchs i"
+      },
+      {
+       "start": 170927,
+       "tokens": 39,
+       "article": "Light Tank Mk VII Tetrarch",
+       "train_article": "Light Tank Mk VIII",
+       "text_first_80_chars": " increased to a thickness of 38 millimetres ( 1 @.@ 5 in ) and the side armour t"
+      },
+      {
+       "start": 184204,
+       "tokens": 67,
+       "article": "Olmec colossal heads",
+       "train_article": "Takalik Abaj",
+       "text_first_80_chars": " colossal heads . It stands 1 @.@ 84 metres ( 6 @.@ 0 ft ) high and measures 1 @"
+      },
+      {
+       "start": 184313,
+       "tokens": 32,
+       "article": "Olmec colossal heads",
+       "train_article": "Takalik Abaj",
+       "text_first_80_chars": " the scrolled eyes of an open @-@ jawed monster gazing upwards . Countering this"
+      },
+      {
+       "start": 184384,
+       "tokens": 50,
+       "article": "Olmec colossal heads",
+       "train_article": "Takalik Abaj",
+       "text_first_80_chars": " century by a local mason who attempted to break its exposed upper portion using"
+      },
+      {
+       "start": 219035,
+       "tokens": 122,
+       "article": "Christopher Gore",
+       "train_article": "James Sullivan ( governor )",
+       "text_first_80_chars": " of Thomas Selfridge , accused of murdering Charles Austin . Selfridge , an olde"
+      },
+      {
+       "start": 248661,
+       "tokens": 33,
+       "article": "Attalea ( palm )",
+       "train_article": "Aiphanes",
+       "text_first_80_chars": " \u2014 rows of leaflets emerge on either side of the axis of the leaf in a feather @"
+      },
+      {
+       "start": 263791,
+       "tokens": 106,
+       "article": "Chad at the 2008 Summer Olympics",
+       "train_article": "Barbados at the 2008 Summer Olympics",
+       "text_first_80_chars": " . \n Key \n Note \u2013 Ranks given for track events are within the athlete 's heat on"
+      },
+      {
+       "start": 272623,
+       "tokens": 33,
+       "article": "Bintulu",
+       "train_article": "Miri , Malaysia",
+       "text_first_80_chars": " . \n = = Other utilities = = \n = = = Courts of law and legal enforcement = = = \n"
+      },
+      {
+       "start": 273742,
+       "tokens": 40,
+       "article": "Bintulu",
+       "train_article": "Sibu",
+       "text_first_80_chars": " . \n = = Culture and leisure = = \n = = = Attractions and recreational spots = = "
+      },
+      {
+       "start": 275179,
+       "tokens": 103,
+       "article": "Zrinski Battalion",
+       "train_article": "Operation Storm",
+       "text_first_80_chars": " . \n = = Background = = \n In 1990 , following the electoral defeat of the govern"
+      },
+      {
+       "start": 275326,
+       "tokens": 62,
+       "article": "Zrinski Battalion",
+       "train_article": "Plitvice Lakes incident",
+       "text_first_80_chars": " . \n In the beginning of 1991 , Croatia had no regular army . In an effort to bo"
+      },
+      {
+       "start": 275389,
+       "tokens": 43,
+       "article": "Zrinski Battalion",
+       "train_article": "Plitvice Lakes incident",
+       "text_first_80_chars": " adopting military organisation . In addition there were 9 @,@ 000 \u2013 10 @,@ 000 "
+      },
+      {
+       "start": 276669,
+       "tokens": 48,
+       "article": "Weevils Wobble But They Don 't Go Down",
+       "train_article": "There 's Got to Be a Morning After Pill",
+       "text_first_80_chars": " , 2007 . The series depicts the adventures of Veronica Mars ( Kristen Bell ) as"
+      },
+      {
+       "start": 285492,
+       "tokens": 67,
+       "article": "New York State Route 93",
+       "train_article": "New York State Route 270",
+       "text_first_80_chars": " allow the county to ask the New York State Department of Transportation ( NYSDO"
+      },
+      {
+       "start": 285588,
+       "tokens": 50,
+       "article": "New York State Route 93",
+       "train_article": "New York State Route 270",
+       "text_first_80_chars": " . This part of the agenda was passed . NYSDOT obliged to the request in 2006 , "
+      },
+      {
+       "start": 287358,
+       "tokens": 36,
+       "article": "Typhoon Krosa ( 2013 )",
+       "train_article": "Typhoon Imbudo",
+       "text_first_80_chars": " , the Philippine Atmospheric , Geophysical and Astronomical Services Administra"
+      },
+      {
+       "start": 301850,
+       "tokens": 33,
+       "article": "German Type UB I submarine",
+       "train_article": "SM UB @-@ 13",
+       "text_first_80_chars": " down into what was essentially a knock down kit . Each boat was broken into app"
+      },
+      {
+       "start": 302266,
+       "tokens": 42,
+       "article": "German Type UB I submarine",
+       "train_article": "SM U @-@ 11 ( Austria @-@ Hungary )",
+       "text_first_80_chars": " when firing from periscope depth the boat could broach after firing or , if too"
+      },
+      {
+       "start": 303482,
+       "tokens": 37,
+       "article": "German Type UB I submarine",
+       "train_article": "SM UB @-@ 8",
+       "text_first_80_chars": " , she was renamed Podvodnik No. 18 ( in Cyrillic : \u041fo\u0434\u0432o\u0434\u043d\u0438\u043a"
+      },
+      {
+       "start": 312821,
+       "tokens": 56,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " 89 , the governor of Germania Superior , Lucius Antonius Saturninus , and his t"
+      },
+      {
+       "start": 312885,
+       "tokens": 84,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " . The governor of Germania Inferior , Lappius Maximus , moved to the region at "
+      },
+      {
+       "start": 313153,
+       "tokens": 124,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " The Fasti Ostienses , the Ostian Calendar , records that the same day the Senat"
+      },
+      {
+       "start": 313394,
+       "tokens": 62,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " his track record would not have recommended him to the conspirators . The preci"
+      },
+      {
+       "start": 313670,
+       "tokens": 45,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " . In many instances , existing portraits of Domitian , such as those found on t"
+      },
+      {
+       "start": 315336,
+       "tokens": 87,
+       "article": "Nerva",
+       "train_article": "Domitian",
+       "text_first_80_chars": " the Praetorian Guard , led by Casperius Aelianus , laid siege to the Imperial P"
+      },
+      {
+       "start": 316936,
+       "tokens": 4583,
+       "article": "The Hustler ( film )",
+       "train_article": "The Hustler ( film )",
+       "text_first_80_chars": " . \n = The Hustler ( film ) = \n The Hustler is a 1961 American drama film direct"
+      }
+     ]
+    },
+    "64": {
+     "covered_tokens": 15327,
+     "covered_fraction": 0.047670588674386276,
+     "covered_fraction_first_half": 0.06236664821254175,
+     "covered_fraction_second_half": 0.03297462055237621,
+     "spans": 72,
+     "span_tokens_median": 106.0,
+     "span_tokens_mean": 212.875,
+     "span_tokens_max": 4583,
+     "span_length_histogram": {
+      "64-127": 48,
+      "128-255": 14,
+      "256-511": 8,
+      "512-1023": 0,
+      "1024-999999999": 2
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 15327,
+      "128": 11038,
+      "256": 8399,
+      "512": 5746,
+      "1024": 5746
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.9
+    }
+   }
+  },
+  "validation": {
+   "tokens": 281272,
+   "by_n": {
+    "16": {
+     "covered_tokens": 19016,
+     "covered_fraction": 0.06760715606245911,
+     "covered_fraction_first_half": 0.06504024574077762,
+     "covered_fraction_second_half": 0.07017406638414062,
+     "spans": 501,
+     "span_tokens_median": 24.0,
+     "span_tokens_mean": 37.9560878243513,
+     "span_tokens_max": 338,
+     "span_length_histogram": {
+      "16-31": 328,
+      "32-63": 114,
+      "64-127": 37,
+      "128-255": 18,
+      "256-999999999": 4
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 7325,
+      "128": 4073,
+      "256": 1196,
+      "512": 0,
+      "1024": 0
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.9
+    },
+    "32": {
+     "covered_tokens": 10830,
+     "covered_fraction": 0.03850365482522256,
+     "covered_fraction_first_half": 0.03368980915270628,
+     "covered_fraction_second_half": 0.043317500497738845,
+     "spans": 154,
+     "span_tokens_median": 48.0,
+     "span_tokens_mean": 70.32467532467533,
+     "span_tokens_max": 338,
+     "span_length_histogram": {
+      "32-63": 103,
+      "64-127": 31,
+      "128-255": 17,
+      "256-511": 3,
+      "512-999999999": 0
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 6452,
+      "128": 3727,
+      "256": 936,
+      "512": 0,
+      "1024": 0
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.5,
+     "n32_passages": {
+      "tokens_whose_train_copy_is_in_an_article_of_the_same_title": 0,
+      "tokens_whose_train_copy_is_in_another_article": 10830,
+      "test_articles_with_a_span": 28,
+      "articles_in_split": 60,
+      "top_articles_by_covered_tokens": [
+       {
+        "article": "Military history of Australia",
+        "covered_tokens": 2975,
+        "spans": 34
+       },
+       {
+        "article": "Japanese battleship Asahi",
+        "covered_tokens": 1048,
+        "spans": 14
+       },
+       {
+        "article": "Tikal",
+        "covered_tokens": 993,
+        "spans": 9
+       },
+       {
+        "article": "Battle of Edson 's Ridge",
+        "covered_tokens": 892,
+        "spans": 20
+       },
+       {
+        "article": "Slammiversary ( 2008 )",
+        "covered_tokens": 788,
+        "spans": 12
+       },
+       {
+        "article": "Sailor Mouth",
+        "covered_tokens": 435,
+        "spans": 5
+       },
+       {
+        "article": "U.S. Route 2 in Michigan",
+        "covered_tokens": 427,
+        "spans": 10
+       },
+       {
+        "article": "Battle of the Hongorai River",
+        "covered_tokens": 402,
+        "spans": 2
+       },
+       {
+        "article": "Home Made Mince Pie",
+        "covered_tokens": 343,
+        "spans": 2
+       },
+       {
+        "article": "The Boat Race 2008",
+        "covered_tokens": 320,
+        "spans": 3
+       },
+       {
+        "article": "Rakie Ayola",
+        "covered_tokens": 251,
+        "spans": 3
+       },
+       {
+        "article": "Training Day ( The Office )",
+        "covered_tokens": 220,
+        "spans": 5
+       },
+       {
+        "article": "2011 \u2013 12 Michigan Wolverines men 's basketball team",
+        "covered_tokens": 193,
+        "spans": 3
+       },
+       {
+        "article": "1888 \u2013 89 New Zealand Native football team",
+        "covered_tokens": 165,
+        "spans": 4
+       },
+       {
+        "article": "Upsilon Andromedae b",
+        "covered_tokens": 162,
+        "spans": 4
+       }
+      ],
+      "share_of_covered_tokens_in_top_5_articles": 0.6182825484764543
+     },
+     "n32_examples_longest_then_random": [
+      {
+       "start": 209408,
+       "tokens": 338,
+       "article": "Military history of Australia",
+       "train_pos": 41568289,
+       "train_article": "Australian Army during World War I",
+       "text_first_400_chars": " ( 110 km ) front . As the Allies fell back the 3rd and 4th Divisions were rushed south to Amiens on the Somme . The offensive lasted for the next five months and all five AIF divisions in France were engaged in the attempt to stem the tide . By late May the Germans had pushed to within 50 miles ( 80 km ) of Paris . During this time the Australians fought at Dernacourt , Morlancourt , Villers @-@ "
+      },
+      {
+       "start": 160258,
+       "tokens": 301,
+       "article": "Battle of the Hongorai River",
+       "train_pos": 18200536,
+       "train_article": "Battle of Tsimba Ridge",
+       "text_first_400_chars": " . \n = = Background = = \n = = = Strategic situation = = = \n Japanese forces had landed on Bougainville in early 1942 , capturing it from the small force of Australians garrisoning the island . They had subsequently developed several airbases on the island , using it to conduct operations in the northern Solomon Islands and to attack the Allied lines of communication between the United States , Aus"
+      },
+      {
+       "start": 244281,
+       "tokens": 297,
+       "article": "Home Made Mince Pie",
+       "train_pos": 3912458,
+       "train_article": "The Converted Deacon",
+       "text_first_400_chars": " . \" \n = = Production = = \n The writer of the scenario is unknown , but it was most likely Lloyd Lonergan . He was an experienced newspaperman employed by The New York Evening World while writing scripts for the Thanhouser productions . The film director is unknown , but it may have been Barry O 'Neil . Film historian Q. David Bowers does not attribute a cameraman for this production , but at leas"
+      },
+      {
+       "start": 125549,
+       "tokens": 230,
+       "article": "Japanese battleship Asahi",
+       "train_pos": 17890908,
+       "train_article": "Japanese battleship Yashima",
+       "text_first_400_chars": " Admiral T\u014dg\u014d Heihachir\u014d led the 1st Fleet in an attack on the Russian ships of the Pacific Squadron anchored just outside Port Arthur . T\u014dg\u014d had expected the surprise night attack by his destroyers to be much more successful than it was , anticipating that the Russians would be badly disorganized and weakened , but they had recovered from their surprise and were ready for his attack . The Japanes"
+      },
+      {
+       "start": 207340,
+       "tokens": 217,
+       "article": "Military history of Australia",
+       "train_pos": 41566475,
+       "train_article": "Australian Army during World War I",
+       "text_first_400_chars": " \n = = = Occupation of German New Guinea = = = \n Following the outbreak of war Australian forces moved quickly to reduce the threat to shipping posed by the proximity of Germany 's Pacific colonies . The Australian Naval and Military Expeditionary Force ( AN & MEF ) , a 2000 @-@ man volunteer force \u2014 separate from the AIF \u2014 and consisting of an infantry battalion plus 500 naval reservists and ex @"
+      },
+      {
+       "start": 109472,
+       "tokens": 211,
+       "article": "Tikal",
+       "train_pos": 55255068,
+       "train_article": "North Acropolis , Tikal",
+       "text_first_400_chars": " contained a single male skeleton , which lacked a skull and its thighbones . The dynastic founder of Tikal , Yax Ehb ' Xook , has been linked to this tomb , which lies deep in the heart of the North Acropolis . The deceased had probably died in battle with his body being mutilated by his enemies before being recovered and interred by his followers . The bones were wrapped carefully in textiles to"
+      },
+      {
+       "start": 100085,
+       "tokens": 195,
+       "article": "Tikal",
+       "train_pos": 38329821,
+       "train_article": "Calakmul",
+       "text_first_400_chars": " Tikal in 657 , forcing Nuun Ujol Chaak , the then king of Tikal , to temporarily abandon the city . The first two rulers of Dos Pilas continued to use the Mutal emblem glyph of Tikal , and they probably felt that they had a legitimate claim to the throne of Tikal itself . For some reason , B 'alaj Chan K 'awiil was not installed as the new ruler of Tikal ; instead he stayed at Dos Pilas . Tikal c"
+      },
+      {
+       "start": 208742,
+       "tokens": 188,
+       "article": "Military history of Australia",
+       "train_pos": 41567619,
+       "train_article": "Australian Army during World War I",
+       "text_first_400_chars": " on 7 April 1916 and for the next two and a half years the AIF participated in most of the major battles on the Western Front , earning a formidable reputation . Although spared from the disastrous first day of the Battle of the Somme , within weeks four Australian divisions had been committed . The 5th Division , positioned on the left flank , was the first in action during the Battle of Fromelle"
+      },
+      {
+       "start": 208079,
+       "tokens": 50,
+       "article": "Military history of Australia",
+       "train_pos": 41567048,
+       "train_article": "Australian Army during World War I",
+       "text_first_400_chars": " Mounted Division and the Australian Mounted Division saw action in all the major battles of the Sinai and Palestine Campaign , playing a pivotal role in fighting the Turkish troops that were threatening British control of Egypt . The"
+      },
+      {
+       "start": 128852,
+       "tokens": 50,
+       "article": "Training Day ( The Office )",
+       "train_pos": 92255616,
+       "train_article": "Goodbye , Michael",
+       "text_first_400_chars": " \" I just think it 's time ... I want to fulfill my contract . When I first signed on I had a contract for seven seasons , and this coming year is my seventh . I just thought it was time for my character to go"
+      },
+      {
+       "start": 279755,
+       "tokens": 141,
+       "article": "Rakie Ayola",
+       "train_pos": 118120823,
+       "train_article": "Kyla Tyson",
+       "text_first_400_chars": " : \" I 've been someone who 's loved the uncertainty of acting . I 've loved that one month it 's Sahara in Morocco and the next I 'm doing a stage play , then it 's a six @-@ part telly thing . But last summer I started thinking it would be really nice not to have to look for a job every couple of weeks . It would be nice just to stay put for a while . If I 'm going to be a working mum I 'd rathe"
+      },
+      {
+       "start": 206712,
+       "tokens": 77,
+       "article": "Military history of Australia",
+       "train_pos": 82691152,
+       "train_article": "History of the Royal Australian Navy",
+       "text_first_400_chars": " . In 1907 Prime Minister Alfred Deakin and Creswell , while attending the Imperial Conference in London , sought the British Government 's agreement to end the subsidy system and develop an Australian navy . The Admiralty rejected and resented the challenge , but suggested diplomatically that a small fleet of destroyers and submarines would be sufficient . Deakin was"
+      },
+      {
+       "start": 239184,
+       "tokens": 37,
+       "article": "Slammiversary ( 2008 )",
+       "train_pos": 47515163,
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_400_chars": " . \n The predominate storyline heading into the event was the rivalry between A.J. Styles and Kurt Angle , both members of The Angle Alliance"
+      },
+      {
+       "start": 105906,
+       "tokens": 33,
+       "article": "Tikal",
+       "train_pos": 55252961,
+       "train_article": "North Acropolis , Tikal",
+       "text_first_400_chars": " was built by Siyaj Chan K 'awiil II over the tomb of his father , Yax Nuun Ayiin I."
+      },
+      {
+       "start": 198177,
+       "tokens": 131,
+       "article": "Sailor Mouth",
+       "train_pos": 3969893,
+       "train_article": "SpongeBob SquarePants ( season 2 )",
+       "text_first_400_chars": " was inspired by creative director Derek Drymon 's experience \" [ when ] I got in trouble for saying the f @-@ word in front of my mother . \" Drymon said , \" The scene where Patrick is running to Mr. Krabs to tattle , with SpongeBob chasing him , is pretty much how it happened in real life . \" The end of the episode , where Mr. Krabs uses more profanity than SpongeBob and Patrick , was also inspir"
+      },
+      {
+       "start": 107321,
+       "tokens": 39,
+       "article": "Tikal",
+       "train_pos": 106034187,
+       "train_article": "Takalik Abaj",
+       "text_first_400_chars": " = = = \n Stelae are carved stone shafts , often sculpted with figures and hieroglyphs . A selection of the most notable stelae at T"
+      }
+     ],
+     "n32_all_spans": [
+      {
+       "start": 4314,
+       "tokens": 36,
+       "article": "Frank Headlam",
+       "train_article": "No. 90 Wing RAAF",
+       "text_first_80_chars": " No. 1 ( Bomber ) Squadron , flying Avro Lincolns , and No. 38 ( Transport ) Squ"
+      },
+      {
+       "start": 4600,
+       "tokens": 48,
+       "article": "Frank Headlam",
+       "train_article": "William Hely",
+       "text_first_80_chars": " major organisational change , as it transitioned from a geographically based co"
+      },
+      {
+       "start": 4885,
+       "tokens": 33,
+       "article": "Frank Headlam",
+       "train_article": "William Hely",
+       "text_first_80_chars": " occupied a seat on the Air Board , the service 's controlling body that compris"
+      },
+      {
+       "start": 6378,
+       "tokens": 49,
+       "article": "M @-@ 82 ( Michigan highway )",
+       "train_article": "M @-@ 47 ( Michigan highway )",
+       "text_first_80_chars": " listed on the National Highway System , a network of roads important to the cou"
+      },
+      {
+       "start": 6985,
+       "tokens": 34,
+       "article": "Shikamaru Nara",
+       "train_article": "Sakura Haruno",
+       "text_first_80_chars": " ) is a fictional character in the Naruto manga and anime series created by Masa"
+      },
+      {
+       "start": 8648,
+       "tokens": 43,
+       "article": "Shikamaru Nara",
+       "train_article": "Orochimaru ( Naruto )",
+       "text_first_80_chars": "aru is a playable character in nearly all Naruto video games , including the Cla"
+      },
+      {
+       "start": 8697,
+       "tokens": 32,
+       "article": "Shikamaru Nara",
+       "train_article": "Rock Lee",
+       "text_first_80_chars": " not seen in the anime or manga . Naruto Shipp\u016bden : Gekit\u014d Ninja Taisen ! EX"
+      },
+      {
+       "start": 30452,
+       "tokens": 56,
+       "article": "Angel of Death ( Slayer song )",
+       "train_article": "Reign in Blood",
+       "text_first_80_chars": " \" smokes the asses of any band playing fast and / or heavy today . Lyrically ou"
+      },
+      {
+       "start": 30525,
+       "tokens": 99,
+       "article": "Angel of Death ( Slayer song )",
+       "train_article": "Reign in Blood",
+       "text_first_80_chars": " 's no better song to kick things off than the masterful ' Angel of Death ' , on"
+      },
+      {
+       "start": 40138,
+       "tokens": 34,
+       "article": "Sorry ( Madonna song )",
+       "train_article": "Get Together ( Madonna song )",
+       "text_first_80_chars": " it was addressed to Clear Channel Communications CEO Mark P. Mays . Message boa"
+      },
+      {
+       "start": 48062,
+       "tokens": 104,
+       "article": "Tim Richmond",
+       "train_article": "Alan Kulwicki",
+       "text_first_80_chars": " . \n = = Motorsports career results = = \n = = = NASCAR = = = \n ( key ) ( Bold \u2013 "
+      },
+      {
+       "start": 53200,
+       "tokens": 33,
+       "article": "Mycena inclinata",
+       "train_article": "Mycena flavoalba",
+       "text_first_80_chars": "us by Swedish mycologist Elias Magnus Fries in 1838 , it was assigned its curren"
+      },
+      {
+       "start": 53878,
+       "tokens": 49,
+       "article": "Mycena inclinata",
+       "train_article": "Mycena vitilis",
+       "text_first_80_chars": " . The basidia ( spore @-@ bearing cells ) are four @-@ spored . The pleurocysti"
+      },
+      {
+       "start": 55142,
+       "tokens": 41,
+       "article": "Capel Lligwy",
+       "train_article": "St Fflewin 's Church , Llanfflewin",
+       "text_first_80_chars": " . It is a Grade II listed building , a national designation given to \" building"
+      },
+      {
+       "start": 56160,
+       "tokens": 61,
+       "article": "Capel Lligwy",
+       "train_article": "St Mary 's Church , Rhodogeidio",
+       "text_first_80_chars": " has national recognition and statutory protection from alteration as it has bee"
+      },
+      {
+       "start": 57994,
+       "tokens": 34,
+       "article": "2011 \u2013 12 Michigan Wolverines men 's basketball team",
+       "train_article": "Trey Burke",
+       "text_first_80_chars": " January 1 , 2012 , he added a career @-@ high 27 points on 8 @-@ for @-@ 11 sho"
+      },
+      {
+       "start": 59045,
+       "tokens": 127,
+       "article": "2011 \u2013 12 Michigan Wolverines men 's basketball team",
+       "train_article": "Trey Burke",
+       "text_first_80_chars": " . A few days later , however , the realization that the pool of point guards in"
+      },
+      {
+       "start": 59311,
+       "tokens": 32,
+       "article": "2011 \u2013 12 Michigan Wolverines men 's basketball team",
+       "train_article": "2012 \u2013 13 Michigan Wolverines men 's basketball team",
+       "text_first_80_chars": " two prospect in the nation at the time , announced his verbal commitment to Mic"
+      },
+      {
+       "start": 59658,
+       "tokens": 56,
+       "article": "Upsilon Andromedae b",
+       "train_article": "47 Ursae Majoris c",
+       "text_first_80_chars": " . \n In July 2014 the International Astronomical Union launched a process for gi"
+      },
+      {
+       "start": 59717,
+       "tokens": 38,
+       "article": "Upsilon Andromedae b",
+       "train_article": "Upsilon Andromedae c",
+       "text_first_80_chars": " for this planet . The winning name was submitted by the Vega Astronomy Club of "
+      },
+      {
+       "start": 59758,
+       "tokens": 33,
+       "article": "Upsilon Andromedae b",
+       "train_article": "Upsilon Andromedae d",
+       "text_first_80_chars": " of Muslim Spain . \n = = Discovery = = \n Like the majority of known extrasolar p"
+      },
+      {
+       "start": 60414,
+       "tokens": 35,
+       "article": "Upsilon Andromedae b",
+       "train_article": "55 Cancri b",
+       "text_first_80_chars": " . \n The planet is unlikely to have large moons , since tidal forces would eithe"
+      },
+      {
+       "start": 62626,
+       "tokens": 48,
+       "article": "Daniel Radcliffe",
+       "train_article": "Rupert Grint",
+       "text_first_80_chars": " , along with the film , was critically acclaimed : Ann Hornaday of The Washingt"
+      },
+      {
+       "start": 66596,
+       "tokens": 58,
+       "article": "... Thirteen Years Later",
+       "train_article": "A Room with No View",
+       "text_first_80_chars": " was directed by Thomas J. Wright , who helmed a total of twenty @-@ six episode"
+      },
+      {
+       "start": 67001,
+       "tokens": 40,
+       "article": "... Thirteen Years Later",
+       "train_article": "The Mikado ( Millennium )",
+       "text_first_80_chars": " , 1998 . The episode earned a Nielsen rating of 5 @.@ 4 during its original bro"
+      },
+      {
+       "start": 67202,
+       "tokens": 45,
+       "article": "... Thirteen Years Later",
+       "train_article": "The Sixth Extinction",
+       "text_first_80_chars": " . Robert Shearman and Lars Pearson , in their book Wanting to Believe : A Criti"
+      },
+      {
+       "start": 77879,
+       "tokens": 35,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Battle of the Tenaru",
+       "text_first_80_chars": " . \n In the battle , U.S. Marines , under the overall command of U.S. Major Gene"
+      },
+      {
+       "start": 77993,
+       "tokens": 34,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Battle of the Tenaru",
+       "text_first_80_chars": "i 's unit was sent to Guadalcanal in response to the Allied landings with the mi"
+      },
+      {
+       "start": 78261,
+       "tokens": 90,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Carlson 's patrol",
+       "text_first_80_chars": " . \n = = Background = = \n = = = Guadalcanal campaign = = = \n On 7 August 1942 , "
+      },
+      {
+       "start": 78380,
+       "tokens": 62,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Koli Point action",
+       "text_first_80_chars": " the Allied New Guinea campaign . The landings initiated the six @-@ month @-@ l"
+      },
+      {
+       "start": 78534,
+       "tokens": 33,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Battle of the Tenaru",
+       "text_first_80_chars": " , the airfield was named Henderson Field after Major Lofton Henderson , a Marin"
+      },
+      {
+       "start": 78591,
+       "tokens": 56,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Operation Ke",
+       "text_first_80_chars": " after the Allied code name for Guadalcanal . \n In response to the Allied landin"
+      },
+      {
+       "start": 78668,
+       "tokens": 36,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Koli Point action",
+       "text_first_80_chars": " and under the command of Lieutenant @-@ General Harukichi Hyakutake \u2014 with the "
+      },
+      {
+       "start": 78756,
+       "tokens": 32,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " was at Palau , the 4th ( Aoba ) Infantry Regiment was in the Philippines and th"
+      },
+      {
+       "start": 78835,
+       "tokens": 37,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Actions along the Matanikau",
+       "text_first_80_chars": " the closest \u2014 arrived first . The \" First Element \" of Ichiki 's unit \u2014 consist"
+      },
+      {
+       "start": 79161,
+       "tokens": 43,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " , the ships carrying Kawaguchi 's soldiers were sent to Rabaul . From there , t"
+      },
+      {
+       "start": 79687,
+       "tokens": 33,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " Between 29 August and 4 September , various Japanese light cruisers , destroyer"
+      },
+      {
+       "start": 80198,
+       "tokens": 82,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " Guadalcanal . \n During this time , Vandegrift continued to direct efforts to st"
+      },
+      {
+       "start": 80290,
+       "tokens": 50,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " from Tulagi and Gavutu to Guadalcanal . These units added about 1 @,@ 500 troop"
+      },
+      {
+       "start": 80341,
+       "tokens": 38,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " , which had suffered heavy casualties in the Battle of Tulagi and Gavutu @-@ Ta"
+      },
+      {
+       "start": 80491,
+       "tokens": 47,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " On 7 September , Kawaguchi issued his attack plan to \" rout and annihilate the "
+      },
+      {
+       "start": 80599,
+       "tokens": 38,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " would attack from the east . The main attack would be by Kawaguchi 's \" Center "
+      },
+      {
+       "start": 80668,
+       "tokens": 33,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " towards Lunga Point along the coastline . About 250 Japanese troops remained be"
+      },
+      {
+       "start": 85689,
+       "tokens": 42,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Actions along the Matanikau",
+       "text_first_80_chars": " . \n As the Japanese regrouped west of the Matanikau , the U.S. forces concentra"
+      },
+      {
+       "start": 85732,
+       "tokens": 39,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Guadalcanal Campaign",
+       "text_first_80_chars": " Vandegrift moved another battalion , the 3rd Battalion , 2nd Marine Regiment ( "
+      },
+      {
+       "start": 85809,
+       "tokens": 32,
+       "article": "Battle of Edson 's Ridge",
+       "train_article": "Actions along the Matanikau",
+       "text_first_80_chars": " ) to Guadalcanal . These reinforcements allowed Vandegrift \u2014 beginning on 19 Se"
+      },
+      {
+       "start": 88938,
+       "tokens": 35,
+       "article": "Air Rhodesia Flight 825",
+       "train_article": "Rhodesia 's Unilateral Declaration of Independence",
+       "text_first_80_chars": " , began in earnest in December 1972 , when ZANLA attacked Altena and Whistlefie"
+      },
+      {
+       "start": 89210,
+       "tokens": 39,
+       "article": "Air Rhodesia Flight 825",
+       "train_article": "Rhodesia 's Unilateral Declaration of Independence",
+       "text_first_80_chars": " non @-@ militant nationalist groups headed by Bishop Abel Muzorewa , the Revere"
+      },
+      {
+       "start": 89298,
+       "tokens": 48,
+       "article": "Air Rhodesia Flight 825",
+       "train_article": "Ian Smith",
+       "text_first_80_chars": " multiracial elections . ZANU and ZAPU were invited to participate , but refused"
+      },
+      {
+       "start": 99930,
+       "tokens": 79,
+       "article": "Tikal",
+       "train_article": "Calakmul",
+       "text_first_80_chars": " southwest , as a military outpost in order to control trade along the course of"
+      },
+      {
+       "start": 100085,
+       "tokens": 195,
+       "article": "Tikal",
+       "train_article": "Calakmul",
+       "text_first_80_chars": " Tikal in 657 , forcing Nuun Ujol Chaak , the then king of Tikal , to temporaril"
+      },
+      {
+       "start": 103843,
+       "tokens": 168,
+       "article": "Tikal",
+       "train_article": "Mundo Perdido , Tikal",
+       "text_first_80_chars": " consisting of a pyramid aligned with a platform to the east that supported thre"
+      },
+      {
+       "start": 105906,
+       "tokens": 33,
+       "article": "Tikal",
+       "train_article": "North Acropolis , Tikal",
+       "text_first_80_chars": " was built by Siyaj Chan K 'awiil II over the tomb of his father , Yax Nuun Ayii"
+      },
+      {
+       "start": 107321,
+       "tokens": 39,
+       "article": "Tikal",
+       "train_article": "Takalik Abaj",
+       "text_first_80_chars": " = = = \n Stelae are carved stone shafts , often sculpted with figures and hierog"
+      },
+      {
+       "start": 107437,
+       "tokens": 128,
+       "article": "Tikal",
+       "train_article": "North Acropolis , Tikal",
+       "text_first_80_chars": " . The stela displays a mix of Maya and Teotihuacan qualities , and deities from"
+      },
+      {
+       "start": 107850,
+       "tokens": 63,
+       "article": "Tikal",
+       "train_article": "North Acropolis , Tikal",
+       "text_first_80_chars": " . \n Stela 18 was one of two stelae erected by Yax Nuun Ayiin I to celebrate the"
+      },
+      {
+       "start": 108262,
+       "tokens": 77,
+       "article": "Tikal",
+       "train_article": "North Acropolis , Tikal",
+       "text_first_80_chars": " . \n Stela 26 was found in the summit shrine of Temple 34 , underneath a broken "
+      },
+      {
+       "start": 109472,
+       "tokens": 211,
+       "article": "Tikal",
+       "train_article": "North Acropolis , Tikal",
+       "text_first_80_chars": " contained a single male skeleton , which lacked a skull and its thighbones . Th"
+      },
+      {
+       "start": 123828,
+       "tokens": 46,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " , with the construction of six battleships and six armoured cruisers at its cor"
+      },
+      {
+       "start": 124212,
+       "tokens": 46,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " . The engines were rated at 15 @,@ 000 indicated horsepower ( 11 @,@ 000 kW ) ,"
+      },
+      {
+       "start": 124320,
+       "tokens": 43,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " ) of coal which allowed her to steam for 9 @,@ 000 nautical miles ( 17 @,@ 000 "
+      },
+      {
+       "start": 124498,
+       "tokens": 66,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Shikishima @-@ class battleship",
+       "text_first_80_chars": " . They fired 850 @-@ pound ( 386 kg ) projectiles at a muzzle velocity of 2 @,@"
+      },
+      {
+       "start": 124596,
+       "tokens": 44,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Shikishima @-@ class battleship",
+       "text_first_80_chars": " in the superstructure . They fired 100 @-@ pound ( 45 kg ) shells at a muzzle v"
+      },
+      {
+       "start": 124641,
+       "tokens": 97,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " boat attacks was provided by twenty QF 12 @-@ pounder 12 cwt guns . The 12 @-@ "
+      },
+      {
+       "start": 124773,
+       "tokens": 45,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " . The three @-@ pounder gun fired 3 @.@ 19 @-@ pound ( 1 @.@ 45 kg ) projectile"
+      },
+      {
+       "start": 124819,
+       "tokens": 74,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Fuji @-@ class battleship",
+       "text_first_80_chars": " while the 2 @.@ 5 @-@ pounder fired 2 @.@ 5 @-@ pound ( 1 @.@ 1 kg ) shells at "
+      },
+      {
+       "start": 124962,
+       "tokens": 61,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " of the ship . It was only 4 inches ( 102 mm ) thick at the ends of the ship and"
+      },
+      {
+       "start": 125549,
+       "tokens": 230,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Yashima",
+       "text_first_80_chars": " Admiral T\u014dg\u014d Heihachir\u014d led the 1st Fleet in an attack on the Russian ships of "
+      },
+      {
+       "start": 125793,
+       "tokens": 159,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Russian battleship Pobeda",
+       "text_first_80_chars": " participated in the action of 13 April , when T\u014dg\u014d successfully lured out a por"
+      },
+      {
+       "start": 126070,
+       "tokens": 32,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " she concentrated most of her fire upon the battleships Poltava and Tsesarevich "
+      },
+      {
+       "start": 126427,
+       "tokens": 54,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " Asahi and the armoured cruiser Azuma shortly afterwards . Within an hour the Ja"
+      },
+      {
+       "start": 126542,
+       "tokens": 51,
+       "article": "Japanese battleship Asahi",
+       "train_article": "Japanese battleship Mikasa",
+       "text_first_80_chars": " T\u014dg\u014d was able to cross the T of the Russian squadrons . Knyaz Suvorov 's steeri"
+      },
+      {
+       "start": 127813,
+       "tokens": 42,
+       "article": "Training Day ( The Office )",
+       "train_article": "Sexual Harassment ( The Office )",
+       "text_first_80_chars": " the series . \n The series depicts the everyday lives of office employees in the"
+      },
+      {
+       "start": 128808,
+       "tokens": 34,
+       "article": "Training Day ( The Office )",
+       "train_article": "Michael 's Last Dundies",
+       "text_first_80_chars": " Carell 's final three episodes , and the first episode without Carell , \" The I"
+      },
+      {
+       "start": 128852,
+       "tokens": 50,
+       "article": "Training Day ( The Office )",
+       "train_article": "Goodbye , Michael",
+       "text_first_80_chars": " \" I just think it 's time ... I want to fulfill my contract . When I first sign"
+      },
+      {
+       "start": 128926,
+       "tokens": 45,
+       "article": "Training Day ( The Office )",
+       "train_article": "Michael 's Last Dundies",
+       "text_first_80_chars": " \" a fan and wanted to commemorate Carell \u2019 s swan song \" . He had previously st"
+      },
+      {
+       "start": 129138,
+       "tokens": 49,
+       "article": "Training Day ( The Office )",
+       "train_article": "Grief Counseling ( The Office )",
+       "text_first_80_chars": " % of all 18- to 49 @-@ year @-@ olds , and 11 % of all 18- to 49 @-@ year @-@ o"
+      },
+      {
+       "start": 135151,
+       "tokens": 35,
+       "article": "1888 \u2013 89 New Zealand Native football team",
+       "train_article": "Joe Warbrick",
+       "text_first_80_chars": " . Hearing of Warbrick 's plans , civil servant Thomas Eyton contacted him to of"
+      },
+      {
+       "start": 138962,
+       "tokens": 51,
+       "article": "1888 \u2013 89 New Zealand Native football team",
+       "train_article": "Thomas Ellison",
+       "text_first_80_chars": " . While this was happening one of the English players , Frank Evershed , picked"
+      },
+      {
+       "start": 139045,
+       "tokens": 36,
+       "article": "1888 \u2013 89 New Zealand Native football team",
+       "train_article": "Thomas Ellison",
+       "text_first_80_chars": " to leave the field in protest . The aggrieved players were eventually persuaded"
+      },
+      {
+       "start": 139101,
+       "tokens": 43,
+       "article": "1888 \u2013 89 New Zealand Native football team",
+       "train_article": "Thomas Ellison",
+       "text_first_80_chars": " \" gross as these errors were , they were insignificant when compared with anoth"
+      },
+      {
+       "start": 160258,
+       "tokens": 301,
+       "article": "Battle of the Hongorai River",
+       "train_article": "Battle of Tsimba Ridge",
+       "text_first_80_chars": " . \n = = Background = = \n = = = Strategic situation = = = \n Japanese forces had "
+      },
+      {
+       "start": 160780,
+       "tokens": 101,
+       "article": "Battle of the Hongorai River",
+       "train_article": "Battle of Tsimba Ridge",
+       "text_first_80_chars": " three separate drives : in the north , it was planned that Japanese forces woul"
+      },
+      {
+       "start": 181189,
+       "tokens": 41,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "Interstate 75 in Michigan",
+       "text_first_80_chars": " is listed on the National Highway System ( NHS ) for its entire length . The NH"
+      },
+      {
+       "start": 183741,
+       "tokens": 32,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "M @-@ 1 ( Michigan highway )",
+       "text_first_80_chars": " = = = \n In 1701 , the first transportation routes through what became the state"
+      },
+      {
+       "start": 183977,
+       "tokens": 47,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "U.S. Route 23 in Michigan",
+       "text_first_80_chars": " named for former US president Theodore Roosevelt after his death in 1919 . Over"
+      },
+      {
+       "start": 184681,
+       "tokens": 60,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "M @-@ 134 ( Michigan highway )",
+       "text_first_80_chars": " was completed in 1933 between Rogers Park and Sault Ste . Marie . The new routi"
+      },
+      {
+       "start": 185479,
+       "tokens": 64,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "Interstate 75 in Michigan",
+       "text_first_80_chars": " . It was also included in the General Location of National System of Interstate"
+      },
+      {
+       "start": 185592,
+       "tokens": 32,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "Interstate 75 in Michigan",
+       "text_first_80_chars": " . The Mackinac Bridge was opened to traffic on November 1 , 1957 ; a new sectio"
+      },
+      {
+       "start": 186425,
+       "tokens": 34,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "U.S. Route 41 in Michigan",
+       "text_first_80_chars": " in Delta County . The American Veterans ( AMVETS ) organization in Michigan pet"
+      },
+      {
+       "start": 187242,
+       "tokens": 47,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "M @-@ 94 ( Michigan highway )",
+       "text_first_80_chars": " a siphon effect , giving the bridge its nickname . The Manistique Pulp and Pape"
+      },
+      {
+       "start": 187302,
+       "tokens": 32,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "M @-@ 94 ( Michigan highway )",
+       "text_first_80_chars": " shallow river banks meant difficulties in any bridge construction . Instead of "
+      },
+      {
+       "start": 187367,
+       "tokens": 38,
+       "article": "U.S. Route 2 in Michigan",
+       "train_article": "M @-@ 94 ( Michigan highway )",
+       "text_first_80_chars": " \" concrete bulkheads , formed by the side spans of the bridge , [ that ] allow "
+      },
+      {
+       "start": 197030,
+       "tokens": 43,
+       "article": "Sailor Mouth",
+       "train_article": "To SquarePants or Not to SquarePants",
+       "text_first_80_chars": " . \n The series follows the adventures and endeavors of the title character and "
+      },
+      {
+       "start": 198177,
+       "tokens": 131,
+       "article": "Sailor Mouth",
+       "train_article": "SpongeBob SquarePants ( season 2 )",
+       "text_first_80_chars": " was inspired by creative director Derek Drymon 's experience \" [ when ] I got i"
+      },
+      {
+       "start": 198489,
+       "tokens": 33,
+       "article": "Sailor Mouth",
+       "train_article": "Graveyard Shift ( SpongeBob SquarePants )",
+       "text_first_80_chars": " the SpongeBob SquarePants : The Complete 2nd Season DVD released on October 19 "
+      },
+      {
+       "start": 198794,
+       "tokens": 41,
+       "article": "Sailor Mouth",
+       "train_article": "SpongeBob SquarePants ( season 2 )",
+       "text_first_80_chars": " to a report titled Wolves in Sheep 's Clothing , which documents the increase i"
+      },
+      {
+       "start": 198927,
+       "tokens": 187,
+       "article": "Sailor Mouth",
+       "train_article": "SpongeBob SquarePants ( season 2 )",
+       "text_first_80_chars": " report cited a repeat broadcast of the episode from 2005 to prove its point tha"
+      },
+      {
+       "start": 206712,
+       "tokens": 77,
+       "article": "Military history of Australia",
+       "train_article": "History of the Royal Australian Navy",
+       "text_first_80_chars": " . In 1907 Prime Minister Alfred Deakin and Creswell , while attending the Imper"
+      },
+      {
+       "start": 207340,
+       "tokens": 217,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " \n = = = Occupation of German New Guinea = = = \n Following the outbreak of war A"
+      },
+      {
+       "start": 207690,
+       "tokens": 38,
+       "article": "Military history of Australia",
+       "train_article": "First Australian Imperial Force",
+       "text_first_80_chars": " sent to British @-@ controlled Egypt to pre @-@ empt any Turkish attack against"
+      },
+      {
+       "start": 207729,
+       "tokens": 67,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " Aiming to knock Turkey out of the war the British then decided to stage an amph"
+      },
+      {
+       "start": 207803,
+       "tokens": 51,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " \u2014 commanded by British general William Birdwood \u2014 subsequently landed at Anzac "
+      },
+      {
+       "start": 207902,
+       "tokens": 47,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War I",
+       "text_first_80_chars": " to symbolise an important milestone in the emergence of both nations as indepen"
+      },
+      {
+       "start": 207978,
+       "tokens": 72,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War I",
+       "text_first_80_chars": " Turkey , to honour the bravery and sacrifice of the original Anzacs , and of al"
+      },
+      {
+       "start": 208079,
+       "tokens": 50,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " Mounted Division and the Australian Mounted Division saw action in all the majo"
+      },
+      {
+       "start": 208132,
+       "tokens": 49,
+       "article": "Military history of Australia",
+       "train_article": "First Australian Imperial Force",
+       "text_first_80_chars": " first saw combat during the Senussi uprising in the Libyan Desert and the Nile "
+      },
+      {
+       "start": 208211,
+       "tokens": 135,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " eventually pushed back . Following this victory the British forces went on the "
+      },
+      {
+       "start": 208378,
+       "tokens": 72,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " Beersheba line and capturing 12 @,@ 000 Turkish soldiers . The critical moment "
+      },
+      {
+       "start": 208452,
+       "tokens": 123,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " and securing the valuable water they contained along with over 700 prisoners fo"
+      },
+      {
+       "start": 208689,
+       "tokens": 32,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " . \n = = = Western Front = = = \n Five infantry divisions of the AIF saw action i"
+      },
+      {
+       "start": 208742,
+       "tokens": 188,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " on 7 April 1916 and for the next two and a half years the AIF participated in m"
+      },
+      {
+       "start": 208932,
+       "tokens": 131,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": "ise , they had suffered 23 @,@ 000 casualties in just 45 days . \n In March 1917 "
+      },
+      {
+       "start": 209064,
+       "tokens": 80,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " . The 2nd Division then took part in the Second Battle of Bullecourt , beginnin"
+      },
+      {
+       "start": 209165,
+       "tokens": 115,
+       "article": "Military history of Australia",
+       "train_article": "First Australian Imperial Force",
+       "text_first_80_chars": " Corps \u2014 along with two British corps \u2014 launched an operation in Flanders to eli"
+      },
+      {
+       "start": 209283,
+       "tokens": 77,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " Corps then took part in the Third Battle of Ypres in Belgium as part of the cam"
+      },
+      {
+       "start": 209408,
+       "tokens": 338,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War I",
+       "text_first_80_chars": " ( 110 km ) front . As the Allies fell back the 3rd and 4th Divisions were rushe"
+      },
+      {
+       "start": 211745,
+       "tokens": 96,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War II",
+       "text_first_80_chars": " \n The RAAF 's role in the strategic air offensive in Europe formed Australia 's"
+      },
+      {
+       "start": 211979,
+       "tokens": 61,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War II",
+       "text_first_80_chars": " . This strategy involved the construction and defence of a major naval base at "
+      },
+      {
+       "start": 212072,
+       "tokens": 34,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War II",
+       "text_first_80_chars": " . Measures were taken to improve Australia 's defences as war with Japan loomed"
+      },
+      {
+       "start": 212107,
+       "tokens": 67,
+       "article": "Military history of Australia",
+       "train_article": "Military history of Australia during World War II",
+       "text_first_80_chars": " the Australian Army in the Pacific comprised the 8th Division , most of which w"
+      },
+      {
+       "start": 213515,
+       "tokens": 138,
+       "article": "Military history of Australia",
+       "train_article": "Australian Army during World War II",
+       "text_first_80_chars": " in Hiroshima Prefecture . The three infantry battalions raised for occupation d"
+      },
+      {
+       "start": 214332,
+       "tokens": 49,
+       "article": "Military history of Australia",
+       "train_article": "Battle of Chongju ( 1950 )",
+       "text_first_80_chars": " were heavy , while Australian losses included their commanding officer , Lieute"
+      },
+      {
+       "start": 214410,
+       "tokens": 77,
+       "article": "Military history of Australia",
+       "train_article": "Battle of Yongju",
+       "text_first_80_chars": " to reinforce the remnants of the KPA . Undetected by US and South Korean intell"
+      },
+      {
+       "start": 216476,
+       "tokens": 93,
+       "article": "Military history of Australia",
+       "train_article": "Battle of Sungei Koemba",
+       "text_first_80_chars": " the Indonesians to remain on the defensive , under the codename Operation Clare"
+      },
+      {
+       "start": 217798,
+       "tokens": 44,
+       "article": "Military history of Australia",
+       "train_article": "Battle of Long Khanh",
+       "text_first_80_chars": " As a consequence of the overall allied strategy of Vietnamization and with the "
+      },
+      {
+       "start": 218131,
+       "tokens": 43,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " the Vietnam War . In 1973 , the Secretary of the Department of Defence , Arthur"
+      },
+      {
+       "start": 218511,
+       "tokens": 35,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " In line with this goal , the ADF was restructured to increase its ability to st"
+      },
+      {
+       "start": 218595,
+       "tokens": 84,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " the ADF made its first operational deployment as part of Operation Morris Dance"
+      },
+      {
+       "start": 219191,
+       "tokens": 99,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " increasingly called upon the ADF to contribute forces to peacekeeping missions "
+      },
+      {
+       "start": 219327,
+       "tokens": 35,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " emphasis on defending Australia from direct attack and greater emphasis on work"
+      },
+      {
+       "start": 220114,
+       "tokens": 61,
+       "article": "Military history of Australia",
+       "train_article": "Australian Defence Force",
+       "text_first_80_chars": " and to an enhancement of the ADF 's ability to conduct operations outside Austr"
+      },
+      {
+       "start": 234704,
+       "tokens": 37,
+       "article": "The Boat Race 2008",
+       "train_article": "The Boat Race 1966",
+       "text_first_80_chars": " . Held annually , the event is a side @-@ by @-@ side rowing race between crews"
+      },
+      {
+       "start": 234823,
+       "tokens": 146,
+       "article": "The Boat Race 2008",
+       "train_article": "The Boat Race 1988",
+       "text_first_80_chars": " , while Oxford won the Women 's Boat Race . \n = = Background = = \n The Boat Rac"
+      },
+      {
+       "start": 235005,
+       "tokens": 137,
+       "article": "The Boat Race 2008",
+       "train_article": "The Boat Race 2011",
+       "text_first_80_chars": " time . \n The first Women 's Boat Race took place in 1927 , but did not become a"
+      },
+      {
+       "start": 237887,
+       "tokens": 40,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "No Surrender ( 2008 )",
+       "text_first_80_chars": " ( 2008 ) was a professional wrestling pay @-@ per @-@ view ( PPV ) event produc"
+      },
+      {
+       "start": 238281,
+       "tokens": 39,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " of the professional wrestling section of the Canadian Online Explorer rated the"
+      },
+      {
+       "start": 238811,
+       "tokens": 72,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Lockdown ( 2005 )",
+       "text_first_80_chars": " professional wrestling matches and one pre @-@ show match that involved differe"
+      },
+      {
+       "start": 239184,
+       "tokens": 37,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " . \n The predominate storyline heading into the event was the rivalry between A."
+      },
+      {
+       "start": 239222,
+       "tokens": 149,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " . On the February 14 episode of Impact ! , TNA held the scripted wedding of Ang"
+      },
+      {
+       "start": 239968,
+       "tokens": 34,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " featured employees other than the wrestlers involved in the matches . Mike Tena"
+      },
+      {
+       "start": 240018,
+       "tokens": 65,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " only . Jeremy Borash and David Penzer were ring announcers for the event . Andr"
+      },
+      {
+       "start": 241195,
+       "tokens": 45,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Slammiversary ( 2005 )",
+       "text_first_80_chars": " . In a King of the Mountain match , the objective is to climb a ladder and hang"
+      },
+      {
+       "start": 241246,
+       "tokens": 46,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Slammiversary ( 2005 )",
+       "text_first_80_chars": " another wrestler submit in the match . A wrestler who is pinned or made to subm"
+      },
+      {
+       "start": 242768,
+       "tokens": 42,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " . On the July 10 episode of Impact ! , Sting proclaimed that he did not know wh"
+      },
+      {
+       "start": 242973,
+       "tokens": 110,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "Victory Road ( 2008 )",
+       "text_first_80_chars": " . Team 3D then injured both Cage and Rhino in the narrative , with Rhino being "
+      },
+      {
+       "start": 243329,
+       "tokens": 109,
+       "article": "Slammiversary ( 2008 )",
+       "train_article": "No Surrender ( 2008 )",
+       "text_first_80_chars": " . The match was originally won by Roode and Storm before being restarted due to"
+      },
+      {
+       "start": 243651,
+       "tokens": 46,
+       "article": "Home Made Mince Pie",
+       "train_article": "Their Child",
+       "text_first_80_chars": " . The film is presumed lost . \n = = Plot = = \n Though the film is presumed lost"
+      },
+      {
+       "start": 244281,
+       "tokens": 297,
+       "article": "Home Made Mince Pie",
+       "train_article": "The Converted Deacon",
+       "text_first_80_chars": " . \" \n = = Production = = \n The writer of the scenario is unknown , but it was m"
+      },
+      {
+       "start": 252500,
+       "tokens": 110,
+       "article": "Where the Streets Have No Name",
+       "train_article": "The Joshua Tree",
+       "text_first_80_chars": " . When Richards and Jagger played blues , Bono was embarrassed by his lack of f"
+      },
+      {
+       "start": 274787,
+       "tokens": 41,
+       "article": "Die Another Day",
+       "train_article": "James Bond in film",
+       "text_first_80_chars": " Principal photography of Die Another Day began on 11 January 2002 at Pinewood s"
+      },
+      {
+       "start": 278691,
+       "tokens": 53,
+       "article": "Rakie Ayola",
+       "train_article": "Great Moments in Aviation",
+       "text_first_80_chars": " : \" In the film 's most naturalistic turn , Ayola is a constant pleasure to wat"
+      },
+      {
+       "start": 279755,
+       "tokens": 141,
+       "article": "Rakie Ayola",
+       "train_article": "Kyla Tyson",
+       "text_first_80_chars": " : \" I 've been someone who 's loved the uncertainty of acting . I 've loved tha"
+      },
+      {
+       "start": 280189,
+       "tokens": 57,
+       "article": "Rakie Ayola",
+       "train_article": "Kyla Tyson",
+       "text_first_80_chars": " I 've had a great time and I 'll miss it . I made the decision purely because I"
+      }
+     ]
+    },
+    "64": {
+     "covered_tokens": 6064,
+     "covered_fraction": 0.021559202480161552,
+     "covered_fraction_first_half": 0.01401490372308655,
+     "covered_fraction_second_half": 0.029103501237236554,
+     "spans": 49,
+     "span_tokens_median": 110.0,
+     "span_tokens_mean": 123.75510204081633,
+     "span_tokens_max": 297,
+     "span_length_histogram": {
+      "64-127": 28,
+      "128-255": 19,
+      "256-511": 2,
+      "512-1023": 0,
+      "1024-999999999": 0
+     },
+     "tokens_in_spans_of_at_least": {
+      "64": 6064,
+      "128": 3626,
+      "256": 578,
+      "512": 0,
+      "1024": 0
+     },
+     "hash_collisions_found_by_verification": 0,
+     "seconds": 12.7
+    }
+   }
+  }
+ }
+}

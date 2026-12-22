@@ -13,6 +13,11 @@ least P(ESC); the tail (V*d multiply-adds) is needed only otherwise.
   python experiments/04g_escape_softmax.py NAME d=128 L=2 m=64 prior=1 mem_in=0 tokens=2e7 [seed=0 lr=3e-3 index_frac=0.8 grad_from=0.8]
      index_frac: the index is built from the first index_frac of the corpus; grad_from: gradient training uses the
      corpus from that fraction on (default = index_frac). They must not overlap (see M17).
+     dump=1 (worker a1): also write the per-position quantities of the final validation and test evaluation to
+       data/dump/exp04g_<NAME>_<valid|test>.npz: lp (natural-log probability of the scored token; element i belongs to
+       token arr[i+1] of the split), in_shortlist, p_escape, need_tail, head_ok, exact_ok. Default 0 = unchanged.
+     eval_only=1 (worker a1): no training; load data/ckpt/<NAME>.pt and redo the final evaluation (the old curve
+       and train_seconds in results/exp04g_<NAME>.json are kept). Default 0 = unchanged.
 Out: results/exp04g_<NAME>.json, data/ckpt/<NAME>.pt
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
@@ -25,7 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from escape_lm import Head, build_index, build_index_kn  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled")
+A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled", dump=0, eval_only=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -63,7 +68,7 @@ train_t = torch.from_numpy(train.astype(np.int64))
 
 
 @torch.no_grad()
-def evaluate(arr, limit=0):
+def evaluate(arr, limit=0, dump_path=None):
     model.eval()
     arr = torch.from_numpy(arr.astype(np.int64))
     if limit:
@@ -82,6 +87,10 @@ def evaluate(arr, limit=0):
             acc["need"].append(need[i, sl].float())
     model.train()
     c = {k: torch.cat(v) for k, v in acc.items()}
+    if dump_path:                                   # per-position dump; element i belongs to token arr[i+1]
+        os.makedirs(os.path.dirname(dump_path), exist_ok=True)
+        np.savez_compressed(dump_path, lp=c["lp"].numpy(), in_shortlist=c["in"].numpy() > 0.5, p_escape=c["pesc"].numpy(),
+                            need_tail=c["need"].numpy() > 0.5, head_ok=c["head_ok"].numpy() > 0.5, exact_ok=c["exact_ok"].numpy() > 0.5)
     bits = float(-c["lp"].mean() / math.log(2))
     return {"bits_per_token": bits, "perplexity": 2 ** bits, "tokens_scored": int(len(c["lp"])),
             "true_token_in_shortlist": float(c["in"].mean()), "mean_p_escape": float(c["pesc"].mean()),
@@ -96,8 +105,16 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "memory_pa
      "flops_per_token_head": int(2 * (M_ + 1) * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"exp04g_{NAME}.json")
 print(NAME, "core", n_core, "steps", steps, flush=True)
+EVAL_ONLY = bool(int(A["eval_only"]))
+if EVAL_ONLY:                                       # re-evaluate a saved checkpoint; keeps the old curve
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"), map_location="cpu"))
+    if os.path.exists(out_path):
+        old_r = json.load(open(out_path))
+        R["curve"] = old_r.get("curve", [])
+        R["train_seconds_original_run"] = old_r.get("train_seconds", old_r.get("train_seconds_original_run"))
+    R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+for s in range(0 if EVAL_ONLY else steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     if opt_s:
@@ -125,11 +142,12 @@ for s in range(steps):
         json.dump(R, open(out_path, "w"), indent=1)
 R["train_seconds"] = time.time() - t0
 R["machine"] = A["machine"]
-os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
-torch.save(model.state_dict(), os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))
+if not EVAL_ONLY:
+    os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
+    torch.save(model.state_dict(), os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))
 R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 for sname, arr in (("valid", valid), ("test", test)):
-    R[sname] = evaluate(arr)
+    R[sname] = evaluate(arr, dump_path=os.path.join(ROOT, "data", "dump", f"exp04g_{NAME}_{sname}.npz") if int(A["dump"]) else None)
     R[sname]["bits_per_byte"] = R[sname]["bits_per_token"] / info["splits"]["test" if sname == "test" else "validation"]["bytes_per_token"]
     # expected output-layer cost per token under exact greedy decoding, in multiply-adds
     R[sname]["expected_output_madds_exact_greedy"] = (M_ + 1) * d + R[sname]["frac_positions_greedy_needs_tail"] * V * d

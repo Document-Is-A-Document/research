@@ -10,6 +10,9 @@ the same budget on a wider/deeper core.
 
   python experiments/04e_core_memory.py NAME d=128 L=4 mem_in=18 mem_out=0 tokens=60e6 [seed=0 lr=3e-3 bs=64 T=128 train_from=0.0]
      mem_in / mem_out = log2(rows per table), 0 = none
+     dump=1 (worker a1): also write the per-position natural-log probabilities of the final validation and test
+       evaluation to data/dump/exp04e_<NAME>_<valid|test>.npz (array lp; element i belongs to token arr[i+1] of the
+       split). Works with eval_only=1 too. Default 0 = unchanged.
 Out: results/exp04e_<NAME>.json  (held-out bits/token, bits/byte, analytic FLOPs and bytes touched per token,
      optional interpolation with a Kneser-Ney 5-gram tier; training tokens/s is of the machine it ran on)
 """
@@ -23,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
 A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, sl=1, eval_only=0, eval_tokens=0,
-         machine="unlabelled", train_from=0.0)
+         machine="unlabelled", train_from=0.0, dump=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -191,6 +194,9 @@ R["machine"] = A["machine"]
 bpt = info["splits"]["test"]["bytes_per_token"]
 for sname, arr in (("valid", valid), ("test", test)):
     lp = evaluate(arr)
+    if int(A["dump"]):                                 # per-position dump; element i belongs to token arr[i+1]
+        os.makedirs(os.path.join(ROOT, "data", "dump"), exist_ok=True)
+        np.savez_compressed(os.path.join(ROOT, "data", "dump", f"exp04e_{NAME}_{sname}.npz"), lp=lp)
     bits = float(-lp.mean() / math.log(2))
     R[sname] = {"bits_per_token": bits, "perplexity": 2 ** bits, "tokens_scored": int(len(lp)),
                 "bits_per_byte": bits / info["splits"]["test" if sname == "test" else "validation"]["bytes_per_token"]}
