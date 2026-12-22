@@ -1,0 +1,31 @@
+{
+ "evaluation_stories": 1891,
+ "evaluation_bytes": 1500706,
+ "stories_that_are_exact_copies_of_a_train_file_story": 602,
+ "their_bytes": 458507,
+ "share_of_evaluation_bytes": 0.30552753170840924,
+ "copy_in_index_part_train_tokens_0_to_2e8": {
+  "stories": 502,
+  "bytes": 387023
+ },
+ "copy_in_gradient_part_2e8_to_2.6e8": {
+  "stories": 50,
+  "bytes": 35639
+ },
+ "copy_only_in_unread_part": {
+  "stories": 50,
+  "bytes": 35845
+ },
+ "train_stories_ending_inside_index_part": 921208,
+ "train_stories_ending_before_token_2.6e8": 1200672,
+ "train_story_numbers_of_the_copies_quantiles_0_10_25_50_75_90_100": [
+  199116,
+  379374,
+  379464,
+  379614,
+  737379,
+  943133,
+  1702044
+ ],
+ "note": "exact string identity after stripping surrounding whitespace; near-duplicates are not counted"
+}

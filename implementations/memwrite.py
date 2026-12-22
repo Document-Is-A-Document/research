@@ -26,7 +26,7 @@ import numpy as np
 import torch
 from numba import njit, prange
 from ngram import KneserNey, keys_at
-from escape_lm import Head, batch_shortlists
+from escape_lm import Head, batch_shortlists, _one
 from tiny_infer import _key
 
 _PU = np.uint64(0x9E3779B97F4A7C15)
@@ -320,16 +320,13 @@ def batch_shortlists_ov(x, m, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, un
 
 @njit(cache=True)
 def stream_shortlists(x, m, V, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls):
-    """single-thread lookup of every position of a 1-D stream, main index only (timing reference)."""
+    """single-thread lookup of every position of a 1-D stream with the unchanged escape_lm._one (timing reference)."""
     n = x.shape[0]
     cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
     stamp = np.full(V, -1, dtype=np.int64)
-    z = np.zeros(9, dtype=np.uint64)
-    zt = np.zeros(0, dtype=np.int32); zl = np.zeros(0, dtype=np.float32); zk = np.zeros(0, dtype=np.uint64)
     acc = 0
     for t in range(3, n):
-        _one_ov(x, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, zk, zt, zl, zk, zt, zl, zk, zt, zl,
-                stamp, t, cand, feat, lev)
+        _one(x, t, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, t, cand, feat, lev)
         acc += cand[0]
     return acc
 

@@ -125,21 +125,12 @@ R["original"] = {"train_stories": n_tr, "valid_stories": len(orig_valid), "eval_
                  "eval_stories_also_in_train_file_ignoring_case_and_whitespace": int(sum(x in orig_train_hn for x in ev_orig_hn))}
 
 # ------------------------------------------------------------------------------------------------------------- D3
-NOT_NAMES = set("""Mom Dad Mommy Daddy Mum Mummy Mama Papa Grandma Grandpa Granny Grandmother Grandfather Mother Father
-Mister Miss Mrs Mr Ms Dr Sir Lady King Queen Prince Princess Captain Doctor Farmer Teacher Officer Aunt Uncle Auntie Santa
-God Christmas Halloween Easter Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April
-June July August September October November December English Spanish French Earth Mars America Africa Paris London China
-India Bunny Kitty Puppy Teddy Bear Fluffy Spot Buddy Whiskers Snowy Fuzzy Rex Sunny Daisy Rose Lucky Happy Brownie Sparkle
-Polly Nemo Dino Froggy Ducky Piggy Mittens Shadow Blue Red Bobo Coco Kiki Momo Lulu Zigzag Fin Fido Rover Tweety Twinkle
-Remy Mimi Fifi Pip Dot Star Sky Hope Joy Grace Faith Angel Honey Sugar Candy Cookie Pepper Ginger Peanut Pumpkin Bubbles
-Buzz Chirpy Hoppy Flappy Squeaky Nutty Benny Bella Molly Roxy Milo Leo Simba Luna Oreo Rocky Toby Teddy Charlie Jack Max
-Sam Tom Tim Ben Bob Joe Dan Ted Ann Amy Sue Mia Lily Anna Sara Emma Lucy Jane Kim Lisa""".split())
-# the block above mixes titles/holidays/places (never names) with words that ARE names; the rule below decides:
-TITLES = set("""Mom Dad Mommy Daddy Mum Mummy Mama Papa Grandma Grandpa Granny Grandmother Grandfather Mother Father Mister
-Miss Mrs Mr Ms Dr Sir Lady King Queen Prince Princess Captain Doctor Farmer Teacher Officer Aunt Uncle Auntie Santa God
-Christmas Halloween Easter Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April June July
-August September October November December English Spanish French Earth Mars America Africa Paris London China India
-Bunny Kitty Puppy Bear Blue Red Star Sky""".split())
+TITLES = set("""Mom Dad Mommy Daddy Mum Mummy Mama Papa Mamma Momma Nana Grandma Grandpa Granny Grandmother Grandfather
+Mother Father Mister Miss Mrs Mr Ms Dr Sir Lady King Queen Prince Princess Captain Doctor Farmer Teacher Officer Aunt Uncle
+Auntie Santa Claus God Christmas Halloween Easter Thanksgiving Monday Tuesday Wednesday Thursday Friday Saturday Sunday
+Mondays Tuesdays Wednesdays Thursdays Fridays Saturdays Sundays January February March April June July August September
+October November December English Spanish French Earth Mars America Africa Paris London China India North South East
+West""".split())                                              # capitalised, but not character names
 K_NAMES = 400
 cands = []
 for w, c in mid.most_common():
