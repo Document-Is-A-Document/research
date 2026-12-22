@@ -10,8 +10,9 @@ The model stays a proper distribution (head over candidates + ESC, tail over the
      src    source id (or 'ID1+ID2'); '' = no keyed source (the 04g model)
      c, R   slots reserved for keyed candidates; rows read per keyed list
      minc, minshare  a keyed row becomes a candidate only with count >= minc and share >= minshare (default: always)
-     init=<ckpt>  start from a checkpoint (a 04g / n3 checkpoint); freeze_core=1 trains only the head scalars and the
-                  ESC unit on top of the frozen core and embeddings (the one-core, zero-extra-multiply-add variant)
+     init=<ckpt>  start from a checkpoint (04g / n3 checkpoint, or a dense 04e checkpoint: then only the core and the
+                  embeddings are loaded); freeze_core=1 trains only the head scalars and the ESC unit on top of the
+                  frozen core and embeddings (the one-core, zero-extra-multiply-add variant)
   ... mode=coverage cs=0,8,16,32,64   model-free: shortlist coverage on validation and on a slice of gradient text
   ... eval_ckpt=n3_<NAME>.pt         re-evaluate a saved checkpoint
      splits=valid,test,gtail   which sets the final evaluation covers (pilot runs use splits=valid: nothing is chosen on test)
@@ -139,6 +140,8 @@ if A["mode"] == "coverage":      # model-free: is the true next token among the 
 
 if A["init"]:
     sd = load_ckpt(A["init"])
+    if not any(k.startswith("lm.") for k in sd):       # a dense 04e checkpoint (core + embeddings only): the head starts fresh
+        sd = {"lm." + k: v for k, v in sd.items()}
     own = model.state_dict()
     for k, v in sd.items():
         if k == "off" and v.shape[0] == 4:
