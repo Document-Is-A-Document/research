@@ -1,0 +1,68 @@
+{
+ "name": "esc64_prior_d256_40M",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "m": 64,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "eval_bits_per_byte_content": 0.6670523722982065,
+ "core_params": 1577984,
+ "index_bytes": 812299528,
+ "runs": {
+  "50": {
+   "exact_greedy_tail_on_demand": {
+    "sequences": 50,
+    "seconds_best_of_3": 2.0570314559990948,
+    "new_tokens_per_s": 2430.6871853700036,
+    "generated_utf8_bytes": 19129,
+    "generated_bytes_per_s": 9299.32303378856,
+    "tail_evaluations_per_new_token": 0.0584
+   },
+   "always_tail": {
+    "sequences": 50,
+    "seconds_best_of_3": 3.283546093000041,
+    "new_tokens_per_s": 1522.7439659394902,
+    "generated_utf8_bytes": 19129,
+    "generated_bytes_per_s": 5825.7138648913015,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "head_only_never_tail": {
+    "sequences": 50,
+    "seconds_best_of_3": 1.5736063639997155,
+    "new_tokens_per_s": 3177.4147044571205,
+    "generated_utf8_bytes": 19044,
+    "generated_bytes_per_s": 12102.13712633628,
+    "tail_evaluations_per_new_token": 0.0
+   }
+  },
+  "200": {
+   "exact_greedy_tail_on_demand": {
+    "sequences": 200,
+    "seconds_best_of_3": 6.355771585000184,
+    "new_tokens_per_s": 3146.7461869146796,
+    "generated_utf8_bytes": 77601,
+    "generated_bytes_per_s": 12209.532542538303,
+    "tail_evaluations_per_new_token": 0.05035
+   },
+   "always_tail": {
+    "sequences": 200,
+    "seconds_best_of_3": 16.274939646998973,
+    "new_tokens_per_s": 1228.8832053326792,
+    "generated_utf8_bytes": 77601,
+    "generated_bytes_per_s": 4768.128280851061,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "head_only_never_tail": {
+    "sequences": 200,
+    "seconds_best_of_3": 5.325635912002326,
+    "new_tokens_per_s": 3755.420071981681,
+    "generated_utf8_bytes": 77222,
+    "generated_bytes_per_s": 14500.052439928468,
+    "tail_evaluations_per_new_token": 0.0
+   }
+  }
+ },
+ "outputs_identical_exact_vs_always_tail": true,
+ "head_only_sequences_identical_to_exact": 0.615,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  Spot! Let's play with it!\"\nSpot barked and wagged his tail. He was happy to see Spot and play with Spot. They played with the car all day long. Spot was very good at playing with the car. They were very happy.\nAfter a while, Spot and Kitty went to the park. They played and had fun. Spot was very happy. He was not scared anymore. He was happy to have his new toy.Once upon a time, there was a little"
+}

@@ -1,0 +1,32 @@
+{
+ "train_tokens": 107764627,
+ "test_positions_scored": 321514,
+ "note": "count tier built on exactly the index portion used by the w1 60M two-level run (first 80% of WikiText-103 train, bpe8k); test positions 5..end",
+ "build_and_score_seconds": {
+  "kn4": 62.24289846420288,
+  "kn5": 101.48834371566772
+ },
+ "dense_60M_model": {
+  "test_bits_per_token_all_scored": 5.8975955149147214,
+  "tokens_scored": 321472,
+  "bits_positions_5_on": 5.897562924597014
+ },
+ "kn4_first80pct_test_bits_per_token": 5.72273195966756,
+ "interp_dense60M_with_kn4_first80pct": {
+  "kn_weight": 0.55,
+  "positions": 321468,
+  "second_half_bits_model": 5.975821454092694,
+  "second_half_bits_kn": 5.894129269436364,
+  "second_half_bits_mix": 5.37371375602034,
+  "all_positions_bits_mix_weight_from_first_half": 5.230590191286484
+ },
+ "kn5_first80pct_test_bits_per_token": 5.605821608809126,
+ "interp_dense60M_with_kn5_first80pct": {
+  "kn_weight": 0.55,
+  "positions": 321468,
+  "second_half_bits_model": 5.975821454092694,
+  "second_half_bits_kn": 5.802741554124669,
+  "second_half_bits_mix": 5.300284628194223,
+  "all_positions_bits_mix_weight_from_first_half": 5.137547112213534
+ }
+}

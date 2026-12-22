@@ -250,6 +250,40 @@
    "madds_per_byte_head_only": 376403.88823926874
   },
   {
+   "model": "ours: two-level m=64, d=256 L=2, 40M train tokens",
+   "name": "esc64_prior_d256_40M",
+   "kind": "ours_two_level",
+   "params_core": 1577984,
+   "params_total": 3708166,
+   "index_bytes": 812299528,
+   "bits_per_byte": 0.6650906968670438,
+   "bits_per_byte_everything_charged": 0.6684893549938266,
+   "bits_per_token": 2.8236151444405104,
+   "top1": 0.5285922515870515,
+   "bytes_per_token": 4.222868173427581,
+   "madds_per_token_core": 1572864,
+   "context_tokens": 128,
+   "train_seconds": 4202.025713682175,
+   "true_token_in_shortlist": 0.9315777835624337,
+   "tail_rate_teacher_forced": 0.0932803757413923,
+   "mean_p_escape": 0.07497334149994511,
+   "top1_head_only": 0.5246189950925217,
+   "madds_per_token_output": 212263.12654681233,
+   "madds_per_token": 1785127.1265468122,
+   "madds_per_token_head_only": 1589504,
+   "engine_tok_s": 2430.6871853700036,
+   "engine_bytes_s": 9299.32303378856,
+   "engine_tok_s_200_prompts": 3146.7461869146796,
+   "tail_rate_free_running": 0.0584,
+   "engine_head_only_tok_s": 3177.4147044571205,
+   "engine_head_only_bytes_s": 12102.13712633628,
+   "engine_always_tail_tok_s": 1522.7439659394902,
+   "head_only_sequences_identical_to_exact": 0.615,
+   "madds_per_token_free_running": 1711977.6768,
+   "madds_per_byte": 422728.5942241185,
+   "madds_per_byte_head_only": 376403.88823926874
+  },
+  {
    "model": "ours: full softmax, same core d=128 L=2, 20M train tokens",
    "name": "full_d128L2",
    "kind": "ours_full",
@@ -359,6 +393,36 @@
      "bytes_per_s_ratio_ours_head_only_over_dense_same_engine": 4.066542226543467,
      "bytes_per_s_ratio_ours_exact_over_dense_pytorch": 7.52743887796102,
      "bytes_per_s_ratio_ours_head_only_over_dense_pytorch": 8.535714416877848,
+     "dense_pytorch_overhead_factor_engine_over_pytorch": 2.099010397866481
+    }
+   }
+  },
+  {
+   "ours": "ours: two-level m=64, d=256 L=2, 40M train tokens",
+   "ours_bits_per_byte": 0.6650906968670438,
+   "weakest_dense_model_that_is_at_least_as_good": "TinyStories-3M (published, GPT-Neo d=128 L=8)",
+   "strongest_dense_model_that_is_worse": "TinyStories-1M (published, GPT-Neo d=64 L=8)",
+   "ratios": {
+    "vs_dense_worse": {
+     "dense": "TinyStories-1M (published, GPT-Neo d=64 L=8)",
+     "dense_bits_per_byte": 0.7827024624213645,
+     "madds_per_byte_ratio_dense_over_ours_exact": 2.046031466572954,
+     "madds_per_byte_ratio_dense_over_ours_head_only": 2.297840252523893,
+     "bytes_per_s_ratio_ours_exact_over_dense_same_engine": 1.9659591012156925,
+     "bytes_per_s_ratio_ours_head_only_over_dense_same_engine": 2.558498779022209,
+     "bytes_per_s_ratio_ours_exact_over_dense_pytorch": 6.622826509355891,
+     "bytes_per_s_ratio_ours_head_only_over_dense_pytorch": 8.618945087608882,
+     "dense_pytorch_overhead_factor_engine_over_pytorch": 3.368750909040033
+    },
+    "vs_dense_better": {
+     "dense": "TinyStories-3M (published, GPT-Neo d=128 L=8)",
+     "dense_bits_per_byte": 0.6269318483469668,
+     "madds_per_byte_ratio_dense_over_ours_exact": 4.5378286937042045,
+     "madds_per_byte_ratio_dense_over_ours_head_only": 5.09630746242467,
+     "bytes_per_s_ratio_ours_exact_over_dense_same_engine": 3.590256701337492,
+     "bytes_per_s_ratio_ours_head_only_over_dense_same_engine": 4.6723593492194855,
+     "bytes_per_s_ratio_ours_exact_over_dense_pytorch": 7.535986147117209,
+     "bytes_per_s_ratio_ours_head_only_over_dense_pytorch": 9.807330856580364,
      "dense_pytorch_overhead_factor_engine_over_pytorch": 2.099010397866481
     }
    }

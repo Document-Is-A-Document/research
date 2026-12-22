@@ -17,36 +17,36 @@
    "core_params": 395776,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 4437.608302693258,
-     "tok_per_s_median": 4343.925536085794
+     "tok_per_s_best": 4918.086267476898,
+     "tok_per_s_median": 4675.86069367441
     },
     "fast_engine": {
-     "tok_per_s_best": 9125.844289496239,
-     "tok_per_s_median": 8491.799650103467
+     "tok_per_s_best": 8437.881122664876,
+     "tok_per_s_median": 8253.022903409264
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.5800446428571429
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 13827.589123465548,
-     "tok_per_s_median": 13087.674198569295
+     "tok_per_s_best": 14188.374750759649,
+     "tok_per_s_median": 13772.599177450244
     },
     "fast_engine": {
-     "tok_per_s_best": 26084.387493014463,
-     "tok_per_s_median": 24935.14571757133
+     "tok_per_s_best": 26201.37436367735,
+     "tok_per_s_median": 23719.027450442052
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 2999.0215987917263,
-     "tok_per_s_median": 2926.739978631657
+     "tok_per_s_best": 3314.308499244493,
+     "tok_per_s_median": 3209.5986904920514
     },
     "fast_engine": {
-     "tok_per_s_best": 6338.114058541351,
-     "tok_per_s_median": 5905.7653164299045
+     "tok_per_s_best": 6190.366043156034,
+     "tok_per_s_median": 5948.127476963767
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
@@ -65,36 +65,36 @@
    "core_params": 395776,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 5785.142144124728,
-     "tok_per_s_median": 5344.774676152868
+     "tok_per_s_best": 5248.262262228158,
+     "tok_per_s_median": 5055.17979587225
     },
     "fast_engine": {
-     "tok_per_s_best": 9231.007138445502,
-     "tok_per_s_median": 7889.436973784772
+     "tok_per_s_best": 10166.717330147736,
+     "tok_per_s_median": 9458.897613727439
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.3218303571428571
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 9884.522242023988,
-     "tok_per_s_median": 7954.581024174562
+     "tok_per_s_best": 9234.195662784268,
+     "tok_per_s_median": 8850.069890548044
     },
     "fast_engine": {
-     "tok_per_s_best": 16532.08291586532,
-     "tok_per_s_median": 15921.472624556223
+     "tok_per_s_best": 16742.09841531264,
+     "tok_per_s_median": 15976.152066851682
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 2959.455707696465,
-     "tok_per_s_median": 2917.0942332975064
+     "tok_per_s_best": 2899.084351980912,
+     "tok_per_s_median": 2819.4988895304837
     },
     "fast_engine": {
-     "tok_per_s_best": 5808.035143075412,
-     "tok_per_s_median": 5722.383051265226
+     "tok_per_s_best": 5861.512771212041,
+     "tok_per_s_median": 5812.384082815522
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
@@ -113,36 +113,36 @@
    "core_params": 395776,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 5111.74935728225,
-     "tok_per_s_median": 4951.361399867662
+     "tok_per_s_best": 5026.702573389407,
+     "tok_per_s_median": 4886.571087098441
     },
     "fast_engine": {
-     "tok_per_s_best": 9769.25591901229,
-     "tok_per_s_median": 9552.182421611677
+     "tok_per_s_best": 9445.892875603147,
+     "tok_per_s_median": 8917.630092199672
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.48196428571428573
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 13197.578305853827,
-     "tok_per_s_median": 12777.242657525814
+     "tok_per_s_best": 13278.490086763884,
+     "tok_per_s_median": 12808.377689050065
     },
     "fast_engine": {
-     "tok_per_s_best": 24922.08139072012,
-     "tok_per_s_median": 24437.903881834216
+     "tok_per_s_best": 24248.87478421984,
+     "tok_per_s_median": 23279.55351497872
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 3228.5987334060924,
-     "tok_per_s_median": 3218.742177940035
+     "tok_per_s_best": 3073.269135958733,
+     "tok_per_s_median": 3028.4319239632564
     },
     "fast_engine": {
-     "tok_per_s_best": 6223.8619124793595,
-     "tok_per_s_median": 6169.029423292473
+     "tok_per_s_best": 6319.337137077477,
+     "tok_per_s_median": 6253.0120797671925
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
@@ -161,36 +161,36 @@
    "core_params": 395776,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 5389.456029481078,
-     "tok_per_s_median": 5321.388890612641
+     "tok_per_s_best": 5778.659303768972,
+     "tok_per_s_median": 5662.383146116588
     },
     "fast_engine": {
-     "tok_per_s_best": 10501.987821174718,
-     "tok_per_s_median": 9671.824823977924
+     "tok_per_s_best": 10536.485701505591,
+     "tok_per_s_median": 9978.145144843924
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.4226785714285714
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 12536.479665714573,
-     "tok_per_s_median": 11961.667414162259
+     "tok_per_s_best": 12644.444232026563,
+     "tok_per_s_median": 12541.76789444362
     },
     "fast_engine": {
-     "tok_per_s_best": 24402.065087415154,
-     "tok_per_s_median": 22463.91090484142
+     "tok_per_s_best": 24762.454629550444,
+     "tok_per_s_median": 24454.168280491624
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 3358.2219125067977,
-     "tok_per_s_median": 3022.5151883108174
+     "tok_per_s_best": 3365.9290078781023,
+     "tok_per_s_median": 3273.406190881935
     },
     "fast_engine": {
-     "tok_per_s_best": 6451.709734617065,
-     "tok_per_s_median": 6368.4984299563375
+     "tok_per_s_best": 6424.407688619268,
+     "tok_per_s_median": 6046.427441824094
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
@@ -209,36 +209,36 @@
    "core_params": 256,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 7951.785654050178,
-     "tok_per_s_median": 7350.842340157732
+     "tok_per_s_best": 7861.559661112247,
+     "tok_per_s_median": 7784.21666287526
     },
     "fast_engine": {
-     "tok_per_s_best": 20555.797999353308,
-     "tok_per_s_median": 20093.265024462944
+     "tok_per_s_best": 22418.501451078664,
+     "tok_per_s_median": 20420.08670945476
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.6058482142857143
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 164929.32885637716,
-     "tok_per_s_median": 164647.3720021138
+     "tok_per_s_best": 163853.80522284532,
+     "tok_per_s_median": 161909.07335091016
     },
     "fast_engine": {
-     "tok_per_s_best": 515239.22358934133,
-     "tok_per_s_median": 489489.7909658323
+     "tok_per_s_best": 478689.04168094724,
+     "tok_per_s_median": 475068.51063628367
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 4681.202201306362,
-     "tok_per_s_median": 4594.469322184915
+     "tok_per_s_best": 4901.671626874049,
+     "tok_per_s_median": 4750.339610743226
     },
     "fast_engine": {
-     "tok_per_s_best": 14136.260501647836,
-     "tok_per_s_median": 13947.474864446369
+     "tok_per_s_best": 13438.091672732722,
+     "tok_per_s_median": 13247.1462172839
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
@@ -257,36 +257,36 @@
    "core_params": 198016,
    "exact_greedy": {
     "reference_engine": {
-     "tok_per_s_best": 7791.346564728978,
-     "tok_per_s_median": 7218.957270293992
+     "tok_per_s_best": 7182.856636812389,
+     "tok_per_s_median": 7018.42499080443
     },
     "fast_engine": {
-     "tok_per_s_best": 15465.132088124492,
-     "tok_per_s_median": 15011.893906755064
+     "tok_per_s_best": 15209.747589942386,
+     "tok_per_s_median": 14952.449372007584
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.4326785714285714
    },
    "head_only": {
     "reference_engine": {
-     "tok_per_s_best": 26858.104875438203,
-     "tok_per_s_median": 26022.613730432484
+     "tok_per_s_best": 26316.142602105076,
+     "tok_per_s_median": 25758.323106181757
     },
     "fast_engine": {
-     "tok_per_s_best": 57073.33846800646,
-     "tok_per_s_median": 54649.94017409915
+     "tok_per_s_best": 51334.07062975031,
+     "tok_per_s_median": 50745.2720234579
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 0.0
    },
    "always_tail": {
     "reference_engine": {
-     "tok_per_s_best": 3729.9853457355553,
-     "tok_per_s_median": 3601.62592392729
+     "tok_per_s_best": 3816.0857643424843,
+     "tok_per_s_median": 3705.5613528328595
     },
     "fast_engine": {
-     "tok_per_s_best": 9048.922340964322,
-     "tok_per_s_median": 8582.874870719954
+     "tok_per_s_best": 8938.432160271905,
+     "tok_per_s_median": 8670.968666071953
     },
     "identical_tokens_between_engines": true,
     "tail_evaluations_per_new_token": 1.0
