@@ -189,16 +189,27 @@ def _tail_best_ts(ttype, xt, ntr, N, ents, wk, uni, p1, Dk, top, topq, ts, sid, 
 def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                      sk_first, sk_keys, sk_ent, sk_dir, top, topq, fl,
                      ctxs, dirs, shs, tokrow, cbt, WU0, WUtok, WUh2, WUh3, WUtu, WUntr, Wc, A, Bd, Bc, Bs, R, G, Wcw):
-    """same output as cm_infer.cm_generate (mode 0 exact greedy, 2 head only)."""
+    """same output as cm_infer.cm_generate (mode 0 exact greedy, 2 head only).
+    mode 4 / 6: REPLAY of a given text (exact / head only): `prompt` is the whole sequence, the last n_new tokens of
+    it are predicted one by one from the true history and left unchanged; the third return value is then the number
+    of predictions that equal the true next token (decoding cost on real text instead of on the model's own greedy
+    continuation)."""
     m = cfg[C_M]; N = cfg[C_N]
     V = lq1.shape[0]
     F = N + 3 + NSKIP; FE = N + 3
     FW = F + FE + 1
     nf = 3 + (N - 1) + 1
-    P = len(prompt)
-    n_tok = P + n_new
-    toks = np.zeros(n_tok, dtype=np.int64)
-    toks[:P] = prompt
+    replay = mode >= 4
+    if replay:
+        mode -= 4
+        n_tok = len(prompt)
+        P = n_tok - n_new
+        toks = prompt.astype(np.int64)
+    else:
+        P = len(prompt)
+        n_tok = P + n_new
+        toks = np.zeros(n_tok, dtype=np.int64)
+        toks[:P] = prompt
     ts = np.zeros((V, 8), dtype=np.int32)                     # packed per-token state, see _push
     prevocc = np.zeros(n_tok + 1, dtype=np.int32); wlist = np.zeros(n_tok + 1, dtype=np.int32)
     wk = np.zeros((6, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
@@ -208,7 +219,7 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
     lqs = np.zeros((N + 1, m), dtype=np.int32); cnt = np.zeros((N + 1, m), dtype=np.int32)
     z = np.zeros(m, dtype=np.float64); cy = np.zeros(N + 1, dtype=np.int64)
     cwin = np.zeros(m, dtype=np.int64)
-    sx = np.zeros((m, NSKIP), dtype=np.float64); scode = np.zeros((m, NSKIP), dtype=np.int64)
+    sklo = np.zeros(NSKIP, dtype=np.int64); skhi = np.zeros(NSKIP, dtype=np.int64)
     wu = np.zeros(FW, dtype=np.float64)                       # position weights: candidates [0, F), ESCAPE [F, FW)
     arow = np.zeros(N + 1, dtype=np.int64)
     sck = np.zeros(N + 1, dtype=np.int64); nk = np.zeros(N + 1, dtype=np.int64)
@@ -224,7 +235,11 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
     h2mask = np.uint64((1 << cfg[C_H2]) - 1); h3mask = np.uint64((1 << cfg[C_H3]) - 1)
     D2 = Dk[2]
     bc0 = np.float64(Bc[0]) if use_cache else 0.0
-    nchk = 0; ntail = 0
+    if use_skip:                                              # constant part of every candidate's score
+        for k in range(NSKIP):
+            bc0 += np.float64(Bs[k, 0])
+    bc_cache0 = np.float64(Bc[0]) if use_cache else 0.0
+    nchk = 0; ntail = 0; ncorrect = 0
     touch = 0
     assert n_tok < (1 << 22)
     cache_reset(ctr)
@@ -282,6 +297,29 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
         cum[1] = 0
         for k in range(2, N + 1):
             cum[k] = cum[k - 1] + wk[2, k]
+        if use_skip:                                           # skip-context lists: found now, read after the scores
+            for typ in range(NSKIP):
+                sklo[typ] = 0; skhi[typ] = 0
+                if typ == 0:
+                    if t - 1 >= 0:
+                        a = toks[t - 1]
+                        sklo[0] = sk_first[0][a]; skhi[0] = sk_first[0][a + 1]
+                elif t - 2 >= 0:
+                    a = toks[t - 2]
+                    b_ = toks[t] if typ == 1 else toks[t - 1]
+                    q32 = np.uint32(a * V + b_)
+                    ks = sk_keys[typ]
+                    l = np.int64(sk_dir[typ][a]); h = np.int64(sk_dir[typ][a + 1])
+                    while l < h:
+                        mid = (l + h) >> 1
+                        if ks[mid] < q32:
+                            l = mid + 1
+                        else:
+                            h = mid
+                    if l < sk_dir[typ][a + 1] and ks[l] == q32:
+                        sklo[typ] = sk_first[typ][l]; skhi[typ] = sk_first[typ][l + 1]
+                if skhi[typ] > sklo[typ]:
+                    touch += sk_ent[typ][sklo[typ], 0]
         # ---- cache candidates (as cm_head.cm_position)
         c0 = 0
         nwin = 0
@@ -482,41 +520,46 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                     _accg(wu, WUtu[k, wk[3, k + 2]], np.float64(G[gi, 3 + k]), np.float64(G[gi, nf + 3 + k]), F)
         if fl[4] != 0:
             _accg(wu, WUntr[ntr], np.float64(G[gi, 2 + N]), np.float64(G[gi, nf + 2 + N]), F)
-        # ---- scores, one table / one level at a time over all candidates
-        for s in range(m):
-            z[s] = np.float64(R[s]) + bc0 + np.float64(tokrow[cand[s], 1]) + np.float64(Bd[cdv[s]])
+        # ---- scores, one level at a time over all candidates
+        qn = np.float32(0.0)
         if lean:
             wN = wu[N - 1]
             if candw:
                 for s in range(m):
-                    z[s] += (wN + np.float64(Wc[cdv[s], N - 1])) * np.float64(-np.float32(lqs[N, s]) * _ILPQ)
+                    q_ = lqs[N, s]
+                    z[s] = (np.float64(R[s]) + bc0 + np.float64(tokrow[cand[s], 1]) + np.float64(Bd[cdv[s]])
+                            + (wN + np.float64(Wc[cdv[s], N - 1])) * np.float64(-np.float32(q_) * _ILPQ))
+                    qn += exptab[q_ >> 4]
             else:
                 for s in range(m):
-                    z[s] += wN * np.float64(-np.float32(lqs[N, s]) * _ILPQ)
+                    q_ = lqs[N, s]
+                    z[s] = (np.float64(R[s]) + bc0 + np.float64(tokrow[cand[s], 1]) + np.float64(Bd[cdv[s]])
+                            + wN * np.float64(-np.float32(q_) * _ILPQ))
+                    qn += exptab[q_ >> 4]
         else:
-            for k in range(2, N + 1):
-                base = arow[k]
-                Ak = A[k - 2]
-                for s in range(m):
-                    z[s] += np.float64(Ak[base + cbt[cnt[k, s]]])
             w1 = wu[0]
             if candw:
                 for s in range(m):
-                    z[s] += (w1 + np.float64(Wc[cdv[s], 0])) * np.float64(tokrow[cand[s], 0])
+                    tr = tokrow[cand[s]]
+                    z[s] = np.float64(R[s]) + bc0 + np.float64(tr[1]) + np.float64(Bd[cdv[s]]) + (w1 + np.float64(Wc[cdv[s], 0])) * np.float64(tr[0])
                 for k in range(2, N + 1):
+                    base = arow[k]
+                    Ak = A[k - 2]
                     wk_ = wu[k - 1]
                     for s in range(m):
-                        z[s] += (wk_ + np.float64(Wc[cdv[s], k - 1])) * np.float64(-np.float32(lqs[k, s]) * _ILPQ)
+                        z[s] += np.float64(Ak[base + cbt[cnt[k, s]]]) + (wk_ + np.float64(Wc[cdv[s], k - 1])) * np.float64(-np.float32(lqs[k, s]) * _ILPQ)
             else:
                 for s in range(m):
-                    z[s] += w1 * np.float64(tokrow[cand[s], 0])
+                    tr = tokrow[cand[s]]
+                    z[s] = np.float64(R[s]) + bc0 + np.float64(tr[1]) + np.float64(Bd[cdv[s]]) + w1 * np.float64(tr[0])
                 for k in range(2, N + 1):
+                    base = arow[k]
+                    Ak = A[k - 2]
                     wk_ = wu[k - 1]
                     for s in range(m):
-                        z[s] += wk_ * np.float64(-np.float32(lqs[k, s]) * _ILPQ)
-        qn = np.float32(0.0)
-        for s in range(m):
-            qn += exptab[lqs[N, s] >> 4]
+                        z[s] += np.float64(Ak[base + cbt[cnt[k, s]]]) + wk_ * np.float64(-np.float32(lqs[k, s]) * _ILPQ)
+            for s in range(m):
+                qn += exptab[lqs[N, s] >> 4]
         # ---- cache inputs of the candidates that are in the window
         if use_cache:
             for i in range(nwin):
@@ -532,51 +575,23 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                 if candw:
                     wc = Wc[cdv[s]]
                     a0 += np.float64(wc[N]); a1 += np.float64(wc[N + 1]); a2 += np.float64(wc[N + 2])
-                z[s] += a0 * x0 + a1 * x1 + a2 * x2 + np.float64(Bc[dc + 9 * src[s]]) - bc0
-        # ---- skip inputs
+                z[s] += a0 * x0 + a1 * x1 + a2 * x2 + np.float64(Bc[dc + 9 * src[s]]) - bc_cache0
+        # ---- skip inputs: only the candidates met in the three lists get a term (the bias of "not in the list"
+        #      is part of the constant added to every candidate above)
         if use_skip:
-            for s in range(m):
-                for k in range(NSKIP):
-                    sx[s, k] = 0.0; scode[s, k] = 0
             for typ in range(NSKIP):
-                lo = np.int64(0); hi = np.int64(0)
-                if typ == 0:
-                    if t - 1 >= 0:
-                        a = toks[t - 1]
-                        lo = sk_first[0][a]; hi = sk_first[0][a + 1]
-                else:
-                    if t - 2 >= 0:
-                        a = toks[t - 2]
-                        b_ = toks[t] if typ == 1 else toks[t - 1]
-                        q32 = np.uint32(a * V + b_)
-                        ks = sk_keys[typ]
-                        l = np.int64(sk_dir[typ][a]); h = np.int64(sk_dir[typ][a + 1])
-                        while l < h:
-                            mid = (l + h) >> 1
-                            if ks[mid] < q32:
-                                l = mid + 1
-                            else:
-                                h = mid
-                        if l < sk_dir[typ][a + 1] and ks[l] == q32:
-                            lo = sk_first[typ][l]; hi = sk_first[typ][l + 1]
                 ent = sk_ent[typ]
-                for j in range(lo, hi):
+                lo = sklo[typ]
+                wsk = wu[N + 3 + typ]
+                bs_typ0 = np.float64(Bs[typ, 0])
+                for j in range(lo, skhi[typ]):
                     w = np.int64(ent[j, 0])
                     sw = ts[w, 0]
                     if (sw >> 8) == sid:
-                        s = sw & 255
-                        sx[s, typ] = np.float64(-np.float32(ent[j, 1]) * _ILPQ)
-                        scode[s, typ] = _skip_rank_bucket(j - lo)
-            for s in range(m):
-                v2 = 0.0
-                for k in range(NSKIP):
-                    v2 += np.float64(Bs[k, scode[s, k]])
-                    if sx[s, k] != 0.0:
-                        if candw:
-                            v2 += (wu[N + 3 + k] + np.float64(Wc[cdv[s], N + 3 + k])) * sx[s, k]
-                        else:
-                            v2 += wu[N + 3 + k] * sx[s, k]
-                z[s] += v2
+                        s = np.int64(sw & 255)
+                        x = np.float64(-np.float32(ent[j, 1]) * _ILPQ)
+                        ws = wsk + np.float64(Wc[cdv[s], N + 3 + typ]) if candw else wsk
+                        z[s] += ws * x + np.float64(Bs[typ, _skip_rank_bucket(j - lo)]) - bs_typ0
         best = 0
         bv = z[0]
         for s in range(1, m):
@@ -647,6 +662,12 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                     if bw >= 0 and e + np.log(bp) - np.log(Z) > bv:
                         tok = bw
                         ntail += 1
-        toks[t + 1] = tok
+        if replay:
+            if tok == toks[t + 1]:
+                ncorrect += 1
+        else:
+            toks[t + 1] = tok
     sck[0] = touch                                                # (keeps the early row reads alive)
+    if replay:
+        return toks, nchk, ncorrect
     return toks, nchk, ntail

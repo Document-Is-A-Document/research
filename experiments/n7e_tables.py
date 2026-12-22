@@ -64,7 +64,7 @@ def timing(name, title):
     P("|---|---|---|---|---|---|---|---|")
     for label, c in T["configs"].items():
         n, mode = label.split("|")
-        exact = "yes" if mode.startswith("exact") else "no (never a tail token)"
+        exact = "yes" if (mode.startswith("exact") or mode.startswith("replay")) else "no (never a tail token)"
         P(f"| `{n}` {mode.replace('_', ' ')} ({c['kind']}{', ' + c['engine'] if 'engine' in c else ''}) | {f3(c.get('bits_per_token'))} | {exact} | {k(c['tok_per_s_best'])} | {k(c['tok_per_s_median'])} | "
           f"{c['us_per_token_best']:.2f} | {c['tail_evaluations_or_comparisons_per_new_token']:.3f} | {pct(c.get('sequences_identical_to_exact_greedy')) if 'sequences_identical_to_exact_greedy' in c else '-'} |")
     P("")

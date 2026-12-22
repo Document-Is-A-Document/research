@@ -40,6 +40,7 @@ ename = "test" if A["data"] == "wt103" else "eval"
 test = D["evals"][ename]
 starts = np.random.default_rng(0).integers(0, len(test) - 200, NSEQ)
 prompts = [np.ascontiguousarray(test[s:s + PROMPT]) for s in starts]
+seqs = [np.ascontiguousarray(test[s:s + PROMPT + NEW]) for s in starts]
 R = {"machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "rounds": ROUNDS, "args": A,
      "configs": {}, "checks": {}}
 configs = []                                                  # (label, callable(prompt) -> tokens[, extra])
@@ -136,6 +137,9 @@ for n in cms:
         configs.append((f"{n}|{label}", f, dict(info, mode=label, engine="cm_infer_fast")))
     f = lambda p, args=args: cinf.cm_generate(p, NEW, 0, *args)
     configs.append((f"{n}|exact_greedy_reference_decoder", f, dict(info, mode="exact_greedy", engine="cm_infer")))
+    # replay of the real test text (each of the 112 tokens predicted from the true history): the cost on real text
+    f = lambda q, fargs=fargs: cfast.cm_generate_fast(q, NEW, 4, *fargs)
+    configs.append((f"{n}|replay_real_text_exact", f, dict(info, mode="replay", engine="cm_infer_fast", _inputs=seqs)))
 print("checks", R["checks"], flush=True)
 
 # ---- interleaved timing
@@ -144,18 +148,20 @@ extra = {}
 for r in range(ROUNDS):
     for label, f, info in configs:
         t0 = time.perf_counter()
-        outs = [f(p) for p in prompts]
+        outs = [f(p) for p in info.get("_inputs", prompts)]
         times[label].append(time.perf_counter() - t0)
         if r == 0:
-            extra[label] = (sum(int(o[1]) for o in outs) / (NSEQ * NEW), [o[0] for o in outs])
+            extra[label] = (sum(int(o[1]) for o in outs) / (NSEQ * NEW), [o[0] for o in outs], sum(int(o[2]) for o in outs) / (NSEQ * NEW))
     print("round", r, {k: round(NSEQ * NEW / v[-1]) for k, v in times.items()}, flush=True)
 for label, f, info in configs:
     ts = times[label]
-    row = dict(info, tok_per_s_best=NSEQ * NEW / min(ts), tok_per_s_median=NSEQ * NEW / float(np.median(ts)),
+    row = dict({k_: v_ for k_, v_ in info.items() if not k_.startswith("_")}, tok_per_s_best=NSEQ * NEW / min(ts), tok_per_s_median=NSEQ * NEW / float(np.median(ts)),
                us_per_token_best=1e6 * min(ts) / (NSEQ * NEW), seconds_all_rounds=ts,
                tail_evaluations_or_comparisons_per_new_token=extra[label][0])
     name, mode = label.split("|")
     row["tok_per_s_all_rounds"] = [NSEQ * NEW / x for x in ts]
+    if mode.startswith("replay"):
+        row["replay_top1_accuracy"] = extra[label][2]
     if mode == "head_only":
         ex = extra[f"{name}|exact_greedy"][1]
         row["sequences_identical_to_exact_greedy"] = float(np.mean([(x == y).all() for x, y in zip(extra[label][1], ex)]))

@@ -198,6 +198,12 @@ def test_decoder_equals_pytorch(setup, kw, layers, esc):
         ft, fchk, ftail = cfast.cm_generate_fast(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], WT[0], *FX)
         fh, _, _ = cfast.cm_generate_fast(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], WT[0], *FX)
         assert (ft == toks).all() and (fh == head).all() and (fchk, ftail) == (nchk, ntail), s      # the fast decoder
+        if s == 0:                                              # replay mode: every prediction equals a one-step generation
+            seq = np.ascontiguousarray(ev[s:s + 40])
+            for mode in (0, 2):
+                rt, _, ncorr = cfast.cm_generate_fast(seq, 30, mode + 4, *f.args(), idx["top"], idx["topq"], WT[0], *FX)
+                one = [cinf.cm_generate(np.ascontiguousarray(seq[:t + 1]), 1, mode, *f.args(), idx["top"], idx["topq"], *WT)[0][-1] for t in range(9, 39)]
+                assert (rt == seq).all() and ncorr == sum(int(o == seq[t + 1]) for o, t in zip(one, range(9, 39)))
         assert ch.reference_check(model, f, idx, toks, P) == 0, s
         assert ch.reference_check(model, f, idx, head, P, head_only=True) == 0, s
         n_tail += ntail; n_chk += nchk; n_tok += NEW
