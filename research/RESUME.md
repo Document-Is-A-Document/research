@@ -8,6 +8,11 @@ Last checkpoint: 2026-12-22 ~02:20 UTC, cloud session 2 (still running; a swarm 
 2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md`.
 3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M19). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
 
+## AUDIT AND DIRECTIVE (2026-12-22 ~02:40-03:10 UTC) — read before anything else
+
+- An independent audit (`research/AUDIT_SESSION2.md`, corrections in MATHEMATICAL_RESULTS.md M20) found the TinyStories evaluation contaminated (32% of evaluation stories verbatim in the train file, hence in the index) and the "8x" speed factor to be the published model's vocabulary. That claim is withdrawn; no breakthrough level is currently claimed. Fix: `experiments/06a0_tinystories_dedup.py` (in `setup_tinystories.sh`). All TinyStories workers were told at ~03:10 UTC to rebuild on clean data; anything they measured before is "contaminated, superseded". Clean reference table: worker p0.
+- The owner sent a new governing directive, saved verbatim as `research/RESEARCH_DIRECTIVE.md` (target 50,000 tok/s; four paths A-D; an executable research controller and more memory files; an independent review of the "8x" result). M21 is the 20-microsecond budget analysis it asks for. Worker c1 builds the controller and the new files.
+
 ## Owner's instructions that still apply (given during session 2)
 
 - Priority is a real invention; usage and time are not constraints ("take days if needed", "more subagents and swarm is fine", higher effort levels are fine for workers that need them).
@@ -67,6 +72,9 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | n4 (extra) | `-n4` | Teacher-compiled soft index (N4) | 08:00 Dec 23 |
 | n6 (extra) | `-n6` | Topic-paged index: working-set curve, RAM at matched bits (N6) | 20:00 |
 | n7 (extra) | `-n7` | Context-mixing head with no matrix product; the fast baseline at tiny-model quality (N7) | 20:00 |
+| p0 (extra) | `-p0` | CLEAN re-baseline of the TinyStories table on de-duplicated data + size of the contamination effect (`experiments/tasks/p0.md`) → `results/reference_table_clean.md` | 12:00 |
+| a1 (extra) | `-a1` | Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates (`experiments/tasks/a1.md`) | 16:00 |
+| c1 (extra) | `-c1` | Research controller, typed graph, experiment registry, lineage and the memory files required by RESEARCH_DIRECTIVE.md (`experiments/tasks/c1.md`); owns RESEARCH_GRAPH.json and the new files, not the parent-owned ones | 10:00 |
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
 
