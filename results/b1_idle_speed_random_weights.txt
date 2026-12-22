@@ -1,0 +1,52 @@
+# Worker b1: exploratory engine timing with RANDOM weights (structure only; superseded by results/b1_timing*.json on trained models)
+# cloud CPU child container (4 vCPU Xeon 2.1 GHz), NOT target hardware; one pinned thread; the four training jobs were paused (SIGSTOP) during the timed section
+# script: experiments/b1_idle_speed.py; forced decoding of 40 windows of 128 evaluation tokens, tail never evaluated (us per processed position, median and best over the rounds);
+# 'us per tail eval' = (always-tail minus never-tail) per decision. Columns: tables MB / table bytes touched per token KB / dense core weights MB
+
+## session 1 (09:26-09:30 UTC, 5 rounds): first encoder kernel (plain loops, 45-55 ns per codebook)
+system busy CPUs during timing: 1.01 load (1.013671875, 2.11572265625, 3.279296875)
+config                 engine us/pos no tail (med, best) us per tail eval   tables MB / rows KB per token / dense MB
+dense128               tf          61.05        38.82            152.6   0.00 / 0 / 1.57
+dense128               lut         64.01        40.81            154.3   0.00 / 0 / 1.57
+dense256               tf         335.55       325.89            132.8   0.00 / 0 / 6.29
+dense256               lut        312.03       293.73            152.7   0.00 / 0 / 6.29
+ff32                   lut        160.83       124.95            160.8   1.31 / 82 / 2.10
+ff64                   lut        164.39       157.89            236.3   2.62 / 164 / 2.10
+ff128h512              lut        243.94       226.06            237.1   8.39 / 524 / 2.10
+ff+att32               lut         47.92        43.82            208.4   2.36 / 147 / 0.00
+ff+att64               lut         79.69        70.58            195.5   4.72 / 295 / 0.00
+ff64h256+att64         lut        105.39        81.05            227.2   6.29 / 393 / 0.00
+ffadd32+att32          lut         41.13        38.97            245.9   1.31 / 82 / 0.00
+ffadd64+att64          lut         58.69        50.08            233.2   2.62 / 164 / 0.00
+ffadd128+att64         lut         60.28        57.62            207.7   3.15 / 197 / 0.00
+ffadd128+att128        lut         71.82        62.95            258.7   5.24 / 328 / 0.00
+ffpair64+att64         lut         53.79        45.51            235.4   6.29 / 147 / 0.00
+ffadd256+att64         lut         75.83        57.40            246.4   4.19 / 262 / 0.00
+d512:ff+att32          lut        126.93       116.26            371.6   4.72 / 295 / 0.00
+d512:ffadd64+att64     lut        104.85        85.37            367.9   5.24 / 328 / 0.00
+d512:ffadd128+att64    lut        121.16       113.72            370.2   6.29 / 393 / 0.00
+dense384               tf         634.81       613.25            225.6   0.00 / 0 / 14.16
+dense384               lut        645.22       591.33            214.4   0.00 / 0 / 14.16
+dense192               tf         181.76       173.88            122.0   0.00 / 0 / 3.54
+dense192               lut        200.15       179.09            130.0   0.00 / 0 / 3.54
+
+## session 2 (09:41-09:45 UTC, 7 rounds): 16-wide vector encoder kernel (4-10 ns per codebook)
+system busy CPUs during timing: 1.01 load (1.04638671875, 2.32373046875, 3.1259765625)
+config                 engine us/pos no tail (med, best) us per tail eval   tables MB / rows KB per token / dense MB
+dense128               tf          60.83        40.20            154.9   0.00 / 0 / 1.57
+dense128               lut         63.59        44.26            152.3   0.00 / 0 / 1.57
+dense256               tf         316.16       287.68            155.2   0.00 / 0 / 6.29
+dense256               lut        325.82       310.37            180.6   0.00 / 0 / 6.29
+ff32                   lut        154.14       149.59            201.7   1.31 / 82 / 2.10
+ff64                   lut        166.11       141.10            192.0   2.62 / 164 / 2.10
+ff128h512              lut        219.33       204.87            229.6   8.39 / 524 / 2.10
+ff+att32               lut         49.56        33.15            220.5   2.36 / 147 / 0.00
+ff+att64               lut         61.42        46.55            227.2   4.72 / 295 / 0.00
+ff64h256+att64         lut         74.01        67.52            232.1   6.29 / 393 / 0.00
+ffadd32+att32          lut         33.05        25.43            235.5   1.31 / 82 / 0.00
+ffadd64+att64          lut         38.47        32.67            225.4   2.62 / 164 / 0.00
+ffadd128+att64         lut         45.32        33.99            222.7   3.15 / 197 / 0.00
+ffadd128+att128        lut         54.74        38.83            228.4   5.24 / 328 / 0.00
+ffpair64+att64         lut         39.31        33.69            244.5   6.29 / 147 / 0.00
+d512:ff+att32          lut        115.04        74.59            367.6   4.72 / 295 / 0.00
+d512:ffadd64+att64     lut        101.89        62.64            393.5   5.24 / 328 / 0.00
