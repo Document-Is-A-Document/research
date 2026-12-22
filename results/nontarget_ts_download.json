@@ -1,0 +1,21 @@
+{
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132)",
+ "mode": "download",
+ "date_utc": "2026-12-22 04:27:45",
+ "files": {
+  "TinyStories-valid.txt": {
+   "bytes": 19447282,
+   "how": "huggingface_hub",
+   "expected_bytes": 19447282,
+   "truncated_to_bytes": null
+  },
+  "TinyStories-train.txt": {
+   "bytes": 1924281556,
+   "how": "huggingface_hub",
+   "expected_bytes": 1924281556,
+   "truncated_to_bytes": null
+  }
+ },
+ "seconds": 8.64514970779419,
+ "source": "https://huggingface.co/datasets/roneneldan/TinyStories"
+}

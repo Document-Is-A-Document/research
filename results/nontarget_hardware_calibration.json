@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22 05:57:37",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132)",
+  "cpu_sgemm_gflops_2048": 390.5767255715609,
+  "cpu_sgemv_1024x256_gflops": 34.85126832464922,
+  "cpu_sgemv_1024x256_us_per_call": 15.043584500745055,
+  "cpu_sgemm_1024x256x8_gflops": 141.8850004606201,
+  "dram_copy_gb_per_s_1thread": 10.192468145869217,
+  "dram_read_gb_per_s_1thread": 14.604889127053717,
+  "dram_read_gb_per_s_4threads": 45.52451011459085,
+  "dram_read_gb_per_s_8threads": 38.67838905984682,
+  "dram_random_reads_per_s_1thread": 84195824.83979155,
+  "dram_random_ns_per_read_1thread": 11.877073499817925,
+  "torch": "2.16.0+cu132",
+  "gpu": null
+}

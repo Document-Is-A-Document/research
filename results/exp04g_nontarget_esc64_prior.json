@@ -1,0 +1,95 @@
+{
+ "name": "nontarget_esc64_prior",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 5000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": -1.0,
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU (reduced budget)",
+  "device": "cpu",
+  "eval_bs": 128
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "memory_params": 0,
+ "shortlist_index_bytes": 1490844696,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 610,
+ "threads": 4,
+ "device": "cpu",
+ "gpu": null,
+ "torch": "2.16.0+cu132",
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 6.899833195788727,
+   "seconds": 3.309803009033203,
+   "valid_bits": 6.603946791012713
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 5.926379576551023,
+   "seconds": 896.2013618946075
+  },
+  {
+   "step": 609,
+   "tokens": 4997120,
+   "train_bits": 5.911242754794885,
+   "seconds": 987.5598385334015,
+   "valid_bits": 5.825192939916325
+  }
+ ],
+ "train_seconds": 990.4370849132538,
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU (reduced budget)",
+ "prior_scale_a": 1.0169355869293213,
+ "prior_offsets_by_context_order_0_to_3": [
+  -0.7370384931564331,
+  -0.2178875356912613,
+  -0.09198091924190521,
+  0.13630519807338715
+ ],
+ "valid": {
+  "bits_per_token": 5.8444539209929465,
+  "perplexity": 57.45871886874839,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7644266486167908,
+  "mean_p_escape": 0.23241545259952545,
+  "top1_acc_exact_greedy": 0.3311973810195923,
+  "top1_acc_head_only_greedy": 0.3312009274959564,
+  "frac_positions_greedy_needs_tail": 0.3938787281513214,
+  "bits_per_byte": 1.4366476876215015,
+  "expected_output_madds_exact_greedy": 421331.78125,
+  "expected_output_madds_sampling": 252025.265625,
+  "full_softmax_madds": 1048576
+ },
+ "test": {
+  "bits_per_token": 5.832548034998771,
+  "perplexity": 56.98649021325792,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.764909565448761,
+  "mean_p_escape": 0.22718434035778046,
+  "top1_acc_exact_greedy": 0.3291328549385071,
+  "top1_acc_head_only_greedy": 0.3291359841823578,
+  "frac_positions_greedy_needs_tail": 0.3840676546096802,
+  "bits_per_byte": 1.456347822450072,
+  "expected_output_madds_exact_greedy": 411044.125,
+  "expected_output_madds_sampling": 246540.046875,
+  "full_softmax_madds": 1048576
+ },
+ "note_r2": "validation run of the laptop kit: the CPU variant with the reduced budget of 5e6 tokens (no CUDA on this container); training time measured while other jobs shared the CPU"
+}

@@ -1,0 +1,96 @@
+{
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "reps": 5,
+ "models": {
+  "nontarget_esc64_prior": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 128,
+   "L": 2,
+   "test_bits_per_token": 5.832548034998771,
+   "test_top1_exact": 0.3291328549385071,
+   "test_top1_head_only": 0.3291359841823578,
+   "core_params": 395776,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 4531.9463097455755,
+     "tok_per_s_median": 4298.431323353221
+    },
+    "fast_engine": {
+     "tok_per_s_best": 8905.26398371632,
+     "tok_per_s_median": 7804.11365624508
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.41433035714285715
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 10289.41832879541,
+     "tok_per_s_median": 8274.95041808846
+    },
+    "fast_engine": {
+     "tok_per_s_best": 19072.84525334889,
+     "tok_per_s_median": 14476.375219364556
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 2753.82621005606,
+     "tok_per_s_median": 2588.6929064994706
+    },
+    "fast_engine": {
+     "tok_per_s_best": 5381.168567638765,
+     "tok_per_s_median": 5173.36506511644
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.995
+  },
+  "nontarget_d128L2_min18": {
+   "kind": "full softmax + input memory",
+   "test_bits_per_token": 6.224768110489171,
+   "core_params": 395776,
+   "full_softmax": {
+    "reference_engine": {
+     "tok_per_s_best": 3383.946947764077,
+     "tok_per_s_median": 3038.537927649703
+    },
+    "fast_engine": {
+     "tok_per_s_best": 6304.312398897663,
+     "tok_per_s_median": 6064.636016161149
+    },
+    "identical_tokens_between_engines": true,
+    "fast_engine_without_int8_screen": {
+     "tok_per_s_best": 4742.615359582504,
+     "tok_per_s_median": 4477.848842312054
+    }
+   },
+   "shortlist_64": {
+    "reference_engine": {
+     "tok_per_s_best": 12309.365103065553,
+     "tok_per_s_median": 11234.741838189097
+    },
+    "fast_engine": {
+     "tok_per_s_best": 24207.176811486475,
+     "tok_per_s_median": 23462.54329452552
+    },
+    "identical_tokens_between_engines": true
+   }
+  }
+ },
+ "process_cpu_seconds_over_wall_seconds": 0.9956888125529104,
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ }
+}

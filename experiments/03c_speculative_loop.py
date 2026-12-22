@@ -22,6 +22,9 @@ them the script behaves as before):
   warmup=N               decode N prompts untimed first (a GPU's first passes are slow)
   greedy_again=1         time plain greedy a second time at the end (drift of the machine during the run)
   alpha_reps=N           repetitions per k in the alpha measurement (default 12)
+  dedup_prompts=1        remove from the store every entry whose prompt token sequence equals the prompt of ANY test
+                         entry of the reference file (the rule of 03b_replay.py dedup_prompts=1, worker a1, audit
+                         finding 7: such entries replay the memorised answer). Default 0 = the store as it is.
 The loop itself is implementations/spec_decode.py (unchanged logic); transformers API differences between
 versions are handled in implementations/hf_compat.py.
 """
@@ -42,7 +45,7 @@ model_dir = pos[0] if len(pos) > 0 else "models/SmolLM2-135M-Instruct"
 n_test = int(pos[1]) if len(pos) > 1 else 100
 K = int(pos[2]) if len(pos) > 2 else 16
 machine = pos[3] if len(pos) > 3 else "unlabelled"
-unknown = set(opt) - {"device", "ks", "out", "ref", "configs", "threads", "warmup", "greedy_again", "alpha_reps"}
+unknown = set(opt) - {"device", "ks", "out", "ref", "configs", "threads", "warmup", "greedy_again", "alpha_reps", "dedup_prompts"}
 assert not unknown, f"unknown options {sorted(unknown)}"
 name = os.path.basename(model_dir.rstrip("/\\"))
 rp = lambda p: p if os.path.isabs(p) else os.path.join(ROOT, p)
@@ -57,6 +60,15 @@ if "threads" in opt:
 with gzip.open(ref_path, "rt") as f:
     G = json.load(f)
 SEP, TAIL, MAX_N, EOS, MAX_NEW = G["vocab"] + 7, 16, 16, G["eos"], G["max_new"]
+DEDUP = None
+if int(opt.get("dedup_prompts", 0)):
+    test_prompts = {tuple(t["prompt"]) for t in G["test"]}
+    kept = [d for d in G["store"] if tuple(d["prompt"]) not in test_prompts]
+    DEDUP = {"rule": "store entries whose prompt token sequence equals a test prompt's are removed (as 03b_replay.py dedup_prompts=1)",
+             "store_entries_before": len(G["store"]), "store_entries_removed": len(G["store"]) - len(kept),
+             "removed_store_answer_tokens": int(sum(len(d["gen"]) for d in G["store"]) - sum(len(d["gen"]) for d in kept))}
+    G["store"] = kept
+    print("dedup_prompts:", DEDUP, flush=True)
 seq = []
 for d in G["store"]:
     seq += d["prompt"][-TAIL:] + d["gen"] + [SEP]
@@ -78,6 +90,8 @@ tests = G["test"][:n_test]
 R = {"model": name, "machine": machine, "device": dev, "threads": torch.get_num_threads(), "k": KS[0], "n_test": len(tests),
      "store_tokens": len(seq), "configs": {}}
 R.update(versions())
+if DEDUP is not None:
+    R["dedup_prompts"] = DEDUP
 try:
     R["reference_file"] = os.path.relpath(ref_path, ROOT).replace(os.sep, "/")
 except ValueError:                              # Windows: the file is on another drive than the repository

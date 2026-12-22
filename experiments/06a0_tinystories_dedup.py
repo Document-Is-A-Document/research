@@ -61,7 +61,7 @@ R = {"normalisation": "strip, collapse whitespace runs to one space, lower-case;
 seen, prefixes = set(), set()
 n_in = n_out = b_in = b_out = 0
 tmp = os.path.join(D, "TinyStories-train.txt.tmp")
-with open(tmp, "w", encoding="utf-8") as out:
+with open(tmp, "w", encoding="utf-8", newline="\n") as out:      # newline: the same bytes on Windows (worker r2)
     for s in stories(src["train"]):
         n_in += 1; b_in += len(s.encode("utf-8"))
         k = key(s)
@@ -79,7 +79,7 @@ vb_out = 0
 vseen = set()
 flags = []
 tmp = os.path.join(D, "TinyStories-valid.txt.tmp")
-with open(tmp, "w", encoding="utf-8") as out:
+with open(tmp, "w", encoding="utf-8", newline="\n") as out:      # newline: the same bytes on Windows (worker r2)
     for s in stories(src["valid"]):
         v_in += 1
         k = key(s)

@@ -3,7 +3,10 @@ the two-level model of the same dense core (d=128, L=2, 8,192-token vocabulary),
 process, in interleaved rounds, on one thread.
 
   python experiments/a1_timing_one_session.py "machine label" [rounds=15] [full=a1_d128L2_dense_g80] [two=a1_esc64_prior]
-                                              [out=a1_timing_one_session] [pin=1] [forced=1]
+                                              [out=a1_timing_one_session] [pin=1] [forced=1] [note=...]
+     note= (worker r2): the text of the "note" field of the result (default: the cloud note this script always wrote),
+     so that a run on other hardware does not carry a cloud label. On systems without /proc and os.sched_setaffinity
+     (Windows) the same quantities are taken from psutil; on Linux nothing changes.
 In : data/ckpt/<full>.pt (04e), data/ckpt/<two>.pt + results/exp04g_<two>.json (04g), data/tok/*
 Out: results/<out>.json
 
@@ -58,7 +61,8 @@ import tiny_infer_forced as tfo                               # noqa: E402
 from escape_lm import build_index                             # noqa: E402
 
 machine = sys.argv[1] if len(sys.argv) > 1 else "unlabelled"
-A = dict(rounds="15", full="a1_d128L2_dense_g80", two="a1_esc64_prior", out="a1_timing_one_session", pin="1", forced="1")
+A = dict(rounds="15", full="a1_d128L2_dense_g80", two="a1_esc64_prior", out="a1_timing_one_session", pin="1", forced="1",
+         note="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = v
@@ -66,10 +70,17 @@ ROUNDS = int(A["rounds"])
 PROMPT, NEW, NSEQ = 16, 112, 200
 
 # ---- pin to one CPU -----------------------------------------------------------------------------------------------
-aff_before = sorted(os.sched_getaffinity(0))
-if int(A["pin"]):
-    os.sched_setaffinity(0, {aff_before[-1]})
-aff = sorted(os.sched_getaffinity(0))
+if hasattr(os, "sched_getaffinity"):
+    aff_before = sorted(os.sched_getaffinity(0))
+    if int(A["pin"]):
+        os.sched_setaffinity(0, {aff_before[-1]})
+    aff = sorted(os.sched_getaffinity(0))
+else:                                               # Windows (worker r2): the same through psutil
+    _p = psutil.Process()
+    aff_before = sorted(_p.cpu_affinity())
+    if int(A["pin"]):
+        _p.cpu_affinity([aff_before[-1]])
+    aff = sorted(_p.cpu_affinity())
 
 # ---- data, models, index ----------------------------------------------------------------------------------------
 meta2 = json.load(open(os.path.join(ROOT, "results", f"exp04g_{A['two']}.json")))
@@ -176,6 +187,8 @@ BPT_TEST = info["splits"]["test"]["bytes_per_token"]
 def thread_cpu():
     """CPU seconds (user + system) per OS thread of this process, from /proc."""
     out = {}
+    if not os.path.isdir("/proc/self/task"):         # Windows (worker r2): per-thread CPU times from psutil
+        return {int(t.id): float(t.user_time + t.system_time) for t in psutil.Process().threads()}
     tck = os.sysconf("SC_CLK_TCK")
     for tid in os.listdir("/proc/self/task"):
         try:
@@ -191,8 +204,13 @@ def sys_busy():
     return sum(c) - c.idle - getattr(c, "iowait", 0.0)
 
 
+def loadavg():
+    """os.getloadavg where it exists; (-1.0, -1.0, -1.0) on Windows, which has no load average."""
+    return os.getloadavg() if hasattr(os, "getloadavg") else (-1.0, -1.0, -1.0)
+
+
 proc = psutil.Process()
-th0, busy0, cpu0, wall0, load0 = thread_cpu(), sys_busy(), time.process_time(), time.perf_counter(), os.getloadavg()
+th0, busy0, cpu0, wall0, load0 = thread_cpu(), sys_busy(), time.process_time(), time.perf_counter(), loadavg()
 secs = {k: [] for k in names}
 outs, tails = {}, {}
 round_log = []
@@ -211,7 +229,7 @@ for r in range(ROUNDS):
                 outs[k] = res
     w = time.perf_counter() - w0
     round_log.append({"round": r, "wall_seconds": w, "process_cpu_over_wall": (time.process_time() - c0) / w,
-                      "system_busy_cpus": (sys_busy() - b0) / w, "loadavg_1min": os.getloadavg()[0]})
+                      "system_busy_cpus": (sys_busy() - b0) / w, "loadavg_1min": loadavg()[0]})
     print("round", r, [round(NSEQ * NEW / v[-1]) for v in secs.values()],
           {kk: round(vv, 3) for kk, vv in round_log[-1].items() if kk != "round"}, flush=True)
 wall = time.perf_counter() - wall0
@@ -227,14 +245,18 @@ threads = {
     "cpu_seconds_of_the_busiest_thread": float(max(used.values())), "cpu_seconds_of_all_other_threads": float(sum(used.values()) - max(used.values())),
     "process_cpu_seconds": tot_cpu, "wall_seconds": wall, "process_cpu_over_wall": tot_cpu / wall,
     "system_busy_cpus_over_timed_section": (sys_busy() - busy0) / wall, "system_cpus": psutil.cpu_count(),
-    "loadavg_before": list(load0), "loadavg_after": list(os.getloadavg()),
+    "loadavg_before": list(load0), "loadavg_after": list(loadavg()),
     "verdict_single_thread": bool(tot_cpu / wall <= 1.02 and len(aff) == 1 and numba.get_num_threads() == 1)}
 print("threads", json.dumps(threads), flush=True)
 
 # ---- results ---------------------------------------------------------------------------------------------------------
-cpu_model = [l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")][:1]
+if os.path.exists("/proc/cpuinfo"):
+    cpu_model = [l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")][:1]
+else:
+    import platform
+    cpu_model = [platform.processor()]
 text_bytes = int(sum(tok_bytes[q[PROMPT:]].sum() for q in seqs))          # bytes of the 22,400 forced text tokens
-R = {"machine": machine, "cpu_model": cpu_model[0] if cpu_model else None, "note": "cloud CPU child container, not target hardware",
+R = {"machine": machine, "cpu_model": cpu_model[0] if cpu_model else None, "note": A["note"],
      "protocol": {"prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ, "rounds": ROUNDS, "order": "rotated by one decoder every round",
                   "decisions_per_timing": NSEQ * NEW,
                   "free": "each decoder continues its own greedy output after the 16-token prompt",

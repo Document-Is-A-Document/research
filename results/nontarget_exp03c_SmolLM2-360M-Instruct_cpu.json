@@ -1,0 +1,182 @@
+{
+ "model": "SmolLM2-360M-Instruct",
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); CPU, torch default threads (4 physical cores)",
+ "device": "cpu",
+ "threads": 4,
+ "k": 2,
+ "n_test": 30,
+ "store_tokens": 492004,
+ "configs": {
+  "greedy": {
+   "tokens": 2229,
+   "passes": 2229,
+   "drafted_positions": 0,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.0,
+   "model_seconds": 116.03145513999944,
+   "draft_seconds": 0.002480336000772354,
+   "wall_seconds": 116.054009996,
+   "tok_per_s": 19.206574594680756
+  },
+  "greedy_repeat_at_end": {
+   "tokens": 2229,
+   "passes": 2229,
+   "drafted_positions": 0,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.0,
+   "model_seconds": 404.3598704580022,
+   "draft_seconds": 0.007052971993516621,
+   "wall_seconds": 404.390580085,
+   "tok_per_s": 5.511997830244908,
+   "prompts_differing_from_same_run_greedy": 0,
+   "tok_per_s_ratio_to_first_greedy_run": 0.28698494898572136
+  }
+ },
+ "torch": "2.16.0+cu132",
+ "transformers": "5.27.1",
+ "reference_file": "results/exp03_gen_SmolLM2-360M-Instruct.json.gz",
+ "reference_generated_on": {
+  "test": "cloud CPU child container 4 threads, not target hardware",
+  "store": "cloud CPU child container 4 threads, not target hardware"
+ },
+ "ks": [
+  2,
+  4,
+  8,
+  16
+ ],
+ "by_k": {
+  "2": {
+   "self+context": {
+    "tokens": 2229,
+    "passes": 1281,
+    "drafted_positions": 2488,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.740046838407494,
+    "model_seconds": 84.05892892500131,
+    "draft_seconds": 0.44393131499890615,
+    "wall_seconds": 84.52391313600003,
+    "tok_per_s": 26.37123527886731,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.3730316745897417
+   },
+   "context": {
+    "tokens": 2229,
+    "passes": 1668,
+    "drafted_positions": 894,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.3363309352517985,
+    "model_seconds": 95.6913894779986,
+    "draft_seconds": 0.056273348001070644,
+    "wall_seconds": 95.76882516499995,
+    "tok_per_s": 23.274797369182085,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.211814072022401
+   }
+  },
+  "4": {
+   "self+context": {
+    "tokens": 2229,
+    "passes": 1142,
+    "drafted_positions": 4350,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.9518388791593695,
+    "model_seconds": 102.70734136799916,
+    "draft_seconds": 0.4007318830000486,
+    "wall_seconds": 103.12833562900005,
+    "tok_per_s": 21.613846344022615,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.1253358186008113
+   },
+   "context": {
+    "tokens": 2229,
+    "passes": 1563,
+    "drafted_positions": 1365,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.4261036468330135,
+    "model_seconds": 96.79032300299974,
+    "draft_seconds": 0.050838534998433715,
+    "wall_seconds": 96.86156341899999,
+    "tok_per_s": 23.012224057935946,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.1981430600493
+   }
+  },
+  "8": {
+   "self+context": {
+    "tokens": 2229,
+    "passes": 1059,
+    "drafted_positions": 7762,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 2.104815864022663,
+    "model_seconds": 114.56576402200062,
+    "draft_seconds": 0.37843034099819306,
+    "wall_seconds": 114.96500317699997,
+    "tok_per_s": 19.388509010591985,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.0094725071883257
+   },
+   "context": {
+    "tokens": 2229,
+    "passes": 1499,
+    "drafted_positions": 2144,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.486991327551701,
+    "model_seconds": 98.32606968199843,
+    "draft_seconds": 0.049405790001856076,
+    "wall_seconds": 98.39613133399996,
+    "tok_per_s": 22.65332965616086,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 1.1794570418837038
+   }
+  },
+  "16": {
+   "self+context": {
+    "tokens": 2229,
+    "passes": 1021,
+    "drafted_positions": 13892,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 2.1831537708129285,
+    "model_seconds": 119.00404145799916,
+    "draft_seconds": 0.35858340600066185,
+    "wall_seconds": 119.38295739099999,
+    "tok_per_s": 18.671006722505933,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 0.9721153884293794
+   },
+   "context": {
+    "tokens": 2229,
+    "passes": 1468,
+    "drafted_positions": 3461,
+    "prompts_differing_from_reference": 0,
+    "tokens_per_pass": 1.518392370572207,
+    "model_seconds": 127.11933445600107,
+    "draft_seconds": 0.04803688500453518,
+    "wall_seconds": 127.189683275,
+    "tok_per_s": 17.52500629457991,
+    "prompts_differing_from_same_run_greedy": 0,
+    "wall_clock_speedup_vs_greedy_same_machine": 0.9124482977528666
+   }
+  }
+ },
+ "pass_seconds_by_k": {
+  "0": 2.09500700600006,
+  "1": 0.4521663399998488,
+  "2": 2.297437220500001,
+  "4": 2.6633307605000027,
+  "8": 4.147546433000002,
+  "16": 3.1275155284999983,
+  "32": 1.8190468660000079,
+  "64": 1.5393684050000047
+ },
+ "alpha_by_k": {
+  "1": -0.7841695332259735,
+  "2": 0.04831253879347053,
+  "4": 0.06781883698625762,
+  "8": 0.12246614337813125,
+  "16": 0.03080265720898706,
+  "32": -0.004116336771334585,
+  "64": -0.004144068786291024
+ },
+ "timing_note": "Validation run of the laptop kit on worker r2's cloud container. Other jobs of the worker (tests, smoke runs) shared the CPU while this step ran: the wall-clock fields (seconds, tok_per_s, speed-ups, alpha) are NOT measurements. Token and pass counts and the exactness counts are hardware-independent and valid. The store was not yet de-duplicated (dedup_prompts=0); none of the 30 test prompts used has a duplicate in the store. Added by worker r2 on 2026-12-22."
+}

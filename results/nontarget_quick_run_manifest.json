@@ -1,0 +1,2841 @@
+{
+ "kit": "laptop/run_all.py (worker r2)",
+ "steps": {
+  "quick_prep": {
+   "title": "sandbox inputs for the smoke run (truncated WikiText, reference files)",
+   "status": "done",
+   "started_utc": "2026-12-22 10:28:24",
+   "started_ts": 1797935304.1203349,
+   "attempts": 9,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/quick_prep.py",
+    "source_root=<repo>",
+    "out=results/nontarget_quick_prep.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT"
+   ],
+   "log": "logs/nontarget_quick_quick_prep.log",
+   "outputs": [
+    "results/nontarget_quick_prep.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 6.5,
+   "cpu_seconds_sampled": 0.7,
+   "cpu_seconds_over_wall_seconds": 0.11,
+   "peak_memory_gb_sampled": 0.23,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 10:28:31",
+   "ended_ts": 1797935311.136836
+  },
+  "env_check": {
+   "title": "imports, CUDA, free VRAM, numba, files, unit tests",
+   "status": "done",
+   "started_utc": "2026-12-22 10:28:31",
+   "started_ts": 1797935311.1406016,
+   "attempts": 9,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/env_check.py",
+    "out=results/nontarget_env_check.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+    "models_root=<repo>",
+    "tests_root=<repo>"
+   ],
+   "log": "logs/nontarget_quick_env_check.log",
+   "outputs": [
+    "results/nontarget_env_check.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 77.6,
+   "cpu_seconds_sampled": 32.0,
+   "cpu_seconds_over_wall_seconds": 0.41,
+   "peak_memory_gb_sampled": 1.58,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 10:29:49",
+   "ended_ts": 1797935389.2212167
+  },
+  "spec_gpu_135M": {
+   "title": "EXP-03c lossless speculation, SmolLM2-135M-Instruct, GPU, k = 2,8",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_regen_135M": {
+   "title": "regenerate the greedy reference of the test prompts on the GPU (SmolLM2-135M-Instruct)",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_gpu_135M_ownref": {
+   "title": "EXP-03c again against the laptop-generated reference (SmolLM2-135M-Instruct)",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_gpu_360M": {
+   "title": "EXP-03c lossless speculation, SmolLM2-360M-Instruct, GPU, k = 2,8",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_regen_360M": {
+   "title": "regenerate the greedy reference of the test prompts on the GPU (SmolLM2-360M-Instruct)",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_gpu_360M_ownref": {
+   "title": "EXP-03c again against the laptop-generated reference (SmolLM2-360M-Instruct)",
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)",
+   "checked_utc": "2026-12-22 10:29:49"
+  },
+  "spec_cpu_135M": {
+   "title": "EXP-03c, SmolLM2-135M-Instruct, CPU, k = 2,8 (comparison)",
+   "status": "done",
+   "started_utc": "2026-12-22 10:29:49",
+   "started_ts": 1797935389.239603,
+   "attempts": 8,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/03c_speculative_loop.py",
+    "<repo>/models/SmolLM2-135M-Instruct",
+    "2",
+    "16",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; CPU, torch default threads (4 physical cores)",
+    "ks=2,8",
+    "device=cpu",
+    "out=results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json",
+    "warmup=1",
+    "greedy_again=1",
+    "alpha_reps=3",
+    "dedup_prompts=1"
+   ],
+   "log": "logs/nontarget_quick_spec_cpu_135M.log",
+   "outputs": [
+    "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 59.6,
+   "cpu_seconds_sampled": 165.1,
+   "cpu_seconds_over_wall_seconds": 2.77,
+   "peak_memory_gb_sampled": 1.84,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 10:30:49",
+   "ended_ts": 1797935449.3176103
+  },
+  "spec_cpu_360M": {
+   "title": "EXP-03c, SmolLM2-360M-Instruct, CPU, k = 2,8 (comparison)",
+   "status": "interrupted",
+   "started_utc": "2026-12-22 10:30:49",
+   "started_ts": 1797935449.3232563,
+   "attempts": 7,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/03c_speculative_loop.py",
+    "<repo>/models/SmolLM2-360M-Instruct",
+    "2",
+    "16",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; CPU, torch default threads (4 physical cores)",
+    "ks=2,8",
+    "device=cpu",
+    "out=results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json",
+    "warmup=1",
+    "greedy_again=1",
+    "alpha_reps=3",
+    "dedup_prompts=1"
+   ],
+   "log": "logs/nontarget_quick_spec_cpu_360M.log",
+   "outputs": [
+    "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.5,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "pid": 7559,
+   "ended_utc": "2026-12-22 10:31:30",
+   "seconds": 40.2,
+   "note": "interrupted from the keyboard"
+  },
+  "wt_tokenize": {
+   "title": "8k BPE and token streams of WikiText-103 (04d)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:09:14",
+   "started_ts": 1797923354.7843504,
+   "attempts": 8,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/04d_bpe8k.py"
+   ],
+   "log": "logs/nontarget_quick_wt_tokenize.log",
+   "outputs": [
+    "data/tok/wt103_bpe8k_train.npy",
+    "data/tok/wt103_bpe8k_test.npy",
+    "data/tok/wt103_bpe8k_validation.npy",
+    "results/nontarget_exp04a_tokenize_bpe8k.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 5.5,
+   "cpu_seconds_sampled": 14.9,
+   "cpu_seconds_over_wall_seconds": 2.72,
+   "peak_memory_gb_sampled": 0.2,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:09:20",
+   "ended_ts": 1797923360.8053887
+  },
+  "wt_train": {
+   "title": "two-level model d=128 L=2 m=64 on WikiText-103 (04g), CPU with a reduced budget (no CUDA)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:09:20",
+   "started_ts": 1797923360.8103263,
+   "attempts": 8,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/04g_escape_softmax.py",
+    "nontarget_esc64_prior",
+    "d=128",
+    "L=2",
+    "m=64",
+    "prior=1",
+    "seed=0",
+    "index_frac=0.8",
+    "tokens=2e5",
+    "device=cpu",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; trained on the CPU (reduced budget)"
+   ],
+   "log": "logs/nontarget_quick_wt_train.log",
+   "outputs": [
+    "results/exp04g_nontarget_esc64_prior.json",
+    "data/ckpt/nontarget_esc64_prior.pt"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.5,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 70.1,
+   "cpu_seconds_sampled": 222.2,
+   "cpu_seconds_over_wall_seconds": 3.17,
+   "peak_memory_gb_sampled": 2.81,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:10:31",
+   "ended_ts": 1797923431.4082
+  },
+  "wt_timing": {
+   "title": "decoding speed of that model, one CPU thread, reference and fast engine (05e)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:10:31",
+   "started_ts": 1797923431.411771,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/05e_fast_engine_real_models.py",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; 1 CPU thread",
+    "nontarget_esc64_prior",
+    "out=results/nontarget_exp05e_fast_engine.json",
+    "full=none",
+    "nseq=10",
+    "reps=2"
+   ],
+   "log": "logs/nontarget_quick_wt_timing.log",
+   "outputs": [
+    "results/nontarget_exp05e_fast_engine.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+   },
+   "seconds": 9.0,
+   "cpu_seconds_sampled": 5.4,
+   "cpu_seconds_over_wall_seconds": 0.6,
+   "peak_memory_gb_sampled": 0.96,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:10:40",
+   "ended_ts": 1797923440.9263904
+  },
+  "ts_download": {
+   "title": "TinyStories text files (raw) from the Hugging Face hub",
+   "status": "done",
+   "started_utc": "2026-12-22 07:10:40",
+   "started_ts": 1797923440.9308522,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/ts_setup.py",
+    "download",
+    "out=results/nontarget_ts_download.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+    "quick_mb=48",
+    "source_root=<repo>"
+   ],
+   "log": "logs/nontarget_quick_ts_download.log",
+   "outputs": [
+    "results/nontarget_ts_download.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 0.5,
+   "cpu_seconds_sampled": 0.1,
+   "cpu_seconds_over_wall_seconds": 0.1,
+   "peak_memory_gb_sampled": 0.0,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:10:41",
+   "ended_ts": 1797923441.9401643
+  },
+  "ts_tokenize": {
+   "title": "evaluation set, 8k BPE and token streams of the clean TinyStories (06a)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:10:47",
+   "started_ts": 1797923447.457526,
+   "attempts": 7,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/06a_tinystories_data.py",
+    "16"
+   ],
+   "log": "logs/nontarget_quick_ts_tokenize.log",
+   "outputs": [
+    "data/tok/ts_bpe8k_train.npy",
+    "data/tok/ts_bpe8k_eval.npy",
+    "data/tinystories/eval_stories.json",
+    "results/nontarget_exp06_tinystories_data.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "data/tok/ts_bpe8k_train.npy: missing",
+   "cpu_busy_percent_before": 0.5,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 11.0,
+   "cpu_seconds_sampled": 34.6,
+   "cpu_seconds_over_wall_seconds": 3.14,
+   "peak_memory_gb_sampled": 0.77,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:10:58",
+   "ended_ts": 1797923458.9809713
+  },
+  "ts_index": {
+   "title": "successor index over the first 6e6 clean tokens, with a memory check",
+   "status": "done",
+   "started_utc": "2026-12-22 07:10:58",
+   "started_ts": 1797923458.9999242,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/ts_setup.py",
+    "index",
+    "6e6",
+    "out=results/nontarget_exp06_index_6000000.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT"
+   ],
+   "log": "logs/nontarget_quick_ts_index.log",
+   "outputs": [
+    "results/nontarget_exp06_index_6000000.json",
+    "data/idx/ts_bpe8k_succ4_6000000.npz"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "data/idx/ts_bpe8k_succ4_6000000.npz: missing",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 6.0,
+   "cpu_seconds_sampled": 5.8,
+   "cpu_seconds_over_wall_seconds": 0.97,
+   "peak_memory_gb_sampled": 0.77,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:11:05",
+   "ended_ts": 1797923465.516407
+  },
+  "ts_train": {
+   "title": "two-level model d=128 L=2 on clean TinyStories, 2e5 tokens (06d), CPU (no CUDA)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:11:05",
+   "started_ts": 1797923465.5298486,
+   "attempts": 9,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/06d_tinystories_escape.py",
+    "nontarget_clean_esc64_prior_40M",
+    "d=128",
+    "L=2",
+    "m=64",
+    "prior=1",
+    "tokens=2e5",
+    "seed=0",
+    "n_index=6e6",
+    "n_grad=3e6",
+    "threads=4",
+    "device=cpu",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; trained on the CPU, 4 threads"
+   ],
+   "log": "logs/nontarget_quick_ts_train.log",
+   "outputs": [
+    "results/exp06_ts_nontarget_clean_esc64_prior_40M.json",
+    "data/ckpt/ts_nontarget_clean_esc64_prior_40M.pt"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/exp06_ts_nontarget_clean_esc64_prior_40M.json: missing",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 48.6,
+   "cpu_seconds_sampled": 160.6,
+   "cpu_seconds_over_wall_seconds": 3.3,
+   "peak_memory_gb_sampled": 2.81,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:11:54",
+   "ended_ts": 1797923514.5954146
+  },
+  "ts_timing": {
+   "title": "our model, the same core with a full softmax, and the published TinyStories-1M/3M in one session, one CPU thread",
+   "status": "done",
+   "started_utc": "2026-12-22 07:12:36",
+   "started_ts": 1797923556.1654053,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/ts_same_session.py",
+    "nontarget_clean_esc64_prior_40M",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; 1 CPU thread",
+    "out=results/nontarget_exp06_same_session.json",
+    "full=nontarget_clean_full_d128L2_40M",
+    "models=1M,3M",
+    "hf_cache=<repo>/models/hf",
+    "rounds=1",
+    "nseq=6",
+    "check=2"
+   ],
+   "log": "logs/nontarget_quick_ts_timing.log",
+   "outputs": [
+    "results/nontarget_exp06_same_session.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+   },
+   "seconds": 15.0,
+   "cpu_seconds_sampled": 9.1,
+   "cpu_seconds_over_wall_seconds": 0.61,
+   "peak_memory_gb_sampled": 1.26,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:12:51",
+   "ended_ts": 1797923571.6867735
+  },
+  "hw_calibration": {
+   "title": "hardware calibration re-run (confirms M0 on the day)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:13:39",
+   "started_ts": 1797923619.7718968,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "benchmarks/hardware_calibration.py",
+    "out=results/nontarget_hardware_calibration.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+    "quick=1"
+   ],
+   "log": "logs/nontarget_quick_hw_calibration.log",
+   "outputs": [
+    "results/nontarget_hardware_calibration.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 1.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 4.0,
+   "cpu_seconds_sampled": 1.7,
+   "cpu_seconds_over_wall_seconds": 0.42,
+   "peak_memory_gb_sampled": 0.09,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:13:44",
+   "ended_ts": 1797923624.287166
+  },
+  "wt_full_train": {
+   "title": "full-softmax model of the same core on WikiText-103 (04e; a1's baseline configuration), CPU",
+   "status": "done",
+   "started_utc": "2026-12-22 07:13:44",
+   "started_ts": 1797923624.2902343,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/04e_core_memory.py",
+    "nontarget_d128L2_dense_g80",
+    "d=128",
+    "L=2",
+    "mem_in=0",
+    "mem_out=0",
+    "tokens=2e5",
+    "seed=0",
+    "kn=0",
+    "sl=0",
+    "train_from=0.8",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; trained on the CPU"
+   ],
+   "log": "logs/nontarget_quick_wt_full_train.log",
+   "outputs": [
+    "results/exp04e_nontarget_d128L2_dense_g80.json",
+    "data/ckpt/nontarget_d128L2_dense_g80.pt"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/exp04e_nontarget_d128L2_dense_g80.json: missing",
+   "cpu_busy_percent_before": 1.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 79.6,
+   "cpu_seconds_sampled": 260.4,
+   "cpu_seconds_over_wall_seconds": 3.27,
+   "peak_memory_gb_sampled": 4.92,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:15:04",
+   "ended_ts": 1797923704.4362235
+  },
+  "wt_full_timing": {
+   "title": "fallback for the step before: both models timed in one session with 05e",
+   "status": "done",
+   "started_utc": "2026-12-22 07:17:09",
+   "started_ts": 1797923829.0522208,
+   "attempts": 6,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/05e_fast_engine_real_models.py",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; 1 CPU thread",
+    "nontarget_esc64_prior",
+    "full=nontarget_d128L2_dense_g80",
+    "out=results/nontarget_exp05e_with_full_softmax.json",
+    "nseq=10",
+    "reps=2"
+   ],
+   "log": "logs/nontarget_quick_wt_full_timing.log",
+   "outputs": [
+    "results/nontarget_exp05e_with_full_softmax.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+   },
+   "seconds": 17.5,
+   "cpu_seconds_sampled": 15.4,
+   "cpu_seconds_over_wall_seconds": 0.88,
+   "peak_memory_gb_sampled": 1.07,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:17:27",
+   "ended_ts": 1797923847.0773807
+  },
+  "llama_cpp": {
+   "title": "llama.cpp baseline for SmolLM2-135M/360M (only if the llama_cpp module is installed)",
+   "status": "done",
+   "started_utc": "2026-12-22 05:00:48",
+   "started_ts": 1797915648.5212402,
+   "attempts": 4,
+   "command": [
+    "/tmp/claude-0/s/737125722858/scratchpad/lapvenv/bin/python",
+    "laptop/llama_baseline.py",
+    "out=results/nontarget_llama_cpp.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.6.0+cu124); QUICK SMOKE RUN, NOT A MEASUREMENT; llama.cpp, 4 threads",
+    "threads=4",
+    "models_root=<repo>",
+    "n_test=2"
+   ],
+   "log": "logs/nontarget_quick_llama_cpp.log",
+   "outputs": [
+    "results/nontarget_llama_cpp.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.6.0+cu124); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "--force",
+   "cpu_busy_percent_before": 90.5,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 475.6,
+   "cpu_seconds_sampled": 909.1,
+   "cpu_seconds_over_wall_seconds": 1.91,
+   "peak_memory_gb_sampled": 1.67,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 05:08:44",
+   "ended_ts": 1797916124.671617
+  },
+  "summary": {
+   "title": "collect the key numbers of all finished steps into one page",
+   "status": "done",
+   "started_utc": "2026-12-22 08:49:44",
+   "started_ts": 1797929384.2444701,
+   "attempts": 17,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/summarize.py",
+    "tag=nontarget",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT"
+   ],
+   "log": "logs/nontarget_quick_summary.log",
+   "outputs": [
+    "results/nontarget_summary.md"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "always refreshed",
+   "cpu_busy_percent_before": 93.1,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 0.5,
+   "cpu_seconds_sampled": 0.0,
+   "cpu_seconds_over_wall_seconds": 0.06,
+   "peak_memory_gb_sampled": 0.0,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 08:49:45",
+   "ended_ts": 1797929385.264117
+  },
+  "ts_dedup": {
+   "title": "remove verbatim duplicates from TinyStories (06a0): 30% of the validation stories are in the train file",
+   "status": "done",
+   "started_utc": "2026-12-22 07:10:41",
+   "started_ts": 1797923441.9433668,
+   "attempts": 1,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/ts_setup.py",
+    "dedup",
+    "out=results/nontarget_ts_dedup.json",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT"
+   ],
+   "log": "logs/nontarget_quick_ts_dedup.log",
+   "outputs": [
+    "results/nontarget_ts_dedup.json",
+    "data/tinystories/.clean_v1",
+    "results/nontarget_exp06a0_tinystories_dedup.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/nontarget_ts_dedup.json: missing",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 5.0,
+   "cpu_seconds_sampled": 0.4,
+   "cpu_seconds_over_wall_seconds": 0.08,
+   "peak_memory_gb_sampled": 0.19,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:10:47",
+   "ended_ts": 1797923447.4548433
+  },
+  "ts_train_full": {
+   "title": "the same core with a full softmax over the same 8,192 tokens, 2e5 tokens (06d full=1), CPU (no CUDA)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:11:54",
+   "started_ts": 1797923514.6069992,
+   "attempts": 1,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/06d_tinystories_escape.py",
+    "nontarget_clean_full_d128L2_40M",
+    "d=128",
+    "L=2",
+    "full=1",
+    "tokens=2e5",
+    "seed=0",
+    "n_index=6e6",
+    "n_grad=3e6",
+    "threads=4",
+    "device=cpu",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; trained on the CPU, 4 threads"
+   ],
+   "log": "logs/nontarget_quick_ts_train_full.log",
+   "outputs": [
+    "results/exp06_ts_nontarget_clean_full_d128L2_40M.json",
+    "data/ckpt/ts_nontarget_clean_full_d128L2_40M.pt"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/exp06_ts_nontarget_clean_full_d128L2_40M.json: missing",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 41.1,
+   "cpu_seconds_sampled": 143.0,
+   "cpu_seconds_over_wall_seconds": 3.48,
+   "peak_memory_gb_sampled": 1.99,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:12:36",
+   "ended_ts": 1797923556.161713
+  },
+  "ts_evalsets": {
+   "title": "p0's evaluation-set files (needed by its timing harness)",
+   "status": "done",
+   "started_utc": "2026-12-22 07:19:04",
+   "started_ts": 1797923944.7972882,
+   "attempts": 2,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/p0_evalsets.py",
+    "n_index=6e6",
+    "n_grad=3e6"
+   ],
+   "log": "logs/nontarget_quick_ts_evalsets.log",
+   "outputs": [
+    "data/p0/evalsets.json",
+    "data/tok/ts_bpe8k_evalold.npy",
+    "results/nontarget_exp06clean_evalsets.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "last recorded run was 'failed'",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 6.5,
+   "cpu_seconds_sampled": 5.8,
+   "cpu_seconds_over_wall_seconds": 0.9,
+   "peak_memory_gb_sampled": 0.29,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:19:11",
+   "ended_ts": 1797923951.8134115
+  },
+  "ts_timing_p0": {
+   "title": "p0's audited timing harness: teacher-forced over identical bytes and free-running, all models in one process",
+   "status": "done",
+   "started_utc": "2026-12-22 08:49:06",
+   "started_ts": 1797929346.6938798,
+   "attempts": 3,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/run_portable.py",
+    "experiments/p0_timing.py",
+    "nontarget_run",
+    "esc=nontarget_clean_esc64_prior_40M",
+    "full=nontarget_clean_full_d128L2_40M",
+    "dense=1M,3M",
+    "machine=NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; 1 CPU thread",
+    "rounds=1",
+    "tf_stories=8",
+    "fr_prompts=4"
+   ],
+   "log": "logs/nontarget_quick_ts_timing_p0.log",
+   "outputs": [
+    "results/exp06clean_timing_nontarget_run.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "step ts_score ran again after this output was made",
+   "cpu_busy_percent_before": 92.5,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+   },
+   "seconds": 37.0,
+   "cpu_seconds_sampled": 33.7,
+   "cpu_seconds_over_wall_seconds": 0.91,
+   "peak_memory_gb_sampled": 1.28,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 08:49:44",
+   "ended_ts": 1797929384.2412484
+  },
+  "wt_like_for_like": {
+   "title": "a1's audited one-session timing: full softmax against two-level, same core, same vocabulary, one pinned thread",
+   "status": "done",
+   "started_utc": "2026-12-22 07:15:04",
+   "started_ts": 1797923704.4401128,
+   "attempts": 1,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "experiments/a1_timing_one_session.py",
+    "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT; 1 CPU thread, pinned",
+    "rounds=1",
+    "full=nontarget_d128L2_dense_g80",
+    "two=nontarget_esc64_prior",
+    "out=nontarget_a1_timing_one_session",
+    "note=timings are of the machine named in the machine field"
+   ],
+   "log": "logs/nontarget_quick_wt_like_for_like.log",
+   "outputs": [
+    "results/nontarget_a1_timing_one_session.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/nontarget_a1_timing_one_session.json: missing",
+   "cpu_busy_percent_before": 0.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false"
+   },
+   "seconds": 124.1,
+   "cpu_seconds_sampled": 119.8,
+   "cpu_seconds_over_wall_seconds": 0.97,
+   "peak_memory_gb_sampled": 0.98,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 07:17:09",
+   "ended_ts": 1797923829.0475419
+  },
+  "ts_score": {
+   "title": "p0's scoring of nontarget_clean_esc64_prior_40M per group of stories (all / strict subset): the quality that goes with the timings",
+   "status": "done",
+   "started_utc": "2026-12-22 08:45:39",
+   "started_ts": 1797929139.738829,
+   "attempts": 1,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/run_portable.py",
+    "experiments/p0_score_stream.py",
+    "model",
+    "nontarget_clean_esc64_prior_40M",
+    "threads=4"
+   ],
+   "log": "logs/nontarget_quick_ts_score.log",
+   "outputs": [
+    "results/exp06clean_ts_nontarget_clean_esc64_prior_40M.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/exp06clean_ts_nontarget_clean_esc64_prior_40M.json: missing",
+   "cpu_busy_percent_before": 98.0,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 116.6,
+   "cpu_seconds_sampled": 200.7,
+   "cpu_seconds_over_wall_seconds": 1.72,
+   "peak_memory_gb_sampled": 2.36,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 08:47:36",
+   "ended_ts": 1797929256.8138916
+  },
+  "ts_score_full": {
+   "title": "p0's scoring of nontarget_clean_full_d128L2_40M per group of stories (all / strict subset): the quality that goes with the timings",
+   "status": "done",
+   "started_utc": "2026-12-22 08:47:36",
+   "started_ts": 1797929256.8339744,
+   "attempts": 1,
+   "command": [
+    "<repo>/.venv/bin/python",
+    "laptop/run_portable.py",
+    "experiments/p0_score_stream.py",
+    "model",
+    "nontarget_clean_full_d128L2_40M",
+    "threads=4"
+   ],
+   "log": "logs/nontarget_quick_ts_score_full.log",
+   "outputs": [
+    "results/exp06clean_ts_nontarget_clean_full_d128L2_40M.json"
+   ],
+   "device": "cpu",
+   "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+   "run_because": "results/exp06clean_ts_nontarget_clean_full_d128L2_40M.json: missing",
+   "cpu_busy_percent_before": 95.1,
+   "cpu_mhz_before": 2100,
+   "on_ac_power": null,
+   "thread_env": {
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null
+   },
+   "seconds": 89.3,
+   "cpu_seconds_sampled": 164.9,
+   "cpu_seconds_over_wall_seconds": 1.85,
+   "peak_memory_gb_sampled": 1.83,
+   "exit_code": 0,
+   "ended_utc": "2026-12-22 08:49:06",
+   "ended_ts": 1797929346.6875772
+  }
+ },
+ "runs": [
+  {
+   "started_utc": "2026-12-22 02:47:34",
+   "argv": [
+    "--quick"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:55:06",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.3",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "0.7",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "1.5",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.0",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "1.0",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.1",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.1",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.1",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "0.7",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "1.3",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.1",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 02:55:59",
+   "argv": [
+    "--quick",
+    "--quiet"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:56:00",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "already done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "already done",
+     "1.3",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "already done",
+     "0.7",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "already done",
+     "1.5",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "already done",
+     "0.0",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "already done",
+     "1.0",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "already done",
+     "0.1",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "already done",
+     "0.1",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "already done",
+     "0.1",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "already done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "already done",
+     "0.7",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "already done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "already done",
+     "1.3",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "already done",
+     "0.1",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 02:56:11",
+   "argv": [
+    "--quick",
+    "--force",
+    "--only",
+    "quick_prep,wt_tokenize,wt_train"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7"
+  },
+  {
+   "started_utc": "2026-12-22 02:56:35",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--only",
+    "quick_prep,wt_tokenize,wt_train"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:57:47",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "already done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "wt_tokenize",
+     "already done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "1.2",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 02:57:57",
+   "argv": [
+    "--quick",
+    "--force",
+    "--only",
+    "ts_train"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:58:51",
+   "failures": 0,
+   "table": [
+    [
+     "ts_train",
+     "done",
+     "0.9",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 02:58:54",
+   "argv": [
+    "--quick",
+    "--force",
+    "--only",
+    "ts_train"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:59:04",
+   "interrupted": true,
+   "table": []
+  },
+  {
+   "started_utc": "2026-12-22 02:59:06",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--only",
+    "ts_train,ts_timing"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 02:59:55",
+   "failures": 0,
+   "table": [
+    [
+     "ts_train",
+     "done",
+     "0.8",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:00:12",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--only",
+    "ts_train,ts_timing"
+   ],
+   "git_commit": "72929f6cea042704aefe7abc68ca0c6b4887f8f7",
+   "ended_utc": "2026-12-22 03:00:13",
+   "failures": 0,
+   "table": [
+    [
+     "ts_train",
+     "already done",
+     "0.8",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:03:14",
+   "argv": [
+    "--quick",
+    "--force"
+   ],
+   "git_commit": "f103b3b76780ebe2edefe1c407d0517eb12f02b5",
+   "ended_utc": "2026-12-22 03:10:44",
+   "failures": 1,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.5",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "0.7",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "1.3",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.1",
+     "WARNING: exp04a_tokenize_bpe8k.json produced here DIFFERS from the committed reference (data or tokenizer version differ); this machine's version is results/nontarget_exp04a_tokenize_bpe8k.json"
+    ],
+    [
+     "wt_train",
+     "done",
+     "1.0",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.1",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.1",
+     "exp06_tinystories_data.json identical to the committed reference"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "0.7",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "1.1",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "failed",
+     "0.1",
+     "results/nontarget_llama_cpp.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:11:03",
+   "argv": [
+    "--quick",
+    "--only",
+    "llama_cpp"
+   ],
+   "git_commit": "f103b3b76780ebe2edefe1c407d0517eb12f02b5",
+   "ended_utc": "2026-12-22 03:11:15",
+   "failures": 0,
+   "table": [
+    [
+     "llama_cpp",
+     "done",
+     "0.2",
+     "results/nontarget_llama_cpp.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:11:38",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--force",
+    "--only",
+    "wt_tokenize,ts_tokenize"
+   ],
+   "git_commit": "f103b3b76780ebe2edefe1c407d0517eb12f02b5",
+   "ended_utc": "2026-12-22 03:11:52",
+   "failures": 0,
+   "table": [
+    [
+     "wt_tokenize",
+     "done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.1",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:11:54",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--force",
+    "--only",
+    "llama_cpp"
+   ],
+   "git_commit": "f103b3b76780ebe2edefe1c407d0517eb12f02b5",
+   "ended_utc": "2026-12-22 03:12:12",
+   "failures": 0,
+   "table": [
+    [
+     "llama_cpp",
+     "done",
+     "0.3",
+     "results/nontarget_llama_cpp.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 03:47:39",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "9b50b159de178e2ced3eef7269a78157bc64ecff"
+  },
+  {
+   "started_utc": "2026-12-22 04:02:21",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "2ead1784dc2fc00a23367117852d09167ce51956",
+   "ended_utc": "2026-12-22 04:17:56",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.4",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "1.4",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "2.7",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.2",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "3.2",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.4",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "2.5",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "2.5",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 04:45:40",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "adb5015af715e1bc5989a404f9f1ce3435963bfb",
+   "ended_utc": "2026-12-22 05:08:45",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "2.1",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "1.2",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "2.7",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.2",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "3.0",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.4",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "2.1",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "2.4",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "done",
+     "7.9",
+     "results/nontarget_llama_cpp.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 06:38:14",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "872c76b210d58f7ade44eab12aabf2d5e4afe496",
+   "ended_utc": "2026-12-22 06:48:31",
+   "failures": 1,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "failed",
+     "2.0",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "1.0",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "1.9",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "1.4",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.2",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "1.0",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "1.5",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 06:49:24",
+   "argv": [
+    "--quick",
+    "--quiet"
+   ],
+   "git_commit": "872c76b210d58f7ade44eab12aabf2d5e4afe496",
+   "ended_utc": "2026-12-22 06:51:21",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "already done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.9",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "already done",
+     "1.0",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "already done",
+     "1.9",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "already done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "already done",
+     "1.4",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "already done",
+     "0.2",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "already done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_tokenize",
+     "already done",
+     "0.2",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "already done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "already done",
+     "1.0",
+     "results/exp06_ts_nontarget_esc64_prior_40M.json"
+    ],
+    [
+     "ts_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "hw_calibration",
+     "already done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "already done",
+     "1.5",
+     "results/exp04e_nontarget_d128L2_min18.json"
+    ],
+    [
+     "wt_full_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 07:05:19",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "7ab62de632e5517e902db3393edb6001ddce0565",
+   "ended_utc": "2026-12-22 07:17:28",
+   "failures": 1,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.4",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "0.9",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "done",
+     "1.6",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "done",
+     "1.2",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "done",
+     "0.1",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_dedup",
+     "done",
+     "0.1",
+     "results/nontarget_ts_dedup.json"
+    ],
+    [
+     "ts_tokenize",
+     "done",
+     "0.2",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "done",
+     "0.8",
+     "results/exp06_ts_nontarget_clean_esc64_prior_40M.json"
+    ],
+    [
+     "ts_train_full",
+     "done",
+     "0.7",
+     "results/exp06_ts_nontarget_clean_full_d128L2_40M.json"
+    ],
+    [
+     "ts_timing",
+     "done",
+     "0.2",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "ts_evalsets",
+     "failed",
+     "0.1",
+     "LABEL PROBLEM: data/p0/evalsets.json carries the machine label None, expected one starting with 'NOT TARGET HARDWARE'"
+    ],
+    [
+     "ts_timing_p0",
+     "done",
+     "0.7",
+     "results/exp06clean_timing_nontarget_run.json"
+    ],
+    [
+     "hw_calibration",
+     "done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "done",
+     "1.3",
+     "results/exp04e_nontarget_d128L2_dense_g80.json"
+    ],
+    [
+     "wt_like_for_like",
+     "done",
+     "2.1",
+     "results/nontarget_a1_timing_one_session.json"
+    ],
+    [
+     "wt_full_timing",
+     "done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 07:19:04",
+   "argv": [
+    "--quick",
+    "--quiet"
+   ],
+   "git_commit": "7ab62de632e5517e902db3393edb6001ddce0565",
+   "ended_utc": "2026-12-22 07:19:59",
+   "failures": 0,
+   "table": [
+    [
+     "quick_prep",
+     "already done",
+     "0.0",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "already done",
+     "1.4",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "already done",
+     "0.9",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ],
+    [
+     "spec_cpu_360M",
+     "already done",
+     "1.6",
+     "results/nontarget_exp03c_SmolLM2-360M-Instruct_cpu.json"
+    ],
+    [
+     "wt_tokenize",
+     "already done",
+     "0.1",
+     "data/tok/wt103_bpe8k_train.npy"
+    ],
+    [
+     "wt_train",
+     "already done",
+     "1.2",
+     "results/exp04g_nontarget_esc64_prior.json"
+    ],
+    [
+     "wt_timing",
+     "already done",
+     "0.1",
+     "results/nontarget_exp05e_fast_engine.json"
+    ],
+    [
+     "ts_download",
+     "already done",
+     "0.0",
+     "results/nontarget_ts_download.json"
+    ],
+    [
+     "ts_dedup",
+     "already done",
+     "0.1",
+     "results/nontarget_ts_dedup.json"
+    ],
+    [
+     "ts_tokenize",
+     "already done",
+     "0.2",
+     "data/tok/ts_bpe8k_train.npy"
+    ],
+    [
+     "ts_index",
+     "already done",
+     "0.1",
+     "results/nontarget_exp06_index_6000000.json"
+    ],
+    [
+     "ts_train",
+     "already done",
+     "0.8",
+     "results/exp06_ts_nontarget_clean_esc64_prior_40M.json"
+    ],
+    [
+     "ts_train_full",
+     "already done",
+     "0.7",
+     "results/exp06_ts_nontarget_clean_full_d128L2_40M.json"
+    ],
+    [
+     "ts_timing",
+     "already done",
+     "0.2",
+     "results/nontarget_exp06_same_session.json"
+    ],
+    [
+     "ts_evalsets",
+     "done",
+     "0.1",
+     "data/p0/evalsets.json"
+    ],
+    [
+     "ts_timing_p0",
+     "done",
+     "0.8",
+     "results/exp06clean_timing_nontarget_run.json"
+    ],
+    [
+     "hw_calibration",
+     "already done",
+     "0.1",
+     "results/nontarget_hardware_calibration.json"
+    ],
+    [
+     "wt_full_train",
+     "already done",
+     "1.3",
+     "results/exp04e_nontarget_d128L2_dense_g80.json"
+    ],
+    [
+     "wt_like_for_like",
+     "already done",
+     "2.1",
+     "results/nontarget_a1_timing_one_session.json"
+    ],
+    [
+     "wt_full_timing",
+     "already done",
+     "0.3",
+     "results/nontarget_exp05e_with_full_softmax.json"
+    ],
+    [
+     "llama_cpp",
+     "skipped",
+     "-",
+     "the llama_cpp module is not installed (optional step)"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 08:45:39",
+   "argv": [
+    "--quick",
+    "--quiet",
+    "--only",
+    "ts_score,ts_score_full,ts_timing_p0"
+   ],
+   "git_commit": "0b2fd27b6276ac260d458bc9c33cf418164fda36",
+   "ended_utc": "2026-12-22 08:49:45",
+   "failures": 0,
+   "table": [
+    [
+     "ts_score",
+     "done",
+     "1.9",
+     "results/exp06clean_ts_nontarget_clean_esc64_prior_40M.json"
+    ],
+    [
+     "ts_score_full",
+     "done",
+     "1.5",
+     "results/exp06clean_ts_nontarget_clean_full_d128L2_40M.json"
+    ],
+    [
+     "ts_timing_p0",
+     "done",
+     "0.6",
+     "results/exp06clean_timing_nontarget_run.json"
+    ],
+    [
+     "summary",
+     "done",
+     "0.0",
+     "results/nontarget_summary.md"
+    ]
+   ]
+  },
+  {
+   "started_utc": "2026-12-22 10:28:24",
+   "argv": [
+    "--quick",
+    "--force",
+    "--quiet"
+   ],
+   "git_commit": "0b7c1789a30a03e3ca5824a8b3d9cde9613c3304",
+   "ended_utc": "2026-12-22 10:31:30",
+   "interrupted": true,
+   "table": [
+    [
+     "quick_prep",
+     "done",
+     "0.1",
+     "results/nontarget_quick_prep.json"
+    ],
+    [
+     "env_check",
+     "done",
+     "1.3",
+     "results/nontarget_env_check.json"
+    ],
+    [
+     "spec_gpu_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_135M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_135M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_regen_360M",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_gpu_360M_ownref",
+     "skipped",
+     "-",
+     "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+    ],
+    [
+     "spec_cpu_135M",
+     "done",
+     "1.0",
+     "results/nontarget_exp03c_SmolLM2-135M-Instruct_cpu.json"
+    ]
+   ]
+  }
+ ],
+ "mode": "quick smoke run (NOT measurements)",
+ "tag": "nontarget",
+ "machine_label": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); QUICK SMOKE RUN, NOT A MEASUREMENT",
+ "is_target_laptop": false,
+ "machine": {
+  "time_utc": "2026-12-22 10:28:21",
+  "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+  "os": "Linux",
+  "processor": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "power_plan": null,
+  "battery": null,
+  "git_commit": "0b7c1789a30a03e3ca5824a8b3d9cde9613c3304",
+  "nvidia_smi": false,
+  "ram_total_gb": 16.87,
+  "ram_available_gb": 16.28,
+  "cores_physical": 4,
+  "cores_logical": 4,
+  "python": "3.13.18",
+  "executable": "<repo>/.venv/bin/python",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "scipy": "1.18.1",
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3",
+  "huggingface_hub": "2.8.0",
+  "pyarrow": "27.0.0",
+  "zstandard": "0.26.0",
+  "psutil": "7.2.2",
+  "safetensors": "0.8.0",
+  "pytest": "9.2.0",
+  "llama_cpp": null,
+  "import_errors": {
+   "llama_cpp": "ModuleNotFoundError(\"No module named 'llama_cpp'\")"
+  },
+  "torch": "2.16.0+cu132",
+  "torch_threads": 4,
+  "cuda_available": false
+ },
+ "root": "<repo>/data/quick_root",
+ "updated_utc": "2026-12-22 10:31:30"
+}

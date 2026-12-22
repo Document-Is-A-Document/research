@@ -4,7 +4,7 @@
 
 The smoke run executes copies of the scripts inside data/quick_root/, so nothing it writes can be mistaken for a
 measurement or overwrite a real file. This step writes there: the first train_rows rows of the WikiText-103 train
-parquet (test and validation whole), and copies of the EXP-03 reference outputs and published-model quality files.
+parquet (test and validation whole), and copies of the EXP-03 reference outputs and of the published models' quality files (clean evaluation).
 """
 import glob, os, shutil, sys, time
 
@@ -42,7 +42,7 @@ pq.write_table(pa.table({"text": text}), os.path.join(wdst, "train-00000-of-0000
 R["wikitext_train_rows_written"] = len(text)
 R["wikitext_train_bytes"] = sum(len(t.encode("utf-8")) for t in text)
 os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-for pat in ("exp03_gen_*.json.gz", "exp06_dense_*_eval.json"):
+for pat in ("exp03_gen_*.json.gz", "exp06clean_dense_*.json"):
     for f in sorted(glob.glob(os.path.join(SRC, "results", pat))):
         shutil.copyfile(f, os.path.join(ROOT, "results", os.path.basename(f)))
         R["copied"].append("results/" + os.path.basename(f))

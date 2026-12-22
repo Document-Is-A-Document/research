@@ -83,10 +83,29 @@ if t and "test" in t:
           + ("; **GPU memory nearly full at the end**" if t.get("cuda_memory_nearly_full") else ""), ""]
 else:
     L += [f"training: not run (`results/exp04g_{tag}_esc64_prior.json`)", ""]
+a1 = ld(f"{tag}_a1_timing_one_session.json")
+L += ["### Like for like: full softmax against two-level, same core, same vocabulary (a1's harness, audit finding 3)", ""]
+if a1:
+    th = a1.get("threads", {})
+    L += [f"`results/{tag}_a1_timing_one_session.json`: {a1['protocol']['rounds']} interleaved rounds, {a1['protocol']['decisions_per_timing']} decisions per timing; "
+          f"single thread verified: {th.get('verdict_single_thread')} (process CPU / wall {th.get('process_cpu_over_wall', float('nan')):.3f}, "
+          f"affinity {th.get('cpu_affinity_during_timing')}, system-wide busy CPUs {th.get('system_busy_cpus_over_timed_section', float('nan')):.2f})", "",
+          "| decoder | tok/s best | tok/s median |", "|---|---|---|"]
+    for k, v in a1["configs"].items():
+        L += [f"| {k} | {v['tokens_per_s_best']:,.0f} | {v['tokens_per_s_median']:,.0f} |"]
+    L += ["", "| ratio | protocol | median over median | per-round median (min-max) |", "|---|---|---|---|"]
+    for proto, rr in a1.get("ratios_tokens_per_s", {}).items():
+        for k, v in rr.items():
+            if isinstance(v, dict) and "median_over_median" in v:
+                L += [f"| {k} | {proto} | {v['median_over_median']:.3f} | {v.get('per_round_median', float('nan')):.3f} ({v.get('per_round_min', float('nan')):.2f}-{v.get('per_round_max', float('nan')):.2f}) |"]
+    L += [""]
+    J["sections"]["a1_timing_one_session"] = {"ratios_tokens_per_s": a1.get("ratios_tokens_per_s"), "single_thread": th.get("verdict_single_thread")}
+else:
+    L += [f"`results/{tag}_a1_timing_one_session.json`: not run", ""]
 for name in (f"{tag}_exp05e_fast_engine.json", f"{tag}_exp05e_with_full_softmax.json"):
     r = ld(name)
     if not r:
-        L += [f"`results/{name}`: not run", ""]
+        L += [f"`results/{name}`: not run" + (" (it is only the fallback of a1's harness)" if "with_full" in name else ""), ""]
         continue
     L += [f"`results/{name}` ({r['sequences']} prompts x {r['new_tokens']} new tokens, best of {r['reps']}; process CPU/wall "
           f"{r.get('process_cpu_seconds_over_wall_seconds', float('nan')):.2f}):", "",
@@ -100,7 +119,13 @@ for name in (f"{tag}_exp05e_fast_engine.json", f"{tag}_exp05e_with_full_softmax.
                                 for mode, v in row.items() if isinstance(v, dict) and "fast_engine" in v} for mn, row in r["models"].items()}
 
 # ---- TinyStories --------------------------------------------------------------------------------------------------
-L += ["## TinyStories: our model against the published 1M / 3M models, same session, one CPU thread", ""]
+L += ["## TinyStories (de-duplicated data): our model, the same core with a full softmax, the published 1M / 3M models; one session, one CPU thread", ""]
+dd = ld(f"{tag}_exp06a0_tinystories_dedup.json")
+if dd:
+    L += [f"De-duplication (`results/{tag}_exp06a0_tinystories_dedup.json`): {dd['train']['duplicate_stories_removed']:,} of {dd['train']['stories_in']:,} train stories removed, "
+          f"{dd['valid']['removed_because_in_train']:,} of {dd['valid']['stories_in']:,} validation stories removed; identical to the committed reference: {dd.get('identical_to_committed_reference')}", ""]
+else:
+    L += ["De-duplication: not run", ""]
 tk_ = ld(f"{tag}_exp06_tinystories_data.json")
 if tk_ and tk_.get("identical_to_committed_reference") is False:
     L += [f"**WARNING: the TinyStories data or tokenisation on this machine differs from the committed reference (`results/{tag}_exp06_tinystories_data.json`): "
@@ -108,6 +133,11 @@ if tk_ and tk_.get("identical_to_committed_reference") is False:
 r = ld(f"{tag}_exp06_same_session.json")
 if r:
     o = r["ours"]
+    if r.get("data") and not r["data"].get("clean_marker_present"):
+        L += ["**WARNING: this timing was made on the RAW TinyStories files (no de-duplication marker): contaminated data, M20.1.**", ""]
+    if r.get("full_softmax_same_core"):
+        fo = r["full_softmax_same_core"]
+        L += [f"Same core with a full softmax (`{fo['name']}`): {fo['eval_bits_per_byte_excl_first_token']} bits/byte (trained on: {fo['trained_on']})", ""]
     L += [f"`results/{tag}_exp06_same_session.json`; our model `{o['name']}`: {o['eval_bits_per_byte_excl_first_token']} bits/byte "
           f"(trained on: {o['trained_on']}); {r['sequences']} prompts, {r['rounds']} interleaved rounds; process CPU/wall {r['process_cpu_seconds_over_wall_seconds']:.2f}", "",
           "| config | bytes/s best | bytes/s median | tokens/s best |", "|---|---|---|---|"]
@@ -122,6 +152,18 @@ if r:
     J["sections"]["exp06_same_session"] = {"configs": {k: v["bytes_per_s_best"] for k, v in r["configs"].items()}, "ratios_best": r["ratios_bytes_per_s"]["best"]}
 else:
     L += ["not run", ""]
+
+p0t = ld(f"exp06clean_timing_{tag}_run.json")
+L += ["### p0's harness: teacher-forced over identical bytes (TF) and free-running (FR)", ""]
+if p0t:
+    L += [f"`results/exp06clean_timing_{tag}_run.json`: {p0t.get('rounds')} rounds; cores busy system-wide during the rounds: {p0t.get('cores_busy_during_rounds_system_wide', float('nan')):.2f} "
+          "(1.0 = this process alone)", "", "| config | workload | tok/s median | bytes/s median | bytes/s best | multiply-adds per byte |", "|---|---|---|---|---|---|"]
+    for k, v in p0t["configs"].items():
+        L += [f"| {k.replace('|', ' / ')} | {v['workload']} | {v['tokens_per_s_median']:,.0f} | {v['bytes_per_s_median']:,.0f} | {v['bytes_per_s_best']:,.0f} | {v['madds_per_byte']:,.0f} |"]
+    L += [""]
+    J["sections"]["p0_timing"] = {k: {"workload": v["workload"], "bytes_per_s_median": v["bytes_per_s_median"], "tokens_per_s_median": v["tokens_per_s_median"]} for k, v in p0t["configs"].items()}
+else:
+    L += [f"`results/exp06clean_timing_{tag}_run.json`: not run", ""]
 
 # ---- hardware calibration -----------------------------------------------------------------------------------------
 L += ["## Hardware calibration (M0 again)", ""]

@@ -1,0 +1,88 @@
+{
+ "name": "nontarget_d128L2_min18",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "mem_in": 18,
+  "mem_out": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "kn": 0,
+  "sl": 0,
+  "eval_only": 0,
+  "eval_tokens": 0,
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU",
+  "train_from": 0.0
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "embedding_params": 1064960,
+ "memory_params": 134217728,
+ "steps": 2441,
+ "torch": "2.16.0+cu132",
+ "threads": 4,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "memory_rows_read_per_token": 4,
+ "memory_bytes_read_per_token": 2048,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 13.044963867894035,
+   "seconds": 0.6385915279388428,
+   "valid_bits": 13.05100743024552
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 7.6307289631750645,
+   "seconds": 271.2648890018463
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 6.815828901777427,
+   "seconds": 556.0900075435638
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 6.467602671584582,
+   "seconds": 854.738352060318
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.270238539674551,
+   "seconds": 1154.500040769577
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 6.218415598482263,
+   "seconds": 1418.4219226837158,
+   "valid_bits": 6.110444188409455
+  }
+ ],
+ "train_from_token": 0,
+ "train_seconds": 1424.0901420116425,
+ "train_tokens_per_s_this_machine": 14041.717873106743,
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU",
+ "valid": {
+  "bits_per_token": 6.203383362897029,
+  "perplexity": 73.68930607526951,
+  "tokens_scored": 281216,
+  "bits_per_byte": 1.524877513658554
+ },
+ "test": {
+  "bits_per_token": 6.224768110489171,
+  "perplexity": 74.78972172348999,
+  "tokens_scored": 321472,
+  "bits_per_byte": 1.5542825243049136
+ }
+}

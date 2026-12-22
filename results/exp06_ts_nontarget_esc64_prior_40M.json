@@ -1,0 +1,207 @@
+{
+ "name": "nontarget_esc64_prior_40M",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "full": 0,
+  "threads": 4,
+  "eval_only": 0,
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU, 4 threads",
+  "device": "cpu",
+  "eval_bs": 128
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "total_trainable_params": 1460870,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 4,
+ "device": "cpu",
+ "gpu": null,
+ "torch": "2.16.0+cu132",
+ "madds_per_token_core": 393216,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 8320,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.201415775470647,
+   "seconds": 4.123447418212891,
+   "eval_first40k_bits": 4.6939945216173316
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.06709273100632,
+   "seconds": 207.94348096847534
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.8084828770393933,
+   "seconds": 407.6022045612335
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.6393164272858414,
+   "seconds": 593.4031989574432
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.5386384230844077,
+   "seconds": 920.4074008464813,
+   "eval_first40k_bits": 3.023508763540449
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.4792488688312733,
+   "seconds": 1555.8679811954498
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.4202074076174567,
+   "seconds": 2115.872542619705
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.375530413297151,
+   "seconds": 2295.6293251514435
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 3.3419213371289307,
+   "seconds": 2474.078024864197,
+   "eval_first40k_bits": 2.8305411291789837
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 3.3190429637510714,
+   "seconds": 2679.307099342346
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": 3.2773047303344427,
+   "seconds": 2878.0700340270996
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": 3.263766596942524,
+   "seconds": 3073.55429148674
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": 3.2334078304523035,
+   "seconds": 3278.40606546402,
+   "eval_first40k_bits": 2.717577283837217
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": 3.206368270419727,
+   "seconds": 3494.686455488205
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": 3.1951722485289036,
+   "seconds": 3693.000347852707
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_bits": 3.1662654306555496,
+   "seconds": 3892.6984078884125
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": 3.173507067522247,
+   "seconds": 4105.310016155243,
+   "eval_first40k_bits": 2.6477564902064525
+  },
+  {
+   "step": 4250,
+   "tokens": 34824192,
+   "train_bits": 3.1582022023629643,
+   "seconds": 4315.522617340088
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": 3.1469234093640424,
+   "seconds": 4524.111045360565
+  },
+  {
+   "step": 4750,
+   "tokens": 38920192,
+   "train_bits": 3.1370343842761605,
+   "seconds": 4728.224923610687
+  },
+  {
+   "step": 4881,
+   "tokens": 39993344,
+   "train_bits": 3.13670823392688,
+   "seconds": 4838.915918111801,
+   "eval_first40k_bits": 2.619600496958888
+  }
+ ],
+ "train_seconds": 4841.898706197739,
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU, 4 threads",
+ "prior_scale_a": 0.8014665842056274,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.6196160316467285,
+  -0.8625556230545044,
+  -0.3718020021915436,
+  0.3964809477329254
+ ],
+ "eval": {
+  "tokens_scored": 357267,
+  "content_tokens": 355376,
+  "end_of_story_tokens": 1891,
+  "bits_per_token_all": 2.9593562144611667,
+  "bits_per_token_content": 2.968799029399555,
+  "mean_bits_end_of_story_token": 1.184766155474072,
+  "bits_per_byte_content": 0.7030290569051475,
+  "bits_per_byte_incl_end_of_story": 0.7045219494503905,
+  "utf8_bytes": 1500706,
+  "first_tokens": 1891,
+  "mean_bits_first_token_of_story": 1.5799157565590511,
+  "bits_per_token_excl_first_token": 2.976228986169832,
+  "bits_per_byte_excl_first_token": 0.7010382467826763,
+  "top1_acc_exact_greedy_all": 0.5130812529564723,
+  "top1_acc_exact_greedy_content": 0.5116637026698483,
+  "top1_acc_head_only_greedy_content": 0.5085768312998064,
+  "true_token_in_shortlist": 0.9315777835624337,
+  "mean_p_escape": 0.07641049192119921,
+  "frac_positions_greedy_needs_tail": 0.09653564421007257,
+  "bytes_per_content_token": 4.222868173427581,
+  "expected_output_madds_exact_greedy": 109544.95966322106,
+  "expected_output_madds_sampling": 88442.20797676338,
+  "full_softmax_madds": 1048576
+ },
+ "eval_seconds": 24.91102433204651,
+ "data_contamination_note": "RAW TinyStories files (before experiments/06a0_tinystories_dedup.py existed on this branch): 602 of the 1,891 evaluation stories are verbatim in the train file and 552 of them in the indexed part (M20.1). Contaminated data, superseded by the clean pass; added by worker r2 on 2026-12-22."
+}

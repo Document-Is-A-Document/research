@@ -2,11 +2,18 @@
 (the laptop has no bash). Worker r2.
 
   python laptop/ts_setup.py download out=PATH machine=LABEL [quick_mb=N] [source_root=DIR]
-      data/tinystories/TinyStories-valid.txt and TinyStories-train.txt from the Hugging Face dataset
-      roneneldan/TinyStories (huggingface_hub first, plain urllib with resume as the fallback). Sizes are checked
-      against the committed reference results/exp06_tinystories_data.json when it is there.
+      data/tinystories/TinyStories-valid.txt and TinyStories-train.txt (the RAW files) from the Hugging Face dataset
+      roneneldan/TinyStories (huggingface_hub first, plain urllib with resume as the fallback), unless the data is
+      already there (raw, or de-duplicated with the originals kept as *.orig.txt). The sizes of the raw files are
+      compared with the sizes all sessions of this project downloaded (1,924,281,556 and 19,447,282 bytes).
       quick_mb=N (smoke run): only the first N MiB of the train file (HTTP Range request, or a copy of the start of
-      source_root/data/tinystories/TinyStories-train.txt when the full file is already there).
+      the raw train file under source_root when it is already there).
+  python laptop/ts_setup.py dedup out=PATH machine=LABEL
+      the de-duplication step of setup_tinystories.sh (since the audit of 2026-12-22: 30% of the validation stories
+      are verbatim in the train file): if data/tinystories/.clean_v1 does not exist, token streams, tokenizer,
+      evaluation set and indexes made from the raw files are deleted, experiments/06a0_tinystories_dedup.py is run
+      (it replaces the two text files by the cleaned versions and keeps the originals as *.orig.txt) and the marker is
+      written. Everything after this step reads clean data.
   python laptop/ts_setup.py index N_INDEX out=PATH machine=LABEL [min_free_gb=X]
       the order-4 successor index over the first N_INDEX tokens (implementations/tinystories_common.cached_index),
       with a memory check first: the build peaked at 8.6 GB for 2e8 tokens in the cloud (results/exp06_index_200000000.json).
@@ -24,6 +31,8 @@ ROOT = kit.ROOT
 REPO = "roneneldan/TinyStories"
 URL = "https://huggingface.co/datasets/" + REPO + "/resolve/main/{}"
 D = os.path.join(ROOT, "data", "tinystories")
+RAW_BYTES = {"TinyStories-train.txt": 1924281556, "TinyStories-valid.txt": 19447282}   # w7's run and r2's validation run
+MARKER = os.path.join(D, ".clean_v1")
 
 
 def peak_rss_gb():
@@ -85,17 +94,11 @@ def http_fetch(url, dest, limit=None):
     os.replace(part, dest)
 
 
-def fetch(name, expected=None, limit=None, source_root=None):
+def fetch(name, expected=None, limit=None):
     dest = os.path.join(D, name)
     want = limit if limit is not None else expected
     if os.path.exists(dest) and (want is None or os.path.getsize(dest) == want):
         return "already there"
-    if limit is not None and source_root:
-        src = os.path.join(source_root, "data", "tinystories", name)
-        if os.path.exists(src) and os.path.getsize(src) >= limit:
-            with open(src, "rb") as a, open(dest, "wb") as b:
-                b.write(a.read(limit))
-            return "first bytes copied from the full file in the repository"
     how, err = None, None
     if limit is None and not os.path.exists(dest + ".part"):
         try:
@@ -130,24 +133,65 @@ def main(argv):
     R = {"machine": opt.get("machine", "unlabelled"), "mode": mode, "date_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())}
     if mode == "download":
         os.makedirs(D, exist_ok=True)
-        ref = kit.read_json(os.path.join(ROOT, "results", "exp06_tinystories_data.json")) or {}
         limit = (int(opt["quick_mb"]) << 20) if "quick_mb" in opt else None
         t0 = time.time()
         R["files"] = {}
-        for name, key in (("TinyStories-valid.txt", "valid_file_bytes"), ("TinyStories-train.txt", "train_file_bytes")):
+        for name in ("TinyStories-valid.txt", "TinyStories-train.txt"):
+            orig = os.path.join(D, name[:-4] + ".orig.txt")
+            if os.path.exists(orig) or (os.path.exists(MARKER) and os.path.exists(os.path.join(D, name))):
+                R["files"][name] = {"how": "already there (de-duplicated data, originals kept)" if os.path.exists(orig) else "already there (clean)",
+                                    "bytes": os.path.getsize(os.path.join(D, name)) if os.path.exists(os.path.join(D, name)) else None}
+                print(name, R["files"][name], flush=True)
+                continue
             lim = limit if name.endswith("train.txt") else None
-            exp = None if lim is not None else ref.get(key)
-            how = fetch(name, exp, lim, opt.get("source_root"))
+            exp = None if lim is not None else RAW_BYTES[name]
+            how = None
+            src = opt.get("source_root")
+            if lim is not None and src and not (os.path.exists(os.path.join(D, name)) and os.path.getsize(os.path.join(D, name)) == lim):
+                # the smoke run takes the start of the RAW train file of the repository when that file is there
+                sd = os.path.join(src, "data", "tinystories")
+                raw = os.path.join(sd, name[:-4] + ".orig.txt")
+                if not os.path.exists(raw) and not os.path.exists(os.path.join(sd, ".clean_v1")):
+                    raw = os.path.join(sd, name)
+                if os.path.exists(raw) and os.path.getsize(raw) >= lim:
+                    with open(raw, "rb") as fa, open(os.path.join(D, name), "wb") as fb:
+                        fb.write(fa.read(lim))
+                    how = "first bytes copied from the raw file in the repository"
+            how = how or fetch(name, exp, lim)
             size = os.path.getsize(os.path.join(D, name))
             R["files"][name] = {"bytes": size, "how": how, "expected_bytes": exp, "truncated_to_bytes": lim}
             print(name, R["files"][name], flush=True)
             if exp is not None and size != exp:
-                sys.exit(f"ERROR: {name} has {size} bytes, the reference run had {exp} (delete the file and run again; if the "
-                         "dataset itself changed, the tokenised streams will differ from the cloud ones and the next step will say so)")
+                R.setdefault("warnings", []).append(f"{name} has {size} bytes; every earlier download in this project had {exp}: the dataset "
+                                                    "may have changed upstream; the next steps compare the data with the committed reference")
+                print("WARNING:", R["warnings"][-1], flush=True)
         R["seconds"] = time.time() - t0
         R["source"] = "https://huggingface.co/datasets/" + REPO
         if limit is not None:
             R["quick_smoke_run_not_a_measurement"] = True
+        kit.write_json_atomic(out_path, R)
+    elif mode == "dedup":
+        import glob, subprocess
+        R["marker_existed"] = os.path.exists(MARKER)
+        if not R["marker_existed"]:
+            stale = (glob.glob(os.path.join(ROOT, "data", "tok", "ts_bpe8k_*.npy")) + glob.glob(os.path.join(ROOT, "data", "tok", "ts_gpt2c_*.npy"))
+                     + [os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.json"), os.path.join(D, "eval_stories.json")]
+                     + glob.glob(os.path.join(ROOT, "data", "idx", "*")))
+            R["removed_files_made_from_raw_data"] = []
+            for f in stale:
+                if os.path.isfile(f):
+                    kit.remove_retry(f)
+                    R["removed_files_made_from_raw_data"].append(os.path.relpath(f, ROOT).replace(os.sep, "/"))
+            t0 = time.time()
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "experiments", "06a0_tinystories_dedup.py")], cwd=ROOT)
+            if r.returncode != 0:
+                sys.exit(f"ERROR: 06a0_tinystories_dedup.py ended with exit code {r.returncode}")
+            R["dedup_seconds"] = time.time() - t0
+            with open(MARKER, "w") as f:                 # setup_tinystories.sh tests only that the file exists
+                f.write("clean v1: verbatim duplicates removed by experiments/06a0_tinystories_dedup.py\n")
+        R["counts"] = kit.read_json(os.path.join(ROOT, "results", "exp06a0_tinystories_dedup.json"))
+        R["file_bytes_after"] = {n: os.path.getsize(os.path.join(D, n)) for n in RAW_BYTES if os.path.exists(os.path.join(D, n))}
+        print({k: v for k, v in R.items() if k != "counts"}, flush=True)
         kit.write_json_atomic(out_path, R)
     elif mode == "index":
         import numpy as np
@@ -186,7 +230,7 @@ def main(argv):
         print(R, flush=True)
         kit.write_json_atomic(out_path, R)
     else:
-        sys.exit("usage: ts_setup.py download|index ...")
+        sys.exit("usage: ts_setup.py download|dedup|index ...")
 
 
 if __name__ == "__main__":
