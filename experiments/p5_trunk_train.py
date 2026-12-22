@@ -6,6 +6,7 @@ Model: implementations/trunk_lm.py. Data split, index, evaluation stream and bit
      K=0            no trunk: the tiny model of 06d (use T=128 for the reference run)
      inj_scale, gate, detach_in    how the trunk's vector enters the local decoder (see trunk_lm.TrunkHead)
      aux=w          add w times the trunk-only auxiliary loss to the training loss (training only; see TrunkHead)
+     grad_dedup=1   drop from the gradient slice every story that also occurs in the index slice (see the code)
      stop_after=N   pilot: run the first N steps of the schedule given by tokens=..., then stop (no final evaluation)
      bs=0           batch = 8192 // T windows, i.e. 8,192 tokens per step as in 06d
      lr_trunk=0     the trunk (and its two projections) use lr; otherwise their own peak learning rate
@@ -28,7 +29,7 @@ import json, math, os, sys, time
 NAME = sys.argv[1]
 A = dict(K=4, D=256, Lt=4, d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, lr_trunk=0.0, bs=0, T=256, n_index=2e8,
          n_grad=6e7, threads=4, dense_loss=0, full_eval_at="", resume=0, eval_only=0, dev=4e5, inj_scale=1.0, gate=0, detach_in=0,
-         aux=0.0, stop_after=0, machine="unlabelled")
+         aux=0.0, stop_after=0, grad_dedup=0, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -53,6 +54,23 @@ n_index, n_grad, n_dev = int(A["n_index"]), int(A["n_grad"]), int(A["dev"])
 stream = np.load(os.path.join(tc.TOK, "ts_bpe8k_train.npy"), mmap_mode="r")
 assert n_index + n_grad + n_dev <= len(stream), "index + gradient data would overlap the dev slice"
 train = np.ascontiguousarray(stream[n_index:n_index + n_grad])            # uint16
+grad_dedup_info = None
+if int(A["grad_dedup"]):
+    # The raw train stream repeats stories: about 11% of the stories of the gradient slice also occur in the index slice,
+    # and at those positions the count features contain the target (the leak of M17). grad_dedup=1 drops every story of
+    # the gradient slice whose token sequence is a story of train[:n_index] (and the two partial stories at the ends).
+    import hashlib
+    _h = lambda a: hashlib.blake2b(a.tobytes(), digest_size=10).digest()
+    _idx = np.ascontiguousarray(stream[:n_index]); _c = np.flatnonzero(_idx == SEP)
+    _seen = {_h(_idx[a + 1:b]) for a, b in zip(_c[:-1], _c[1:])}
+    del _idx
+    _c = np.flatnonzero(train == SEP)
+    _keep = [train[a + 1:b + 1] for a, b in zip(_c[:-1], _c[1:]) if _h(train[a + 1:b]) not in _seen]     # story + its separator
+    grad_dedup_info = {"stories_in_slice": int(len(_c) - 1), "stories_kept": len(_keep), "tokens_before": int(len(train)),
+                       "tokens_after": int(sum(len(k) for k in _keep))}
+    train = np.concatenate(_keep)
+    del _seen, _keep
+    print("grad_dedup", grad_dedup_info, flush=True)
 dev = np.ascontiguousarray(stream[len(stream) - n_dev:]).astype(np.int64)
 ev = tc.load_eval().astype(np.int64)
 IDX = tc.cached_index(n_index, V)
@@ -124,7 +142,8 @@ n_total = sum(p.numel() for p in dense)
 R = {"name": NAME, "args": A, "vocab": V, "local_core_params": int(n_local_core), "trunk_params_incl_projections": int(n_trunk),
      "total_trainable_params": int(n_total), "shortlist_index_bytes": int(index_bytes), "index_tokens": n_index,
      "gradient_train_tokens_available": int(len(train)), "dev_tokens": int(len(dev)), "steps": steps, "batch_windows": BS,
-     "threads": torch.get_num_threads(), "madds_analytic": model.madds(0.0), "curve": [], "evals_along_the_way": []}
+     "threads": torch.get_num_threads(), "madds_analytic": model.madds(0.0), "grad_dedup": grad_dedup_info,
+     "curve": [], "evals_along_the_way": []}
 out_path = os.path.join(ROOT, "results", f"p5_ts_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"p5_{NAME}.pt")
 os.makedirs(os.path.dirname(ckpt), exist_ok=True)

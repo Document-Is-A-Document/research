@@ -1,0 +1,189 @@
+{
+ "set": "dev",
+ "tokens": 199999,
+ "a": "k4_40M",
+ "b": "tinyT256_40M",
+ "args_a": {
+  "K": 4,
+  "D": 256,
+  "Lt": 4,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "lr_trunk": 0.001,
+  "bs": 0,
+  "T": 256,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "dense_loss": 0,
+  "full_eval_at": "",
+  "resume": 0,
+  "eval_only": 0,
+  "dev": 400000.0,
+  "inj_scale": 0.0625,
+  "gate": 0,
+  "detach_in": 1,
+  "aux": 0.0,
+  "stop_after": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+ },
+ "args_b": {
+  "K": 0,
+  "D": 256,
+  "Lt": 4,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "lr_trunk": 0.0,
+  "bs": 0,
+  "T": 256,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "dense_loss": 0,
+  "full_eval_at": "",
+  "resume": 0,
+  "eval_only": 0,
+  "dev": 400000.0,
+  "inj_scale": 1.0,
+  "gate": 0,
+  "detach_in": 0,
+  "stop_after": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+ },
+ "all": {
+  "tokens": 199999,
+  "share_of_tokens": 1.0,
+  "bits_a": 2.9333409555838155,
+  "bits_b": 2.9748634275730916,
+  "a_minus_b": -0.04152247198927626,
+  "share_of_total_difference": 1.0
+ },
+ "by_tokens_since_story_start": {
+  "1-15": {
+   "tokens": 12960,
+   "share_of_tokens": 0.06480032400162,
+   "bits_a": 1.671248553324531,
+   "bits_b": 1.7014139897446217,
+   "a_minus_b": -0.030165436420091098,
+   "share_of_total_difference": 0.04707643740904941
+  },
+  "16-31": {
+   "tokens": 13824,
+   "share_of_tokens": 0.06912034560172801,
+   "bits_a": 2.6145015614435,
+   "bits_b": 2.6873237261778473,
+   "a_minus_b": -0.07282216473434755,
+   "share_of_total_difference": 0.12122335094124549
+  },
+  "32-63": {
+   "tokens": 27622,
+   "share_of_tokens": 0.13811069055345276,
+   "bits_a": 2.8386363927080196,
+   "bits_b": 2.888071959665628,
+   "a_minus_b": -0.049435566957608264,
+   "share_of_total_difference": 0.16443096866150078
+  },
+  "64-127": {
+   "tokens": 54448,
+   "share_of_tokens": 0.27224136120680603,
+   "bits_a": 3.116202219685937,
+   "bits_b": 3.160419501604559,
+   "a_minus_b": -0.04421728191862188,
+   "share_of_total_difference": 0.289909835365766
+  },
+  "128-255": {
+   "tokens": 59087,
+   "share_of_tokens": 0.2954364771823859,
+   "bits_a": 3.1660984858896195,
+   "bits_b": 3.204096730289313,
+   "a_minus_b": -0.037998244399693376,
+   "share_of_total_difference": 0.27036125082967166
+  },
+  ">=256": {
+   "tokens": 31148,
+   "share_of_tokens": 0.15574077870389352,
+   "bits_a": 2.9636598435820174,
+   "bits_b": 2.990645951965475,
+   "a_minus_b": -0.026986108383457958,
+   "share_of_total_difference": 0.10121838446691832
+  },
+  "story separator itself": {
+   "tokens": 864,
+   "share_of_tokens": 0.004320021600108001,
+   "bits_a": 1.4504031504862611,
+   "bits_b": 1.505014164685939,
+   "a_minus_b": -0.05461101419967785,
+   "share_of_total_difference": 0.005681760975294119
+  }
+ },
+ "by_shortlist": {
+  "true token among the 64 candidates": {
+   "tokens": 184833,
+   "share_of_tokens": 0.9241696208481043,
+   "bits_a": 2.3745112781075837,
+   "bits_b": 2.4008662352728805,
+   "a_minus_b": -0.026354957165297167,
+   "share_of_total_difference": 0.5865847962330154
+  },
+  "true token in the tail": {
+   "tokens": 15166,
+   "share_of_tokens": 0.07583037915189576,
+   "bits_a": 9.743980925052654,
+   "bits_b": 9.970354858696982,
+   "a_minus_b": -0.22637393364432884,
+   "share_of_total_difference": 0.4134152037669844
+  }
+ },
+ "by_count_rank_of_true_token": {
+  "first by count share": {
+   "tokens": 82851,
+   "share_of_tokens": 0.41425707128535644,
+   "bits_a": 0.8116027440884018,
+   "bits_b": 0.8187888984104628,
+   "a_minus_b": -0.0071861543220609544,
+   "share_of_total_difference": 0.0716940755365048
+  },
+  "2nd-4th": {
+   "tokens": 50268,
+   "share_of_tokens": 0.25134125670628354,
+   "bits_a": 2.3689189681361897,
+   "bits_b": 2.389124546512449,
+   "a_minus_b": -0.020205578376259158,
+   "share_of_total_difference": 0.12230715605944353
+  },
+  "5th-16th": {
+   "tokens": 33500,
+   "share_of_tokens": 0.1675008375041875,
+   "bits_a": 4.203304394897497,
+   "bits_b": 4.25099359669087,
+   "a_minus_b": -0.04768920179337255,
+   "share_of_total_difference": 0.1923773045679724
+  },
+  "17th-64th": {
+   "tokens": 18214,
+   "share_of_tokens": 0.09107045535227676,
+   "bits_a": 6.13563347955719,
+   "bits_b": 6.226915100952847,
+   "a_minus_b": -0.09128162139565849,
+   "share_of_total_difference": 0.20020626006909478
+  },
+  "not a candidate": {
+   "tokens": 15166,
+   "share_of_tokens": 0.07583037915189576,
+   "bits_a": 9.743980925052654,
+   "bits_b": 9.970354858696982,
+   "a_minus_b": -0.22637393364432884,
+   "share_of_total_difference": 0.4134152037669844
+  }
+ }
+}

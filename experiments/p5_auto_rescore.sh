@@ -7,7 +7,9 @@ while true; do
   for f in results/p5_ts_*.json; do
     n=$(basename $f .json); n=${n#p5_ts_}
     case $n in *aborted*|pilot*|k1_first16M) continue;; esac
-    if grep -q '"eval": {' $f && [ ! -f results/p5_clean_$n.json ] && [ -f data/ckpt/p5_$n.pt ]; then
+    # finished = the training script has written its final evaluation (top-level key "eval") and exited
+    if [ ! -f results/p5_clean_$n.json ] && [ -f data/ckpt/p5_$n.pt ] && ! pgrep -f "p5_trunk_train.py $n " > /dev/null \
+       && python3 -c "import json,sys; sys.exit(0 if 'eval' in json.load(open('$f')) else 1)"; then
       echo "$(date -u +%H:%M:%S) rescoring $n"; nice .venv/bin/python experiments/p5_rescore_clean.py $n 2>&1 | grep -v Warn | tail -n 1
     fi
   done

@@ -14,12 +14,15 @@ waitend() { while running $1; do sleep 15; done; echo "$(date -u +%H:%M:%S) $1 e
 launch() { name=$1; shift; echo "$(date -u +%H:%M:%S) launch $name $*"; nohup $PY $S $name "$@" "$M" > logs/p5_$name.log 2>&1 & }
 threads() { echo "$(date -u +%H:%M:%S) $1 -> $2 threads"; echo $2 > logs/p5_$1.threads; }
 
-# (third version, started 05:58 UTC; the first timing session has run and k4_240M has its second thread)
+# (fourth version, started 06:40 UTC, after the contamination notice: one run added that measures the training-side flaw)
 ( waitend tiny_240M; threads k8_240M 2 ) &
 # equal-cost controls: the same multiply-adds per token spent on local depth instead of a trunk (no trunk, T=128):
 # 4 local layers ~ the K=8 trunk model's cost, 6 local layers ~ the K=4 trunk model's cost
 ( waitend k4_240M; launch tinyL4_40M K=0 L=4 T=128 tokens=4e7 threads=2 ) &
-( waitstart tinyL4_40M; waitend tinyL4_40M; launch k2_40M K=2 $A tokens=4e7 threads=2 ) &
+# the tiny model trained only on gradient stories that do NOT also occur in the index slice (11% of the gradient
+# stories do; at those positions the count features contain the target): how much does that flaw cost on clean text?
+( waitstart tinyL4_40M; waitend tinyL4_40M; launch tiny_40M_graddedup K=0 T=128 tokens=4e7 grad_dedup=1 threads=2 ) &
+( waitstart tiny_40M_graddedup; waitend tiny_40M_graddedup; launch k2_40M K=2 $A tokens=4e7 threads=2 ) &
 ( waitend k8_240M; launch k4_L1_40M K=4 L=1 $A tokens=4e7 threads=2 ) &
 ( waitstart k4_L1_40M; waitend k4_L1_40M; launch tinyL6_40M K=0 L=6 T=128 tokens=4e7 threads=2 ) &
 # K=1 (the trunk at every token): the first 2,000 steps of the 40M schedule only (comparable with every other 40M run at
