@@ -61,6 +61,13 @@ def _encode(x, Pt, hb, rows, sc):
 
 
 @njit(cache=True)
+def _fake_rows(rows, C, K, salt):
+    """timing ablation only: valid row indices that vary with position without any encoding work."""
+    for c in range(C):
+        rows[c] = c * K + ((salt * 7 + c * 5) % K)
+
+
+@njit(cache=True)
 def _pair_rows(rows, C, K):
     """in place: rows[j] = j*K*K + k[2j]*K + k[2j+1] for j < C/2 (tables indexed by pairs of codes)."""
     for j in range(C // 2):
@@ -121,10 +128,15 @@ def _deq_addb(acc, scale, bias, out, n):
 def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
              qkvT, qP, qhb, qTab, qS, owT, oP, ohb, oTab, oS,
              f1T, f1b, f1P, f1hb, f1Tab, f1S, f2T, f2b, f2P, f2hb, f2Tab, f2S, flags,
-             Kt, Vc, heads, h, x, y, a, u, sc, hf, rows, ksc, acc, rec):
+             Kt, Vc, heads, h, x, y, a, u, sc, hf, rows, ksc, acc, rec, skip):
     """process toks[t]; the final hidden state is written to hf (d,). Work buffers as tiny_infer_fast.step_fast plus
     rows (int64 [>= Cmax]), ksc (float32 [K]), acc ([4d], see _rowsum). rec [L, 4, Cmax] int64 or shape (0,0,0):
-    when given, the row indices of every lookup are recorded (tests)."""
+    when given, the row indices of every lookup are recorded (tests).
+    skip (0 = the model; anything else is a TIMING ABLATION whose outputs are meaningless): bit 1 no encoding (the
+    rows are a cheap pseudo-random function of position, so the row sums keep a realistic access pattern), bit 2 no
+    row sums / scaling and no dense products, bit 4 no attention over the cache (keys and values are still stored),
+    bit 16 no GELU, bit 32 no LayerNorm. The time of the full step minus the time with one bit set is the in-place
+    cost of that stage (experiments/b1_timing.py)."""
     L, d = n1w.shape[0], emb.shape[1]
     K = flags[5]
     tok = toks[t]
@@ -134,17 +146,27 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
     scale = np.float32(1.0 / np.sqrt(dh))
     n = t + 1
     record = rec.shape[0] > 0
+    s_enc, s_sum, s_att = (skip & 1) != 0, (skip & 2) != 0, (skip & 4) != 0
+    s_gelu, s_ln = (skip & 16) != 0, (skip & 32) != 0
     for l in range(L):
-        _ln(h, n1w[l], n1b[l], x)
+        if s_ln:
+            for i in range(d):
+                x[i] = h[i]
+        else:
+            _ln(h, n1w[l], n1b[l], x)
         if flags[0]:
             C = qP.shape[1]
-            _encode(x, qP[l], qhb[l], rows, ksc)
+            if s_enc:
+                _fake_rows(rows, C, K, t + l)
+            else:
+                _encode(x, qP[l], qhb[l], rows, ksc)
             if record:
                 for c in range(C):
                     rec[l, 0, c] = rows[c]
-            _rowsum(qTab[l], rows, C, acc)
-            _deq_set0(acc, qS[l], y, 3 * d)
-        else:
+            if not s_sum:
+                _rowsum(qTab[l], rows, C, acc)
+                _deq_set0(acc, qS[l], y, 3 * d)
+        elif not s_sum:
             for i in range(3 * d):
                 y[i] = np.float32(0.0)
             _mv_acc(qkvT[l], x, y)
@@ -153,6 +175,8 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
             for k in range(dh):
                 Kt[l, hd, k, t] = y[d + lo + k]
                 Vc[l, hd, t, k] = y[2 * d + lo + k]
+            if s_att:
+                continue
             _scores(Kt[l, hd], y[lo:lo + dh], n, scale, sc)
             _exp_shift(sc, n, _max(sc, n))
             s = _sum32(sc, n)
@@ -162,18 +186,29 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
                 ah[k] /= s
         if flags[1]:
             C = oP.shape[1]
-            _encode(a, oP[l], ohb[l], rows, ksc)
+            if s_enc:
+                _fake_rows(rows, C, K, t + l + 1)
+            else:
+                _encode(a, oP[l], ohb[l], rows, ksc)
             if record:
                 for c in range(C):
                     rec[l, 1, c] = rows[c]
-            _rowsum(oTab[l], rows, C, acc)
-            _deq_add(acc, oS[l], h, d)
-        else:
+            if not s_sum:
+                _rowsum(oTab[l], rows, C, acc)
+                _deq_add(acc, oS[l], h, d)
+        elif not s_sum:
             _mv_acc(owT[l], a, h)
-        _ln(h, n2w[l], n2b[l], x)
+        if s_ln:
+            for i in range(d):
+                x[i] = h[i]
+        else:
+            _ln(h, n2w[l], n2b[l], x)
         if flags[4] > 0:                                     # the whole feed-forward block is one sum of rows
             C = f1P.shape[1]
-            _encode(x, f1P[l], f1hb[l], rows, ksc)
+            if s_enc:
+                _fake_rows(rows, C, K, t + l + 2)
+            else:
+                _encode(x, f1P[l], f1hb[l], rows, ksc)
             nr = C
             if flags[4] == 2:
                 _pair_rows(rows, C, K)
@@ -181,35 +216,49 @@ def step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
             if record:
                 for c in range(nr):
                     rec[l, 2, c] = rows[c]
-            _rowsum(f1Tab[l], rows, nr, acc)
-            _deq_addb(acc, f1S[l], f2b[l], h, d)
+            if not s_sum:
+                _rowsum(f1Tab[l], rows, nr, acc)
+                _deq_addb(acc, f1S[l], f2b[l], h, d)
         else:
             if flags[2]:
                 C = f1P.shape[1]
-                _encode(x, f1P[l], f1hb[l], rows, ksc)
+                if s_enc:
+                    _fake_rows(rows, C, K, t + l + 2)
+                else:
+                    _encode(x, f1P[l], f1hb[l], rows, ksc)
                 if record:
                     for c in range(C):
                         rec[l, 2, c] = rows[c]
-                _rowsum(f1Tab[l], rows, C, acc)
-                _deq_set(acc, f1S[l], f1b[l], u, 4 * d)
-            else:
+                if not s_sum:
+                    _rowsum(f1Tab[l], rows, C, acc)
+                    _deq_set(acc, f1S[l], f1b[l], u, 4 * d)
+            elif not s_sum:
                 for i in range(4 * d):
                     u[i] = f1b[l, i]
                 _mv_acc(f1T[l], x, u)
-            _gelu_inplace(u)
+            if not s_gelu:
+                _gelu_inplace(u)
             if flags[3]:
                 C = f2P.shape[1]
-                _encode(u, f2P[l], f2hb[l], rows, ksc)
+                if s_enc:
+                    _fake_rows(rows, C, K, t + l + 3)
+                else:
+                    _encode(u, f2P[l], f2hb[l], rows, ksc)
                 if record:
                     for c in range(C):
                         rec[l, 3, c] = rows[c]
-                _rowsum(f2Tab[l], rows, C, acc)
-                _deq_addb(acc, f2S[l], f2b[l], h, d)
-            else:
+                if not s_sum:
+                    _rowsum(f2Tab[l], rows, C, acc)
+                    _deq_addb(acc, f2S[l], f2b[l], h, d)
+            elif not s_sum:
                 for i in range(d):
                     h[i] += f2b[l, i]
                 _mv_acc(f2T[l], u, h)
-    _ln(h, nfw, nfb, hf)
+    if s_ln:
+        for i in range(d):
+            hf[i] = h[i]
+    else:
+        _ln(h, nfw, nfb, hf)
 
 
 @njit(cache=True)
@@ -230,7 +279,7 @@ def hidden_states_lut(toks, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb,
     for t in range(n):
         step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb, qkvT, qP, qhb, qTab, qS, owT, oP, ohb, oTab, oS,
                  f1T, f1b, f1P, f1hb, f1Tab, f1S, f2T, f2b, f2P, f2hb, f2Tab, f2S, flags,
-                 Kt, Vc, heads, h, x, y, a, u, sc, H[t], rows, ksc, acc, R[t])
+                 Kt, Vc, heads, h, x, y, a, u, sc, H[t], rows, ksc, acc, R[t], 0)
     return H, R
 
 
@@ -239,11 +288,12 @@ def decode_lut(seq, P, n_new, forced, m, tail_mode, emb, embT, pos, n1w, n1b, n2
                qkvT, qP, qhb, qTab, qS, owT, oP, ohb, oTab, oS,
                f1T, f1b, f1P, f1hb, f1Tab, f1S, f2T, f2b, f2P, f2hb, f2Tab, f2S, flags, acc,
                heads, esc_w, esc_b, a_, off,
-               ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
+               ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw, skip=0):
     """Exact greedy decoding of the two-level model with a lookup core (the loop of generate_escape_fast /
     forced_escape_fast). tail_mode 0: tail on demand (exact), 1: tail at every token (same tokens), 2: never
     (head-only, APPROXIMATE). forced = 0: generation of n_new tokens after seq[:P]; forced = 1: every position of seq
     is processed and the decision for position t+1 (t >= P-1) is recorded, the next input being seq[t+1].
+    skip: timing ablations (see step_lut; bit 8: no candidate lookup and no candidate scores); 0 = the model.
     Returns (tokens or decisions, number of tail evaluations, stats as generate_escape_fast)."""
     L, d, T = n1w.shape[0], emb.shape[1], pos.shape[0]
     V = emb.shape[0]
@@ -278,8 +328,11 @@ def decode_lut(seq, P, n_new, forced, m, tail_mode, emb, embT, pos, n1w, n1b, n2
     for t in range(n - 1):
         step_lut(toks, t, emb, embT, pos, n1w, n1b, n2w, n2b, nfw, nfb, qkvT, qP, qhb, qTab, qS, owT, oP, ohb, oTab, oS,
                  f1T, f1b, f1P, f1hb, f1Tab, f1S, f2T, f2b, f2P, f2hb, f2Tab, f2S, flags,
-                 Kt, Vc, heads, h, x, y, a, u, sc, hf, rows, ksc, acc, rec)
+                 Kt, Vc, heads, h, x, y, a, u, sc, hf, rows, ksc, acc, rec, skip)
         if t < P - 1:
+            continue
+        if (skip & 8) != 0:
+            out[t + 1] = toks[t] if forced else 1
             continue
         _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                     stamp, t, cand, feat, lev)

@@ -146,30 +146,9 @@ def test_dense_checkpoint_loads_and_bypass_is_dense():
 
 
 def _pt_rows(model, x):
-    """row indices the deployed PyTorch forward uses, per (layer, product slot): [T, L, 4, Cmax] with -1 padding."""
-    rec = {}
-    orig = {}
-    for n, q in ll.quantisers(model):
-        orig[n] = q.codes
-        q.codes = (lambda xx, _n=n, _o=q.codes: rec.setdefault(_n, _o(xx)))
-    with torch.no_grad():
-        H = model.lm.hidden(x)
-    for n, q in ll.quantisers(model):
-        q.codes = orig[n]
-    L = len(model.lm.blocks)
-    Cmax = max(q.C for _, q in ll.quantisers(model))
-    R = np.full((x.shape[1], L, 4, Cmax), -1, dtype=np.int64)
-    slot = {"pq_qkv": 0, "pq_o": 1, "pq_f1": 2, "ff.pq": 2, "pq_f2": 3}
-    for n, k in rec.items():
-        l = int(n.split("blocks.")[1].split(".")[0]); key = n.split("blocks.")[1].split(".", 1)[1]
-        q = dict(ll.quantisers(model))[n]
-        k = k[0].numpy()                                                  # [T, C]
-        if key == "ff.pq" and model.lm.blocks[l].cfg.get("pairs"):
-            r = np.arange(q.C // 2) * q.K * q.K + k[:, 0::2] * q.K + k[:, 1::2]
-        else:
-            r = np.arange(q.C) * q.K + k
-        R[:, l, slot[key], :r.shape[1]] = r
-    return H[0].numpy(), R
+    """hidden states and table rows of the PyTorch forward (lookup_lm.forward_rows)."""
+    H, R, _ = ll.forward_rows(model, x)
+    return H, R
 
 
 @pytest.mark.parametrize("spec,kw", SPECS)

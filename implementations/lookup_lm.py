@@ -61,10 +61,12 @@ class PQ(nn.Module):
         return D, -(mu * D).sum(-1) - 0.5 * (D * D).sum(-1)
 
     def scores(self, x):
-        """[..., C, K]; its argmax is the nearest prototype."""
-        xs = x.reshape(*x.shape[:-1], self.C, self.s)
+        """[..., C, K]; its argmax is the nearest prototype. (One batched product per codebook: C large products
+        instead of an einsum over positions x codebooks of tiny ones, which is several times slower on a CPU.)"""
         D, hb = self.enc_arrays()
-        return torch.einsum("...cs,cks->...ck", xs, D) + hb
+        xs = x.reshape(-1, self.C, self.s).transpose(0, 1)                       # [C, N, s]
+        sc = torch.baddbmm(hb[:, None, :], xs, D.transpose(1, 2))                # [C, N, K]
+        return sc.transpose(0, 1).reshape(*x.shape[:-1], self.C, self.K)
 
     def codes(self, x):
         return self.scores(x).argmax(-1)
@@ -148,24 +150,25 @@ class PQ(nn.Module):
             return x
         sc = self.scores(x)
         k = sc.argmax(-1)
-        hard = self.lookup(k)                                                    # [..., C, s]; gradient to the chosen prototypes
-        xs = x.reshape(*x.shape[:-1], self.C, self.s)
-        if self.training:
-            self._track(x, k)
-            with torch.no_grad():
-                self.last_err = (((xs - hard) ** 2).sum() / (xs * xs).sum().clamp(min=1e-12)).item()
-            if self.est == "soft":
-                a = torch.softmax(sc * self.beta(), -1)
-                soft = torch.einsum("...ck,cks->...cs", a, self.P.detach())
-                q = hard + (soft - soft.detach())
-            elif self.est == "ste":
-                q = hard + (xs - xs.detach())
-                self.aux = 0.25 * ((xs.detach() - hard) ** 2).mean() + 0.0625 * ((xs - hard.detach()) ** 2).mean()
-            else:
-                raise ValueError(self.est)
+        if not self.training:
+            return self.lookup(k).reshape(x.shape)
+        self._track(x, k)
+        N = k.numel() // self.C
+        xs = x.reshape(N, self.C, self.s).transpose(0, 1)                        # [C, N, s]
+        oh = F.one_hot(k.reshape(N, self.C), self.K).to(x.dtype).transpose(0, 1)  # [C, N, K]
+        hard = torch.bmm(oh, self.P)              # = P[c, k] exactly; the chosen prototypes get the exact gradient
+        with torch.no_grad():
+            self.last_err = (((xs - hard) ** 2).sum() / (xs * xs).sum().clamp(min=1e-12)).item()
+        if self.est == "soft":
+            a = torch.softmax(sc.reshape(N, self.C, self.K) * self.beta(), -1).transpose(0, 1)
+            soft = torch.bmm(a, self.P.detach())  # the assignment gets the gradient of the soft assignment
+            q = hard + (soft - soft.detach())
+        elif self.est == "ste":
+            q = hard + (xs - xs.detach())
+            self.aux = 0.25 * ((xs.detach() - hard) ** 2).mean() + 0.0625 * ((xs - hard.detach()) ** 2).mean()
         else:
-            q = hard
-        return q.reshape(x.shape)
+            raise ValueError(self.est)
+        return q.transpose(0, 1).reshape(x.shape)
 
     def coef(self, x):
         """[..., C, K] one-hot of the nearest prototype (forward value); soft-assignment gradient in training."""
@@ -419,6 +422,40 @@ def fit_prototypes(model, hidden_fn, batches, n_keep=60000, iters=25, sequential
             m.bypass = False
     model.train(was)
     return out
+
+
+@torch.no_grad()
+def forward_rows(model, x):
+    """(final hidden states [T, d], table rows [T, L, 4, Cmax]) of the PyTorch forward on ONE sequence x [1, T]:
+    the row index of every lookup, per layer and product slot (0 qkv, 1 o, 2 f1 or the additive table, 3 f2), -1
+    where a slot has no lookup. For comparison with lookup_infer.hidden_states_lut (tests, timing script).
+    Works in deployed mode (the mode the engine reproduces) and in plain evaluation mode."""
+    import numpy as np
+    Q = quantisers(model)
+    rec, orig, orig_f = {}, {}, {}
+    for n, q in Q:
+        orig[n], orig_f[n] = q.codes, q.scores
+        q.scores = (lambda xx, _n=n, _o=q.scores: rec.setdefault(_n, _o(xx)))     # one scoring per quantiser per pass
+    H = model.lm.hidden(x)
+    for n, q in Q:
+        q.scores = orig_f[n]
+    L = len(model.lm.blocks)
+    Cmax = max(q.C for _, q in Q)
+    R = np.full((x.shape[1], L, 4, Cmax), -1, dtype=np.int64)
+    slot = {"pq_qkv": 0, "pq_o": 1, "pq_f1": 2, "ff.pq": 2, "pq_f2": 3}
+    gaps = {}
+    for n, q in Q:
+        sc = rec[n][0]                                                   # [T, C, K]
+        k = sc.argmax(-1).numpy()
+        top = torch.topk(sc, 2, dim=-1).values
+        gaps[n] = (top[..., 0] - top[..., 1]).numpy()                    # score gap between the two best prototypes
+        l = int(n.split("blocks.")[1].split(".")[0]); key = n.split("blocks.")[1].split(".", 1)[1]
+        if key == "ff.pq" and model.lm.blocks[l].cfg.get("pairs"):
+            r = np.arange(q.C // 2) * q.K * q.K + k[:, 0::2] * q.K + k[:, 1::2]
+        else:
+            r = np.arange(q.C) * q.K + k
+        R[:, l, slot[key], :r.shape[1]] = r
+    return H[0].numpy(), R, gaps
 
 
 def table_stats(model):

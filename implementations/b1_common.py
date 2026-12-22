@@ -99,6 +99,35 @@ def fast_logp(model, x, y):
     return lp.masked_scatter(out, head[..., model.m][out] + lt)
 
 
+def score_stream(model, arr, T, eval_bs=32, limit=0):
+    """per-token natural-log probabilities of arr[1:] under an escape_lm.Head (the windowing of 06d.evaluate:
+    windows of T, stride T/2, second half scored; every token after the first once). Returns (lp, arr used)."""
+    import torch
+    was = model.training
+    model.eval()
+    arr = torch.from_numpy(arr)
+    if limit:
+        arr = arr[:limit]
+    n = len(arr) - 1
+    half = T // 2
+    starts = list(range(0, n - T + 1, half))
+    covered = starts[-1] + T
+    lo_of = {s: (0 if s == 0 else half) for s in starts}
+    if covered < n:
+        starts.append(n - T); lo_of[n - T] = covered - (n - T)
+    out = np.zeros(n)
+    with torch.no_grad():
+        for b in range(0, len(starts), eval_bs):
+            st = starts[b:b + eval_bs]
+            x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
+            lp = model.logp(x, y)[0].double()
+            for i, s in enumerate(st):
+                lo = lo_of[s]
+                out[s + lo:s + T] = lp[i, lo:].numpy()
+    model.train(was)
+    return out, arr.numpy()
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "prepare":
         n = int(float(sys.argv[2].split("=")[1])) if len(sys.argv) > 2 else 200_000_000
