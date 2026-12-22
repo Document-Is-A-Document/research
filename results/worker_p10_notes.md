@@ -1,14 +1,19 @@
 # Worker p10 notes — a draft head that reads the target's own hidden state, combined with index drafts (SmolLM2-135M-Instruct)
 
-Branch `main-io9rgj-p10`. Run 2026-12-22 02:27 UTC → (see "Status").
+Branch `main-io9rgj-p10`. Run 2026-12-22 02:27 UTC → 10:35 UTC.
+
+## State at stop (10:35 UTC)
+
+Stopped on a wrap-up message from the parent (coordinating) session, received 10:30 UTC ("the repository owner has asked for the whole project to be wrapped up now; stop within 8 minutes, label partial work, push, end the turn"). I could not verify the owner's request myself; the message came from the same session as the earlier, verified, de-duplication correction, and stopping loses nothing but the optional step 6. No job is running; everything is pushed.
+
+- **Finished and checked (steps 1–5, SmolLM2-135M-Instruct):** features and the argmax check; the draft head and three variants plus two data-scaling heads; the offline replay with the de-duplicated protocol (headline on the 293 test prompts without an identical store prompt, all 300 beside, M15 reproduced to the pass on the original store); the head's cost and cheaper output stages; the PREDICTED wall-clock table; the real loop: timed runs on 100 prompts (k = 2, 4) and the best chain and best tree on ALL 300 test prompts, every output equal to plain greedy and every prompt's pass count equal to the replay. 128 tests pass (34 new).
+- **Partial:** `mlp576`, `t576h`, `t576all` have head-alone replays to depth 8 only (no fused / tree numbers); the 4,096-token shortlist was replayed position by position on held-out prompts and run in the real loop on 100 prompts, not replayed on all test prompts; the loop at k = 16 for the plain index chain, the head-alone chain, the switch and the "head tree + index chain" was only smoke-tested on 3–4 prompts (they matched the replay; not kept as result files); no numba path.
+- **Not done — step 6 (SmolLM2-360M):** was running when the stop arrived. Only `results/exp10a_features_SmolLM2-360M-Instruct_test.json` exists (0 argmax mismatches in 23,992 answer positions in float32, 2 from the float16 state; its "seconds" field is not a timing, the process was paused for an hour). The store features (4 minutes into ~35), the 360M head, its replay and its loop were not produced. To resume: the commands of step 1–5 with the model name `SmolLM2-360M-Instruct`, head `d_model=960 n_heads=15 mlp_hidden=2560` (the trainer then excludes the 7 store prompts identical to test prompts by default).
+- Not in git (as for all checkpoints of this project): `data/p10/` (features, heads, replay material); the heads are rebuilt by the commands in "Commands and wall-clock" (65 min for `t576`).
 
 **Every timing in this file is "cloud CPU child container, not target hardware"** (4 vCPU Xeon 2.1 GHz, 15 GB RAM, no GPU, torch 2.16.0+cu132 CPU path). Token and pass counts are hardware-independent. No number is estimated: each is read from the result file named beside it, and the tables in the last section are printed from the JSON files by `experiments/10j_tables.py`. Predictions are labelled PREDICTION.
 
 Prior art, treated as known and not claimed: EAGLE / EAGLE-2 / EAGLE-3 (arXiv 2401.15077, 2406.16858, 2503.01840: a feature-level autoregression head on the target's own features, draft trees), Medusa (2401.10774), Hydra; retrieval and prompt-lookup drafts (REST), vocabulary shortlists. Nothing in the method below is new. What is measured: how far it goes on a 135M-parameter target with a head trained on a CPU from under a million positions, alone and combined with the project's free index drafts (M15), and what the head costs.
-
-## Status
-
-PENDING at the time of this version: SmolLM2-360M (step 6, running). Everything else below is final.
 
 ## Correction applied mid-run: duplicate prompts (from the parent session's audit, verified here)
 
@@ -17,7 +22,7 @@ Two notifications from the parent session reached this session at 06:02 UTC (the
 What was changed, for everything reported below:
 1. The suffix store of the replay and of the real loop excludes every entry whose prompt equals an evaluated prompt (test: 7,704 of 7,712 entries; held-out: 7,405 of 7,412).
 2. **The headline is on the 293 test prompts that have no identical store prompt (28,966 tokens)**; the same settings on all 300 prompts are printed beside. Selection (switch threshold, logit-prior tables, tree shapes) uses the 295 held-out prompts without an identical training prompt.
-3. The trainer no longer trains on the 8 store entries (`drop_test_twins=1`, default). The heads `t576`, `b256`, `mlp576`, `t576all` were trained BEFORE the correction arrived, i.e. with those 8 entries in their training set — that is why they are judged on the 293 prompts. `t576h` and the 360M head were trained without them.
+3. The trainer no longer trains on the 8 store entries (`drop_test_twins=1`, default). The heads `t576`, `b256`, `mlp576`, `t576all` were trained BEFORE the correction arrived, i.e. with those 8 entries in their training set — that is why they are judged on the 293 prompts. `t576h` was trained without them (a 360M head, had it been trained, would have been too).
 4. M15 reproduction, three ways (`m15_check` in `results/exp10d_policies_SmolLM2-135M-Instruct_t576.json`): original protocol (300 prompts, full store) **2.0565 tokens/pass, 14,470 passes: identical to `exp03b`** (the same holds for context / own answers / both at k = 4, 8, 16); de-duplicated store, 300 prompts **2.001**; de-duplicated store, 293 prompts **2.008**. Own-answer store alone: 1.476 → 1.444. So 0.055 of M15's 2.056 came from replaying the memorised answers of the 7 duplicated prompts.
 5. Results produced before the correction (300 prompts, full store) are kept as `results/*_t576_*orig300.json`: index 2.056, head alone 1.839, fused chain 2.597, fused tree of 64 nodes 3.62.
 
