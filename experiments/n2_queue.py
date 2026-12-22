@@ -31,6 +31,21 @@ def finished(name):
     return "eval" in R or "dev" in R
 
 
+class Attached:
+    """a job that is already running (started by an earlier queue process): polled through the process table, so
+    that the queue can be stopped and started again with a changed job list without disturbing running jobs."""
+
+    def __init__(self, name):
+        self.name, self.returncode = name, None
+
+    def alive(self):
+        out = subprocess.run(["pgrep", "-f", f"n2_train.py {self.name} "], capture_output=True, text=True).stdout.split()
+        return len(out) > 0
+
+    def poll(self):
+        return None if self.alive() else 0
+
+
 jobs = []
 for line in open(qfile):
     line = line.split("#")[0].strip()
@@ -38,8 +53,9 @@ for line in open(qfile):
         continue
     name, thr, args = [x.strip() for x in line.split("|", 2)]
     jobs.append((name, int(thr), args.split()))
-running = []                                    # (name, threads, Popen)
-pending = [j for j in jobs if not finished(j[0])]
+running = [(j[0], j[1], Attached(j[0])) for j in jobs if Attached(j[0]).alive()]      # (name, threads, handle)
+print(time.strftime("%H:%M:%S"), "attached to running jobs", [r[0] for r in running], flush=True)
+pending = [j for j in jobs if not finished(j[0]) and j[0] not in [r[0] for r in running]]
 print(time.strftime("%H:%M:%S"), "queue", qfile, "pending", [j[0] for j in pending], "skipped", [j[0] for j in jobs if finished(j[0])], flush=True)
 while pending or running:
     for r in list(running):

@@ -169,7 +169,7 @@ for name in names:
 
 
 # ---- micro-benchmarks of the sparse engine's primitives (random data of the right shapes; ns per call)
-@njit(cache=True)
+@njit
 def _bench_rows(W, idx, val, y, reps):
     K = idx.shape[1]
     for r in range(reps):
@@ -179,31 +179,33 @@ def _bench_rows(W, idx, val, y, reps):
     return y[0]
 
 
-@njit(cache=True)
+@njit
 def _bench_topk(X, k, reps):
     D = X.shape[1]
     oi = np.empty(k, dtype=np.int32); ov = np.empty(k, dtype=np.float32)
     wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32); ci = np.empty(D, dtype=np.int32)
+    fl = np.empty(D, dtype=np.uint8); hint = np.full(1, np.nan, dtype=np.float32)
     s = 0
     for r in range(reps):
-        ssl._topk(X[r % X.shape[0]], D, k, oi, ov, wk, ci, cv)
+        ssl._topk(X[r % X.shape[0]], D, k, oi, ov, wk, ci, cv, fl, hint)
         s += oi[0]
     return s
 
 
-@njit(cache=True)
+@njit
 def _bench_read(X, w, b, k, reps):
     D = X.shape[1]
     oi = np.empty(k, dtype=np.int32); ov = np.empty(k, dtype=np.float32); sc = np.empty(D, dtype=np.float32)
     wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32); ci = np.empty(D, dtype=np.int32)
+    fl = np.empty(D, dtype=np.uint8); hint = np.full(1, np.nan, dtype=np.float32)
     s = 0
     for r in range(reps):
-        ssl._read_one(X[r % X.shape[0]], w, b, k, sc, wk, ci, cv, oi, ov)
+        ssl._read_one(X[r % X.shape[0]], w, b, k, sc, wk, ci, cv, fl, hint, oi, ov)
         s += oi[0]
     return s
 
 
-@njit(cache=True)
+@njit
 def _bench_mix(idx, val, p, n, D, reps):
     abuf = np.empty(D, dtype=np.float32)
     s = np.float32(0.0)
@@ -228,8 +230,8 @@ for name, model in models.items():
     d, k, ka, kh, dff, H, da = c.d, c.k, c.ka, c.kh, c.dff, c.H, c.da
     Wf = SI.load_sparse(model); Wq = SI.load_sparse(model, quant="int8")
     P = {}
-    X = rng.standard_normal((256, d)).astype(np.float32); U = rng.standard_normal((256, dff)).astype(np.float32)
-    Am = np.maximum(rng.standard_normal((256, d)), 0).astype(np.float32) * (rng.random((256, d)) < 0.2)
+    X = rng.standard_normal((8, d)).astype(np.float32); U = rng.standard_normal((8, dff)).astype(np.float32)
+    Am = np.maximum(rng.standard_normal((8, d)), 0).astype(np.float32) * (rng.random((8, d)) < 0.2)
     P["read: LayerNorm + top-k over d (x(2L+1) per token)"] = bench(_bench_read, X, np.ones(d, np.float32), np.zeros(d, np.float32), k)
     P["top-ka over d on a mixture with 80% zeros (xH*L)"] = bench(_bench_topk, Am.astype(np.float32), ka)
     P["top-kh over dff (xL)"] = bench(_bench_topk, U, kh)

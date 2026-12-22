@@ -93,89 +93,75 @@ def _kth_largest(a, n, k):
     return a[tgt]
 
 
-@njit(cache=True)
-def _group_size(D, k):
-    """size S of the strided groups of the max prefilter of _topk (0: no prefilter). Needs D a multiple of 16*S and
-    at least 2k groups."""
-    S = 64
-    while S >= 2:
-        if D % (16 * S) == 0 and D // S >= 2 * k:
-            return S
-        S >>= 1
-    return 0
+_FM = {"nnan", "nsz", "reassoc", "contract"}     # for count reductions and float64 statistics (see _ln_stats)
+_NAN = np.float32(np.nan)
 
 
 @njit(cache=True)
-def _group_max(x, D, S, gm):
-    """gm[c*16 + l] = max_i x[c*16*S + 16*i + l], i < S: maxima of D/S strided groups, as element-wise operations on
-    16 lanes (no horizontal reduction, so the compiler vectorises it)."""
-    nc = D // (16 * S)
-    lanes = np.empty(16, dtype=np.float32)
-    for c in range(nc):
-        base = c * 16 * S
-        for l in range(16):
-            lanes[l] = x[base + l]
-        for i in range(1, S):
-            off = base + 16 * i
-            for l in range(16):
-                v = x[off + l]
-                m = lanes[l]
-                lanes[l] = v if v > m else m
-        for l in range(16):
-            gm[c * 16 + l] = lanes[l]
+def _flag_gt(x, D, t, fl):
+    """fl[i] = 1 if x[i] > t else 0 (element-wise, vectorised); returns the number of ones."""
+    for i in range(D):
+        fl[i] = 1 if x[i] > t else 0
+    c = 0
+    for i in range(D):
+        c += fl[i]
+    return c
+
+
+@njit(cache=True, fastmath=_FM)
+def _count_gt(x, n, t):
+    c = 0
+    for i in range(n):
+        c += 1 if x[i] > t else 0
+    return c
+
+
+@njit(cache=True, fastmath=_FM)
+def _kth_by_rank(a, n, k):
+    """k-th largest of a[:n] by counting (O(n^2) comparisons in vectorised loops; for small n): the element v with
+    #(a > v) < k <= #(a >= v)."""
+    for i in range(n):
+        v = a[i]
+        gt = 0
+        ge = 0
+        for j in range(n):
+            gt += 1 if a[j] > v else 0
+            ge += 1 if a[j] >= v else 0
+        if gt < k and k <= ge:
+            return v
+    return a[0]
 
 
 @njit(cache=True)
-def _topk(x, D, k, oi, ov, wk, ci, cv):
-    """Exact top-k by value of x[:D]: indices in ASCENDING order in oi[:k], their values in ov[:k]; among equal
-    values the lowest indices win. wk, cv: float32 work arrays of length >= D; ci: int32 work array, length >= D.
-    With the prefilter: the k-th largest of the D/S group maxima is a lower bound thr0 of the k-th largest element
-    (k group maxima are >= it), so only elements >= thr0 can be selected; about 1.4k of them survive."""
-    if k >= D:
-        for i in range(D):
-            oi[i] = i; ov[i] = x[i]
-        return
-    S = _group_size(D, k)
-    if S > 0:
-        ng = D // S
-        _group_max(x, D, S, wk)
-        thr0 = _kth_largest(wk, ng, k)
-        nc = 0
-        for c in range(0, D, 16):
-            cnt = 0
-            for l in range(16):
-                cnt += 1 if x[c + l] >= thr0 else 0
-            if cnt > 0:
-                for l in range(16):
-                    v = x[c + l]
-                    if v >= thr0:
-                        ci[nc] = c + l; cv[nc] = v
-                        nc += 1
+def _select_among(ci, cv, nc, k, oi, ov, wk):
+    """exact top-k among the nc candidates (ci ascending indices, cv their values): ascending indices to oi[:k]."""
+    if nc <= 48:
+        thr = _kth_by_rank(cv, nc, k)
+    else:
         for i in range(nc):
             wk[i] = cv[i]
         thr = _kth_largest(wk, nc, k)
-        g = 0
-        for i in range(nc):
-            g += 1 if cv[i] > thr else 0
-        rem = k - g
-        j = 0
-        for i in range(nc):
-            v = cv[i]
-            if v > thr:
-                oi[j] = ci[i]; ov[j] = v
-                j += 1
-            elif v == thr and rem > 0:
-                oi[j] = ci[i]; ov[j] = v
-                j += 1
-                rem -= 1
-        return
+    rem = k - _count_gt(cv, nc, thr)
+    j = 0
+    for i in range(nc):
+        v = cv[i]
+        if v > thr:
+            oi[j] = ci[i]; ov[j] = v
+            j += 1
+        elif v == thr and rem > 0:
+            oi[j] = ci[i]; ov[j] = v
+            j += 1
+            rem -= 1
+    return thr
+
+
+@njit(cache=True)
+def _topk_plain(x, D, k, oi, ov, wk):
+    """exact top-k by quickselect over all D values (reference path; O(D) scalar work)."""
     for i in range(D):
         wk[i] = x[i]
     thr = _kth_largest(wk, D, k)
-    g = 0
-    for i in range(D):
-        g += 1 if x[i] > thr else 0
-    rem = k - g
+    rem = k - _count_gt(x, D, thr)
     j = 0
     for i in range(D):
         v = x[i]
@@ -186,34 +172,96 @@ def _topk(x, D, k, oi, ov, wk, ci, cv):
             oi[j] = i; ov[j] = v
             j += 1
             rem -= 1
+    return thr
 
 
 @njit(cache=True)
+def _topk(x, D, k, oi, ov, wk, ci, cv, fl, hint):
+    """Exact top-k by value of x[:D]: indices in ASCENDING order in oi[:k], their values in ov[:k]; among equal
+    values the lowest indices win. Work arrays: wk, cv float32 [>= D], ci int32 [>= D], fl uint8 [>= D].
+    hint: float32[1], read and updated. It only makes the call faster and never changes the result: a threshold t
+    is tried first (the hint; without one, a quantile of 64 samples), one vectorised pass flags and counts the
+    elements above t, and when between k and 4k elements are above it they are the only candidates (found by
+    scanning the flags eight at a time); otherwise t is moved (at most 6 times) and, failing that, the selection
+    falls back to a quickselect over all D values. The hint left behind is the threshold expected to give about
+    1.75 k candidates for a vector like this one."""
+    if k >= D:
+        for i in range(D):
+            oi[i] = i; ov[i] = x[i]
+        return
+    if D % 8 != 0 or D < 64 or 8 * k > D:
+        _topk_plain(x, D, k, oi, ov, wk)
+        return
+    t = hint[0]
+    if not (t == t):                                  # no hint: the j-th largest of 64 evenly spaced samples
+        st = D // 64
+        for i in range(64):
+            wk[i] = x[i * st]
+        j = int(64.0 * 1.75 * k / D) + 2
+        t = _kth_by_rank(wk, 64, j if j < 64 else 64)
+    cmax = 4 * k
+    tl = _NAN                                         # a threshold known to be too high (fewer than k above it)
+    th = _NAN                                         # a threshold known to be too low (more than 4k above it)
+    step = np.float32(0.125) * (abs(t) + np.float32(1e-3))
+    c = 0
+    ok = False
+    for it in range(6):
+        c = _flag_gt(x, D, t, fl)
+        if c >= k and c <= cmax:
+            ok = True
+            break
+        if c < k:
+            tl = t
+        else:
+            th = t
+        if tl == tl and th == th:
+            t = np.float32(0.5) * (tl + th)
+            if not (t > th and t < tl):
+                break                                 # the bracket cannot be split: many equal values
+        elif c < k:
+            t = t - step
+            step = step * np.float32(2.0)
+        else:
+            t = t + step
+            step = step * np.float32(2.0)
+    if not ok:
+        thr = _topk_plain(x, D, k, oi, ov, wk)
+        hint[0] = _NAN
+        return
+    fw = fl[:D].view(np.uint64)
+    nc = 0
+    for w in range(D // 8):
+        if fw[w] != 0:
+            base = w * 8
+            for i in range(base, base + 8):
+                if fl[i] != 0:
+                    ci[nc] = i; cv[nc] = x[i]
+                    nc += 1
+    thr = _select_among(ci, cv, nc, k, oi, ov, wk)
+    # next hint: with log(count) roughly linear in the threshold between (t, c) and (thr, k)
+    if c > k:
+        f = np.float32(0.5596) / np.float32(math.log(c / k))          # ln(1.75) / ln(c / k)
+        if f > np.float32(4.0):
+            f = np.float32(4.0)
+        hint[0] = thr - (thr - t) * f
+    else:
+        hint[0] = thr - (thr - t) * np.float32(3.0)
+
+
+@njit(cache=True, fastmath=_FM)
 def _ln_stats(r, D):
-    """(mean, sqrt(biased variance + 1e-5)) of r[:D] in float32, with a FIXED summation order (16 lanes, then a
-    fixed tree), so that the batch kernels and the decoding engine get the same bits."""
-    lanes = np.zeros(16, dtype=np.float32)
-    nb = D // 16
-    for c in range(nb):
-        for l in range(16):
-            lanes[l] += r[c * 16 + l]
-    s = (((lanes[0] + lanes[1]) + (lanes[2] + lanes[3])) + ((lanes[4] + lanes[5]) + (lanes[6] + lanes[7]))) + \
-        (((lanes[8] + lanes[9]) + (lanes[10] + lanes[11])) + ((lanes[12] + lanes[13]) + (lanes[14] + lanes[15])))
-    for i in range(nb * 16, D):
-        s += r[i]
-    mu = s / np.float32(D)
-    for l in range(16):
-        lanes[l] = _F0
-    for c in range(nb):
-        for l in range(16):
-            t = r[c * 16 + l] - mu
-            lanes[l] += t * t
-    s = (((lanes[0] + lanes[1]) + (lanes[2] + lanes[3])) + ((lanes[4] + lanes[5]) + (lanes[6] + lanes[7]))) + \
-        (((lanes[8] + lanes[9]) + (lanes[10] + lanes[11])) + ((lanes[12] + lanes[13]) + (lanes[14] + lanes[15])))
-    for i in range(nb * 16, D):
-        t = r[i] - mu
-        s += t * t
-    return mu, np.sqrt(s / np.float32(D) + _EPS)
+    """(mean, sqrt(biased variance + 1e-5)) of r[:D], accumulated in float64 and returned as float32. The loops are
+    vectorised reductions; their summation order can only change the float64 result in its last bits, far below
+    the rounding to float32, so the batch kernels and the decoding engine get the same float32 values."""
+    s = 0.0
+    for i in range(D):
+        s += np.float64(r[i])
+    mu = s / D
+    v = 0.0
+    for i in range(D):
+        t = np.float64(r[i]) - mu
+        v += t * t
+    return np.float32(mu), np.float32(np.sqrt(v / D + 1e-5))
 
 
 @njit(cache=True)
@@ -221,16 +269,17 @@ def _read_scores(r, w, b, sc):
     """sc = LayerNorm(r) * w + b; returns (mean, sd)."""
     D = r.shape[0]
     mu, sd = _ln_stats(r, D)
+    inv = np.float32(1.0) / sd
     for i in range(D):
-        sc[i] = (r[i] - mu) / sd * w[i] + b[i]
+        sc[i] = (r[i] - mu) * inv * w[i] + b[i]
     return mu, sd
 
 
 @njit(cache=True)
-def _read_one(r, w, b, k, sc, wk, ci, cv, oi, ov):
+def _read_one(r, w, b, k, sc, wk, ci, cv, fl, hint, oi, ov):
     """LayerNorm(r) * w + b -> top-k by value -> ReLU. Returns (mean, sd); oi ascending."""
     mu, sd = _read_scores(r, w, b, sc)
-    _topk(sc, r.shape[0], k, oi, ov, wk, ci, cv)
+    _topk(sc, r.shape[0], k, oi, ov, wk, ci, cv, fl, hint)
     for j in range(k):
         if ov[j] < _F0:
             ov[j] = _F0
@@ -238,14 +287,14 @@ def _read_one(r, w, b, k, sc, wk, ci, cv, oi, ov):
 
 
 @njit(cache=True)
-def _topk_band(x, D, k, kb, oi, ov, wk, ci, cv, ti, tv):
+def _topk_band(x, D, k, kb, oi, ov, wk, ci, cv, fl, hint, ti, tv):
     """top-kb of x[:D] laid out as: oi[:k] the exact top-k (ascending index: what _topk(x, D, k) returns), then
     oi[k:kb] the rest of the top-kb (the "band": ranks k+1..kb, ascending index). ti, tv: work arrays >= kb.
     Used for straight-through training: the forward pass uses the first k entries, the band only gets gradient."""
     if kb <= k:
-        _topk(x, D, k, oi, ov, wk, ci, cv)
+        _topk(x, D, k, oi, ov, wk, ci, cv, fl, hint)
         return
-    _topk(x, D, kb, ti, tv, wk, ci, cv)
+    _topk(x, D, kb, ti, tv, wk, ci, cv, fl, hint)
     for i in range(kb):
         wk[i] = tv[i]
     thr = _kth_largest(wk, kb, k)
@@ -365,9 +414,10 @@ def k_read_fwd(R, w, b, k, idx, val, musd, nt):
     for p in prange(nt):
         sc = np.empty(D, dtype=np.float32); wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32)
         ci = np.empty(D, dtype=np.int32); ti = np.empty(kb, dtype=np.int32); tv = np.empty(kb, dtype=np.float32)
+        fl = np.empty(D, dtype=np.uint8); hint = np.full(1, _NAN, dtype=np.float32)
         for n in range(p * N // nt, (p + 1) * N // nt):
             mu, sd = _read_scores(R[n], w, b, sc)
-            _topk_band(sc, D, k, kb, idx[n], val[n], wk, ci, cv, ti, tv)
+            _topk_band(sc, D, k, kb, idx[n], val[n], wk, ci, cv, fl, hint, ti, tv)
             for j in range(kb):
                 if val[n, j] < _F0:
                     val[n, j] = _F0
@@ -482,11 +532,12 @@ def k_hid_fwd(idx, val, W1t, b1, kh, oidx, oval, K, nt):
     for p in prange(nt):
         u = np.empty(DH, dtype=np.float32); wk = np.empty(DH, dtype=np.float32); cv = np.empty(DH, dtype=np.float32)
         ci = np.empty(DH, dtype=np.int32); ti = np.empty(khb, dtype=np.int32); tv = np.empty(khb, dtype=np.float32)
+        fl = np.empty(DH, dtype=np.uint8); hint = np.full(1, _NAN, dtype=np.float32)
         for n in range(p * N // nt, (p + 1) * N // nt):
             for i in range(DH):
                 u[i] = b1[i]
             _axpy_rows(W1t, idx[n], val[n], K, u)
-            _topk_band(u, DH, kh, khb, oidx[n], oval[n], wk, ci, cv, ti, tv)
+            _topk_band(u, DH, kh, khb, oidx[n], oval[n], wk, ci, cv, fl, hint, ti, tv)
             for j in range(khb):
                 if oval[n, j] < _F0:
                     oval[n, j] = _F0
@@ -539,6 +590,7 @@ def k_attn_fwd(QK, idx, val, relB, gm, cm, B_, T_, H, ka, kab, D, K, oidx, oval,
         ci = np.empty(D, dtype=np.int32); oi = np.empty(kab, dtype=np.int32); ov = np.empty(kab, dtype=np.float32)
         ti = np.empty(kab, dtype=np.int32); tv = np.empty(kab, dtype=np.float32)
         ab2 = np.empty(D, dtype=np.float32)
+        fl = np.empty(D, dtype=np.uint8); hints = np.full((H, 1), _NAN, dtype=np.float32)
         base = b * T_
         for h in range(H):
             for t in range(T_):
@@ -557,9 +609,9 @@ def k_attn_fwd(QK, idx, val, relB, gm, cm, B_, T_, H, ka, kab, D, K, oidx, oval,
                 _mix(abuf, idx, val, base, t + 1, sc, K)
                 if aff:
                     _affine(abuf, gm[h], cm[h], ab2)
-                    _topk_band(ab2, D, ka, kab, oi, ov, wk, ci, cv, ti, tv)
+                    _topk_band(ab2, D, ka, kab, oi, ov, wk, ci, cv, fl, hints[h], ti, tv)
                 else:
-                    _topk_band(abuf, D, ka, kab, oi, ov, wk, ci, cv, ti, tv)
+                    _topk_band(abuf, D, ka, kab, oi, ov, wk, ci, cv, fl, hints[h], ti, tv)
                 for i in range(ka):
                     oidx[n, h * ka + i] = h * D + oi[i]
                     oval[n, h * ka + i] = ov[i] if ov[i] > _F0 else _F0
@@ -635,10 +687,11 @@ def k_topk_mask(R, k, M, nt):
     for p in prange(nt):
         wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32); ci = np.empty(D, dtype=np.int32)
         oi = np.empty(k, dtype=np.int32); ov = np.empty(k, dtype=np.float32)
+        fl = np.empty(D, dtype=np.uint8); hint = np.full(1, _NAN, dtype=np.float32)
         for n in range(p * N // nt, (p + 1) * N // nt):
             for i in range(D):
                 M[n, i] = _F0
-            _topk(R[n], D, k, oi, ov, wk, ci, cv)
+            _topk(R[n], D, k, oi, ov, wk, ci, cv, fl, hint)
             for j in range(k):
                 if ov[j] > _F0:
                     M[n, oi[j]] = np.float32(1.0)

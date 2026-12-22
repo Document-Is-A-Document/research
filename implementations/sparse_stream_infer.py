@@ -25,9 +25,12 @@ from tiny_infer_fast import _cands_fast, _argmax, _tail_wins
 
 _F0 = np.float32(0.0)
 _NEG = np.float32(-1e30)
+# No numba cache in this file, on purpose: the functions below inline primitives defined in sparse_stream_lm.py, and
+# numba's cache is only invalidated by changes to the file a function is defined in. A cached engine would keep
+# running OLD primitives after sparse_stream_lm.py changes and silently stop matching the PyTorch model.
 
 
-@njit(cache=True)
+@njit
 def _rows(W, s, idx, val, K, y, vq):
     """y += sum_j val[j] * row idx[j] of W. s: per-row scales of int8 rows (length 0: W holds float32 rows)."""
     if s.shape[0] == 0:
@@ -38,11 +41,11 @@ def _rows(W, s, idx, val, K, y, vq):
         _axpy_rows(W, idx, vq, K, y)
 
 
-@njit(cache=True)
-def _truncate(r, k, oi, ov, wk, ci, cv):
+@njit
+def _truncate(r, k, oi, ov, wk, ci, cv, fl, hint):
     """strict variant: keep the k largest positive entries of r, zero the rest."""
     D = r.shape[0]
-    _topk(r, D, k, oi, ov, wk, ci, cv)
+    _topk(r, D, k, oi, ov, wk, ci, cv, fl, hint)
     for i in range(D):
         r[i] = _F0
     for j in range(k):
@@ -50,13 +53,14 @@ def _truncate(r, k, oi, ov, wk, ci, cv):
             r[oi[j]] = ov[j]
 
 
-@njit(cache=True)
+@njit
 def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
-                W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                 ih, vh, vq, fi, fv):
     """process toks[t]: updates the caches Kt [L, H, dh, T], Xi/Xv [L, T, k] and writes the final sparse read to
-    fi/fv [k]. Work buffers: r, delta, scb, abuf [d]; wk, cv (float32), ci (int32) [max(d, dff)]; qk [2*da];
-    sc [T]; u [dff]; ia/va [H*ka]; oi/ov [max(k, ka)]; i2/v2 [k]; ih/vh [kh]; vq [max(H*ka, kh, k)]."""
+    fi/fv [k]. Work buffers: r, delta, scb, abuf [d]; wk, cv (float32), ci (int32), fl (uint8) [max(d, dff)];
+    qk [2*da]; sc [T]; u [dff]; ia/va [H*ka]; oi/ov [max(k, ka)]; i2/v2 [k]; ih/vh [kh]; vq [max(H*ka, kh, k)];
+    hints [L + 1, H + 6, 1]: the selection thresholds of the previous token, one per selection site (speed only)."""
     L = Wqk.shape[0]
     d = emb.shape[1]
     da = Wqk.shape[2] // 2
@@ -68,11 +72,11 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
     for i in range(d):
         r[i] = emb[tok, i] + pos[t, i]
     if strict:
-        _truncate(r, k, oi, ov, wk, ci, cv)
+        _truncate(r, k, oi, ov, wk, ci, cv, fl, hints[L, 1])
     for l in range(L):
         xi = Xi[l, t]
         xv = Xv[l, t]
-        _read_one(r, ln1w[l], ln1b[l], k, scb, wk, ci, cv, xi, xv)
+        _read_one(r, ln1w[l], ln1b[l], k, scb, wk, ci, cv, fl, hints[l, 0], xi, xv)
         if strict:
             for j in range(k):
                 xv[j] *= cs
@@ -90,9 +94,9 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
             _mix(abuf, Xi[l], Xv[l], 0, t + 1, sc, k)
             if gm.shape[2] > 0:                               # per-head gain and bias on the mixture (gm [L, H, d])
                 _affine(abuf, gm[l, h], cm[l, h], scb)
-                _topk(scb, d, ka, oi, ov, wk, ci, cv)
+                _topk(scb, d, ka, oi, ov, wk, ci, cv, fl, hints[l, 6 + h])
             else:
-                _topk(abuf, d, ka, oi, ov, wk, ci, cv)
+                _topk(abuf, d, ka, oi, ov, wk, ci, cv, fl, hints[l, 6 + h])
             for i in range(ka):
                 ia[h * ka + i] = h * d + oi[i]
                 va[h * ka + i] = ov[i] if ov[i] > _F0 else _F0
@@ -102,15 +106,15 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
         for i in range(d):
             r[i] += delta[i]
         if strict:
-            _truncate(r, k, oi, ov, wk, ci, cv)
-        _read_one(r, ln2w[l], ln2b[l], k, scb, wk, ci, cv, i2, v2)
+            _truncate(r, k, oi, ov, wk, ci, cv, fl, hints[l, 3])
+        _read_one(r, ln2w[l], ln2b[l], k, scb, wk, ci, cv, fl, hints[l, 1], i2, v2)
         if strict:
             for j in range(k):
                 v2[j] *= cs
         for i in range(dff):
             u[i] = b1[l, i]
         _rows(W1[l], s1[l], i2, v2, k, u, vq)
-        _topk(u, dff, kh, ih, vh, wk, ci, cv)
+        _topk(u, dff, kh, ih, vh, wk, ci, cv, fl, hints[l, 2])
         for j in range(kh):
             if vh[j] < _F0:
                 vh[j] = _F0
@@ -120,20 +124,21 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
         for i in range(d):
             r[i] += delta[i]
         if strict:
-            _truncate(r, k, oi, ov, wk, ci, cv)
-    _read_one(r, lnfw, lnfb, k, scb, wk, ci, cv, fi, fv)
+            _truncate(r, k, oi, ov, wk, ci, cv, fl, hints[l, 4])
+    _read_one(r, lnfw, lnfb, k, scb, wk, ci, cv, fl, hints[L, 0], fi, fv)
     if strict:
         for j in range(k):
             fv[j] *= cs
 
 
-@njit(cache=True)
+@njit
 def _alloc(L, H, T, d, da, dff, k, ka, kh):
     dh = da // H
     n = max(d, dff)
     return (np.zeros((L, H, dh, T), dtype=np.float32), np.zeros((L, T, k), dtype=np.int32), np.zeros((L, T, k), dtype=np.float32),
             np.zeros(d, dtype=np.float32), np.zeros(d, dtype=np.float32), np.zeros(d, dtype=np.float32),
             np.zeros(n, dtype=np.float32), np.zeros(n, dtype=np.int32), np.zeros(n, dtype=np.float32),
+            np.zeros(n, dtype=np.uint8), np.full((L + 1, H + 6, 1), np.nan, dtype=np.float32),
             np.zeros(2 * da, dtype=np.float32), np.zeros(T, dtype=np.float32), np.zeros(d, dtype=np.float32),
             np.zeros(dff, dtype=np.float32), np.zeros(H * ka, dtype=np.int32), np.zeros(H * ka, dtype=np.float32),
             np.zeros(max(k, ka), dtype=np.int32), np.zeros(max(k, ka), dtype=np.float32),
@@ -141,23 +146,23 @@ def _alloc(L, H, T, d, da, dff, k, ka, kh):
             np.zeros(max(H * ka, kh, k), dtype=np.float32))
 
 
-@njit(cache=True)
+@njit
 def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
                  W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off):
     """final sparse read of every position of toks: (FI [n, k] int32, FV [n, k]) (for tests and for scoring)."""
     L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
-    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
         L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
     n = len(toks)
     FI = np.zeros((n, k), dtype=np.int32); FV = np.zeros((n, k), dtype=np.float32)
     for t in range(n):
         step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
-                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, FI[t], FV[t])
     return FI, FV
 
 
-@njit(cache=True)
+@njit
 def _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq):
     """zc[c] = sum_j fv[j] * ET[fi[j], cand[c]] for the m candidates (m*k scalar reads), and the escape logit
     sum_j fv[j] * esc_w[fi[j]] as return value; vq[:k] is left holding the values with the row scales folded in."""
@@ -180,7 +185,7 @@ def _head_scores(ET, sE, esc_w, fi, fv, k, cand, m, zc, vq):
     return e
 
 
-@njit(cache=True)
+@njit
 def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so,
                     ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb, ET, sE, bout, esc_w, esc_b, a_, off,
                     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls):
@@ -195,7 +200,7 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
     P = len(prompt)
     toks = np.zeros(P + n_new, dtype=np.int64)
     toks[:P] = prompt
-    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
         L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
     fi = np.zeros(k, dtype=np.int32); fv = np.zeros(k, dtype=np.float32)
     stamp = np.full(V, -1, dtype=np.int64)
@@ -206,7 +211,7 @@ def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos,
     tails = 0
     for t in range(P + n_new - 1):
         step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, gm, cm, Wo, so, ln2w, ln2b, W1, s1, b1,
-                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, fl, hints, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
                     ih, vh, vq, fi, fv)
         if t < P - 1 or tail_mode == 3:
             continue

@@ -39,19 +39,32 @@ def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_t
     return _randomise(model, seed).eval(), IDX, rng
 
 
-@pytest.mark.parametrize("D,k", [(64, 4), (96, 5), (128, 16), (512, 32), (1024, 16), (1024, 64), (4096, 60), (2048, 112), (37, 3)])
+@pytest.mark.parametrize("D,k", [(64, 4), (96, 5), (128, 16), (512, 32), (1024, 16), (1024, 64), (4096, 60), (2048, 112),
+                                 (4096, 240), (1024, 128), (512, 128), (37, 3), (72, 9)])
 def test_topk_is_exact_with_lowest_index_ties(D, k):
+    """exact whatever the threshold hint is: carried over from the previous call, missing, far too high or too low"""
     rng = np.random.default_rng(D + k)
-    for trial in range(60):
-        x = rng.standard_normal(D).astype(np.float32)
+    hint = np.full(1, np.nan, np.float32)
+    wk = np.empty(D, np.float32); ci = np.empty(D, np.int32); cv = np.empty(D, np.float32); fl = np.empty(D, np.uint8)
+    n_fast = 0
+    for trial in range(120):
+        x = (rng.standard_normal(D) * (1.0 + trial % 5)).astype(np.float32)
         if trial % 3 == 0:
             x = (np.round(x * 2) / 2).astype(np.float32)                 # many ties
         if trial % 7 == 0:
             x[:] = 0; x[rng.integers(0, D, 3)] = 1                       # almost everything tied
+        if trial % 11 == 0:
+            x = np.maximum(x, 0) * (rng.random(D) < 0.3)                 # a non-negative mixture, mostly zeros
+            x = x.astype(np.float32)
+        if trial % 13 == 0:
+            hint[0] = [np.nan, 1e30, -1e30, 0.0, np.inf][(trial // 13) % 5]
         oi = np.empty(k, np.int32); ov = np.empty(k, np.float32)
-        S._topk(x, D, k, oi, ov, np.empty(D, np.float32), np.empty(D, np.int32), np.empty(D, np.float32))
+        S._topk(x, D, k, oi, ov, wk, ci, cv, fl, hint)
+        n_fast += hint[0] == hint[0]                                     # a hint is left only by the fast path
         ref = np.sort(np.lexsort((np.arange(D), -x))[:k])                # by value descending, then lowest index
-        assert (oi == ref).all() and (ov == x[ref]).all()
+        assert (oi == ref).all() and (ov == x[ref]).all(), trial
+    if D % 8 == 0 and D >= 64 and 8 * k <= D:
+        assert n_fast >= 60                                              # the fast path is the usual one
 
 
 def test_default_configurations_cost_what_a_dense_d128_block_costs():
