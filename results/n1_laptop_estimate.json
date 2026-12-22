@@ -1,0 +1,181 @@
+{
+ "LABEL": "ESTIMATE - modelled from the hardware constants of M0, nothing here was measured on the laptop",
+ "constants_M0": {
+  "P_gpu_flop_s_fp32": 1780000000000.0,
+  "B_gpu_bytes_s": 179000000000.0,
+  "tau_gpu_s_readback": 8.3e-05
+ },
+ "r_fast_tokens_per_s": 6946.801523107332,
+ "r_fast_source": "median over the d=128 models of n1_decode_timing_session1.json (median of rounds; cloud CPU, 1 thread, exact greedy)",
+ "dense_models_alone_on_the_gpu_one_token_per_pass": {
+  "1M": {
+   "madds_per_token": 3609664,
+   "flop_bound_tok_s": 246560.3446747398,
+   "bandwidth_bound_tok_s": 12397.27575752203,
+   "call_bound_tok_s": 12048.192771084337,
+   "tokens_per_s": 6110.120899835798
+  },
+  "3M": {
+   "madds_per_token": 8005760,
+   "flop_bound_tok_s": 111169.95763050603,
+   "bandwidth_bound_tok_s": 5589.725397713646,
+   "call_bound_tok_s": 12048.192771084337,
+   "tokens_per_s": 3818.2561277678087
+  },
+  "8M": {
+   "madds_per_token": 19157248,
+   "flop_bound_tok_s": 46457.61228335093,
+   "bandwidth_bound_tok_s": 2335.9305052583754,
+   "call_bound_tok_s": 12048.192771084337,
+   "tokens_per_s": 1956.5836920694921
+  },
+  "28M": {
+   "madds_per_token": 50897408,
+   "flop_bound_tok_s": 17486.15568006921,
+   "bandwidth_bound_tok_s": 879.219625486626,
+   "call_bound_tok_s": 12048.192771084337,
+   "tokens_per_s": 819.42210946974
+  },
+  "33M": {
+   "madds_per_token": 66908928,
+   "flop_bound_tok_s": 13301.662821439913,
+   "bandwidth_bound_tok_s": 668.8195632128495,
+   "call_bound_tok_s": 12048.192771084337,
+   "tokens_per_s": 633.6446654949456
+  }
+ },
+ "two_lane": {
+  "28M": {
+   "heavy_trunk_madds_per_position": 25165824,
+   "by_K": {
+    "1": {
+     "t_heavy_pass_us": 645.364782122905,
+     "heavy_lane_capacity_tok_s": 1549.511265102714,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 1549.511265102714,
+     "P_limited_by": "heavy lane (GPU)",
+     "S_tokens_per_s": 1266.9198374410637,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.04381430088044073
+    },
+    "2": {
+     "t_heavy_pass_us": 645.364782122905,
+     "heavy_lane_capacity_tok_s": 3099.022530205428,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 3099.022530205428,
+     "P_limited_by": "heavy lane (GPU)",
+     "S_tokens_per_s": 2143.0093060285812,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.08762860176088146
+    },
+    "4": {
+     "t_heavy_pass_us": 645.364782122905,
+     "heavy_lane_capacity_tok_s": 6198.045060410856,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6198.045060410856,
+     "P_limited_by": "heavy lane (GPU)",
+     "S_tokens_per_s": 3275.548983579389,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.1752572035217629
+    },
+    "8": {
+     "t_heavy_pass_us": 645.364782122905,
+     "heavy_lane_capacity_tok_s": 12396.090120821713,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 4451.928869638656,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.19642919606005735
+    },
+    "16": {
+     "t_heavy_pass_us": 645.364782122905,
+     "heavy_lane_capacity_tok_s": 24792.180241643426,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 5426.335247310116,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.19642919606005735
+    },
+    "32": {
+     "t_heavy_pass_us": 987.8386157303372,
+     "heavy_lane_capacity_tok_s": 32393.955338890544,
+     "heavy_pass_limited_by": "arithmetic",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 5720.133424912649,
+     "gpu_flop_per_token": 50331648,
+     "gpu_utilisation_P": 0.19642919606005735
+    }
+   },
+   "heavy_model_alone_tokens_per_s": 819.42210946974
+  },
+  "8M": {
+   "heavy_trunk_madds_per_position": 6291456,
+   "by_K": {
+    "1": {
+     "t_heavy_pass_us": 223.59119553072625,
+     "heavy_lane_capacity_tok_s": 4472.448021159127,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 4472.448021159127,
+     "P_limited_by": "heavy lane (GPU)",
+     "S_tokens_per_s": 2720.7750040812684,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.03161596622180867
+    },
+    "2": {
+     "t_heavy_pass_us": 223.59119553072625,
+     "heavy_lane_capacity_tok_s": 8944.896042318254,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 3910.118298878481,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.04910729901501434
+    },
+    "4": {
+     "t_heavy_pass_us": 223.59119553072625,
+     "heavy_lane_capacity_tok_s": 17889.79208463651,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 5003.779377493937,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.04910729901501434
+    },
+    "8": {
+     "t_heavy_pass_us": 223.59119553072625,
+     "heavy_lane_capacity_tok_s": 35779.58416927302,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 5817.334318722374,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.04910729901501434
+    },
+    "16": {
+     "t_heavy_pass_us": 223.59119553072625,
+     "heavy_lane_capacity_tok_s": 71559.16833854603,
+     "heavy_pass_limited_by": "weight bandwidth",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 6332.096023812326,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.04910729901501434
+    },
+    "32": {
+     "t_heavy_pass_us": 309.2096539325843,
+     "heavy_lane_capacity_tok_s": 103489.6536800136,
+     "heavy_pass_limited_by": "arithmetic",
+     "P_tokens_per_s": 6946.801523107332,
+     "P_limited_by": "fast lane (CPU)",
+     "S_tokens_per_s": 6509.8257861309185,
+     "gpu_flop_per_token": 12582912,
+     "gpu_utilisation_P": 0.04910729901501434
+    }
+   },
+   "heavy_model_alone_tokens_per_s": 1956.5836920694921
+  }
+ }
+}
