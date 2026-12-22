@@ -2,7 +2,7 @@
 
 Branch `main-io9rgj-q2`. Cloud child container (4 vCPU, ~15 GB, no GPU), 2026-12-22 from 02:19 UTC.
 **Every timing in this file is "cloud CPU child container, not target hardware".** One seed per model unless said.
-Nothing was tuned on the evaluation stories. STATUS: IN PROGRESS at 07:30 UTC — runs still in the queue are marked
+Nothing was tuned on the evaluation stories. STATUS: IN PROGRESS at 08:10 UTC — runs still in the queue are marked
 "pending"; the answer below is provisional until they are in.
 
 Setup check: `bash experiments/setup_tinystories.sh` printed **"TinyStories data identical to the reference"**;
@@ -25,13 +25,18 @@ Setup check: `bash experiments/setup_tinystories.sh` printed **"TinyStories data
    token outside the list costs 12-14 bits with a count tail. At equal arithmetic the 8k vocabulary wins clearly: one
    layer at 8k gives 0.790 at 48.5k multiply-adds per byte, and even d=64 with one layer gives 0.820 at 12.6k, against
    0.832-0.966 at 37-53k for the phrase vocabularies.
-4. **With a tail that is not a count model the gap mostly closes.** A class-factored neural tail (C*d + S*d instead of
-   V*d; an extension I added) gives 0.725 at 8k and 0.760 at phrase-32k on the stories that are not copies: the gap
-   shrinks from 0.10 to 0.035 at 2.07x the bytes per token. The equal-arithmetic comparison of the two families with
-   that tail is pending.
-5. Speed: tokens/s is nearly independent of the vocabulary in the reference engine (the core dominates), so bytes/s
-   follows bytes per token: first sessions 38-47k bytes/s at 8k, 70-95k at phrase-32k, ~120k at phrase-128k; in the
-   faster core of w8 the bigger tables cost 15-25% per token. A lower-noise session with all models is pending.
+4. **With a tail that is not a count model the gap mostly closes, and the two families end up about even on the
+   stories that are not copies.** A class-factored neural tail (C*d + S*d instead of V*d; an extension I added) gives,
+   at about equal arithmetic and about equal measured speed: 8k with ONE layer 0.742 (49.6k multiply-adds per byte,
+   88-93k bytes/s), phrase-16k with two layers 0.734 (54k, 76-78k bytes/s), phrase-32k with two layers 0.760 (48.5k,
+   82-85k bytes/s); 8k with two layers 0.725 (96k, 45-49k bytes/s). So on text the index has not seen, the large
+   vocabulary buys nothing measurable (16k: 0.007 better and ~15% slower than the 8k one-layer model; 32k: 0.018
+   worse), while on the copied stories it retrieves far better (0.26-0.35 against 0.66-0.67 bits/byte).
+5. Speed (session `s2` and its repeat, 100 prompts, 5 interleaved rounds, 1 thread, engine tokens = PyTorch exact
+   greedy for all 15 models): tokens/s is 13.5k at 8k and 10-11k at the phrase vocabularies in the reference engine
+   (+25% time per token: bigger tables, and the tail is consulted at 39-48% of the tokens instead of 4%), so bytes/s
+   is 50k (8k) against 80-87k (16k), 84-92k (32k), 109-114k (128k): 1.6-2.3x, less than the 1.8-2.55x in bytes per
+   token. Halving the core at 8k gives 95-98k bytes/s.
 
 ## The evaluation stories contain verbatim copies of training stories (found here; affects EXP-06 as well)
 
