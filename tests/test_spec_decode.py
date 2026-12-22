@@ -295,7 +295,7 @@ def test_tail_equals_the_fast_engine_tail():
     hfpub = np.zeros((sd.MAXS, d), dtype=np.float32); candpub = np.zeros((sd.MAXS, m), dtype=np.int64)
     zsh = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); w64 = np.zeros(V)
     zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); w64b = np.zeros(V)
-    n_win = n_band = 0
+    n_win = n_band = n_early = 0
     for trial in range(300):
         h = (rng.standard_normal(d) * [0.5, 3.0, 10.0][trial % 3]).astype(np.float32)
         cand = rng.choice(V, m, replace=False).astype(np.int64)
@@ -307,8 +307,9 @@ def test_tail_equals_the_fast_engine_tail():
                                     rng.uniform(-0.05, 0.05) if kind == 2 else -abs(rng.standard_normal())))
         s = trial % sd.MAXS
         hfpub[s] = h; candpub[s] = cand
-        for par in (0, 1):
+        for par, early in ((0, 0), (1, 0), (0, 1), (1, 1)):
             cfg[sd.G_PARTAIL] = par                               # with par = 1 this thread claims every chunk
+            cfg[sd.G_EARLY] = early                               # early "the tail loses" from a prefix of the sum
             for (Qt, sw, cw) in (SCR, tf.NO_SCREEN):
                 st1 = np.zeros(3, dtype=np.int64); st2 = np.zeros(3, dtype=np.int64); ms = np.zeros(sd.M_WORDS, dtype=np.int64)
                 cwmax = np.float32(cw.max())
@@ -320,11 +321,16 @@ def test_tail_equals_the_fast_engine_tail():
                     zs[cand] = np.float32(-1e30)
                     tb = tf._argmax(zs)
                     ref = (tf._tail_wins(zs, e, bv, zs[tb], w64b, st2, False), tb)
-                assert bool(got[0]) == bool(ref[0]) and got[1] == ref[1], (trial, par)
-                assert list(st1) == list(st2)
-                if Qt.shape[1] == V and par == 0:
+                assert bool(got[0]) == bool(ref[0]) and got[1] == ref[1], (trial, par, early)
+                if ms[sd.M_EARLY] == 0:
+                    assert list(st1) == list(st2)                 # same path through the reference's tests
+                else:
+                    assert not got[0] and early == 1
+                    n_early += 1
+                if Qt.shape[1] == V and par == 0 and early == 0:
                     n_win += int(got[0]); n_band += int(st1[1])
     assert 30 < n_win < 270 and n_band > 10                       # both outcomes and the float32 fallback exercised
+    assert n_early > 20                                           # ... and the early exit
 
 
 def test_handoff_benchmark_runs():

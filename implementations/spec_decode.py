@@ -82,7 +82,7 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
 CFG_WORDS = 16
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
@@ -91,7 +91,7 @@ PF_NSTART, PF_NDONE, PF_NABORT, PF_HOFF, PF_NHOFF, PF_NCYC, PF_NNOWORK, PF_NLATE
 PF_NCHUNK, PF_NSYNC, PF_QPART = 16, 17, 18
 PF_WORDS = 32
 # ---- main-thread statistics (int64 [64]) -------------------------------------------------------------------------
-M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN = 0, 2, 3, 4, 5, 11, 12
+M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN, M_EARLY = 0, 2, 3, 4, 5, 11, 12, 14
 M_TSC_TOTAL, M_TSC_TAIL, M_TSC_WCHILD, M_TSC_COMMIT, M_TSC_OWN, M_TSC_JOB = 6, 7, 8, 9, 10, 13
 M_ACC_SLOT = 16                                      # + slot: accepted results of that slot
 M_HIST = 32                                          # + k: cycles that committed k + 1 positions
@@ -401,10 +401,28 @@ def _tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, z
     tb, zmax = _argmax_screened(emb, h, ep, LB, tstats)
     if not e > bv:
         return False, tb
-    _exp_shift64(zsh, np.float64(zmax), w64)
-    gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
     epmax = np.float64(cwmax) * np.float64(hn)
     band = 1e-3 * max(1.0, zsh.shape[0] / 8192.0) + 1e-6 * (abs(np.float64(e)) + abs(np.float64(bv)) + 2.0 * abs(np.float64(zmax)) + 10.0)
+    if cfg[G_EARLY] != 0:
+        # Early "the tail loses" (most evaluations end this way). With S' = the sum of exp(zs_w - zmax) over a
+        # prefix of the vocabulary, S' <= S_mid up to rounding (all terms >= 0; each term is within 2e-10 of its
+        # value in the full pass, a sum of <= 2^16 doubles within 1e-11), so the reference's
+        # g_mid = e - bv - log S_mid <= e - bv - log S' + 1e-9. If e - bv - log S' + epmax < -band - 1e-6 the
+        # reference finds g_mid + epmax < -band and returns "loses" as well; nothing else is decided here.
+        V = zsh.shape[0]
+        sp = 0.0
+        k = 0
+        while k < NCH // 2:
+            lo = (k * V) // NCH
+            hi = ((k + 1) * V) // NCH
+            _exp_shift64(zsh[lo:hi], np.float64(zmax), w64[lo:hi])
+            sp += _sum64(w64[lo:hi])
+            k += 1
+            if sp > 0.0 and np.float64(e) - np.float64(bv) - np.log(sp) + epmax < -band - 1e-6:
+                mstat[M_EARLY] += 1
+                return False, tb
+    _exp_shift64(zsh, np.float64(zmax), w64)
+    gm = np.float64(e) - np.float64(bv) - np.log(_sum64(w64))
     if gm - epmax > band:
         return True, tb
     if gm + epmax < -band:
@@ -996,6 +1014,8 @@ class SpecDecoder:
     wait_limit_us                  : the main thread gives a late child up after this long (0 = wait)
     like                           : another SpecDecoder of the same model and index whose read-only arrays
                                      (weights, index directory, screen) are shared instead of built again
+    early_tail                     : stop the tail's log-sum-exp as soon as a prefix of it proves that the tail loses
+                                     (same decision as the fast engine; see _tail)
     prefetch                       : ask early for the rows another core committed (software prefetch)
     demote                         : CLDEMOTE published rows (only where the CPU has the instruction)
     strict                         : always wait for the thread that holds the right guess, even if it has not
@@ -1005,7 +1025,7 @@ class SpecDecoder:
 
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
-                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None):
+                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
@@ -1045,6 +1065,7 @@ class SpecDecoder:
         self.cfg[G_STRICT] = int(bool(strict))
         self.cfg[G_PARTAIL] = int(bool(par_tail)) if self.n > 1 else 0
         self.cfg[G_PREFETCH] = int(bool(prefetch))
+        self.cfg[G_EARLY] = int(bool(early_tail))
         self.cfg[G_DEMOTE] = int(bool(demote)) if HAVE_CLDEMOTE else 0
         self.ctl = _aligned(CTL_WORDS, np.int64)
         f = np.float32
@@ -1139,7 +1160,7 @@ class SpecDecoder:
              "accepted_by_slot": [int(v) for v in ms[M_ACC_SLOT + 1:M_ACC_SLOT + self.n]],
              "cycles_by_positions_committed": [int(v) for v in ms[M_HIST:M_HIST + self.n]],
              "tails": int(ms[M_TAILS]), "tail_products": int(ms[M_JOBS]), "tail_chunks_computed_by_main": int(ms[M_CHUNKS_MAIN]),
-             "tails_needing_float32_product": int(self.TB[2][1]),
+             "tails_needing_float32_product": int(self.TB[2][1]), "tails_decided_early_as_lost": int(ms[M_EARLY]),
              "giveups_child_not_started": int(ms[M_GIVEUP_NS]), "giveups_timeout": int(ms[M_GIVEUP_TO]),
              "main_us_total": float(ms[M_TSC_TOTAL] * us), "main_us_own_work": float(ms[M_TSC_OWN] * us),
              "main_us_tails": float(ms[M_TSC_TAIL] * us), "main_us_tail_products": float(ms[M_TSC_JOB] * us),
