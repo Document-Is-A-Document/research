@@ -424,15 +424,15 @@
    "train_seconds": 1387.8578042984009,
    "threads": 2,
    "gradient_passes": 0.6665557333333333,
-   "bits_per_byte_not_copies": null,
-   "bits_per_byte_copies": null,
+   "bits_per_byte_not_copies": 0.7724181288168989,
+   "bits_per_byte_copies": 0.5393924139653936,
    "layers": 2,
-   "matched_bytes_per_greedy_step": null,
-   "text_correct_steps": null,
-   "matched_bytes_per_step_not_copies": null,
-   "matched_bytes_per_step_copies": null,
-   "token_top1_not_copies": null,
-   "token_top1_copies": null
+   "matched_bytes_per_greedy_step": 2.36608194991421,
+   "text_correct_steps": 0.5442736104929926,
+   "matched_bytes_per_step_not_copies": 2.262091015746526,
+   "matched_bytes_per_step_copies": 2.6727160193638233,
+   "token_top1_not_copies": 0.5131808282950197,
+   "token_top1_copies": 0.6055615729790668
   },
   "ct_w8k_o6": {
    "tok": "w8k",

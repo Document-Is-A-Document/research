@@ -1,0 +1,81 @@
+{
+ "name": "cls_p16k",
+ "args": {
+  "tok": "p16k",
+  "tail": "class",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "order": 4,
+  "T": 128,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "threads": 2,
+  "prior": 1,
+  "eval_only": 0,
+  "tailK": 129,
+  "save_every": 250,
+  "die_at": -1,
+  "C": 0,
+  "grad": "grad",
+  "machine": "cloud CPU child container (4 vCPU), 2 threads, a second 2-thread training job alongside; not target hardware"
+ },
+ "vocab": 16384,
+ "tokenizer_kind": "phrase",
+ "bytes_per_content_token_eval": 7.609492178586821,
+ "core_params": 395776,
+ "total_trainable_params": 2525958,
+ "embedding_params": 2113536,
+ "shortlist_index_bytes": 2229381976,
+ "tail_table_bytes": 0,
+ "tail_note": "class-factored softmax mixed with the head (C x d + S x d per opened class)",
+ "index_tokens": 112011905,
+ "index_utf8_bytes": 824826960,
+ "gradient_train_tokens_available": 33608756,
+ "gradient_utf8_bytes_available": 247822567,
+ "steps": 4882,
+ "threads": 2,
+ "gradient_passes_over_the_gradient_text": 1.1899679952450486,
+ "madds_per_token_core": 393216,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax_not_used_by_count_tail": 2097152,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 8.008299904713322,
+   "seconds": 5.840660572052002,
+   "train_bits_per_byte_this_batch": 1.065241983882888,
+   "eval_first_part_bits": 7.798169212819971,
+   "eval_first_part_bits_per_byte": 0.9959204972064377
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 7.29992630392521,
+   "seconds": 205.3819921016693
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.803136136613294,
+   "seconds": 374.86048102378845
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 6.426236579060043,
+   "seconds": 547.2551701068878
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 6.239714355233699,
+   "seconds": 723.3107266426086,
+   "eval_first_part_bits": 5.9487956543374825,
+   "eval_first_part_bits_per_byte": 0.7597331327598692
+  }
+ ]
+}
