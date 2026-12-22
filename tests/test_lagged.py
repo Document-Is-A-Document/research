@@ -271,3 +271,71 @@ def test_pipeline_is_causal_and_the_heavy_state_is_as_stale_as_scheduled(idx, fa
         assert same[:earliest_changed].all()
         lag = (1 if fam == "S" else K + 1)
         assert earliest_changed >= c + lag                     # the first prediction that can see token c+1 through the heavy lane
+
+
+# ---- compiled decoding path ----------------------------------------------------------------------------------------
+from lagged_infer import FastLane, reference_greedy  # noqa: E402
+import tiny_infer as ti  # noqa: E402
+
+
+def _fast_lively(IDX, dg, seed):
+    """random fast lane whose greedy text is not a short loop: large output embeddings, weak count prior, a boosted
+    separator (stories end) and a positive escape bias (the tail is evaluated and sometimes wins)."""
+    f = _fast(IDX, dg, seed=seed)
+    g = torch.Generator().manual_seed(seed + 100)
+    with torch.no_grad():
+        f.lm.emb.weight.copy_(torch.randn(f.lm.emb.weight.shape, generator=g))
+        c = torch.randn(f.d, generator=g) * 0.5
+        f.lm.nf.bias.copy_(c)
+        f.lm.emb.weight[SEP] += 6.0 * c / (c.norm() ** 2)
+        f.a.fill_(0.3)
+        f.esc.bias.fill_(5.0)
+    return f
+
+
+@pytest.mark.parametrize("fam,K", [("none", 1), ("S", 1), ("S", 3), ("S", 8), ("P", 1), ("P", 3), ("P", 8)])
+@pytest.mark.parametrize("screen", [False, True])
+def test_compiled_two_lane_decoder_reproduces_pytorch_greedy(idx, fam, K, screen):
+    rng = np.random.default_rng(7)
+    trunk = NeoTrunk(_tiny_teacher())
+    cmap = np.arange(V)
+    f = _fast_lively(idx, 0 if fam == "none" else 32, 1)
+    fl = FastLane(f, idx, screen=screen)
+    pos_before = fl.FW[2].copy()
+    n_sep = n_tail = passes = differs = tail_wins = 0
+    for i in range(6):
+        prompt = _stream(rng, 3, 4, 12)[:5 + i]
+        n_new = 48 - len(prompt)
+        ref = reference_greedy(f, prompt, n_new, K, fam, trunk, cmap)
+        out = fl.generate_two_lane(prompt, n_new, K, fam, trunk, cmap)
+        assert np.array_equal(out["tokens"], ref), (fam, K, i)
+        rep, tails, _ = fl.replay(prompt, n_new, out["injection"])            # one compiled call, recorded heavy states
+        assert np.array_equal(rep, ref) and tails == out["tail_evaluations"]
+        always = fl.generate_two_lane(prompt, n_new, K, fam, trunk, cmap, tail_mode=1)   # tail at every token: same tokens
+        assert np.array_equal(always["tokens"], ref) and always["tail_evaluations"] == n_new
+        head_only = fl.generate_two_lane(prompt, n_new, K, fam, trunk, cmap, tail_mode=2)
+        tail_wins += int(not np.array_equal(head_only["tokens"], ref))
+        n_sep += int((ref[len(prompt):] == SEP).sum()); n_tail += out["tail_evaluations"]; passes += out["heavy_passes"]
+        if fam == "none":
+            assert out["heavy_passes"] == 0 and not out["injection"].any()
+        else:
+            assert out["heavy_tokens"] <= len(ref) and out["heavy_passes"] <= len(ref) // K + int((ref == SEP).sum()) + 1
+            no_state = fl.generate_two_lane(prompt, n_new, K, "none", trunk, cmap)["tokens"]
+            differs += int(not np.array_equal(no_state, ref))
+    assert np.array_equal(fl.FW[2], pos_before)                                # the engine's position table is restored
+    assert n_sep > 0 and n_tail > 0 and tail_wins > 0                          # story boundaries, the tail test and tail wins occur
+    if fam != "none":
+        assert passes > 0 and differs > 0                                      # the heavy lane ran and changed the text
+
+
+def test_fast_lane_alone_is_the_existing_engine(idx):
+    rng = np.random.default_rng(8)
+    f = _fast_lively(idx, 0, 2)
+    fl = FastLane(f, idx, screen=False)
+    W, heads, esc_w, esc_b, a_, off = ti.load_escape(f.state_dict())
+    for i in range(4):
+        prompt = _stream(rng, 3, 4, 12)[:6]
+        ref, tails = ti.generate_escape(prompt, 42, f.m, 0, *W, heads, esc_w, esc_b, a_, off, *idx)
+        out = fl.generate_two_lane(prompt, 42)
+        assert np.array_equal(out["tokens"], ref) and out["tail_evaluations"] == tails
+        assert np.array_equal(fl.replay(prompt, 42)[0], ref)
