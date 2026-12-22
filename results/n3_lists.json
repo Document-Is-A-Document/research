@@ -893,5 +893,110 @@
   "peak_rss_gb": 1.35,
   "bytes": 73685172,
   "build_seconds": 2.3155696392059326
+ },
+ "cs2@0.4": {
+  "kind": "pat",
+  "pat": "c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.4,
+  "index_tokens": 53882313,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "c-1,t0",
+    "positions": 53882311,
+    "keys": 890691,
+    "rows": 7533772,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-2,c-1,t0",
+    "positions": 53882310,
+    "keys": 7812427,
+    "rows": 22794445,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-3,c-2,c-1,t0",
+    "positions": 53882309,
+    "keys": 22042919,
+    "rows": 37125948,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 4.01,
+  "bytes": 1349083332,
+  "build_seconds": 53.49833035469055
+ },
+ "cs2@0.2": {
+  "kind": "pat",
+  "pat": "c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.2,
+  "index_tokens": 26941156,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "c-1,t0",
+    "positions": 26941154,
+    "keys": 736283,
+    "rows": 5120004,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-2,c-1,t0",
+    "positions": 26941153,
+    "keys": 5146714,
+    "rows": 13410473,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-3,c-2,c-1,t0",
+    "positions": 26941152,
+    "keys": 12852723,
+    "rows": 20050887,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 2.71,
+  "bytes": 771627312,
+  "build_seconds": 29.575978755950928
+ },
+ "cs2@0.1": {
+  "kind": "pat",
+  "pat": "c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "c-1,t0",
+    "positions": 13470576,
+    "keys": 584612,
+    "rows": 3373808,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-2,c-1,t0",
+    "positions": 13470575,
+    "keys": 3303876,
+    "rows": 7700959,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c-3,c-2,c-1,t0",
+    "positions": 13470574,
+    "keys": 7341430,
+    "rows": 10669584,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 1.93,
+  "bytes": 434887052,
+  "build_seconds": 14.550939798355103
  }
 }

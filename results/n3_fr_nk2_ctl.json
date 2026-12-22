@@ -50,6 +50,13 @@
    "train_bits": 6.047179673132905,
    "seconds": 1.61712646484375,
    "valid_bits": 5.846833409002713
+  },
+  {
+   "step": 365,
+   "tokens": 2998272,
+   "train_bits": 5.4631275523841225,
+   "seconds": 255.3623583316803,
+   "valid_bits": 5.357023642132738
   }
  ],
  "sources": [
@@ -125,5 +132,167 @@
  "keyed_rows_R": 64,
  "keyed_levels": 6,
  "new_scalar_params_trained": 19,
- "step0_train_bits": 6.047179673132905
+ "step0_train_bits": 6.047179673132905,
+ "train_seconds": 263.0090823173523,
+ "machine": "cloud CPU child container, not target hardware",
+ "prior_scale_a": 0.7355309128761292,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.1816744804382324,
+  0.8044066429138184,
+  0.7333329916000366,
+  0.7537992000579834
+ ],
+ "offset_not_literal_candidate": -4.02510929107666,
+ "aux_logit_scale_g": 0.0,
+ "own_logit_scale_tau": 0.8007371425628662,
+ "keyed_feature_weights_per_level_found_logshare_log1pcount": [
+  [
+   0.4998629689216614,
+   0.07670608162879944,
+   0.06298255920410156
+  ],
+  [
+   -0.004673893563449383,
+   -0.04063001647591591,
+   -0.06635443866252899
+  ],
+  [
+   0.00370134343393147,
+   -0.03498748317360878,
+   -0.06170113757252693
+  ],
+  [
+   1.1752727031707764,
+   0.17169608175754547,
+   -0.013558443635702133
+  ],
+  [
+   0.42278042435646057,
+   0.03502628207206726,
+   -0.0728626549243927
+  ],
+  [
+   1.20618736743927,
+   0.2214212864637375,
+   0.058782003819942474
+  ]
+ ],
+ "valid": {
+  "bits_per_token": 5.407438095404966,
+  "perplexity": 42.442510660697494,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7751159251251707,
+  "mean_p_escape": 0.22960260632695167,
+  "top1_acc_exact_greedy": 0.3560501536185708,
+  "top1_acc_head_only_greedy": 0.35603948566226673,
+  "frac_positions_greedy_needs_tail": 0.39089525489303595,
+  "true_token_in_keyed_slot": 0.034173020027309965,
+  "true_token_in_index_only_shortlist_04g": 0.7644266329085116,
+  "mean_keyed_slots_used": 15.998310906918526,
+  "bits_where_true_in_keyed_slot": 8.290763033858834,
+  "bits_where_true_in_shortlist": 3.480292138349636,
+  "bits_where_true_not_in_shortlist": 12.049800486719706,
+  "bits_where_true_in_04g_shortlist": 3.473197873009415,
+  "bits_where_true_not_in_04g_shortlist": 11.683974185615076,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.51231939684537,
+   "true_token_in_shortlist": 0.7680982003506098,
+   "top1_acc_exact_greedy": 0.3456724830427611,
+   "true_token_in_04g_shortlist": 0.7569363798421516
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 2.7889306557682976,
+   "true_token_in_shortlist": 0.9503231763619575,
+   "top1_acc_exact_greedy": 0.6151431209602954,
+   "true_token_in_04g_shortlist": 0.9514312096029548
+  },
+  "first_half": {
+   "tokens": 140608,
+   "bits_per_token": 5.3292117783659165,
+   "true_token_in_shortlist": 0.7794720072826582,
+   "top1_acc_exact_greedy": 0.3635070550751024,
+   "true_token_in_04g_shortlist": 0.7684982362312244
+  },
+  "second_half": {
+   "tokens": 140608,
+   "bits_per_token": 5.485664412444015,
+   "true_token_in_shortlist": 0.7707598429676832,
+   "top1_acc_exact_greedy": 0.3485932521620391,
+   "true_token_in_04g_shortlist": 0.7603550295857988
+  },
+  "bits_per_byte": 1.3292231474040115,
+  "expected_output_madds_exact_greedy": 418203.38279472006,
+  "expected_output_madds_sampling": 249075.78253188968,
+  "full_softmax_madds": 1048576
+ },
+ "test": {
+  "bits_per_token": 5.405347797670389,
+  "perplexity": 42.38106091440354,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.7755356609595859,
+  "mean_p_escape": 0.22642621193333418,
+  "top1_acc_exact_greedy": 0.3542827991240295,
+  "top1_acc_head_only_greedy": 0.35425480290662953,
+  "frac_positions_greedy_needs_tail": 0.3859060820226956,
+  "true_token_in_keyed_slot": 0.03352391499104121,
+  "true_token_in_index_only_shortlist_04g": 0.7649095411108899,
+  "mean_keyed_slots_used": 15.998631296038225,
+  "bits_where_true_in_keyed_slot": 8.242096767048142,
+  "bits_where_true_in_shortlist": 3.488047160103572,
+  "bits_where_true_not_in_shortlist": 12.0297186156376,
+  "bits_where_true_in_04g_shortlist": 3.4796404735690913,
+  "bits_where_true_not_in_04g_shortlist": 11.670986618372167,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.563144075892261,
+   "true_token_in_shortlist": 0.7642937350086044,
+   "top1_acc_exact_greedy": 0.33884706617143845,
+   "true_token_in_04g_shortlist": 0.7529318352458091
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 3.0845412637872567,
+   "true_token_in_shortlist": 0.9408775530147562,
+   "top1_acc_exact_greedy": 0.5813055799863188,
+   "true_token_in_04g_shortlist": 0.9410729991204925
+  },
+  "first_half": {
+   "tokens": 160736,
+   "bits_per_token": 5.220896581039618,
+   "true_token_in_shortlist": 0.7898666135775433,
+   "top1_acc_exact_greedy": 0.3693696496117858,
+   "true_token_in_04g_shortlist": 0.7789480887915589
+  },
+  "second_half": {
+   "tokens": 160736,
+   "bits_per_token": 5.589799014301162,
+   "true_token_in_shortlist": 0.7612047083416285,
+   "top1_acc_exact_greedy": 0.33919594863627317,
+   "true_token_in_04g_shortlist": 0.750870993430221
+  },
+  "bits_per_byte": 1.3496788106133828,
+  "expected_output_madds_exact_greedy": 412971.85586303007,
+  "expected_output_madds_sampling": 245745.09160420782,
+  "full_softmax_madds": 1048576
+ },
+ "gradient_text_last_400k": {
+  "bits_per_token": 5.227450301273443,
+  "perplexity": 37.46444829554556,
+  "tokens_scored": 399936,
+  "true_token_in_shortlist": 0.7842679828772604,
+  "mean_p_escape": 0.22934919941215537,
+  "top1_acc_exact_greedy": 0.3712143943030885,
+  "top1_acc_head_only_greedy": 0.3712168947031525,
+  "frac_positions_greedy_needs_tail": 0.38945731317010723,
+  "true_token_in_keyed_slot": 0.03127750440070411,
+  "true_token_in_index_only_shortlist_04g": 0.7757741238598176,
+  "mean_keyed_slots_used": 15.998262221955512,
+  "bits_where_true_in_keyed_slot": 8.283839327781651,
+  "bits_where_true_in_shortlist": 3.3865828700003147,
+  "bits_where_true_not_in_shortlist": 11.91970398862304,
+  "bits_where_true_in_04g_shortlist": 3.389131135553007,
+  "bits_where_true_not_in_04g_shortlist": 11.587645942876803
+ }
 }

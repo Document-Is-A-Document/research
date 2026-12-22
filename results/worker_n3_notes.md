@@ -162,9 +162,12 @@ Two cores without an index (frozen dense model's candidate logits as a feature) 
 
 ### 3. Index-size sweep (seed 0, 2e7 tokens, gradient data = last 20% at every size; the key model, code books and word classes never change)
 
-| index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap | control: all / outside overlap | neural − control: all / outside | coverage: baseline / neural / control |
+| index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap (Δ baseline, all) | control: all / outside overlap (Δ baseline, all) | neural − control: all / outside | coverage: baseline / neural / control |
 |---|---|---|---|---|---|
-| 107.8 M (0.8) | 5.4766 | 5.4931 / 5.6349 | 5.4027 / 5.5573 | +0.0904 / +0.0776 | 76.49% / 77.82% / 76.61% |
+| 13.5 M (0.1) | 5.9214 | pending (pending) | pending (pending) | pending | 70.62% / pending / pending |
+| 26.9 M (0.2) | 5.7774 | pending (pending) | pending (pending) | pending | 72.69% / pending / pending |
+| 53.9 M (0.4) | 5.6412 | 5.6595 / 5.7434 (+0.0183) | pending (pending) | pending | 74.46% / 75.99% / pending |
+| 107.8 M (0.8) | 5.4766 | 5.4931 / 5.6349 (+0.0165) | 5.4027 / 5.5573 (-0.0740) | +0.0904 / +0.0776 | 76.49% / 77.82% / 76.61% |
 
 Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files exist for them).
 
@@ -182,7 +185,7 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 | fr_nkd_c0 | same, features only (two cores) | 0 | 0 | 5.4287 | -0.0479 | 5.5690 | -0.0494 | 3.365 | 76.49% | 34.64% | 39.01% | 0.19 GB |
 | fr_ens | frozen two-level core + candidate logits of the dense model as a feature (two cores, no extra index) | 0 | 0 | 5.4508 | -0.0259 | 5.5890 | -0.0294 | 3.418 | 76.49% | 34.41% | 38.79% | 0.00 GB |
 | fr_nkd_ctl | frozen two-level core + dense-model keys + class-context control (two cores) | 16 | 0 | 5.3696 | -0.1070 | 5.5256 | -0.0928 | 3.076 | 77.82% | 35.56% | 37.95% | 2.50 GB |
-| fr_nk2_ctl | frozen two-level core + its own codes + class-context control (one core) | | | pending | | | | | | | | |
+| fr_nk2_ctl | frozen two-level core + its own codes + class-context control (one core) | 16 | 0 | 5.4053 | -0.0713 | 5.5631 | -0.0553 | 3.085 | 77.55% | 35.43% | 38.59% | 2.65 GB |
 | fr1_base | frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens | | | pending | | | | | | | | |
 | fr1_nk2 | same + neural keys from the core's own state | | | pending | | | | | | | | |
 | fr1_ctl | same + class-context control | | | pending | | | | | | | | |

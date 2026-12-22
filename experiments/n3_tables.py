@@ -57,19 +57,23 @@ if what == "sweep":
     # python experiments/n3_tables.py sweep NEURAL_PREFIX CONTROL_PREFIX   e.g. nk ctl_class  (runs <prefix>_i<frac>, <prefix>_s0 for 0.8)
     npre, cpre = sys.argv[2], sys.argv[3]
     w4 = {0.1: "exp04g_w4_idx_0p1.json", 0.2: "exp04g_w4_idx_0p2.json", 0.4: "exp04g_w4_idx_0p4.json", 0.8: "exp04g_esc64_prior.json"}
-    print("| index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap | control: all / outside overlap | neural − control: all / outside | coverage: baseline / neural / control |")
+    print("| index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap (Δ baseline, all) | control: all / outside overlap (Δ baseline, all) | neural − control: all / outside | coverage: baseline / neural / control |")
     print("|---|---|---|---|---|---|")
     for fr in (0.1, 0.2, 0.4, 0.8):
-        ld = lambda pre: json.load(open(os.path.join(ROOT, "results", f"n3_{pre}_{'s0' if fr == 0.8 else 'i' + str(fr)}.json")))
-        try:
-            n, c = ld(npre), ld(cpre)
-        except FileNotFoundError:
-            continue
+        def ld(pre):
+            f = os.path.join(ROOT, "results", f"n3_{pre}_{'s0' if fr == 0.8 else 'i' + str(fr)}.json")
+            r = json.load(open(f)) if os.path.exists(f) else None
+            return r if r and "test" in r else None
+        n, c = ld(npre), ld(cpre)
         b = json.load(open(os.path.join(ROOT, "results", w4[fr])))
-        tn, tc = n["test"], c["test"]
         o = lambda t: t["outside_overlap32"]["bits_per_token"]
-        print(f"| {n['index_tokens'] / 1e6:.1f} M ({fr}) | {b['test']['bits_per_token']:.4f} | {tn['bits_per_token']:.4f} / {o(tn):.4f} | {tc['bits_per_token']:.4f} / {o(tc):.4f} | "
-              f"{tn['bits_per_token'] - tc['bits_per_token']:+.4f} / {o(tn) - o(tc):+.4f} | {100 * b['test']['true_token_in_shortlist']:.2f}% / {100 * tn['true_token_in_shortlist']:.2f}% / {100 * tc['true_token_in_shortlist']:.2f}% |")
+        both = lambda r: "pending" if r is None else f"{r['test']['bits_per_token']:.4f} / {o(r['test']):.4f}"
+        cov = lambda r: "pending" if r is None else f"{100 * r['test']['true_token_in_shortlist']:.2f}%"
+        diff = "pending" if n is None or c is None else f"{n['test']['bits_per_token'] - c['test']['bits_per_token']:+.4f} / {o(n['test']) - o(c['test']):+.4f}"
+        dn = "pending" if n is None else f"{n['test']['bits_per_token'] - b['test']['bits_per_token']:+.4f}"
+        dc = "pending" if c is None else f"{c['test']['bits_per_token'] - b['test']['bits_per_token']:+.4f}"
+        print(f"| {b['index_tokens'] / 1e6:.1f} M ({fr}) | {b['test']['bits_per_token']:.4f} | {both(n)} ({dn}) | {both(c)} ({dc}) | {diff} | "
+              f"{100 * b['test']['true_token_in_shortlist']:.2f}% / {cov(n)} / {cov(c)} |")
 if what == "timing":
     # python experiments/n3_tables.py timing OUT [OUT2 ...]
     for out in sys.argv[2:]:

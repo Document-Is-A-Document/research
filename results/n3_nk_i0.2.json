@@ -1,0 +1,99 @@
+{
+ "name": "nk_i0.2",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "index_frac": 0.2,
+  "machine": "cloud CPU child container, not target hardware",
+  "src": "nkd",
+  "c": 16,
+  "R": 64,
+  "minc": 1,
+  "minshare": 0.0,
+  "feats": 1,
+  "aux": "",
+  "tau": 0,
+  "untie": 0,
+  "init": "",
+  "freeze_core": 0,
+  "mode": "train",
+  "eval_ckpt": "",
+  "cs": "0,4,8,16,24,32,64",
+  "limit": 0,
+  "off4": -3.0,
+  "splits": "valid,test,gtail"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "trainable_params": 1460880,
+ "shortlist_index_bytes": 491643936,
+ "keyed_lists_bytes": 102920632,
+ "index_tokens": 26941156,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 2441,
+ "threads": 2,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 7.539700151768634,
+   "seconds": 1.829270839691162,
+   "valid_bits": 7.259887083531208
+  }
+ ],
+ "sources": [
+  {
+   "kind": "nk",
+   "key": "kd",
+   "pq": "t64",
+   "levels": "J;c0;c1",
+   "lag": 0,
+   "index_frac": 0.2,
+   "index_tokens": 26941156,
+   "top": 64,
+   "min_count_stored": "1",
+   "levels_stats": [
+    {
+     "level": "J",
+     "positions": 26941155,
+     "keys": 537774,
+     "rows": 4633810,
+     "min_count_stored": 1
+    },
+    {
+     "level": "c0",
+     "positions": 26941155,
+     "keys": 4096,
+     "rows": 255054,
+     "min_count_stored": 1
+    },
+    {
+     "level": "c1",
+     "positions": 26941155,
+     "keys": 4096,
+     "rows": 257166,
+     "min_count_stored": 1
+    }
+   ],
+   "peak_rss_gb": 1.72,
+   "bytes": 102920632,
+   "build_seconds": 4.269987344741821
+  }
+ ],
+ "keyed_slots_c": 16,
+ "keyed_rows_R": 64,
+ "keyed_levels": 3,
+ "new_scalar_params_trained": 10,
+ "step0_train_bits": 7.539700151768634
+}
