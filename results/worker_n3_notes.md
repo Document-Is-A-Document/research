@@ -21,4 +21,66 @@ Every number below was produced by the runs listed; nothing is estimated. **Stat
 
 The audit's figures (6.4% of test, 8.7% / 4.0% by half, 3.9% of validation) are reproduced. 5.59% of test tokens are covered by spans found in the index part alone, 1.60% by spans in the gradient part alone. Every evaluation below is reported on all scored test tokens and on the 93.6% outside the 32-token spans.
 
+## The design as built
+
+**Keyed successor lists** (`implementations/keyed_index.py`). A source is a set of levels; each level is a sorted table `key -> successors by count` (key < 2^50, successor, log share, log(1+count)), counted in one pass over the index split: position i files token i+1 under the key of position i. The head (`implementations/escape_keyed_lm.py`, `KeyedHead`) takes the first m−c candidates of the literal index (the 04g order), then up to c tokens from the keyed lists (level 0 first, by count) that are not among those, then literal candidates again until it has m distinct tokens. Every candidate, literal or keyed, gets three features per keyed level (found among the first R = 64 rows of the level's list; its log share there; its log(1+count) there) with learned scalar weights, plus a learned constant for "not a literal candidate":
+
+  logit(w) = E_w·h + a·(literal log share) + off[literal order, or "not literal"] + Σ_levels wx·(found, log share, log(1+count))
+
+ESC unit, tail softmax and exact-greedy rule are those of `escape_lm.Head`; with no keyed source the model IS that head (test: identical log-probabilities; and the evaluation of the 04g checkpoint through the new script reproduces its test loss to all 16 digits). New trained scalars: 1 + 3 per level = 10 for three levels (w6's cache head: 9).
+
+**The only difference between the arms is the key function:**
+
+- *Neural key* (`implementations/neural_key.py`). A frozen key model gives the state h_t of position t (reads tokens ≤ t of the window). It is rounded to int8 per dimension, q = round((h − μ)·24/σ) (μ, σ from gradient-split states; the same rounding everywhere), cut into two halves of 64 dimensions, and each half is assigned to one of 4,096 k-means centroids: codes (c0, c1). Levels: the joint code J = (c0, c1), then c0, then c1.
+- *Non-neural controls*: the key is a hash of a pattern of the last tokens with gaps (skip-grams) or of word classes of the last tokens (class contexts). Word classes: exchange algorithm on bigram counts (`implementations/word_classes.py`; 256 classes; a sweep is tested against a brute-force sweep).
+
+**Leak safety, as required.** Key model, its normaliser (μ, σ), the code books and the word classes are fitted on gradient-split text only (train[0.8n:]; `n3_codes.py` asserts it); every list (literal or keyed) is counted on the index split only (train[:n_index]); the head is trained on the gradient split. Tests: changing every token after position t changes no key, candidate, feature or log-probability at positions ≤ t (pattern keys and neural keys); the model sums to 1 over the vocabulary; the compiled decoding path reproduces the PyTorch model's exact-greedy tokens for pattern keys, neural keys with one or two cores, flat and tree quantisers (`tests/test_n3_*.py`, 37 tests).
+
+### Decisions where the section was vague (and why)
+
+1. **Which "d128 L2 model" is frozen as key model: the full-softmax model, not the two-level one.** Both were trained here (gradient split only, 2e7 tokens, seed 0) and piloted at the 10% index on validation: codes of the dense model's state raise shortlist coverage by +1.71 points with 16 slots, codes of the two-level model's state by +1.16; the dense-keyed lists alone (64 slots, no literal index) cover 68.1% of validation targets against 56.3% (literal index: 70.7%). The dense model also never sees the index, so the same frozen key model serves every index size. Price: the system runs two cores per token (key core + retrained core); a one-core variant is reported separately.
+2. **Tree-structured k-means (64 top centroids × 64 children per sub-quantiser) instead of flat 4,096-way k-means.** Flat assignment costs 2 × 4,096 × 64 = 524k multiply-adds per token, more than the whole core (393k); the tree costs 16k. Code-book size hardly matters on the pilot (2 × 1,024: +1.58; 2 × 4,096: +1.71; 2 × 16,384: +1.65 points at c = 16).
+3. **Levels J; c0; c1** (the plain product code and its sub-codes). Adding the current token to the key ("t,J; t,c0; t,c1") was worse on the pilot (+1.38), residual codes (per-token mean state removed first) much worse (+0.15 plain, +0.96 with the token in the key).
+4. **Slots: 48 literal + 16 keyed, R = 64 rows read per list**, as the section says, for every arm.
+5. **Controls.** Both named kinds are run with the same 16 slots, three levels and the same features: skip-grams "(x[t−2],·,x[t]); (x[t−3],·,x[t−1],x[t]); (x[t−3],x[t−2],·,x[t])" and class contexts "(C(x[t−1]),x[t]); (C(x[t−2]),C(x[t−1]),x[t]); (C(x[t−3]),C(x[t−2]),C(x[t−1]),x[t])". The falsifier is evaluated against the better of the two.
+6. **Protocol of the head training:** the w6 protocol (a fresh d128 L2 core + head trained from scratch for 2e7 tokens with the extra source in place; same seed, optimiser and sampling as 04g/04h), because the baselines it is compared with (5.477, cache 5.304) were produced that way. The frozen-core reading of "freeze the model, retrain the head" is run as a separate, cheap variant.
+
+## Pilot (model-free, validation only): does a source add candidates?
+
+Shortlist coverage = the true next token is among the 64 candidates. The table gives the change in coverage, in points, when c of the 64 slots are taken from the keyed source instead of literal ranks 65−c…64 (windows of 128, stride 64, second half scored; `results/n3_coverage.json`). "Keyed list alone" = all 64 slots offered to the keyed source first. Last column: the same gain measured on gradient-split text, which the key model was trained on (leak check: it should not be larger than on validation).
+
+| source (levels) | index | list bytes | c=8 | c=16 | c=32 | keyed list alone, 64 slots | c=16 on gradient-split text |
+|---|---|---|---|---|---|---|---|
+| t-2,t0 | 0.8 | 0.71 GB | +0.07 | -0.05 | -0.45 | 58.9% | -0.10 |
+| t-1 | 0.8 | 0.01 GB | -0.70 | -1.54 | -3.71 | 49.5% | -1.50 |
+| t-2,t-1 | 0.8 | 0.53 GB | -0.54 | -1.21 | -2.90 | 50.7% | -1.23 |
+| kd/t64: J;c0;c1 | 0.1 | 0.07 GB | +1.26 | +1.71 | +1.92 | 68.1% | +1.61 |
+| kd/t64: t,J;t,c0;t,c1 | 0.1 | 0.19 GB | +1.06 | +1.38 | +1.61 | 67.7% | +1.32 |
+| kd/t64r: J;c0;c1 | 0.1 | 0.17 GB | +0.36 | +0.15 | -0.94 | 50.3% | +0.07 |
+| kd/t64r: t,J;t,c0;t,c1 | 0.1 | 0.51 GB | +0.79 | +0.96 | +1.08 | 51.8% | +0.99 |
+| c-2,c-1,t0 [C256] | 0.1 | 0.15 GB | +0.03 | -0.04 | -0.20 | 40.6% | +0.01 |
+| k2/t64: J;c0;c1 | 0.1 | 0.12 GB | +1.00 | +1.16 | +0.82 | 56.3% | +1.00 |
+| c-3,c-2,c-1,t0 [C256] | 0.1 | 0.21 GB | +0.06 | +0.04 | -0.02 | 21.5% | +0.06 |
+| k2/t64: J | 0.1 | 0.11 GB | +0.96 | +1.08 | +0.79 | 48.1% | +0.94 |
+| c-1,t0 [C256] | 0.1 | 0.07 GB | +0.12 | +0.14 | +0.04 | 60.9% | +0.20 |
+| c-2,c-1,c0 [C256] | 0.1 | 0.12 GB | +0.04 | -0.13 | -0.66 | 47.5% | -0.14 |
+| c-3,c-2,c-1,c0 [C256] | 0.1 | 0.20 GB | +0.11 | +0.07 | -0.10 | 26.6% | +0.06 |
+| c-2,t-1,t0 [C256] | 0.1 | 0.17 GB | -0.02 | -0.05 | -0.11 | 35.0% | -0.01 |
+| c-3,c-2,t-1,t0 [C256] | 0.1 | 0.22 GB | +0.01 | -0.00 | -0.03 | 18.2% | +0.02 |
+| t-2,t0 | 0.1 | 0.15 GB | +0.04 | -0.08 | -0.36 | 40.7% | -0.04 |
+| t-1 | 0.1 | 0.01 GB | -0.66 | -1.44 | -3.56 | 47.7% | -1.44 |
+| t-2,t-1 | 0.1 | 0.13 GB | -0.39 | -0.92 | -2.26 | 36.8% | -0.97 |
+| t-3,t-2,t0 | 0.1 | 0.22 GB | +0.09 | +0.06 | +0.02 | 17.5% | +0.08 |
+| t-3,t-1,t0 | 0.1 | 0.22 GB | +0.01 | -0.03 | -0.06 | 18.2% | +0.01 |
+| t-3,t0 | 0.1 | 0.17 GB | +0.02 | -0.11 | -0.40 | 33.0% | -0.06 |
+| t-3,t-2,t-1,t0 | 0.1 | 0.23 GB | +0.02 | +0.02 | +0.02 | 13.4% | +0.03 |
+| kd/t32: J;c0;c1 | 0.1 | 0.04 GB | +1.10 | +1.58 | +1.81 | 67.0% | +1.37 |
+| kd/t128: J;c0;c1 | 0.1 | 0.15 GB | +1.26 | +1.65 | +1.78 | 68.5% | +1.46 |
+
+literal index alone, m=64, index 0.8: 76.44% of validation targets
+
+- **Neural codes do add candidates; the non-neural patterns do not.** At the 10% index, 16 code-keyed slots raise coverage by 1.7 points; no skip-gram or class-context pattern gains more than 0.14 points, at either index size tried: their successors are already in the literal list.
+- The gain on gradient-split text (+1.61) is not larger than on validation (+1.71): no sign that the codes are sharper on text the key model was trained on.
+- The code-keyed lists are small: 0.19 GB at the full index (857,014 distinct joint codes over 107.8 M positions), against 1.49 GB for the literal index and 2.31 GB for the class-context control's lists.
+
 (Sections below are filled in as the runs finish.)
