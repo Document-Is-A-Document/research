@@ -13,7 +13,8 @@ Measured at every generated position t (the token after t is the engine's exact 
       index  the order of the short list (longest context first, by count): free
       prior  the model's count-prior term alone, a*log share + offset[order]
       self0  the model's own head applied to LayerNorm(embedding + position), i.e. with the layers skipped
-      L0     a separately trained zero-layer two-level model (if pred= is given)
+      L0     a separately trained zero-layer two-level model (if pred= is given); L0m16 / L0m8 / L0m4: the same
+             ranking only the first 16 / 8 / 4 candidates of the short list (cheaper)
   * the same on REAL text (teacher-forced over the first 116 tokens of the same stories): what the model would
     choose after the true prefix, against the predictors.
 From the ranks: tokens committed per cycle of each speculation scheme (spec_sim.simulate; a function of the tokens
@@ -60,11 +61,15 @@ HD = (ew, np.float32(eb), np.float32(a), off)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:int(A["nseq"])]
 own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
-PRED = {"index": (0, own), "prior": (3, own), "self0": (1, own)}
+PRED = {"index": (0, own, 0), "prior": (3, own, 0), "self0": (1, own, 0)}
 if A["pred"]:
     meta0, (W0, _, _, _, a0, off0) = load(A["pred"])
     assert W0[4].shape[0] == 0, "pred= must name a model without transformer layers"
-    PRED["L0"] = (1, (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0))
+    pr0 = (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0)
+    PRED["L0"] = (1, pr0, 0)
+    PRED["L0m16"] = (1, pr0, 16)            # the zero-layer head ranking only the first 16 / 8 / 4 index candidates
+    PRED["L0m8"] = (1, pr0, 8)
+    PRED["L0m4"] = (1, pr0, 4)
 
 t0 = time.time()
 R_ = {"name": NAME, "args": A, "m": m, "d": int(W[0].shape[1]), "L": int(W[4].shape[0]), "prompt_tokens": PROMPT, "new_tokens": NEW,
@@ -137,8 +142,8 @@ for s in starts:
     choice, tail, inlist, head = ss.trace_sequence(out, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
     assert (choice == out[PROMPT:]).all() and tail.sum() == nt, "the trace must reproduce the engine"
     inlists.append(inlist); tails.append(tail); n_tail_engine += nt; seqs.append(out)
-    for k, (pm, PR) in PRED.items():
-        ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pm, PR, R))
+    for k, (pc, PR, pm) in PRED.items():
+        ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pc, PR, R, pm))
 R_["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
 print("greedy:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["greedy_continuations"]["predictors"].items()}), flush=True)
 
@@ -154,8 +159,8 @@ for s in starts:
     inl_tf.append(inlist); tails_tf.append(tail)
     truth = seq[PROMPT:]
     n_pos += len(truth); n_model_right += int((choice == truth).sum()); n_head_right += int((head == truth).sum())
-    for k, (pm, PR) in PRED.items():
-        ranks_tf[k].append(ss.trace_ranks(seq, choice, PROMPT, m, E, pm, PR, R))
+    for k, (pc, PR, pm) in PRED.items():
+        ranks_tf[k].append(ss.trace_ranks(seq, choice, PROMPT, m, E, pc, PR, R, pm))
     n_index_right += int((ss.trace_ranks(seq, truth, PROMPT, m, E, 0, own, 1) == 0).sum())
 R_["real_text_teacher_forced"] = summarise(ranks_tf, inl_tf, tails_tf, PROMPT)
 R_["real_text_teacher_forced"].update(model_exact_choice_equals_true_token=n_model_right / n_pos,

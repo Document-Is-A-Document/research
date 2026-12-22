@@ -82,7 +82,7 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 CFG_WORDS = 16
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
@@ -438,7 +438,8 @@ def _tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, z
 @njit(cache=True, nogil=True)
 def guesses(pred, R, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g):
     """g[0..R-1] = the R most likely tokens for position p + 1 according to the cheap predictor, best first.
-    cand, feat, lev: the short list of position p (index order: longest context first, by count).
+    cand, feat, lev: the short list of position p (index order: longest context first, by count); only its first
+    m entries are ranked (m may be smaller than the short list: the first 8 hold the model's choice 93% of the time).
       pred 0  index order: g[r] = cand[r]                                                 (free)
       pred 1  zero-layer head: x0 = LayerNorm(E'[tok_p] + pos'[p]); score_i = E'[cand_i].x0 + a' feat_i + off'[lev_i]
               with the arrays PR = (E', pos', nf weight, nf bias, a', off') of ANY two-level model without
@@ -698,7 +699,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         pc = p + 1
         if nch > 0 and pc <= nend and (pc >= P or cfg[G_PIPE] != 0):
             if pc >= P:
-                guesses(cfg[G_PRED], sch_R[slot], mytoks, p, m, cand, feat, lev, PR, h0, x0, gs, g)
+                guesses(cfg[G_PRED], sch_R[slot], mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
             for ci in range(nch):
                 ch = sch_child[slot, ci]
                 if pc < P:                              # inside the prompt the next token is known
@@ -1006,6 +1007,7 @@ class SpecDecoder:
                                      head on the bare embedding), "prior" (count prior only), or
                                      ("model", (Wp, a_p, off_p)) = a separately trained two-level model WITHOUT
                                      transformer layers (Wp from tiny_infer.load_escape of its state_dict)
+    pred_m                         : the predictor ranks only the first pred_m candidates of the short list
     tail_mode                      : 0 exact greedy, 1 tail at every token (same tokens), 2 head only
     par_tail                       : idle worker threads share the full-vocabulary product of a tail
     cpus                           : CPUs to pin the threads to (slot i -> cpus[i]); None = no pinning
@@ -1025,7 +1027,7 @@ class SpecDecoder:
 
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
-                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True):
+                 strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
@@ -1066,6 +1068,7 @@ class SpecDecoder:
         self.cfg[G_PARTAIL] = int(bool(par_tail)) if self.n > 1 else 0
         self.cfg[G_PREFETCH] = int(bool(prefetch))
         self.cfg[G_EARLY] = int(bool(early_tail))
+        self.cfg[G_PREDM] = self.m if pred_m is None else max(int(self.SCH[5].max()), min(self.m, int(pred_m)))
         self.cfg[G_DEMOTE] = int(bool(demote)) if HAVE_CLDEMOTE else 0
         self.ctl = _aligned(CTL_WORDS, np.int64)
         f = np.float32

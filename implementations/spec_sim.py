@@ -94,9 +94,10 @@ def trace_sequence(toks, P, m, tail_mode, emb, embT, pos, n1w, n1b, qkvT, owT, n
 
 
 @njit(cache=True)
-def trace_ranks(toks, target, P, m, E, pred, PR, R):
+def trace_ranks(toks, target, P, m, E, pred, PR, R, pm=0):
     """rank[k] (0-based) of target[k] among the R guesses of the cheap predictor at position t = P-1+k (guesses
-    for the token after t, from toks[:t+1] only), or -1. target = toks[P:] for a greedy continuation."""
+    for the token after t, from toks[:t+1] only), or -1. target = toks[P:] for a greedy continuation.
+    pm > 0: the predictor ranks only the first pm candidates of the short list (SpecDecoder's pred_m)."""
     V = PR[0].shape[0]
     dp = PR[0].shape[1]
     n = len(target)
@@ -108,7 +109,7 @@ def trace_ranks(toks, target, P, m, E, pred, PR, R):
     for k in range(n):
         t = P - 1 + k
         _cands_fast(toks, t, m, *E, stamp, t, cand, feat, lev)
-        sd.guesses(pred, R, toks, t, m, cand, feat, lev, PR, h0, x0, gs, g)
+        sd.guesses(pred, R, toks, t, pm if pm > 0 else m, cand, feat, lev, PR, h0, x0, gs, g)
         for r in range(R):
             if g[r] == target[k]:
                 rank[k] = r

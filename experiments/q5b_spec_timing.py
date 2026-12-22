@@ -66,13 +66,14 @@ HD = (ew, np.float32(eb), np.float32(a), off)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:NSEQ]
 prompts = [np.ascontiguousarray(ev[s:s + PROMPT]) for s in starts]
-PREDS = {"index": "index", "self0": "self0"}
+PREDS = {"index": ("index", None), "self0": ("self0", None)}      # name -> (SpecDecoder predictor, pred_m)
 own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
-PRED_ARRAYS = {"index": (0, own), "self0": (1, own)}
+PRED_ARRAYS = {"index": (0, own, 0), "self0": (1, own, 0)}        # name -> (code, arrays, pred_m) for spec_sim
 if A["pred"]:
     meta0, (W0, _, _, _, a0, off0) = load(A["pred"])
-    PREDS["L0"] = ("model", (W0, a0, off0))
-    PRED_ARRAYS["L0"] = (1, (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0))
+    pr0 = (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0)
+    PREDS["L0"] = (("model", (W0, a0, off0)), None); PRED_ARRAYS["L0"] = (1, pr0, 0)
+    PREDS["L0m8"] = (("model", (W0, a0, off0)), 8); PRED_ARRAYS["L0m8"] = (1, pr0, 8)
 
 # ---------------------------------------------------------------------------------------------- configurations
 CONF = [("fast", None), ("fast:headonly", None), ("spec:single:index", {})]
@@ -81,6 +82,8 @@ for sch in ("chain2", "chain3", "chain4", "wide3", "wide4", "mixed4", "fork4"):
 if "L0" in PREDS:
     for sch in ("chain2", "chain3", "chain4", "mixed4"):
         CONF.append((f"spec:{sch}:L0", {}))
+    for sch in ("chain2", "chain3", "chain4", "mixed4", "wide4"):
+        CONF.append((f"spec:{sch}:L0m8", {}))
 CONF += [("spec:chain4:self0", {}), ("spec:chain4:index:serialtail", dict(par_tail=False)),
          ("spec:chain2:index:serialtail", dict(par_tail=False)),
          ("spec:chain4:index:noprompt", dict(pipeline_prompt=False)), ("spec:chain4:index:headonly", dict(tail_mode=2)),
@@ -93,7 +96,8 @@ first = None
 for name, kw in CONF:
     if name.startswith("spec:"):
         _, sch, pr = name.split(":")[:3]
-        DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr], cpus=CPUS, like=first, **kw)
+        DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr][0], pred_m=PREDS[pr][1],
+                                   cpus=CPUS, like=first, **kw)
         first = first or DEC[name]
 
 
@@ -249,16 +253,17 @@ else:
     stage["row"] = 0.35
 stage["arow"] = stage["row"]
 pt = {}
-for pn, (pcode, PR) in PRED_ARRAYS.items():
+for pn, (pcode, PR, pm) in PRED_ARRAYS.items():
+    pm = pm or m
     cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
     stamp = np.full(W[0].shape[0], -1, dtype=np.int64)
     h0 = np.zeros(PR[0].shape[1], dtype=np.float32); x0 = h0.copy(); g = np.zeros(sd.MAXS, dtype=np.int64); gs = np.zeros(sd.MAXS, dtype=np.float32)
     seq = REF[0][0]
     tf._cands_fast(seq, 60, m, *E, stamp, 1, cand, feat, lev)
-    sd.guesses(pcode, 3, seq, 60, m, cand, feat, lev, PR, h0, x0, gs, g)
+    sd.guesses(pcode, 3, seq, 60, pm, cand, feat, lev, PR, h0, x0, gs, g)
     t0 = time.perf_counter()
     for i in range(20000):
-        sd.guesses(pcode, 3, seq, 16 + i % 90, m, cand, feat, lev, PR, h0, x0, gs, g)
+        sd.guesses(pcode, 3, seq, 16 + i % 90, pm, cand, feat, lev, PR, h0, x0, gs, g)
     pt[pn] = (time.perf_counter() - t0) / 20000 * 1e6
 stage["pred_us_incl_python_call"] = pt
 R["stage_times_us_single_thread"] = stage
@@ -271,8 +276,8 @@ tails = []
 for o in REF[0]:
     choice, tail, inlist, head = ss.trace_sequence(o, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
     tails.append(tail)
-    for pn, (pcode, PR) in PRED_ARRAYS.items():
-        ranks[pn].append(ss.trace_ranks(o, o[PROMPT:], PROMPT, m, E, pcode, PR, 4))
+    for pn, (pcode, PR, pm) in PRED_ARRAYS.items():
+        ranks[pn].append(ss.trace_ranks(o, o[PROMPT:], PROMPT, m, E, pcode, PR, 4, pm))
 no_tail = [np.zeros_like(t) for t in tails]
 base_us = min(base["t"]) / (NSEQ * NEW) * 1e6
 for name, row in R["configs"].items():
