@@ -1,0 +1,26 @@
+{
+ "run": "ct_w8k_m256",
+ "tok": "w8k",
+ "vocab": 8192,
+ "positions": 357267,
+ "bytes_per_token_true": 4.222868173427581,
+ "exact_greedy": {
+  "matched_bytes_per_step": 2.2903066893947663,
+  "greedy_token_bytes_per_step": 3.8790288495718888,
+  "token_top1": 0.514931409841939,
+  "text_correct_steps": 0.522816269064873,
+  "text_correct_but_different_token": 0.007884859222934108,
+  "bytes_in_text_correct_tokens_per_step": 1.877592948691035,
+  "matched_bytes_per_step_when_token_wrong": 0.8943329159429656
+ },
+ "head_only_greedy": {
+  "matched_bytes_per_step": 2.290922475347569,
+  "greedy_token_bytes_per_step": 3.8807782414832603,
+  "token_top1": 0.5149957874642774,
+  "text_correct_steps": 0.5228806466872116,
+  "text_correct_but_different_token": 0.007884859222934108,
+  "bytes_in_text_correct_tokens_per_step": 1.8779568222086003,
+  "matched_bytes_per_step_when_token_wrong": 0.8949652577390983
+ },
+ "seconds": 45.021031856536865
+}

@@ -1,0 +1,26 @@
+{
+ "run": "ct_p64k",
+ "tok": "p64k",
+ "vocab": 65536,
+ "positions": 155537,
+ "bytes_per_token_true": 9.767296252424405,
+ "exact_greedy": {
+  "matched_bytes_per_step": 4.16093919774716,
+  "greedy_token_bytes_per_step": 8.440467541485306,
+  "token_top1": 0.3303522634485685,
+  "text_correct_steps": 0.3761420112256248,
+  "text_correct_but_different_token": 0.045789747777056265,
+  "bytes_in_text_correct_tokens_per_step": 3.0857416563261473,
+  "matched_bytes_per_step_when_token_wrong": 2.0645000240026885
+ },
+ "head_only_greedy": {
+  "matched_bytes_per_step": 4.163967416113207,
+  "greedy_token_bytes_per_step": 8.434218224602507,
+  "token_top1": 0.33051299690748825,
+  "text_correct_steps": 0.37654705954210255,
+  "text_correct_but_different_token": 0.04603406263461427,
+  "bytes_in_text_correct_tokens_per_step": 3.088757016015482,
+  "matched_bytes_per_step_when_token_wrong": 2.067089215403822
+ },
+ "seconds": 11.428190469741821
+}
