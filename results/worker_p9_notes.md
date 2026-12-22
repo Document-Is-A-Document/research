@@ -1,5 +1,7 @@
 # Worker p9 notes — multi-draft ("tree") lossless speculation with free index drafts
 
+> **BEING REWRITTEN (06:25 UTC).** The numbers below are from the ORIGINAL store, in which 8 (135M) / 7 (360M) store entries have a prompt token-identical to one of 7 / 6 test prompts. The corrected numbers on the de-duplicated store are already in `results/p9_tables.md` (first section: side-by-side effect) and in the result files without the `_origstore` suffix; the real-loop reruns on the de-duplicated store are in progress. Headline effect: 135M chain k = 16: 2.056 → 2.001 tokens per pass; bf2 trees N = 16 / 64 / 256: 2.563 / 2.992 / 3.310 → 2.503 / 2.910 / 3.221; the tree ÷ chain ratios do not change (1.25 / 1.45 / 1.61).
+
 Branch `main-io9rgj-p9`. Run 2026-12-22 02:24 UTC → 06:10 UTC. Task brief: `experiments/tasks/p9.md`. All four steps are complete for both models.
 
 **Every timing below is "cloud CPU child container, not target hardware"** (4 vCPU, 15 GB RAM, no GPU, torch 2.16.0+cu132 CPU path, transformers 5.27.1, numba 0.68.1). Token and pass counts are hardware-independent and are the primary result. Nothing is estimated: every number is read from a result file named beside it; the full tables are in `results/p9_tables.md`, printed from the result files by `experiments/p9d_summary.py`. Predictions and extrapolations are labelled as such.

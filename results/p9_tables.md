@@ -445,6 +445,32 @@ Predicted ratio for every N (bf2):
 
 ## Store-size scaling (p9e): tokens per pass versus store tokens, all 300 prompts, cross-fitted
 
+**SmolLM2-135M-Instruct** (means over 3 random subsets; the full store is one point)
+
+| store prompts | store tokens | rank 1 | ≤ 16 | legacy_chain_16 | chain_requery_16 | bf2_N4 | bf2_N16 | bf2_N64 | bf2_N256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | 3,777 | 42.6% | 55.0% | 1.631 | 1.707 | 1.645 | 1.868 | 1.999 | 2.081 |
+| 120 | 14,584 | 45.1% | 60.3% | 1.708 | 1.783 | 1.714 | 1.990 | 2.160 | 2.278 |
+| 482 | 57,853 | 47.7% | 66.1% | 1.799 | 1.870 | 1.807 | 2.148 | 2.377 | 2.535 |
+| 1926 | 231,821 | 50.4% | 72.1% | 1.893 | 1.965 | 1.899 | 2.324 | 2.636 | 2.863 |
+| 3852 | 464,434 | 51.8% | 74.9% | 1.945 | 2.021 | 1.950 | 2.413 | 2.778 | 3.048 |
+| 7704 | 930,190 | 53.0% | 77.4% | 2.001 | 2.075 | 1.995 | 2.503 | 2.910 | 3.221 |
+| slope, tokens/pass per decade of store |  |  |  | 0.153 | 0.152 | 0.148 | 0.266 | 0.381 | 0.473 |
+| power-law exponent of (tokens/pass − 1) |  |  |  | 0.084 | 0.076 | 0.081 | 0.102 | 0.120 | 0.133 |
+
+**SmolLM2-360M-Instruct** (means over 3 random subsets; the full store is one point)
+
+| store prompts | store tokens | rank 1 | ≤ 16 | legacy_chain_16 | chain_requery_16 | bf2_N4 | bf2_N16 | bf2_N64 | bf2_N256 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 2,135 | 38.4% | 49.6% | 1.528 | 1.594 | 1.548 | 1.733 | 1.824 | 1.877 |
+| 78 | 7,677 | 41.4% | 55.0% | 1.605 | 1.671 | 1.620 | 1.843 | 1.969 | 2.049 |
+| 312 | 30,336 | 44.3% | 60.7% | 1.690 | 1.756 | 1.705 | 1.981 | 2.150 | 2.265 |
+| 1248 | 122,931 | 47.1% | 67.0% | 1.777 | 1.846 | 1.798 | 2.147 | 2.383 | 2.551 |
+| 2496 | 244,902 | 48.3% | 70.2% | 1.821 | 1.884 | 1.840 | 2.235 | 2.511 | 2.711 |
+| 4992 | 491,302 | 49.6% | 73.2% | 1.867 | 1.932 | 1.880 | 2.315 | 2.632 | 2.873 |
+| slope, tokens/pass per decade of store |  |  |  | 0.143 | 0.142 | 0.143 | 0.247 | 0.339 | 0.413 |
+| power-law exponent of (tokens/pass − 1) |  |  |  | 0.092 | 0.083 | 0.089 | 0.110 | 0.127 | 0.140 |
+
 
 ## Step 3. The real loop (timings: cloud CPU child container, not target hardware)
 
