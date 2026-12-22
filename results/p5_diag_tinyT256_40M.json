@@ -1,0 +1,108 @@
+{
+ "set": "dev",
+ "tokens": 149999,
+ "models": {
+  "tinyT256_40M": {
+   "args": {
+    "K": 0,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "inj_scale": 1.0,
+    "gate": 0,
+    "detach_in": 0,
+    "stop_after": 0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "checkpoint_step": 4881,
+   "K": 0,
+   "bits_per_token": 3.031738446889074,
+   "by_place_if_blocks_of_2": [
+    3.0404267175548743,
+    3.0230500603781203
+   ],
+   "by_place_if_blocks_of_4": [
+    3.067116394344156,
+    3.020796486973837,
+    3.0137370407655917,
+    3.0253035736871126
+   ],
+   "by_place_if_blocks_of_8": [
+    3.05584992032965,
+    3.033605173230924,
+    2.998046056488506,
+    3.0378659635479655,
+    3.0783828683586627,
+    3.007988483846684,
+    3.029428025042677,
+    3.01274118382626
+   ]
+  },
+  "tiny_40M": {
+   "args": {
+    "K": 0,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 128,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "checkpoint_step": 4881,
+   "K": 0,
+   "bits_per_token": 3.018786568671634,
+   "by_place_if_blocks_of_2": [
+    3.033802902624375,
+    3.003770034498438
+   ],
+   "by_place_if_blocks_of_4": [
+    3.061293077770569,
+    2.9984539100547685,
+    3.0063127274781802,
+    3.0090860171787885
+   ],
+   "by_place_if_blocks_of_8": [
+    3.0502206322572096,
+    3.0117141739946236,
+    2.9902866230063307,
+    3.020792503867447,
+    3.0723655232839295,
+    2.9851943533289895,
+    3.02233883195003,
+    2.997379530490131
+   ]
+  }
+ }
+}

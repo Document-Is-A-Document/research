@@ -290,3 +290,12 @@ def test_auxiliary_head_is_training_only_and_causal():
     m2.load_compat(m.state_dict())
     with torch.no_grad():
         assert torch.allclose(m2.logp(x, y)[0], m.logp(x, y)[0], atol=1e-6)
+
+
+def test_load_compat_for_models_without_trunk():
+    m = _model(0, seed=3)
+    m2 = _model(0, seed=4)
+    m2.load_compat(m.state_dict())
+    w = _tokens(2, 24)
+    with torch.no_grad():
+        assert torch.equal(m2.logp(w[:, :-1], w[:, 1:])[0], m.logp(w[:, :-1], w[:, 1:])[0])

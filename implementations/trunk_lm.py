@@ -116,6 +116,7 @@ class TrunkHead(nn.Module):
         super().__init__()
         self.V, self.d, self.T, self.m, self.K, self.D = V, d, T, m, int(K), D
         self.detach_in = bool(detach_in)
+        self.gate = self.aux = None
         self.head = Head(V, d, L, T, m, IDX, 0, prior)        # created first: same initial local weights as 06d for a seed
         if self.K:
             assert T % self.K == 0
@@ -130,13 +131,10 @@ class TrunkHead(nn.Module):
             if gate:
                 self.gate = nn.Parameter(torch.zeros(1))
             else:
-                self.gate = None
                 nn.init.zeros_(self.proj.weight)
             if aux:
                 self.aux = nn.Linear(D, self.K * d, bias=False)
                 self.aux_nf = nn.LayerNorm(d)
-            else:
-                self.aux = None
         self.head.lm.hidden = self.hidden                      # Head.logp now sees the trunk-conditioned states
 
     def load_compat(self, state):
