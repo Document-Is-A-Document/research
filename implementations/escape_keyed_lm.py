@@ -6,7 +6,7 @@ supplied by a key function, so the same head serves
   the non-neural controls: key = hash of a skip-gram or word-class pattern of the last tokens
   the baseline           : no keyed source (c = 0, no levels): exactly escape_lm.Head
 
-logit(w) = E_w.h + a*feat + off[lev] + wx . xf       for the m candidates (see keyed_index for feat, lev, xf)
+logit(w) = E_w.h + a*feat + off[lev] + wx . xf  [+ g * centred logit of a frozen second network]   for the m candidates
   off[4] is the constant for a candidate that is not among the first m literal candidates (no literal share);
   wx has 3 scalars per keyed level (found, log share, log(1 + count)).
 ESC unit, tail softmax over the rest of the vocabulary and the diagnostics are those of escape_lm.Head.logp, so the
@@ -68,7 +68,7 @@ class CatKeyFn:
 
 class KeyedHead(nn.Module):
     def __init__(self, V, d, L, T, m, IDX, XL=None, keyfn=None, c=16, R=64, mem_in=0, prior=True, off4_init=-3.0,
-                 min_count=1, min_share=0.0, feats=True):
+                 min_count=1, min_share=0.0, feats=True, aux=None):
         super().__init__()
         assert V >= m and 0 <= c <= m
         self.V, self.m, self.IDX, self.c, self.R = V, m, IDX, int(c), int(R)
@@ -88,6 +88,11 @@ class KeyedHead(nn.Module):
         self.a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
         off = torch.zeros(5); off[4] = off4_init
         self.off = nn.Parameter(off)                                     # orders 0..3 as in escape_lm, [4] = not a literal candidate
+        # aux: a second, FROZEN network (tiny_lm.LM). Its logits for the m candidates (centred over the candidates) are
+        # added with one learned scale g: the "two cores, no extra index" control for the neural-key arm, which also
+        # runs a second core per token. Kept out of the parameters and of the state dict.
+        self._aux = [aux] if aux is not None else []
+        self.g = nn.Parameter(torch.zeros(1), requires_grad=aux is not None)
         # feats=False: keyed candidates only (their features stay at weight 0), as in the candidates-only cache run of w6
         self.wx = nn.Parameter(torch.zeros(NXF * max(self.n_lev, 1)), requires_grad=self.n_lev > 0 and bool(feats))
 
@@ -109,6 +114,12 @@ class KeyedHead(nn.Module):
         zc = z.gather(2, cand) + self.a * feat + self.off[lev]           # [B,T,m]
         if self.n_lev:
             zc = zc + xf @ self.wx
+        if self._aux:
+            with torch.no_grad():
+                ha = self._aux[0].hidden(x)                              # [B,T,da]
+                za = torch.einsum("btd,btmd->btm", ha, self._aux[0].emb.weight[cand])
+                za = za - za.mean(-1, keepdim=True)
+            zc = zc + self.g * za
         e = self.esc(h)                                                  # [B,T,1]
         head = torch.log_softmax(torch.cat([zc, e], -1), -1)             # [B,T,m+1]
         hit = cand == y[..., None]

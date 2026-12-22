@@ -126,3 +126,11 @@ def load_source(src, frac):
         levels += [(xk[xoff[l]:xoff[l + 1]], xn[xoff[l]:xoff[l + 1]], xl[xoff[l]:xoff[l + 1]], xc[xoff[l]:xoff[l + 1]]) for l in range(len(xoff) - 1)]
     keyfn = fns[0] if len(fns) == 1 else CatKeyFn(fns)
     return keyfn, concat_levels(levels), metas
+
+
+def load_head_state(model, name):
+    """load a KeyedHead checkpoint; checkpoints written before the aux-network scale `g` existed lack that key (g = 0)."""
+    sd = load_ckpt(name)
+    missing = set(model.state_dict()) - set(sd)
+    assert missing <= {"g"}, missing
+    model.load_state_dict(sd, strict=False)

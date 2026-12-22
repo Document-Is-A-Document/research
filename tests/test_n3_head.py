@@ -113,6 +113,29 @@ def test_model_is_causal(idx, pattern_source, neural_source, kind):
         assert not torch.allclose(ref[0][:, t + 1:], out[0][:, t + 1:], atol=1e-5)     # the test can see changes
 
 
+def test_aux_network_feature_keeps_distribution_and_causality(idx):
+    """the second-network control: still a proper distribution, still causal, and identical to no aux while g = 0."""
+    torch.manual_seed(11)
+    aux = Head(V, D, 1, T, M, idx).lm.eval()
+    torch.manual_seed(12)
+    model = KeyedHead(V, D, 1, T, M, idx, c=0, aux=aux).eval()
+    torch.manual_seed(12)
+    plain = KeyedHead(V, D, 1, T, M, idx, c=0).eval()
+    assert "g" in dict(model.named_parameters()) and not any(k.startswith("_aux") for k in model.state_dict())
+    x = torch.from_numpy(_windows(13, B=3)); y = torch.from_numpy(np.random.default_rng(14).integers(0, V, size=x.shape))
+    with torch.no_grad():
+        assert torch.equal(model.logp(x, y)[0], plain.logp(x, y)[0])                   # g starts at 0
+        model.g.fill_(0.7)
+        assert not torch.allclose(model.logp(x, y)[0], plain.logp(x, y)[0])
+        tot = torch.zeros(x.shape, dtype=torch.float64)
+        for w in range(V):
+            tot += model.logp(x, torch.full_like(x, w))[0].double().exp()
+        assert torch.allclose(tot, torch.ones_like(tot), atol=1e-4)
+        ref = model.logp(x, y)[0]
+        x2 = x.clone(); x2[:, 20:] = (x2[:, 20:] + 3) % V
+        assert torch.allclose(model.logp(x2, y)[0][:, :20], ref[:, :20], atol=1e-5)
+
+
 def test_no_keyed_source_is_escape_lm_head(idx):
     """without a keyed source the model is escape_lm.Head: same parameters -> same log-probabilities and same greedy tokens."""
     torch.manual_seed(3)
@@ -122,7 +145,7 @@ def test_no_keyed_source_is_escape_lm_head(idx):
     pm = dict(mine.named_parameters())
     for n1, p1 in base.named_parameters():                                             # same initialisation stream
         assert torch.equal(p1, pm[n1]) if n1 != "off" else torch.equal(p1, pm[n1][:4])
-    assert set(pm) - {n for n, _ in base.named_parameters()} == {"wx"}
+    assert set(pm) - {n for n, _ in base.named_parameters()} == {"wx", "g"}
     with torch.no_grad():
         base.off.copy_(torch.tensor([-1.0, 0.2, 0.4, 0.7])); mine.off[:4].copy_(base.off)
     x = torch.from_numpy(_windows(8)); y = torch.from_numpy(np.random.default_rng(9).integers(0, V, size=x.shape))

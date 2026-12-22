@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 import tiny_infer as ti  # noqa: E402
 import tiny_infer_keyed as tk  # noqa: E402
 from escape_keyed_lm import KeyedHead, NeuralKeyFn, CatKeyFn  # noqa: E402
-from n3_common import load_ckpt, load_literal_index, load_source, load_tokens, tok_info  # noqa: E402
+from n3_common import load_ckpt, load_head_state, load_literal_index, load_source, load_tokens, tok_info  # noqa: E402
 
 torch.set_num_threads(1)
 OUT = sys.argv[1]
@@ -64,7 +64,7 @@ for group, key_mode in (("runs", None), ("onecore", 2)):
         keyfn, XL, metas = load_source(a_["src"], a_["index_frac"])
         model = KeyedHead(V, int(a_["d"]), int(a_["L"]), int(a_["T"]), int(a_["m"]), IDX, XL, keyfn, c=int(a_["c"]) if a_["src"] else 0, R=int(a_["R"]),
                           min_count=int(a_.get("minc", 1)), min_share=float(a_.get("minshare", 0.0)))
-        model.load_state_dict(load_ckpt(f"n3_{name}.pt")); model.eval()
+        load_head_state(model, f"n3_{name}.pt"); model.eval()
         args = tk.engine_args(model, key_mode)
         c_, R_, m_ = model.c, model.R, model.m
         lc_, ls_ = np.float32(model.min_lc), np.float32(model.min_ls)
