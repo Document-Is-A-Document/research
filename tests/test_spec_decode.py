@@ -1,0 +1,266 @@
+"""The speculative multi-thread decoder (implementations/spec_decode.py, worker q5) must emit exactly the tokens of
+the single-thread engine (tiny_infer_fast.generate_escape_fast), which reproduces the reference engine and PyTorch.
+
+The machine may be busy while the tests run: the decoders are created with yield_after > 0 so that a spinning
+thread gives its core away; that changes timing only, never the tokens.
+"""
+import os, sys
+import numpy as np
+import pytest
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "implementations"))
+import tiny_infer as ti  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+import spec_decode as sd  # noqa: E402
+from tiny_lm import LM  # noqa: E402
+from escape_lm import Head, build_index  # noqa: E402
+
+V_SMALL = 300
+YIELD = 50
+_IDX = {}
+
+
+def _index(V):
+    if V not in _IDX:
+        rng = np.random.default_rng(7)
+        train = np.minimum((rng.pareto(1.1, size=60000)).astype(np.int64), V - 1).astype(np.uint16)
+        _IDX[V] = (train, build_index(train, V))
+    return _IDX[V]
+
+
+def _head(V, d, L, T, m, IDX, seed, esc_bias, std=0.3, mem_in=0):
+    torch.manual_seed(seed)
+    model = Head(V, d, L, T, m, IDX, mem_in=mem_in, prior=True).eval()
+    for _, p in model.named_parameters():
+        torch.nn.init.normal_(p, std=std)
+    with torch.no_grad():
+        model.esc.bias.fill_(esc_bias)
+    return model
+
+
+def _torch_greedy(model, prompt, n_new):
+    ref = list(prompt)
+    with torch.no_grad():
+        for _ in range(n_new):
+            xx = torch.tensor([ref]); yy = torch.zeros_like(xx)
+            ref.append(int(model.logp(xx, yy)[4][0, -1]))
+    return ref
+
+
+@pytest.mark.parametrize("d,L,mem_in,mem_out", [(64, 1, 0, 0), (64, 2, 0, 0), (128, 2, 0, 0), (128, 0, 0, 0), (256, 4, 0, 0),
+                                                 (64, 2, 8, 0), (128, 1, 8, 8)])
+def test_step_is_bit_identical_to_step_fast(d, L, mem_in, mem_out):
+    """_step_sync runs the kernels of step_fast in the same order on the same data: equal bits, not just close."""
+    V, T = V_SMALL, 40
+    torch.manual_seed(d + L + mem_in)
+    m = LM(V, d, L, T, mem_in, mem_out).eval()
+    for p in m.parameters():
+        torch.nn.init.normal_(p, std=0.2)
+    W, heads = ti.load(m.state_dict())
+    FW = tf.prepare(W)
+    toks = np.random.default_rng(d + L).integers(0, V, size=T).astype(np.int64)
+    Hf = tf.hidden_states_fast(toks, *FW, heads)
+    Hs = sd.hidden_states_spec(toks, FW, heads)
+    assert np.array_equal(Hf, Hs)
+    # causality of the step: changing tokens after position t changes no hidden state at positions <= t
+    for cut in (1, 7, 20, T - 1):
+        toks2 = toks.copy()
+        toks2[cut:] = (toks2[cut:] + 1 + np.arange(T - cut)) % V
+        H2 = sd.hidden_states_spec(toks2, FW, heads)
+        assert np.array_equal(H2[:cut], Hs[:cut])
+        assert not np.array_equal(H2[cut:], Hs[cut:])
+
+
+def test_scheme_arrays():
+    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays("mixed4")
+    assert n == 4 and list(depth[:4]) == [0, 1, 2, 1] and list(parent[:4]) == [-1, 0, 1, 0]
+    assert list(nchild[:4]) == [2, 1, 0, 0] and list(child[0, :2]) == [1, 3] and child[1, 0] == 2
+    assert list(R[:4]) == [2, 1, 0, 0] and list(anc[2, :2]) == [0, 1] and anc[3, 0] == 0
+    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays([(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)])
+    assert n == 8 and list(depth) == list(range(8)) and list(anc[7, :7]) == list(range(7))
+    with pytest.raises(AssertionError):
+        sd.scheme_arrays([(0, 0), (0, 0)])                       # the same guess twice
+    with pytest.raises(AssertionError):
+        sd.scheme_arrays([(1, 0)])                               # parent must be an earlier slot
+    for name in sd.SCHEMES:
+        sd.scheme_arrays(name)
+
+
+def test_guesses_match_numpy_and_the_zero_layer_model():
+    """pred 0 = index order; pred 1 with the arrays of a model WITHOUT transformer layers = that model's own
+    head-only ranking (PyTorch); pred 3 = ranking by the count prior alone. Ties keep the earlier candidate."""
+    V, d, T, m = V_SMALL, 64, 40, 12
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, 0, T, m, IDX, seed=5, esc_bias=0.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    PR = (W[0], W[1], W[12], W[13], a, off)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    h0 = np.zeros(d, dtype=np.float32); x0 = np.zeros(d, dtype=np.float32)
+    g = np.zeros(sd.MAXS, dtype=np.int64); gs = np.zeros(sd.MAXS, dtype=np.float32)
+    toks = train[3000:3000 + T].astype(np.int64)
+    with torch.no_grad():
+        xx = torch.from_numpy(toks)[None]
+        head_tok = model.logp(xx, torch.zeros_like(xx))[3][0].numpy()        # head-only greedy token of every position
+    for p in range(T):
+        tf._cands_fast(toks, p, m, *E, stamp, p, cand, feat, lev)
+        sd.guesses(0, 4, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g)
+        assert list(g[:4]) == list(cand[:4])
+        sd.guesses(1, 4, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g)
+        assert g[0] == head_tok[p]
+        h = W[0][toks[p]] + W[1][p]
+        h = (h - h.mean()) / np.sqrt(h.var() + 1e-5) * W[12] + W[13]
+        s = W[0][cand] @ h + a * feat + off[lev]
+        order = np.argsort(-s, kind="stable")
+        if np.min(np.abs(np.diff(s[order][:5]))) > 1e-4:                    # skip numerically tied rankings
+            assert list(g[:4]) == list(cand[order[:4]])
+        assert len(set(g[:4])) == 4
+        sd.guesses(3, 3, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g)
+        s = (a * feat + off[lev]).astype(np.float32)
+        assert list(g[:3]) == list(cand[np.argsort(-s, kind="stable")[:3]])
+
+
+@pytest.mark.parametrize("d,L", [(64, 1), (64, 2), (128, 2)])
+def test_speculative_equals_single_thread_reference_and_pytorch(d, L):
+    """every scheme, every predictor, tail modes 0/1/2, escape firing on none / all / some positions."""
+    V, T, m, P = V_SMALL, 40, 12, 5
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    pm = _head(V, 64, 0, T, m, IDX, seed=99, esc_bias=0.0)               # a zero-layer model used as the predictor
+    Wp, _, _, _, ap, offp = ti.load_escape(pm.state_dict())
+    n_tail = n_acc = n_cyc = 0
+    for trial, bias in enumerate((-9.0, 9.0, 2.0)):
+        model = _head(V, d, L, T, m, IDX, seed=d + L + trial, esc_bias=bias)
+        W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+        FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+        prompts = [train[s * 700:s * 700 + P].astype(np.int64) for s in range(4)]
+        refs = {}
+        for mode in (0, 1, 2):
+            refs[mode] = [tf.generate_escape_fast(p, T - P, m, mode, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+            for p, r in zip(prompts, refs[mode]):                        # the fast engine is the reference engine
+                o, tl = ti.generate_escape(p, T - P, m, mode, *W, heads, ew, eb, a, off, *IDX)
+                assert list(o) == list(r[0]) and tl == r[1]
+        for p, r in zip(prompts[:2], refs[0]):
+            assert list(r[0]) == _torch_greedy(model, p, T - P)          # ... and PyTorch's exact greedy
+        combos = [(s, "index", True) for s in sd.SCHEMES] + [("chain4", "self0", True), ("mixed4", "prior", True),
+                                                             ("wide4", ("model", (Wp, ap, offp)), True),
+                                                             ("chain3", ("model", (Wp, ap, offp)), False), ("fork4", "self0", False)]
+        for scheme, pred, screen in combos:
+            for mode in (0, 1, 2):
+                with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, predictor=pred, tail_mode=mode,
+                                    screen=screen, yield_after=YIELD) as dec:
+                    for p, r in zip(prompts, refs[mode]):
+                        out, tails = dec.generate(p, T - P)
+                        assert list(out) == list(r[0]), (scheme, pred, mode, trial)
+                        assert tails == r[1]
+                    st = dec.stats()
+                assert st["positions_committed"] == len(prompts) * (T - 1)
+                assert st["tails"] == sum(r[1] for r in refs[mode])
+                n_acc += st["accepted_speculative_steps"]; n_cyc += st["cycles"]
+                if mode == 0:
+                    n_tail += st["tails"]
+    assert n_tail > 0 and n_acc > 0 and n_cyc > 0                        # tails and accepted speculation both exercised
+
+
+def test_sequences_are_independent_and_prefixes_agree():
+    """A session decodes many sequences on the same threads and caches: a sequence must not depend on what was
+    decoded before it, and a shorter generation is a prefix of a longer one (decoding causality). Prompt lengths
+    1..T-1, one new token, prompt + new tokens = T, pipelined and serial prompt."""
+    V, d, L, T, m = V_SMALL, 64, 2, 48, 12
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=21, esc_bias=1.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    rng = np.random.default_rng(4)
+    jobs = []
+    for i in range(40):
+        P = int(rng.choice([1, 2, 3, 5, 16, 30, T - 1]))
+        n_new = int(rng.integers(1, T - P + 1))
+        if i % 5 == 0:
+            n_new = T - P
+        s = int(rng.integers(0, 50000))
+        jobs.append((train[s:s + P].astype(np.int64), n_new))
+    refs = [tf.generate_escape_fast(p, n, m, 0, *FW, heads, ew, eb, a, off, *E, *SC)[0] for p, n in jobs]
+    for scheme, pipe in (("chain4", True), ("mixed4", False), ("chain2", True)):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, pipeline_prompt=pipe, yield_after=YIELD) as dec:
+            for order in (range(len(jobs)), reversed(range(len(jobs))), rng.permutation(len(jobs))):
+                for i in order:
+                    out, _ = dec.generate(*jobs[i])
+                    assert list(out) == list(refs[i]), (scheme, pipe, i)
+            p = jobs[0][0]
+            full, _ = dec.generate(p, T - len(p))
+            for n in (1, 2, 7, T - len(p) - 1):
+                assert list(dec.generate(p, n)[0]) == list(full[:len(p) + n])
+    # the session can be stopped and started again
+    dec = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="chain3", yield_after=YIELD)
+    for _ in range(2):
+        dec.start()
+        assert list(dec.generate(*jobs[3])[0]) == list(refs[3])
+        dec.stop()
+    with pytest.raises(AssertionError):
+        dec.generate(*jobs[3])                                           # threads not running
+    with pytest.raises(AssertionError):
+        with dec:
+            dec.generate(train[:T].astype(np.int64), 1)                  # does not fit the context
+
+
+def test_giving_up_and_spin_variants_do_not_change_tokens():
+    """wait limit so short that the main thread abandons most speculative work; spinning without PAUSE; a
+    directory of 3 bits; each must still give the single-thread tokens."""
+    V, d, L, T, m, P = V_SMALL, 64, 2, 40, 12, 5
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=8, esc_bias=2.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    prompts = [train[s * 900:s * 900 + P].astype(np.int64) for s in range(6)]
+    refs = [tf.generate_escape_fast(p, T - P, m, 0, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+    gave_up = 0
+    for kw in (dict(wait_limit_us=0.001), dict(pause=False), dict(dir_bits=3), dict(wait_limit_us=5.0, pause=False)):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme="chain4", yield_after=YIELD, **kw) as dec:
+            for p, r in zip(prompts, refs):
+                out, tails = dec.generate(p, T - P)
+                assert list(out) == list(r[0]) and tails == r[1]
+            st = dec.stats()
+            gave_up += st["giveups_timeout"] + st["giveups_child_not_started"]
+            assert st["positions_committed"] == len(prompts) * (T - 1)
+            assert all(s["steps_finished"] <= s["assignments_started"] for s in st["slots"])
+    assert gave_up > 0
+
+
+def test_real_sized_model_token_for_token():
+    """d=128, L=2, T=128, vocabulary 8,192, m=64 (the shapes of the timed models): 4 x 122 tokens."""
+    V, d, L, T, m, P = 8192, 128, 2, 128, 64, 6
+    rng = np.random.default_rng(11)
+    train = np.minimum((rng.pareto(0.9, size=300000)).astype(np.int64), V - 1).astype(np.uint16)
+    IDX = build_index(train, V)
+    E = tf.prepare_index_escape(*IDX)
+    torch.manual_seed(3)
+    model = Head(V, d, L, T, m, IDX, mem_in=0, prior=True).eval()
+    with torch.no_grad():
+        for b in model.lm.blocks:
+            for p in b.parameters():
+                p.mul_(3.0)
+        model.esc.bias.fill_(1.5)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    prompts = [train[s * 1000:s * 1000 + P].astype(np.int64) for s in range(4)]
+    n_tail = 0
+    for mode in (0, 2):
+        refs = [tf.generate_escape_fast(p, T - P, m, mode, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+        n_tail += sum(r[1] for r in refs)
+        for scheme, pred, screen in (("chain4", "index", True), ("mixed4", "self0", True), ("chain2", "index", False)):
+            with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, predictor=pred, tail_mode=mode, screen=screen,
+                                yield_after=YIELD) as dec:
+                for p, r in zip(prompts, refs):
+                    out, tails = dec.generate(p, T - P)
+                    assert list(out) == list(r[0]) and tails == r[1]
+    assert n_tail > 0
+
+
+def test_handoff_benchmark_runs():
+    assert sd.handoff_ns(n=2000, pause=True) > 0
+    assert sd.tsc_hz(0.02) > 1e8
