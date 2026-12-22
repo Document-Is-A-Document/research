@@ -1,0 +1,27 @@
+{
+ "name": "p512k",
+ "vocab": 524288,
+ "index_tokens": 66037850,
+ "index_utf8_bytes": 824826960,
+ "bytes_per_content_token_eval": 12.735331556883178,
+ "kn": {},
+ "index": {},
+ "tail_table": {
+  "bigram_types": 38108651,
+  "bigram_types_seen_once": 27910009,
+  "bigram_types_seen_twice": 5763036,
+  "discount_bigram": 0.7077277531710111,
+  "tokens_with_one_left_neighbour": 7446,
+  "tokens_with_two_left_neighbours": 1871,
+  "discount_unigram": 0.6655345012513407,
+  "tokens_seen_as_successor": 523524,
+  "smallest_unigram_probability": 1.743868275006789e-08,
+  "contexts_seen": 523524,
+  "top_list_length": 129,
+  "seconds": 7.5378618240356445,
+  "bytes": 740419340,
+  "peak_rss_gb_so_far": 2.829864,
+  "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+  "kn_check_positions": 20000
+ }
+}

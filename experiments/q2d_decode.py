@@ -62,7 +62,7 @@ for run in RUNS:
     state = torch.load(os.path.join(ROOT, "data", "ckpt", f"q2_{run}.pt"), map_location="cpu")
     W, heads, ew, eb, a, off = ti.load_escape(state)
     IDX = bv.load_index(qc.index_dir(tok, order), mmap=not int(A["ram"]))
-    TAB = bv.load_tail(qc.tail_dir(tok), mmap=not int(A["ram"]))
+    TAB = bv.load_tail(qc.tail_dir(tok, int(a_.get("tailK", 129))), mmap=not int(A["ram"]))
     toklen = qc.toklen(tok).astype(np.int64)
     prompts = [np.ascontiguousarray(m_["ev"][m_["seps"][k]:m_["seps"][k] + PROMPT]) for k in stories]
     m_.update(new=new, toklen=toklen, prompts=prompts, state=state, IDX=IDX, TAB=TAB, count=count, T=T, m=mm, order=order,

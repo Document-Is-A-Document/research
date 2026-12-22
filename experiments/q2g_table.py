@@ -1,0 +1,90 @@
+"""EXP-q2g (worker q2): collect the EXP-q2 result files into one table (markdown on stdout, JSON in results/).
+
+  python experiments/q2g_table.py [DECODE_OUT ...]     e.g.  q2g_table.py main main_repeat
+Reads results/expq2_tok_*.json, expq2_kn_*.json, expq2_run_*.json, expq2_decode_<OUT>.json. Writes
+results/expq2_summary.json. Nothing is computed here except ratios of the stored numbers.
+"""
+import glob, json, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = os.path.join(ROOT, "results")
+ld = lambda p: json.load(open(p, encoding="utf-8"))
+toks = {os.path.basename(p)[len("expq2_tok_"):-5]: ld(p) for p in glob.glob(os.path.join(R, "expq2_tok_*.json"))}
+kns = {os.path.basename(p)[len("expq2_kn_"):-5]: ld(p) for p in glob.glob(os.path.join(R, "expq2_kn_*.json"))}
+runs = {os.path.basename(p)[len("expq2_run_"):-5]: ld(p) for p in glob.glob(os.path.join(R, "expq2_run_*.json"))}
+decs = {o: ld(os.path.join(R, f"expq2_decode_{o}.json")) for o in sys.argv[1:]}
+order = sorted((n for n in toks if "eval" in toks[n]), key=lambda n: (toks[n]["kind"] != "ref", toks[n]["kind"], toks[n]["vocab"]))
+S = {"tokenizers": {}, "runs": {}}
+f = lambda v, n=3: "-" if v is None else f"{v:.{n}f}"
+
+print("### Tokenizers and count-only baselines\n")
+print("| tokenizer | kind | vocabulary | bytes/token (eval) | index tokens | KN order 4 bits/byte | KN order 5 bits/byte | KN5 bits/token | order-4 index GB | eval tokens unseen in index text |")
+print("|---|---|---|---|---|---|---|---|---|---|")
+for n in order:
+    t = toks[n]; k = kns.get(n, {})
+    kn = k.get("kn", {}); ix = k.get("index", {}).get("4")
+    g = lambda o, key: kn[str(o)]["eval"][key] if str(o) in kn else None
+    row = {"kind": t["kind"], "vocab": t["vocab"], "bytes_per_token_eval": t["eval"]["bytes_per_content_token"],
+           "index_tokens": t["index"]["tokens_incl_separators"], "gradient_tokens": t["grad"]["tokens_incl_separators"],
+           "kn4_bits_per_byte_content": g(4, "bits_per_byte_content"), "kn5_bits_per_byte_content": g(5, "bits_per_byte_content"),
+           "kn4_bits_per_byte_incl_end_of_story": g(4, "bits_per_byte_incl_end_of_story"), "kn5_bits_per_byte_incl_end_of_story": g(5, "bits_per_byte_incl_end_of_story"),
+           "kn5_bits_per_token_content": g(5, "bits_per_token_content"), "kn5_table_bytes": kn["5"]["table_bytes"] if "5" in kn else None,
+           "index4_bytes": ix["index_bytes"] if ix else None,
+           "index4_entries_by_context_length": ix["successor_entries_by_context_length"] if ix else None,
+           "eval_tokens_unseen_in_index_text": t["vocab_stats"]["eval_content_tokens_never_seen_in_index_text"]}
+    S["tokenizers"][n] = row
+    print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {row['index_tokens'] / 1e6:.1f}M | {f(row['kn4_bits_per_byte_content'])} | "
+          f"{f(row['kn5_bits_per_byte_content'])} | {f(row['kn5_bits_per_token_content'], 2)} | {f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {row['eval_tokens_unseen_in_index_text']} |")
+
+print("\n### Two-level models\n")
+hdr = ["run", "tokenizer", "V", "tail", "m", "index order", "T", "gradient tokens", "bytes/token", "bits/byte (all story tokens)", "incl. end marker",
+       "bits/token", "top-1 (token)", "top-1 (byte-weighted)", "true token in list", "mean P(ESC)", "P(ESC) > best candidate", "exact token from tail",
+       "bits/byte from list / tail positions", "index GB", "madds/token", "madds/byte", "train s"]
+print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
+for n in sorted(runs, key=lambda n: (order.index(runs[n]["args"]["tok"]) if runs[n]["args"]["tok"] in order else 99, n)):
+    r = runs[n]
+    if "eval" not in r:
+        continue
+    a, e = r["args"], r["eval"]
+    row = {"tok": a["tok"], "vocab": r["vocab"], "tail": a["tail"], "m": int(a["m"]), "order": int(a["order"]), "T": int(a["T"]), "d": int(a["d"]), "L": int(a["L"]),
+           "gradient_tokens": r["steps"] * int(a["bs"]) * int(a["T"]), "seed": int(a["seed"]), "bytes_per_token": e["bytes_per_content_token"],
+           "bits_per_byte_content": e["bits_per_byte_content"], "bits_per_byte_incl_end_of_story": e["bits_per_byte_incl_end_of_story"],
+           "bits_per_byte_excl_first_token": e["bits_per_byte_excl_first_token"], "mean_bits_end_of_story_token": e["mean_bits_end_of_story_token"],
+           "bits_per_token_content": e["bits_per_token_content"], "top1_token": e["top1_acc_exact_greedy_content"],
+           "top1_byte_weighted": e["byte_weighted_top1_exact_greedy"], "true_token_in_list": e["true_token_in_shortlist"], "mean_p_escape": e["mean_p_escape"],
+           "frac_p_escape_exceeds_best_candidate": e["frac_positions_p_escape_exceeds_best_candidate"],
+           "frac_exact_token_from_tail": e["frac_positions_exact_greedy_token_is_tail_token"],
+           "bits_per_byte_from_list_positions": e["bits_per_byte_contributed_by_in_list_positions"],
+           "bits_per_byte_from_tail_positions": e["bits_per_byte_contributed_by_tail_positions"],
+           "bits_per_position_in_list": e["bits_per_position_when_true_token_in_list"], "bits_per_position_in_tail": e["bits_per_position_when_true_token_in_tail"],
+           "index_bytes": r["shortlist_index_bytes"], "tail_table_bytes": r["tail_table_bytes"], "madds_per_token": e["madds_per_token_exact_greedy"],
+           "madds_per_byte": e["madds_per_byte_exact_greedy"], "train_seconds": r.get("train_seconds"), "threads": r["threads"],
+           "gradient_passes": r["gradient_passes_over_the_gradient_text"]}
+    S["runs"][n] = row
+    print(f"| {n} | {row['tok']} | {row['vocab']:,} | {row['tail']} | {row['m']} | {row['order']} | {row['T']} | {row['gradient_tokens'] / 1e6:.0f}M | {f(row['bytes_per_token'], 2)} | "
+          f"**{f(row['bits_per_byte_content'], 4)}** | {f(row['bits_per_byte_incl_end_of_story'], 4)} | {f(row['bits_per_token_content'])} | {100 * row['top1_token']:.1f}% | "
+          f"{100 * row['top1_byte_weighted']:.1f}% | {100 * row['true_token_in_list']:.1f}% | {f(row['mean_p_escape'])} | {100 * row['frac_p_escape_exceeds_best_candidate']:.1f}% | "
+          f"{100 * row['frac_exact_token_from_tail']:.2f}% | {f(row['bits_per_byte_from_list_positions'])} / {f(row['bits_per_byte_from_tail_positions'])} | "
+          f"{row['index_bytes'] / 1e9:.2f} | {row['madds_per_token'] / 1e3:.0f}k | {row['madds_per_byte'] / 1e3:.1f}k | {f(row['train_seconds'], 0)} |")
+
+for o, D in decs.items():
+    print(f"\n### Decoding, session `{o}` ({D['machine']}; {D['args']['rounds']} interleaved rounds, best round; {D['args']['nseq']} prompts)\n")
+    hdr = ["run", "V", "bytes/token generated", "tok/s exact", "bytes/s exact", "bytes/s exact (median round)", "bytes/s head-only", "tok/s exact, fast core", "bytes/s exact, fast core",
+           "tail consulted per token", "tail tokens emitted", "engine = PyTorch exact greedy", "madds per generated byte"]
+    print("| " + " | ".join(hdr) + " |"); print("|" + "---|" * len(hdr))
+    S.setdefault("decode", {})[o] = {}
+    for n, r in D["runs"].items():
+        c = r["configs"]; ex = c["exact"]; ho = c.get("head_only"); fa = c.get("exact_fast")
+        row = {"vocab": r["vocab"], "generated_bytes_per_token": ex["generated_bytes_per_token"], "tok_per_s_exact": ex["new_tokens_per_s"],
+               "bytes_per_s_exact": ex["generated_bytes_per_s"], "bytes_per_s_exact_median_round": ex["generated_bytes_per_s_median_round"],
+               "bytes_per_s_head_only": ho["generated_bytes_per_s"] if ho else None,
+               "tok_per_s_exact_fast_core": fa["new_tokens_per_s"] if fa else None, "bytes_per_s_exact_fast_core": fa["generated_bytes_per_s"] if fa else None,
+               "tail_consultations_per_token": ex["tail_consultations_per_new_token"], "tail_tokens_emitted_per_token": ex["tail_tokens_emitted_per_new_token"],
+               "engine_equals_pytorch": r.get("engine_tokens_equal_pytorch_exact_greedy"), "madds_per_generated_byte": r["madds_per_generated_byte_exact"],
+               "new_tokens": r["new_tokens"]}
+        S["decode"][o][n] = row
+        g = lambda v, nd=0: "-" if v is None else f"{v:,.{nd}f}"
+        print(f"| {n} | {r['vocab']:,} | {f(row['generated_bytes_per_token'], 2)} | {g(row['tok_per_s_exact'])} | {g(row['bytes_per_s_exact'])} | {g(row['bytes_per_s_exact_median_round'])} | "
+              f"{g(row['bytes_per_s_head_only'])} | {g(row['tok_per_s_exact_fast_core'])} | {g(row['bytes_per_s_exact_fast_core'])} | {f(row['tail_consultations_per_token'])} | "
+              f"{f(row['tail_tokens_emitted_per_token'], 4)} | {f(row['engine_equals_pytorch'], 4)} | {row['madds_per_generated_byte'] / 1e3:.1f}k |")
+json.dump(S, open(os.path.join(R, "expq2_summary.json"), "w"), indent=1)

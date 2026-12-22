@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 RUN = sys.argv[1]
 A = dict(tok="w8k", tail="count", d=128, L=2, m=64, order=4, T=128, tokens=4e7, seed=0, lr=3e-3, bs=64, threads=2, prior=1,
-         eval_only=0, machine="unlabelled")
+         eval_only=0, tailK=129, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -50,8 +50,8 @@ toklen = qc.toklen(A["tok"]).astype(np.int64)
 train = qc.stream(A["tok"], "grad")
 ev = qc.stream(A["tok"], "eval").astype(np.int64)
 IDX = bv.load_index(qc.index_dir(A["tok"], ORDER))
-TAB = bv.load_tail(qc.tail_dir(A["tok"]))
-assert TAB[5].shape[1] >= M_ + 1
+TAB = bv.load_tail(qc.ensure_tail(A["tok"], int(A["tailK"])))          # top-list length tailK >= m + 1
+assert TAB[5].shape[1] >= min(M_ + 1, V), "tailK must be at least m + 1"
 index_bytes = bv.index_nbytes(IDX)
 if COUNT:
     model = bv.TailHeadN(V, d, L, T, M_, IDX, TAB, prior=bool(int(A["prior"])))

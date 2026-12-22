@@ -4,6 +4,7 @@ baselines, all from the index text of that tokenisation (experiments/q2a_tokeniz
   python experiments/q2b_index_kn.py NAME [orders=4,5] [index_orders=4] [K=129] [kn_check=1]
      orders        Kneser-Ney orders to score on the evaluation stories (count-only baseline, as 06c)
      index_orders  orders for which the flat successor index is cached in data/idx/q2_<NAME>_o<order>/
+     save_kn       orders whose Kneser-Ney table is kept in data/idx/q2_<NAME>_kn<order>/ (scored again in EXP-q2e)
      K             length of the tail table's per-context top list (>= m + 1 for every m used later)
 Scoring as experiments/06c_tinystories_index_kn.py: every evaluation token after the leading separator, context =
 the preceding order-1 tokens (stream padded on the left with separators). bits/byte divides by the UTF-8 bytes of
@@ -23,12 +24,13 @@ from ngram import KneserNey  # noqa: E402
 from escape_tail_lm import tail_q  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(orders="4,5", index_orders="4", K=129, kn_check=1)
+A = dict(orders="4,5", index_orders="4", K=129, kn_check=1, save_kn="4")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
 orders = [int(o) for o in A["orders"].split(",") if o]
 index_orders = [int(o) for o in A["index_orders"].split(",") if o]
+save_orders = [int(o) for o in A["save_kn"].split(",") if o]       # Kneser-Ney tables kept on disk (for EXP-q2e)
 M = qc.meta(NAME)
 V, sep, nbytes = M["vocab"], M["sep_id"], M["eval"]["utf8_bytes_story_text"]
 rss = lambda: resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
@@ -64,10 +66,11 @@ if not os.path.exists(os.path.join(qc.tail_dir(NAME), "top.npy")):
     json.dump(R, open(out_path, "w"), indent=1)
 
 # ---- Kneser-Ney baselines and successor indexes ------------------------------------------------------------------
-for order in sorted(set(orders) | set(index_orders)):
+for order in sorted(set(orders) | set(index_orders) | set(save_orders)):
     want_idx = order in index_orders and not os.path.exists(os.path.join(qc.index_dir(NAME, order), "uls.npy"))
     want_kn = order in orders and str(order) not in R["kn"]
-    if not (want_idx or want_kn):
+    want_save = order in save_orders and not os.path.exists(os.path.join(qc.kn_dir(NAME, order), "meta.json"))
+    if not (want_idx or want_kn or want_save):
         continue
     t0 = time.time()
     kn = KneserNey(tr, order, V, keep_successors=want_idx)
@@ -80,6 +83,8 @@ for order in sorted(set(orders) | set(index_orders)):
                            "discounts": {str(n): float(d) for n, d in kn.D.items()},
                            "eval": tc.split_bits(lp, evx[pos], sep, nbytes, evx[pos - 1]), "peak_rss_gb_so_far": rss()}
     print("KN", order, R["kn"][str(order)]["eval"], flush=True)
+    if want_save:
+        bv.save_kn(qc.kn_dir(NAME, order), kn)
     if want_idx:
         IDX = bv.index_from_kn(kn, V)
         bv.save_index(qc.index_dir(NAME, order), IDX)

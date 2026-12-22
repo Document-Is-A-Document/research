@@ -24,8 +24,22 @@ def index_dir(name, order):
     return os.path.join(IDX, f"q2_{name}_o{order}")
 
 
-def tail_dir(name):
-    return os.path.join(IDX, f"q2_{name}_tail")
+def kn_dir(name, order):
+    return os.path.join(IDX, f"q2_{name}_kn{order}")
+
+
+def tail_dir(name, K=129):
+    """bigram tail table with a per-context top list of length K (K >= m + 1); K = 129 is the default table of q2b."""
+    return os.path.join(IDX, f"q2_{name}_tail" + ("" if int(K) == 129 else f"K{int(K)}"))
+
+
+def ensure_tail(name, K=129):
+    """build the tail table with top-list length K from the index text if it is not cached yet; returns its directory."""
+    path = tail_dir(name, K)
+    if not os.path.exists(os.path.join(path, "top.npy")):
+        import bigvocab as bv
+        bv.save_tail(path, bv.build_tail_table_sparse(stream(name, "index"), meta(name)["vocab"], int(K)))
+    return path
 
 
 def decoder(name):

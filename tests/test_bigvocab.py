@@ -324,6 +324,9 @@ def test_engine_matches_pytorch_exact_greedy(order):
             for _ in range(T - 5):
                 x = torch.tensor([ref2]); ref2.append(int(model.logp(x, torch.zeros_like(x))["head_tok"][0, -1]))
         assert list(out2) == ref2 and nt2 == 0
+        import tiny_infer_fast as tf                                     # the same loop on the faster core of w8
+        out4, nc4, nt4 = bv.generate_tail_fast_n(prompt, T - 5, m, 0, *tf.prepare(W), heads, ew, eb, a, off, *IDX, *TAB)
+        assert list(out4) == ref and nt4 == ntail and nc4 == ncmp
         if order == 4:                                                   # and the reference engine on the reference layout
             TABd = build_tail_table(train, V, "bigram", m + 1)
             out3, _, nt3 = tt.generate_tail(prompt, T - 5, m, 0, *W, heads, ew, eb, a, off, *bv.as_ref_layout(IDX), *TABd)
@@ -343,6 +346,23 @@ def test_index_and_tail_round_trip_through_files(tmp_path):
         assert all(np.array_equal(a, b) and a.dtype == b.dtype for a, b in zip(TAB, T2))
         x = rng.integers(0, V, size=(2, 16)).astype(np.int64)
         assert all(np.array_equal(a, b) for a, b in zip(bv.batch_shortlists_n(x, 8, *IDX), bv.batch_shortlists_n(x, 8, *I2)))
+
+
+def test_kneser_ney_table_round_trips_through_files(tmp_path):
+    rng = np.random.default_rng(12)
+    V = 500000
+    ids = np.sort(rng.choice(np.arange(66000, V), size=40, replace=False))
+    train = ids[np.minimum(_zipf(rng, 40, 5000), 36)].astype(np.uint32)
+    test = ids[rng.integers(0, 40, size=600)].astype(np.uint32)
+    for N in (2, 4):
+        kn = KneserNey(train, N, V)
+        bv.save_kn(str(tmp_path / f"kn{N}"), kn)
+        pos = np.arange(N - 1, len(test))
+        for mm in (True, False):
+            k2 = bv.load_kn(str(tmp_path / f"kn{N}"), mm)
+            for o in range(1, N + 1):
+                a, ha = kn.logprob(test, pos, order=o); b, hb = k2.logprob(test, pos, order=o)
+                assert np.array_equal(a, b) and np.array_equal(ha, hb)
 
 
 # ------------------------------------------------------------------------------------------ phrase BPE

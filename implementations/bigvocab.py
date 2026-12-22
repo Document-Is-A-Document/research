@@ -538,3 +538,33 @@ def generate_tail_fast_n(prompt, n_new, m, mode, emb, embT, pos, n1w, n1b, qkvT,
                     ntail += 1
         toks[t + 1] = best
     return toks, ncmp, ntail
+
+
+# ---------------------------------------------- a Kneser-Ney table on disk (to score with it later without rebuilding)
+def save_kn(path, kn):
+    """the arrays KneserNey.logprob needs (not the successor lists)."""
+    import json
+    os.makedirs(path, exist_ok=True)
+    for n in range(1, kn.N + 1):
+        np.save(os.path.join(path, f"G{n}.npy"), kn.G[n]); np.save(os.path.join(path, f"Cnt{n}.npy"), kn.Cnt[n])
+        if n > 1:
+            np.save(os.path.join(path, f"C{n}.npy"), kn.C[n]); np.save(os.path.join(path, f"T{n}.npy"), kn.T[n])
+            np.save(os.path.join(path, f"U{n}.npy"), kn.U[n])
+    json.dump({"N": kn.N, "V": kn.V, "D": {str(n): float(d) for n, d in kn.D.items()}, "T1": kn.T[1], "U1": kn.U[1]},
+              open(os.path.join(path, "meta.json"), "w"))
+
+
+def load_kn(path, mmap=True):
+    """KneserNey object with the saved tables (memory-mapped read-only by default); logprob() works as on the original."""
+    import json
+    mt = json.load(open(os.path.join(path, "meta.json")))
+    kn = object.__new__(KneserNey)
+    kn.N, kn.V = mt["N"], mt["V"]
+    kn.D = {int(n): d for n, d in mt["D"].items()}
+    kn.G, kn.Cnt, kn.C, kn.T, kn.U, kn.succ, kn.succ_pos = {}, {}, {}, {1: mt["T1"]}, {1: mt["U1"]}, {}, {}
+    ld = lambda f: np.load(os.path.join(path, f), mmap_mode="r" if mmap else None)
+    for n in range(1, kn.N + 1):
+        kn.G[n], kn.Cnt[n] = ld(f"G{n}.npy"), ld(f"Cnt{n}.npy")
+        if n > 1:
+            kn.C[n], kn.T[n], kn.U[n] = ld(f"C{n}.npy"), ld(f"T{n}.npy"), ld(f"U{n}.npy")
+    return kn
