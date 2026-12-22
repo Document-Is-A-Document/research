@@ -83,7 +83,7 @@ def nk_key(codes, tok, prev, parts, bits, jbits, K):
 @njit(cache=True)
 def generate_keyed(prompt, n_new, m, c, R, min_lc, min_ls, tail_mode,
                    emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b, nfw, nfb, mem_in, mem_out, heads,
-                   esc_w, esc_b, a, off, wx,
+                   esc_w, esc_b, a, off, wx, tau,
                    ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls,
                    xk, xn, xl, xc, xoff,
                    cls, pat_off, pat_kind, pat_start,
@@ -131,7 +131,7 @@ def generate_keyed(prompt, n_new, m, c, R, min_lc, min_ls, tail_mode,
                    stamp, bpos, seen, xs, xv, xcv, bc, bf, bl, ex, exl, cand, feat, lev, src, xf)
         best, bv = cand[0], np.float32(-1e30)
         for i in range(m):
-            v = np.dot(emb[cand[i]], h) + a * feat[i] + off[lev[i]]
+            v = tau * np.dot(emb[cand[i]], h) + a * feat[i] + off[lev[i]]
             for k in range(NXF * n_lev):
                 v += wx[k] * xf[i, k]
             if v > bv:
@@ -222,5 +222,5 @@ def engine_args(model, key_mode=None):
         tree = np.zeros((0, 1, 0, 1), np.float32); tn = np.zeros((0, 1, 0), np.float32)
         parts, bits, jbits, K = np.zeros((0, 1), np.int64), np.zeros(1, np.int64), 0, np.ones(1, np.int64)
         mode = 0
-    return (*W, heads, np.ascontiguousarray(g("esc.weight")[0]), np.float32(g("esc.bias")[0]), np.float32(g("a")[0]), g("off"), g("wx"),
+    return (*W, heads, np.ascontiguousarray(g("esc.weight")[0]), np.float32(g("esc.bias")[0]), np.float32(g("a")[0]), g("off"), g("wx"), np.float32(g("tau")[0]),
             *model.IDX, *model.XL, cls, *pat, mode, *kW, kheads, mu, sig, tq, groups, cents, cn, tree, tn, parts, bits, jbits, K)

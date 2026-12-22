@@ -106,11 +106,13 @@ def test_engine_residual_codes_and_previous_token_keys(stream, idx):
 
 
 def test_engine_neural_source_one_core(stream, idx):
-    """keys from the head core's own state (frozen-core variant): key model = the model's own core."""
+    """keys from the head core's own state (frozen-core variant, learned logit scale tau): key model = the model's own core."""
     base = _randomise(KeyedHead(V, D, 2, T, M, idx, c=0), 8)
     keyfn, XL = _neural_source(stream, base.state_dict(), 0, "J;c0;c1")
-    model = KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8)
+    model = KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8, learn_tau=True)
     _randomise(model, 9)
+    with torch.no_grad():
+        model.tau.fill_(0.6)
     with torch.no_grad():                                             # the head core IS the key core
         for k, v in keyfn.km.lm.state_dict().items():
             model.lm.state_dict()[k].copy_(v)

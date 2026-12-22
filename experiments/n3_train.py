@@ -15,7 +15,8 @@ The model stays a proper distribution (head over candidates + ESC, tail over the
                      04e checkpoint), centred over the candidates, are added with one learned scale
      init=<ckpt>  start from a checkpoint (04g / n3 checkpoint, or a dense 04e checkpoint: then only the core and the
                   embeddings are loaded); freeze_core=1 trains only the head scalars and the ESC unit on top of the
-                  frozen core and embeddings (the one-core, zero-extra-multiply-add variant)
+                  frozen core and embeddings (the one-core, zero-extra-multiply-add variant); with a frozen core a
+                  scale tau on the network's own candidate logits can be trained too (tau=1; default 0 = fixed at 1)
   ... mode=coverage cs=0,8,16,32,64   model-free: shortlist coverage on validation and on a slice of gradient text
   ... eval_ckpt=n3_<NAME>.pt         re-evaluate a saved checkpoint
      splits=valid,test,gtail   which sets the final evaluation covers (pilot runs use splits=valid: nothing is chosen on test)
@@ -38,7 +39,7 @@ from n3_common import (DN3, GRAD_FROM, eval_batches, load_ckpt, load_head_state,
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, index_frac=0.8, machine="unlabelled",
-         src="", c=16, R=64, minc=1, minshare=0.0, feats=1, aux="", init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
+         src="", c=16, R=64, minc=1, minshare=0.0, feats=1, aux="", tau=0, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -66,7 +67,8 @@ if A["aux"]:                                               # frozen second netwo
     from neural_key import KeyModel
     aux = KeyModel(load_ckpt(A["aux"]), V, T).lm
 model = KeyedHead(V, d, L, T, M_, IDX, XL, keyfn, c=int(A["c"]) if A["src"] else 0, R=int(A["R"]), mem_in=int(A["mem_in"]), aux=aux,
-                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]), feats=bool(int(A["feats"])))
+                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]), feats=bool(int(A["feats"])),
+                  learn_tau=bool(int(A["freeze_core"])) and bool(int(A["tau"])))
 
 
 def subset_stats(c, mask):
@@ -156,7 +158,7 @@ if A["init"]:
             own["off"][:4] = v
         elif k in own and own[k].shape == v.shape:
             own[k] = v
-        elif k not in ("wc", "soff", "wx", "g"):
+        elif k not in ("wc", "soff", "wx", "g", "tau"):
             raise ValueError(f"cannot initialise {k}")
     model.load_state_dict(own)
 if int(A["freeze_core"]):
@@ -197,6 +199,7 @@ def scalars(R):
     R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()[:4]
     R["offset_not_literal_candidate"] = float(model.off[4].item())
     R["aux_logit_scale_g"] = float(model.g.item())
+    R["own_logit_scale_tau"] = float(model.tau.item())
     R["keyed_feature_weights_per_level_found_logshare_log1pcount"] = [model.wx.tolist()[NXF * l:NXF * l + NXF] for l in range(model.n_lev)]
 
 

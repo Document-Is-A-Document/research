@@ -145,7 +145,8 @@ def test_no_keyed_source_is_escape_lm_head(idx):
     pm = dict(mine.named_parameters())
     for n1, p1 in base.named_parameters():                                             # same initialisation stream
         assert torch.equal(p1, pm[n1]) if n1 != "off" else torch.equal(p1, pm[n1][:4])
-    assert set(pm) - {n for n, _ in base.named_parameters()} == {"wx", "g"}
+    assert set(pm) - {n for n, _ in base.named_parameters()} == {"wx", "g", "tau"}
+    assert float(mine.tau) == 1.0 and not mine.tau.requires_grad
     with torch.no_grad():
         base.off.copy_(torch.tensor([-1.0, 0.2, 0.4, 0.7])); mine.off[:4].copy_(base.off)
     x = torch.from_numpy(_windows(8)); y = torch.from_numpy(np.random.default_rng(9).integers(0, V, size=x.shape))
