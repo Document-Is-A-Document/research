@@ -239,3 +239,12 @@ def test_longest_mode_equals_spec_decode(setup):
                 g1, p1, d1, _, _, _ = ed.decode(model, p, ed.EditDrafter(p, k=k, store=store if use_store else None, mode="longest"),
                                                 eos=EOS, max_new=MAX_NEW)
                 assert g0 == g1 == r and (p0, d0) == (p1, d1)
+
+
+def test_null_drafter_is_plain_greedy(setup):
+    model, prompts, refs, store = setup
+    for p, r in zip(prompts, refs):
+        st = {}
+        g, passes, drafted, _, _, Ls = ed.decode(model, p, ed.NullDrafter(), eos=EOS, max_new=MAX_NEW, stats=st)
+        assert g == r and passes == len(r) and drafted == 0 and set(Ls) == {0}
+        assert len(st["pass_seconds"]) == passes and sum(st["drafted"]) == 0

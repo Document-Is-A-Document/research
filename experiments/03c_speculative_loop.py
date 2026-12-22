@@ -22,6 +22,14 @@ them the script behaves as before):
   warmup=N               decode N prompts untimed first (a GPU's first passes are slow)
   greedy_again=1         time plain greedy a second time at the end (drift of the machine during the run)
   alpha_reps=N           repetitions per k in the alpha measurement (default 12)
+Added by worker x1 (task x1; without them the script behaves as before):
+  arms=PATH              JSON file {"arms": {name: {EditDrafter keyword arguments, "use_store": bool}}}: every arm is run
+                         as an extra configuration "arm:<name>" through implementations/edit_drafts.py::decode (the
+                         copy-pointer draft policies for edits); with ks= the arm's "k" is replaced by each k, else the
+                         arm's own k is used. Same checks (token identity with the reference and with this run's greedy).
+  skip=N                 start at test prompt N (default 0), so that several runs can cover different prompts
+  alpha_ctx=N            number of cached positions in the alpha measurement: the prompt + generated tokens of the first
+                         test item are cut or cycled to N (default: prompt + 64 generated tokens, as before)
 The loop itself is implementations/spec_decode.py (unchanged logic); transformers API differences between
 versions are handled in implementations/hf_compat.py.
 """
@@ -42,7 +50,7 @@ model_dir = pos[0] if len(pos) > 0 else "models/SmolLM2-135M-Instruct"
 n_test = int(pos[1]) if len(pos) > 1 else 100
 K = int(pos[2]) if len(pos) > 2 else 16
 machine = pos[3] if len(pos) > 3 else "unlabelled"
-unknown = set(opt) - {"device", "ks", "out", "ref", "configs", "threads", "warmup", "greedy_again", "alpha_reps"}
+unknown = set(opt) - {"device", "ks", "out", "ref", "configs", "threads", "warmup", "greedy_again", "alpha_reps", "arms", "skip", "alpha_ctx"}
 assert not unknown, f"unknown options {sorted(unknown)}"
 name = os.path.basename(model_dir.rstrip("/\\"))
 rp = lambda p: p if os.path.isabs(p) else os.path.join(ROOT, p)
@@ -74,7 +82,19 @@ def decode(prompt, k, use_store=True, use_ctx=True):
                               eos=EOS, max_new=MAX_NEW, max_n=MAX_N)
 
 
-tests = G["test"][:n_test]
+tests = G["test"][int(opt.get("skip", 0)):int(opt.get("skip", 0)) + n_test]
+ARMS = {}
+if "arms" in opt:
+    import edit_drafts  # noqa: E402
+    ARMS = json.load(open(rp(opt["arms"])))["arms"]
+
+
+def decode_arm(prompt, spec, k=None):
+    spec = dict(spec); use_store = spec.pop("use_store", False)
+    if k is not None:
+        spec["k"] = k
+    dr = edit_drafts.EditDrafter(prompt, store=store if use_store else None, max_n=MAX_N, **spec)
+    return edit_drafts.decode(model, prompt, dr, dev=dev, eos=EOS, max_new=MAX_NEW)[:5]
 R = {"model": name, "machine": machine, "device": dev, "threads": torch.get_num_threads(), "k": KS[0], "n_test": len(tests),
      "store_tokens": len(seq), "configs": {}}
 R.update(versions())
@@ -94,10 +114,10 @@ for it in tests[:int(opt.get("warmup", 0))]:
 greedy_out = None
 
 
-def run_config(kw):
+def run_config(kw, arm=None):
     T = P = Dr = 0; tm = td = 0.0; mism = 0; outs = []; tot_time = time.perf_counter()
     for it in tests:
-        g, p, dr, a, b = decode(it["prompt"], **kw)
+        g, p, dr, a, b = decode(it["prompt"], **kw) if arm is None else decode_arm(it["prompt"], arm, kw.get("k"))
         T += len(g); P += p; Dr += dr; tm += a; td += b
         mism += int(g != it["gen"]); outs.append(g)
     wall = time.perf_counter() - tot_time
@@ -138,6 +158,14 @@ for k in KS:
         print(f"k={k}" if MULTI else "", cname, r, flush=True)
         if "out" in opt:
             save()
+    for aname, spec in ARMS.items():
+        r, _ = run_config(dict(k=k) if MULTI else {}, arm=spec)
+        r["wall_clock_speedup_vs_greedy_same_machine"] = r["tok_per_s"] / g["tok_per_s"]
+        r["arm"] = dict(spec, **({"k": k} if MULTI else {}))
+        R["by_k"][str(k)]["arm:" + aname] = r
+        print(f"k={k}" if MULTI else "", "arm:" + aname, r, flush=True)
+        if "out" in opt:
+            save()
 if int(opt.get("greedy_again", 0)):
     r, _ = run_config(dict(k=0))
     r["tok_per_s_ratio_to_first_greedy_run"] = r["tok_per_s"] / g["tok_per_s"]
@@ -146,7 +174,12 @@ if int(opt.get("greedy_again", 0)):
 
 # alpha: cost of a pass over 1+k positions with a ~150-token cache, relative to k = 0
 it = tests[0]
-R["pass_seconds_by_k"], R["alpha_by_k"] = spec_decode.measure_alpha(model, it["prompt"] + it["gen"][:64], dev,
+alpha_ctx = it["prompt"] + it["gen"][:64]
+if "alpha_ctx" in opt:
+    alpha_ctx = (it["prompt"] + it["gen"]) * (1 + int(opt["alpha_ctx"]) // len(it["prompt"] + it["gen"]))
+    alpha_ctx = alpha_ctx[:int(opt["alpha_ctx"])]
+    R["alpha_cached_positions"] = len(alpha_ctx)
+R["pass_seconds_by_k"], R["alpha_by_k"] = spec_decode.measure_alpha(model, alpha_ctx, dev,
                                                                     reps=int(opt.get("alpha_reps", 12)))
 R.update(cuda_memory("end", dev))
 save()

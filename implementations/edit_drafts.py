@@ -15,9 +15,10 @@ EditDrafter(prompt, k, store=None, mode=...)
                     the policy re-synchronises: the longest suffix match is looked up with ALL occurrences known and
                     the occurrence nearest AFTER the anchor is preferred; matches of order < n_glob are only trusted
                     inside a forward window (order 1: w1 tokens, order 2..n_glob-1: w2 tokens);
-                  * with no usable match it drafts the source again from the anchor ("the model inserted something and
-                    will come back": fallback="ins"), optionally trying "one source token was replaced" on the very
-                    first pass after the divergence (first="rep");
+                  * with no usable match it can draft from a hypothesis: on the first pass after the divergence
+                    first="rep" drafts the source after the anchor ("one source token was replaced"), first="ins"
+                    the source from the anchor; on later passes fallback="ins" keeps drafting the source from the
+                    anchor ("the model is inserting something and will come back"), fallback="none" drafts nothing;
                   * adaptive draft length: drafts backed by weak evidence (order < n_glob, hypotheses) are kweak
                     tokens long, drafts that continue an established copy are k tokens long.
 
@@ -147,9 +148,12 @@ class EditDrafter:
             return toks[cq + 1:cq + 1 + self._klen(cn >= self.n_glob)], "ngram", cq + 1
         if sn:
             return [int(x) for x in sd[:self._klen(sn >= self.n_glob)]], "store", None
-        if self.anchor is not None and self.fallback == "ins":
-            p = self.anchor + 1 if (self.first == "rep" and self.since == 0) else self.anchor
-            return toks[p:p + self._klen(False)], ("rep" if p != self.anchor else "ins"), p
+        if self.anchor is not None:
+            if self.since == 0 and self.first is not None:      # first pass after the divergence
+                p = self.anchor + (1 if self.first == "rep" else 0)
+                return toks[p:p + self._klen(False)], self.first, p
+            if self.fallback == "ins":
+                return toks[self.anchor:self.anchor + self._klen(False)], "ins", self.anchor
         return [], "none", None
 
     # ---------------------------------------------------------------- feedback from the verification pass
@@ -194,9 +198,22 @@ def replay(prompt, y, drafter, max_new=None):
     return passes, drafted, Ls
 
 
-def decode(model, prompt, drafter, dev="cpu", eos=None, max_new=128):
+class NullDrafter:
+    """proposes nothing: decode() with it is plain greedy decoding (one token per pass)"""
+    kind, kinds = "none", {}
+
+    def propose(self, room=None):
+        return []
+
+    def accept(self, L, emitted):
+        pass
+
+
+def decode(model, prompt, drafter, dev="cpu", eos=None, max_new=128, stats=None):
     """The real lossless loop with a drafter object (KV cache, one verification pass per step).
-    Returns (generated tokens, passes, drafted positions, seconds in the model, seconds in drafting, [L per pass])."""
+    Returns (generated tokens, passes, drafted positions, seconds in the model, seconds in drafting, [L per pass]).
+    If `stats` is a dict it receives "pass_seconds" (model seconds of every pass; the first one reads the prompt)
+    and "drafted" (draft length of every pass)."""
     import torch
     from hf_compat import crop_cache
     with torch.no_grad():
@@ -225,4 +242,6 @@ def decode(model, prompt, drafter, dev="cpu", eos=None, max_new=128):
             passes += 1; drafted += len(best); Ls.append(L)
             t3 = time.perf_counter()
             td += (t1 - t0) + (t3 - t2); tm += t2 - t1
+            if stats is not None:
+                stats.setdefault("pass_seconds", []).append(t2 - t1); stats.setdefault("drafted", []).append(len(best))
     return gen, passes, drafted, tm, td, Ls

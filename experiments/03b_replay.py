@@ -19,6 +19,17 @@ Out   : results/exp03b_replay_<model>.json
      dedup_prompts=2: stricter; additionally removes store entries whose Dolly row has the same non-empty context
        passage as a test row (same passage, different question; needs data/dolly/databricks-dolly-15k.jsonl).
        Output: results/exp03b_replay_<model>_dedup2.json.
+  Options added by worker x1 (task x1, repetitive workloads; all default to the old behaviour and old output):
+     hist=1        every summary also gets the acceptance-length distribution ("accepted_L_hist": share of passes and
+                   share of emitted tokens by accepted length), quantiles of L and the per-prompt (tokens, passes).
+     cluster=1     the bootstrap interval resamples clusters of prompts (items that share the "cluster" field, e.g.
+                   two instructions for the same file) instead of single prompts.
+     sections=a,b  which parts to run, from sources,min_order,policy,scaling,confidence (default: all five).
+     ks=4,8,..     draft lengths of the source comparison (default 4,8,16,32,64).
+     policies=PATH JSON file {"arms": {name: {EditDrafter keyword arguments, "use_store": bool}}}: each arm is
+                   replayed with implementations/edit_drafts.py (the copy-pointer policies for edits) for every
+                   draft length in ks ("k" in the arm is overridden) and reported under "edit_policies".
+     tag=NAME      appended to the output file name.
 """
 import gzip, json, os, sys, time
 import numpy as np
@@ -34,9 +45,17 @@ TAIL, MAX_N = 16, 16
 test, store = G["test"], G["store"]
 print(name, "test prompts", len(test), "store prompts", len(store), flush=True)
 OPTS = dict(dedup_prompts=0)
+XOPT = dict(hist="0", cluster="0", sections="sources,min_order,policy,scaling,confidence", ks="4,8,16,32,64", policies="", tag="")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
-    OPTS[k] = int(v)
+    if k in XOPT:
+        XOPT[k] = v
+    else:
+        OPTS[k] = int(v)
+SECTIONS = set(XOPT["sections"].split(","))
+assert SECTIONS <= {"sources", "min_order", "policy", "scaling", "confidence"}, SECTIONS
+KS = tuple(int(x) for x in XOPT["ks"].split(","))
+HIST, CLUSTER = bool(int(XOPT["hist"])), bool(int(XOPT["cluster"]))
 DEDUP = None
 if OPTS["dedup_prompts"]:
     by_prompt = {}
@@ -122,8 +141,27 @@ def summarise(rep, items=None):
     # per-prompt bootstrap CI of the speed ratio
     rng = np.random.default_rng(0)
     Ts = np.array([r[0] for r in rep]); Ps = np.array([r[1] for r in rep])
-    bs = [Ts[i].sum() / Ps[i].sum() for i in (rng.integers(0, len(rep), len(rep)) for _ in range(500))]
+    if CLUSTER and items is not None and all("cluster" in it for it in items):
+        ids = sorted({it["cluster"] for it in items}); pos = {c: j for j, c in enumerate(ids)}
+        Tc = np.zeros(len(ids)); Pc = np.zeros(len(ids))
+        for it, r in zip(items, rep):
+            Tc[pos[it["cluster"]]] += r[0]; Pc[pos[it["cluster"]]] += r[1]
+        Ts, Ps = Tc, Pc
+        s["ci_resamples"] = f"{len(ids)} clusters of prompts"
+    bs = [Ts[i].sum() / Ps[i].sum() for i in (rng.integers(0, len(Ts), len(Ts)) for _ in range(500))]
     s["speed_ratio_alpha0_ci95"] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+    if HIST:
+        edges = [0, 1, 2, 3, 5, 9, 17, 33, 65]
+        labels = ["0", "1", "2", "3-4", "5-8", "9-16", "17-32", "33-64", ">=65"]
+        b = np.digitize(Ls, edges) - 1
+        emitted = np.concatenate([np.diff(np.concatenate([[0], np.minimum(np.cumsum(np.asarray(r[3]) + 1), r[0])])) for r in rep])
+        s["accepted_L_hist"] = {lab: {"share_of_passes": float((b == j).mean()), "share_of_tokens": float(emitted[b == j].sum() / T)}
+                                for j, lab in enumerate(labels)}
+        s["accepted_L_quantiles"] = {str(q): float(np.percentile(Ls, q)) for q in (50, 75, 90, 95, 99)}
+        s["per_prompt_tokens_passes"] = [[int(r[0]), int(r[1])] for r in rep]
+        pp = np.array([r[0] / r[1] for r in rep])
+        s["per_prompt_ratio_quantiles"] = {str(q): float(np.percentile(pp, q)) for q in (5, 25, 50, 75, 95)}
+        s["share_of_prompts_at_or_below_2.5"] = float((pp <= 2.5).mean())
     if items is not None:
         cats = {}
         for it, r in zip(items, rep):
@@ -147,17 +185,38 @@ print("stores built", n_self, n_hum, f"{time.time() - t0:.1f}s", flush=True)
 R["sources"] = {}
 configs = {"none": ([], False), "context": ([], True), "human": ([S_hum], False), "self": ([S_self], False),
            "self+context": ([S_self], True), "human+context": ([S_hum], True), "self+human+context": ([S_self, S_hum], True)}
-for cname, (st, uc) in configs.items():
+for cname, (st, uc) in configs.items() if "sources" in SECTIONS else ():
     R["sources"][cname] = {}
-    for k in (4, 8, 16, 32, 64):
-        if cname == "none" and k > 4:
+    for k in KS:
+        if cname == "none" and k > KS[0]:
             continue
         R["sources"][cname][str(k)] = summarise(replay(test, st, uc, k), test)
         print(cname, k, round(R["sources"][cname][str(k)]["speed_ratio_alpha0"], 3), flush=True)
 
+# 1b. (worker x1) draft policies for edits from implementations/edit_drafts.py, same pass accounting
+if XOPT["policies"]:
+    import edit_drafts
+    ARMS = json.load(open(XOPT["policies"] if os.path.isabs(XOPT["policies"]) else os.path.join(ROOT, XOPT["policies"])))["arms"]
+    R["edit_policies"] = {}
+    for aname, spec in ARMS.items():
+        spec = dict(spec); use_store = spec.pop("use_store", False); spec.pop("k", None)
+        R["edit_policies"][aname] = {"params": dict(spec, use_store=use_store), "by_k": {}}
+        for k in KS:
+            rep = []; kinds = {}
+            for it in test:
+                dr = edit_drafts.EditDrafter(it["prompt"], k=k, store=S_self if use_store else None, max_n=MAX_N, **spec)
+                p_, d_, Ls_ = edit_drafts.replay(it["prompt"], it["gen"], dr, G["max_new"])
+                rep.append((len(it["gen"]), p_, d_, Ls_))
+                for kk, v in dr.kinds.items():
+                    a_ = kinds.setdefault(kk, [0, 0, 0]); a_[0] += v[0]; a_[1] += v[1]; a_[2] += v[2]
+            sm = summarise(rep, test)
+            sm["draft_kinds"] = {kk: {"drafts": v[0], "drafted_tokens": v[1], "accepted_tokens": v[2]} for kk, v in sorted(kinds.items())}
+            R["edit_policies"][aname]["by_k"][str(k)] = sm
+            print("policy", aname, k, round(sm["speed_ratio_alpha0"], 3), round(sm["drafted_positions_per_pass"], 1), flush=True)
+
 # 2. minimum match order (precision of drafts vs coverage), self store, k=16
 R["min_order"] = {}
-for mn in (1, 2, 3, 4, 6, 8):
+for mn in (1, 2, 3, 4, 6, 8) if "min_order" in SECTIONS else ():
     s, _ = build(store, "gen", min_n=mn)
     R["min_order"][str(mn)] = summarise(replay(test, [s], False, 16))
     print("min_n", mn, round(R["min_order"][str(mn)]["speed_ratio_alpha0"], 3),
@@ -165,22 +224,22 @@ for mn in (1, 2, 3, 4, 6, 8):
 
 # 2b. draft-policy grid for self+context: tokens per pass and speed at several verification costs alpha
 R["policy_grid"] = []
-for mn in (1, 2, 3, 4, 6):
+for mn in (1, 2, 3, 4, 6) if "policy" in SECTIONS else ():
     s, _ = build(store, "gen", min_n=mn)
     for k in (2, 4, 8, 16, 32):
         sm = summarise(replay(test, [s], True, k, ctx_min_n=max(2, mn)))
         R["policy_grid"].append({"min_n": mn, "k": k, "speed_ratio_alpha0": sm["speed_ratio_alpha0"],
                                  "drafted_positions_per_pass": sm["drafted_positions_per_pass"], **sm["speed_ratio_alpha"]})
-for a in ("0.02", "0.05", "0.1", "0.2"):
+for a in ("0.02", "0.05", "0.1", "0.2") if R["policy_grid"] else ():
     b = max(R["policy_grid"], key=lambda r: r[a])
     R.setdefault("best_policy", {})[a] = {"min_n": b["min_n"], "k": b["k"], "speed": b[a]}
-print("best policy", R["best_policy"], flush=True)
+print("best policy", R.get("best_policy"), flush=True)
 
 # 3. scaling with store size (random subsets of store prompts), k=16
 R["scaling"] = {"self": [], "human": [], "self+context": []}
 n_docs = len(store)
 sizes = sorted({int(round(n_docs * f)) for f in (1 / 256, 1 / 128, 1 / 64, 1 / 32, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 1)} - {0})
-for nd in sizes:
+for nd in sizes if "scaling" in SECTIONS else ():
     for seed in range(1 if nd == n_docs else 3):
         sub = [store[i] for i in np.random.default_rng(100 + seed).permutation(n_docs)[:nd]]
         for src, field, uc in (("self", "gen", False), ("human", "human", False), ("self+context", "gen", True)):
@@ -189,7 +248,7 @@ for nd in sizes:
             R["scaling"][src].append({"docs": nd, "store_tokens": ntok, "seed": seed, "mean_accepted_L": sm["mean_accepted_L"],
                                       "speed_ratio_alpha0": sm["speed_ratio_alpha0"], "decision_fraction": sm["decision_fraction"]})
     print("scaling", nd, [round(x["speed_ratio_alpha0"], 3) for x in R["scaling"]["self"][-1:]], flush=True)
-for src, pts in R["scaling"].items():
+for src, pts in R["scaling"].items() if "scaling" in SECTIONS else ():
     x = np.log10([p["store_tokens"] for p in pts]);
     for key in ("mean_accepted_L", "speed_ratio_alpha0"):
         yv = np.array([p[key] for p in pts])
@@ -201,14 +260,14 @@ for src, pts in R["scaling"].items():
 
 # 4. per-position confidence statistics (nodes D3/E1): could a token be emitted WITHOUT verification?
 rows = []
-for it in test:
+for it in test if "confidence" in SECTIONS else ():
     y, p = it["gen"], it["prompt"]; full = list(p) + list(y)
     for t in range(len(y)):
         d, n, cnt, agree = S_self.draft(full[max(0, len(p) + t - MAX_N):len(p) + t], 1)
         rows.append((n, cnt, agree, int(len(d) > 0 and int(d[0]) == y[t])))
-A = np.array(rows, dtype=np.float64)
-R["confidence"] = {"positions": len(A), "top1_precision_any_match": float(A[:, 3].mean()), "table": []}
-for n0 in (1, 2, 3, 4, 6, 8, 12, 16):
+A = np.array(rows, dtype=np.float64).reshape(-1, 4)
+R["confidence"] = {"positions": len(A), "top1_precision_any_match": float(A[:, 3].mean()) if len(A) else None, "table": []}
+for n0 in (1, 2, 3, 4, 6, 8, 12, 16) if len(A) else ():
     for c0 in (1, 2, 4, 8):
         for unanimous in (False, True):
             m = (A[:, 0] >= n0) & (A[:, 1] >= c0) & ((A[:, 2] == 1.0) | (not unanimous))
@@ -218,5 +277,7 @@ for n0 in (1, 2, 3, 4, 6, 8, 12, 16):
                                              "coverage": float(m.mean()), "precision": float(A[m, 3].mean()),
                                              "n": int(m.sum())})
 R["seconds"] = time.time() - t0
-json.dump(R, open(os.path.join(ROOT, "results", f"exp03b_replay_{name}{('_dedup' if OPTS['dedup_prompts'] == 1 else '_dedup2') if DEDUP is not None else ''}.json"), "w"), indent=1)
+if any(XOPT[k] != d for k, d in (("hist", "0"), ("cluster", "0"), ("sections", "sources,min_order,policy,scaling,confidence"), ("ks", "4,8,16,32,64"), ("policies", ""), ("tag", ""))):
+    R["x1_options"] = XOPT
+json.dump(R, open(os.path.join(ROOT, "results", f"exp03b_replay_{name}{('_dedup' if OPTS['dedup_prompts'] == 1 else '_dedup2') if DEDUP is not None else ''}{XOPT['tag']}.json"), "w"), indent=1)
 print("done", round(R["seconds"]), "s")
