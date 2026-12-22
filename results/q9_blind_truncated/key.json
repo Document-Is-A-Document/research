@@ -1,0 +1,2162 @@
+{
+"25x2s": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 62,
+"temperature": 1.0
+},
+"26jzg": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 78,
+"temperature": 0.7
+},
+"26kw7": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 102,
+"temperature": 1.0
+},
+"27rsp": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 133,
+"temperature": 0.7
+},
+"297vb": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 119,
+"temperature": 0.7
+},
+"29k23": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 85,
+"temperature": 0.7
+},
+"2awzx": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 85,
+"temperature": 0.7
+},
+"2crjx": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 100,
+"temperature": 1.0
+},
+"2kttq": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 102,
+"temperature": 1.0
+},
+"2n4sg": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 22,
+"temperature": 1.0
+},
+"2n8fb": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 182,
+"temperature": 1.0
+},
+"2q48t": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 22,
+"temperature": 0.7
+},
+"2ydjz": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 85,
+"temperature": 1.0
+},
+"2z2ar": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 198,
+"temperature": 1.0
+},
+"33nan": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 76,
+"temperature": 1.0
+},
+"35cmr": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 148,
+"temperature": 0.7
+},
+"388zp": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 81,
+"temperature": 1.0
+},
+"38fat": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 27,
+"temperature": 1.0
+},
+"39qwp": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 131,
+"temperature": 0.7
+},
+"3bv4h": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 118,
+"temperature": 1.0
+},
+"3dd3c": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 133,
+"temperature": 1.0
+},
+"3euru": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 199,
+"temperature": 0.7
+},
+"3hx2s": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 171,
+"temperature": 1.0
+},
+"3kknj": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 42,
+"temperature": 0.7
+},
+"3n9mb": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 102,
+"temperature": 0.7
+},
+"42vds": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 110,
+"temperature": 0.7
+},
+"43byd": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 193,
+"temperature": 1.0
+},
+"47sdc": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 116,
+"temperature": 0.7
+},
+"4b3wj": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 99,
+"temperature": 0.7
+},
+"4b8en": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 100,
+"temperature": 0.7
+},
+"4hxfm": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 182,
+"temperature": 0.7
+},
+"4k3dg": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 183,
+"temperature": 0.7
+},
+"4k8k6": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 99,
+"temperature": 0.7
+},
+"4ndaw": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 182,
+"temperature": 1.0
+},
+"4qqaq": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 141,
+"temperature": 1.0
+},
+"4rbqn": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 174,
+"temperature": 1.0
+},
+"4ttx8": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 189,
+"temperature": 0.7
+},
+"4zhcg": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 134,
+"temperature": 1.0
+},
+"525kh": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 104,
+"temperature": 0.7
+},
+"535nm": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 17,
+"temperature": 1.0
+},
+"53zpy": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 199,
+"temperature": 0.7
+},
+"54c8k": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 114,
+"temperature": 1.0
+},
+"5btxa": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 104,
+"temperature": 0.7
+},
+"5dbw8": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 118,
+"temperature": 0.7
+},
+"5g8j7": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 119,
+"temperature": 1.0
+},
+"5gb4u": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 19,
+"temperature": 0.7
+},
+"5gymn": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 189,
+"temperature": 0.7
+},
+"5pnn3": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 100,
+"temperature": 1.0
+},
+"5q7bf": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 160,
+"temperature": 0.7
+},
+"5s7er": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 141,
+"temperature": 0.7
+},
+"5skpc": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 19,
+"temperature": 0.7
+},
+"5stfs": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 86,
+"temperature": 1.0
+},
+"5uexr": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 130,
+"temperature": 0.7
+},
+"5ypnf": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 19,
+"temperature": 1.0
+},
+"64swh": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 52,
+"temperature": 1.0
+},
+"68kwt": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 27,
+"temperature": 1.0
+},
+"6fwz4": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 22,
+"temperature": 0.7
+},
+"6fxsg": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 189,
+"temperature": 0.7
+},
+"6k3gu": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 120,
+"temperature": 1.0
+},
+"6mddc": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 146,
+"temperature": 0.7
+},
+"6qxpp": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 104,
+"temperature": 0.7
+},
+"6tagj": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 174,
+"temperature": 1.0
+},
+"74bfk": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 11,
+"temperature": 1.0
+},
+"77vtu": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 27,
+"temperature": 0.7
+},
+"78kmc": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 183,
+"temperature": 0.7
+},
+"7gj99": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 28,
+"temperature": 1.0
+},
+"7jv8s": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 199,
+"temperature": 1.0
+},
+"7pmu7": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 148,
+"temperature": 1.0
+},
+"7qcd3": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 167,
+"temperature": 0.7
+},
+"7txb7": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 193,
+"temperature": 0.7
+},
+"7wytb": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 167,
+"temperature": 0.7
+},
+"7x2p2": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 110,
+"temperature": 0.7
+},
+"7xn6q": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 95,
+"temperature": 0.7
+},
+"7yay6": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 163,
+"temperature": 0.7
+},
+"7ycpe": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 140,
+"temperature": 0.7
+},
+"7yk2h": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 17,
+"temperature": 1.0
+},
+"7z5sh": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 175,
+"temperature": 0.7
+},
+"84dy5": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 9,
+"temperature": 0.7
+},
+"8999u": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 118,
+"temperature": 0.7
+},
+"8end9": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 9,
+"temperature": 0.7
+},
+"8mfgc": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 86,
+"temperature": 1.0
+},
+"8mvg5": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 76,
+"temperature": 0.7
+},
+"8rwmy": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 168,
+"temperature": 0.7
+},
+"8xefx": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 175,
+"temperature": 1.0
+},
+"8y3y4": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 99,
+"temperature": 1.0
+},
+"92khu": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 167,
+"temperature": 1.0
+},
+"95tje": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 28,
+"temperature": 0.7
+},
+"98pv2": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 99,
+"temperature": 1.0
+},
+"9a6u4": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 163,
+"temperature": 1.0
+},
+"9cnes": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 140,
+"temperature": 1.0
+},
+"9d65c": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 45,
+"temperature": 1.0
+},
+"9dfh6": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 183,
+"temperature": 1.0
+},
+"9f3ut": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 125,
+"temperature": 0.7
+},
+"9guhc": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 27,
+"temperature": 1.0
+},
+"9whk4": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 110,
+"temperature": 1.0
+},
+"a32se": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 114,
+"temperature": 0.7
+},
+"a6xdm": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 119,
+"temperature": 0.7
+},
+"a7wat": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 189,
+"temperature": 1.0
+},
+"a82a5": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 114,
+"temperature": 0.7
+},
+"a98gf": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 19,
+"temperature": 0.7
+},
+"afx54": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 116,
+"temperature": 1.0
+},
+"ag8yu": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 174,
+"temperature": 0.7
+},
+"apctz": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 177,
+"temperature": 1.0
+},
+"aqmvs": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 171,
+"temperature": 1.0
+},
+"ateuu": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 81,
+"temperature": 0.7
+},
+"avth6": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 163,
+"temperature": 1.0
+},
+"awgnt": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 88,
+"temperature": 1.0
+},
+"b2ryn": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 120,
+"temperature": 0.7
+},
+"b4rdv": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 177,
+"temperature": 0.7
+},
+"bb4x7": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 104,
+"temperature": 1.0
+},
+"bcnpw": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 148,
+"temperature": 1.0
+},
+"bg7pm": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 27,
+"temperature": 0.7
+},
+"bhfh6": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 122,
+"temperature": 1.0
+},
+"bna35": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 78,
+"temperature": 1.0
+},
+"bt8md": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 134,
+"temperature": 1.0
+},
+"bxpeq": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 171,
+"temperature": 0.7
+},
+"bytd3": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 18,
+"temperature": 1.0
+},
+"c5jth": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 122,
+"temperature": 1.0
+},
+"c5pp8": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 160,
+"temperature": 0.7
+},
+"c8xxj": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 138,
+"temperature": 0.7
+},
+"cbfxj": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 125,
+"temperature": 1.0
+},
+"cbyn5": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 122,
+"temperature": 0.7
+},
+"cf66z": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 173,
+"temperature": 1.0
+},
+"chq3t": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 146,
+"temperature": 0.7
+},
+"cmc6c": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 45,
+"temperature": 1.0
+},
+"cqvye": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 175,
+"temperature": 1.0
+},
+"cueds": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 173,
+"temperature": 1.0
+},
+"d746z": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 198,
+"temperature": 0.7
+},
+"d8epc": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 81,
+"temperature": 0.7
+},
+"de5nd": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 116,
+"temperature": 1.0
+},
+"dj6wj": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 10,
+"temperature": 1.0
+},
+"dy8am": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 163,
+"temperature": 0.7
+},
+"dyyf8": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 140,
+"temperature": 1.0
+},
+"dz23t": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 18,
+"temperature": 0.7
+},
+"dzwzd": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 11,
+"temperature": 0.7
+},
+"e23m8": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 168,
+"temperature": 1.0
+},
+"e2bza": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 45,
+"temperature": 0.7
+},
+"e43p6": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 125,
+"temperature": 1.0
+},
+"e9bdn": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 120,
+"temperature": 0.7
+},
+"eevyu": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 162,
+"temperature": 1.0
+},
+"eg2s6": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 19,
+"temperature": 1.0
+},
+"eg3dt": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 173,
+"temperature": 0.7
+},
+"ehmkw": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 102,
+"temperature": 0.7
+},
+"ejb7n": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 130,
+"temperature": 0.7
+},
+"emh9u": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 119,
+"temperature": 0.7
+},
+"epfm6": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 126,
+"temperature": 1.0
+},
+"ere2y": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 42,
+"temperature": 0.7
+},
+"eubbr": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 95,
+"temperature": 0.7
+},
+"exqpd": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 175,
+"temperature": 0.7
+},
+"ezkd4": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 168,
+"temperature": 1.0
+},
+"f8k4q": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 27,
+"temperature": 0.7
+},
+"ff8hj": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 180,
+"temperature": 0.7
+},
+"fkhup": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 78,
+"temperature": 0.7
+},
+"fkrew": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 126,
+"temperature": 0.7
+},
+"fqxu5": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 28,
+"temperature": 1.0
+},
+"frk27": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 141,
+"temperature": 1.0
+},
+"frkhz": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 116,
+"temperature": 1.0
+},
+"ftdyr": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 180,
+"temperature": 1.0
+},
+"ftnap": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 17,
+"temperature": 0.7
+},
+"fuvyx": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 9,
+"temperature": 1.0
+},
+"fw5yp": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 2,
+"temperature": 1.0
+},
+"fxauu": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 146,
+"temperature": 1.0
+},
+"g5a7w": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 78,
+"temperature": 0.7
+},
+"g63t2": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 11,
+"temperature": 0.7
+},
+"g7wcq": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 42,
+"temperature": 0.7
+},
+"gd8j2": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 100,
+"temperature": 1.0
+},
+"ge6ap": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 2,
+"temperature": 0.7
+},
+"gf9vu": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 126,
+"temperature": 1.0
+},
+"gjpzv": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 131,
+"temperature": 1.0
+},
+"gjxcz": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 168,
+"temperature": 1.0
+},
+"gyqjh": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 95,
+"temperature": 1.0
+},
+"h22ba": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 182,
+"temperature": 1.0
+},
+"h3xw2": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 163,
+"temperature": 1.0
+},
+"h8hsf": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 141,
+"temperature": 0.7
+},
+"hdh9r": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 163,
+"temperature": 0.7
+},
+"hfht6": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 114,
+"temperature": 1.0
+},
+"hmsf7": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 88,
+"temperature": 1.0
+},
+"hxb5u": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 9,
+"temperature": 1.0
+},
+"j3kqe": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 199,
+"temperature": 0.7
+},
+"jbaa8": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 100,
+"temperature": 0.7
+},
+"jdsez": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 125,
+"temperature": 0.7
+},
+"jjcq5": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 148,
+"temperature": 0.7
+},
+"jm95f": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 174,
+"temperature": 0.7
+},
+"jmbx4": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 99,
+"temperature": 1.0
+},
+"js59b": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 125,
+"temperature": 0.7
+},
+"jtty9": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 114,
+"temperature": 0.7
+},
+"jtwpj": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 141,
+"temperature": 0.7
+},
+"juwhx": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 52,
+"temperature": 0.7
+},
+"jyvh5": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 85,
+"temperature": 1.0
+},
+"k4emg": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 76,
+"temperature": 1.0
+},
+"k6udd": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 10,
+"temperature": 1.0
+},
+"k7fzr": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 120,
+"temperature": 1.0
+},
+"kds2v": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 2,
+"temperature": 1.0
+},
+"kf9zu": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 133,
+"temperature": 1.0
+},
+"kfq9h": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 11,
+"temperature": 1.0
+},
+"kjx3h": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 76,
+"temperature": 0.7
+},
+"kn44q": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 126,
+"temperature": 1.0
+},
+"kpb2r": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 120,
+"temperature": 0.7
+},
+"krmra": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 122,
+"temperature": 0.7
+},
+"kufhm": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 45,
+"temperature": 1.0
+},
+"kuhq5": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 88,
+"temperature": 0.7
+},
+"kv49m": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 17,
+"temperature": 0.7
+},
+"m3rex": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 140,
+"temperature": 1.0
+},
+"mc7x8": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 2,
+"temperature": 0.7
+},
+"me6ze": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 180,
+"temperature": 1.0
+},
+"mj65j": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 173,
+"temperature": 1.0
+},
+"mjkpd": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 130,
+"temperature": 1.0
+},
+"mjmxh": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 18,
+"temperature": 1.0
+},
+"mjxk2": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 78,
+"temperature": 1.0
+},
+"mmqxd": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 134,
+"temperature": 1.0
+},
+"mtcs2": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 138,
+"temperature": 0.7
+},
+"mtpzv": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 171,
+"temperature": 0.7
+},
+"mw4cu": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 180,
+"temperature": 1.0
+},
+"mwqjp": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 182,
+"temperature": 0.7
+},
+"myrv8": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 162,
+"temperature": 0.7
+},
+"n3sj9": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 85,
+"temperature": 1.0
+},
+"n5das": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 42,
+"temperature": 1.0
+},
+"na6wd": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 189,
+"temperature": 1.0
+},
+"ndwdc": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 167,
+"temperature": 1.0
+},
+"nhpgq": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 86,
+"temperature": 0.7
+},
+"njvgv": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 131,
+"temperature": 1.0
+},
+"nqycn": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 119,
+"temperature": 1.0
+},
+"nzy3q": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 18,
+"temperature": 0.7
+},
+"nzz8a": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 189,
+"temperature": 1.0
+},
+"p3f4v": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 28,
+"temperature": 0.7
+},
+"pag6f": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 88,
+"temperature": 1.0
+},
+"pc2b7": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 146,
+"temperature": 0.7
+},
+"pp2p9": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 174,
+"temperature": 1.0
+},
+"ps22z": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 52,
+"temperature": 1.0
+},
+"pv8v4": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 167,
+"temperature": 1.0
+},
+"q2hrw": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 162,
+"temperature": 0.7
+},
+"q3q7c": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 138,
+"temperature": 1.0
+},
+"q94ur": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 177,
+"temperature": 1.0
+},
+"qar6w": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 138,
+"temperature": 0.7
+},
+"qbpp2": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 160,
+"temperature": 0.7
+},
+"qc8pt": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 95,
+"temperature": 0.7
+},
+"qdym3": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 42,
+"temperature": 1.0
+},
+"qjj9m": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 86,
+"temperature": 0.7
+},
+"qkh7n": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 173,
+"temperature": 0.7
+},
+"qmyjf": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 42,
+"temperature": 1.0
+},
+"qqdeq": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 110,
+"temperature": 0.7
+},
+"qqe8h": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 17,
+"temperature": 1.0
+},
+"qrgj4": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 110,
+"temperature": 1.0
+},
+"qt2fa": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 118,
+"temperature": 0.7
+},
+"quxaa": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 88,
+"temperature": 0.7
+},
+"qvkvc": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 175,
+"temperature": 0.7
+},
+"qvte7": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 78,
+"temperature": 1.0
+},
+"qxfp7": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 183,
+"temperature": 0.7
+},
+"r5ctf": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 198,
+"temperature": 1.0
+},
+"r883v": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 130,
+"temperature": 1.0
+},
+"rbdes": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 100,
+"temperature": 0.7
+},
+"rhytv": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 199,
+"temperature": 1.0
+},
+"rpfz3": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 198,
+"temperature": 1.0
+},
+"rqwrm": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 18,
+"temperature": 1.0
+},
+"rtccp": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 114,
+"temperature": 1.0
+},
+"rwnwr": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 62,
+"temperature": 1.0
+},
+"rwzxt": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 18,
+"temperature": 0.7
+},
+"s53tb": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 183,
+"temperature": 1.0
+},
+"s5pbv": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 52,
+"temperature": 0.7
+},
+"sdsc6": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 193,
+"temperature": 0.7
+},
+"sjezd": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 180,
+"temperature": 0.7
+},
+"sq98g": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 62,
+"temperature": 0.7
+},
+"sy3k7": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 177,
+"temperature": 0.7
+},
+"t36t9": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 162,
+"temperature": 1.0
+},
+"t6ax3": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 193,
+"temperature": 1.0
+},
+"ta2w4": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 95,
+"temperature": 1.0
+},
+"tazps": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 9,
+"temperature": 1.0
+},
+"tba9v": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 19,
+"temperature": 1.0
+},
+"tbnqy": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 62,
+"temperature": 0.7
+},
+"tcab7": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 2,
+"temperature": 1.0
+},
+"tdhb3": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 125,
+"temperature": 1.0
+},
+"tg4gw": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 173,
+"temperature": 0.7
+},
+"tgbfe": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 140,
+"temperature": 0.7
+},
+"thjyf": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 198,
+"temperature": 0.7
+},
+"tmgmw": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 122,
+"temperature": 1.0
+},
+"tmmc3": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 22,
+"temperature": 0.7
+},
+"tqyyc": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 180,
+"temperature": 0.7
+},
+"trshv": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 130,
+"temperature": 1.0
+},
+"tryc5": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 11,
+"temperature": 1.0
+},
+"tv4g2": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 116,
+"temperature": 0.7
+},
+"twqtu": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 146,
+"temperature": 1.0
+},
+"u2k4f": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 86,
+"temperature": 1.0
+},
+"u3mgs": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 119,
+"temperature": 1.0
+},
+"u9suj": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 28,
+"temperature": 1.0
+},
+"ubkc6": {
+"batch": 4,
+"model": "two_level_40M_headonly",
+"prompt_id": 133,
+"temperature": 0.7
+},
+"uhfpc": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 45,
+"temperature": 0.7
+},
+"ujhn4": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 131,
+"temperature": 0.7
+},
+"ukg83": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 177,
+"temperature": 0.7
+},
+"uq3g4": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 167,
+"temperature": 0.7
+},
+"uwe9m": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 140,
+"temperature": 0.7
+},
+"uwg6z": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 182,
+"temperature": 0.7
+},
+"uxegv": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 104,
+"temperature": 1.0
+},
+"uxmvf": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 81,
+"temperature": 1.0
+},
+"v4cxy": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 86,
+"temperature": 0.7
+},
+"v4yuy": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 134,
+"temperature": 0.7
+},
+"v548w": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 2,
+"temperature": 0.7
+},
+"v6sk2": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 95,
+"temperature": 1.0
+},
+"v8nkb": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 177,
+"temperature": 1.0
+},
+"v97js": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 126,
+"temperature": 0.7
+},
+"vfjcb": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 175,
+"temperature": 1.0
+},
+"vh86v": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 28,
+"temperature": 0.7
+},
+"vh9cq": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 62,
+"temperature": 1.0
+},
+"vkcaz": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 10,
+"temperature": 1.0
+},
+"vmet6": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 162,
+"temperature": 1.0
+},
+"vmwr9": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 76,
+"temperature": 1.0
+},
+"vmxj6": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 120,
+"temperature": 1.0
+},
+"vn554": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 160,
+"temperature": 1.0
+},
+"vn8z3": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 146,
+"temperature": 1.0
+},
+"vnb4p": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 199,
+"temperature": 1.0
+},
+"vne8d": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 160,
+"temperature": 1.0
+},
+"vr88y": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 99,
+"temperature": 0.7
+},
+"vtg93": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 11,
+"temperature": 0.7
+},
+"vtkg8": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 126,
+"temperature": 0.7
+},
+"vzaks": {
+"batch": 5,
+"model": "two_level_40M_headonly",
+"prompt_id": 118,
+"temperature": 1.0
+},
+"w3b9c": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 131,
+"temperature": 0.7
+},
+"w4w9x": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 198,
+"temperature": 0.7
+},
+"w66ck": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 81,
+"temperature": 1.0
+},
+"w9aaf": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 171,
+"temperature": 1.0
+},
+"wcj6v": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 130,
+"temperature": 0.7
+},
+"wcuc4": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 10,
+"temperature": 0.7
+},
+"wg5kw": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 141,
+"temperature": 1.0
+},
+"wghpa": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 168,
+"temperature": 0.7
+},
+"wgq2d": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 148,
+"temperature": 1.0
+},
+"wr7d9": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 193,
+"temperature": 1.0
+},
+"wrz7m": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 102,
+"temperature": 1.0
+},
+"wwtcn": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 110,
+"temperature": 1.0
+},
+"wx95t": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 52,
+"temperature": 0.7
+},
+"wxp8w": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 133,
+"temperature": 1.0
+},
+"xj3sj": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 171,
+"temperature": 0.7
+},
+"xjeca": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 81,
+"temperature": 0.7
+},
+"xkb9s": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 9,
+"temperature": 0.7
+},
+"xqc9k": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 52,
+"temperature": 1.0
+},
+"xvpap": {
+"batch": 5,
+"model": "ts3M_top64",
+"prompt_id": 88,
+"temperature": 0.7
+},
+"xvuxy": {
+"batch": 4,
+"model": "ts1M_top64",
+"prompt_id": 133,
+"temperature": 0.7
+},
+"xw8j7": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 122,
+"temperature": 0.7
+},
+"y2hhu": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 76,
+"temperature": 0.7
+},
+"y4bez": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 160,
+"temperature": 1.0
+},
+"y7s3s": {
+"batch": 1,
+"model": "ts3M_top64",
+"prompt_id": 22,
+"temperature": 1.0
+},
+"ya8m9": {
+"batch": 6,
+"model": "ts1M_top64",
+"prompt_id": 138,
+"temperature": 1.0
+},
+"yj7ee": {
+"batch": 4,
+"model": "ts3M_top64",
+"prompt_id": 45,
+"temperature": 0.7
+},
+"ykpmp": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 62,
+"temperature": 0.7
+},
+"ynkba": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 193,
+"temperature": 0.7
+},
+"ype5u": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 10,
+"temperature": 0.7
+},
+"yq3ys": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 102,
+"temperature": 0.7
+},
+"yrmne": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 183,
+"temperature": 1.0
+},
+"yrvar": {
+"batch": 2,
+"model": "ts3M_top64",
+"prompt_id": 174,
+"temperature": 0.7
+},
+"ysxrq": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 22,
+"temperature": 1.0
+},
+"yvek3": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 131,
+"temperature": 1.0
+},
+"yx9b7": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 116,
+"temperature": 0.7
+},
+"yyyw4": {
+"batch": 6,
+"model": "two_level_40M_headonly",
+"prompt_id": 138,
+"temperature": 1.0
+},
+"z47ca": {
+"batch": 1,
+"model": "two_level_40M_headonly",
+"prompt_id": 104,
+"temperature": 1.0
+},
+"z6smz": {
+"batch": 2,
+"model": "two_level_40M_headonly",
+"prompt_id": 168,
+"temperature": 0.7
+},
+"z8dbj": {
+"batch": 5,
+"model": "ts1M_top64",
+"prompt_id": 118,
+"temperature": 1.0
+},
+"zrvj2": {
+"batch": 1,
+"model": "ts1M_top64",
+"prompt_id": 162,
+"temperature": 0.7
+},
+"zt8tf": {
+"batch": 2,
+"model": "ts1M_top64",
+"prompt_id": 10,
+"temperature": 0.7
+},
+"zu9xx": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 134,
+"temperature": 0.7
+},
+"zv7ah": {
+"batch": 3,
+"model": "ts3M_top64",
+"prompt_id": 134,
+"temperature": 0.7
+},
+"zvhj8": {
+"batch": 3,
+"model": "ts1M_top64",
+"prompt_id": 85,
+"temperature": 0.7
+},
+"zvyk2": {
+"batch": 3,
+"model": "two_level_40M_headonly",
+"prompt_id": 148,
+"temperature": 0.7
+},
+"zydmf": {
+"batch": 6,
+"model": "ts3M_top64",
+"prompt_id": 17,
+"temperature": 0.7
+}
+}

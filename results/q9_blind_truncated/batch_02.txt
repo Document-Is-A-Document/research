@@ -1,0 +1,242 @@
+BATCH 02: 60 items. Grade each item G, C, P (1-5) by the rubric.
+
+### ITEM 4rbqn
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: One day they decided to explore the woods. They walked and walked, but they could not find a shelter from the cold wind. ¶ As they walked, they stopped and started to shiver. Suddenly, a big, furry bear and made a big, bright bird flew away. Jack and his mommy were both very small but they were too scared to ever go back. But Lily's daddy had an idea. He wanted to help him, but no one offered. Lily hugged the bear close and said, "No, that will be your friend. If you promise me and take my bear, I will call you again soon." The little bear felt comfortable. But after a while, it was finished, the bear realized the bird had taken the time to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xqc9k
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom had long hair like mow, just like his mule! So he kept walking and walking. After a while, he stumbled across a lake. He looked at the biggest, orange sun. Tom started to spin and the shore was laughing! Everyone felt the rain breeze falling down and over. ¶ Tom felt a bit worried. He tried to get closer to the birds, but the wind had a lot of water that made him big too. Tom felt even more scared. Eventually, Tom started to shiver again and the water started running into the lake. He looked up at the water and saw that some of the grass was full of colorful colours, but there was no longer on his back. From then on, Tom became more careful [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wghpa
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was very excited because today was her birthday. She was going to celebrate her birthday. ¶ When she got to her room, she saw her mom's cake. Amy was so happy. She put on a big, shiny red balloon and put on her birthday party. She said, "Mom, look! I ate the cake!" Her mom smiled and said, "You are so good at celebrating with your birthday!" ¶ Amy jumped off the bed and ran to her room. She had a big party that she wanted to celebrate. She played with her friends and danced with her friends. They all thought it was wonderful. ¶ After the party, Amy was ready to celebrate with her mom. She hugged her mom and said, " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3n9mb
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and have fun with her friends. One day, Lily's mommy told her it was time to go to the store to buy some new toys. Lily was so excited to go to the store and look at all the new toys. ¶ At the store, Lily saw all the new toys. She asked her mommy if she could have one, but her mommy said no because they weren't hers. Lily was sad, but she knew she had to sell her new toys. She went home and got her old toys. ¶ When she got home, Lily went to her mommy and asked what to do. Her mommy said, "Let's add the new ones we can sell [CUT OFF AT LENGTH LIMIT]
+
+### ITEM trshv
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He loved to play pretend with his equipment. He found a big pile of hoop to play with. John's hoop was not easy. But his best friend came to build a basketball. John tried to guess what the hoop was about to get it on or the other one. ¶ John was so happy he opened his backpack and he showed him his big brother Tim. Tim said, "I had lots of new hoop, Tim! Let's use it together." Timmy and Tim laughed and laughed. They were having a great time together. ¶ When it was time for dinner, it was much fun to be so happy and yummy. John said, "Yay! I have a basketball to wear!" [END OF STORY]
+
+### ITEM juwhx
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He wanted to go for a walk in the park. He was looking for a special place. ¶ Tom saw a little girl walking by. She asked, "Why are you here?" ¶ Tom said, "I'm taking the place for a walk. What do you want to do?" ¶ The girl said, "I want to explore the park. I think I can do it." ¶ Tom smiled. He said, "That's a good idea. I think you can find a way to explore here." ¶ Tom was so excited to explore the park. He could see the most exciting things he had ever seen before. ¶ Tom was very happy. He skipped around the park, looking for more [CUT OFF AT LENGTH LIMIT]
+
+### ITEM t6ax3
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: She had a long neck and a long neck. One day, she was playing with her friends. They made a house with pictures and toys. ¶ The first friend stopped playing with a bag. "Can you give me one?" it said. But the second friend was curious. She tried to answer how it worked. ¶ The bossy girl knew it too. She asked if she had found one one, but her mom said no. So the two friends went to the store to get it. The first friend was sad, but only one piece of fruit, she still wanted it. ¶ The second, but another girl wanted the good price. She asked the other other mop one. But it was too expensive. That meant [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vkcaz
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to help her mommy in the kitchen. Her mommy was very busy cutting people's hair. The little girl loved the soup and the bread was big. ¶ One day, Lily's mom took the pot for a yummy meal. Lily's mommy said, "Lily, it's too cold! Can you help me with this yummy dinner?" Lily shook her head. ¶ As Lily was stirring the pot, there was a poor bird that was lost. She asked her mommy for help from her hand. "We can go to the lake for my mommy without help." ¶ The bird took her baby's hand and they walked onto the ice. As they were heading, it fell down and Timmy's family gathered around a big fire. Lily [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3hx2s
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: Daisy was three years old. She wanted to buy some beef for her dinner. She was excited, because she always had a special present. ¶ When Daisy got there, Daisy began to fill up the pool and start swimming. She asked Mommy what was in the kitchen. Mommy said Lily had to take the food. ¶ Mom said the pie was too hot and she said, "Now you have enough, you can have a cookie." Daisy was so excited, her eyes got very big. ¶ Lily picked up the bowl and put in a toy guitar inside. She saw a pretty butterfly and decided to give it to Daisy. Her friend was so happy and they played the game together. ¶ Eventually, they finished mixing the dough and said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ag8yu
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: So they went to the park and they saw many things. They were so excited, but they were all very excited. ¶ But then they heard a loud noise. It was a little girl. She was worried and ran to her dad, but they were also angry. They were very scared. ¶ Lily said, "Why did you do? You could have hurt yourself or someone else. You should eat those fruits, and sometimes they can be friends. But it is too late. We need to put our toys away. We have a special place if you need a new toy. It is a toy or a book or a toy. It is a toy that can change its color and size. It is a ball that can change its color [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ps22z
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He was 3 years old and loved to learn new things. One day he went outside and saw the sun going down. He saw trees and rocks in the creek and saw a little girl playing. She knew it was dangerous and could jump over them. Tom's mom gave him some water to wash the mud off of him. ¶ But then she noticed something strange in the water. He was so excited! He wanted to get away, but he decided to have a look. He said “Hello Fred!” The girl was curious. She wanted to run and explore the lake. ¶ Just then, the boy heard Ben's voice and came out from his rock. He said “Hi!” The boy was scared but he was scared. ¶ They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8rwmy
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She lived in a small village with many things. One day, she decided to go to the village. She saw a big, shiny sack. She asked her mom if she could have it. Her mom said, "No, Amy. That's a bad girl. We can't see. But we don't want you to play with them." Amy was sad, but her mom said, "Okay, Amy. Let's go find something else to play." So, they went to the market to buy some yummy treats. They found a big box with a blanket from the fridge. Amy was so happy. She hugged her mom and said, "Thank you, mom!" Her mom smiled and said, "You're welcome, Amy. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s5pbv
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: He was very happy and very happy. One day, Tom was walking around the park when he saw a beautiful flower. He wanted to touch it, but it was too high for him to reach. ¶ Tom asked his mum if he could watch the flower. His mum said yes, and she held him close. It was a very beautiful flower. ¶ The flower was so pretty! Tom wanted to touch it but he was too little to reach it. He asked his mum if it was okay. ¶ His mum explained that it was a very expensive flower and it made him very happy. She said it was a very special flower because it was so pretty. ¶ Tom thanked his mum for giving him the flower [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k6udd
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat fruit with her dad. One day, her dad took Lily to the store. He saw a large box with a long, golden knife on the ground. Lily was excited! She ran into her mommy and asked if she could have some of the knife. ¶ Mommy said, "Of course, Lily, who will be very full." Lily looked around and saw a little bird flying in the grass. She was very happy to see it. She said hello to him and said, "Hello, little bird!" The bird swooped back and waddled together in the tree. ¶ Lara and her family spent the rest and watched the sky with the birds. Lily knew that every day she was safe [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7txb7
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: The lily was very small and lived in a big forest. The forest was very big and had a big party. Everyone was very happy and wanted to make the flower his home. ¶ One day a little girl named Sue wanted to help the little bird on the ground. She thought it might be a good idea. The bird was very careful to be polite and not tell anyone. ¶ So, Sue, a new friend named Max and the bird worked together. They made a big tower with many colors and shapes. They were very happy and excited. They both loved to share. ¶ One day, they decided to make a cake. They put the cake in the oven and waited. They got a big piece of cake and put it in the oven [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 68kwt
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty loved to play in the garden. One day, Kitty found a big piece of cloth. She wanted to share the cake to the party, but to be careful not to use it. ¶ A lady came to her room and said, "If you eat the cake, I will share the cake with you." The lady smiled at the old lady and said, "Thank you very much. You are very good!" Tim was happy to learn the answer. Now, Kitty and her friends played hide, and the yellow sun, and the grass. ¶ The next day, the sun came home and told Mia to stay back to the pond. She hoped to find more flowers to visit. The friend was happy to see her and her friend, Doggy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM z6smz
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was very sad because her mommy gave her a big hug. ¶ One day, Amy saw a big tree with a hole in it. She wanted to climb it but it was too high for her. She was very persistent. ¶ He saw a little bird who was lost. The bird wanted to help the bird so she took her top inside. It was a special day. ¶ Amy put on the big tree where the bird could reach her. She found it and brought it to the top of the tree. She loved the bird and wanted to help it. She jumped in it and the bird flew off into the big tree. ¶ Amy was so happy that she could help. She picked up the bird in the tree and looked at it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s53tb
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They had a big ball of snow. They put up the new ball over to one of them. Tom said he would come back and play with them. ¶ But Tom and Sue had an idea. They did not share the ball with Tom. They started to play with the ball and ran after it. But the ball did not give him their ball. They were sad and angry. ¶ Their moms were very angry. She picked up Tom and took them and threw their ball into his goal of being stronger. He said, "You are not supposed to play with you! Now that you will not get angry over, Tim and Mia are sad. They are too good to be rude. Do not fight with your friend?" ¶ Sam and Mia were [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dj6wj
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to write and write in her diary every morning. She would write poems to her mom, her friends, and her favorite ones. ¶ One day, Lily's mom had to go to work and forgot to mail a letter to her phone. Lily was sad because she wanted to write something special. The card was old and bitter, but Lily was happy. She wrote about things that needed to be packed by her mom's permission. ¶ Lily looked at her diary in different colors and read it to her mom. She wrote about what she ate because her mom was a nice lady who loved her. The end. From that day on, Lily always remembered to take care of her diary and write her message when she wanted. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gjxcz
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to watch the sunrise. She would watch all by her farm. One day, Amy wanted to go on a walk. She looked at the sunrise and saw a picture of a bird. ¶ Amy asked, “Can I play? Why are you so dizzy?” ¶ The bird replied,, “It's warm. Do you want to play?" Amy replied, “Yes, I love that balloon! It is very fun.” ¶ Amy said, “Yes! I am a strong raven! Can you repeat a moment now?” ¶ The bird flew up with the letter gently. She hugged it and said, “Thank you, Tom. You can play games. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6tagj
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: One day, Jack and Lily went to the park with Timmy and Timmy asked their parents if they could play in the park. Jack said no because he did not want to play with the other children. ¶ Suddenly, they saw a beautiful parrot. Jack said, "Hello new parrot!" So, the parrot showed it to Jack and Lily was surprised to pick the parrot. ¶ From that day on, whenever they walked away, Jack wanted to make their own parrot friends being kind. He said sorry to Lily and promised to come back again soon. Together, they made a big decision and started playing the colorful parrot. [END OF STORY]
+
+### ITEM yq3ys
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play in the park with her mommy and daddy. One day, Lily's mommy told her that the park was not fun. Lily didn't want to play with it, but she wanted to play on it. ¶ As they played, Lily saw a big truck. She wanted to play with it, so she asked her mommy if she could play on the truck. Her mommy said yes and Lily walked away. ¶ At the end of the day, Lily saw a boy crying. He wanted to play with the boy because he had a surprise for him. Lily asked him what was in the car. The boy smiled and said, "Thank you, Lily. You are so kind." ¶ Lily [CUT OFF AT LENGTH LIMIT]
+
+### ITEM f8k4q
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty loved to play with her toys, especially her toys. One day, Kitty went to the park with her mommy. The park was very big and Lucy was very happy. But one day, Kitty saw a ball on the ground. She wanted to play with the ball too. ¶ Kitty saw the ball and wanted to play too. She ran and jumped and jumped. The ball rolled everywhere. Kitty felt sad because she didn't know what to do. Suddenly, she saw a bird that made her feel better. ¶ Kitty and the bird were having fun playing together. They played together and had so much fun. Kitty was so happy that she had helped the bird's ball to make friends happy. From that day on, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 64swh
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was walking in his garden, and he saw that the tree's branches were blue and had four sides. ¶ Tom bent down to touch the tree and the pick was the perfect size. He saw a giant blue house filled with shiny black curtains and a smiley blue sky. The house was so tall that the tree had a roof and the red roof had a bright view. ¶ Tom was so excited to explore the house. He ran around and around, showing off all the flowers and the world. Tom loved the big blue roof and went back home with the modern roof. [END OF STORY]
+
+### ITEM zt8tf
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun and watch the birds. One day, she saw a big bird with a long tail. The bird was scared and wanted to fly to it. ¶ Lily wanted to help the bird, so she said, "Please, let's fly away." But the bird wouldn't. It would break, but Lily didn't listen. She flew away, and Lily couldn't breathe. ¶ Finally, the bird saw the bird and flew away. Lily was sad and cried. She was sad to hear the bird. The bird flew away and Lily was very sad. ¶ Her friend, Timmy, came to help her. He saw the bird and felt very sad. She said, "Don't [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 26kw7
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to draw on pencils. One day, Lily's dad said, "No, Lily, you need to build things near your tower. You can build a new tower!" Lily was very angry, so she got worried and started to fight. ¶ Her mom told her that today was wrong and that they really wanted to build a car. Lily was so determined, she quickly worked very hard and pushed it all over the wall. She worked together all of her blocks, but couldn't make it worse. The end. [END OF STORY]
+
+### ITEM wcj6v
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He had a big, shiny rock that he was walking in the park. One day, John went to a special corner of the park. He was so excited and wanted to explore it. ¶ John saw a nice and exciting path that he had never seen before. He wanted to explore the park and explore, but he didn't know what it was for. He saw a big, yellow squirrel. ¶ The squirrel said, "Don't worry, John. It's very dangerous." ¶ John was stuck with a stick and his mommy was very naughty. He said, "John, don't worry! You don't want to be in the park." ¶ John smiled and said, "Ok, let's go!" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bxpeq
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: Daisy loved to play play with her toys and eat yummy cookies. One day, Daisy was playing with her favorite toy, a little mouse named Max. Max was a little scared, but he picked up a plate and started to chew on the spaghetti. ¶ "Max, you need to chew your plate," said the mouse, "I don't want to eat your sandwich." ¶ "I want candy!" said Max. "I want to eat your lunch." ¶ "But why is my sandwich?" asked Amy. "I'm hungry, but I don't want to eat it," said Max. ¶ "Me neither, but it's too big," said Tim. "I need to be careful with your lunch." [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9dfh6
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: (empty) [END OF STORY]
+
+### ITEM 77vtu
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty liked to play with yarn. She went to her friend, the cat, and her cat, to her house. The cat was very happy. ¶ One day, Kitty saw a big, red ball on the floor. She wanted to play with it. But she realized she would not let her yarn with her. She thought it would be fun to play with her yarn. ¶ Kitty tried to roll the yarn into the yarn, but it was too slippery. She got a small piece of yarn to use and it was a bit too high. She was sad that she could not play with her yarn. ¶ Kitty's friend, a little girl named Lily, saw her yarn and smiled. She gave Kitty a big hug [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 78kmc
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to run and jump and slide. But Mom was not happy. ¶ One day, they saw a big red balloon in the sky. It was a shiny star on it. It made a loud noise. It was a big and noisy. It looked like a ball. ¶ "Can I see it?" Sue asked. ¶ "No, Tom, we can't. We are just playing," Tom said. ¶ "No, it's not. It is a car. They are very sad. They don't want to take this," Sue said. ¶ They started to argue and shout. They did not want to share with the other boys. They wanted to get a better look. ¶ "It's okay, Sue, we can [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wcuc4
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sun and pick flowers. One day, she found a big, shiny stone. It was so pretty and smooth. She wanted to keep it forever. ¶ Lily decided to show her mom the stone to her. She ran to her mom and said, "Look, Mommy! I found a big stone!" Her mom smiled and said, "That's nice, Lily!" ¶ Lily continued to look for the stone and found it in the park. She saw that it was very pretty and she wanted to keep it. But then, a man came and said, "I can buy it for you, but you must give me the stone." Lily was happy and thanked the man. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5uexr
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was always very excited because he was going to explore the world! ¶ Today he was feeling very happy. He wanted to explore the world, so he decided to go explore a dark forest. He walked and walked until he came upon a big cabin. On the cabin was an old man and he had a big box. ¶ John opened the box and inside was a box. Inside was a big box. He opened it and found a secret room filled with toys and toys. He was so excited! ¶ John wanted to play with all the toys inside the box, so he opened the box and began to play. He played for a long time and then started to feel sleepy. He closed the lid and started to sleep. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wrz7m
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to pick flowers every day. One day, Lily found a big, ugly flower. She thought it would be fun to clean it up. But her mom said, "No, it's too big for us to clean up." ¶ Lily didn't like that idea and kept picking up her things. Her mom looked at the petals and said, "Lily, you have to pick what you want to make for the flowers." Lily agreed and picked up a pretty flower. She put it in her basket and waited for her mom to come back. ¶ When her mom found out, she said, "Thank you, Lily, for helping me. You're such a good helper. Can I dress now?" Lily smiled [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yrvar
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: They started to look around and saw a big fence. Jack said, "Let's go see what's in there!" ¶ Lily said, "No, I don't think it's a park where we can find some toys!" Jack said, "But we should go to the park!" ¶ Lily agreed and they went to the park. As they were walking, they saw a ladybug on a flower. "Look, Jack! A ladybug?" Lily asked. Jack said, "It's a ladybug!" ¶ Lily said, "Yes, it's very pretty." They continued to explore the park and found a spot to sit on a bench. "Look, Jack. This is the park. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yrmne
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: The sun was bright and soft. They liked to climb and sing. Tom and Sue were happy. They liked to feel the sun on their heads and the wind on their faces. They liked to pray to God. They prayed to God many times. They prayed for his family. ¶ One day, Tom and Sue went to the park with their mom. They saw a big hill with lots of flowers. Tom wanted to climb the hill. He asked Sue to join him. Sue said yes, but he had to be patient. He said he did not want to climb the hill. Tom and Sue prayed for God to help him. ¶ They ran down the hill and climbed the ladder. They felt the ground shake. They saw their face [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mtpzv
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: Daisy loved to play outside in the garden. One day, Daisy saw something special in the garden. She was so excited! She wanted to pick it up, but it was very cold outside. ¶ Suddenly, Daisy heard a noise. It looked friendly and curious. She stepped closer and asked her mommy, "What is it?" ¶ "It is a nice flower," Daisy said. ¶ "What about it?" ¶ Her mommy said, "It's a little thing that looks like a flower. It's very special and beautiful. Let's go to the store with it." ¶ So Daisy and Daisy got to the store to find a new home. She was happy to have found such a special gift. [END OF STORY]
+
+### ITEM 43byd
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: It was a very comfortable little girl. Every day she asked her mom to help her and she said "yes" and asked her mom if he could come to the park again. ¶ The lily took her mom's advice and they got good at it. The lily discovered it was a shiny silver coin. It was so charming that it let the girl know not to eat it, but she realized that it was not as nice as she did. ¶ The little girl's mom knew that the lily could be special for her love. So, after the little girl visited the girl to see a special jar full of different candies. She even put the one of the sweet and pink candies in her pocket and thanked [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pp2p9
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: Jack said, "Let's go on an adventure!" ¶ Lily got excited and she said, "Yes! Let's go!" ¶ So they went on their adventure. It was a beautiful day, full of nature. ¶ Jack and Lily held hands and walked along the hill. They saw the trees, trees, and animals. Then they stopped and smiled. ¶ After a while, they came across a waterfall. Inside they saw a shiny crystal. It was so beautiful and colourful. ¶ They laughed and cheered as they looked at it. Then they laughed and jumped in. ¶ Jack said, "Let's go home now, Lily. I'm glad we found this crystal for a long [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ynkba
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: She had a hat and a monkey named Tilly. Tilly was a very happy day. ¶ One day, Tilly's mommy came out of the garden. She saw Pilly crawling on a big leaf and said, "I want some honey. I will help you gain a way to make a honey." ¶ Tilly wanted to help her mommy. She tried to convince her to be careful and to twist her honey. But she was too small and she could not open the honey. She didn't know what to do, so she said, "Mum, I don't want to break it!" ¶ The next day, Tilly and her mommy went to the garden to find a new friend. T [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sdsc6
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: She was a sweet little girl who liked to play and have fun. ¶ One day, the lily went to the park. She saw a big tree with lots of branches. She wanted to climb the tree and climb it. She put her paws on the branch and started to climb. ¶ On the way to the top of the tree, the lily was so high up in the sky. It was so much fun! When she got to the top, she saw a little girl playing with her toys. But the lily was not tall enough. She was very still and the lily wanted to play with her. ¶ The lily was sad, but then she found a ball in the tree. The girl was so [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ejb7n
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was only three years old and he loved to do things by himself. One day he went out to play in the park. As he was walking, he noticed a small tree in a big field of grass. ¶ He walked over and saw a little boy and the boy said to the little boy, "Can I have a surprise for you?" ¶ The boy was so excited and said, "Yes, please!" ¶ The boy ran to the boy and he was so excited! He hopped around the field and he fed the birds. He was so happy and sang a song. ¶ He had the best day ever. He was happy to have a new friend, and he always told the boy, "Have a nice day!" [END OF STORY]
+
+### ITEM ehmkw
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her favorite toy car. One day, she decided to make a new toy car. She picked it up and put it on her head. ¶ Lily was very happy and played with her toys. She also made a lot of fun with her toy car and was happy. She played with the toy car and made it all better. ¶ Lily was happy to have her toy car in the whole neighborhood. She was happy to have her toy car so much that she played with it all day long. [END OF STORY]
+
+### ITEM 2kttq
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to go to grandma's house. She was playing in her garden and found a big green garden. Everywhere she went there it was: a jar of sour candy. One day, she saw a big brown frog in her garden. She wanted to eat it right away, so she didn't give her the special pink journal. ¶ Lily was so happy and excited to see what would happen. She would find the truth and ask for help. But her grandma didn't come back. Finally, she found that the garden was looking to collect and bring home a new novel. Lily was very happy and she learned that day to remember to help others when they need it. [END OF STORY]
+
+### ITEM 9guhc
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty loved to play outside, but the sun was raining outside. The wind was hurt and it rained. Kitty wanted to clean the rain and got dirty. ¶ Kitty came over to touch the wet water and was very happy. She picked up the wet water and ran outside to play. Soon, she saw a big hedge of water that had gone up. Kitty didn't want to play in the rain anymore. ¶ Kitty followed the leaves carefully to the hedge. When they got outside, the hedge was still there! Kitty and the little bird were very happy. They hugged and talked goodbye to the hedge and they spent a whole peaceful summer together. [END OF STORY]
+
+### ITEM qxfp7
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They liked to run, jump, and run. Tom had a new toy. It was a big red ball. He liked to take it home. He was happy. ¶ "Can I play with your ball, Tom?" Sue asked Tom. ¶ "Yes, but be careful. It is my favorite toy. You have to use it first," Tom said. ¶ Tom took the ball and ran to his room. He put the ball on the floor. He rolled it up and up and down. He was very careful with his ball. He did not want to lose it. ¶ "Give me your ball, Tom. Give it back," Sue said. ¶ "No, it is my ball. I found it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wr7d9
+PROMPT: Once upon a time there was a lily.
+CONTINUATION: It was a big farm, and he always loved to sing. Every day he would take his special pen out of his pen and his friends were very excited. ¶ One night, he saw a little girl playing in the garden. He was so excited and ran over to the river. Suddenly, the girl stepped in the water and said "Welcome! Let's play and have fun!" She jumped up and started jumping up and down. ¶ The girl picked up the stone and smiled. She was so happy! She ran over to take a look around and wonder at this sight to see. She walked up to the edge of the fountain, and a little cat saw a little girl who was very shy. She smiled at the little girl and asked: [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w9aaf
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: One day, Daisy was walking on the stream near her grandma. She started to shaking them very calm and excited, and asked her mom if they could go outside and explore the stream. ¶ Daisy was so excited and excited that she began to jump a blanket to climb. She pushed and spun and fell, faster. Suddenly, the sun started to set and the sun fell out. Daisy started to shiver and her mom tucked her in and rubbed herself in her mouth. ¶ The coldness started into the cold water, and Daisy knew that some of the rain was even better than before. Then Daisy decided she would go back to the stream. Her mom gave her a good snack and said yes - they would rest and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bg7pm
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty liked to play with her friends. They would not play in the park. One day, Kitty saw a big slide and wanted to play. ¶ Spot decided to play with the dog. He said, "Hi, Kitty! Let's play!" They played on the slide all day. They had so much fun playing. ¶ As they got to the park, they saw a big tree. Kitty walked up and said, "Hi, Kitty! Let's play with Spot and have fun." They played the game all day and had lots of fun. ¶ But then, a little squirrel named Tim found a big stick. He was very persistent and kept asking. Finally, he reached the tree and ate it for his snack. He found a big [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ezkd4
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy was a spoiled girl and she was very nervous because she didn't want to stop. Her friends didn't want to share her treats, but she saw that all the food was too high. She asked her friend, they still argued. ¶ Amy's mommy said he couldn't do the same. They all looked for the big, mean bear, but they didn't want to stay either. So, Amy decided to be friendly and try to grab the bear from her. They ran and chased each other around the forest. ¶ After a while they found the bear said, "Here are the bad bear to play with." So Amy opened the secret door and to his surprise, the dragon had had a great time! He thanked Amy for being [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4k3dg
+PROMPT: Tom and Sue were friends. They liked to play in the park.
+CONTINUATION: They had a lot of fun. ¶ One day, Tom and Sue went to the park. They saw a big slide. They wanted to go down. They ran to the slide. They ran to the slide. They liked the slide. They wanted to slide down. ¶ But Tom did not see the slide. He did not see the slide. He did not see the slide. He did not see the slide. He did not see the slide. He only saw something. He was too fast. He did not see the slide. ¶ Suddenly, he saw a man who was sitting on a slide. He was angry. He roared and pushed Tom and Sue. The man was angry. He did not say anything. He did [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ype5u
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine and explore the world around her. One day, she found a big, scary bug on the ground. It was so pretty, and she loved it very much. ¶ Lily went outside to play with the ball and it rolled away. She chased it around, and then it flew away. She felt so happy that she had brought her friend. They played with the ball and felt very happy. ¶ From that day on, Lily always made sure to keep her favorite toy at home. She never forgot to take her toy outside to play with. And the little bird was very happy because she had never been to the park again. [END OF STORY]
+
+### ITEM jm95f
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: She asked her friend, "What are you doing here?" ¶ Jack said, "I don't know. I want to be quiet." ¶ Lily and Jack said, "Let's go inside and find our way home." They both ran through the woods and found a big box inside. ¶ "Let's go inside and find a place to get there, but we can see who might hurt you," Jack said. ¶ The two friends walked into the cave and Max watched it from inside. They all sat down together and looked closely and saw an old man who was standing in the hole. ¶ "Hello, little girl," said Jack. "Why are you so happy?" ¶ The old man smiled and said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mjkpd
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He loved to explore near his house. One day he decided to play a number game. He put a big number on the square and ran to the tree. He took the hat and then it started to shrink! The boy felt very proud of his strong muscles. ¶ After a while, he came across the tall boy who played with him in the sky. John was so proud of himself. He ate two more days at the park when he heard a giggle. Suddenly, the boy opened the game and started to count. He counted all the way back home. ¶ John started counting and the boy watched it and smiled. He started to count, that when something was broken. He was so excited he started counting one, and he would not notice [CUT OFF AT LENGTH LIMIT]
+
+### ITEM r883v
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He wanted to go sailing on a boat. ¶ John looked all beyond the sea and saw lots of dolphins. He wanted to swim with them. He found them on the boat and looked all around. ¶ John jumped off the boat and rode the boat in the water. He made it to the shore and then took a ride down the street. Everything was so beautiful. ¶ When John landed, he was tired. But at the end of the boat he was very impressed. He had done a great job. It was an easy job! ¶ John finished up the next boat and went home, ready for bed! [END OF STORY]
+
+### ITEM aqmvs
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: She was very intelligent and loved to gather around her room everyday. One day, the little girl decided she wanted to do something special for the day. ¶ She gathered some flour and sugar, and started collecting the ingredients. She grabbed some sugar and mixed it in all the mixture, and added some spices. She was ready to explore the world. ¶ But then, she noticed that the kitchen was all smelly. It was dripping from a drain under something. Daisy wanted to help. She took out a spoonful of sugar and put it away in the sink. ¶ The next day, Daisy had to tidy up again. How would she do that? Her little brother was being so sneaky and didn't wait to help her. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wx95t
+PROMPT: Once upon a time there was a boy called Tom.
+CONTINUATION: Tom was very excited because he was going to a party. He got dressed and put on his big ship on the floor. He was getting tired and wanted to help his friend. ¶ So Tom went to the kitchen and found some flour. He mixed all the ingredients and started mixing the batter. He stirred it with a spoon and stirred the batter. When he was finished, the cake was ready. ¶ Tom's mom was so happy that he could help him. He was so excited! He put the cake on the table and he jumped into the bowl. Then, he took the cake out and it was very yummy. ¶ Tom felt very happy. He opened the oven and took out some special cream. The cake was all cut, and the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xj3sj
+PROMPT: Once upon a time, there was a mommy, a daddy, and a little girl named Daisy.
+CONTINUATION: Daisy was a very intelligent girl and loved to explore. One day, Daisy and her mommy went to the park. ¶ At the park, Daisy saw a big hill. She wanted to climb it, but her mommy said they weren't allowed. "You must be careful," her mommy said. ¶ The next day, Daisy went to the park and saw a boy. The boy saw Daisy and she wanted to play with him. Daisy was scared and she didn't want to play with him. But then she saw how intelligent the boy was and decided to be a good girl. ¶ The boy saw Daisy and said, "Come on Daisy, don't be so naughty. I won't leave you alone." [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 38fat
+PROMPT: Once upon a time, there was a lovely cat named Kitty.
+CONTINUATION: Kitty loved to play all day on a walk in the forest. One day, Kitty saw a big bug on the ground. Kitty went to take a bite. The bug was scared and showed Kitty some friends that they loved. ¶ Kitty decided to share the bug with her friends. They all worked together to find the bug under a big leaf. They put the bug on Max's face and they all enjoyed themselves very much. They learned that sharing and reminding each other to be happy. And when the big bug was gone, he became a friend, and they all went on many adventures together. They still have lots of fun with the bug as long as they played in the green leaves. [END OF STORY]
+
+### ITEM e23m8
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to watch the sunrise every day. One night, she looked out of the window and saw the sun setting. The sky was blue and the clouds were blue! ¶ Amy was so happy and started to crawl around the field. But suddenly, her mom stopped her from running. "What are you doing, I think I'm going to take you out of the window!" shouted Amy. ¶ Her mom replied with a stern look on her face, "No, Amy! That's not a sun, and that's for the sunrise! You might disturb the clouds!" Amy was scared and started to cry. ¶ But her mother said, "It's okay, Amy. You can still build her own sunrise." Amy felt [CUT OFF AT LENGTH LIMIT]
+

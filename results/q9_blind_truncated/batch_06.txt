@@ -1,0 +1,242 @@
+BATCH 06: 60 items. Grade each item G, C, P (1-5) by the rubric.
+
+### ITEM c5pp8
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play with his toys in the garden. He would build towers, bridges, and towers with them and the big red block. ¶ One day, Tim found a new block in his toy box. He wanted to build something special. So he put his hands on his hind legs to make it fit. He pushed his tower and felt very happy. ¶ But then, he saw a big piece of cheese on the floor. He wanted to make the tower very tall and strong. He went to his room and put it on his head. Tim was very proud of his tower. He wanted to show his friend, a little girl named Sue. She was very happy to see the fire. ¶ Tim showed Sue the bug, "Wow [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ya8m9
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: The rhinoceros was very wise. Every morning the rhinoceros always looked through the jungle, to watch the rhinoceros. The rhinoceros always listened to the sound and wonder. ¶ One day, the rhinoceros had a big fight. He was scared and needed help. Suddenly, a little mouse appeared. The rhinoceros saw the rhinoceros's owner's kind and said, "Excuse me, who may hurt you, if anyone want you to be just feeling better.” The rhinoceros knew that the hunter had helped the rhinoceros. He was happy that he listened carefully for help for the rhinoceros - and it gave the rh [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 95tje
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys, especially her dolls. One day, Lily's mom brought home a big, shiny coin on the counter. Lily was so excited to take it out and show it to her little brother Jack. ¶ But when her mom came home from work, she was not happy. She told Lily to share her coin with him and they both had to put it in their pocket. Lily didn't want to share with Jack, but she knew it was important to share and be kind. So, Lily decided to give Jack a tip of the coin and he was so happy. ¶ After Jack handed the coin to Lily, Lily went to find more coins to buy. She found a shiny coin and gave it to Jack [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5q7bf
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play in the mud all day long. He would jump on the wet grass and move around. His mom would always tell him to be careful, but Tim would always stay away from the mud in the mud. ¶ One day, Tim went to the mud rained. He soaked all his mud, and even got dirty. Tim's mom was sad, but she knew he had to clean himself. She took him to the store and bought him a new, clean, clean puddle. ¶ When Tim's mom saw the mud pile, she was very happy. She gave him a big hug and said, "You are such good, Tim!" Tim smiled and said, "Thank you, Mom!" From that day on [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ge6ap
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are going to visit grandma. Anna is very bored. She wants to see the big tree. She wants to go on the slide. ¶ "Max, can we go to the slide!" Ben says. He climbs up the ladder. He reaches the top of the ladder. He reaches the ladder. But the slide is too high. He falls. He hurts his knee. He cries. ¶ Lily runs to the ladder. She sits on the slide. But she is too small. She is sad. She wants to go down. ¶ "Ben, come down!" Lily says. "He is hiding under the slide!" ¶ Lily does not want to go to the slide. She wants to help Ben. She runs to the slide. She [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mtcs2
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: One day, the rhinoceros decided to go for a ride. But the rhinoceros was too fast and he couldn't reach the rhinoceros. He tried to lift and pull by the rhinoceros to get stuck in the other side of the jungle. The rhinoceros was very sad and he wanted to help his friend. ¶ So he decided to go on an adventure to find a lot of amazing things. When he got to the road, he found a way to a new friend. The rhinoceros was very reliable and he knew he could help others. ¶ The rhinoceros was so happy to have his best friend in the jungle. He was happy and thankful for the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fw5yp
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They take turns to get the other and the slide. They pick a big stick and roll on the slide. They get a circle on it, but it is too hard. ¶ "Mom, what is hanging from?" Tom asks. ¶ "I don't know, Tom. Mom said no. They were wet and hot. And we can't play with the other cars. How about we play with us?" his mom says. ¶ They laugh and cry. They are happy. [END OF STORY]
+
+### ITEM vh86v
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She had a big box in her room that she loved to play with. One day, her mom took her to a room and went to play outside. She started to build a tower that was as big as a castle was a big castle. ¶ Lily was so excited that she started to cry. Her mom came over and said, "Lily, you need to do something nice for me. You need to clean up your toys right now!" ¶ Lily felt sad and didn't want to play with her toys. Suddenly, her mom came into her room and said, "Lily, it's time to clean up your room is clean." Lily didn't want to play anymore and said, "No, I don't want to clean up my toys [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fkrew
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: He was very small and had a lot of noise. He was very happy and he wanted to be like him when he needed it. ¶ He went to the kitchen and saw the little boy. He was very happy. The little boy smiled and said, "Hello, little boy. His name is Spot. He is very nice. I like to hug you." ¶ The boy was surprised, but he couldn't help. The big boy felt bad and said, "Please help me, please? I want to play with you." ¶ The little boy was sad and started to cry. He did not want to make the boy happy. So, he went to his mom and told him about her lost teddy. She said, "Oh, I [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tv4g2
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes with their magnets. They had a big box that was their ship. They used them to make their own toast. Sometimes it was hard to put the things they needed. ¶ One day, they saw something shiny in the box. It had a label that said "Protect the room, where the sun goes down." Lily said, "I want to try some. Now look at the box is from the box. It is very pretty and fun." ¶ Ben did not want to share his toys. He said, "No, Lily. I am not silly. I am just a little boy. You are my friend." ¶ Lily said, "No, Ben. You are my friend. I am not a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kv49m
+PROMPT: Once it was time to perform the show.
+CONTINUATION: It was a nice day and it made everyone happy. ¶ Finally, the crowd had a great time and the audience said, "We can't make everyone again." ¶ The audience was very happy and said, "Thank you, everyone! I love you so much." The audience smiled and clapped for the performance. ¶ The audience was so proud of the dance and waved goodbye. They had a wonderful time! [END OF STORY]
+
+### ITEM p3f4v
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play on the lawn, but one day she found a big red ball in her yard. She was so excited that she wanted to play with it too. ¶ Suddenly, she saw a big tree outside her window. She was so excited to show her mommy. ¶ She ran up to the tree and saw how much fun it was. She thought it was so pretty! She ran up to her mommy and said, "Mommy, can I have the ball? I hope you really like it." ¶ Her mommy smiled and said, "Of course, sweetheart!" So, they went back home and the tree was very happy. The end. [END OF STORY]
+
+### ITEM zydmf
+PROMPT: Once it was time to perform the show.
+CONTINUATION: They were very excited to see what they could do and they wanted to try it. They put on the headphones and watched as the people clapped and cheered as the show started. ¶ The performers were very proud of their performance. They were all so impressed that they wanted to join in the show. ¶ The performers were so proud of their performance and everyone was impressed with themselves. They told everyone that they were a very clever performer. ¶ The performers were proud of their performance and they celebrated for a big show. They all cheered and clapped and celebrated the show. ¶ The performers had a wonderful time performing with the performers. They learned so much and watched them from the window. They knew that their performance was the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM avth6
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to wear her red shirt. One day, she was sitting on a swing with her mom. The swing was so long that she liked to swing faster and faster. Lily wanted to take good care of the swing, so she rubbed it so hard. ¶ When they started to swing, Lily met a girl named Sarah. Sarah had a friend Lily. Her mom said, "I'm sorry Lily! Let's go and have fun." ¶ Lily went to her mom and gave the swing. Sarah asked, "Can you come with me and I can swing down your swing?" Sarah replied, "Of course I can." So, they watched and watched Tim go higher and fast. They had so much fun. When they [CUT OFF AT LENGTH LIMIT]
+
+### ITEM frkhz
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make things with the paper. They liked to make them with beads and make bracelets. One day, they found a big log near the fence. It had bright colors and had red marks from the pin. ¶ "Wow, look at this!" Lily said. "Let's measure it!" ¶ "OK!" Ben said. ¶ They put the pieces together and put the pebble in a bright and shiny. They were very happy. They put the leaves in the yard and went to find Mom. They found a small pebble on the ground. It was shiny and sparkly, and a shiny star on it. ¶ They were very happy that they found the tree with the big, yellow sun. They were very happy. They learned a lesson [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8y3y4
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside near the lake. One day, she went to the lake with her friends. She had a toy box as a boat. She saw a big, yellow bird had a new friend. ¶ Lily was having fun with the boat. She wanted to make the water go away. She ran and got to see the bird. But she could not see the big bird. The bird flew away, and the boat fell into the water. Lily was happy that no one had. She wanted her friend to help him. She said, "I need to buy food. I need a friend who wants to buy some food. I'm hungry." ¶ The big bird was very happy with Lily. She had bought a big bag of candy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eg2s6
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was 3 years old, and he was only three years old. Every day, he wanted to go to the post office. ¶ One day, Joe went to the market to sell the lumber to a far place. He had a very special kind of food. ¶ The old man showed him how to use the stamp with his teeth. He said he could not save them. He said he was very happy and thanked Joe for his help. ¶ The old man smiled and gave them a reward. The old man gave Joe a big hug. ¶ Joe grabbed the hammer and went off to show his dad the hammer from him. ¶ "Good job, Joe said goodbye too!" From that day on, Joe went for all to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM de5nd
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They wanted to make a big idea and a new game. They said that they should use the most more. ¶ The next day, Lily and Ben saw their puzzle and said, "Mommy, I have an idea! Let's do it!" ¶ They started to mix the magnets they created. They put them in the basket and pressed the paper. The magnets got smaller pieces of all sorts of the boxes, but they were a bit sad. Lily and Ben felt sad for the puzzle too. ¶ "Oh no, this puzzle was not easy to move. Let's fix it," Lily said. ¶ "That is okay. But be careful about it, it might be enough to play with it. Let's put the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hdh9r
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toy car and read it every day. One day, she went to the park with her mom, who was sitting on the grass and laughing. ¶ The next day, Lily went to the park to play. She saw a big, heavy dog. She wanted to play with her toy car, but she was too small to get angry. She tried to jump over the ball, but it was too big. ¶ Then, a kind man came by and asked her what was wrong. Lily told him that he should listen to the man's story. The man gave Lily a big hug and said he would take Lily to a new friend. Lily was happy to see him with a happy smile on her face. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fqxu5
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat cauliflower. One day, while playing outside, she noticed smoke coming from outside. It made her uncomfortable and she didn't know what to do. ¶ Her mom, daddy, and a few weeks later, she heard another noise. Lily was scared because she had never seen another fire near her house alone before. She begged her mom to tell her that she would get her help. ¶ When her mom finally went home, Lily felt better. She learned that it's always good to ask for help when you need it. She was happy that her parents understood the moral of their advice. [END OF STORY]
+
+### ITEM a98gf
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very excited because he wanted to make his home a boat. He grabbed his boat and went outside to take a big boat. ¶ "Look Timmy, there's a boat!" he said. ¶ The boat got closer and closer to Joe. It was a little fish, a small boat, and the boat was very fast. Joe was very excited, as he swam to the boat and let the boat sail. ¶ The boat had many friends and they invited Joe to play with them. Joe was so happy to be inside. He was not afraid to get into the boat. ¶ The boat was full of energy. He put on his own boat and set off in search of their own boat. ¶ Joe [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4b3wj
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and her favorite toy was a big yellow truck. One day, Lily went to the park and saw a little girl crying. She asked her mommy if she could help her fix the truck. ¶ Lily's mommy said, "I can help you fix the truck, but you have to be careful and not break it. It's very dangerous." ¶ Lily felt sad for the boy and wanted to help. She went to the store and picked out some paper and glue. When she got back to the park, she saw a big hill. She asked her mommy if she could ride the truck alone. Her mommy said yes, but told her to be careful and not go too [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 47sdc
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to build the magnets together and make shapes. They played with the magnets together and had fun. They also made a lot of fun cubes together. ¶ After a while, they had to clean up the magnets. Lily and Ben did not like to clean up the magnets and make a mess. They were having fun. ¶ "Can we play?" Lily asked. ¶ "Sure," Lily said. "Let's play with the magnets. But you have to stay in the dirt and make a mess." ¶ "Okay," Ben said. "But you have to clean up your magnets and make a mess." ¶ Lily and Ben ran to the garage. They cleaned up the magnets and made a new friend. They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mc7x8
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are busy playing with their toys and books. Mom and Dad are proud of their work. They see them at the park. ¶ "Wow!" Lily says. "We want to play with it!" ¶ "Yes, please!" Dad says. "But then we have to share our toys." ¶ Lily and Ben take turns holding the balls. They have fun. They are happy. But they also feel sad. They want to play something else. ¶ "Can we play with you?" Ben asks. ¶ "Sure, what did you want?" Lily asks. ¶ The kids say yes. They join them to the game. They join them. They show them some leaves. They say they are nice. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM v97js
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: He was very scared and he did not want to go. He was so scared that he stopped. ¶ One day, he had an idea. He decided to have a ride in the car. He was so excited! He started to speed up the bus. ¶ The bus driver was very fast and he could also make the bus ride. He was so scared, but he thought it was so much fun! After the ride, he got off. He felt so safe and happy. ¶ The little boy was so relieved! He had gone on an adventure. He had been so scared and so safe, and he was no longer scared. He had to go home without being scared. He was happy he had gone on the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vne8d
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim had a toy car that he wanted to play with because he was a naughty boy wearing his favorite toy car. One day, he decided to bury his toy car in the park. He tried to dig in the dirt, but it was too big. He was very sad and sad. ¶ Tim's mom saw him and helped the boy out of the car. "Look, Tim," she said. "He needed help." Tim was curious and didn't know what to do. He wanted to help. ¶ Suddenly, Tim and his friend came out the door and saw the car. The car had been dead. The car finally caught it to Tim and they were so happy. It realized that it was important to remember a grown- [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vr88y
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to study and learn new things. One day, she went to school with her mommy and daddy. Lily was very excited to see the story. ¶ As they got on the desk, Lily asked her mommy, "Mommy, can I play with the children?" Her mommy said, "Yes, you can play with the children, but you have to be careful. The school is for school." Lily nodded and started to laugh. ¶ After a while, Lily went to show her mommy the children. She looked at the teacher and said, "I'm not careless, mine? I didn't know the classroom was scary." Her mommy and daddy hugged and said, "Well, you are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qbpp2
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim loved to play and go outside with his friends. One day, Tim met a little girl named Sue. Sue said, "Hello, Tim! I like to play with my toys." Tim said, "I want to play with you!" Sue smiled and said, "Yes, let's play together!" They both had fun playing together in the park. ¶ As they played, they saw a little puppy. The puppy had a big beak and had a long tail. Tim and Sue wanted to play with the puppy, but they were scared too. They looked at the puppy and said, "Go away, Spot! You are so cute!" The little puppy was scared and said, "Thank you for helping me." Tim and Sue [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y4bez
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: Tim did not like to clean. He wanted to clean himself, but the wardrobe was filthy. So, Tim decided to clean his room. ¶ he asked his mom for help. She asked for help. "Mom, can you help me clean this room?" she said. They worked together to clean the room. Now, Tim felt very clean. ¶ A lot of clothes were not boring at all. Some kids needed help. They were happy to see them clean and clean. It made them feel good. ¶ Mom said, "Thank you, Tim! You cleaned your room, and now I am clean." She took them home and gave them a big hug. "You are a kind and clean boy," she said. Tim felt [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dy8am
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys, especially her big sister named Bella. One day, Lily wanted to show Bella a new game to play with. She told Bella about the game and how about the time it got there. ¶ Bella was happy to have a new friend who loved to play the game. She played the game and they had fun. Suddenly, Bella accidentally dropped her toy and it broke. Lily was sad and said, "Oh no! That's not nice!" ¶ But then, Bella realized that she had made a mistake. She wished she had been more careful when playing with the toy. From that day on, she always looked for her old toy and never dropped it again. [END OF STORY]
+
+### ITEM 7yk2h
+PROMPT: Once it was time to perform the show.
+CONTINUATION: A little car made of joy and fun! ¶ The car set around the park and the children. Everyone was so excited that it did as much fun. Everyone laughed and clapped and cheered. They were so proud of the theater together. ¶ Then, when it was time to go home, the little boy lay on his bed. It felt a cold breeze and he was tired. He had made a dream. It was so much fun! [END OF STORY]
+
+### ITEM tba9v
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was playing in the jungle and he had lots of fun. One day he told the mailman: "I lost! I should do it." Joe was very excited and asked. ¶ The mailman showed Joe his special name and said: "I am going to play with my toys. I'm so proud today!" The mailman smiled and said "You must find my mail." ¶ The mailman searched and found the next boy who was lost. The mailman was very confused and he wanted to give Joe a look. ¶ But Joe smiled and said: "Thank you for being honest and helpful!" ¶ The mailman said: "You're welcome!" ¶ And so Joe held onto the mailbox tight [CUT OFF AT LENGTH LIMIT]
+
+### ITEM epfm6
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: He loved playing in the park. He wore black hair every day he walked to the park. The boy was a very brave boy. ¶ One day, the boy went for a look on his face. He saw two kids playing and laughing. He wanted to know those else. So the boy said to him: ¶ “Hello. What are I?” said a voice. It was his owner. ¶ The boy said: “The other kids do it's fun for us to play and look!" ¶ The older boy looked forward to the other kids to tell him about the slide. He was very excited and started playing with the children. ¶ The next day, the boy and the boy played together until [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vn554
+PROMPT: Once upon a time, there was a messy little boy named Tim.
+CONTINUATION: He loved to sit in his chair and play with his boat. He was all scratched imaginary boat, but he could not hear anything else. Tim's mom saw him and said, "What does this flag?" Tim felt his heart stop. He said, "You can't buy a toy boat in the pond." Tim thought, "Maybe it's a good idea. We can use a stick and we can use our toy boat." The fish swam away, and Tim was happy to share his boat with his friends. And they did. [END OF STORY]
+
+### ITEM afx54
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They thought it was an amazing thing to have. ¶ "It will be fun," Lily said. "We can take some of our magnets." ¶ But Ben did not like this stick. He said, "No, my magnets are mine. I have one more." ¶ They started to fight over the magnets. They pulled and pushed and shouted. ¶ The magnets wobbled and wobbled, but they did not see a mess. The magnets were making the floor messy. The magnets dropped the magnets, the papers, the chairs, the windows. The magnets scattered on the floor, on the floor, with a mess, some dust. ¶ Mom came to the kitchen, but there was no more magnets. She saw the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jmbx4
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with dolls and play with her dolls. One day, she went to a small city in the city. It looked so big and heavy. She didn't want to wear a red car, but she was bored. ¶ One day, she went to the elevator to play. She had to stay inside and look for more comfortable clothes. But when she got there, they saw a lot of fun! Everyone loved them very much. Lily was so happy because she loved her truck. She ran up to the car, and gave it a hug. ¶ At the end of the holiday, Lily was very happy. She hugged the car and thanked her mom. They drove home, just like Anna. Lily's mom was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kds2v
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They have to go to the park. They have a lot of fun. ¶ But Mom is not happy. She says, "Sorry, Mom. I'm glad you liked it. I had a good time if you need to relax. I'll be right next to the park. You do not say much. You don't have to be more careful. You can have some if you clean up." ¶ Lily and Ben are curious. They want to help Mom with the laundry. She puts the ladder and looks up. She says, "OK, let's try. It is for grown-ups. It looks boring. Let's have some dinner." ¶ They go to the park. They swing and play. They make a big tent with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM c8xxj
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: He hopped around the forest and met many animals. They were all different, but the rhinoceros was very clever and wanted to be like them. ¶ One day, he saw a small rabbit hopping around the forest. He hopped up to say hello, but then he noticed something strange. He saw the rabbit's funny face! The rabbit had become so scared and it seemed impossible to hop. ¶ The rhinoceros was confused. He stopped hopping and tried to make the rabbit's fur, but the rabbit just wouldn't let him. The rhinoceros started to cry. ¶ But then, a kind voice said, "Don't be afraid. I'm here to help you." The rhinoceros was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u9suj
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to dance around the house. Her favorite song was a long day playing tea party. Suddenly, she saw a pink doll with a pink dress and a crown. ¶ Lily didn't know what was inside the box. She asked her mom to send her a hug and said it must have belonged to someone else. Lily thought a unique way for new life. ¶ After a while, Lily got bored and went outside. She saw the doll feeling so sad! But her mom said they couldn't find her. She picked up the doll and said, "Yes, I can do it again tomorrow. I will tell you a story." ¶ So, Lily looked back and smiled. She ran to her room, in the sun and played with the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h3xw2
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to wear her pretty pink dress and brush her hair. One day, Lily was feeling very hot and felt the heat of her hair tickled her scalp. She knew she needed it to heat her hair, so she decided to bake a meal for her mommy. ¶ As she was baking, she heard a loud noise and saw a dark yawn. She looked up and saw a large bear sleeping. Lily was scared and didn't know what to do. She closed her eyes and started to pout. The bear came closer and closer to her and came quickly. Lily quickly realized that the bear was not nice to scare her. ¶ Lily learned that she needed to try to bake some bread and make sure her skin felt fresh [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7yay6
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine and explore the forest. One day, she saw a very big squash that was very special and she wanted to climb it. Her mommy said, "Lily, you need to follow the bird. It's a beautiful, sunny day." ¶ Lily followed her mommy to the market and found a big squash. It was very pretty and had lots of fun. She wanted to touch it, but her mommy said it was too dangerous. So, Lily asked her mommy if she could buy it, but her mommy said no and they had to buy it. ¶ Lily was very sad because she loved her mommy and daddy's love. She said she would never do it again and the little girl would take the little girl [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4k8k6
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and run around in the sunshine. One day, she went to the beach with her mom and said, "Mommy, can we go on the slide?" ¶ Lily was scared and ran to the swings. Suddenly, she saw a big dog with a big, scary dog. The dog had sharp teeth and a loud bark. It was so big and scary!" ¶ Her mom said, "Don't be scared, Lily. You're just scared and hurt. Please help me." ¶ Lily ran to her mom and asked, "Why are you crying, little dog?" Her mom replied, "Because they are not scary, just sick." ¶ Lily felt a little better and said, "I'm [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5ypnf
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was looking for something original. He came across a stick and decided to cut it. Joe used a piece of wax, and some pieces of wood to make a cool seat. He gave one final push to one end and it cut. Joe was so happy! ¶ But then Joe noticed that the pole was dead until it was still dead. Joe said something that broke and it made a dead sound. ¶ “What is you?” said Joe. ¶ He had been stuck in the park. Joe wished that the pole he had made again every day. ¶ The bad news turned into someone else and said, “It’s broken. Now why don’t you stay here forever? [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7gj99
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat berries. One day, Lily asked her mommy if she tasted everything. Mommy said no. Lily didn't like the taste, but her mommy told her they could, so they got a yummy dinner. ¶ Finally, the snack was ready for Lily. She said to her mommy and hugged her. Lily giggled and said it was time to go home. She left her book again. When she arrived at her nap, she felt so proud of her new treats! [END OF STORY]
+
+### ITEM qqe8h
+PROMPT: Once it was time to perform the show.
+CONTINUATION: He had a great day with his family. One day, he went out to explore and go on adventures in the forest. Suddenly, he heard a beautiful sound; he wanted to join the group. ¶ He kept the magic land around and had so much fun that he forgot all about being a good friend. He got a lot of fun and shared their stories all day long. When it was time to go home, he was ready to go home. ¶ The end! He waved goodbye to the dragon back, as fast as he could and he kept his big heart. He was very pleased and he was glad that the dragon was the best one! [END OF STORY]
+
+### ITEM gf9vu
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: His name was Sam. He was only three years old but he loved it. One day, Sam wanted to have a toy but he had no money to buy a toy. So he said to his mom. ¶ Sam's mom said "Let's get your toy!" Sam was very excited. He couldn't wait! ¶ They started to find a new toy they liked. Sam was glad that it came out of his room and he put his toys away. They played until it was dark and Sam said goodbye to his toy. ¶ Sam thanked his mom and returned to his toy. He looked up at the sky and heard the aeroplane look just at the top. He smiled. He was so happy that his toy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yyyw4
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: One day he had an idea. He wanted to tell a story at a place to play and explore around the garden. The other animals were so excited and opened it up to see dark clouds. ¶ When it was time to take the train, the rabbit was sleeping, a little bird that was stuck to the floor and make everything fresh and tasty. The little rabbit was so happy that the bear could help it. So, the bird flew away and left for the bear to take it back home. The kitten was happy to have found his new home. [END OF STORY]
+
+### ITEM vtkg8
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: He was very curious and he wanted to explore. He went to the box and asked the door. The boy smiled and said, "I want to see this door! I can open it!" ¶ The girl was excited and said, "Yes! I found a key!" She opened the door and saw a beautiful diamond on the ground. It looked so pretty! ¶ The boy smiled and said, "That was a diamond!" He was so happy and he hugged the boy. They sat down to admire the diamond and played with it. ¶ They had so much fun playing together and having a lot of fun. The boy and the boy were happy they had a wonderful day together. [END OF STORY]
+
+### ITEM kn44q
+PROMPT: Once upon a time, there was a big boy.
+CONTINUATION: He had his favourite toy car and he made lots of music with a happy heart. ¶ One day, a little boy came to the living room and showed him a special cake. It was so beautiful! The little boy was so happy he decided to pick up the little boy and decided to try it out and cut it with a spoon. ¶ He was so excited he tried to cut the little boy, he let the little boy to help him move them with the spoon. The little boy waved at him and the boy stopped playing. The moral of the story is that it is important to learn to share and be kind to others. [END OF STORY]
+
+### ITEM yx9b7
+PROMPT: Lily and Ben were playing with magnets in the kitchen.
+CONTINUATION: They liked to make shapes with them on the fridge. They used the magnets to make the wall on the kitchen table. They also liked to chew their magnets with the magnets. ¶ "Look, Lily, I made a triangle!" Ben said, showing Lily his magnet. "It is so pretty!" ¶ "Wow, Ben, that is a good magnet!" Lily said. "Can I mail you a piece of chalk?" ¶ "Sure, Lily, you can mail it to me!" Ben said, handing her the magnet. "But be careful, it is very dependable." ¶ Lily put the magnet on the fridge and walked to the fridge. She reached for it, but Ben held it tight. He tried to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tcab7
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They say goodbye to the girl and the children. ¶ They are very happy. They can't wait to see the world. They hope the park will be fun and exciting. [END OF STORY]
+
+### ITEM ftnap
+PROMPT: Once it was time to perform the show.
+CONTINUATION: It was so tall that he couldn't run away. But he never wanted to do something. He looked and looked for a place to stay. ¶ The brave little boy decided to go and explore. He walked and walked until he found a big, shiny button. He pushed and he pushed it around and around. ¶ Suddenly, the little boy heard a voice from behind him. It said, "Hello! I am a princess!" ¶ The little boy was so happy. He looked up and saw that the boy was very brave. He said, "I am so brave! I am very strong and brave." ¶ The boy smiled, and said, "You are brave, but I will be brave." ¶ The dragon was surprised and said, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5skpc
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: He was three years old and liked to explore the world around him. One day, he was walking along a beach and a forest. He was so excited as he saw it. ¶ He decided to go explore. He hopped and hopped until he came across a big, juicy apple. He was so excited and he wanted to eat it. But he couldn't have any money. ¶ He hopped around and found a new friend! It was so juicy and delicious! Sally was so excited that he wanted to eat it. He grabbed the apple and took it home. ¶ The bear was so excited. He jumped up and down and around the tree. He was so happy to have found the puppy and took it home. ¶ The puppy was so happy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 98pv2
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with dolls and run around with her friends. One day, Lily's friend Timmy came to play with her because he was very attractive. He had a big box filled with toys and a big pile of dolls. ¶ Lily was so happy to share her toys with her best friend. She looked at all the dolls and saw the toys. But then, the toys started to roll on the floor with all their hands. Lily's friend got embarrassed and started to cry. ¶ Lily's big brother came over to help. He quickly cut the dolls out of his pile and gave them back to Lily. Lily was so happy that she gave his friend her toys and her friend thanked her for the fun. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM v548w
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are waiting for them to get ready. ¶ They get in the car and drive to the park. Mom and Dad say, "Where are everyone? We have to go soon." Lily and Ben say, "We are going to the park." ¶ Mom and Dad say, "Three, two, four, one, one, four, four, five, six, seven, eight, nine, ten." Lily and Ben say, "Yay, we are here!" ¶ They get in the car and drive to the park. They see many things to see. They see a tree with a swing and a slide. They see a cat, a squirrel, a dog, a bird, a bird, and a mouse. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM q3q7c
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: He liked to explore the pastures he would explore every day. One day he decided to explore the jungle, and see what it would be like to try something new. He walked further and further a bit deeper, and he suddenly felt the ground around him! He was so excited to find some of the perfect spot in the bushes. ¶ He eventually made his way again! He followed the trees until he found some wild birds. He was so excited when he realised that he had discovered something that made everyone happy. He had found something he would never knew before. ¶ The rhinoceros decided he would tell all the other animals about the wild animals he encountered that day. All the animals were so impressed by the rhinoceros [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9a6u4
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to ride her bike to the park and play on the swing. One day, Lily went to the park with her mom to the swings and slide but she was scared too. Her mom picked her up and they walked towards the flag. ¶ Suddenly, a man came and told them what happened. Lily told her that it was important to keep her bag clean and new again. Lily was happy that her mom taught her. From that day on, Lily always remembered to put on her fancy dress on her own. [END OF STORY]
+
+### ITEM 5gb4u
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very happy because he wanted to keep his mail. Every day he went to the post office and saw many things. He had a lot of mailboxes. ¶ One day, Joe was walking around the post office. He wanted to give him a special letter. It was a special letter and it was a special letter. He did not know what it said, but he did not give it to anyone. ¶ Joe was very sad. He wanted his mailman to give him his special letter. He looked around the office and he saw a big, red balloon. He reached for it and he held it tight. He held it up to the post and the balloon flew off. ¶ Joe was so happy with his letter. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 535nm
+PROMPT: Once it was time to perform the show.
+CONTINUATION: The stage was very thick and had lots of numbers on it. They sang and danced around the stage, singing and feeling very calm. ¶ Suddenly, when they felt a strange noise. The stage was getting darker and the noise echoed around the room. The audience looked up and saw the monster. ¶ But the singer said, "Your act was silly, it's broken. You can't all help. You can't do it". ¶ The player tried harder than ever and then tried harder and harder and it was a lot of fun. Eventually the stage was over and everyone were able to save it. The stage was happy and proud. And the singer was happy that she could help. [END OF STORY]
+
+### ITEM qar6w
+PROMPT: Once, there was a rhinoceros who was very adventurous.
+CONTINUATION: He lived in a big forest, a weak bird. He lived in a tree and was very good at the same time. ¶ One day, the bird saw a big tree with a big branch. The bird was very happy and could now play on it. ¶ The big bird wanted to play with the bird and make it shiny. He wanted to take the bird to the tree, so it flew down to the ground. The bird flew away with the bird's nest and it was very happy. ¶ But then, a big bird came and tried to catch it. The bird said, "You can't fly anymore. It is not safe." The bird was sad and angry. It made the bird sad. ¶ The bird and the bird became [CUT OFF AT LENGTH LIMIT]
+
