@@ -10,9 +10,10 @@ if what == "coverage":
     L = json.load(open(os.path.join(ROOT, "results", "n3_lists.json")))
     print("| source (levels) | index | list bytes | c=8 | c=16 | c=32 | keyed list alone, 64 slots | c=16 on gradient-split text |")
     print("|---|---|---|---|---|---|---|---|")
-    for name, r in d.items():
+    order = sorted(d.items(), key=lambda kv: (-float(kv[1]["args"]["index_frac"]), (kv[1]["sources"] or [{}])[0].get("kind", ""), kv[0]))
+    for name, r in order:
         a = r["args"]
-        if not a["src"]:
+        if not a["src"] or name.startswith("smoke"):
             continue
         v = {x["c"]: x for x in r["rows"] if x["split"] == "valid"}
         g = {x["c"]: x for x in r["rows"] if x["split"] != "valid"}
@@ -23,6 +24,8 @@ if what == "coverage":
         lv = meta.get("pat") or f"{meta.get('key')}/{meta.get('pq')}: {meta.get('levels')}"
         if meta.get("cls"):
             lv += f" [{meta['cls']}]"
+        if meta.get("lag"):
+            lv += f" (lag{meta['lag']})"
         key = f"{a['src']}@{float(a['index_frac'])}"
         by = f"{L[key]['bytes'] / 1e9:.2f} GB" if key in L else "-"
         print(f"| {lv} | {a['index_frac']} | {by} | {gain(v, 8)} | {gain(v, 16)} | {gain(v, 32)} | "

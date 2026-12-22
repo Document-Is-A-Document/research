@@ -224,5 +224,23 @@
   "expected_output_madds_exact_greedy": 421752.6099940275,
   "expected_output_madds_sampling": 252367.96506204465,
   "full_softmax_madds": 1048576
+ },
+ "gradient_text_last_400k": {
+  "bits_per_token": 5.316640648869679,
+  "perplexity": 39.8536691814502,
+  "tokens_scored": 399936,
+  "true_token_in_shortlist": 0.7762366978716595,
+  "mean_p_escape": 0.23538678989541795,
+  "top1_acc_exact_greedy": 0.35967254760761724,
+  "top1_acc_head_only_greedy": 0.35974505920947353,
+  "frac_positions_greedy_needs_tail": 0.39764362297967676,
+  "true_token_in_keyed_slot": 0.021138382141142584,
+  "true_token_in_index_only_shortlist_04g": 0.7757741238598176,
+  "mean_keyed_slots_used": 12.911540846535445,
+  "bits_where_true_in_keyed_slot": 8.471286386101044,
+  "bits_where_true_in_shortlist": 3.461274231187305,
+  "bits_where_true_not_in_shortlist": 11.752921699896094,
+  "bits_where_true_in_04g_shortlist": 3.4796236742436744,
+  "bits_where_true_not_in_04g_shortlist": 11.672330984605711
  }
 }
