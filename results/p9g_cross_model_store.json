@@ -1,0 +1,58 @@
+{
+ "test_model": "SmolLM2-360M-Instruct",
+ "n_test": 300,
+ "test_tokens": 23992,
+ "matched_prompts": 4830,
+ "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
+ "stores": {
+  "own answers (360M)": {
+   "store_tokens": 492004,
+   "p_rank1": 0.507085695231744,
+   "p_rank_le4": 0.6479659886628877,
+   "p_rank_le16": 0.7374124708236078,
+   "tokens_per_pass_legacy_chain16": 1.9029187817258884,
+   "tokens_per_pass_bf2": {
+    "16": 2.3577044025157234,
+    "64": 2.683068664728249,
+    "256": 2.931932054258829
+   }
+  },
+  "135M answers, same prompts": {
+   "store_tokens": 581926,
+   "p_rank1": 0.4733244414804935,
+   "p_rank_le4": 0.6205818606202067,
+   "p_rank_le16": 0.7166138712904302,
+   "tokens_per_pass_legacy_chain16": 1.7975575035588522,
+   "tokens_per_pass_bf2": {
+    "16": 2.2460213443175436,
+    "64": 2.5461105804945348,
+    "256": 2.7694793951287084
+   }
+  },
+  "135M answers, all its store prompts": {
+   "store_tokens": 931245,
+   "p_rank1": 0.4814938312770924,
+   "p_rank_le4": 0.6360453484494831,
+   "p_rank_le16": 0.7362870956985662,
+   "tokens_per_pass_legacy_chain16": 1.8255973215644499,
+   "tokens_per_pass_bf2": {
+    "16": 2.2925943621595795,
+    "64": 2.62724485326325,
+    "256": 2.8763937177796426
+   }
+  },
+  "own + all 135M answers pooled": {
+   "store_tokens": 1423249,
+   "p_rank1": 0.5188812937645882,
+   "p_rank_le4": 0.6717239079693231,
+   "p_rank_le16": 0.7679643214404802,
+   "tokens_per_pass_legacy_chain16": 1.9615730520807784,
+   "tokens_per_pass_bf2": {
+    "16": 2.4665364449470544,
+    "64": 2.8322512100106243,
+    "256": 3.1251791064217795
+   }
+  }
+ },
+ "seconds": 82.37086820602417
+}
