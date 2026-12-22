@@ -1,0 +1,1444 @@
+{
+ "tag": "t576",
+ "model": "SmolLM2-135M-Instruct",
+ "label": "PREDICTION from replay counts and measured head cost; not a wall-clock measurement",
+ "head_cost_seconds": {
+  "free head (upper bound)": {
+   "per_head_evaluation": 0.0,
+   "per_emitted_token": 0.0
+  },
+  "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)": {
+   "per_head_evaluation": 0.01197195332499632,
+   "per_emitted_token": 0.0003846313499707321
+  },
+  "numpy path, body only (output stage free; e.g. done on the GPU)": {
+   "per_head_evaluation": 0.0016650739312581207,
+   "per_emitted_token": 0.0003846313499707321
+  },
+  "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)": {
+   "per_head_evaluation": 0.0014414565999913975,
+   "per_emitted_token": 0.0003846313499707321
+  },
+  "PyTorch path, exact argmax, 1 CPU thread (measured)": {
+   "per_head_evaluation": 0.012350741718751123,
+   "per_emitted_token": 0.0006344989000353962
+  }
+ },
+ "table": [
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=64",
+   "best_S_test": 3.544108650434357,
+   "best_tokens_per_pass_test": 3.544108650434357,
+   "head_alone_policy": "head tree N=64",
+   "head_alone_S_test": 2.595054649704354
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7406458953795407
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0780050016191538
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.102435334375079
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7072540507153107
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=64",
+   "best_S_test": 3.544108650434357,
+   "best_tokens_per_pass_test": 3.544108650434357,
+   "head_alone_policy": "head tree N=64",
+   "head_alone_S_test": 2.595054649704354
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.9140263118345717
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2669054372482311
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2977589338041964
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.8881519108504845
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=64",
+   "best_S_test": 3.544108650434357,
+   "best_tokens_per_pass_test": 3.544108650434357,
+   "head_alone_policy": "head tree N=64",
+   "head_alone_S_test": 2.595054649704354
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.0381279646940984
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head tree N=4",
+   "head_alone_S_test": 1.4412643150068523
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "head tree N=8 + index chain 16",
+   "best_S_test": 2.04819911973796,
+   "best_tokens_per_pass_test": 2.8781796502384736,
+   "head_alone_policy": "head tree N=4",
+   "head_alone_S_test": 1.4792879351575985
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.0191317825974477
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=64",
+   "best_S_test": 3.544108650434357,
+   "best_tokens_per_pass_test": 3.544108650434357,
+   "head_alone_policy": "head tree N=64",
+   "head_alone_S_test": 2.595054649704354
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1696932507022426
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "head tree N=8 + index chain 16",
+   "best_S_test": 2.3108521096620924,
+   "best_tokens_per_pass_test": 2.8781796502384736,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.6488477076396413
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "head tree N=8 + index chain 16",
+   "best_S_test": 2.3659387894243493,
+   "best_tokens_per_pass_test": 2.8781796502384736,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.6887236317030254
+  },
+  {
+   "alpha": 0.0,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=16",
+   "index_only_S_test": 2.0084592982942726,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=16",
+   "best_S_test": 2.0084592982942726,
+   "best_tokens_per_pass_test": 2.0084592982942726,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1543995322586271
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=32",
+   "best_S_test": 2.4362509020503667,
+   "best_tokens_per_pass_test": 3.2031405507022006,
+   "head_alone_policy": "head tree N=16",
+   "head_alone_S_test": 1.9317311821933412
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7396499645198708
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0726898583331304
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0968771730337366
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7063458430447623
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=32",
+   "best_S_test": 2.4362509020503667,
+   "best_tokens_per_pass_test": 3.2031405507022006,
+   "head_alone_policy": "head tree N=16",
+   "head_alone_S_test": 1.9317311821933412
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.9125099995323346
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2535777079857031
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2837777300090907
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.8867201642273281
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=32",
+   "best_S_test": 2.4362509020503667,
+   "best_tokens_per_pass_test": 3.2031405507022006,
+   "head_alone_policy": "head tree N=16",
+   "head_alone_S_test": 1.9317311821933412
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.0350294216024978
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.417549752017503
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4422328465262375
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 1.0165094151590257
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=32",
+   "best_S_test": 2.4362509020503667,
+   "best_tokens_per_pass_test": 3.2031405507022006,
+   "head_alone_policy": "head tree N=16",
+   "head_alone_S_test": 1.9317311821933412
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1634381356040349
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "head tree N=8 + index chain 16",
+   "best_S_test": 1.9703059492847623,
+   "best_tokens_per_pass_test": 2.8781796502384736,
+   "head_alone_policy": "head tree N=6",
+   "head_alone_S_test": 1.5601176046852752
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "head tree N=8 + index chain 16",
+   "best_S_test": 2.0102127237241327,
+   "best_tokens_per_pass_test": 2.8781796502384736,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.585992765211971
+  },
+  {
+   "alpha": 0.01,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=8",
+   "index_only_S_test": 1.8236351067701022,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=8",
+   "best_S_test": 1.8236351067701022,
+   "best_tokens_per_pass_test": 1.9584854631507775,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.148306492825206
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=6",
+   "best_S_test": 2.118872197611203,
+   "best_tokens_per_pass_test": 2.3832483133124898,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.7658878698390787
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7386567084777264
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0674268709094046
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0913747758419414
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7054399649001468
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=6",
+   "best_S_test": 2.118872197611203,
+   "best_tokens_per_pass_test": 2.3832483133124898,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.7658878698390787
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.9109987098318582
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.2379361664906499
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2700945639944228
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.8852930262733524
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=6",
+   "best_S_test": 2.118872197611203,
+   "best_tokens_per_pass_test": 2.3832483133124898,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.7658878698390787
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.031949320164502
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.3961785126227764
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4201166795798261
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 1.0146343632265051
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused tree N=6",
+   "best_S_test": 2.118872197611203,
+   "best_tokens_per_pass_test": 2.3832483133124898,
+   "head_alone_policy": "head tree N=8",
+   "head_alone_S_test": 1.7658878698390787
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.157249565034532
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.7690244059444935,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.502816123879776
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.8015706876438973,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head tree N=4",
+   "head_alone_S_test": 1.524295416702282
+  },
+  {
+   "alpha": 0.02,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.7228478676441723,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.7228478676441723,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1422774350672267
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.8815871953853498,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.56370958599431
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7356928819306059
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0519432783277198
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0751939014934042
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7027362183379332
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.8815871953853498,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.56370958599431
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.9064947280233299
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.2109520806750167
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.230952306065532
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.8810390429721304
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.8815871953853498,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.56370958599431
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 1.0255420043308532
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.3473690907063078
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.3646209046589213
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 1.0090504836348304
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.8815871953853498,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.56370958599431
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1390726683619221
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "fused tree N=3",
+   "best_S_test": 1.619744117588056,
+   "best_tokens_per_pass_test": 2.132204637467795,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4330508733965943
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.6459018468263422,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4464216744514362
+  },
+  {
+   "alpha": 0.05,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=4",
+   "index_only_S_test": 1.5567552461082461,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=4",
+   "best_S_test": 1.5567552461082461,
+   "best_tokens_per_pass_test": 1.8547736441057823,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.12456423025871
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.6156038574591858,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4419697527852726
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.7308056742169932
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.0275195151205445
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.0492662880810792
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 5 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.6982757380697775
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.6156038574591858,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4419697527852726
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.8990862504324867
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.1685011371685021
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.1871129156705815
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 10 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.874039198392932
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.6156038574591858,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4419697527852726
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 1.0160700534473015
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.2 k<=16",
+   "head_alone_S_test": 1.2712743573209238
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "fused k=2",
+   "best_S_test": 1.4007836557258646,
+   "best_tokens_per_pass_test": 1.9264432029795158,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.2907159745272792
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = 20 ms",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.7 k<=16",
+   "head_alone_S_test": 0.999879354077031
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "free head (upper bound)",
+   "best_policy": "fused k=4",
+   "best_S_test": 1.6156038574591858,
+   "best_tokens_per_pass_test": 2.2524105754276826,
+   "head_alone_policy": "head conf>=0.05 k<=16",
+   "head_alone_S_test": 1.4419697527852726
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, exact 49,152-way argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.3 k<=16",
+   "head_alone_S_test": 1.1100143775441174
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, body only (output stage free; e.g. done on the GPU)",
+   "best_policy": "fused k=2",
+   "best_S_test": 1.4768801153773707,
+   "best_tokens_per_pass_test": 1.9264432029795158,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.3465239908371898
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "numpy path, 4,096-token shortlist argmax, 1 CPU thread (measured; counts are those of the exact argmax)",
+   "best_policy": "fused k=2",
+   "best_S_test": 1.4901390959289604,
+   "best_tokens_per_pass_test": 1.9264432029795158,
+   "head_alone_policy": "head conf>=0.1 k<=16",
+   "head_alone_S_test": 1.3556752512390224
+  },
+  {
+   "alpha": 0.1,
+   "c0": "c_0 = this cloud CPU, 4 threads (measured 37.4 ms)",
+   "index_only_policy": "index k=2",
+   "index_only_S_test": 1.4093799720712523,
+   "head_cost": "PyTorch path, exact argmax, 1 CPU thread (measured)",
+   "best_policy": "index k=2",
+   "best_S_test": 1.4093799720712523,
+   "best_tokens_per_pass_test": 1.6840697674418605,
+   "head_alone_policy": "head conf>=0.5 k<=16",
+   "head_alone_S_test": 1.0960640010661842
+  }
+ ],
+ "break_even": {
+  "per_emitted_token_cost_as_fraction_of_head_evaluation": 0.26683519293819014,
+  "rows": [
+   {
+    "alpha": 0.0,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.07947068384783051,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=64",
+      "S_test": 3.544108650434357,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "head tree N=32 + index chain 16",
+      "S_test": 3.017660782849335,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "head tree N=16 + index chain 16",
+      "S_test": 2.7967041113779247,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.5872472535361064,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.2466093252859505,
+      "index_only_S_test": 2.0084592982942726
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=16",
+      "S_test": 2.0084592982942726,
+      "index_only_S_test": 2.0084592982942726
+     }
+    ]
+   },
+   {
+    "alpha": 0.01,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.06672470392913965,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=32",
+      "S_test": 2.4362509020503667,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.3147946991911708,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.2636157405439437,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 2.1677595702811416,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "head tree N=8 + index chain 16",
+      "S_test": 1.9234105425511756,
+      "index_only_S_test": 1.8236351067701022
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=8",
+      "S_test": 1.8236351067701022,
+      "index_only_S_test": 1.8236351067701022
+     }
+    ]
+   },
+   {
+    "alpha": 0.02,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.05172491113626165,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused tree N=6",
+      "S_test": 2.118872197611203,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused tree N=6",
+      "S_test": 2.0594448026293244,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused tree N=6",
+      "S_test": 2.0032599508553135,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=4",
+      "S_test": 1.9286618870806616,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused k=4",
+      "S_test": 1.730750998755511,
+      "index_only_S_test": 1.7228478676441723
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=4",
+      "S_test": 1.7228478676441723,
+      "index_only_S_test": 1.7228478676441723
+     }
+    ]
+   },
+   {
+    "alpha": 0.05,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.05926100291253533,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused k=4",
+      "S_test": 1.8815871953853498,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused k=4",
+      "S_test": 1.8472412313245814,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused k=4",
+      "S_test": 1.8141266726930134,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=4",
+      "S_test": 1.751336042974269,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused tree N=3",
+      "S_test": 1.592242074191821,
+      "index_only_S_test": 1.5567552461082461
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=4",
+      "S_test": 1.5567552461082461,
+      "index_only_S_test": 1.5567552461082461
+     }
+    ]
+   },
+   {
+    "alpha": 0.1,
+    "break_even_head_evaluation_cost_fraction_of_pass": 0.07359872060442285,
+    "points": [
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.0,
+      "policy": "fused k=4",
+      "S_test": 1.6156038574591858,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.005,
+      "policy": "fused k=2",
+      "S_test": 1.5914850557602371,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.01,
+      "policy": "fused k=2",
+      "S_test": 1.5754959753290272,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.02,
+      "policy": "fused k=2",
+      "S_test": 1.544462649029231,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.05,
+      "policy": "fused k=2",
+      "S_test": 1.4582887375612474,
+      "index_only_S_test": 1.4093799720712523
+     },
+     {
+      "head_evaluation_cost_fraction_of_pass": 0.1,
+      "policy": "index k=2",
+      "S_test": 1.4093799720712523,
+      "index_only_S_test": 1.4093799720712523
+     }
+    ]
+   }
+  ]
+ }
+}

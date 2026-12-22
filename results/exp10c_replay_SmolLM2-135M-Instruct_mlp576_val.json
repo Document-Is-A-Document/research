@@ -1,0 +1,68 @@
+{
+ "tag": "mlp576",
+ "split": "val",
+ "model": "SmolLM2-135M-Instruct",
+ "docs": 300,
+ "answer_tokens": 30719,
+ "store_tokens": 894644,
+ "store_tokens_full": 895426,
+ "store_docs": 7405,
+ "store_docs_full": 7412,
+ "prompts_with_identical_store_prompt": 5,
+ "note": "agreement summaries below are over ALL prompts of the split; 10d reports on the prompts without an identical store prompt",
+ "depth": 8,
+ "index_seconds": 7.633814334869385,
+ "rollout_seconds": 274.73691034317017,
+ "agree_by_depth": [
+  0.4033005687234952,
+  0.34679106212025634,
+  0.33770414836178275,
+  0.33026186523933737,
+  0.32745816078579004,
+  0.32490750025934506,
+  0.32056881310925545,
+  0.3198587819947043
+ ],
+ "agree_by_depth_given_earlier_right": [
+  0.4033005687234952,
+  0.38864592788183844,
+  0.3992281303602058,
+  0.44589450788471996,
+  0.48946716232961585,
+  0.5629820051413882,
+  0.7293577981651376,
+  0.8354430379746836
+ ],
+ "n_by_depth": [
+  30419,
+  30119,
+  29819,
+  29519,
+  29219,
+  28919,
+  28621,
+  28325
+ ],
+ "n_given_earlier_right": [
+  30419,
+  12119,
+  4664,
+  1839,
+  807,
+  389,
+  218,
+  158
+ ],
+ "top8_recall_by_depth": [
+  0.7232321904073112,
+  0.6509180251668382,
+  0.6307723263690935,
+  0.6184491344557742,
+  0.6098771347410932,
+  0.607074933434766,
+  0.6011320359176828,
+  0.5974580759046778
+ ],
+ "mean_leading_correct_all_starts": 0.6760577270784707,
+ "seconds": 287.52829360961914
+}

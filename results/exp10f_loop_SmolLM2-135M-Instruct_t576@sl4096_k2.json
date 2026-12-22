@@ -1,0 +1,99 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "head": "t576@sl4096",
+ "policy_settings_from": "t576",
+ "first_prompt": 0,
+ "machine": "cloud CPU child container 4 threads, not target hardware",
+ "threads": 4,
+ "head_path": "numpy (folded)",
+ "k": 2,
+ "n_test": 100,
+ "store_tokens": 930190,
+ "switch_n": 4,
+ "bias_context": [
+  0.0,
+  4.0,
+  8.0,
+  6.0,
+  12.0,
+  8.0,
+  1000.0,
+  1000.0
+ ],
+ "bias_store": [
+  0.0,
+  1.0,
+  1.0,
+  2.0,
+  2.0,
+  3.0,
+  6.0,
+  1000.0
+ ],
+ "configs": {
+  "greedy": {
+   "tokens": 9607,
+   "passes": 9607,
+   "drafted_positions": 0,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.0,
+   "target_seconds": 348.0978527248517,
+   "drafter_seconds": 0.4018980959590408,
+   "wall_seconds": 348.5346908749925,
+   "tok_per_s": 27.56397067930808,
+   "target_ms_per_pass": 36.23377253303338,
+   "drafter_ms_per_pass": 0.041833881124080444,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 9284,
+    "tokens_per_pass": 1.0
+   },
+   "wall_clock_ratio_vs_greedy_same_session": 1.0
+  },
+  "index": {
+   "tokens": 9607,
+   "passes": 5746,
+   "drafted_positions": 11202,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.6719457013574661,
+   "target_seconds": 281.59482721315726,
+   "drafter_seconds": 2.716703335812781,
+   "wall_seconds": 284.41625834601655,
+   "tok_per_s": 33.777956491897406,
+   "target_ms_per_pass": 49.0071053277336,
+   "drafter_ms_per_pass": 0.4727990490450367,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 5533,
+    "tokens_per_pass": 1.6779324055666005
+   },
+   "wall_clock_ratio_vs_greedy_same_session": 1.2254387034758416,
+   "alpha_in_loop": 0.1808259382074821
+  },
+  "fused": {
+   "tokens": 9607,
+   "passes": 5069,
+   "drafted_positions": 10052,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 1.8952456105740778,
+   "target_seconds": 252.15733371402894,
+   "drafter_seconds": 34.40867714012347,
+   "wall_seconds": 286.9695481379931,
+   "tok_per_s": 33.47741968559098,
+   "target_ms_per_pass": 49.74498593687689,
+   "drafter_ms_per_pass": 6.788060197301928,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 97,
+    "tokens": 9284,
+    "passes": 4887,
+    "tokens_per_pass": 1.8997339881317783
+   },
+   "head_steps": 9852,
+   "drafter_us_per_head_step": 3492.557565988984,
+   "wall_clock_ratio_vs_greedy_same_session": 1.214535455543858,
+   "alpha_in_loop": 0.18804015964564433
+  }
+ }
+}

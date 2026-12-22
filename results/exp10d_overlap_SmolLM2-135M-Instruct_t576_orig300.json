@@ -1,0 +1,41 @@
+{
+ "note": "all start positions t>=1 of the test prompts (position-averaged, not pass-weighted), k=16",
+ "positions": 29457,
+ "mean_L_index": 3.3474216654784943,
+ "mean_L_head": 1.0979054214617918,
+ "mean_L_fused": 3.855484265200122,
+ "mean_max_of_index_and_head (oracle switch)": 3.895678446549207,
+ "frac_index_accepts_something": 0.5427911871541569,
+ "frac_head_accepts_something": 0.4848423125233391,
+ "frac_either": 0.7081848117595139,
+ "frac_both": 0.31944868791798214,
+ "frac_fused_accepts_something": 0.6436840139864888,
+ "frac_fused_ge_max": 0.8689615371558543,
+ "frac_fused_gt_max": 0.06674135180093017,
+ "frac_fused_lt_max": 0.1310384628441457,
+ "index_order_0-0": {
+  "share_of_positions": 0.006993244390127983,
+  "head_first_token_right": 0.3592233009708738,
+  "index_first_token_right": 0.0
+ },
+ "index_order_1-1": {
+  "share_of_positions": 0.10062124452591914,
+  "head_first_token_right": 0.4375843454790823,
+  "index_first_token_right": 0.20647773279352227
+ },
+ "index_order_2-3": {
+  "share_of_positions": 0.34555453712190654,
+  "head_first_token_right": 0.4803025837508596,
+  "index_first_token_right": 0.39669908635425877
+ },
+ "index_order_4-7": {
+  "share_of_positions": 0.26499643548222834,
+  "head_first_token_right": 0.5,
+  "index_first_token_right": 0.5327952856776839
+ },
+ "index_order_8-16": {
+  "share_of_positions": 0.28183453847981804,
+  "head_first_token_right": 0.4961455071067213,
+  "index_first_token_right": 0.8648518429294146
+ }
+}
