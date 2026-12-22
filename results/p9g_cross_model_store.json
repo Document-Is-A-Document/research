@@ -1,58 +1,74 @@
 {
  "test_model": "SmolLM2-360M-Instruct",
+ "store_info_360M": {
+  "store_version": "dedup",
+  "store_prompts_in_generation_file": 4999,
+  "store_entries_whose_prompt_equals_a_test_prompt": 7,
+  "store_entries_removed": 7,
+  "test_prompts_with_an_identical_store_prompt": [75, 77, 121, 185, 189, 263],
+  "store_prompts_used": 4992
+ },
+ "store_info_135M": {
+  "store_version": "dedup",
+  "store_prompts_in_generation_file": 7712,
+  "store_entries_whose_prompt_equals_a_test_prompt": 8,
+  "store_entries_removed": 8,
+  "test_prompts_with_an_identical_store_prompt": [75, 77, 82, 121, 185, 189, 263],
+  "store_prompts_used": 7704
+ },
  "n_test": 300,
  "test_tokens": 23992,
- "matched_prompts": 4830,
+ "matched_prompts": 4823,
  "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
  "stores": {
   "own answers (360M)": {
-   "store_tokens": 492004,
-   "p_rank1": 0.507085695231744,
-   "p_rank_le4": 0.6479659886628877,
-   "p_rank_le16": 0.7374124708236078,
-   "tokens_per_pass_legacy_chain16": 1.9029187817258884,
+   "store_tokens": 491302,
+   "p_rank1": 0.4959569856618873,
+   "p_rank_le4": 0.6398799599866623,
+   "p_rank_le16": 0.7317439146382128,
+   "tokens_per_pass_legacy_chain16": 1.8669364251809197,
    "tokens_per_pass_bf2": {
-    "16": 2.3577044025157234,
-    "64": 2.683068664728249,
-    "256": 2.931932054258829
+    "16": 2.3151597027887676,
+    "64": 2.63156740155753,
+    "256": 2.872949347383547
    }
   },
   "135M answers, same prompts": {
-   "store_tokens": 581926,
-   "p_rank1": 0.4733244414804935,
-   "p_rank_le4": 0.6205818606202067,
-   "p_rank_le16": 0.7166138712904302,
-   "tokens_per_pass_legacy_chain16": 1.7975575035588522,
+   "store_tokens": 581016,
+   "p_rank1": 0.47178226075358454,
+   "p_rank_le4": 0.6195815271757252,
+   "p_rank_le16": 0.7156968989663222,
+   "tokens_per_pass_legacy_chain16": 1.7925881649731021,
    "tokens_per_pass_bf2": {
-    "16": 2.2460213443175436,
-    "64": 2.5461105804945348,
-    "256": 2.7694793951287084
+    "16": 2.2405677997758686,
+    "64": 2.539642214459617,
+    "256": 2.7611923121187707
    }
   },
   "135M answers, all its store prompts": {
-   "store_tokens": 931245,
-   "p_rank1": 0.4814938312770924,
-   "p_rank_le4": 0.6360453484494831,
-   "p_rank_le16": 0.7362870956985662,
-   "tokens_per_pass_legacy_chain16": 1.8255973215644499,
+   "store_tokens": 930190,
+   "p_rank1": 0.48049349783261086,
+   "p_rank_le4": 0.6348782927642548,
+   "p_rank_le16": 0.7354534844948316,
+   "tokens_per_pass_legacy_chain16": 1.8196435343193023,
    "tokens_per_pass_bf2": {
-    "16": 2.2925943621595795,
-    "64": 2.62724485326325,
-    "256": 2.8763937177796426
+    "16": 2.289968502433903,
+    "64": 2.618642217856363,
+    "256": 2.8705431921512323
    }
   },
   "own + all 135M answers pooled": {
-   "store_tokens": 1423249,
-   "p_rank1": 0.5188812937645882,
-   "p_rank_le4": 0.6717239079693231,
-   "p_rank_le16": 0.7679643214404802,
-   "tokens_per_pass_legacy_chain16": 1.9615730520807784,
+   "store_tokens": 1421492,
+   "p_rank1": 0.5081693897965989,
+   "p_rank_le4": 0.6638879626542181,
+   "p_rank_le16": 0.762754251417139,
+   "tokens_per_pass_legacy_chain16": 1.9239775461106656,
    "tokens_per_pass_bf2": {
-    "16": 2.4665364449470544,
-    "64": 2.8322512100106243,
-    "256": 3.1251791064217795
+    "16": 2.4209889001009084,
+    "64": 2.7794253938832254,
+    "256": 3.066070287539936
    }
   }
  },
- "seconds": 82.37086820602417
+ "seconds": 80.71240139007568
 }

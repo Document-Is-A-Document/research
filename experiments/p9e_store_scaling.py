@@ -10,7 +10,7 @@ Out: results/p9e_store_scaling_<model>.json
 import os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, TAIL, MAX_N, N_FIT_FROM, load, dump, td     # noqa: E402
+from p9_common import ROOT, TAIL, MAX_N, N_FIT_FROM, SUFFIX, load, dump, td     # noqa: E402
 from suffix_store import SuffixStore                                     # noqa: E402
 
 name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
@@ -19,7 +19,7 @@ test, store, EOS, MAX_NEW, SEP = G["test"], G["store"], G["eos"], G["max_new"], 
 halves = (test[:N_FIT_FROM], test[N_FIT_FROM:])
 n_docs = len(store)
 t0 = time.time()
-R = {"model": name, "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test),
+R = {"model": name, **G["store_info"], "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test),
      "note": "token/pass counts only; hardware-independent; fitted trees are cross-fitted over the two halves of the test prompts",
      "points": []}
 sizes = sorted({int(round(n_docs * f)) for f in (1 / 256, 1 / 64, 1 / 16, 1 / 4, 1 / 2, 1)} - {0})
@@ -63,6 +63,6 @@ for k in R["points"][0]["tokens_per_pass"]:
     a, b = np.polyfit(x, y, 1)
     R["fit_per_decade_of_store_tokens"][k] = {"slope_tokens_per_pass_per_decade": float(a), "intercept": float(b)}
 R["seconds"] = time.time() - t0
-dump(R, os.path.join(ROOT, "results", f"p9e_store_scaling_{name}.json"))
+dump(R, os.path.join(ROOT, "results", f"p9e_store_scaling_{name}{SUFFIX}.json"))
 print(R["fit_per_decade_of_store_tokens"])
 print("done", round(R["seconds"]), "s")

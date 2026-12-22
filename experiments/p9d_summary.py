@@ -1,6 +1,7 @@
 """p9: print the tables of results/worker_p9_notes.md from the result files (no computation beyond sums/ratios).
 
-  python experiments/p9d_summary.py > results/p9_tables.md
+  python experiments/p9d_summary.py > results/p9_tables.md                        (de-duplicated store, the headline)
+  python experiments/p9d_summary.py _origstore > results/p9_tables_origstore.md   (the store of M15/M19, duplicates included)
 """
 import glob, json, os, sys
 import numpy as np
@@ -11,8 +12,11 @@ NS = (4, 8, 16, 32, 64, 128, 256)
 ALPHAS = ("0.005", "0.01", "0.02", "0.05", "0.1", "0.2")
 
 
-def load(pat):
-    p = os.path.join(ROOT, "results", pat)
+SUF = sys.argv[1] if len(sys.argv) > 1 else ""
+
+
+def load(pat, suf=None):
+    p = os.path.join(ROOT, "results", pat.replace(".json", (SUF if suf is None else suf) + ".json"))
     return json.load(open(p)) if os.path.exists(p) else None
 
 
@@ -25,14 +29,51 @@ def f(x, d=3):
 
 
 out = []
+out.append("# p9 tables — " + ("de-duplicated store (store entries whose prompt equals a test prompt removed); the headline version"
+                               if SUF == "" else "original store of M15/M19 (includes store prompts identical to test prompts)") + "\n")
+if SUF == "":
+    # ---------------- effect of removing the duplicated prompts
+    out.append("## Effect of the de-duplication (original store → de-duplicated store)\n")
+    for m in MODELS:
+        Bd, Bo = load(f"p9b_tree_replay_{m}.json", ""), load(f"p9b_tree_replay_{m}.json", "_origstore")
+        Ad, Ao = load(f"p9a_rank_stats_{m}.json", ""), load(f"p9a_rank_stats_{m}.json", "_origstore")
+        if None in (Bd, Bo, Ad, Ao):
+            continue
+        aff = Bd["test_prompts_with_an_identical_store_prompt"]
+        out.append(f"**{m}**: {Bd['store_entries_removed']} store entries removed (their prompt is token-identical to one of {len(aff)} test prompts, "
+                   f"indices {aff}); store prompts {Bo['store_prompts_used']} → {Bd['store_prompts_used']}, store tokens {Bo['store_tokens']:,} → {Bd['store_tokens']:,}.\n")
+        out.append(row(["quantity (all 300 prompts)", "original store", "de-duplicated store"]))
+        out.append(row(["---"] * 3))
+        for k in ("1", "4", "16"):
+            out.append(row([f"drafter `both`, rank ≤ {k}", f(100 * Ao["drafters"]["both"]["all_300"]["p_rank_le"][k], 1) + "%", f(100 * Ad["drafters"]["both"]["all_300"]["p_rank_le"][k], 1) + "%"]))
+        for k in ("4", "16", "64"):
+            lo, ld = Bo["legacy_chain"]["all"][k], Bd["legacy_chain"]["all"][k]
+            out.append(row([f"M15/M19 chain k={k}: passes, tokens/pass", f"{lo['passes']}, {f(lo['tokens_per_pass'])}", f"{ld['passes']}, {f(ld['tokens_per_pass'])}"]))
+        ci_o, ci_d = Bo["legacy_chain"]["all"]["16"]["tokens_per_pass_ci95"], Bd["legacy_chain"]["all"]["16"]["tokens_per_pass_ci95"]
+        out.append(row(["M15/M19 chain k=16: 95% interval over prompts", f"{ci_o[0]:.2f}–{ci_o[1]:.2f}", f"{ci_d[0]:.2f}–{ci_d[1]:.2f}"]))
+        Fo, Fd = Bo["fitted"]["cross_fitted_all_300"], Bd["fitted"]["cross_fitted_all_300"]
+        for N in NS:
+            out.append(row([f"bf2 tree, N={N}, cross-fitted", f(Fo[str(N)]["bf2"]["tokens_per_pass"]), f(Fd[str(N)]["bf2"]["tokens_per_pass"])]))
+        for N in (16, 64, 256):
+            ro, rd = Fo[str(N)]["bf2"]["ratio_to_M15_chain16_same_prompts_ci95"], Fd[str(N)]["bf2"]["ratio_to_M15_chain16_same_prompts_ci95"]
+            out.append(row([f"bf2 N={N} ÷ chain k=16 (paired 95%)", f"{ro[0]:.3f} ({ro[1]:.3f}–{ro[2]:.3f})", f"{rd[0]:.3f} ({rd[1]:.3f}–{rd[2]:.3f})"]))
+        out.append(row(["limit of unlimited nodes, w=16", f(Fo["limit_unlimited_depth_width_w"]["16"]["tokens_per_pass"], 2), f(Fd["limit_unlimited_depth_width_w"]["16"]["tokens_per_pass"], 2)]))
+        Ts = None
+        import gzip
+        G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{m}.json.gz"), "rt"))
+        Ts = [len(t["gen"]) for t in G["test"]]
+        po, pd = Bo["legacy_chain"]["all"]["16"]["passes_per_prompt"], Bd["legacy_chain"]["all"]["16"]["passes_per_prompt"]
+        out.append("\nThe affected test prompts, M15/M19 chain k=16 (tokens ÷ passes, original → de-duplicated): " +
+                   "; ".join(f"prompt {i}: {Ts[i]} tokens, {po[i]} → {pd[i]} passes" for i in aff) +
+                   f". All other prompts together: {sum(Ts) - sum(Ts[i] for i in aff)} tokens, {sum(po) - sum(po[i] for i in aff)} → {sum(pd) - sum(pd[i] for i in aff)} passes.\n")
 for m in MODELS:
     A = load(f"p9a_rank_stats_{m}.json")
     B = load(f"p9b_tree_replay_{m}.json")
     if A is None or B is None:
         continue
     out.append(f"\n## {m}\n")
-    out.append(f"Test: {A['n_test']} prompts, {A['test_tokens']:,} generated tokens. Store: {A['store_tokens']:,} tokens of the model's own answers "
-               f"(successor tables {A['store_table_bytes'] / 1e6:.0f} MB).\n")
+    out.append(f"Test: {A['n_test']} prompts, {A['test_tokens']:,} generated tokens. Store ({A['store_version']}): {A['store_prompts_used']} prompts, {A['store_tokens']:,} tokens of the model's own answers "
+               f"(successor tables {A['store_table_bytes'] / 1e6:.0f} MB); {A['store_entries_removed']} entries removed as duplicates of test prompts.\n")
     # ---------------- step 1
     out.append("### Step 1. Rank of the model's token in the candidate list (teacher-forced, all 300 prompts)\n")
     out.append(row(["drafter", "rank 1", "≤ 2", "≤ 3", "≤ 4", "≤ 8", "≤ 16", "absent", "mean list length"]))
@@ -66,8 +107,8 @@ for m in MODELS:
     # ---------------- step 2
     out.append("### Step 2. Tokens per weight pass versus tree size N (offline replay)\n")
     chk = B["m15_check"]
-    out.append(f"M15/M19 check (legacy chain through the tree harness, all 300 prompts): all identical = {chk['all_identical']}; "
-               + "; ".join(f"k={k}: {v['passes']} passes = {v['passes_exp03b']} ({f(v['tokens_per_pass'], 4)})" for k, v in chk["self+context"].items()) + ".\n")
+    out.append(f"M15/M19 check (legacy chain through the tree harness, all 300 prompts; exp03b used the original store): all pass counts identical to exp03b = {chk['all_identical']}; "
+               + "; ".join(f"k={k}: {v['passes']} passes here, {v['passes_exp03b']} in exp03b ({f(v['tokens_per_pass'], 4)} vs {f(v['tokens_per_pass_exp03b'], 4)})" for k, v in chk["self+context"].items()) + ".\n")
     for tag, title in (("fit_A_eval_B", "Evaluation half B (prompts 0-149), everything fitted on half A (prompts 150-299)"),
                        ("fit_B_eval_A", "Reverse direction: evaluation half A, fitted on half B"),
                        ("cross_fitted_all_300", "All 300 prompts, cross-fitted (each half evaluated with tables fitted on the other)")):
@@ -196,10 +237,12 @@ for m in MODELS:
 # ---------------- step 3
 out.append("\n## Step 3. The real loop (timings: cloud CPU child container, not target hardware)\n")
 for path in sorted(glob.glob(os.path.join(ROOT, "results", "p9c_tree_loop_*.json"))):
+    if path.endswith("_origstore.json") != (SUF == "_origstore"):
+        continue
     L = json.load(open(path))
     if "tokens_per_pass" not in next(iter(L["configs"].values())):
         continue
-    out.append(f"**{os.path.basename(path)}** — {L['model']}, {L['n_test']} prompts, {L['threads']} thread(s), repeats {L.get('repeats', 1)}, machine: {L['machine']}\n")
+    out.append(f"**{os.path.basename(path)}** — {L['model']}, {L['n_test']} prompts, {L['threads']} thread(s), repeats {L.get('repeats', 1)}, store {L.get('store_version', 'orig')}, machine: {L['machine']}\n")
     out.append(row(["configuration", "tokens", "passes", "tok/pass", "nodes/pass", "≠ reference", "≠ greedy this run", "passes ≠ replay", "accept lengths ≠ replay",
                     "tok/s", "ratio to greedy", "model ms/pass", "draft / prep / cache ms per pass", "α in loop (model only / all overheads)"]))
     out.append(row(["---"] * 14))

@@ -1,32 +1,38 @@
 {
  "model": "SmolLM2-360M-Instruct",
+ "store_version": "dedup",
+ "store_prompts_in_generation_file": 4999,
+ "store_entries_whose_prompt_equals_a_test_prompt": 7,
+ "store_entries_removed": 7,
+ "test_prompts_with_an_identical_store_prompt": [75, 77, 121, 185, 189, 263],
+ "store_prompts_used": 4992,
  "note": "token statistics only; teacher-forced on all 300 test prompts",
  "counts": {
   "positions": 23992,
-  "skip_first_right": 4551,
-  "regular_absent": 6300,
-  "absent_and_skip_first_right": 164,
-  "absent_and_skip_le4": 409,
-  "absent_and_skip_le16": 721,
-  "regular_first_wrong": 11826,
-  "first_wrong_and_skip_first_right": 496,
-  "after_a_miss": 11672,
-  "after_a_miss_skip_first_right": 1084,
-  "after_a_miss_skip_first_right_and_regular_first_wrong": 405,
-  "after_a_miss_regular_first_right": 3700
+  "skip_first_right": 4204,
+  "regular_absent": 6436,
+  "absent_and_skip_first_right": 166,
+  "absent_and_skip_le4": 413,
+  "absent_and_skip_le16": 733,
+  "regular_first_wrong": 12093,
+  "first_wrong_and_skip_first_right": 505,
+  "after_a_miss": 11936,
+  "after_a_miss_skip_first_right": 1108,
+  "after_a_miss_skip_first_right_and_regular_first_wrong": 414,
+  "after_a_miss_regular_first_right": 3786
  },
- "skip_first_candidate_precision": 0.18968822940980326,
+ "skip_first_candidate_precision": 0.17522507502500834,
  "of_positions_the_regular_list_misses": {
-  "skip_first_right": 0.02603174603174603,
-  "skip_le4": 0.06492063492063492,
-  "skip_le16": 0.11444444444444445
+  "skip_first_right": 0.02579241765071473,
+  "skip_le4": 0.06417029210689869,
+  "skip_le16": 0.11389061528899938
  },
  "of_positions_where_the_regular_first_candidate_is_wrong": {
-  "skip_first_right": 0.04194148486385929
+  "skip_first_right": 0.041759695691722484
  },
  "after_a_miss": {
-  "skip_first_right": 0.09287183002056203,
-  "skip_first_right_and_regular_first_wrong": 0.03469842357779301,
-  "regular_first_right": 0.3169979437971213
+  "skip_first_right": 0.09282841823056301,
+  "skip_first_right_and_regular_first_wrong": 0.034684986595174265,
+  "regular_first_right": 0.3171916890080429
  }
 }

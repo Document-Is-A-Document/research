@@ -13,7 +13,7 @@ Out: results/p9h_skip_lookup_diag_<model>.json
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, MAX_N, load, store_tokens, dump, td     # noqa: E402
+from p9_common import ROOT, MAX_N, SUFFIX, load, store_tokens, dump, td     # noqa: E402
 
 name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
 G = load(name)
@@ -50,7 +50,7 @@ for it, res in zip(test, tf):
             c["after_a_miss_skip_first_right_and_regular_first_wrong"] += (rk == 0 and r != 0)
             c["after_a_miss_regular_first_right"] += r == 0
 c = {k: int(v) for k, v in c.items()}
-R = {"model": name, "note": "token statistics only; teacher-forced on all 300 test prompts", "counts": c,
+R = {"model": name, **G["store_info"], "note": "token statistics only; teacher-forced on all 300 test prompts", "counts": c,
      "skip_first_candidate_precision": c["skip_first_right"] / c["positions"],
      "of_positions_the_regular_list_misses": {"skip_first_right": c["absent_and_skip_first_right"] / c["regular_absent"],
                                               "skip_le4": c["absent_and_skip_le4"] / c["regular_absent"],
@@ -59,5 +59,5 @@ R = {"model": name, "note": "token statistics only; teacher-forced on all 300 te
      "after_a_miss": {"skip_first_right": c["after_a_miss_skip_first_right"] / c["after_a_miss"],
                       "skip_first_right_and_regular_first_wrong": c["after_a_miss_skip_first_right_and_regular_first_wrong"] / c["after_a_miss"],
                       "regular_first_right": c["after_a_miss_regular_first_right"] / c["after_a_miss"]}}
-dump(R, os.path.join(ROOT, "results", f"p9h_skip_lookup_diag_{name}.json"))
+dump(R, os.path.join(ROOT, "results", f"p9h_skip_lookup_diag_{name}{SUFFIX}.json"))
 print({k: v for k, v in R.items() if k != "counts"})

@@ -10,12 +10,12 @@ reported on the other half).
 Token counts only; hardware-independent.
 
   python experiments/p9a_rank_stats.py [model_name]
-Out: results/p9a_rank_stats_<model>.json
+Out: results/p9a_rank_stats_<model>.json (de-duplicated store, the default) or ..._origstore.json (P9_STORE=orig)
 """
 import os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, MAX_N, N_FIT_FROM, load, ranked_store, fitted_prio, dump, td   # noqa: E402
+from p9_common import ROOT, MAX_N, N_FIT_FROM, SUFFIX, load, ranked_store, fitted_prio, dump, td   # noqa: E402
 
 name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
 G = load(name)
@@ -48,7 +48,7 @@ def describe(res, mcol):
     return out
 
 
-R = {"model": name, "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test), "store_tokens": int(S.n_tokens),
+R = {"model": name, **G["store_info"], "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test), "store_tokens": int(S.n_tokens),
      "store_table_bytes": int(S.nbytes()), "max_candidates": td.MAXC, "max_n": MAX_N,
      "halves": {"A_fit": f"test prompts [{N_FIT_FROM}:{len(test)}]", "B_eval": f"test prompts [0:{N_FIT_FROM}]"},
      "note": "token statistics only; hardware-independent. rank r means the r-th candidate; ranks are 1-based in p_rank order",
@@ -111,5 +111,5 @@ for hname, fit_sl, ev_sl in (("fit_A_eval_B", slice(N_FIT_FROM, None), slice(0, 
           "default order:", {k: round(v, 4) for k, v in fit[hname]["both_default_same_prompts"]["p_rank_le"].items()}, flush=True)
 R["drafters"]["both_fit"] = fit
 R["seconds"] = time.time() - t0
-dump(R, os.path.join(ROOT, "results", f"p9a_rank_stats_{name}.json"))
+dump(R, os.path.join(ROOT, "results", f"p9a_rank_stats_{name}{SUFFIX}.json"))
 print("done", round(R["seconds"]), "s")

@@ -9,7 +9,7 @@ Out: results/p9f_human_store_<model>.json
 import os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, MAX_N, N_FIT_FROM, load, store_tokens, dump, td     # noqa: E402
+from p9_common import ROOT, MAX_N, N_FIT_FROM, SUFFIX, load, store_tokens, dump, td     # noqa: E402
 
 name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
 G = load(name)
@@ -17,7 +17,7 @@ test, EOS, MAX_NEW = G["test"], G["eos"], G["max_new"]
 A, B = test[N_FIT_FROM:], test[:N_FIT_FROM]
 seq_self, seq_hum = store_tokens(G, "gen"), store_tokens(G, "human")
 t0 = time.time()
-R = {"model": name, "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves", "stores": {}}
+R = {"model": name, **G["store_info"], "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves", "stores": {}}
 for nm, seq in (("self", seq_self), ("self+human pooled", np.concatenate([seq_self, seq_hum])), ("human", seq_hum)):
     S = td.RankedStore(seq, G["sep"], max_n=MAX_N)
     d = td.TreeDrafter(S, eos=EOS)
@@ -35,4 +35,4 @@ for nm, seq in (("self", seq_self), ("self+human pooled", np.concatenate([seq_se
     R["stores"][nm] = o
     print(nm, o, flush=True)
 R["seconds"] = time.time() - t0
-dump(R, os.path.join(ROOT, "results", f"p9f_human_store_{name}.json"))
+dump(R, os.path.join(ROOT, "results", f"p9f_human_store_{name}{SUFFIX}.json"))

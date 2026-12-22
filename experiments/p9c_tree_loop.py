@@ -11,14 +11,14 @@ Rank tables are fitted on test prompts [150:300]; the loop runs on the first n_t
   python experiments/p9c_tree_loop.py [model_dir] [n_test] [threads] [machine_label] [tag] [configs comma-separated] [repeats]
 With repeats > 1 the whole set is decoded that many times; counts come from the first time, timings are kept per
 repeat and the fastest repeat of each configuration is the headline ("best of" protocol of COMMON.md).
-Out: results/p9c_tree_loop_<model>_<tag>.json
+Out: results/p9c_tree_loop_<model>_<tag>.json (de-duplicated store, the default) or ..._origstore.json (P9_STORE=orig)
 """
 import os, sys, time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, N_FIT_FROM, load, ranked_store, legacy_store, dump, td     # noqa: E402
+from p9_common import ROOT, N_FIT_FROM, SUFFIX, load, ranked_store, legacy_store, dump, td     # noqa: E402
 import tree_spec as ts                                                                   # noqa: E402
 
 model_dir = sys.argv[1] if len(sys.argv) > 1 else "models/SmolLM2-135M-Instruct"
@@ -37,7 +37,7 @@ tests = G["test"][:n_test]
 assert n_test <= N_FIT_FROM
 tabs = td.fit_tables(td.teacher_forced(td.TreeDrafter(S, eos=EOS), G["test"][N_FIT_FROM:]))
 model = AutoModelForCausalLM.from_pretrained(os.path.join(ROOT, model_dir), dtype=torch.float32).eval()
-out_path = os.path.join(ROOT, "results", f"p9c_tree_loop_{name}_{tag}.json")
+out_path = os.path.join(ROOT, "results", f"p9c_tree_loop_{name}_{tag}{SUFFIX}.json")
 
 
 def policy(cname):
@@ -60,7 +60,7 @@ for c in want:
     pol, leg = policy(c)
     drafters[c] = td.TreeDrafter(S, pol, eos=EOS, legacy=leg)
 KEYS = ("t_draft", "t_prep", "t_prefill", "t_model", "t_cache")
-R = {"model": name, "machine": machine, "threads": threads, "torch": torch.__version__, "n_test": len(tests),
+R = {"model": name, **G["store_info"], "machine": machine, "threads": threads, "torch": torch.__version__, "n_test": len(tests),
      "store_tokens": int(S.n_tokens), "max_new": MAX_NEW, "tables_fitted_on": f"test prompts [{N_FIT_FROM}:{len(G['test'])}]",
      "note": "timings are for the machine named in 'machine' only; token and pass counts are hardware-independent",
      "configs": {c: {"tokens": 0, "passes": 0, "nodes": 0, "gathers": 0, "prompts_differing_from_reference": 0,

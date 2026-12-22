@@ -1,40 +1,46 @@
 {
  "model": "SmolLM2-135M-Instruct",
+ "store_version": "dedup",
+ "store_prompts_in_generation_file": 7712,
+ "store_entries_whose_prompt_equals_a_test_prompt": 8,
+ "store_entries_removed": 8,
+ "test_prompts_with_an_identical_store_prompt": [75, 77, 82, 121, 185, 189, 263],
+ "store_prompts_used": 7704,
  "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
  "stores": {
   "self": {
-   "store_tokens": 931245,
-   "p_rank1": 0.5448465907181503,
-   "p_rank_le4": 0.691467553852875,
-   "p_rank_le16": 0.7806566522162852,
+   "store_tokens": 930190,
+   "p_rank1": 0.5303626037570992,
+   "p_rank_le4": 0.681789158853379,
+   "p_rank_le16": 0.7742715999596733,
    "tokens_per_pass_bf2": {
-    "16": 2.563049095607235,
-    "64": 2.9915552427867698,
-    "256": 3.309642976309643
+    "16": 2.503112382234186,
+    "64": 2.9102200488997556,
+    "256": 3.22115176445118
    }
   },
   "self+human pooled": {
-   "store_tokens": 1519302,
-   "p_rank1": 0.5402762375239439,
-   "p_rank_le4": 0.6876029169607151,
-   "p_rank_le16": 0.7843196558792889,
+   "store_tokens": 1517428,
+   "p_rank1": 0.5257586450247,
+   "p_rank_le4": 0.6776220721174849,
+   "p_rank_le16": 0.7781362368518332,
    "tokens_per_pass_bf2": {
-    "16": 2.5604026845637584,
-    "64": 2.982858861267041,
-    "256": 3.3166518056174765
+    "16": 2.495136676169713,
+    "64": 2.910789396458965,
+    "256": 3.2305938551731623
    }
   },
   "human": {
-   "store_tokens": 588057,
-   "p_rank1": 0.4369392075814094,
-   "p_rank_le4": 0.5702187720536345,
-   "p_rank_le16": 0.6754713176731525,
+   "store_tokens": 587238,
+   "p_rank1": 0.43653594112309707,
+   "p_rank_le4": 0.5698155055953221,
+   "p_rank_le16": 0.6752696844439964,
    "tokens_per_pass_bf2": {
-    "16": 2.1371014076414823,
-    "64": 2.39743796326136,
-    "256": 2.5864406779661016
+    "16": 2.135414424111948,
+    "64": 2.396279594137542,
+    "256": 2.583970128516846
    }
   }
  },
- "seconds": 62.17654371261597
+ "seconds": 62.202802896499634
 }

@@ -22,12 +22,12 @@ Everything fitted (rank tables, the choice of the best fixed shape, level priori
 [150:300] and evaluated on [0:150]; the reverse direction is run too, and fixed shapes are also run on all 300.
 
   python experiments/p9b_tree_replay.py [model_name]
-Out: results/p9b_tree_replay_<model>.json
+Out: results/p9b_tree_replay_<model>.json (de-duplicated store, the default) or ..._origstore.json (P9_STORE=orig)
 """
 import json, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import (ROOT, MAX_N, N_FIT_FROM, ALPHAS, load, ranked_store, legacy_store, fitted_prio, summarise,   # noqa: E402
+from p9_common import (ROOT, MAX_N, N_FIT_FROM, ALPHAS, SUFFIX, STORE_VERSION, load, ranked_store, legacy_store, fitted_prio, summarise,   # noqa: E402
                        paired_ratio_ci, unlimited_depth_passes, dump, td)
 
 name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
@@ -40,7 +40,7 @@ S = ranked_store(G)
 SL = legacy_store(G)
 print(name, "stores built", round(time.time() - t0, 1), "s", flush=True)
 halves = {"B": test[:N_FIT_FROM], "A": test[N_FIT_FROM:], "all": test}
-R = {"model": name, "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test), "store_tokens": int(S.n_tokens),
+R = {"model": name, **G["store_info"], "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test), "store_tokens": int(S.n_tokens),
      "max_new": MAX_NEW, "halves": {"A": f"test prompts [{N_FIT_FROM}:{len(test)}]", "B": f"test prompts [0:{N_FIT_FROM}]"},
      "alphas": list(ALPHAS),
      "note": "token/pass counts only; hardware-independent; predicted_ratio_alpha is M7 with the drafted nodes, a prediction, not a timing"}
@@ -67,6 +67,8 @@ for src, kw in (("self+context", {"store": SL, "ctx": True}), ("context", {"stor
                                        "tokens_per_pass_exp03b": want["speed_ratio_alpha0"], "identical": bool(same)}
         print("check", src, k, s["passes"], want["passes"], "OK" if same else "DIFFERENT", flush=True)
 R["m15_check"]["all_identical"] = bool(ok)
+R["m15_check"]["note"] = ("exp03b used the original store; identical pass counts are expected only with P9_STORE=orig. With the "
+                          "de-duplicated store the two columns show the effect of removing the duplicated prompts on the M15/M19 chain.")
 
 # ---------------------------------------------------------------- 2. chains and fixed shapes (nothing fitted)
 shapes = {}
@@ -246,6 +248,6 @@ for h in ("A", "B", "all"):
     R["best_by_alpha"][f"legacy_chain_{h}"] = best_alpha({f"k={k}": v for k, v in R["legacy_chain"][h].items()})
     R["best_by_alpha"][f"plain_greedy_{h}"] = 1.0
 R["seconds"] = time.time() - t0
-dump(R, os.path.join(ROOT, "results", f"p9b_tree_replay_{name}.json"))
-print("m15 check all identical:", R["m15_check"]["all_identical"])
+dump(R, os.path.join(ROOT, "results", f"p9b_tree_replay_{name}{SUFFIX}.json"))
+print("store version", STORE_VERSION, "| m15 check all identical:", R["m15_check"]["all_identical"])
 print("done", round(R["seconds"]), "s")

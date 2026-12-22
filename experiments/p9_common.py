@@ -12,9 +12,28 @@ N_FIT_FROM = 150                                      # test prompts [150:300] =
 ALPHAS = (0.005, 0.01, 0.02, 0.05, 0.1, 0.2)
 
 
-def load(name):
+# Store version. "dedup" (default, the headline): store entries whose prompt token sequence equals a test prompt's are
+# removed (Dolly-15k contains some questions twice; for those test prompts the store would hold the model's whole
+# answer). "orig": the store exactly as in M15/M19 (experiments/03b_replay.py), duplicates included.
+STORE_VERSION = os.environ.get("P9_STORE", "dedup")
+assert STORE_VERSION in ("dedup", "orig")
+SUFFIX = "" if STORE_VERSION == "dedup" else "_origstore"
+
+
+def load(name, store_version=None):
     G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
     G["sep"] = G["vocab"] + 7
+    v = store_version or STORE_VERSION
+    tp = {tuple(t["prompt"]) for t in G["test"]}
+    dup = {tuple(d["prompt"]) for d in G["store"] if tuple(d["prompt"]) in tp}
+    n_dup = sum(tuple(d["prompt"]) in tp for d in G["store"])
+    G["store_info"] = {"store_version": v, "store_prompts_in_generation_file": len(G["store"]),
+                       "store_entries_whose_prompt_equals_a_test_prompt": n_dup,
+                       "store_entries_removed": n_dup if v == "dedup" else 0,
+                       "test_prompts_with_an_identical_store_prompt": [i for i, t in enumerate(G["test"]) if tuple(t["prompt"]) in dup]}
+    if v == "dedup":
+        G["store"] = [d for d in G["store"] if tuple(d["prompt"]) not in tp]
+    G["store_info"]["store_prompts_used"] = len(G["store"])
     return G
 
 

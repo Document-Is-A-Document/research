@@ -11,7 +11,7 @@ Out: results/p9g_cross_model_store.json
 import os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from p9_common import ROOT, TAIL, MAX_N, N_FIT_FROM, load, dump, td     # noqa: E402
+from p9_common import ROOT, TAIL, MAX_N, N_FIT_FROM, SUFFIX, load, dump, td     # noqa: E402
 from suffix_store import SuffixStore                                     # noqa: E402
 
 big, small = load("SmolLM2-360M-Instruct"), load("SmolLM2-135M-Instruct")
@@ -21,6 +21,9 @@ A, B = test[N_FIT_FROM:], test[:N_FIT_FROM]
 test_rows = {t["row"] for t in test}
 big_rows = {d["row"] for d in big["store"]}
 assert not (test_rows & big_rows) and not (test_rows & {d["row"] for d in small["store"]})
+test_prompts = {tuple(t["prompt"]) for t in test}                       # with the de-duplicated store no store prompt equals a test prompt
+if SUFFIX == "":
+    assert not any(tuple(d["prompt"]) in test_prompts for d in big["store"] + small["store"])
 
 
 def seq_of(docs):
@@ -36,7 +39,7 @@ stores = {"own answers (360M)": seq_of(big["store"]),
           "135M answers, all its store prompts": seq_of(small["store"]),
           "own + all 135M answers pooled": np.concatenate([seq_of(big["store"]), seq_of(small["store"])])}
 t0 = time.time()
-R = {"test_model": "SmolLM2-360M-Instruct", "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test),
+R = {"test_model": "SmolLM2-360M-Instruct", "store_info_360M": big["store_info"], "store_info_135M": small["store_info"], "n_test": len(test), "test_tokens": sum(len(t["gen"]) for t in test),
      "matched_prompts": len(matched), "note": "token/pass counts only; hardware-independent; bf2 trees cross-fitted over the two halves",
      "stores": {}}
 for nm, seq in stores.items():
@@ -59,4 +62,4 @@ for nm, seq in stores.items():
     R["stores"][nm] = o
     print(nm, o, flush=True)
 R["seconds"] = time.time() - t0
-dump(R, os.path.join(ROOT, "results", "p9g_cross_model_store.json"))
+dump(R, os.path.join(ROOT, "results", f"p9g_cross_model_store{SUFFIX}.json"))
