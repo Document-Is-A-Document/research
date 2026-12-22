@@ -133,5 +133,5 @@ def load_head_state(model, name):
     network's candidate logits, 1) existed lack those keys and keep the defaults."""
     sd = load_ckpt(name)
     missing = set(model.state_dict()) - set(sd)
-    assert missing <= {"g", "tau"}, missing
+    assert missing <= {"g", "tau"}, missing             # (an untied model's checkpoint always has "out")
     model.load_state_dict(sd, strict=False)

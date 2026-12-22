@@ -109,8 +109,9 @@ def test_engine_neural_source_one_core(stream, idx):
     """keys from the head core's own state (frozen-core variant, learned logit scale tau): key model = the model's own core."""
     base = _randomise(KeyedHead(V, D, 2, T, M, idx, c=0), 8)
     keyfn, XL = _neural_source(stream, base.state_dict(), 0, "J;c0;c1")
-    model = KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8, learn_tau=True)
+    model = KeyedHead(V, D, 2, T, M, idx, XL, keyfn, c=3, R=8, learn_tau=True, untie=True)     # separate output embeddings
     _randomise(model, 9)
+    assert "out" in model.state_dict() and not torch.equal(model.out, model.lm.emb.weight)
     with torch.no_grad():
         model.tau.fill_(0.6)
     with torch.no_grad():                                             # the head core IS the key core

@@ -63,7 +63,7 @@ for group, key_mode in (("runs", None), ("onecore", 2)):
         assert float(a_["index_frac"]) == float(A["index_frac"])
         keyfn, XL, metas = load_source(a_["src"], a_["index_frac"])
         model = KeyedHead(V, int(a_["d"]), int(a_["L"]), int(a_["T"]), int(a_["m"]), IDX, XL, keyfn, c=int(a_["c"]) if a_["src"] else 0, R=int(a_["R"]),
-                          min_count=int(a_.get("minc", 1)), min_share=float(a_.get("minshare", 0.0)))
+                          min_count=int(a_.get("minc", 1)), min_share=float(a_.get("minshare", 0.0)), untie=bool(int(a_.get("untie", 0))))
         load_head_state(model, f"n3_{name}.pt"); model.eval()
         args = tk.engine_args(model, key_mode)
         c_, R_, m_ = model.c, model.R, model.m

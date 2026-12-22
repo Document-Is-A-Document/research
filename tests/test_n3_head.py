@@ -136,6 +136,26 @@ def test_aux_network_feature_keeps_distribution_and_causality(idx):
         assert torch.allclose(model.logp(x2, y)[0][:, :20], ref[:, :20], atol=1e-5)
 
 
+def test_untied_head_starts_as_the_tied_model_and_sums_to_one(idx):
+    torch.manual_seed(15)
+    tied = KeyedHead(V, D, 1, T, M, idx, c=0).eval()
+    torch.manual_seed(15)
+    un = KeyedHead(V, D, 1, T, M, idx, c=0, untie=True).eval()
+    un.tie_output_to_input()
+    x = torch.from_numpy(_windows(16, B=3)); y = torch.from_numpy(np.random.default_rng(17).integers(0, V, size=x.shape))
+    with torch.no_grad():
+        assert torch.equal(un.logp(x, y)[0], tied.logp(x, y)[0])
+        torch.nn.init.normal_(un.out, std=0.5)
+        tot = torch.zeros(x.shape, dtype=torch.float64)
+        for w in range(V):
+            tot += un.logp(x, torch.full_like(x, w))[0].double().exp()
+    assert torch.allclose(tot, torch.ones_like(tot), atol=1e-4)
+    for p_ in un.lm.parameters():                                   # frozen core: only the head receives gradients
+        p_.requires_grad_(False)
+    (-un.logp(x, y)[0].mean()).backward()
+    assert un.out.grad is not None and un.out.grad.abs().sum() > 0 and un.lm.emb.weight.grad is None
+
+
 def test_no_keyed_source_is_escape_lm_head(idx):
     """without a keyed source the model is escape_lm.Head: same parameters -> same log-probabilities and same greedy tokens."""
     torch.manual_seed(3)

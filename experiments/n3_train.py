@@ -10,6 +10,7 @@ The model stays a proper distribution (head over candidates + ESC, tail over the
      src    source id (or 'ID1+ID2'); '' = no keyed source (the 04g model)
      c, R   slots reserved for keyed candidates; rows read per keyed list
      minc, minshare  a keyed row becomes a candidate only with count >= minc and share >= minshare (default: always)
+     untie=1         separate output embeddings (trainable when the core is frozen: "freeze the model, retrain the head")
      feats=0         keyed candidates without the keyed features (their weights stay 0)
      aux=<ckpt>      "two cores, no extra index" control: the candidates' logits of a frozen second network (a dense
                      04e checkpoint), centred over the candidates, are added with one learned scale
@@ -39,7 +40,7 @@ from n3_common import (DN3, GRAD_FROM, eval_batches, load_ckpt, load_head_state,
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, index_frac=0.8, machine="unlabelled",
-         src="", c=16, R=64, minc=1, minshare=0.0, feats=1, aux="", tau=0, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
+         src="", c=16, R=64, minc=1, minshare=0.0, feats=1, aux="", tau=0, untie=0, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -68,7 +69,7 @@ if A["aux"]:                                               # frozen second netwo
     aux = KeyModel(load_ckpt(A["aux"]), V, T).lm
 model = KeyedHead(V, d, L, T, M_, IDX, XL, keyfn, c=int(A["c"]) if A["src"] else 0, R=int(A["R"]), mem_in=int(A["mem_in"]), aux=aux,
                   prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]), feats=bool(int(A["feats"])),
-                  learn_tau=bool(int(A["freeze_core"])) and bool(int(A["tau"])))
+                  learn_tau=bool(int(A["freeze_core"])) and bool(int(A["tau"])), untie=bool(int(A["untie"])))
 
 
 def subset_stats(c, mask):
@@ -158,9 +159,11 @@ if A["init"]:
             own["off"][:4] = v
         elif k in own and own[k].shape == v.shape:
             own[k] = v
-        elif k not in ("wc", "soff", "wx", "g", "tau"):
+        elif k not in ("wc", "soff", "wx", "g", "tau", "out"):
             raise ValueError(f"cannot initialise {k}")
     model.load_state_dict(own)
+    if int(A["untie"]) and "out" not in sd:           # the retrainable output embeddings start from the tied ones
+        model.tie_output_to_input()
 if int(A["freeze_core"]):
     for p in model.lm.parameters():
         p.requires_grad_(False)

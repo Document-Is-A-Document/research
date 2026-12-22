@@ -77,7 +77,7 @@ class CatKeyFn:
 
 class KeyedHead(nn.Module):
     def __init__(self, V, d, L, T, m, IDX, XL=None, keyfn=None, c=16, R=64, mem_in=0, prior=True, off4_init=-3.0,
-                 min_count=1, min_share=0.0, feats=True, aux=None, learn_tau=False):
+                 min_count=1, min_share=0.0, feats=True, aux=None, learn_tau=False, untie=False):
         super().__init__()
         assert V >= m and 0 <= c <= m
         self.V, self.m, self.IDX, self.c, self.R = V, m, IDX, int(c), int(R)
@@ -103,10 +103,23 @@ class KeyedHead(nn.Module):
         # tau: scale of the network's own candidate logits. Fixed at 1 (the core can rescale itself) unless learn_tau:
         # needed when the core is FROZEN, where the head must be able to re-weight the network against the counts.
         self.tau = nn.Parameter(torch.ones(1), requires_grad=bool(learn_tau))
+        # untie: a separate OUTPUT embedding matrix (the head), so that the head can be retrained while the core and
+        # its input embeddings stay frozen (the states, hence the neural keys, do not move). Call tie_output_to_input()
+        # after loading the frozen weights to start it from the tied embeddings.
+        self.untie = bool(untie)
+        if self.untie:
+            self.out = nn.Parameter(self.lm.emb.weight.detach().clone())
         self._aux = [aux] if aux is not None else []
         self.g = nn.Parameter(torch.zeros(1), requires_grad=aux is not None)
         # feats=False: keyed candidates only (their features stay at weight 0), as in the candidates-only cache run of w6
         self.wx = nn.Parameter(torch.zeros(NXF * max(self.n_lev, 1)), requires_grad=self.n_lev > 0 and bool(feats))
+
+    def tie_output_to_input(self):
+        with torch.no_grad():
+            self.out.copy_(self.lm.emb.weight)
+
+    def out_emb(self):
+        return self.out if self.untie else self.lm.emb.weight
 
     def keys(self, x):
         if self.n_lev == 0:
@@ -122,7 +135,7 @@ class KeyedHead(nn.Module):
         and the candidate tensors (cand, src). qk: precomputed keys [B, T, n_lev] (optional)."""
         cand, feat, lev, src, xf = self.shortlists(x, qk)
         h = self.lm.hidden(x)
-        z = h @ self.lm.emb.weight.t()                                   # [B,T,V]
+        z = h @ self.out_emb().t()                                       # [B,T,V]
         zc = self.tau * z.gather(2, cand) + self.a * feat + self.off[lev]           # [B,T,m]
         if self.n_lev:
             zc = zc + xf @ self.wx
