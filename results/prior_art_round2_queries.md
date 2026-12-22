@@ -5,7 +5,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 1. Short-list / two-level output layer over n-gram successor candidates
 
-56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 10 citation-graph walks, 49 abstract pages, 4 other page or PDF fetches; 2 failed requests.
+56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 10 citation-graph walks, 49 abstract pages, 4 other page or PDF fetches; 3 failed requests.
 
 - Semantic Scholar search: `neural language model short list n-gram candidate words softmax restricted context-dependent` (3)
 - web search: `neural language model output layer restricted to n-gram successor candidates of the context "short list" learned escape probability faster than full softmax` (10)
@@ -76,7 +76,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 
-45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 6 citation-graph walks, 46 abstract pages, 6 other page or PDF fetches; 10 failed requests.
+45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 7 citation-graph walks, 46 abstract pages, 6 other page or PDF fetches; 10 failed requests.
 
 - arXiv search: `neural cache language model candidate` (4)
 - arXiv search: `"vocabulary selection" cache language model` (0)
@@ -129,6 +129,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - web search: `Rosenfeld 1996 maximum entropy approach to adaptive statistical language modelling self-triggers cache distance features perplexity reduction trigram` (10)
 - web search: `transformer language model copy OR pointer output layer tokens from context added to shortlist softmax tiny model efficient decoding in-context candidates unembedding rows only` (10)
 - citations of: `ARXIV:2508.15229` (5)
+- citations of: `ARXIV:2401.12973` (111)
 
 ## Idea 3. Global network every K tokens + small local decoder
 
@@ -210,7 +211,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 5 citation-graph walks, 58 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 8 citation-graph walks, 58 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -289,6 +290,9 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2602.19626` (5)
 - citations of: `DOI:10.1109/ICASSP.2014.6854827` (46)
 - citations of: `ARXIV:1711.02085` (83)
+- citations of: `ARXIV:2302.07863` (237)
+- citations of: `ARXIV:1804.07705` (12)
+- similar-paper recommendations for: `ARXIV:2602.19626` (40)
 
 ## Idea 5. Very large vocabularies through candidate-restricted output layers
 
@@ -407,7 +411,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 7. Near-free tiny neural draft model for lossless speculative decoding
 
-40 searches (Semantic Scholar 3, arXiv 32, web 4, patents 1), 5 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 3 failed requests.
+40 searches (Semantic Scholar 3, arXiv 32, web 4, patents 1), 6 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 3 failed requests.
 
 - arXiv search: `speculative decoding n-gram draft` (29)
 - Semantic Scholar search: `n-gram and neural hybrid draft model speculative decoding` (5)
@@ -454,10 +458,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:2611.16714` (2)
 - arXiv search: `IGTree OR TiMBL OR Olifant speculative decoding draft (recent first)` (25)
 - arXiv search: `van den Bosch memory-based next-token CPU (recent first)` (1)
+- similar-paper recommendations for: `ARXIV:2611.16714` (25)
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 4 citation-graph walks, 55 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 6 citation-graph walks, 55 abstract pages, 13 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
@@ -515,6 +520,8 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:1905.08701` (12)
 - citations of: `ACL:2022.aacl-short.57` (3)
 - citations of: `ARXIV:2508.09874` (20)
+- citations of: `ARXIV:2205.00479` (15)
+- references of: `ACL:2022.aacl-short.57` (22)
 
 ## Idea 9. Exact output-layer acceleration with certificates
 
