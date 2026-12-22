@@ -1,6 +1,6 @@
 # TinyStories reference table on CLEAN data (worker p0)
 
-Generated 2026-12-22 07:23 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
+Generated 2026-12-22 07:24 UTC by `experiments/p0_table.py` from `results/exp06clean_*.json`; machine-readable: `results/exp06_summary_clean.json`. This table REPLACES the contaminated reference table of `experiments/tasks/COMMON.md` / `results/worker_w7_notes.md`.
 
 **Not finished yet (rows will be added; the rows below are final):** Same, seed 1 (clean_esc64_prior_seed1); Same, 40M gradient tokens, seed 0 (clean_esc64_prior_40M); Same, 40M gradient tokens, seed 0 (clean_full_d128L2_40M).
 
@@ -94,4 +94,56 @@ Run `run1` (cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardwa
 | clean_full_d128L2, full, fast_int8screen | TF_s64 | 2,888 | 2,414 | 11,996 | 10,026 | 1.000 | 2.00 | 442k |
 | clean_full_d128L2, full, fast_int8screen | TF_s128 | 3,764 | 3,134 | 15,633 | 13,019 | 1.000 | 1.01 | 348k |
 | clean_full_d128L2, full, fast_int8screen | FR | 3,642 | 2,990 | 13,860 | 11,377 | 1.000 | 1.15 | 394k |
+
+## Speed ratios within one session (bytes/s of the first configuration / bytes/s of the second)
+
+TF pairs are over the same bytes. "per round" = the ratio formed inside each round, then the median and the range over the rounds; the last column is the analytic multiply-add ratio for the same workload. s64 = the scored configuration of ours; s128 and FR do not re-read context (ours then spends one core step per token).
+
+Run `run1`:
+
+| faster configuration | reference configuration | best / best | median / median | per round: median (min - max) | multiply-adds per byte, reference / faster |
+|---|---|---|---|---|---|
+| clean_esc64_prior, exact, ref, TF_s64 | dense_1M, TF | 6.55x | 6.94x | 7.19x (5.53 - 9.06) | 4.19x |
+| clean_esc64_prior, exact, ref, TF_s64 | dense_3M, TF | 16.18x | 14.72x | 14.77x (13.86 - 17.90) | 9.28x |
+| clean_esc64_prior, exact, ref, TF_s64 | clean_full_d128L2, full, ref, TF_s64 | 1.60x | 1.45x | 1.54x (1.37 - 1.91) | 2.12x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | dense_1M, TF | 12.58x | 11.32x | 11.55x (8.50 - 16.19) | 4.19x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | dense_3M, TF | 31.06x | 24.02x | 25.86x (22.15 - 32.21) | 9.28x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | clean_full_d128L2, full, fast_int8screen, TF_s64 | 1.97x | 1.72x | 1.69x (1.41 - 2.41) | 2.12x |
+| clean_esc64_prior, headonly, ref, TF_s64 (APPROXIMATE) | dense_1M, TF | 8.30x | 8.17x | 8.19x (5.75 - 10.02) | 4.57x |
+| clean_esc64_prior, headonly, fast_int8screen, TF_s64 (APPROXIMATE) | dense_1M, TF | 11.38x | 12.99x | 13.21x (10.81 - 14.76) | 4.57x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s64 | clean_esc64_prior, exact, ref, TF_s64 | 1.92x | 1.63x | 1.60x (1.44 - 2.23) | 1.00x |
+| clean_full_d128L2, full, ref, TF_s64 | dense_1M, TF | 4.09x | 4.78x | 4.73x (3.57 - 5.45) | 1.98x |
+| clean_full_d128L2, full, fast_int8screen, TF_s64 | dense_1M, TF | 6.39x | 6.57x | 6.80x (5.07 - 8.20) | 1.98x |
+| clean_esc64_prior, exact, ref, TF_s128 | dense_1M, TF | 12.36x | 12.23x | 12.07x (9.41 - 14.94) | 7.50x |
+| clean_esc64_prior, exact, ref, TF_s128 | dense_3M, TF | 30.52x | 25.93x | 26.22x (22.83 - 30.62) | 16.64x |
+| clean_esc64_prior, exact, ref, TF_s128 | clean_full_d128L2, full, ref, TF_s128 | 2.09x | 1.88x | 1.89x (1.41 - 2.37) | 2.99x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | dense_1M, TF | 21.48x | 18.90x | 18.96x (13.56 - 24.16) | 7.50x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | dense_3M, TF | 53.01x | 40.09x | 40.09x (35.35 - 54.99) | 16.64x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | clean_full_d128L2, full, fast_int8screen, TF_s128 | 2.58x | 2.21x | 2.21x (1.77 - 3.22) | 2.99x |
+| clean_esc64_prior, exact, fast_int8screen, TF_s128 | clean_esc64_prior, exact, ref, TF_s128 | 1.74x | 1.55x | 1.62x (1.33 - 2.41) | 1.00x |
+| clean_full_d128L2, full, ref, TF_s128 | dense_1M, TF | 5.91x | 6.51x | 6.67x (4.30 - 7.39) | 2.51x |
+| clean_full_d128L2, full, fast_int8screen, TF_s128 | dense_1M, TF | 8.33x | 8.54x | 8.65x (7.05 - 10.69) | 2.51x |
+| clean_esc64_prior, exact, ref, FR | dense_1M, FR | 12.30x | 11.76x | 11.41x (10.57 - 14.62) | 7.55x |
+| clean_esc64_prior, exact, ref, FR | dense_3M, FR | 27.99x | 25.33x | 26.25x (22.23 - 33.65) | 16.86x |
+| clean_esc64_prior, exact, ref, FR | clean_full_d128L2, full, ref, FR | 1.65x | 2.00x | 1.88x (1.33 - 2.51) | 2.98x |
+| clean_esc64_prior, exact, fast_int8screen, FR | dense_1M, FR | 20.35x | 19.77x | 19.78x (16.75 - 23.99) | 7.55x |
+| clean_esc64_prior, exact, fast_int8screen, FR | dense_3M, FR | 46.34x | 42.58x | 43.35x (38.18 - 53.93) | 16.86x |
+| clean_esc64_prior, exact, fast_int8screen, FR | clean_full_d128L2, full, fast_int8screen, FR | 2.37x | 2.38x | 2.50x (1.92 - 3.29) | 2.98x |
+| clean_esc64_prior, headonly, ref, FR (APPROXIMATE) | dense_1M, FR | 13.41x | 13.65x | 13.51x (10.05 - 17.45) | 8.29x |
+| clean_esc64_prior, headonly, fast_int8screen, FR (APPROXIMATE) | dense_1M, FR | 25.56x | 21.43x | 22.98x (18.77 - 25.56) | 8.29x |
+| clean_esc64_prior, exact, fast_int8screen, FR | clean_esc64_prior, exact, ref, FR | 1.66x | 1.68x | 1.65x (1.32 - 2.05) | 1.00x |
+| clean_full_d128L2, full, ref, FR | dense_1M, FR | 7.44x | 5.88x | 5.80x (5.15 - 8.77) | 2.54x |
+| clean_full_d128L2, full, fast_int8screen, FR | dense_1M, FR | 8.57x | 8.29x | 8.08x (6.80 - 9.78) | 2.54x |
+
+## Where the multiply-adds go (analytic, per token)
+
+| | core | output layer | total | published 1M / this |
+|---|---|---|---|---|
+| Published TinyStories-1M | 393,216 | 3,216,448 (50,257 x 64) | 3,609,664 | 1.00x |
+| The same core with an 8,192-token output (hypothetical, not trained, quality unknown) | 393,216 | 524,288 | 917,504 | 3.93x |
+| Ours two-level, one core step per token (generation within 128 tokens) | 393,216 | 8,320 + 0.098 x 1,048,576 | 503,960 | 7.16x |
+| Ours two-level, long text in the scored configuration (two core steps per token) | 786,432 | same | 897,176 | 4.02x |
+| Ours full softmax, one core step / long text | 393,216 / 786,432 | 1,048,576 | 1,441,792 / 1,835,008 | 2.50x / 1.97x |
+
+The published 1M model's core costs exactly what ours costs per step (393,216); 89% of its arithmetic is the 50,257-token output product. Of the 7.16x per-token ratio, 3.93x is the vocabulary (50,257 against 8,192 at the same core) and 1.82x is the two-level head against a plain 8,192-token output; on long text in the scored configuration the second factor is 1.02x. (tail rate 0.098 = teacher-forced, whole clean set.)
 
