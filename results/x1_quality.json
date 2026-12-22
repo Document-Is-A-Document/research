@@ -1,0 +1,67 @@
+{
+ "model": "Qwen2.5-Coder-0.5B-Instruct",
+ "workloads": {
+  "canitedit": {
+   "prompts": 44,
+   "tokens": {
+    "mean": 331.29545454545456,
+    "median": 337.0
+   },
+   "ended_with_eos": 29,
+   "hit_max_new": 15,
+   "a_16_token_block_occurs_4_times": 0,
+   "one_fenced_block": 44,
+   "has_fenced_block": 44,
+   "parses": 34,
+   "text_outside_code_chars": {
+    "mean": 0.0,
+    "median": 0.0
+   },
+   "line_similarity_to_reference": {
+    "mean": 0.7236971310301605,
+    "median": 0.777507733097658
+   },
+   "exact_match_with_reference": 0,
+   "identical_to_input": 7,
+   "line_similarity_to_input": {
+    "mean": 0.8408593373160783,
+    "median": 0.8695652173913043
+   },
+   "copied_share_of_output_tokens": {
+    "mean": 0.7858271343436439,
+    "median": 0.8238358665878941
+   }
+  },
+  "hefix": {
+   "prompts": 45,
+   "tokens": {
+    "mean": 62.93333333333333,
+    "median": 55.0
+   },
+   "ended_with_eos": 45,
+   "hit_max_new": 0,
+   "a_16_token_block_occurs_4_times": 0,
+   "one_fenced_block": 45,
+   "has_fenced_block": 45,
+   "parses": 45,
+   "text_outside_code_chars": {
+    "mean": 0.0,
+    "median": 0.0
+   },
+   "line_similarity_to_reference": {
+    "mean": 0.8223151391565714,
+    "median": 0.9
+   },
+   "exact_match_with_reference": 12,
+   "identical_to_input": 22,
+   "line_similarity_to_input": {
+    "mean": 0.894136670771368,
+    "median": 0.9411764705882353
+   },
+   "copied_share_of_output_tokens": {
+    "mean": 0.8310728652570852,
+    "median": 0.8636363636363636
+   }
+  }
+ }
+}

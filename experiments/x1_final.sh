@@ -26,15 +26,13 @@ sleep 20
 $PY experiments/x1e_alpha.py $MODEL "machine=cloud CPU child container (4 vCPU), quiet machine, not target hardware" rounds=15 > logs/x1e_alpha.log 2>&1
 Q4="cloud CPU child container (4 vCPU), 4 threads, quiet machine, not target hardware"
 Q1="cloud CPU child container (4 vCPU), 1 thread, quiet machine, not target hardware"
-OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 16 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-canitedit.json.gz out=results/exp03c_loop_${NAME}_x1-canitedit_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_canitedit_4t.log 2>&1
+OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 12 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-canitedit.json.gz out=results/exp03c_loop_${NAME}_x1-canitedit_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_canitedit_4t.log 2>&1
 echo "$(date -u) 03c canitedit 4 threads done"
 OMP_NUM_THREADS=1 $PY experiments/03c_speculative_loop.py $MODEL 20 16 "$Q1" ref=results/exp03_gen_${NAME}_x1-hefix.json.gz out=results/exp03c_loop_${NAME}_x1-hefix_1thread.json arms=results/x1_arms_quiet.json threads=1 greedy_again=1 alpha_ctx=512 > logs/x1_03c_hefix_1t.log 2>&1
 echo "$(date -u) 03c hefix 1 thread done"
 OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 20 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-wikifix.json.gz out=results/exp03c_loop_${NAME}_x1-wikifix_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_wikifix_4t.log 2>&1
 echo "$(date -u) 03c wikifix 4 threads done"
-OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 30 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-hefix.json.gz out=results/exp03c_loop_${NAME}_x1-hefix_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_hefix_4t.log 2>&1
-echo "$(date -u) 03c hefix 4 threads done"
-OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 12 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-hesynth.json.gz out=results/exp03c_loop_${NAME}_x1-hesynth_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_hesynth_4t.log 2>&1
+OMP_NUM_THREADS=4 $PY experiments/03c_speculative_loop.py $MODEL 8 16 "$Q4" ref=results/exp03_gen_${NAME}_x1-hesynth.json.gz out=results/exp03c_loop_${NAME}_x1-hesynth_4threads.json arms=results/x1_arms_quiet.json threads=4 greedy_again=1 alpha_ctx=512 > logs/x1_03c_hesynth_4t.log 2>&1
 echo "$(date -u) 03c hesynth 4 threads done"
 $PY experiments/x1f_report.py > logs/x1f_report.log 2>&1
 echo "$(date -u) FINAL PHASE DONE"
