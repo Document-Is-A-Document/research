@@ -10,6 +10,7 @@ The model stays a proper distribution (head over candidates + ESC, tail over the
      src    source id (or 'ID1+ID2'); '' = no keyed source (the 04g model)
      c, R   slots reserved for keyed candidates; rows read per keyed list
      minc, minshare  a keyed row becomes a candidate only with count >= minc and share >= minshare (default: always)
+     feats=0         keyed candidates without the keyed features (their weights stay 0)
      init=<ckpt>  start from a checkpoint (04g / n3 checkpoint, or a dense 04e checkpoint: then only the core and the
                   embeddings are loaded); freeze_core=1 trains only the head scalars and the ESC unit on top of the
                   frozen core and embeddings (the one-core, zero-extra-multiply-add variant)
@@ -34,7 +35,7 @@ from n3_common import DN3, GRAD_FROM, eval_batches, load_ckpt, load_literal_inde
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, index_frac=0.8, machine="unlabelled",
-         src="", c=16, R=64, minc=1, minshare=0.0, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
+         src="", c=16, R=64, minc=1, minshare=0.0, feats=1, init="", freeze_core=0, mode="train", eval_ckpt="", cs="0,4,8,16,24,32,64", limit=0, off4=-3.0, splits="valid,test,gtail")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -58,7 +59,7 @@ train = train[n_grad:]
 print("index", round(time.time() - t0), "s", round(index_bytes / 1e9, 2), "GB literal,", round(keyed_bytes / 1e9, 2), "GB keyed", flush=True)
 
 model = KeyedHead(V, d, L, T, M_, IDX, XL, keyfn, c=int(A["c"]) if A["src"] else 0, R=int(A["R"]), mem_in=int(A["mem_in"]),
-                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]))
+                  prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]), feats=bool(int(A["feats"])))
 
 
 def subset_stats(c, mask):
@@ -205,7 +206,7 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "trainable
      "gradient_train_tokens_available": int(len(train)), "steps": steps, "threads": torch.get_num_threads(),
      "flops_per_token_core": int(2 * L * 12 * d * d), "flops_per_token_full_softmax": int(2 * V * d),
      "flops_per_token_head": int(2 * (M_ + 1) * d), "curve": [], "sources": metas, "keyed_slots_c": int(model.c), "keyed_rows_R": int(A["R"]),
-     "keyed_levels": int(model.n_lev), "new_scalar_params_trained": 1 + NXF * model.n_lev}
+     "keyed_levels": int(model.n_lev), "new_scalar_params_trained": 1 + (NXF * model.n_lev if int(A["feats"]) else 0)}
 print(NAME, "core", n_core, "steps", steps, "trainable", R["trainable_params"], flush=True)
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
 for s in range(steps):

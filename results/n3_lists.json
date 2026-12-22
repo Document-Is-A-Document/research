@@ -509,5 +509,102 @@
   ],
   "bytes": 35703752,
   "build_seconds": 2.7619011402130127
+ },
+ "nkd_t128_J__c0__c1@0.1": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t128",
+  "levels": "J;c0;c1",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 923615,
+    "rows": 5521241
+   },
+   {
+    "level": "c0",
+    "positions": 13470577,
+    "keys": 16381,
+    "rows": 933242
+   },
+   {
+    "level": "c1",
+    "positions": 13470577,
+    "keys": 16376,
+    "rows": 918845
+   }
+  ],
+  "bytes": 147466592,
+  "build_seconds": 4.204657793045044
+ },
+ "cs2@0.8": {
+  "kind": "pat",
+  "pat": "c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.8,
+  "index_tokens": 107764627,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-1,t0",
+    "positions": 107764625,
+    "keys": 1033175,
+    "rows": 10689284
+   },
+   {
+    "level": "c-2,c-1,t0",
+    "positions": 107764624,
+    "keys": 11469105,
+    "rows": 37560627
+   },
+   {
+    "level": "c-3,c-2,c-1,t0",
+    "positions": 107764623,
+    "keys": 36747612,
+    "rows": 67164448
+   }
+  ],
+  "bytes": 2308287212,
+  "build_seconds": 91.02442359924316
+ },
+ "nkd@0.8": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "index_frac": 0.8,
+  "index_tokens": 107764627,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 107764626,
+    "keys": 857014,
+    "rows": 9156465,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c0",
+    "positions": 107764626,
+    "keys": 4096,
+    "rows": 257867,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c1",
+    "positions": 107764626,
+    "keys": 4096,
+    "rows": 259970,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 4.04,
+  "bytes": 193486072,
+  "build_seconds": 16.5562744140625
  }
 }

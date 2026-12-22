@@ -63,6 +63,27 @@ def test_build_keyed_lists_matches_dictionary():
             assert np.allclose([c for _, _, c in got[k]], [np.log1p(c) for _, c in rows_t], atol=1e-6)
 
 
+def test_build_keyed_lists_min_count_and_general_path(monkeypatch):
+    rng = np.random.default_rng(5)
+    keys = rng.integers(0, 30, size=4000).astype(np.uint64) + np.uint64(1 << 45)
+    nxt = rng.integers(0, 12, size=4000).astype(np.uint16)
+    ref = _ref_lists(keys, nxt)
+    ck, nt, ls, lc = build_keyed_lists(keys, nxt, 12, 0, 3)
+    got = {}
+    for k, w, s_ in zip(ck.tolist(), nt.tolist(), ls.tolist()):
+        got.setdefault(k, []).append((w, s_))
+    for k, rows in ref.items():
+        tot = sum(c for _, c in rows)
+        keep = [(w, c) for w, c in rows if c >= 3]
+        assert [w for w, _ in got.get(k, [])] == [w for w, _ in keep]
+        assert np.allclose([s_ for _, s_ in got.get(k, [])], [np.log(c / tot) for _, c in keep], atol=1e-6)
+    # a vocabulary too large for the packed sort takes the general path: same lists
+    a = build_keyed_lists(keys, nxt, 12, 5)
+    b = build_keyed_lists(keys, nxt, 1 << 14, 5)
+    for u, v in zip(a, b):
+        assert np.array_equal(u, v)
+
+
 def test_pattern_keys_stream_equals_batch_and_reads_no_future(stream):
     cls = (np.arange(V) % 7).astype(np.int32)
     spec = parse_patterns("t-2,t0;c-2,c-1,t0;t-1;c-3,c-2,c-1,c0")

@@ -68,7 +68,7 @@ class CatKeyFn:
 
 class KeyedHead(nn.Module):
     def __init__(self, V, d, L, T, m, IDX, XL=None, keyfn=None, c=16, R=64, mem_in=0, prior=True, off4_init=-3.0,
-                 min_count=1, min_share=0.0):
+                 min_count=1, min_share=0.0, feats=True):
         super().__init__()
         assert V >= m and 0 <= c <= m
         self.V, self.m, self.IDX, self.c, self.R = V, m, IDX, int(c), int(R)
@@ -88,7 +88,8 @@ class KeyedHead(nn.Module):
         self.a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
         off = torch.zeros(5); off[4] = off4_init
         self.off = nn.Parameter(off)                                     # orders 0..3 as in escape_lm, [4] = not a literal candidate
-        self.wx = nn.Parameter(torch.zeros(NXF * max(self.n_lev, 1)), requires_grad=self.n_lev > 0)
+        # feats=False: keyed candidates only (their features stay at weight 0), as in the candidates-only cache run of w6
+        self.wx = nn.Parameter(torch.zeros(NXF * max(self.n_lev, 1)), requires_grad=self.n_lev > 0 and bool(feats))
 
     def keys(self, x):
         if self.n_lev == 0:

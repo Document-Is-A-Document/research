@@ -34,55 +34,98 @@ _PU = np.uint64(0x9E3779B97F4A7C15)
 _MU = np.uint64(0xBF58476D1CE4E5B9)
 
 
-def build_keyed_lists(keys, nxt, V, top=0):
+def build_keyed_lists(keys, nxt, V, top=0, minc=1):
     """keys: uint64 [N] (< 2**50) context key of each position, nxt: [N] the token that followed it.
     Returns ck (uint64 key of each row), nt (int32 successor), ls (float32 log share = log(count / all counts of the
     key)), lc (float32 log(1 + count)). Rows are sorted by key; within a key by count descending, ties by token id.
-    top > 0 keeps only the first `top` rows of every key (shares still refer to the key's full total)."""
+    top > 0 keeps only the first `top` rows of every key; minc > 1 drops rows with a smaller count (storage only:
+    shares always refer to the key's full total). Memory-lean: two in-place sorts of 8-byte words, ~35 bytes per
+    distinct (key, successor) pair at the peak."""
     bt = max(1, int(np.ceil(np.log2(V))))
     assert KEY_BITS + bt <= 64
     keys = np.asarray(keys, dtype=np.uint64)
-    assert len(keys) == len(nxt)
-    if len(keys) == 0:
+    N = len(keys)
+    assert N == len(nxt)
+    if N == 0:
         return (np.zeros(0, np.uint64), np.zeros(0, np.int32), np.zeros(0, np.float32), np.zeros(0, np.float32))
-    assert int(keys.max()) < (1 << KEY_BITS), "keys must be below 2**50 (use trunc_key)"
-    comp = (keys << np.uint64(bt)) | np.asarray(nxt).astype(np.uint64)
+    assert int(keys.max()) < (1 << KEY_BITS), "keys must be below 2**50"
+    comp = np.left_shift(keys, np.uint64(bt))
+    for i in range(0, N, 1 << 24):                         # in chunks: no full-size temporary
+        comp[i:i + (1 << 24)] |= np.asarray(nxt[i:i + (1 << 24)]).astype(np.uint64)
     comp.sort()
-    new = np.empty(len(comp), dtype=bool)
+    new = np.empty(N, dtype=bool)
     new[0] = True
     np.not_equal(comp[1:], comp[:-1], out=new[1:])
     first = np.flatnonzero(new)
     del new
     pair = comp[first]
-    cnt = np.diff(np.r_[first, len(comp)]).astype(np.int64)
-    del comp, first
+    del comp
+    cnt = np.empty(len(first), dtype=np.int64)
+    cnt[:-1] = first[1:] - first[:-1]; cnt[-1] = N - first[-1]
+    del first
+    P = len(pair)
     ukey = pair >> np.uint64(bt)
-    tok = (pair & np.uint64((1 << bt) - 1)).astype(np.int32)
+    tok = (pair & np.uint64((1 << bt) - 1)).astype(np.uint32)
     del pair
-    gnew = np.r_[True, ukey[1:] != ukey[:-1]]
+    gnew = np.empty(P, dtype=bool)
+    gnew[0] = True
+    np.not_equal(ukey[1:], ukey[:-1], out=gnew[1:])
     gstart = np.flatnonzero(gnew)
-    gid = np.cumsum(gnew) - 1
+    gkeys = ukey[gstart]
+    del ukey
+    gid = np.cumsum(gnew, dtype=np.int64) - 1
+    del gnew
     tot = np.add.reduceat(cnt.astype(np.float64), gstart)
-    # order within a key: count descending, then token id (rows are already grouped by key and sorted by token)
-    o = np.argsort((gid.astype(np.uint64) << np.uint64(32)) | (np.uint64(0xFFFFFFFF) - cnt.astype(np.uint64)), kind="stable")
-    ukey, tok, cnt, gid = ukey[o], tok[o], cnt[o], gid[o]
-    del o
-    if top:
-        keep = (np.arange(len(ukey)) - gstart[gid]) < top
-        ukey, tok, cnt, gid = ukey[keep], tok[keep], cnt[keep], gid[keep]
+    G = len(gstart)
+    # order within a key: count descending, then token id (rows are grouped by key and sorted by token already)
+    if G < (1 << 27) and bt <= 13 and int(cnt.max()) < (1 << 24):       # one in-place sort of a packed word
+        c2 = gid.astype(np.uint64)
+        del gid
+        c2 <<= np.uint64(24)
+        c2 |= (np.uint64(0xFFFFFF) - cnt.astype(np.uint64))
+        del cnt
+        c2 <<= np.uint64(13)
+        c2 |= tok.astype(np.uint64)
+        del tok
+        c2.sort()
+        tok = (c2 & np.uint64(0x1FFF)).astype(np.int32)
+        cnt = (np.uint64(0xFFFFFF) - ((c2 >> np.uint64(13)) & np.uint64(0xFFFFFF))).astype(np.int64)
+        gid = (c2 >> np.uint64(37)).astype(np.int64)
+        del c2
+    else:                                                               # general case
+        o = np.argsort((gid.astype(np.uint64) << np.uint64(32)) | (np.uint64(0xFFFFFFFF) - cnt.astype(np.uint64)), kind="stable")
+        tok, cnt, gid = tok[o].astype(np.int32), cnt[o], gid[o]
+        del o
+    if top or minc > 1:
+        keep = np.ones(P, dtype=bool)
+        if top:
+            keep &= (np.arange(P, dtype=np.int64) - gstart[gid]) < top
+        if minc > 1:
+            keep &= cnt >= minc
+        tok, cnt, gid = tok[keep], cnt[keep], gid[keep]
+        del keep
     ls = np.log(cnt / tot[gid]).astype(np.float32)
     lc = np.log1p(cnt.astype(np.float64)).astype(np.float32)
-    return np.ascontiguousarray(ukey), np.ascontiguousarray(tok), ls, lc
+    del cnt
+    ck = gkeys[gid]
+    return np.ascontiguousarray(ck), np.ascontiguousarray(tok.astype(np.int32)), ls, lc
 
 
 def concat_levels(levels):
-    """levels: list of (ck, nt, ls, lc) -> (xk, xn, xl, xc, xoff); level l occupies rows xoff[l]:xoff[l+1]."""
+    """levels: list of (ck, nt, ls, lc) -> (xk, xn, xl, xc, xoff); level l occupies rows xoff[l]:xoff[l+1].
+    The list is emptied while copying (one level at a time), so the peak is the result plus one level."""
     if not levels:
         return (np.zeros(0, np.uint64), np.zeros(0, np.int32), np.zeros(0, np.float32), np.zeros(0, np.float32),
                 np.zeros(1, np.int64))
     xoff = np.cumsum([0] + [len(l[0]) for l in levels]).astype(np.int64)
-    return (np.concatenate([l[0] for l in levels]), np.concatenate([l[1] for l in levels]),
-            np.concatenate([l[2] for l in levels]), np.concatenate([l[3] for l in levels]), xoff)
+    n = int(xoff[-1])
+    xk = np.empty(n, np.uint64); xn = np.empty(n, np.int32); xl = np.empty(n, np.float32); xc = np.empty(n, np.float32)
+    levels = list(levels) if not isinstance(levels, list) else levels
+    for i in range(len(levels)):
+        lo, hi = int(xoff[i]), int(xoff[i + 1])
+        xk[lo:hi], xn[lo:hi], xl[lo:hi], xc[lo:hi] = levels[i]
+        levels[i] = None
+    return xk, xn, xl, xc, xoff
 
 
 def no_levels():
