@@ -183,8 +183,8 @@ def _topk(x, D, k, oi, ov, wk, ci, cv, fl, hint):
     is tried first (the hint; without one, a quantile of 64 samples), one vectorised pass flags and counts the
     elements above t, and when between k and 4k elements are above it they are the only candidates (found by
     scanning the flags eight at a time); otherwise t is moved (at most 6 times) and, failing that, the selection
-    falls back to a quickselect over all D values. The hint left behind is the threshold expected to give about
-    1.75 k candidates for a vector like this one."""
+    falls back to a quickselect over all D values. The hint left behind is the threshold that worked, raised
+    half-way to the k-th value if it let through 2k elements or more."""
     if k >= D:
         for i in range(D):
             oi[i] = i; ov[i] = x[i]
@@ -238,14 +238,12 @@ def _topk(x, D, k, oi, ov, wk, ci, cv, fl, hint):
                     ci[nc] = i; cv[nc] = x[i]
                     nc += 1
     thr = _select_among(ci, cv, nc, k, oi, ov, wk)
-    # next hint: with log(count) roughly linear in the threshold between (t, c) and (thr, k)
-    if c > k:
-        f = np.float32(0.5596) / np.float32(math.log(c / k))          # ln(1.75) / ln(c / k)
-        if f > np.float32(4.0):
-            f = np.float32(4.0)
-        hint[0] = thr - (thr - t) * f
+    # next hint: the threshold that just worked, moved half-way to the k-th value when it let through 2k or more
+    # (never below a threshold that worked: on real attention mixtures an extrapolating rule overshot below zero)
+    if c >= 2 * k:
+        hint[0] = t + np.float32(0.5) * (thr - t)
     else:
-        hint[0] = thr - (thr - t) * np.float32(3.0)
+        hint[0] = t
 
 
 @njit(cache=True, fastmath=_FM)
