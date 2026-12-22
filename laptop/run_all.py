@@ -770,6 +770,17 @@ class Runner:
                     k32.SetConsoleMode(h, (mode.value & ~0x0040) | 0x0080)
             except Exception:
                 pass
+        import signal
+
+        def _stop(signum, frame):                # a polite kill (SIGTERM) or Ctrl-Break is handled like Ctrl-C:
+            raise KeyboardInterrupt              # the step is stopped and recorded as interrupted
+
+        for name in ("SIGTERM", "SIGBREAK"):
+            if hasattr(signal, name):
+                try:
+                    signal.signal(getattr(signal, name), _stop)
+                except Exception:                # not in the main thread (tests), or not settable here
+                    pass
         self.lock()
         failures = 0
         try:
