@@ -31,8 +31,8 @@ Fine-tuning budgets (gradient tokens): 1e5 added -> 1e5 (1 epoch) / 1e6 (10 epoc
 
 | added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (small / large budget) | e write + FT | e write + 6 scalars |
 |---|---|---|---|---|---|---|---|---|---|
-| 1e5 | 2.922 (0.701) | 2.851 (1.555) | 2.731 (1.677) | 2.567 (1.924) | 3.512 (2.948) | 2.722 (2.395) | 2.635 (1.679) / 2.723 (1.929) | 2.565 (0.769) | - |
-| 1e6 | 2.529 (0.701) | 2.390 (1.504) | 2.173 (1.475) | 1.990 (1.738) | 2.164 (2.050) | 1.993 (2.299) | 2.187 (1.489) / 2.090 (1.763) | - | - |
+| 1e5 | 2.922 (0.701) | 2.851 (1.555) | 2.731 (1.677) | 2.567 (1.924) | 3.512 (2.948) | 2.722 (2.395) | 2.635 (1.679) / 2.723 (1.929) | 2.565 (0.769) | 2.883 (0.725) |
+| 1e6 | 2.529 (0.701) | 2.390 (1.504) | 2.173 (1.475) | 1.990 (1.738) | 2.164 (2.050) | 1.993 (2.299) | 2.187 (1.489) / 2.090 (1.763) | 2.085 (0.888) | - |
 | 1e7 | 2.199 (0.702) | 2.125 (1.452) | - | 1.768 (1.796) | - | 1.742 (2.303) | - / 1.817 (1.860) | - | - |
 | 5e7 | 2.032 (0.704) | 1.996 (1.416) | - | - | - | - | - / - | - | - |
 
@@ -40,8 +40,8 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 
 | added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |
 |---|---|---|---|---|---|---|
-| 1e5 | 0.5 | 0.1 | 39 / 914 | 75 / 248 | 30 | - |
-| 1e6 | 2.5 | 0.8 | 329 / 1282 | 258 / 999 | - | - |
+| 1e5 | 0.5 | 0.1 | 39 / 914 | 75 / 248 | 30 | 32 |
+| 1e6 | 2.5 | 0.8 | 329 / 1282 | 258 / 999 | 347 | - |
 | 1e7 | 13.0 | 8.7 | - / 3415 | - / 2613 | - | - |
 | 5e7 | 40.4 | 42.2 | - / - | - / - | - | - |
 
@@ -55,7 +55,7 @@ Fine-tuning budgets (gradient tokens): 1e5 added -> 1e5 (1 epoch) / 1e6 (10 epoc
 | added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (small / large budget) | e write + FT | e write + 6 scalars |
 |---|---|---|---|---|---|---|---|---|---|
 | 1e5 | 0.854 (0.701) | 1.178 (1.101) | 0.934 (0.782) | 0.924 (0.898) | 0.958 (0.831) | 0.944 (0.916) | 0.862 (0.783) / 0.925 (0.899) | - | - |
-| 1e6 | 0.799 (0.701) | 0.981 (0.946) | 0.774 (0.778) | 0.760 (0.828) | 0.840 (0.832) | - | 0.763 (0.780) / 0.764 (0.831) | - | - |
+| 1e6 | 0.799 (0.701) | 0.981 (0.946) | 0.774 (0.778) | 0.760 (0.828) | 0.840 (0.832) | 0.816 (0.869) | 0.763 (0.780) / 0.764 (0.831) | - | - |
 | 1e7 | 0.779 (0.701) | 0.874 (0.846) | - | - | - | - | - / - | - | - |
 | 5e7 | 0.772 (0.701) | 0.829 (0.805) | - | - | - | - | - / - | - | - |
 
@@ -64,7 +64,7 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |
 |---|---|---|---|---|---|---|
 | 1e5 | 0.7 | 0.1 | 34 / 341 | 26 / 263 | - | - |
-| 1e6 | 3.2 | 0.7 | 340 / 1326 | 270 / - | - | - |
+| 1e6 | 3.2 | 0.7 | 340 / 1326 | 270 / 1065 | - | - |
 | 1e7 | 12.3 | 6.5 | - / - | - / - | - | - |
 | 5e7 | 28.7 | 31.4 | - / - | - / - | - | - |
 
@@ -73,7 +73,7 @@ Bits per occurrence of a character name (sum over the name's tokens); original n
 | added tokens | a base | b write | c replace | d two-level FT large | d full FT large | e write + FT | familiar names, base model, original set |
 |---|---|---|---|---|---|---|---|
 | 1e5 | 57.2 | 23.5 | 17.2 | 14.0 | 13.5 | - | 2.9 |
-| 1e6 | 57.2 | 15.6 | 11.1 | 5.2 | - | - | 2.9 |
+| 1e6 | 57.2 | 15.6 | 11.1 | 5.2 | 5.7 | - | 2.9 |
 | 1e7 | 57.2 | 12.7 | 10.1 | - | - | - | 2.9 |
 | 5e7 | 57.2 | 11.2 | 9.8 | - | - | - | 2.9 |
 
@@ -84,10 +84,10 @@ Gain = bits/byte below the unchanged base two-level model (a) on the domain's ev
 | domain | added tokens | gain of writing (b) | gain of fine-tuning (d) | gain of both (e) | b as share of d | write CPU-s | fine-tune CPU-s | cost share | full-softmax FT reaches | b reaches |
 |---|---|---|---|---|---|---|---|---|---|---|
 | d2 | 1e5 | 0.546 | 0.901 | 0.903 | 61% | 0.5 | 914 | 0.06% | 2.722 | 2.922 |
-| d2 | 1e6 | 0.939 | 1.478 | - | 64% | 2.5 | 1282 | 0.19% | 1.993 | 2.529 |
+| d2 | 1e6 | 0.939 | 1.478 | 1.384 | 64% | 2.5 | 1282 | 0.19% | 1.993 | 2.529 |
 | d2 | 1e7 | 1.269 | 1.701 | - | 75% | 13.0 | 3415 | 0.38% | 1.742 | 2.199 |
 | d3 | 1e5 | 0.222 | 0.152 | - | 146% | 0.7 | 341 | 0.19% | 0.944 | 0.854 |
-| d3 | 1e6 | 0.277 | 0.317 | - | 88% | 3.2 | 1326 | 0.24% | 0.840 | 0.799 |
+| d3 | 1e6 | 0.277 | 0.317 | - | 88% | 3.2 | 1326 | 0.24% | 0.816 | 0.799 |
 
 ### Cost of the write and of the lookup (one thread, idle machine; cloud CPU, not target hardware)
 
