@@ -16,7 +16,10 @@ of a drafted token that still matters (all earlier drafted tokens were accepted)
 
   python experiments/10b_train_head.py <tag> [key=value ...]
 keys: model kind d_model n_heads mlp_hidden feats(final|pen|both) share_in window depth nq epochs bs lr wd
-      w_reg soft kneg nfreq max_docs seed threads eval_docs eval_depth detach
+      w_reg soft kneg nfreq max_docs seed threads eval_docs eval_depth detach ridge
+      sources: "store" (default: the answer positions of the store prompts, ~0.77M positions), or e.g.
+               "store_all+store_human" (10a extra splits: also the target's states on the prompt text and on the human
+               answers, teacher-forced; labels are always the target's own argmax)
 Out: data/p10/<model>/head_<tag>.pt (best held-out checkpoint), results/exp10b_train_<model>_<tag>.json
 """
 import json, os, sys, time
@@ -31,7 +34,7 @@ from draft_head import DraftHead, save_head  # noqa: E402
 A = dict(model="SmolLM2-135M-Instruct", kind="tf", d_model=576, n_heads=9, mlp_hidden=1536, feats="final", share_in=1,
          window=0, depth=4, nq=32, epochs=6, bs=16, lr=1e-3, wd=0.05, w_reg=1.0, soft=0.5, kneg=8, nfreq=2048,
          max_docs=0, seed=0, threads=4, eval_docs=100, eval_depth=8, detach=1, n_val=300, max_minutes=0.0, ridge=1,
-         ridge_lambda=10.0)
+         ridge_lambda=10.0, sources="store")
 tag = sys.argv[1]
 for kv in sys.argv[2:]:
     k, v = kv.split("=")
@@ -49,32 +52,59 @@ def load_split(split, feats):
 
 
 feat_names = {"final": ["final"], "pen": ["pen"], "both": ["final", "pen"]}[A["feats"]]
-M = dict(np.load(os.path.join(D, "store_meta.npz")))
-ARR = {f: np.ascontiguousarray(np.load(os.path.join(D, f"store_{f}.f16.npy"), mmap_mode="r")) for f in set(feat_names + ["final"])}
-F_final = ARR["final"]                                                  # regression target space, in RAM
-F_in = [ARR[f] for f in feat_names]                                     # what the true positions carry
 stat_names = ["final"] + (["pen"] if "pen" in feat_names else [])
 true_rows = [stat_names.index(f) for f in feat_names]
-start, npos = M["start"], M["npos"]
-ndoc = len(npos)
+
+
+class Src:
+    """one feature split of 10a.  first_valid: first local position a draft may start from / whose successor is a
+    loss target (the answer region for 'store' and 'store_human', everything for 'store_all')."""
+
+    def __init__(self, split, in_ram=True):
+        self.split = split
+        M = dict(np.load(os.path.join(D, f"{split}_meta.npz")))
+        self.M = M
+        ld = (lambda f: np.ascontiguousarray(np.load(f, mmap_mode="r"))) if in_ram else (lambda f: np.load(f, mmap_mode="r"))
+        self.arr = {f: ld(os.path.join(D, f"{split}_{f}.f16.npy")) for f in set(feat_names + ["final"])}
+        self.start, self.npos = M["start"], M["npos"]
+        self.first_valid = np.zeros(len(self.npos), np.int64) if split.endswith("_all") else M["prompt_len"] - 1 - M["s0"]
+        self.tok_in, self.tok_next, self.amax, self.top_ids = M["tok_in"], M["tok_next"], M["amax"], M["top_ids"]
+
+
+src_names = A["sources"].split("+")
+SRC = [Src(n) for n in src_names]
+VAL = SRC[src_names.index("store")] if "store" in src_names else Src("store", in_ram=False)
+ndoc = len(VAL.npos)
 perm = np.random.default_rng(0).permutation(ndoc)                       # fixed split, shared with the replay
-val_docs, train_docs = np.sort(perm[-A["n_val"]:]), np.sort(perm[:-A["n_val"]])
+val_ids, train_ids = np.sort(perm[-A["n_val"]:]), np.sort(perm[:-A["n_val"]])
 if A["max_docs"]:
-    train_docs = train_docs[:A["max_docs"]]
-json.dump({"val_docs": val_docs.tolist(), "n_store_docs": int(ndoc)}, open(os.path.join(D, "heldout_split.json"), "w"))
+    train_ids = train_ids[:A["max_docs"]]
+json.dump({"val_docs": val_ids.tolist(), "n_store_docs": int(ndoc)}, open(os.path.join(D, "heldout_split.json"), "w"))
+# a document = (source index, document index); every source lists the store prompts in the same order
+train_docs = np.array([(si, j) for si in range(len(SRC)) for j in train_ids if SRC[si].npos[j] - SRC[si].first_valid[j] >= 2])
+val_docs = np.array([(-1, j) for j in val_ids])
+# the store is ordered by prompt length, so the per-epoch evaluation uses an evenly spaced subset of the held-out prompts
+eval_sel = val_docs[np.linspace(0, len(val_docs) - 1, min(A["eval_docs"], len(val_docs))).astype(int)]
+doc_len = np.array([SRC[si].npos[j] for si, j in train_docs])
 
 from safetensors.torch import load_file  # noqa: E402
 sd = load_file(os.path.join(ROOT, "models", name, "model.safetensors"))
 emb = sd["model.embed_tokens.weight"].float()
 V, d = emb.shape
 
-# valid target positions: inside the answer, known label (argmax of the true state), not the state after EOS
-first_ans = M["prompt_len"] - 1 - M["s0"]                               # local index of the state that predicts y[0]
-tok_in, tok_next, amax, top_ids = M["tok_in"], M["tok_next"], M["amax"], M["top_ids"]
-tr_pos = np.concatenate([np.arange(start[j] + first_ans[j], start[j + 1]) for j in train_docs])
-mean = np.stack([ARR[f][tr_pos[::7]].astype(np.float32).mean(0) for f in stat_names])
-std = np.stack([ARR[f][tr_pos[::7]].astype(np.float32).std(0) + 1e-3 for f in stat_names])
-freq = np.bincount(tok_next[tr_pos[:-1]].clip(0), minlength=V)
+# statistics and token frequencies from a sample of the training positions
+rs0 = np.random.default_rng(2)
+samp = {f: [] for f in stat_names}; freq = np.zeros(V, np.int64); n_train_pos = 0
+for si, sc in enumerate(SRC):
+    pos = np.concatenate([np.arange(sc.start[j] + sc.first_valid[j], sc.start[j + 1]) for s2, j in train_docs if s2 == si])
+    n_train_pos += len(pos)
+    sub = np.sort(rs0.choice(pos, min(120000, len(pos)), replace=False))
+    for f in stat_names:
+        samp[f].append(sc.arr[f][sub].astype(np.float32))
+    freq += np.bincount(sc.amax[pos], minlength=V)
+mean = np.stack([np.concatenate(samp[f]).mean(0) for f in stat_names])
+std = np.stack([np.concatenate(samp[f]).std(0) + 1e-3 for f in stat_names])
+del samp
 freq_ids = np.argsort(-freq)[:A["nfreq"]]
 
 head = DraftHead(emb, torch.tensor(mean), torch.tensor(std), A["d_model"], A["n_heads"], A["mlp_hidden"], A["kind"],
@@ -82,40 +112,46 @@ head = DraftHead(emb, torch.tensor(mean), torch.tensor(std), A["d_model"], A["n_
 if A["ridge"]:
     # closed-form warm start: ridge regression of the standardised next final state on [true states, token embedding]
     rs = np.random.default_rng(1)
-    cand_q = np.concatenate([np.arange(start[j] + first_ans[j], start[j + 1] - 1) for j in train_docs])
-    qs = np.sort(rs.choice(cand_q, min(150000, len(cand_q)), replace=False))
     es = float(head.emb_scale)
-    E = emb[torch.from_numpy(tok_next[qs].astype(np.int64))].numpy() * es
-    Y = (F_final[qs + 1].astype(np.float32) - mean[0]) / std[0]
+    Xs, Xp, Ys = [], [], []
+    for si, sc in enumerate(SRC):
+        cand_q = np.concatenate([np.arange(sc.start[j] + sc.first_valid[j], sc.start[j + 1] - 1) for s2, j in train_docs if s2 == si])
+        qs = np.sort(rs.choice(cand_q, min(150000 // len(SRC), len(cand_q)), replace=False))
+        E = emb[torch.from_numpy(sc.tok_next[qs].astype(np.int64))].numpy() * es
+        one = np.ones((len(qs), 1), np.float32)
+        Xs.append(np.concatenate([(sc.arr[f][qs].astype(np.float32) - mean[r]) / std[r] for f, r in zip(feat_names, true_rows)] + [E, one], 1))
+        Xp.append(np.concatenate([(sc.arr["final"][qs].astype(np.float32) - mean[0]) / std[0], E, one], 1))
+        Ys.append((sc.arr["final"][qs + 1].astype(np.float32) - mean[0]) / std[0])
 
-    def solve(parts):
-        X = np.concatenate(parts + [E, np.ones((len(qs), 1), np.float32)], 1).astype(np.float64)
-        Am = X.T @ X + A["ridge_lambda"] * np.eye(X.shape[1])
-        return torch.tensor(np.linalg.solve(Am, X.T @ Y.astype(np.float64)), dtype=torch.float32)
-    B_true = solve([(F_in[c][qs].astype(np.float32) - mean[r]) / std[r] for c, r in enumerate(true_rows)])
-    B_pred = None if head.share_in else solve([(F_final[qs].astype(np.float32) - mean[0]) / std[0]])
-    head.ridge_init(B_true, B_pred)
-print(tag, A, "params", head.n_params(), "train docs", len(train_docs), "val docs", len(val_docs), flush=True)
+    def solve(X, Y):
+        X = np.concatenate(X).astype(np.float64); Y = np.concatenate(Y).astype(np.float64)
+        return torch.tensor(np.linalg.solve(X.T @ X + A["ridge_lambda"] * np.eye(X.shape[1]), X.T @ Y), dtype=torch.float32)
+    head.ridge_init(solve(Xs, Ys), None if head.share_in else solve(Xp, Ys))
+    del Xs, Xp, Ys
+print(tag, A, "params", head.n_params(), "train docs", len(train_docs), "train positions", n_train_pos, "val docs", len(val_docs), flush=True)
 mean0, std0 = head.mean[0], head.std[0]
 
 
 def make_batch(doc_ids):
-    B, S = len(doc_ids), int(npos[doc_ids].max())
-    feats = np.zeros((B, S, len(F_in), d), np.float32)
+    """doc_ids: array of (source, doc).  source -1 = the held-out store documents (answer positions)."""
+    B = len(doc_ids)
+    scs = [VAL if si < 0 else SRC[si] for si, _ in doc_ids]
+    S = int(max(sc.npos[j] for sc, (_, j) in zip(scs, doc_ids)))
+    feats = np.zeros((B, S, len(feat_names), d), np.float32)
     tgt = np.zeros((B, S, d), np.float32)
     tn = np.zeros((B, S), np.int64); lab = np.zeros((B, S), np.int64)
-    tvalid = np.zeros((B, S), bool); bvalid = np.zeros((B, S), bool); gpos = np.zeros((B, S), np.int64)
-    for r, j in enumerate(doc_ids):
-        a, n = int(start[j]), int(npos[j])
-        for c, f in enumerate(F_in):
-            feats[r, :n, c] = f[a:a + n]
-        tgt[r, :n] = F_final[a:a + n]
-        tn[r, :n] = tok_next[a:a + n].clip(0); lab[r, :n] = amax[a:a + n]; gpos[r, :n] = np.arange(a, a + n)
-        fa = int(first_ans[j])
-        tvalid[r, fa + 1:n] = tok_in[a + fa + 1:a + n] != EOS           # target positions (state to predict)
+    tvalid = np.zeros((B, S), bool); bvalid = np.zeros((B, S), bool); tops = np.zeros((B, S, A["kneg"]), np.int64)
+    for r, (sc, (_, j)) in enumerate(zip(scs, doc_ids)):
+        a, n = int(sc.start[j]), int(sc.npos[j])
+        for c, f in enumerate(feat_names):
+            feats[r, :n, c] = sc.arr[f][a:a + n]
+        tgt[r, :n] = sc.arr["final"][a:a + n]
+        tn[r, :n] = sc.tok_next[a:a + n].clip(0); lab[r, :n] = sc.amax[a:a + n]; tops[r, :n] = sc.top_ids[a:a + n, :A["kneg"]]
+        fa = int(sc.first_valid[j])
+        tvalid[r, fa + 1:n] = sc.tok_in[a + fa + 1:a + n] != EOS        # target positions (state to predict)
         bvalid[r, fa:n - 1] = True                                      # positions a draft can start from
     return (torch.from_numpy(feats), torch.from_numpy(tgt), torch.from_numpy(tn), torch.from_numpy(lab),
-            torch.from_numpy(tvalid), torch.from_numpy(bvalid), gpos)
+            torch.from_numpy(tvalid), torch.from_numpy(bvalid), tops)
 
 
 def token_loss(g, tgt_feat, lab_idx, Wc):
@@ -132,7 +168,7 @@ def token_loss(g, tgt_feat, lab_idx, Wc):
 
 
 def train_step(doc_ids, rng):
-    feats, tgt, tn, lab, tvalid, bvalid, gpos = make_batch(doc_ids)
+    feats, tgt, tn, lab, tvalid, bvalid, tops = make_batch(doc_ids)
     B, S = tn.shape
     K, nq = A["depth"], A["nq"]
     # random start positions per document for the deeper rollouts
@@ -143,8 +179,7 @@ def train_step(doc_ids, rng):
             bases[r] = torch.from_numpy(rng.choice(c, nq, replace=len(c) < nq)); bok[r] = True
     g1, G = head.tf_rollout(feats, tn, bases, K, detach=bool(A["detach"]))
     # candidate vocabulary of the batch
-    tpos = gpos[tvalid.numpy()]
-    cand = np.union1d(np.unique(top_ids[tpos, :A["kneg"]]), freq_ids)
+    cand = np.union1d(np.unique(tops[tvalid.numpy()]), freq_ids)
     remap = np.full(V, -1, np.int64); remap[cand] = np.arange(len(cand))
     Wc = emb[torch.from_numpy(cand)]
     lab_c = torch.from_numpy(remap[lab.numpy()])
@@ -180,7 +215,7 @@ def evaluate(doc_ids, depth, bs=10):
     corr = np.zeros(depth); cnt = np.zeros(depth); lead_sum = 0.0; nbase = 0; mse = 0.0; nm = 0
     for b in range(0, len(doc_ids), bs):
         ids = doc_ids[b:b + bs]
-        feats, tgt, tn, lab, tvalid, bvalid, gpos = make_batch(ids)
+        feats, tgt, tn, lab, tvalid, bvalid, _ = make_batch(ids)
         B, S = tn.shape
         bases = torch.arange(S)[None].expand(B, S)
         _, G = head.tf_rollout(feats, tn, bases, depth, dense=False)
@@ -211,24 +246,24 @@ warm = min(200, total // 10)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + np.cos(np.pi * min(1.0, s / total))) + 0.0)
 rng = np.random.default_rng(A["seed"])
 R = {"tag": tag, "args": A, "params": head.n_params(), "mult_adds": head.mult_adds_per_drafted_token(),
-     "train_docs": int(len(train_docs)), "train_target_positions": int(len(tr_pos)), "val_docs": int(len(val_docs)),
+     "train_docs": int(len(train_docs)), "train_positions": int(n_train_pos), "val_docs": int(len(val_docs)),
      "machine": "cloud CPU child container, not target hardware", "log": [], "evals": []}
-ev = evaluate(val_docs[:A["eval_docs"]], A["eval_depth"])
+ev = evaluate(eval_sel, A["eval_depth"])
 ev.update(step=0, epoch=0); R["evals"].append(ev)
 print("eval step 0", [round(x, 3) for x in ev["agree_by_depth"]], "chain", round(ev["mean_chain_accept"], 3), flush=True)
 best = -1.0; step = 0; t0 = time.time(); stop = False
 out_pt = os.path.join(D, f"head_{tag}.pt")
 head.train()
 for ep in range(A["epochs"]):
-    order = rng.permutation(train_docs)
+    order = rng.permutation(len(train_docs))
     # documents of similar length together (less padding), batches in random order
     chunks = [order[i:i + A["bs"] * 20] for i in range(0, len(order), A["bs"] * 20)]
     batches = []
     for c in chunks:
-        c = c[np.argsort(npos[c], kind="stable")]
+        c = c[np.argsort(doc_len[c], kind="stable")]
         batches += [c[i:i + A["bs"]] for i in range(0, len(c), A["bs"])]
     for bi in rng.permutation(len(batches)):
-        loss, st = train_step(batches[bi], rng)
+        loss, st = train_step(train_docs[batches[bi]], rng)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)
@@ -240,7 +275,7 @@ for ep in range(A["epochs"]):
                   f" cand {st['cand']} {time.time() - t0:.0f}s", flush=True)
         if A["max_minutes"] and (time.time() - t0) > 60 * A["max_minutes"]:
             stop = True; break
-    ev = evaluate(val_docs[:A["eval_docs"]], A["eval_depth"])
+    ev = evaluate(eval_sel, A["eval_depth"])
     ev.update(step=step, epoch=ep + 1, train_seconds=time.time() - t0); R["evals"].append(ev)
     print("eval epoch", ep + 1, [round(x, 3) for x in ev["agree_by_depth"]], "chain", round(ev["mean_chain_accept"], 3),
           "mse1", round(ev["mse_depth1"], 3), f"{time.time() - t0:.0f}s", flush=True)

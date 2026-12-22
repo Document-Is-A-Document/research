@@ -6,7 +6,8 @@ import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "implementations"))
 from draft_head import DraftHead, HeadRunner  # noqa: E402
-from head_spec_loop import spec_decode, NullDrafter, IndexDrafter, HeadDrafter, JournaledContextStore  # noqa: E402
+from head_spec_loop import (spec_decode, spec_decode_tree, NullDrafter, IndexDrafter, HeadDrafter, HeadTreeDrafter,
+                            JournaledContextStore, merge_chain)  # noqa: E402
 from suffix_store import SuffixStore, ContextStore  # noqa: E402
 
 transformers = pytest.importorskip("transformers")
@@ -95,3 +96,74 @@ def test_journaled_context_store():
     assert a.draft(4)[1] == c.draft(4)[1] and a.draft(4)[0].tolist() == c.draft(4)[0].tolist()
     a.pop_all()
     assert a.toks == b.toks and a.idx == b.idx
+
+
+class OracleTree(NullDrafter):
+    """a tree whose branches are: the true continuation (corrupted from some depth on), and wrong siblings"""
+
+    def __init__(self, ref, k): self.ref, self.k, self.n = ref, k, 0
+    def start(self, prompt): self.p = len(prompt); self.n = 0
+
+    def draft_tree(self, full, budget):
+        t = len(full) - self.p
+        self.n += 1
+        true = list(self.ref[t:t + self.k])[:budget]
+        toks, par = [], []
+        if not true:
+            return toks, par
+        # two wrong root children first, so the accepted path is NOT a prefix of the node list (exercises the gather)
+        for w in (1, 2):
+            toks.append((true[0] + w) % V); par.append(-1)
+        cur = -1
+        for i, x in enumerate(true):
+            bad = (i + self.n) % 4 == 3
+            toks.append((x + 1) % V if bad else x); par.append(cur); cur = len(toks) - 1
+            toks.append((x + 3) % V); par.append(par[cur])           # a wrong sibling at every depth
+        return toks, par
+
+
+def test_tree_loop_exact(tiny):
+    model, prompts, refs = tiny
+    torch.manual_seed(2)
+    emb = model.lm_head.weight.detach()
+    head = DraftHead(emb, torch.zeros(1, D), torch.ones(1, D), d_model=32, n_heads=4, mlp_hidden=48).eval()
+    with torch.no_grad():
+        torch.nn.init.normal_(head.fc2.weight, std=0.3); torch.nn.init.normal_(head.o.weight, std=0.3)
+    seq = []
+    for p, r in zip(prompts[:3], refs[:3]):
+        seq += p[-4:] + r + [V + 7]
+    store = SuffixStore(np.asarray(seq, dtype=np.int64), V + 7, max_n=8)
+    shape = [(0,), (1,), (2,), (0, 0), (0, 1), (1, 0), (0, 0, 0)]
+    Bc = np.full(17, 3.0); Bs = np.full(17, 2.0)
+    accepted = 0
+    for p, r in zip(prompts, refs):
+        for dr in (OracleTree(r, 4), HeadTreeDrafter(HeadRunner(head), shape, "head"),
+                   HeadTreeDrafter(HeadRunner(head), shape, "head", store, True, idx_k=4, max_n=8),
+                   HeadTreeDrafter(HeadRunner(head), shape, "fused", store, True, Bc=Bc, Bs=Bs, max_n=8)):
+            g, passes, drafted, _, _ = spec_decode_tree(model, p, dr, EOS, MAX_NEW)
+            assert g == r, type(dr).__name__
+            accepted += len(r) - passes
+    assert accepted > 0
+
+
+def test_tree_of_head_matches_chain_and_ranks():
+    """the rank-0 spine of a head tree is the head's chain; siblings are the next-ranked tokens of the same states"""
+    torch.manual_seed(3)
+    emb = torch.randn(V, D)
+    head = DraftHead(emb, torch.zeros(1, D), torch.ones(1, D), d_model=32, n_heads=4, mlp_hidden=48).eval()
+    with torch.no_grad():
+        torch.nn.init.normal_(head.fc2.weight, std=0.3); torch.nn.init.normal_(head.o.weight, std=0.3)
+    run = HeadRunner(head)
+    run.add_true(torch.randn(6, 1, D), torch.randint(0, V, (6,)))
+    chain = run.draft(3)
+    shape = [(0,), (1,), (0, 0), (0, 1), (1, 0), (0, 0, 0)]
+    toks, par = run.draft_tree(shape)
+    nodes = sorted(shape, key=lambda q: (len(q), q))
+    by = dict(zip(nodes, toks))
+    assert [by[(0,)], by[(0, 0)], by[(0, 0, 0)]] == chain
+    assert par == [-1, -1, 0, 0, 1, 2] and len(set([by[(0,)], by[(1,)]])) == 2
+    # a chain forced through the rank-1 root token gives the (1, 0) node
+    forced = run.draft(2, prior=lambda j, out: [(by[(1,)], 1e6)] if j == 1 else [])
+    assert forced == [by[(1,)], by[(1, 0)]]
+    t2, p2 = merge_chain(toks, par, [by[(0,)], by[(0, 1)], 5])
+    assert len(t2) == len(toks) + 1 and p2[-1] == nodes.index((0, 1)) and t2[-1] == 5

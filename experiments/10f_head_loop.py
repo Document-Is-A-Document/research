@@ -6,6 +6,9 @@ For each test prompt, in the same session and interleaved prompt by prompt:
   head              the head's chain, started from the true state of the target after every pass
   fused             the head's chain with the tuned logit priors on the index candidates (10d)
   switch            index chain if match order >= n (10d), else the head's chain
+  treeN / ftreeN    static N-node tree of the head / of the fused ranking (shapes from 10d), verified in ONE pass with
+                    a tree attention mask; ftree uses the index chain at the first pass; treeN+idx adds the 16-token
+                    index chain as one more branch
 Checks: (1) every output equals the stored plain-greedy reference token for token; (2) passes per prompt equal
 the offline replay (10c/10d) of the same policy; (3) wall-clock on THIS machine, split into target / drafter.
 
@@ -21,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from suffix_store import SuffixStore  # noqa: E402
 from draft_head import load_head, HeadRunner  # noqa: E402
-from head_spec_loop import spec_decode, NullDrafter, IndexDrafter, HeadDrafter  # noqa: E402
+from head_spec_loop import spec_decode, spec_decode_tree, NullDrafter, IndexDrafter, HeadDrafter, HeadTreeDrafter  # noqa: E402
 
 tag = sys.argv[1]
 n_test = int(sys.argv[2]) if len(sys.argv) > 2 else 100
@@ -82,6 +85,23 @@ def make(c):
         return HeadDrafter(HeadRunner(head), K, "fused", store, True, Bc=Bc, Bs=Bs, max_n=MAX_N), pol.fused_policy(rep, K, Bc, Bs)
     if c == "switch":
         return HeadDrafter(HeadRunner(head), K, "switch", store, True, n_thr=n_sw, max_n=MAX_N), pol.switch_policy(rep, K, n_sw)
+    if c.startswith("tree") or c.startswith("ftree"):
+        fused = c.startswith("ftree")
+        idx = c.endswith("+idx")
+        N = c.replace("ftree", "").replace("tree", "").replace("+idx", "")
+        e = PJ["trees"][N]
+        shape = [tuple(p) for p in e["fused_tree_nodes" if fused else "head_tree_nodes"]]
+        if fused:
+            fr = pol.fused_rank(rep, Bc, Bs)
+            L, n, hs = pol.tree_policy(rep, fr, set(shape))
+            Li, di, _, _ = pol.index_policy(rep, 16)
+            first = rep.t == 0
+            return (HeadTreeDrafter(HeadRunner(head), shape, "fused", store, True, Bc=Bc, Bs=Bs, max_n=MAX_N),
+                    (np.where(first, Li, L), np.where(first, di, n), hs))
+        rk = np.where(rep.valid, np.minimum(rep.rank, 99), 99)
+        if idx:
+            return HeadTreeDrafter(HeadRunner(head), shape, "head", store, True, idx_k=16, max_n=MAX_N), pol.tree_policy(rep, rk, set(shape), idx_k=16)
+        return HeadTreeDrafter(HeadRunner(head), shape, "head"), pol.tree_policy(rep, rk, set(shape))
     raise ValueError(c)
 
 
@@ -93,7 +113,10 @@ for i, it in enumerate(tests):
     for c in configs:
         dr = drafters[c][0]
         t0 = time.perf_counter()
-        g, p, drn, a, b = spec_decode(model, it["prompt"], dr, EOS, MAX_NEW, extra_state=extra_state)
+        if hasattr(dr, "draft_tree"):
+            g, p, drn, a, b = spec_decode_tree(model, it["prompt"], dr, EOS, MAX_NEW)
+        else:
+            g, p, drn, a, b = spec_decode(model, it["prompt"], dr, EOS, MAX_NEW, extra_state=extra_state)
         w = time.perf_counter() - t0
         A = acc[c]
         A["tokens"] += len(g); A["passes"] += p; A["drafted"] += drn; A["tm"] += a; A["td"] += b; A["wall"] += w
@@ -125,5 +148,6 @@ if g:
         if c != "greedy" and e["drafted_positions"]:
             # alpha in the loop: extra target time per pass, per drafted position, relative to a greedy pass
             e["alpha_in_loop"] = (e["target_ms_per_pass"] / g["target_ms_per_pass"] - 1) / (e["drafted_positions"] / e["passes"])
-    json.dump(R, open(os.path.join(ROOT, "results", f"exp10f_loop_{name}_{tag}_k{K}.json"), "w"), indent=1)
+    suffix = os.environ.get("P10_SUFFIX", "")
+    json.dump(R, open(os.path.join(ROOT, "results", f"exp10f_loop_{name}_{tag}_k{K}{suffix}.json"), "w"), indent=1)
 print(json.dumps(R, indent=1))

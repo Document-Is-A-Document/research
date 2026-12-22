@@ -216,7 +216,9 @@ def tree_shape(tree):
 def tree_policy(R, rk, tree, idx_k=0):
     L = np.where(R.t >= 1, tree_L(rk, tree), 0)
     n = np.where(R.t >= 1, len(tree), 0)
-    hs = n.copy()
+    # head evaluations per tree: one per node that has children, plus the root expansion (not one per node)
+    evals = 1 + len(set(p[:-1] for p in tree if len(p) > 1))
+    hs = np.where(R.t >= 1, evals, 0)
     if idx_k:
         Li, di, _, _ = index_policy(R, idx_k)
         L = np.maximum(L, Li); n = n + di
@@ -324,6 +326,8 @@ if __name__ == "__main__":
             tr = best_tree(rk_v, val, N)
             tf = best_tree(fr_v, val, N, max_b=CAP - 2)
             e = {"head_tree_shape": tree_shape(tr), "fused_tree_shape": tree_shape(tf),
+                 "head_tree_nodes": sorted([list(p) for p in tr], key=lambda p: (len(p), p)),
+                 "fused_tree_nodes": sorted([list(p) for p in tf], key=lambda p: (len(p), p)),
                  "head": test.dynamics(*tree_policy(test, rk_t, tr)),
                  "head_val": val.dynamics(*tree_policy(val, rk_v, tr)),
                  "head+index_chain": {str(k): test.dynamics(*tree_policy(test, rk_t, tr, idx_k=k)) for k in (4, 16)},
@@ -359,6 +363,48 @@ if __name__ == "__main__":
             return res
         OUT["by_category_k16"] = {"index": by_cat(index_policy(test, 16)[:3]), "head": by_cat(head_policy(test, 16)),
                                   "fused": by_cat(fused_policy(test, 16, Bc, Bs))}
+        # uniform table of every policy on both splits (for the cost model of 10h: choose on val, report test)
+        POL = {}
+
+        def add(nm, fv, ft):
+            POL[nm] = {"val": val.dynamics(*fv), "test": test.dynamics(*ft)}
+        for k in KS:
+            add(f"index k={k}", index_policy(val, k)[:3], index_policy(test, k)[:3])
+            add(f"context k={k}", index_policy(val, k, use_st=False)[:3], index_policy(test, k, use_st=False)[:3])
+            add(f"head k={k}", head_policy(val, k), head_policy(test, k))
+            add(f"fused k={k}", fused_policy(val, k, Bc, Bs), fused_policy(test, k, Bc, Bs))
+            nb = OUT["switch"][str(k)]["n_chosen_on_val"]
+            add(f"switch k={k} n={nb}", switch_policy(val, k, nb), switch_policy(test, k, nb))
+        for mn in (2, 3, 4):
+            for k in (2, 4):
+                add(f"index k={k} min_order={mn}", index_policy(val, k, ctx_min=max(2, mn), st_min=mn)[:3],
+                    index_policy(test, k, ctx_min=max(2, mn), st_min=mn)[:3])
+        for th in (0.05, 0.1, 0.2, 0.3, 0.5, 0.7):
+            add(f"head conf>={th} k<=16", head_conf_policy(val, 16, th), head_conf_policy(test, 16, th))
+        for N in NODES:
+            e = OUT["trees"][str(N)]
+            tr = set(tuple(p) for p in e["head_tree_nodes"]); tf = set(tuple(p) for p in e["fused_tree_nodes"])
+            add(f"head tree N={N}", tree_policy(val, rk_v, tr), tree_policy(test, rk_t, tr))
+            add(f"head tree N={N} + index chain 16", tree_policy(val, rk_v, tr, idx_k=16), tree_policy(test, rk_t, tr, idx_k=16))
+            res = []
+            for R_, fr in ((val, fr_v), (test, fr_t)):
+                L, n, hs = tree_policy(R_, fr, tf)
+                Li, di, _, _ = index_policy(R_, 16)
+                first = R_.t == 0
+                res.append((np.where(first, Li, L), np.where(first, di, n), hs))
+            add(f"fused tree N={N}", res[0], res[1])
+        # smaller trees for costly verification
+        for N in (2, 3, 4, 6):
+            tr = best_tree(rk_v, val, N); tf = best_tree(fr_v, val, N, max_b=CAP - 2)
+            add(f"head tree N={N}", tree_policy(val, rk_v, tr), tree_policy(test, rk_t, tr))
+            res = []
+            for R_, fr in ((val, fr_v), (test, fr_t)):
+                L, n, hs = tree_policy(R_, fr, tf)
+                Li, di, _, _ = index_policy(R_, 16)
+                first = R_.t == 0
+                res.append((np.where(first, Li, L), np.where(first, di, n), hs))
+            add(f"fused tree N={N}", res[0], res[1])
+        OUT["policies"] = POL
     OUT["seconds"] = time.time() - t0
     json.dump(OUT, open(os.path.join(ROOT, "results", f"exp10d_policies_{name}_{tag}.json"), "w"), indent=1)
     print("done", round(OUT["seconds"]), "s")

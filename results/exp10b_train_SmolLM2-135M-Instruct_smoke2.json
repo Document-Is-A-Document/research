@@ -1,0 +1,85 @@
+{
+ "tag": "smoke2",
+ "args": {
+  "model": "SmolLM2-135M-Instruct",
+  "kind": "tf",
+  "d_model": 576,
+  "n_heads": 9,
+  "mlp_hidden": 1536,
+  "feats": "final",
+  "share_in": 1,
+  "window": 0,
+  "depth": 4,
+  "nq": 32,
+  "epochs": 1,
+  "bs": 4,
+  "lr": 0.001,
+  "wd": 0.05,
+  "w_reg": 1.0,
+  "soft": 0.5,
+  "kneg": 8,
+  "nfreq": 2048,
+  "max_docs": 60,
+  "seed": 0,
+  "threads": 1,
+  "eval_docs": 10,
+  "eval_depth": 3,
+  "detach": 1,
+  "n_val": 300,
+  "max_minutes": 0.0,
+  "ridge": 1,
+  "ridge_lambda": 10.0,
+  "sources": "store"
+ },
+ "params": 4096320,
+ "mult_adds": {
+  "body": 4091904,
+  "output_projection": 28311552,
+  "output_projection_folded": 28311552
+ },
+ "train_docs": 60,
+ "train_positions": 7175,
+ "val_docs": 300,
+ "machine": "cloud CPU child container, not target hardware",
+ "log": [],
+ "evals": [
+  {
+   "agree_by_depth": [
+    0.3234767025089606,
+    0.2640144665461121,
+    0.2417883211678832
+   ],
+   "n_by_depth": [
+    1116.0,
+    1106.0,
+    1096.0
+   ],
+   "mean_chain_accept": 0.42383512544802865,
+   "starts": 1116,
+   "mse_depth1": 0.6845210905997984,
+   "step": 0,
+   "epoch": 0
+  },
+  {
+   "agree_by_depth": [
+    0.26881720430107525,
+    0.24141048824593128,
+    0.22354014598540145
+   ],
+   "n_by_depth": [
+    1116.0,
+    1106.0,
+    1096.0
+   ],
+   "mean_chain_accept": 0.34229390681003585,
+   "starts": 1116,
+   "mse_depth1": 0.7676390507742495,
+   "step": 15,
+   "epoch": 1,
+   "train_seconds": 9.495243310928345
+  }
+ ],
+ "best_epoch": 1,
+ "train_seconds": 9.513909339904785,
+ "stopped_early_by_time_limit": false
+}

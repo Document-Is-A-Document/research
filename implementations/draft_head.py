@@ -304,6 +304,60 @@ class HeadRunner:
         return out
 
 
+    @torch.no_grad()
+    def draft_tree(self, shape, prior=None, max_depth=None):
+        """Static draft tree.  shape: prefix-closed collection of rank tuples; node (r1, .., rd) is the token of rank rd
+        (0 = best) of the head at the node reached by (r1, .., r(d-1)).  prior(path tokens) -> [(token, logit bias)]
+        fuses index candidates into the ranking.  Returns (tokens, parents): parents[i] is the index of node i's
+        parent (-1 = child of the last true position); parents precede children.  The head is evaluated once per
+        node that has children, not once per node."""
+        h = self.h
+        S = self.n
+        nodes = sorted((tuple(p) for p in shape), key=lambda p: (len(p), p))
+        if max_depth is not None:
+            nodes = [p for p in nodes if len(p) <= max_depth]
+        index = {p: i for i, p in enumerate(nodes)}
+        kids = {}
+        for p in nodes:
+            kids.setdefault(p[:-1], []).append(p[-1])
+        tokens = [0] * len(nodes)
+        parents = [index[p[:-1]] if len(p) > 1 else -1 for p in nodes]
+        last = torch.full((1, 1), S - 1, dtype=torch.long)
+        mask = h._ctx_mask(last, last, S) if h.kind == "tf" else None
+        state = {(): (h.block(self.u_last, last, self.K, self.V, mask), [], [], [])}
+        self.tree_head_evals = 0
+        for p in [()] + nodes:
+            if p not in kids:
+                continue
+            if p:
+                gp, Kx, Vx, path = state[p[:-1]]
+                t = tokens[index[p]]
+                j = len(p)
+                qpos = torch.full((1, 1), S - 1 + j, dtype=torch.long)
+                u = h.u_pred(gp, torch.tensor([[t]]))
+                xm = None
+                if h.kind == "tf":
+                    kk, vv = h.keys_values(u, qpos)
+                    Kx, Vx = Kx + [kk], Vx + [vv]
+                    if h.window:
+                        xm = torch.tensor([(j - 1 - m) < h.window for m in range(j)])
+                    mask = h._ctx_mask(qpos, last, S)
+                g = h.block(u, qpos, self.K, self.V, mask, torch.stack(Kx, -2) if Kx else None,
+                            torch.stack(Vx, -2) if Vx else None, xm)
+                state[p] = (g, Kx, Vx, path + [t])
+            g, _, _, path = state[p]
+            self.tree_head_evals += 1
+            lg = g.view(-1) @ self.Wd.T + self.bd
+            if prior is not None:
+                for t, b in prior(path):
+                    lg[t] += b
+            top = lg.topk(max(kids[p]) + 1).indices
+            for r in kids[p]:
+                j = int(top[r])
+                tokens[index[p + (r,)]] = j if self.vocab_idx is None else int(self.vocab_idx[j])
+        return tokens, parents
+
+
 def build_head(emb, feat_mean, feat_std, cfg):
     return DraftHead(emb, feat_mean, feat_std, d_model=cfg["d_model"], n_heads=cfg["n_heads"], mlp_hidden=cfg["mlp_hidden"],
                      kind=cfg["kind"], share_in=cfg.get("share_in", True), window=cfg.get("window", 0),

@@ -11,7 +11,12 @@ and logits (float16) of the target (used as hard negatives / soft labels by the 
 Convention: saved position i of a document holds the state at sequence position s0 + i; the state at
 sequence position len(prompt) - 1 + t is the one whose argmax is the answer token y[t].
 
-  python experiments/10a_features.py [model_name] [split: test|test_batched|store] [token budget per batch] [machine]
+  python experiments/10a_features.py [model_name] [split: test|test_batched|store|store_all|store_human] [token budget per batch] [machine]
+
+Extra splits for the data-scaling runs of the head (final state only):
+  store_all   : every position of (prompt + own answer) of the store prompts, i.e. also the target's states on the
+                human-written prompt text (labels = the target's argmax there)
+  store_human : (prompt + the HUMAN answer of Dolly) teacher-forced; the answer positions and a 16-token prompt tail
 
 Out: data/p10/<model>/<split>_{final,pen}.f16, <split>_meta.npz ; results/exp10a_features_<model>_<split>.json
 The check asked for in the task: how often argmax(lm_head(final)) differs from the stored greedy token
@@ -27,12 +32,14 @@ name = sys.argv[1] if len(sys.argv) > 1 else "SmolLM2-135M-Instruct"
 split = sys.argv[2] if len(sys.argv) > 2 else "test"
 budget = int(sys.argv[3]) if len(sys.argv) > 3 else 6000
 machine = sys.argv[4] if len(sys.argv) > 4 else "cloud CPU child container, not target hardware"
-TAIL, TOPK = 16, 16
+TAIL, TOPK = (10 ** 9 if split == "store_all" else 16), 16
 src = "test" if split.startswith("test") else "store"
 batched = split != "test"
+FIELD = "human" if split == "store_human" else "gen"
+SAVE_PEN = split in ("test", "test_batched", "store")
 
 G = json.load(gzip.open(os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz"), "rt"))
-docs = G[src]
+docs = [{"prompt": x["prompt"], "gen": x[FIELD], "row": x["row"]} for x in G[src]]
 out_dir = os.path.join(ROOT, "data", "p10", name)
 os.makedirs(out_dir, exist_ok=True)
 model = AutoModelForCausalLM.from_pretrained(os.path.join(ROOT, "models", name), dtype=torch.float32).eval()
@@ -45,7 +52,7 @@ start = np.concatenate([[0], np.cumsum(npos)])
 N = int(start[-1])
 print(name, split, "docs", len(docs), "saved positions", N, "threads", torch.get_num_threads(), flush=True)
 F_final = np.lib.format.open_memmap(os.path.join(out_dir, f"{split}_final.f16.npy"), mode="w+", dtype=np.float16, shape=(N, d))
-F_pen = np.lib.format.open_memmap(os.path.join(out_dir, f"{split}_pen.f16.npy"), mode="w+", dtype=np.float16, shape=(N, d))
+F_pen = np.lib.format.open_memmap(os.path.join(out_dir, f"{split}_pen.f16.npy"), mode="w+", dtype=np.float16, shape=(N, d)) if SAVE_PEN else None
 tok_in = np.zeros(N, np.int32); tok_next = np.full(N, -1, np.int32)
 amax = np.zeros(N, np.int32); amax16 = np.zeros(N, np.int32)
 top_ids = np.zeros((N, TOPK), np.int32); top_logit = np.zeros((N, TOPK), np.float16)
@@ -93,7 +100,9 @@ with torch.inference_mode():
         f = torch.cat(chunks_f); p = torch.cat(chunks_p)
         f16 = f.to(torch.float16)
         pos = np.concatenate([np.arange(start[j], start[j] + npos[j]) for j in b])
-        F_final[pos] = f16.numpy(); F_pen[pos] = p.to(torch.float16).numpy()
+        F_final[pos] = f16.numpy()
+        if SAVE_PEN:
+            F_pen[pos] = p.to(torch.float16).numpy()
         for c in range(0, len(pos), 2048):
             lg = f[c:c + 2048] @ W.T
             tv, ti = torch.topk(lg, TOPK, dim=-1)
@@ -104,7 +113,9 @@ with torch.inference_mode():
         if bi % 20 == 0:
             el = time.time() - t0
             print(f"batch {bi}/{len(batches)} positions {done_pos}/{N} fwd tok/s {fwd_tokens / el:.0f} {el:.0f}s", flush=True)
-F_final.flush(); F_pen.flush()
+F_final.flush()
+if SAVE_PEN:
+    F_pen.flush()
 np.savez(os.path.join(out_dir, f"{split}_meta.npz"), start=start, s0=s0, npos=npos,
          prompt_len=np.array([len(x["prompt"]) for x in docs]), gen_len=np.array([len(x["gen"]) for x in docs]),
          row=np.array([x["row"] for x in docs]), tok_in=tok_in, tok_next=tok_next, amax=amax, amax16=amax16,
@@ -129,6 +140,7 @@ R = {"model": name, "split": split, "machine": machine, "threads": torch.get_num
      "top1_top2_logit_margin_at_mismatches": [float(x) for x in np.sort(margin[mis])[:50]],
      "median_margin_all": float(np.median(margin)),
      "feature_rms_final": float(np.sqrt((F_final[:20000].astype(np.float32) ** 2).mean())),
-     "feature_rms_pen": float(np.sqrt((F_pen[:20000].astype(np.float32) ** 2).mean()))}
+     "feature_rms_pen": float(np.sqrt((F_pen[:20000].astype(np.float32) ** 2).mean())) if SAVE_PEN else None,
+     "note": "for store_human the 'mismatch' is simply how often the target's argmax differs from the human token" if FIELD == "human" else ""}
 json.dump(R, open(os.path.join(ROOT, "results", f"exp10a_features_{name}_{split}.json"), "w"), indent=1)
 print({k: v for k, v in R.items() if k != "top1_top2_logit_margin_at_mismatches"})

@@ -182,3 +182,124 @@ def spec_decode(model, prompt, drafter, eos, max_new, tail_ctx=16, extra_state=N
         t3 = time.perf_counter()
         tm += t2 - t1; td += (t1 - t0) + (t3 - t2)
     return gen, passes, drafted, tm, td
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# tree drafts
+# ---------------------------------------------------------------------------------------------------------------
+def merge_chain(tokens, parents, chain):
+    """add a token chain (e.g. an index draft) to a draft tree as one more root-to-leaf path, sharing equal prefixes."""
+    tokens, parents = list(tokens), list(parents)
+    cur = -1
+    for t in chain:
+        nxt = next((i for i in range(len(tokens)) if parents[i] == cur and tokens[i] == t), None)
+        if nxt is None:
+            tokens.append(int(t)); parents.append(cur); nxt = len(tokens) - 1
+        cur = nxt
+    return tokens, parents
+
+
+class HeadTreeDrafter(HeadDrafter):
+    """static tree of the head (shape = rank tuples).  mode 'head': head ranks; 'fused': ranks under the logit priors
+    on the index candidates.  idx_k > 0 adds the 03c index chain as one more branch; at the first pass (no state)
+    the draft is the index chain alone (if an index is given)."""
+
+    def __init__(self, runner, shape, mode="head", store=None, use_ctx=False, Bc=None, Bs=None, idx_k=0, max_n=16):
+        super().__init__(runner, 0, mode, store, use_ctx, Bc, Bs, None, max_n)
+        self.shape, self.idx_k = shape, idx_k
+        self.first_k = idx_k or 16
+
+    def draft_tree(self, full, budget):
+        if budget <= 0:
+            return [], []
+        if self.runner.n == 0:
+            ch = self.best(full, self.first_k)[0][:budget] if (self.store is not None or self.use_ctx) else []
+            return ch, list(range(-1, len(ch) - 1))
+        prior = None
+        if self.mode == "fused":
+            def prior(path):
+                c = []
+                if self.use_ctx:
+                    self.cs.push(path)
+                    d, n = self.cs.draft(1)
+                    self.cs.pop_all()
+                    if n > 0 and len(d) and self.Bc[n]:
+                        c.append((int(d[0]), float(self.Bc[n])))
+                if self.store is not None:
+                    d, n, _, _ = self.store.draft((full + path)[-self.max_n:], 1)
+                    if n > 0 and len(d) and self.Bs[n]:
+                        c.append((int(d[0]), float(self.Bs[n])))
+                return c
+        tokens, parents = self.runner.draft_tree(self.shape, prior=prior, max_depth=budget)
+        self.head_steps += self.runner.tree_head_evals
+        if self.idx_k:
+            tokens, parents = merge_chain(tokens, parents, self.best(full, self.idx_k)[0][:budget])
+        return tokens, parents
+
+
+@torch.no_grad()
+def spec_decode_tree(model, prompt, drafter, eos, max_new, tail_ctx=16):
+    """Lossless speculative loop with tree drafts (tree attention mask, one target pass per tree).
+    drafter.draft_tree(full, budget) -> (tokens, parents); parents[i] = -1 for children of the last emitted token.
+    Returns (generated tokens, passes, drafted nodes, seconds in the target, seconds in the drafter)."""
+    W = model.lm_head.weight
+    full = list(prompt)
+    drafter.start(prompt)
+    cache, c = None, 0
+    gen, passes, drafted, tm, td = [], 0, 0, 0.0, 0.0
+    neg = torch.finfo(torch.float32).min
+    while len(gen) < max_new and (not gen or gen[-1] != eos):
+        t0 = time.perf_counter()
+        budget = max_new - len(gen) - 1
+        toks, par = drafter.draft_tree(full, budget) if budget > 0 else ([], [])
+        t1 = time.perf_counter()
+        tail = full[c:]
+        nt, N = len(tail), len(toks)
+        inp = torch.tensor([tail + list(toks)])
+        if N:
+            depth = [0] * N
+            vis = torch.zeros(nt + N, c + nt + N, dtype=torch.bool)
+            vis[:nt, :c + nt] = torch.tril(torch.ones(nt, c + nt, dtype=torch.bool), diagonal=c)
+            vis[nt:, :c + nt] = True
+            for i in range(N):
+                depth[i] = 1 if par[i] < 0 else depth[par[i]] + 1
+                if par[i] >= 0:
+                    vis[nt + i, c + nt:] = vis[nt + par[i], c + nt:]
+                vis[nt + i, c + nt + i] = True
+            mask = torch.zeros(1, 1, nt + N, c + nt + N).masked_fill_(~vis[None, None], neg)
+            pos = torch.tensor([list(range(c, c + nt)) + [c + nt - 1 + dd for dd in depth]])
+            out = model.model(input_ids=inp, past_key_values=cache, attention_mask=mask, position_ids=pos, use_cache=True)
+        else:
+            out = model.model(input_ids=inp, past_key_values=cache, use_cache=True)
+        h = out.last_hidden_state[0]
+        pred = (h[nt - 1:] @ W.T).argmax(-1).tolist()          # pred[0]: after the tail; pred[1 + i]: after node i
+        path, cur, tok = [], -1, pred[0]
+        while True:
+            nxt = next((i for i in range(N) if par[i] == cur and toks[i] == tok), None)
+            if nxt is None:
+                break
+            path.append(nxt); cur = nxt; tok = pred[1 + nxt]
+        new = [toks[i] for i in path] + [tok]
+        if eos in new:
+            new = new[:new.index(eos) + 1]
+        cache = out.past_key_values
+        keep_nodes = path[:min(len(path), len(new))]
+        if N:
+            if keep_nodes == list(range(len(keep_nodes))):      # accepted nodes are the first ones: plain crop
+                if N > len(keep_nodes):
+                    cache.crop(len(keep_nodes) - N)
+            else:
+                idx = torch.tensor(list(range(c + nt)) + [c + nt + i for i in keep_nodes])
+                for layer in cache.layers:
+                    layer.keys = layer.keys.index_select(2, idx); layer.values = layer.values.index_select(2, idx)
+        t2 = time.perf_counter()
+        lo = max(0, nt - 1 - tail_ctx) if passes == 0 else nt - 1
+        rows = list(range(lo, nt)) + [nt + i for i in path[:len(new) - 1]]
+        st = h[rows][:, None]
+        drafter.observe(st, tail[lo + 1:] + new, new)
+        c = c + nt + len(keep_nodes)
+        full += new; gen += new
+        passes += 1; drafted += N
+        t3 = time.perf_counter()
+        tm += t2 - t1; td += (t1 - t0) + (t3 - t2)
+    return gen, passes, drafted, tm, td
