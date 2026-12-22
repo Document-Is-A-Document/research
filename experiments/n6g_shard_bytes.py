@@ -29,26 +29,23 @@ SH = {K: np.load(os.path.join(ROOT, "data", "n6", f"shards_wt103_K{K}.npz")) for
 n_index = int(SH[Ks[0]]["n_index"])
 train = np.ascontiguousarray(train[:n_index])
 ENT = {K: np.zeros((len(SH[K]["shard_tokens"]), 9), dtype=np.int64) for K in Ks}
-POS = {}
-for K in Ks:                                             # positions of every shard, grouped
+t0 = time.time()
+for K in Ks:                                             # one shard set at a time (memory)
     S = SH[K]
     order = np.argsort(S["assign"], kind="stable")
     start = np.concatenate([[0], np.cumsum(np.bincount(S["assign"], minlength=len(S["shard_tokens"])))])
-    POS[K] = [np.concatenate([np.arange(max(S["art_lo"][a], 4), S["art_hi"][a]) for a in order[start[k]:start[k + 1]]]) for k in range(len(start) - 1)]
-t0 = time.time()
-whole = np.zeros(9, dtype=np.int64)
-for n in range(1, 6):
-    keys = keys_all(train, n)                            # keys[i] = n-gram ending at position i + n - 1
-    whole[n - 1] = len(np.unique(keys[4 - (n - 1):]))    # n-grams ending at positions >= 4
-    if n <= 4:
-        whole[5 + n - 1] = len(np.unique(keys[4 - n:len(keys) - 1]))   # contexts: n-grams ending at p - 1, p >= 4
-    for K in Ks:
-        for k, pos in enumerate(POS[K]):
-            ENT[K][k, n - 1] = len(np.unique(keys[pos - (n - 1)]))
+    pos = [np.concatenate([np.arange(max(S["art_lo"][a], 4), S["art_hi"][a], dtype=np.int32) for a in order[start[k]:start[k + 1]]]) for k in range(len(start) - 1)]
+    for n in range(1, 6):
+        keys = keys_all(train, n)                        # keys[i] = n-gram ending at position i + n - 1
+        for k, p in enumerate(pos):
+            ENT[K][k, n - 1] = len(np.unique(keys[p - (n - 1)]))
             if n <= 4:
-                ENT[K][k, 5 + n - 1] = len(np.unique(keys[pos - 1 - (n - 1)]))
-    del keys
-    print("level", n, round(time.time() - t0), "s", flush=True)
+                ENT[K][k, 5 + n - 1] = len(np.unique(keys[p - 1 - (n - 1)]))
+        del keys
+    del pos
+    print("K", K, round(time.time() - t0), "s", flush=True)
+full = json.load(open(os.path.join(ROOT, "results", "n6d_full_baseline.json")))     # the whole index as one table (ngram.KneserNey)
+whole = np.array([full["n_grams"][str(n)] for n in range(1, 6)] + [full["contexts"][str(n)] for n in range(2, 6)], dtype=np.int64)
 bytes_of = lambda e: 12 * e[..., :5].sum(-1) + 24 * e[..., 5:].sum(-1)
 # check one shard against the engine's own count of live entries
 K0 = Ks[0]; S = SH[K0]

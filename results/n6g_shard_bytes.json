@@ -1,0 +1,63 @@
+{
+ "index_tokens": 107764627,
+ "layout": "12 bytes per n-gram, 24 per context (ngram.KneserNey.nbytes)",
+ "whole_index_entries_g1_to_g5_ctx2_to_ctx5": [
+  8111,
+  4530991,
+  28344880,
+  60297867,
+  81602774,
+  8111,
+  4530991,
+  28344880,
+  60297866
+ ],
+ "whole_index_bytes": 4333779828,
+ "check": "shard 96 of K=256: entry counts equal the dynamic engine's live entries",
+ "K": {
+  "256": {
+   "shards": 268,
+   "sum_of_shard_bytes": 7455509244,
+   "ratio_to_whole_index": 1.7203248757195517,
+   "bytes_per_token_mean": 69.18326960849593,
+   "shard_bytes_min_median_max": [
+    399000,
+    24218538.0,
+    75083664
+   ]
+  },
+  "1024": {
+   "shards": 1135,
+   "sum_of_shard_bytes": 8564978232,
+   "ratio_to_whole_index": 1.9763298026038991,
+   "bytes_per_token_mean": 79.47856797203038,
+   "shard_bytes_min_median_max": [
+    31584,
+    6661380.0,
+    21476316
+   ]
+  },
+  "4096": {
+   "shards": 4923,
+   "sum_of_shard_bytes": 9781913796,
+   "ratio_to_whole_index": 2.2571321535072686,
+   "bytes_per_token_mean": 90.77110057644425,
+   "shard_bytes_min_median_max": [
+    31584,
+    1556652.0,
+    6165672
+   ]
+  },
+  "art": {
+   "shards": 22882,
+   "sum_of_shard_bytes": 11407909356,
+   "ratio_to_whole_index": 2.632323239472146,
+   "bytes_per_token_mean": 105.85949836767867,
+   "shard_bytes_min_median_max": [
+    9120,
+    382392.0,
+    3372756
+   ]
+  }
+ }
+}

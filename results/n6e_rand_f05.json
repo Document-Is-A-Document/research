@@ -45,6 +45,13 @@
    "seconds_in_list_lookup": 0.38040709495544434,
    "train_bits_this_batch": 8.132137044362992,
    "valid_bits": 8.10803588695703
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.947587988422919,
+   "seconds": 1198.5327656269073,
+   "seconds_in_list_lookup": 226.01669883728027
   }
  ],
  "step0_untrained_bits": {

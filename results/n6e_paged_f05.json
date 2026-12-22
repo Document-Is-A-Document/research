@@ -52,6 +52,13 @@
    "train_bits": 5.883250482528902,
    "seconds": 1034.2366840839386,
    "seconds_in_list_lookup": 229.50412392616272
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.704791420938787,
+   "seconds": 2248.4766590595245,
+   "seconds_in_list_lookup": 488.9240906238556
   }
  ],
  "step0_untrained_bits": {
