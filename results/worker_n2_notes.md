@@ -38,7 +38,9 @@ Decisions, and why:
 
 index = train[0 : 2e8) (counts only); gradient = train[2e8 : 2e8 + n_grad) (n_grad = 6e7 for the 4e7-token runs); dev = train[380,000,000 : 380,400,000) (held out, the only data used to choose between variants); evaluation set = the fixed 1,888 clean validation stories, reported on all stories and on the strict subset (stories whose first 120 normalised characters do not occur in train).
 
-(pending: step-0 losses)
+Before any update, with the same windowed protocol on the first 40k tokens of each slice (bits/token): dense arm — gradient slice 4.831, evaluation set 4.740, dev slice 4.620; sparse d=1024 arm — gradient slice 4.690, dev slice 4.422 (pilots do not read the evaluation set). The gradient slice is not easier than held-out text (a leak of gradient positions into the index would make it easier; M17 saw 3.0 against 6.6): it is 0.09 bits/token harder than the evaluation tokens and 0.2–0.27 harder than the dev slice. The loss of the first training batch (random windows, which include positions with almost no context) is 5.199 (dense) and 5.060 (sparse).
+
+Two things to know about these slices: (1) the dev slice (end of the train file) is easier than the evaluation set for every model (after 1.2e6 tokens of training the dense model scores 4.14 bits/token on the evaluation set and 3.66 on the first 60k dev tokens): the validation file was stripped of every story that occurs in train, the train file only of its own exact repeats, so train-side slices keep near-copies of indexed stories. The gradient slice has the same property, so the count features are somewhat more reliable in training than at evaluation, equally for every arm. (2) The first 40k tokens of the evaluation set are easier than the rest (w7 noted the same).
 
 ## Pilots (3.2e6 tokens, dev slice only) — IN PROGRESS
 
@@ -50,7 +52,8 @@ Each pilot: 390 steps of 64 × 128 tokens, same seed and batches, scored on the 
 | sparse d=512 k=32 | 3.8671 | +0.127 vs dense |
 | sparse d=1024 k=16 | 3.9239 | +0.184 vs dense |
 | sparse d=1024 k=16, k annealed from 4k over the first 30% | 3.9073 | −0.017 vs no annealing; fewer units ever active, not more |
-| (pending) mixture gain/bias + output bias; straight-through bands; wider final read; lr 6e-3, 1e-3; low-rank head; strict stream; d=256 k=64 | | |
+| sparse d=1024 k=16, per-head gain/bias on the attention mixture + output bias | 3.9228 | −0.001: no effect |
+| (pending) straight-through bands; wider final read; low-rank head; lr 6e-3, 1e-3; d=256 k=64; strict stream | | |
 
 Sublayer ablation of the pilot models (first 25.6k dev tokens with ≥ 64 tokens of context; increase in bits/token when a sublayer's write is zeroed):
 
