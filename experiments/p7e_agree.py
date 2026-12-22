@@ -1,6 +1,6 @@
 """p7e: the tiny two-level model trained for AGREEMENT with a target (drafter e of task p7).
 
-  python experiments/p7e_agree.py TARGET [base=tiny40M epochs=4 lr=1e-3 bs=48 threads=4 holdout=512 n_docs=0 seed=0 machine=...]
+  python experiments/p7e_agree.py TARGET [base=tiny40M epochs=4 lr=1e-3 bs=48 threads=4 holdout=512 n_docs=0 n_train=0 suffix= seed=0 machine=...]
 Data   : the target's own greedy outputs on train-file prompts (experiments/p7c_selfgen.py). Every generated token is,
          by construction, the target's greedy token given the text before it, and the contexts are the kind the drafter
          meets when it drafts for this target (the target's own text, not human text). Documents are rewritten in the
@@ -22,7 +22,7 @@ import p7_common as pc  # noqa: E402
 import p7_tiny as pt  # noqa: E402
 
 TARGET = sys.argv[1]
-A = dict(base="tiny40M", epochs=4.0, lr=1e-3, bs=48, threads=4, holdout=512, n_docs=0, seed=0, suffix="", machine="unlabelled")
+A = dict(base="tiny40M", epochs=4.0, lr=1e-3, bs=48, threads=4, holdout=512, n_docs=0, n_train=0, seed=0, suffix="", machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -34,24 +34,7 @@ cmap, inv = pc.compact_maps()
 NLC = int(inv[pc.NL])
 
 
-def to_file_layout(doc, ended):
-    """compact ids of prompt + output in the target's layout -> file layout (as Layout.to_D, plus SEP for a finished story)."""
-    out, pending = [], False
-    n = len(doc)
-    for i, c in enumerate(doc):
-        c = int(c)
-        if c == NLC:
-            if pending:
-                pending = False
-                continue
-            if ended and i == n - 2:                 # the NL of the closing "NL EOT"
-                continue
-            out.append(c); pending = True
-        elif c == 0:
-            out.append(0)
-        else:
-            out.append(c if c < VT else 1); pending = False
-    return out
+to_file_layout = lambda doc, ended: pc.to_file_layout(doc, ended, NLC, VT)
 
 
 z = np.load(os.path.join(ROOT, "data", "p7", f"selfgen_{TARGET}.npz"))
@@ -69,7 +52,11 @@ TL = int((X != 0).any(0).nonzero()[0].max()) + 2 if N else T + 1      # longest 
 TL = min(T + 1, max(TL, pc.PROMPT + 3))
 X, Wm = X[:, :TL], Wm[:, :TL - 1]
 H = int(A["holdout"])
-Xtr, Wtr, Xho, Who = torch.from_numpy(X[:N - H]), torch.from_numpy(Wm[:N - H]), torch.from_numpy(X[N - H:]), torch.from_numpy(Wm[N - H:])
+Xho, Who = torch.from_numpy(X[N - H:]), torch.from_numpy(Wm[N - H:])           # always the last H documents of the file
+if int(A["n_train"]):                                                           # data-size ablation: the first n_train documents
+    assert int(A["n_train"]) <= N - H
+    X, Wm, N = X[:int(A["n_train"])], Wm[:int(A["n_train"])], int(A["n_train"]) + H
+Xtr, Wtr = torch.from_numpy(X[:N - H]), torch.from_numpy(Wm[:N - H])
 IDX = pt.cached_index(n_index, VT)
 model = pt.make_model(VT, d, L, T, M_, IDX, True)
 model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"p7_{A['base']}.pt"), map_location="cpu"))
@@ -100,7 +87,7 @@ def evaluate(Xe, We, limit=0):
 NAME = f"tinyA_{TARGET}{A['suffix']}"
 out_path = os.path.join(ROOT, "results", f"p7_tiny_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"p7_{NAME}.pt")
-R = {"name": NAME, "target": f"roneneldan/TinyStories-{TARGET}", "args": {**base, **{k: A[k] for k in ("base", "epochs", "lr", "bs", "threads", "holdout", "seed")}},
+R = {"name": NAME, "target": f"roneneldan/TinyStories-{TARGET}", "args": {**base, **{k: A[k] for k in ("base", "epochs", "lr", "bs", "threads", "holdout", "seed", "n_train")}},
      "train_docs": N - H, "holdout_docs": H, "train_label_tokens": int(Wtr.sum()), "holdout_label_tokens": int(Who.sum()), "steps": steps,
      "curve": []}
 e0 = evaluate(Xho, Who); t0e = evaluate(Xtr, Wtr, 512)

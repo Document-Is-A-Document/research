@@ -97,3 +97,25 @@ def bootstrap_ratio(num, den, n_boot=1000, seed=0):
     ix = rng.integers(0, len(num), (n_boot, len(num)))
     r = num[ix].sum(1) / den[ix].sum(1)
     return [float(np.percentile(r, 2.5)), float(np.percentile(r, 97.5))]
+
+
+def to_file_layout(doc, ended, nl_c, VT):
+    """compact ids of prompt + target output in the TARGET's layout (paragraph break NL NL, a finished story ends with
+    NL EOT, EOT = compact id 0) -> the file layout the tiny model is trained in (one NL, SEP = 0 right after the story);
+    ids >= VT become UNK. The same mapping as p7_replay.Layout.to_D, plus the closing SEP."""
+    out, pending = [], False
+    n = len(doc)
+    for i, c in enumerate(doc):
+        c = int(c)
+        if c == nl_c:
+            if pending:
+                pending = False
+                continue
+            if ended and i == n - 2:                 # the NL of the closing "NL EOT"
+                continue
+            out.append(c); pending = True
+        elif c == 0:
+            out.append(0)
+        else:
+            out.append(c if c < VT else 1); pending = False
+    return out

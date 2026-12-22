@@ -151,3 +151,25 @@ def test_scan_multi_takes_the_longest_accepted_prefix():
     assert Ds.tolist() == [2 * 4 + 2 * 2 + 2 * 1]            # both drafts, each cut to max_new - t - 1
     a = pr.scan_multi([(M1, D1)], off, 4, 6); b = pr.scan(M1, D1, off, 4, 6)
     assert all(x.tolist() == y.tolist() for x, y in zip(a, b))
+
+
+def test_training_documents_in_file_layout_round_trip():
+    """a file-layout story written in the target's layout (Layout.to_T) and converted back for agreement training
+    (p7_common.to_file_layout) is the same story, SEP included."""
+    import p7_common as pc
+    cmap, inv = _maps()
+    lay = pr.Layout(cmap, inv)
+    rng = np.random.default_rng(3)
+    for trial in range(40):
+        s = rng.choice([2, 3, 4, 5], size=18, p=[0.3, 0.2, 0.25, 0.25]).tolist()
+        s = [x for i, x in enumerate(s) if not (x == 3 and i > 0 and s[i - 1] == 3)]
+        while s and s[-1] == 3:
+            s.pop()                                              # stories are stripped: no NL right before SEP
+        if not s:
+            continue
+        ended = trial % 2 == 0
+        lay.reset()
+        t, _ = lay.to_T(s + ([0] if ended else []), 10 ** 6)
+        doc = [int(inv[g]) for g in t]                           # compact ids in the target's layout
+        assert pc.to_file_layout(doc, ended, lay.nl_c, 6) == s + ([0] if ended else [])
+    assert pc.to_file_layout([4, 5, 3, 3, 4], False, 3, 5) == [4, 1, 3, 4]      # ids >= VT become UNK
