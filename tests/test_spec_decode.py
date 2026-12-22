@@ -51,7 +51,7 @@ def _torch_greedy(model, prompt, n_new):
 @pytest.mark.parametrize("d,L,mem_in,mem_out", [(64, 1, 0, 0), (64, 2, 0, 0), (128, 2, 0, 0), (128, 0, 0, 0), (256, 4, 0, 0),
                                                  (64, 2, 8, 0), (128, 1, 8, 8)])
 def test_step_is_bit_identical_to_step_fast(d, L, mem_in, mem_out):
-    """_step_sync runs the kernels of step_fast in the same order on the same data: equal bits, not just close."""
+    """the step of spec_thread runs the kernels of step_fast in the same order on the same data: equal bits."""
     V, T = V_SMALL, 40
     torch.manual_seed(d + L + mem_in)
     m = LM(V, d, L, T, mem_in, mem_out).eval()
@@ -59,15 +59,17 @@ def test_step_is_bit_identical_to_step_fast(d, L, mem_in, mem_out):
         torch.nn.init.normal_(p, std=0.2)
     W, heads = ti.load(m.state_dict())
     FW = tf.prepare(W)
+    _, IDX = _index(V)
+    dec = sd.SpecDecoder(W, heads, np.zeros(d, dtype=np.float32), 0.0, 1.0, np.zeros(4, dtype=np.float32), IDX, m=12, scheme="single")
     toks = np.random.default_rng(d + L).integers(0, V, size=T).astype(np.int64)
     Hf = tf.hidden_states_fast(toks, *FW, heads)
-    Hs = sd.hidden_states_spec(toks, FW, heads)
+    Hs = dec.hidden_states(toks)
     assert np.array_equal(Hf, Hs)
     # causality of the step: changing tokens after position t changes no hidden state at positions <= t
     for cut in (1, 7, 20, T - 1):
         toks2 = toks.copy()
         toks2[cut:] = (toks2[cut:] + 1 + np.arange(T - cut)) % V
-        H2 = sd.hidden_states_spec(toks2, FW, heads)
+        H2 = dec.hidden_states(toks2)
         assert np.array_equal(H2[:cut], Hs[:cut])
         assert not np.array_equal(H2[cut:], Hs[cut:])
 
@@ -259,6 +261,70 @@ def test_real_sized_model_token_for_token():
                     out, tails = dec.generate(p, T - P)
                     assert list(out) == list(r[0]) and tails == r[1]
     assert n_tail > 0
+
+
+def test_chunked_products_are_bit_identical():
+    """a logit computed in a chunk has the bits the whole-array product of the fast engine gives it."""
+    rng = np.random.default_rng(2)
+    for d, V in ((128, 8192), (64, 3000), (256, 1001), (20, 77)):
+        emb = (rng.standard_normal((V, d)) * 0.3).astype(np.float32)
+        embT = np.ascontiguousarray(emb.T)
+        for bits in (8, 16):
+            Qt, sw, cw = tf.prepare_screen(emb, bits)
+            for trial in range(3):
+                h = (rng.standard_normal(d) * [1.0, 20.0, 1e-3][trial]).astype(np.float32)
+                ref = np.zeros(V, dtype=np.float32); tf._screen_raw(Qt, h, ref)
+                full = np.zeros(V, dtype=np.float32); tf._full_logits(embT, h, full)
+                got = np.full(V, 7.0, dtype=np.float32); got2 = np.full(V, 7.0, dtype=np.float32)
+                cuts = sorted(set([0, V] + list(rng.integers(0, V, 9)) + [(k * V) // sd.NCH for k in range(sd.NCH)]))
+                for lo, hi in zip(cuts[:-1], cuts[1:]):
+                    sd._screen_raw_range(Qt, h, got, lo, hi)
+                    sd._full_logits_range(embT, h, got2, lo, hi)
+                assert np.array_equal(got, ref) and np.array_equal(got2, full)
+
+
+def test_tail_equals_the_fast_engine_tail():
+    """spec_decode._tail (products through _job, serial here) against tiny_infer_fast._tail_screened and the
+    unscreened lines, including decisions inside the rounding band."""
+    rng = np.random.default_rng(6)
+    V, d, m = 2000, 64, 16
+    emb = (rng.standard_normal((V, d)) * 0.2).astype(np.float32)
+    embT = np.ascontiguousarray(emb.T)
+    SCR = tf.prepare_screen(emb)
+    ctl = np.zeros(sd.CTL_WORDS, dtype=np.int64); cfg = np.zeros(sd.CFG_WORDS, dtype=np.int64)
+    hfpub = np.zeros((sd.MAXS, d), dtype=np.float32); candpub = np.zeros((sd.MAXS, m), dtype=np.int64)
+    zsh = np.zeros(V, dtype=np.float32); ep = np.zeros(V, dtype=np.float32); w64 = np.zeros(V)
+    zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); w64b = np.zeros(V)
+    n_win = n_band = 0
+    for trial in range(300):
+        h = (rng.standard_normal(d) * [0.5, 3.0, 10.0][trial % 3]).astype(np.float32)
+        cand = rng.choice(V, m, replace=False).astype(np.int64)
+        z = emb @ h; z[cand] = -np.inf
+        logS = float(np.log(np.exp(z.astype(np.float64) - z.max()).sum()))
+        bv = np.float32(rng.uniform(-5, 5))
+        kind = trial % 4
+        e = np.float32(bv + logS + (rng.uniform(-3, 3) if kind == 0 else rng.uniform(-2e-3, 2e-3) if kind == 1 else
+                                    rng.uniform(-0.05, 0.05) if kind == 2 else -abs(rng.standard_normal())))
+        s = trial % sd.MAXS
+        hfpub[s] = h; candpub[s] = cand
+        for par in (0, 1):
+            cfg[sd.G_PARTAIL] = par                               # with par = 1 this thread claims every chunk
+            for (Qt, sw, cw) in (SCR, tf.NO_SCREEN):
+                st1 = np.zeros(3, dtype=np.int64); st2 = np.zeros(3, dtype=np.int64); ms = np.zeros(sd.M_WORDS, dtype=np.int64)
+                cwmax = np.float32(cw.max())
+                got = sd._tail(ctl, cfg, s, m, e, bv, emb, embT, Qt, sw, cw, cwmax, hfpub, candpub, zsh, ep, w64, st1, ms)
+                if Qt.shape[1] == V:
+                    ref = tf._tail_screened(emb, embT, Qt, sw, cw, cwmax, h, zs, hi, cand, m, e, bv, w64b, st2, False)
+                else:
+                    tf._full_logits(embT, h, zs)
+                    zs[cand] = np.float32(-1e30)
+                    tb = tf._argmax(zs)
+                    ref = (tf._tail_wins(zs, e, bv, zs[tb], w64b, st2, False), tb)
+                assert bool(got[0]) == bool(ref[0]) and got[1] == ref[1], (trial, par)
+                assert list(st1) == list(st2)
+                if Qt.shape[1] == V and par == 0:
+                    n_win += int(got[0]); n_band += int(st1[1])
+    assert 30 < n_win < 270 and n_band > 10                       # both outcomes and the float32 fallback exercised
 
 
 def test_handoff_benchmark_runs():

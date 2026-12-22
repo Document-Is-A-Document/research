@@ -1,0 +1,229 @@
+"""Measurement and model of speculative pipelined decoding (worker q5), without threads.
+
+trace_sequence   for a token sequence (prompt + greedy continuation): the engine's exact choice at every position,
+                 whether it needed the tail, and where the chosen token sits in the index's short list
+trace_ranks      rank of the chosen token among the guesses of a cheap predictor (spec_decode.guesses)
+expected_tokens  E[positions committed per cycle] of a scheme under independent guesses (closed form)
+simulate         replay of the cycle protocol of spec_decode.spec_generate on the traces: number of cycles
+                 (a function of the tokens alone) and, with per-stage times, the predicted wall time
+
+The scheme of n threads is a tree (spec_decode.scheme_arrays): slot 0 computes position t; slot s computes
+position t + depth(s) assuming the guesses on its path. With pi_s = P(all guesses on the path to s are right),
+    E[positions per cycle] = 1 + sum_{s > 0} pi_s .
+If guesses were independent with P(rank r is right) = q_r:  pi_s = product of q_rank over the path, e.g.
+    chain of n:   1 + q_0 + q_0^2 + ... + q_0^(n-1) = (1 - q_0^n) / (1 - q_0)
+    wide, n:      1 + q_0 + q_1 + ... + q_(n-2)
+    mixed4:       1 + q_0 + q_0^2 + q_1
+A cycle lasts about one single-thread token time S plus the stagger of the deepest accepted slot (each slot starts
+after its parent's lookup + predictor + hand-off, delta), so with k = deepest accepted depth
+    speed-up  ~  E[1 + accepted] / (1 + E[k] * delta / S) .
+Right guesses come in runs, so the measured E[positions per cycle] of a chain is above the independent formula.
+"""
+import numpy as np
+from numba import njit
+import spec_decode as sd
+from tiny_infer_fast import step_fast, _cands_fast, _dot, _tail_screened, _full_logits, _argmax, _tail_wins
+
+
+@njit(cache=True)
+def trace_sequence(toks, P, m, tail_mode, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb,
+                   mem_in, mem_out, heads, esc_w, esc_b, a_, off,
+                   ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
+    """Teacher-forced pass over toks with the kernels and expressions of generate_escape_fast.
+    For every position t in P-1 .. len(toks)-2 returns
+      choice[t-(P-1)]   the engine's exact greedy token after position t (tail_mode 0) given toks[:t+1]
+      tail[..]          1 if that choice needed the tail evaluation (escape logit above the best candidate)
+      inlist[..]        index of the choice in the short list of position t (index order), -1 if it is a tail token
+      head[..]          the best short-list candidate (the head-only choice)
+    If toks is a greedy continuation, choice equals toks[P:]; on real text it is what the model would have said."""
+    L, d, T = qkvT.shape[0], emb.shape[1], pos.shape[0]
+    V = emb.shape[0]
+    dh = d // heads
+    N = len(toks)
+    Kt = np.zeros((L, heads, dh, T), dtype=np.float32); Vc = np.zeros((L, heads, T, dh), dtype=np.float32)
+    h = np.zeros(d, dtype=np.float32); x = np.zeros(d, dtype=np.float32); a = np.zeros(d, dtype=np.float32)
+    y = np.zeros(3 * d, dtype=np.float32); u = np.zeros(4 * d, dtype=np.float32); sc = np.zeros(T, dtype=np.float32)
+    hf = np.zeros(d, dtype=np.float32)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    z = np.zeros(V, dtype=np.float32); w64 = np.zeros(V, dtype=np.float64); ep = np.zeros(V, dtype=np.float32)
+    stats = np.zeros(3, dtype=np.int64)
+    screen = Qt.shape[1] == V
+    cwmax = np.float32(0.0)
+    for i in range(cw.shape[0]):
+        if cw[i] > cwmax:
+            cwmax = cw[i]
+    n = N - P
+    choice = np.zeros(n, dtype=np.int64); tail = np.zeros(n, dtype=np.int64)
+    inlist = np.zeros(n, dtype=np.int64); head = np.zeros(n, dtype=np.int64)
+    for t in range(N - 1):
+        step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
+                  Kt, Vc, heads, h, x, y, a, u, sc, hf)
+        if t < P - 1:
+            continue
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        best, bv = cand[0], np.float32(-1e30)
+        for i in range(m):
+            v = _dot(emb[cand[i]], hf) + a_ * feat[i] + off[lev[i]]
+            if v > bv:
+                bv, best = v, cand[i]
+        e = _dot(esc_w, hf) + esc_b
+        k = t - (P - 1)
+        head[k] = best
+        if (e > bv and tail_mode == 0) or tail_mode == 1:
+            tail[k] = 1
+            if screen:
+                win, tb = _tail_screened(emb, embT, Qt, sw, cw, cwmax, hf, z, ep, cand, m, e, bv, w64, stats, False)
+                if win:
+                    best = tb
+            else:
+                _full_logits(embT, hf, z)
+                for i in range(m):
+                    z[cand[i]] = np.float32(-1e30)
+                tb = _argmax(z)
+                if _tail_wins(z, e, bv, z[tb], w64, stats, False):
+                    best = tb
+        choice[k] = best
+        inlist[k] = -1
+        for i in range(m):
+            if cand[i] == best:
+                inlist[k] = i
+                break
+    return choice, tail, inlist, head
+
+
+@njit(cache=True)
+def trace_ranks(toks, target, P, m, E, pred, PR, R):
+    """rank[k] (0-based) of target[k] among the R guesses of the cheap predictor at position t = P-1+k (guesses
+    for the token after t, from toks[:t+1] only), or -1. target = toks[P:] for a greedy continuation."""
+    V = PR[0].shape[0]
+    dp = PR[0].shape[1]
+    n = len(target)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    h0 = np.zeros(dp, dtype=np.float32); x0 = np.zeros(dp, dtype=np.float32)
+    g = np.zeros(sd.MAXS, dtype=np.int64); gs = np.zeros(sd.MAXS, dtype=np.float32)
+    rank = np.full(n, -1, dtype=np.int64)
+    for k in range(n):
+        t = P - 1 + k
+        _cands_fast(toks, t, m, *E, stamp, t, cand, feat, lev)
+        sd.guesses(pred, R, toks, t, m, cand, feat, lev, PR, h0, x0, gs, g)
+        for r in range(R):
+            if g[r] == target[k]:
+                rank[k] = r
+                break
+    return rank
+
+
+def path_ranks(scheme):
+    """for every slot s > 0 of the scheme: the ranks of the guesses on the path root -> s."""
+    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays(scheme)
+    out = []
+    for s in range(1, n):
+        path, q = [], s
+        while q != 0:
+            path.append(int(rank[q])); q = int(parent[q])
+        out.append(path[::-1])
+    return out
+
+
+def expected_tokens(q, scheme):
+    """E[positions committed per cycle] = 1 + sum over slots of the product of q[rank] along the slot's path,
+    for independent guesses with P(the guess of rank r is the chosen token) = q[r]."""
+    return 1.0 + sum(float(np.prod([q[r] if r < len(q) else 0.0 for r in path])) for path in path_ranks(scheme))
+
+
+def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
+    """Replay of spec_decode.spec_generate for one sequence of N = P + len(rank) tokens.
+    rank[k], tail[k]: from trace_ranks / trace_sequence for positions t = P-1+k (k = 0 .. N-P-1).
+    times: None (count cycles only) or a dict of stage times in microseconds:
+        sync      copying committed rows into the private cache, per committed position
+        look      short-list lookup of one position            pred   the cheap predictor (0 for index order)
+        step      one transformer step                         head   scoring the short list + escape
+        tail      one tail evaluation (main thread)            commit taking over one accepted position
+        hoff      a published word becoming visible to a spinning thread
+        abort     how long an abandoned thread still runs before it notices the new cycle (mean)
+        cycle     fixed cost of opening a cycle on the main thread
+        fq        fraction of a step before the key/value row of a layer is published, per layer (default 0.25)
+        L         number of layers
+    Returns dict(cycles, positions, accepted_by_slot, hist, time_us)."""
+    (depth, nchild, child, srank, anc, R), n, parent = sd.scheme_arrays(scheme)
+    N = P + len(rank)
+    nend = N - 2
+    tm = times
+    cycles, acc = 0, [0] * n
+    hist = [0] * n
+    time_us = 0.0
+    busy = [0.0] * n                       # how long each worker is still busy after the cycle opens
+    t = 0
+    last_committed = 0
+    while t <= nend:
+        cycles += 1
+        # which slots get an assignment, and with the right token?
+        has, right = [False] * n, [False] * n
+        has[0] = right[0] = True
+        for s in range(1, n):
+            par = int(parent[s])
+            p_par = t + int(depth[par])
+            pc = p_par + 1
+            if not has[par] or pc > nend:
+                continue
+            if pc < P:                                   # prompt: the token is known; only rank 0 is assigned
+                if pipeline_prompt and srank[s] == 0:
+                    has[s] = True; right[s] = right[par]
+            else:
+                has[s] = True
+                right[s] = right[par] and rank[p_par - (P - 1)] == srank[s]
+        # accepted path
+        path, cur = [], 0
+        while True:
+            nxt = [int(child[cur, ci]) for ci in range(int(nchild[cur])) if has[int(child[cur, ci])] and right[int(child[cur, ci])]]
+            if not nxt:
+                break
+            cur = nxt[0]; path.append(cur)
+        k = len(path)
+        for s in path:
+            acc[s] += 1
+        hist[k] += 1
+        if tm is not None:
+            fq, L = tm.get("fq", 0.25), max(1, int(tm.get("L", 1)))
+            A = [0.0] * n; F = [0.0] * n; PRW = [[0.0] * L for _ in range(n)]
+            order = sorted(range(n), key=lambda s: int(depth[s]))
+            for s in order:
+                if not has[s]:
+                    continue
+                p = t + int(depth[s])
+                if s == 0:
+                    start = tm["cycle"] + tm["sync"] * last_committed
+                else:
+                    ready = max(busy[s], 0.0) + tm["hoff"] + tm["sync"] * last_committed
+                    start = max(ready, A[s] + tm["hoff"])
+                dec = p >= P - 1
+                kids = [int(child[s, ci]) for ci in range(int(nchild[s]))]
+                pub = start + (tm["look"] if dec else 0.0) + (tm["pred"] if (kids and p + 1 >= P and p + 1 <= nend) else 0.0)
+                for ch in kids:
+                    A[ch] = pub
+                b = pub
+                for l in range(L):
+                    PRW[s][l] = b + fq * tm["step"] / L
+                    need = PRW[s][l]
+                    q = s
+                    while q != 0:
+                        q = int(parent[q])
+                        need = max(need, PRW[q][l] + tm["hoff"])
+                    b = need + (1 - fq) * tm["step"] / L
+                F[s] = b + (tm["head"] if dec else 0.0)
+            now = F[0] + (tm["tail"] if (t >= P - 1 and tail[t - (P - 1)]) else 0.0)
+            for j, s in enumerate(path):
+                pn = t + 1 + j
+                now = max(now, F[s] + tm["hoff"]) + tm["commit"]
+                if pn >= P - 1 and tail[pn - (P - 1)]:
+                    now += tm["tail"]
+            for s in range(1, n):
+                # an abandoned thread runs on for a while; a finished one is free
+                busy[s] = 0.0 if (not has[s] or F[s] <= now) else min(tm["abort"], F[s] - now)
+            time_us += now
+        last_committed = 1 + k
+        t += 1 + k
+    return {"cycles": cycles, "positions": N - 1, "accepted_by_slot": acc[1:], "hist": hist, "time_us": time_us if tm is not None else None}

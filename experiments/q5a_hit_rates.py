@@ -1,0 +1,170 @@
+"""Task q5, step 1 (no threads): how often is the model's exact greedy token known BEFORE the network runs?
+
+  python experiments/q5a_hit_rates.py NAME [pred=NAME0] [nseq=200] [machine=...]
+In : data/ckpt/ts_NAME.pt + results/exp06_ts_NAME.json (two-level model of 06d); optionally the same for NAME0, a
+     two-level model WITHOUT transformer layers (L=0) used as the cheap predictor ("zero-layer head")
+Out: results/q5_hit_rates_NAME.json
+
+Protocol of 06e: the prompt is the separator plus the first 15 tokens of an evaluation story (the first `nseq`
+stories of >= 40 tokens), 100 new tokens, exact greedy decoding (tail on demand), fast engine.
+Measured at every generated position t (the token after t is the engine's exact choice):
+  * where that token sits in the index's short list (1st, 2nd, 3rd, ..., not in the list = tail token);
+  * its rank among the guesses of each cheap predictor (all computed from the tokens up to t only):
+      index  the order of the short list (longest context first, by count): free
+      prior  the model's count-prior term alone, a*log share + offset[order]
+      self0  the model's own head applied to LayerNorm(embedding + position), i.e. with the layers skipped
+      L0     a separately trained zero-layer two-level model (if pred= is given)
+  * the same on REAL text (teacher-forced over the first 116 tokens of the same stories): what the model would
+    choose after the true prefix, against the predictors.
+From the ranks: tokens committed per cycle of each speculation scheme (spec_sim.simulate; a function of the tokens
+alone = the speed-up if a cycle cost exactly one single-thread step) and the closed form for independent guesses.
+Everything here is hardware-independent (counts), measured on this model and these prompts only.
+"""
+import json, os, sys, time
+import numpy as np
+import torch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "implementations"))
+import tiny_infer as ti  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+import tinystories_common as tc  # noqa: E402
+import spec_decode as sd  # noqa: E402
+import spec_sim as ss  # noqa: E402
+
+NAME = sys.argv[1]
+A = dict(pred="", nseq=200, machine="unlabelled", R=4)
+for kv in sys.argv[2:]:
+    k, v = kv.split("=", 1)
+    A[k] = type(A[k])(v)
+torch.set_num_threads(1)
+PROMPT, NEW, R = 16, 100, int(A["R"])
+SCHEMES = ["chain2", "chain3", "chain4", "wide3", "wide4", "mixed4", "fork4",
+           ("chain6", [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]), ("chain8", [(i, 0) for i in range(7)])]
+
+
+def load(name):
+    meta = json.load(open(os.path.join(ROOT, "results", f"exp06_ts_{name}.json")))
+    state = torch.load(os.path.join(ROOT, "data", "ckpt", f"ts_{name}.pt"), map_location="cpu")
+    return meta, ti.load_escape(state)
+
+
+meta, (W, heads, ew, eb, a, off) = load(NAME)
+m = int(meta["args"]["m"])
+inf = tc.info()
+SEP = inf["sep_id"]
+ev = tc.load_eval().astype(np.int64)
+IDX = tc.cached_index(int(meta["index_tokens"]), W[0].shape[0])
+FW = tf.prepare(W); E = tf.prepare_index_escape(*IDX); SC = tf.prepare_screen(FW[0])
+HD = (ew, np.float32(eb), np.float32(a), off)
+story_starts = np.flatnonzero(ev[:-1] == SEP)
+starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:int(A["nseq"])]
+own = (FW[0], FW[2], FW[13], FW[14], HD[2], HD[3])
+PRED = {"index": (0, own), "prior": (3, own), "self0": (1, own)}
+if A["pred"]:
+    meta0, (W0, _, _, _, a0, off0) = load(A["pred"])
+    assert W0[4].shape[0] == 0, "pred= must name a model without transformer layers"
+    PRED["L0"] = (1, (W0[0], W0[1], W0[12], W0[13], np.float32(a0), off0))
+
+t0 = time.time()
+R_ = {"name": NAME, "args": A, "m": m, "d": int(W[0].shape[1]), "L": int(W[4].shape[0]), "prompt_tokens": PROMPT, "new_tokens": NEW,
+      "sequences": len(starts), "eval_bits_per_byte_content": meta.get("eval", {}).get("bits_per_byte_content"),
+      "training_finished": "eval" in meta,
+      "predictor_model": ({"name": A["pred"], "d": int(W0[0].shape[1]),
+                           "eval_bits_per_byte_content": meta0.get("eval", {}).get("bits_per_byte_content"),
+                           "top1_head_only_content": meta0.get("eval", {}).get("top1_acc_head_only_greedy_content")} if A["pred"] else None),
+      "note": "hardware-independent counts; one model, one seed, these prompts only"}
+
+
+def summarise(ranks, inlists, tails, P):
+    """ranks: {pred: [rank array per sequence]}; inlists, tails: [array per sequence]."""
+    out = {}
+    il = np.concatenate(inlists); tl = np.concatenate(tails)
+    n = len(il)
+    out["positions"] = int(n)
+    out["choice_in_short_list_at_index_position_1_2_3_4"] = [float((il == i).mean()) for i in range(4)]
+    out["choice_in_short_list_first_8_16_64"] = [float(((il >= 0) & (il < k)).mean()) for k in (8, 16, 64)]
+    out["choice_is_tail_token"] = float((il < 0).mean())
+    out["tail_evaluations_per_position"] = float(tl.mean())
+    out["predictors"] = {}
+    for pn, rk in ranks.items():
+        r = np.concatenate(rk)
+        q = [float((r == i).mean()) for i in range(R)]
+        # runs of consecutive rank-0 hits inside each sequence (what a chain can use)
+        runs = []
+        for s in rk:
+            c = 0
+            for v in s:
+                if v == 0:
+                    c += 1
+                else:
+                    runs.append(c); c = 0
+            runs.append(c)
+        runs = np.asarray(runs)
+        hit = np.concatenate([s[1:] == 0 for s in rk]); prev = np.concatenate([s[:-1] == 0 for s in rk])
+        d = {"q_rank_1_2_3_4": q, "q_any_of_first_2_3_4": [float(sum(q[:k])) for k in (2, 3, 4)],
+             "p_hit_given_previous_hit": float(hit[prev].mean()) if prev.any() else None,
+             "p_hit_given_previous_miss": float(hit[~prev].mean()) if (~prev).any() else None,
+             "mean_run_of_first_guess_hits": float(runs.mean()), "schemes": {}}
+        for sc in SCHEMES:
+            sname, spec = (sc, sc) if isinstance(sc, str) else sc
+            cyc = pos = cyc_gen = 0
+            acc = None
+            for s, tl_s in zip(rk, tails):
+                res = ss.simulate(s, tl_s, P, spec)
+                cyc += res["cycles"]; pos += res["positions"]
+                acc = res["accepted_by_slot"] if acc is None else [x + y for x, y in zip(acc, res["accepted_by_slot"])]
+                # generation only: the same sequence as if the prompt were one token (every position needs a choice)
+                cyc_gen += ss.simulate(s, tl_s, 1, spec)["cycles"]
+            nthr = len(acc) + 1
+            d["schemes"][sname] = {
+                "threads": nthr,
+                "positions_per_cycle_generated_tokens": float(sum(len(s) for s in rk) / cyc_gen),
+                "positions_per_cycle_incl_pipelined_prompt": float(pos / cyc),
+                "independent_formula": float(ss.expected_tokens(q, spec)),
+                "accepted_by_slot_incl_prompt": acc,
+                "cpu_per_token_relative_to_one_thread_if_cycle_costs_one_step": float(nthr * cyc_gen / sum(len(s) for s in rk))}
+        out["predictors"][pn] = d
+    return out
+
+
+# ---- free-running greedy text (what decoding sees) -----------------------------------------------------------------
+ranks = {k: [] for k in PRED}
+inlists, tails, n_tail_engine, seqs = [], [], 0, []
+for s in starts:
+    prompt = ev[s:s + PROMPT]
+    out, nt, _ = tf.generate_escape_fast(prompt, NEW, m, 0, *FW, heads, *HD, *E, *SC)
+    choice, tail, inlist, head = ss.trace_sequence(out, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
+    assert (choice == out[PROMPT:]).all() and tail.sum() == nt, "the trace must reproduce the engine"
+    inlists.append(inlist); tails.append(tail); n_tail_engine += nt; seqs.append(out)
+    for k, (pm, PR) in PRED.items():
+        ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pm, PR, R))
+R_["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
+print("greedy:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["greedy_continuations"]["predictors"].items()}), flush=True)
+
+# ---- real text, teacher-forced: the model's choice after the true prefix -----------------------------------------
+ranks_tf = {k: [] for k in PRED}
+inl_tf, tails_tf = [], []
+n_pos = n_model_right = n_index_right = n_head_right = 0
+for s in starts:
+    seq = ev[s:s + PROMPT + NEW]
+    if len(seq) < PROMPT + NEW:
+        continue
+    choice, tail, inlist, head = ss.trace_sequence(seq, PROMPT, m, 0, *FW, heads, *HD, *E, *SC)
+    inl_tf.append(inlist); tails_tf.append(tail)
+    truth = seq[PROMPT:]
+    n_pos += len(truth); n_model_right += int((choice == truth).sum()); n_head_right += int((head == truth).sum())
+    for k, (pm, PR) in PRED.items():
+        ranks_tf[k].append(ss.trace_ranks(seq, choice, PROMPT, m, E, pm, PR, R))
+    n_index_right += int((ss.trace_ranks(seq, truth, PROMPT, m, E, 0, own, 1) == 0).sum())
+R_["real_text_teacher_forced"] = summarise(ranks_tf, inl_tf, tails_tf, PROMPT)
+R_["real_text_teacher_forced"].update(model_exact_choice_equals_true_token=n_model_right / n_pos,
+                                      model_head_only_choice_equals_true_token=n_head_right / n_pos,
+                                      index_first_candidate_equals_true_token=n_index_right / n_pos)
+print("real text:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["real_text_teacher_forced"]["predictors"].items()}), flush=True)
+for part in ("greedy_continuations", "real_text_teacher_forced"):
+    for pn, d in R_[part]["predictors"].items():
+        print(part, pn, {k: (round(v["positions_per_cycle_generated_tokens"], 3), round(v["independent_formula"], 3)) for k, v in d["schemes"].items()}, flush=True)
+R_["seconds"] = time.time() - t0
+R_["machine"] = A["machine"]
+json.dump(R_, open(os.path.join(ROOT, "results", f"q5_hit_rates_{NAME}.json"), "w"), indent=1)
