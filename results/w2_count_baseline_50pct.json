@@ -1,0 +1,9 @@
+{
+ "kn4_first50pct_test_bits_per_token": 5.900735009450724,
+ "kn4_build_and_score_seconds": 56.18241786956787,
+ "kn5_first50pct_test_bits_per_token": 5.813627991586017,
+ "kn5_build_and_score_seconds": 90.50225353240967,
+ "train_tokens": 67352892,
+ "test_positions_scored": 321514,
+ "note": "count tier built on exactly the index portion used by w2_esc64_d256L2 (first 50% of WikiText-103 train, bpe8k); test positions 5..end; timing: cloud CPU child container, not target hardware"
+}
