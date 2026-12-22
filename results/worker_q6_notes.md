@@ -41,4 +41,21 @@ subset (their figures on it are needed before any "better than TinyStories-1M" s
 included the copies, many epochs over). (`python experiments/q6_eval_overlap.py score`; the base two-level model here
 reproduces w7's 40M run to 9 digits, 0.7010382 bits/byte.)
 
+**Second finding of the same kind (06:26 UTC): the train file repeats itself, and the repeats cross the index / gradient split.**
+`TinyStories-train.txt` has 2,119,489 stories of which 320,241 (15.1%; 15.6% of the bytes) are exact copies of an
+earlier story in the file. With the split every two-level TinyStories model here was trained on (index = train tokens
+[0, 2e8) = stories 0 – 921,207; gradient data = [2e8, 2.6e8) = stories 921,208 – 1,200,672), **31,197 of the 279,465
+gradient-part stories (11.2%; 11.4% of the gradient bytes) have an exact copy inside the index part.** For those
+positions the index contains the very text the network is being trained on: the training-set leak of M17, at an 11%
+dose, in every two-level model trained on TinyStories so far (w7's and, as far as they use the same split, the
+round-2 runs). It teaches the network to trust long-context matches more than new text warrants. I have not measured
+how much it costs on clean text (it needs a base model retrained on de-duplicated gradient stories; queued for the end
+of my session if time allows). Recommendation: de-duplicate the train file before splitting it.
+(Counts by a 64-bit hash of each stripped story; scratch script, the same computation as `experiments/q6_eval_overlap.py`.)
+This also bit my own experiment: 17% of my first "new names" added text (renamed stories from the unread part of the
+train file) were renamed copies of stories the base model had read, which made fine-tuning on it leaky (first training
+batch 2.99 bits/token against 3.41 on the held-out slice, same memory). The D3 and D1 added texts were rebuilt without
+any story that is a copy of a base-read story or of an earlier added story; everything reported below uses the rebuilt
+texts (the first versions are kept in `results/q6_superseded/` for the record).
+
 (The rest of these notes is written as the runs finish.)

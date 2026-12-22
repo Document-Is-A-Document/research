@@ -2,12 +2,13 @@
 added text (up to 5e7 tokens) and an evaluation set that the added text does not contain.
 
   D1  TinyStoriesV2-GPT4 (same genre, GPT-4 only): added text = V2-train stories that are NOT in the original train
-      file; evaluation = first V2-valid stories that are in neither train file, ~1.5e6 bytes.
+      file (each story once); evaluation = first V2-valid stories that are in neither train file, ~1.5e6 bytes.
   D2  WikiText-103 raw: added text = train paragraphs in file order; evaluation = the test split.
   D3  "new names" inside TinyStories: the most frequent character names are replaced consistently (one fixed mapping)
       by invented names that occur nowhere in the TinyStories files.  Added text = renamed stories from the part of the
-      original train stream the base model never saw (after token 260M); evaluation = the original 1,891 evaluation
-      stories, renamed (so every number pairs with the original evaluation set).
+      original train stream the base model never saw (after token 260M), WITHOUT the stories that are copies of a story
+      the base model read or of an earlier added story (the train file repeats 15% of its stories); evaluation = the
+      original 1,891 evaluation stories, renamed (so every number pairs with the original evaluation set).
 
   python experiments/q6_domains.py
 Out: data/q6/{d1,d2,d3}_added.npy, {d1,d2,d3}_eval.npy (uint16 streams; stories: "story SEP story SEP ..." for added
@@ -33,6 +34,13 @@ t0 = time.time()
 tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.json"))
 sep_id = tk.token_to_id(SEP)
 R = {"tokenizer": "data/tok/ts_bpe8k_tokenizer.json (TinyStories 8k BPE, the base model's)", "sep_id": sep_id}
+
+
+def save(path, arr):
+    """atomic: a job that has the old file open (memory-mapped) keeps reading the old one."""
+    tmp = path + ".tmp.npy"
+    np.save(tmp, arr)
+    os.replace(tmp, path)
 
 
 def stories(path, chunk=1 << 26):
@@ -108,11 +116,26 @@ def name_stats(text):
 
 
 tail_bytes = 0
+base_read_h = set()                                           # exact + normalised hashes of the stories the base model read
+tail_seen = set()
+tail_rej = Counter()
 for s in stories(os.path.join(TS, "TinyStories-train.txt")):
-    orig_train_h.add(h(s)); orig_train_hn.add(hn(s))
+    a, b = h(s), hn(s)
+    orig_train_h.add(a); orig_train_hn.add(b)
     buf.append(s); bufn += len(s)
-    if n_tr >= s0 and tail_bytes < MAX_ADDED * 4.6:
-        train_stories_tail.append(s); tail_bytes += len(s)
+    if n_tr < s0:
+        base_read_h.add(a); base_read_h.add(b)
+    elif tail_bytes < MAX_ADDED * 4.6:
+        # TinyStories-train.txt repeats 15% of its stories.  A story of the unread part that is a copy of a story the
+        # base model read (index or gradient part) is not new text, and a copy of an earlier added story would put
+        # fine-tuning text inside the written memory (the leak of M17): both are left out.
+        if a in base_read_h or b in base_read_h:
+            tail_rej["copy_of_a_story_in_the_part_the_base_model_read"] += 1
+        elif b in tail_seen:
+            tail_rej["copy_of_an_earlier_added_story"] += 1
+        else:
+            tail_seen.add(b); tail_rej["kept"] += 1
+            train_stories_tail.append(s); tail_bytes += len(s)
     n_tr += 1
     if bufn > (1 << 25):
         name_stats("\n".join(buf)); buf, bufn = [], 0
@@ -191,14 +214,14 @@ a0, m0, occ0 = name_mask(ev_orig, set(names))
 ref = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_eval.npy"))
 assert np.array_equal(a0, ref), "original evaluation stream is not reproduced"
 assert occ3 == occ0
-np.save(os.path.join(OUT, "d3_eval.npy"), a3); np.save(os.path.join(OUT, "d3_eval_namemask.npy"), m3)
-np.save(os.path.join(OUT, "d3_origeval_namemask.npy"), m0)
+save(os.path.join(OUT, "d3_eval.npy"), a3); save(os.path.join(OUT, "d3_eval_namemask.npy"), m3)
+save(os.path.join(OUT, "d3_origeval_namemask.npy"), m0)
 nb3 = sum(len(s.encode("utf-8")) for s in ev3)
 tail = [s for s in train_stories_tail if h(s) not in ev_orig_h and hn(s) not in ev_orig_hn]
 dup3 = len(train_stories_tail) - len(tail)
 add3, nba3, nst3 = encode_stories((rename(s) for s in tail), False, MAX_ADDED)
 add3_h = {hn(rename(s)) for s in tail[:nst3]}
-np.save(os.path.join(OUT, "d3_added.npy"), add3)
+save(os.path.join(OUT, "d3_added.npy"), add3)
 R["d3"] = {"what": "TinyStories with the %d most frequent character names replaced one-to-one by invented names" % len(names),
            "name_rule": "capitalised word seen >= 300 times after a lower-case word or comma in the train file, not a title / "
                         "holiday / place from a fixed list, lower-case form < 5% as frequent; the 400 most frequent",
@@ -212,9 +235,10 @@ R["d3"] = {"what": "TinyStories with the %d most frequent character names replac
                                "model), renamed" % s0, "stories": nst3, "utf8_bytes": nba3, "tokens_incl_separators": int(len(add3)),
                      "bytes_per_content_token": nba3 / (len(add3) - nst3),
                      "candidate_stories_removed_because_identical_to_an_eval_story": dup3,
+                     "unread_train_stories_scanned": dict(tail_rej),
                      "eval_stories_found_in_added_text_after_removal": int(sum(hn(s) in add3_h for s in ev3))}}
 log("d3", R["d3"]["eval"], R["d3"]["added"])
-del train_stories_tail, tail, add3
+del train_stories_tail, tail, add3, base_read_h, tail_seen
 
 # ------------------------------------------------------------------------------------------------------------- D1
 v2_valid = list(stories(os.path.join(TS, "TinyStoriesV2-GPT4-valid.txt")))
@@ -222,7 +246,7 @@ v2_train_h, v2_train_hn, n_v2 = set(), set(), 0
 for s in stories(os.path.join(TS, "TinyStoriesV2-GPT4-train.txt")):
     v2_train_h.add(h(s)); v2_train_hn.add(hn(s)); n_v2 += 1
 log("v2 train stories", n_v2)
-ev1, nb1, rej = [], 0, Counter()
+ev1, nb1, rej, ev1_seen = [], 0, Counter(), set()
 for s in v2_valid:
     a, b = h(s), hn(s)
     if a in orig_train_h or b in orig_train_hn:
@@ -231,14 +255,17 @@ for s in v2_valid:
         rej["in_v2_train_file"] += 1; continue
     if a in ev_orig_h or b in ev_orig_hn:
         rej["in_original_eval_set"] += 1; continue
+    if b in ev1_seen:
+        rej["repeat_of_an_earlier_evaluation_story"] += 1; continue
+    ev1_seen.add(b)
     ev1.append(s); nb1 += len(s.encode("utf-8"))
     if nb1 >= EVAL_BYTES:
         break
 ev1_h = {hn(s) for s in ev1}
 a1, _, _ = encode_stories(ev1, True)
-np.save(os.path.join(OUT, "d1_eval.npy"), a1)
+save(os.path.join(OUT, "d1_eval.npy"), a1)
 json.dump(ev1, open(os.path.join(OUT, "d1_eval_stories.json"), "w"))
-rej_add = Counter()
+rej_add, add1_seen = Counter(), set()
 
 
 def d1_added():
@@ -250,12 +277,15 @@ def d1_added():
             rej_add["in_d1_eval_set"] += 1; continue
         if a in orig_valid_h or b in ev_orig_hn:
             rej_add["in_original_valid_file"] += 1; continue
+        if b in add1_seen:
+            rej_add["copy_of_an_earlier_added_story"] += 1; continue
+        add1_seen.add(b)
         rej_add["kept"] += 1
         yield s
 
 
 add1, nba1, nst1 = encode_stories(d1_added(), False, MAX_ADDED)
-np.save(os.path.join(OUT, "d1_added.npy"), add1)
+save(os.path.join(OUT, "d1_added.npy"), add1)
 R["d1"] = {"what": "TinyStoriesV2-GPT4 (GPT-4 only; the original mixes GPT-3.5 and GPT-4)",
            "v2_train_stories": n_v2, "v2_valid_stories": len(v2_valid),
            "v2_valid_in_original_valid_exact": int(sum(h(s) in orig_valid_h for s in v2_valid)),
@@ -294,7 +324,7 @@ def encode_lines(ls, max_tokens=None):
 
 test = wt_lines("test")
 a2, nb2, _ = encode_lines(test)
-np.save(os.path.join(OUT, "d2_eval.npy"), a2)
+save(os.path.join(OUT, "d2_eval.npy"), a2)
 is_par = lambda l: len(l) >= 100 and not l.strip().startswith("=")
 test_par = {hn(l) for l in test if is_par(l)}
 train = wt_lines("train")
@@ -302,7 +332,7 @@ n_before = len(train)
 train = [l for l in train if not (is_par(l) and hn(l) in test_par)]
 add2, nba2, nl2 = encode_lines(train, MAX_ADDED)
 added_par = {hn(l) for l in train[:nl2] if is_par(l)}
-np.save(os.path.join(OUT, "d2_added.npy"), add2)
+save(os.path.join(OUT, "d2_added.npy"), add2)
 R["d2"] = {"what": "WikiText-103 raw (Salesforce/wikitext wikitext-103-raw-v1), non-empty lines concatenated, no separator",
            "eval": {"split": "test", "lines": len(test), "utf8_bytes": nb2, "tokens": int(len(a2)), "bytes_per_token": nb2 / len(a2),
                     "paragraphs_of_100_chars_or_more": len(test_par)},

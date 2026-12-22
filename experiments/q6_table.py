@@ -126,6 +126,23 @@ for dom in ("d1", "d2", "d3"):
             P(f"| {sz(N)} | {f(a['domain_eval']['bits_per_name_occurrence'], 1)} | {f(r['b_added']['domain_eval']['bits_per_name_occurrence'], 1)} "
               f"| {f(r['c_replaced']['domain_eval']['bits_per_name_occurrence'], 1)} | {f(x(f'{dom}_d_two_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} "
               f"| {f(x(f'{dom}_d_full_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} | {f(x(f'{dom}_e_two_N{sz(N)}_G{sz(eG[N])}') if N in eG else None, 1)} | {f(ref, 1)} |")
+# ---- the plain answer: share of the fine-tuning gain that writing gives, and at what share of the cost
+P("\n### Writing against fine-tuning: gain and cost\n")
+P("Gain = bits/byte below the unchanged base two-level model (a) on the domain's evaluation set. Fine-tuning = the two-level model fine-tuned "
+  "on the same text, larger budget (condition d). Cost = CPU-seconds (all threads).\n")
+P("| domain | added tokens | gain of writing (b) | gain of fine-tuning (d) | gain of both (e) | b as share of d | write CPU-s | fine-tune CPU-s | cost share | full-softmax FT reaches | b reaches |")
+P("|---|---|---|---|---|---|---|---|---|---|---|")
+for dom, Sd in S["domains"].items():
+    for row in Sd["rows"]:
+        d = row.get("d_two_large", row.get("d_two_small"))
+        if d is None:
+            continue
+        cpu = row.get("d_two_large_cpu_seconds", row.get("d_two_small_cpu_seconds"))
+        gb, gd = row["a"] - row["b"], row["a"] - d
+        ge = row["a"] - row["e"] if "e" in row else None
+        row.update(gain_b=gb, gain_d=gd, share_b_of_d=gb / gd if gd else None, cost_share=row["b_write_cpu_seconds"] / cpu)
+        P(f"| {dom} | {sz(row['added_tokens'])} | {gb:.3f} | {gd:.3f} | {f(ge)} | {100 * gb / gd:.0f}% | {row['b_write_cpu_seconds']:.1f} | {cpu:.0f} "
+          f"| {100 * row['b_write_cpu_seconds'] / cpu:.2f}% | {f(row.get('d_full_large', row.get('d_full_small')))} | {row['b']:.3f} |")
 open(os.path.join(RES, "q6_tables.md"), "w").write("\n".join(out) + "\n")
 json.dump(S, open(os.path.join(RES, "q6_summary.json"), "w"), indent=1)
 print("\n".join(out))
