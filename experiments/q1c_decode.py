@@ -5,6 +5,7 @@ all in ONE timing session, interleaved (implementations/tiny_infer_gated.py and 
      plain : plain two-level checkpoints of q1a_train.py (exits=1), decoded with tiny_infer_fast.generate_escape_fast
      gated : NAME:GATE:FRACTION  -> gate GATE of results/q1_curve_NAME.json at the threshold chosen on the held-out
              train slice for that target fraction of full-exit tokens; NAME:always / NAME:never = one exit only
+             NAME:theta:P  -> top-probability gate at threshold P (models whose curve was scored with the gate in the loop)
 Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new tokens after a 16-token prompt (separator +
 first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens. Each configuration is
 timed `reps` times in each of two passes over all configurations (so every configuration is interleaved with every
@@ -81,6 +82,13 @@ for spec in [s for s in A["gated"].split(",") if s]:
     if gname in ("always", "never"):
         gate = gt.Gate(gname)
         info["bits_per_byte_excl_first_token"] = meta["eval"]["full" if gname == "always" else "cheap"]["bits_per_byte_excl_first_token"]
+    elif gname == "theta":                                  # top-probability gate at a fixed threshold (curves scored with the gate in the loop)
+        th = float(parts[2])
+        gate = gt.Gate("top", float(np.log(th)))
+        curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
+        row = min(curve["gates"]["top"], key=lambda r: abs((r.get("theta") if r.get("theta") is not None else -9) - th))
+        assert abs(row["theta"] - th) < 1e-9, f"theta {th} is not on the measured curve of {name}"
+        info.update(theta=th, teacher_forced_eval=row["eval"])
     else:
         frac = float(parts[2])
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))

@@ -27,19 +27,19 @@ if [ "$1" = "A" ]; then
   curve g_is ref_L1
   run g_isSE  L=1 $G kv=static exit_layer=0 summ=1 cema=3   # static k/v + cached summary + trigger features in the cheap exit
   curve g_isSE ref_L1
-  run g_isE   L=1 $G kv=static exit_layer=0 cema=3     # static k/v + trigger features (exponential averages over the context)
-  curve g_isE ref_L1
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
+  run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
+  curve g_iiis ref_L2
 else
   run ref_L0  L=0 exits=1                              # plain two-level reference, no core
   run g_isS   L=1 $G kv=static exit_layer=0 summ=1     # static k/v + cached summary of the last full state in the cheap exit
   curve g_isS ref_L1
-  run ref_d64L1 d=64 L=1 exits=1                       # smaller plain models: the alternative way to spend less (width instead of gating)
-  run ref_d96L1 d=96 L=1 exits=1
+  run g_isE   L=1 $G kv=static exit_layer=0 cema=3     # static k/v + trigger features (exponential averages over the context)
+  curve g_isE ref_L1
+  run g_L0E   L=0 $G cema=3                            # no core at all: "full" exit = plain zero-layer model, cheap exit = the same + trigger features
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
-  run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
-  curve g_iiis ref_L2
+  run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2
 fi
