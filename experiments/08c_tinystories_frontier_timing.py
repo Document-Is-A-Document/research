@@ -32,7 +32,7 @@ Checks (stored per model): fast engine tokens == reference engine tokens (all 20
 engine tokens == the PyTorch model's exact greedy token along the generated sequences; dense engine == PyTorch
 KV-cache greedy loop on the first 10 prompts.
 """
-import importlib.util, json, os, sys, time
+import importlib, json, os, sys, time
 import numpy as np
 import torch
 from numba import njit
@@ -204,9 +204,8 @@ def add_dense(spec):
         tmp = os.path.join(ROOT, "data", "p8_tmp")
         os.makedirs(tmp, exist_ok=True)
         open(os.path.join(tmp, "dense06f_funcs.py"), "w").write(src[:cut] + "\n")
-        sp = importlib.util.spec_from_file_location("dense06f_funcs", os.path.join(tmp, "dense06f_funcs.py"))
-        DENSE = importlib.util.module_from_spec(sp)
-        sp.loader.exec_module(DENSE)
+        sys.path.insert(0, tmp)                               # a normal import, so that numba's on-disk cache can be reloaded
+        DENSE = importlib.import_module("dense06f_funcs")
     from transformers import AutoModelForCausalLM, AutoTokenizer
     repo = f"roneneldan/TinyStories-{size}"
     cache = os.path.join(ROOT, "models", "hf")
