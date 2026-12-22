@@ -1,0 +1,1598 @@
+{
+ "meta": {
+  "created": "2026-12-22 (worker c1)",
+  "generator": "experiments/c1_build_registry.py",
+  "status_values": [
+   "done",
+   "running",
+   "superseded",
+   "failed"
+  ],
+  "rules": "Outcomes are quoted from MATHEMATICAL_RESULTS.md (M12-M21) and the worker notes on main-io9rgj. 'superseded' = the experiment ran but M20 withdrew what was concluded from it. Nothing is reported from the branch of a running worker: the parent session checks numbers against result files before they enter the project memory (RESUME.md). `origin` records only where a branch stood when this file was generated.",
+  "nodes": "ids of research/RESEARCH_GRAPH.json",
+  "timings": "every timing in every entry except EXP-01 is a cloud CPU container, not the target laptop",
+  "ids_named_in_the_brief_without_a_task": {
+   "ids": [
+    "q3",
+    "q4",
+    "q7",
+    "q8",
+    "n5"
+   ],
+   "note": "experiments/tasks/c1.md asks for entries q1-q9 and n1-n7; RESUME.md's swarm table and experiments/tasks/ contain only q1, q2, q5, q6, q9 and n1-n4, n6, n7. No task, branch or result exists for the others (N5 of IDEAS_ROUND3.md is covered in part by q2, N8 in part by q1, N9 is unassigned)."
+  },
+  "no_failed_experiment": "No experiment is marked failed: failed attempts inside experiments (out-of-memory kills, the training-set leak of M17) are recorded in FAILED_APPROACHES.md and the worker notes."
+ },
+ "experiments": [
+  {
+   "id": "EXP-01",
+   "title": "Hardware calibration of the target laptop",
+   "nodes": [
+    "P-M3",
+    "P-M4",
+    "P-M21",
+    "G2",
+    "G1"
+   ],
+   "branch": "main (session 1, laptop)",
+   "scripts": [
+    "benchmarks/hardware_calibration.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/hardware_calibration.json"
+   ],
+   "machine": "target laptop: i5-10300H, GTX 1650 Ti, Windows 11",
+   "outcome": "Constants M0: GPU fp32 1.78e12 FLOP/s, 179 GB/s read, 83 us per synchronous call; CPU one-stream in-cache 2.7e10 FLOP/s; DRAM 23.3 GB/s and 3.2e7 random reads/s; SSD 1.33 GB/s sequential, 8.6e3 random 4 KiB reads/s at queue depth 1, >= 4.9e4 in parallel. The only measurements on target hardware in the project.",
+   "source": "MATHEMATICAL_RESULTS.md M0",
+   "cost": {
+    "container_hours": null,
+    "basis": "run on the laptop; duration not recorded in the result file"
+   }
+  },
+  {
+   "id": "EXP-02",
+   "title": "Redundancy of trained weights beyond quantisation",
+   "nodes": [
+    "B1",
+    "B2",
+    "B3",
+    "A4",
+    "R-M12"
+   ],
+   "branch": "main-io9rgj",
+   "scripts": [
+    "experiments/02_weight_redundancy.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp02_weight_redundancy_SmolLM2-135M-Instruct.json",
+    "results/exp02_weight_redundancy_SmolLM2-360M-Instruct.json"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "SmolLM2-135M: 4-bit entropy 3.26 bits (19% saving), fp16 zstd 12.3 of 16 bits, 88% of rank for 99% of energy, adjacent-layer |r| <= 0.017; SmolLM2-360M the same picture (3.34 bits, 12.28 bits). Post-hoc re-encoding is worth ~1.2-1.3x [ESTIMATE].",
+   "source": "MATHEMATICAL_RESULTS.md M12 (not covered by the audit, which examined M13-M19)",
+   "cost": {
+    "container_hours": 0.14,
+    "basis": "497 s for the 135M model (M12); the 360M run is not timed in the text"
+   }
+  },
+  {
+   "id": "EXP-03",
+   "title": "Lossless speculation with free suffix-store drafts (SmolLM2-135M)",
+   "nodes": [
+    "A1",
+    "A2",
+    "D3",
+    "H1",
+    "E1",
+    "R-M15",
+    "NR-M15-SCALE",
+    "CE-M15-EMIT",
+    "NR-M15-CPU",
+    "VD-SPEC",
+    "ALG-SUFFIXSPEC"
+   ],
+   "branch": "main-io9rgj",
+   "scripts": [
+    "experiments/03a_generate.py",
+    "experiments/03b_replay.py",
+    "experiments/03c_speculative_loop.py",
+    "experiments/03d_compare_models.py",
+    "implementations/suffix_store.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp03_gen_SmolLM2-135M-Instruct.json.gz",
+    "results/exp03b_replay_SmolLM2-135M-Instruct.json",
+    "results/exp03c_loop_SmolLM2-135M-Instruct.json"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "2.06 tokens per weight pass with own answers + context (95% CI 1.96-2.15), exact loop on 100/100 prompts; tokens/pass = 1.05 + 0.161 log10(store tokens); unverified emission never exact at useful coverage; cloud CPU wall-clock 1.02x (store) and 1.22x (context only). M20.7: 7 duplicated prompts, about 2.01 after removal [ESTIMATE, worker a1 reruns]. No level claimed.",
+   "source": "MATHEMATICAL_RESULTS.md M15, M20.7",
+   "cost": {
+    "container_hours": 1.4,
+    "basis": "store generation 4,788 s for 800 k tokens (BENCHMARKS.csv) + replay 363 s (result file); the loop runs are not timed in the text"
+   }
+  },
+  {
+   "id": "EXP-04",
+   "title": "Count tier, shortlists, tiny cores with memory, two-level short-list head (WikiText-103)",
+   "nodes": [
+    "G3",
+    "E3",
+    "C1",
+    "H4",
+    "R-M13",
+    "R-M14",
+    "CE-M14-GATE",
+    "R-M16",
+    "R-M17",
+    "R-M18E",
+    "ALG-2LEVEL",
+    "ALG-CACHEHEAD",
+    "ALG-COUNTTAIL",
+    "NR-M18D",
+    "AN2",
+    "AN6"
+   ],
+   "branch": "main-io9rgj (+ workers w1-w4, w6, w9)",
+   "status": "done",
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "scripts": [
+    "experiments/04a_tokenize.py",
+    "experiments/04b_ngram_scaling.py",
+    "experiments/04c_shortlist.py",
+    "experiments/04d_bpe8k.py",
+    "experiments/04e_core_memory.py",
+    "experiments/04g_escape_softmax.py",
+    "experiments/04h_escape_cache.py",
+    "experiments/04h_window_analysis.py",
+    "experiments/04i_count_baselines.py",
+    "experiments/04j_count_tail.py",
+    "experiments/04j_index_scaling_fit.py"
+   ],
+   "result_files": [
+    "results/exp04a_tokenize_bpe8k.json",
+    "results/exp04a_tokenize_gpt2.json",
+    "results/exp04a_tokenize_smol.json",
+    "results/exp04b_ngram_scaling_bpe8k.json",
+    "results/exp04b_ngram_scaling_gpt2.json",
+    "results/exp04c_shortlist_SmolLM2-135M-Instruct_1000000.json",
+    "results/exp04c_shortlist_SmolLM2-135M-Instruct_10000000.json",
+    "results/exp04c_shortlist_SmolLM2-135M-Instruct_125690275.json",
+    "results/exp04c_shortlist_SmolLM2-135M-Instruct_30000000.json",
+    "results/exp04c_shortlist_SmolLM2-360M-Instruct_125690275.json",
+    "results/exp04e_d128L2_dense.json",
+    "results/exp04e_d128L2_min18.json",
+    "results/exp04e_d128L2_min18_mout18.json",
+    "results/exp04e_d128L2_mout18.json",
+    "results/exp04e_d128L4_dense.json",
+    "results/exp04e_w1_d128L2_dense_60M.json",
+    "results/exp04e_w3_d256L2_dense.json",
+    "results/exp04e_w3_d256L2_dense_secondhalf.json",
+    "results/exp04g_count_baseline.json",
+    "results/exp04g_esc16_prior.json",
+    "results/exp04g_esc256_prior.json",
+    "results/exp04g_esc64_knprior.json",
+    "results/exp04g_esc64_knprior_L0.json",
+    "results/exp04g_esc64_noprior.json",
+    "results/exp04g_esc64_prior.json",
+    "results/exp04g_esc64_prior_L0.json",
+    "results/exp04g_esc64_prior_L1.json",
+    "results/exp04g_esc64_prior_L4.json",
+    "results/exp04g_esc64_prior_d64L1.json",
+    "results/exp04g_esc64_prior_min18.json",
+    "results/exp04g_w1_esc64_d128L2_60M.json",
+    "results/exp04g_w1_esc64_d128L2_60M_idx80.json",
+    "results/exp04g_w2_esc256_d256L2.json",
+    "results/exp04g_w2_esc64_d128L2_ctrl.json",
+    "results/exp04g_w2_esc64_d256L2.json",
+    "results/exp04g_w4_idx_0p025.json",
+    "results/exp04g_w4_idx_0p05.json",
+    "results/exp04g_w4_idx_0p1.json",
+    "results/exp04g_w4_idx_0p2.json",
+    "results/exp04g_w4_idx_0p4.json",
+    "results/exp04g_w4_idx_0p8_seed1.json",
+    "results/exp04h_c0_feats.json",
+    "results/exp04h_c0_nofeats_seed1.json",
+    "results/exp04h_c16_feats.json",
+    "results/exp04h_c16_feats_recent.json",
+    "results/exp04h_c16_feats_recent_seed1.json",
+    "results/exp04h_c16_nofeats.json",
+    "results/exp04h_coverage.json",
+    "results/exp04h_window_analysis.json",
+    "results/exp04j_neural64_ref.json",
+    "results/exp04j_tail_bi256.json",
+    "results/exp04j_tail_bi64.json",
+    "results/exp04j_tail_bi64_fixedmass.json",
+    "results/exp04j_tail_uni64.json"
+   ],
+   "parts": [
+    {
+     "id": "EXP-04b",
+     "outcome": "Kneser-Ney order 5 on GPT-2 BPE: 8.82 -> 6.25 bits/token from 1 M to 117.9 M training tokens, 1.24 bits per decade, 46 bytes of index per token (M13; M20.10: 1.38 bits/byte).",
+     "status": "done"
+    },
+    {
+     "id": "EXP-04c",
+     "outcome": "Pretrained models: argmax inside 64 n-gram successors on 86.6% of positions (135M), 95.7% at 1,024; count-tier gating not lossless at any threshold (M14).",
+     "status": "done"
+    },
+    {
+     "id": "EXP-04e",
+     "outcome": "0.4 M-parameter core, 20 M tokens: hashed input / output memory -0.235 / -0.31 bit; the gain disappears after interpolation with the count tier (5.45-5.49 for all) (M16, M20.10).",
+     "status": "done"
+    },
+    {
+     "id": "EXP-04g",
+     "outcome": "Two-level short-list head: 5.477 bits/token against 6.460 for the same core with a full softmax and 5.72 / 5.61 for the count tier (M17); core-size ablation 6.056 (no core) to 5.477 (2 layers), 5.485 (4 layers) (M18 e). Bengio et al. (2000) re-discovered; Level 1 withdrawn (M20).",
+     "status": "done"
+    },
+    {
+     "id": "EXP-04h",
+     "outcome": "Context-cache head 5.304 / 5.306 (two seeds) against 5.477 / 5.482 (M18 g, worker w6).",
+     "status": "done"
+    },
+    {
+     "id": "EXP-04i / 04j",
+     "outcome": "Count baselines on the index slices and the count tail: see workers w4 and w9.",
+     "status": "done"
+    }
+   ],
+   "outcome": "A count index read through a short-list output layer makes a sub-million-parameter core 0.56-0.98 bit/token better than the same core with a plain softmax; about level with or slightly behind a plain mixture with the count model; the advantage shrinks with core size and index growth buys 0.44 bit per decade (M17, M18 a-g).",
+   "source": "MATHEMATICAL_RESULTS.md M13, M14, M16, M17, M18, M20",
+   "cost": {
+    "container_hours": null,
+    "basis": "parent-session runs are not timed in the documents; one two-level training run is 2,234 s (results/exp04g_esc64_prior.json curve)"
+   }
+  },
+  {
+   "id": "EXP-05",
+   "title": "Single-thread CPU decoding of the tiny models",
+   "nodes": [
+    "E3",
+    "R-M16-SPEED",
+    "R-M17-SPEED",
+    "ALG-INT8SCREEN",
+    "AN4"
+   ],
+   "branch": "main-io9rgj (+ w1, w2, w3, w9)",
+   "status": "superseded",
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "scripts": [
+    "experiments/05_cpu_inference.py",
+    "experiments/05b_cpu_inference_escape.py",
+    "experiments/05c_count_only_decode.py",
+    "experiments/05d_cpu_inference_count_tail.py",
+    "experiments/05d_ref_neural_tail.py",
+    "experiments/05d_same_session.py",
+    "experiments/05e_fast_engine_real_models.py"
+   ],
+   "result_files": [
+    "results/exp05_cpu_inference_d128L2_min18.json",
+    "results/exp05_cpu_inference_w1_d128L2_dense_60M.json",
+    "results/exp05_cpu_inference_w3_d256L2_dense.json",
+    "results/exp05b_cpu_inference_esc16_prior.json",
+    "results/exp05b_cpu_inference_esc256_prior.json",
+    "results/exp05b_cpu_inference_esc64_knprior.json",
+    "results/exp05b_cpu_inference_esc64_knprior_L0.json",
+    "results/exp05b_cpu_inference_esc64_noprior.json",
+    "results/exp05b_cpu_inference_esc64_prior.json",
+    "results/exp05b_cpu_inference_esc64_prior_L0.json",
+    "results/exp05b_cpu_inference_esc64_prior_L1.json",
+    "results/exp05b_cpu_inference_esc64_prior_L4.json",
+    "results/exp05b_cpu_inference_esc64_prior_d64L1.json",
+    "results/exp05b_cpu_inference_esc64_prior_min18.json",
+    "results/exp05b_cpu_inference_w1_esc64_d128L2_60M.json",
+    "results/exp05b_cpu_inference_w1_esc64_d128L2_60M_idx80.json",
+    "results/exp05b_cpu_inference_w2_esc256_d256L2.json",
+    "results/exp05b_cpu_inference_w2_esc64_d128L2_ctrl.json",
+    "results/exp05b_cpu_inference_w2_esc64_d256L2.json",
+    "results/exp05c_count_only_decode.json",
+    "results/exp05d_cpu_inference_neural64_ref.json",
+    "results/exp05d_cpu_inference_tail_bi256.json",
+    "results/exp05d_cpu_inference_tail_bi64.json",
+    "results/exp05d_cpu_inference_tail_bi64_fixedmass.json",
+    "results/exp05d_cpu_inference_tail_uni64.json",
+    "results/exp05d_same_session.json",
+    "results/exp05e_fast_engine_real_models.json"
+   ],
+   "outcome": "SUPERSEDED as speed claims (M20.3): 3,688 -> 12,670 tok/s is a post-hoc shortlist with no loss defined; 1.38x / 3.07x divide by a figure from another process and model under contention (same-container figures: 1.45x exact, 2.85x head-only); '10,500 tok/s exact' was the best of 5 rounds of a partly contended run (median 9,672). The numbers remain as measurements of those runs; worker a1 re-measures in one process.",
+   "source": "MATHEMATICAL_RESULTS.md M16, M17, M18(h), M20.3; AUDIT_SESSION2.md finding 3",
+   "cost": {
+    "container_hours": null,
+    "basis": "minutes per timing run; not recorded"
+   }
+  },
+  {
+   "id": "EXP-06",
+   "title": "TinyStories: tiny two-level model against the published dense models",
+   "nodes": [
+    "Q2",
+    "E3",
+    "R-M18I",
+    "CE-M20-CONTAM",
+    "CE-M20-VOCAB",
+    "AN5"
+   ],
+   "branch": "main-io9rgj-w7 (merged)",
+   "status": "superseded",
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "scripts": [
+    "experiments/06a_tinystories_data.py",
+    "experiments/06b_tinystories_dense.py",
+    "experiments/06c_tinystories_index_kn.py",
+    "experiments/06d_tinystories_escape.py",
+    "experiments/06e_tinystories_cpu_inference.py",
+    "experiments/06f_tinystories_dense_engine.py",
+    "experiments/06g_tinystories_table.py",
+    "experiments/06h_tinystories_gpt2tok.py",
+    "experiments/06a0_tinystories_dedup.py",
+    "experiments/06_run_w7.sh",
+    "experiments/06_run_w7_timing.sh",
+    "experiments/setup_tinystories.sh"
+   ],
+   "result_files": [
+    "results/exp06_cpu_inference_esc64_prior.json",
+    "results/exp06_cpu_inference_esc64_prior_40M.json",
+    "results/exp06_cpu_inference_esc64_prior_d256.json",
+    "results/exp06_cpu_inference_esc64_prior_d256_run1.json",
+    "results/exp06_cpu_inference_esc64_prior_run1.json",
+    "results/exp06_cpu_inference_full_d128L2.json",
+    "results/exp06_dense_1M_eval.json",
+    "results/exp06_dense_1M_time.json",
+    "results/exp06_dense_28M_eval.json",
+    "results/exp06_dense_28M_time.json",
+    "results/exp06_dense_33M_eval.json",
+    "results/exp06_dense_33M_time.json",
+    "results/exp06_dense_3M_eval.json",
+    "results/exp06_dense_3M_time.json",
+    "results/exp06_dense_8M_eval.json",
+    "results/exp06_dense_8M_time.json",
+    "results/exp06_dense_engine_1M.json",
+    "results/exp06_dense_engine_1M_run1.json",
+    "results/exp06_dense_engine_28M.json",
+    "results/exp06_dense_engine_33M.json",
+    "results/exp06_dense_engine_3M.json",
+    "results/exp06_dense_engine_3M_run1.json",
+    "results/exp06_dense_engine_8M.json",
+    "results/exp06_index_200000000.json",
+    "results/exp06_index_50000000.json",
+    "results/exp06_kn4_200000000.json",
+    "results/exp06_kn5_200000000.json",
+    "results/exp06_summary.json",
+    "results/exp06_tinystories_data.json",
+    "results/exp06_ts_esc64_prior.json",
+    "results/exp06_ts_esc64_prior_40M.json",
+    "results/exp06_ts_esc64_prior_d256.json",
+    "results/exp06_ts_esc64_prior_d256_40M.json",
+    "results/exp06_ts_full_d128L2.json",
+    "results/exp06a0_tinystories_dedup.json",
+    "results/exp06h_tinystories_gpt2tok.json"
+   ],
+   "outcome": "SUPERSEDED / UNVERIFIED (M20.1-2): measured on raw files in which 602 of the 1,891 evaluation stories occur verbatim in the train file; the 7.3x in multiply-adds is the published model's 50,257-token output layer. As measured: two-level 0.735 (0.701 at 40 M tokens) vs 0.783 bits/byte for TinyStories-1M. Clean re-run: worker p0; equal-vocabulary baselines: worker p4. Still valid: the de-duplication counts (06a0) and the GPT-2-compact vocabulary of 29,364 tokens (06h).",
+   "source": "MATHEMATICAL_RESULTS.md M18(i), M20.1-2",
+   "cost": {
+    "container_hours": 4.0,
+    "basis": "worker w7's session window, 22:00 to 01:57 UTC (git log)"
+   }
+  },
+  {
+   "id": "EXP-07",
+   "title": "Faster exact single-thread engine",
+   "nodes": [
+    "ALG-INT8SCREEN",
+    "A5"
+   ],
+   "branch": "main-io9rgj-w8 (merged)",
+   "status": "done",
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "scripts": [
+    "experiments/07_engine_benchmark.py",
+    "experiments/07b_kernel_variants.py",
+    "implementations/tiny_infer_fast.py"
+   ],
+   "result_files": [
+    "results/exp07_engine_benchmark.json",
+    "results/exp07b_kernel_variants.json"
+   ],
+   "outcome": "Same tokens as the reference engine on all 537,600 benchmark tokens, 50 tests; random-weight timings: d=128 L=2 head-only 69 -> 39 us/token, d=128 L=1 30 -> 16, d=64 L=1 14 -> 6.2, full softmax at d=128 273 -> 125 us. A speed-up over the project's own first engine, not an efficiency level (M20.3).",
+   "source": "MATHEMATICAL_RESULTS.md M18(h), M20.3",
+   "cost": {
+    "container_hours": 2.1,
+    "basis": "worker w8's session window, 22:00 to 00:04 UTC (git log)"
+   }
+  },
+  {
+   "id": "w1",
+   "round": 1,
+   "title": "d=128, 60 M tokens: full softmax vs two-level",
+   "nodes": [
+    "E3",
+    "R-M18B",
+    "NR-M18B-MIX",
+    "AN1",
+    "AN4"
+   ],
+   "branch": "main-io9rgj-w1",
+   "scripts": [
+    "experiments/04e_core_memory.py",
+    "experiments/04g_escape_softmax.py",
+    "experiments/05_cpu_inference.py",
+    "experiments/05b_cpu_inference_escape.py",
+    "experiments/w1_count_baseline_50pct.py",
+    "experiments/w1_two_level_halves.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp04e_w1_d128L2_dense_60M.json",
+    "results/exp04g_w1_esc64_d128L2_60M.json",
+    "results/exp04g_w1_esc64_d128L2_60M_idx80.json",
+    "results/exp05_cpu_inference_w1_d128L2_dense_60M.json",
+    "results/exp05b_cpu_inference_w1_esc64_d128L2_60M.json",
+    "results/exp05b_cpu_inference_w1_esc64_d128L2_60M_idx80.json",
+    "results/w1_count_baseline_50pct.json",
+    "results/w1_count_baseline_80pct.json",
+    "results/w1_two_level_halves_w1_esc64_d128L2_60M.json",
+    "results/w1_two_level_halves_w1_esc64_d128L2_60M_idx80.json",
+    "results/worker_w1_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "At 60 M tokens the two-level head is 0.56-0.64 bit better than the full softmax (5.334 / 5.258 vs 5.898) and 1.45x exact / 2.85x head-only faster in the same container, but 0.03-0.13 bit behind a plain mixture with the same count tier on identical positions (M18 b).",
+   "source": "results/worker_w1_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 4.5,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w1",
+    "on_origin": true,
+    "head": "544f7fc",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 02:28",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w2",
+   "round": 1,
+   "title": "Two-level head at d=256",
+   "nodes": [
+    "E3",
+    "NR-M18C"
+   ],
+   "branch": "main-io9rgj-w2",
+   "scripts": [
+    "experiments/04g_escape_softmax.py",
+    "experiments/05b_cpu_inference_escape.py",
+    "experiments/w2_count_baseline.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp04g_w2_esc256_d256L2.json",
+    "results/exp04g_w2_esc64_d128L2_ctrl.json",
+    "results/exp04g_w2_esc64_d256L2.json",
+    "results/exp05b_cpu_inference_w2_esc256_d256L2.json",
+    "results/exp05b_cpu_inference_w2_esc64_d128L2_ctrl.json",
+    "results/exp05b_cpu_inference_w2_esc64_d256L2.json",
+    "results/w2_count_baseline_50pct.json",
+    "results/worker_w2_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "d=256: two-level 5.384 bits/token (m=64), 5.368 (m=256); same-container d=128 control 5.489: quadrupling the core buys 0.105 bit and costs 2.9x in exact and 4.5x in head-only speed (M18 c).",
+   "source": "results/worker_w2_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 3.8,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w2",
+    "on_origin": true,
+    "head": "aede141",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 01:50",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w3",
+   "round": 1,
+   "title": "Full-softmax baselines at d=256",
+   "nodes": [
+    "NR-M18C"
+   ],
+   "branch": "main-io9rgj-w3",
+   "scripts": [
+    "experiments/04e_core_memory.py",
+    "experiments/05_cpu_inference.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp04e_w3_d256L2_dense.json",
+    "results/exp04e_w3_d256L2_dense_secondhalf.json",
+    "results/exp05_cpu_inference_w3_d256L2_dense.json",
+    "results/worker_w3_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "d=256 full softmax 5.682 bits/token at 1,292 tok/s; restricting gradient data to half the corpus costs 0.006 bit; a post-hoc shortlist is worth at most 2.2x at this width (M18 c).",
+   "source": "results/worker_w3_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 2.5,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w3",
+    "on_origin": true,
+    "head": "715f9d8",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 00:27",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w4",
+   "round": 1,
+   "title": "Index-size scaling on WikiText-103",
+   "nodes": [
+    "NR-M18D",
+    "G1",
+    "V-M128"
+   ],
+   "branch": "main-io9rgj-w4",
+   "scripts": [
+    "experiments/04g_escape_softmax.py",
+    "experiments/04i_count_baselines.py",
+    "experiments/04j_index_scaling_fit.py",
+    "experiments/w4_queue.sh"
+   ],
+   "status": "running",
+   "result_files": [
+    "results/exp04g_w4_idx_0p025.json",
+    "results/exp04g_w4_idx_0p05.json",
+    "results/exp04g_w4_idx_0p1.json",
+    "results/exp04g_w4_idx_0p2.json",
+    "results/exp04g_w4_idx_0p4.json",
+    "results/exp04g_w4_idx_0p8_seed1.json",
+    "results/w4_count_baselines.json",
+    "results/w4_index_scaling.json",
+    "results/worker_w4_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "Sweep and seed 1 done and merged: index 3.4 M -> 107.8 M tokens gives the two-level model -0.444 bit per decade against -0.946 / -1.010 for Kneser-Ney order 4 / 5; seeds 0 and 1: 5.477 and 5.482 (M18 a, d). Seed 2 is on the worker's branch, not merged; the m=128 run was pending (RESUME.md).",
+   "source": "results/worker_w4_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 4.6,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w4",
+    "on_origin": true,
+    "head": "6ac0082",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 02:36",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w5",
+   "round": 1,
+   "title": "EXP-03 on SmolLM2-360M",
+   "nodes": [
+    "A1",
+    "A2",
+    "R-M19",
+    "VD-SPEC",
+    "AN3"
+   ],
+   "branch": "main-io9rgj-w5",
+   "scripts": [
+    "experiments/03a_generate.py",
+    "experiments/03b_replay.py",
+    "experiments/03c_speculative_loop.py",
+    "experiments/03d_compare_models.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp03_gen_SmolLM2-360M-Instruct.json.gz",
+    "results/exp03b_replay_SmolLM2-360M-Instruct.json",
+    "results/exp03c_loop_SmolLM2-360M-Instruct.json",
+    "results/exp03c_loop_SmolLM2-360M-Instruct_k16.json",
+    "results/exp03c_loop_SmolLM2-360M-Instruct_k4.json",
+    "results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json",
+    "results/exp03d_compare_SmolLM2-360M-Instruct_vs_SmolLM2-135M-Instruct.json",
+    "results/worker_w5_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "Every M15 finding replicates on SmolLM2-360M: 1.90 tokens per pass (95% CI 1.80-2.02), +0.150 per decade of store, exact loop on 100/100 prompts at k=16 and k=4; on the cloud CPU 0.88x with the store at k=16 (M19).",
+   "source": "results/worker_w5_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 2.9,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w5",
+    "on_origin": true,
+    "head": "2aa3469",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 00:53",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w6",
+   "round": 1,
+   "title": "Context cache in the short-list head",
+   "nodes": [
+    "ALG-CACHEHEAD",
+    "G5"
+   ],
+   "branch": "main-io9rgj-w6",
+   "scripts": [
+    "experiments/04h_escape_cache.py",
+    "experiments/04h_window_analysis.py",
+    "implementations/escape_cache_lm.py",
+    "tests/test_escape_cache.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp04h_c0_feats.json",
+    "results/exp04h_c0_nofeats_seed1.json",
+    "results/exp04h_c16_feats.json",
+    "results/exp04h_c16_feats_recent.json",
+    "results/exp04h_c16_feats_recent_seed1.json",
+    "results/exp04h_c16_nofeats.json",
+    "results/exp04h_coverage.json",
+    "results/exp04h_window_analysis.json",
+    "results/worker_w6_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "Cache candidates + features: 5.321 bits/token; with a recent-token source 5.304 (seed 0) and 5.306 (seed 1) against 5.477 / 5.482; no decoding path or timing (M18 g).",
+   "source": "results/worker_w6_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 4.5,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w6",
+    "on_origin": true,
+    "head": "35d1861",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 02:28",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w7",
+   "round": 1,
+   "title": "TinyStories against the published dense models",
+   "nodes": [
+    "Q2",
+    "R-M18I",
+    "AN5"
+   ],
+   "branch": "main-io9rgj-w7",
+   "scripts": [
+    "experiments/06a_tinystories_data.py",
+    "experiments/06b_tinystories_dense.py",
+    "experiments/06c_tinystories_index_kn.py",
+    "experiments/06d_tinystories_escape.py",
+    "experiments/06e_tinystories_cpu_inference.py",
+    "experiments/06f_tinystories_dense_engine.py",
+    "experiments/06g_tinystories_table.py",
+    "implementations/tinystories_common.py"
+   ],
+   "status": "superseded",
+   "result_files": [
+    "results/exp06_cpu_inference_esc64_prior.json",
+    "results/exp06_cpu_inference_esc64_prior_40M.json",
+    "results/exp06_cpu_inference_esc64_prior_d256.json",
+    "results/exp06_cpu_inference_esc64_prior_d256_run1.json",
+    "results/exp06_cpu_inference_esc64_prior_run1.json",
+    "results/exp06_cpu_inference_full_d128L2.json",
+    "results/exp06_dense_1M_eval.json",
+    "results/exp06_dense_1M_time.json",
+    "results/exp06_dense_28M_eval.json",
+    "results/exp06_dense_28M_time.json",
+    "results/exp06_dense_33M_eval.json",
+    "results/exp06_dense_33M_time.json",
+    "results/exp06_dense_3M_eval.json",
+    "results/exp06_dense_3M_time.json",
+    "results/exp06_dense_8M_eval.json",
+    "results/exp06_dense_8M_time.json",
+    "results/exp06_dense_engine_1M.json",
+    "results/exp06_dense_engine_1M_run1.json",
+    "results/exp06_dense_engine_28M.json",
+    "results/exp06_dense_engine_33M.json",
+    "results/exp06_dense_engine_3M.json",
+    "results/exp06_dense_engine_3M_run1.json",
+    "results/exp06_dense_engine_8M.json",
+    "results/exp06_index_200000000.json",
+    "results/exp06_index_50000000.json",
+    "results/exp06_kn4_200000000.json",
+    "results/exp06_kn5_200000000.json",
+    "results/exp06_summary.json",
+    "results/exp06_tinystories_data.json",
+    "results/exp06_ts_esc64_prior.json",
+    "results/exp06_ts_esc64_prior_40M.json",
+    "results/exp06_ts_esc64_prior_d256.json",
+    "results/exp06_ts_esc64_prior_d256_40M.json",
+    "results/exp06_ts_full_d128L2.json",
+    "results/worker_w7_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "SUPERSEDED (M20.1-2): on the raw files the two-level model scored 0.735 bits/byte against 0.783 for the published TinyStories-1M at 7.6-8.5x its bytes/s; 31.8% of the evaluation stories were verbatim in the train file and the speed factor is the published model's vocabulary. The extra d=256, 40 M-token run left only a step-0 curve in results/exp06_ts_esc64_prior_d256_40M.json.",
+   "source": "results/worker_w7_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 4.0,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w7",
+    "on_origin": true,
+    "head": "358f981",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 03:10",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w8",
+   "round": 1,
+   "title": "Faster exact engine",
+   "nodes": [
+    "ALG-INT8SCREEN",
+    "A5"
+   ],
+   "branch": "main-io9rgj-w8",
+   "scripts": [
+    "implementations/tiny_infer_fast.py",
+    "experiments/07_engine_benchmark.py",
+    "experiments/07b_kernel_variants.py",
+    "tests/test_tiny_infer_fast.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp07_engine_benchmark.json",
+    "results/exp07b_kernel_variants.json",
+    "results/worker_w8_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "Same tokens as the reference engine on 537,600 benchmark tokens, 50 tests; about 2x over the project's first engine; int8-screened exact vocabulary product 273 -> 125 us at d=128 (M18 h). RESUME.md: the session is blocked on a send_message approval; nothing is lost.",
+   "source": "results/worker_w8_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 2.1,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w8",
+    "on_origin": true,
+    "head": "61f8d9a",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 00:04",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "w9",
+   "round": 1,
+   "title": "Count-model tail",
+   "nodes": [
+    "ALG-COUNTTAIL"
+   ],
+   "branch": "main-io9rgj-w9",
+   "scripts": [
+    "experiments/04j_count_tail.py",
+    "experiments/05d_cpu_inference_count_tail.py",
+    "experiments/05d_ref_neural_tail.py",
+    "experiments/05d_same_session.py",
+    "implementations/escape_tail_lm.py",
+    "implementations/tiny_infer_tail.py",
+    "tests/test_tail.py"
+   ],
+   "status": "done",
+   "result_files": [
+    "results/exp04j_neural64_ref.json",
+    "results/exp04j_tail_bi256.json",
+    "results/exp04j_tail_bi64.json",
+    "results/exp04j_tail_bi64_fixedmass.json",
+    "results/exp04j_tail_uni64.json",
+    "results/exp05d_cpu_inference_neural64_ref.json",
+    "results/exp05d_cpu_inference_tail_bi256.json",
+    "results/exp05d_cpu_inference_tail_bi64.json",
+    "results/exp05d_cpu_inference_tail_bi64_fixedmass.json",
+    "results/exp05d_cpu_inference_tail_uni64.json",
+    "results/exp05d_same_session.json",
+    "results/worker_w9_notes.md"
+   ],
+   "machine": "cloud CPU container (4 vCPU, 15 GB, no GPU); not target hardware",
+   "outcome": "Kneser-Ney bigram tail: +0.216 bit at m=64 (5.692 vs 5.477), exact greedy at head-only speed (12,081 vs 5,910 tok/s, same session); unigram tail +0.62 bit; the learned escape is worth 0.30 bit at equal tail (M18 f, M20.6).",
+   "source": "results/worker_w9_notes.md; MATHEMATICAL_RESULTS.md M18 / M19 / M20",
+   "cost": {
+    "container_hours": 3.6,
+    "basis": "session window from the first setup to the last commit of the branch; one container; not CPU-hours"
+   },
+   "origin": {
+    "branch": "main-io9rgj-w9",
+    "on_origin": true,
+    "head": "60f33d9",
+    "commits_beyond_d223344": 0,
+    "last_commit_utc": "2026-12-22 01:38",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "p0",
+   "round": 2,
+   "title": "CLEAN re-baseline of the TinyStories table on de-duplicated data + size of the contamination effect",
+   "nodes": [
+    "Q2",
+    "E3",
+    "R-M18I",
+    "IMPL-p0"
+   ],
+   "branch": "main-io9rgj-p0",
+   "brief": "experiments/tasks/p0.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "12:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 9.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p0",
+    "on_origin": true,
+    "head": "4649434",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 03:02",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p1",
+   "round": 2,
+   "title": "How far does much longer training (80 M, 240 M tokens) take the 0.40 M-parameter two-level model on TinyStories?",
+   "nodes": [
+    "E3",
+    "AN6",
+    "IMPL-p1"
+   ],
+   "branch": "main-io9rgj-p1",
+   "brief": "given in the session prompt; summarised in research/RESUME.md (Swarm status)",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p1",
+    "on_origin": true,
+    "head": "ffb0897",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 02:25",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p2",
+   "round": 2,
+   "title": "Best head on TinyStories at fixed core and 40 M tokens: smoothed prior, context cache, context 256, m=128, combination, second seed",
+   "nodes": [
+    "E3",
+    "ALG-CACHEHEAD",
+    "IMPL-p2"
+   ],
+   "branch": "main-io9rgj-p2",
+   "brief": "given in the session prompt; summarised in research/RESUME.md (Swarm status)",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p2",
+    "on_origin": true,
+    "head": "187e1f3",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:11",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "p3",
+   "round": 2,
+   "title": "Memory-lean index build; index-size sweep 10 M-400 M tokens and order-5 index on TinyStories",
+   "nodes": [
+    "G1",
+    "G3",
+    "NR-M18D",
+    "IMPL-p3"
+   ],
+   "branch": "main-io9rgj-p3",
+   "brief": "given in the session prompt; summarised in research/RESUME.md (Swarm status)",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p3",
+    "on_origin": true,
+    "head": "b958577",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:00",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p4",
+   "round": 2,
+   "title": "Equal-vocabulary dense baselines (8,192 tokens, full softmax): d=128 L=2, d=64 L=8, d=128 L=8, long-trained, with timings",
+   "nodes": [
+    "Q2",
+    "AN6",
+    "R-M18I",
+    "IMPL-p4"
+   ],
+   "branch": "main-io9rgj-p4",
+   "brief": "given in the session prompt; summarised in research/RESUME.md (Swarm status)",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p4",
+    "on_origin": true,
+    "head": "8dff73d",
+    "commits_beyond_d223344": 4,
+    "last_commit_utc": "2026-12-22 03:18",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p5",
+   "round": 2,
+   "title": "Global trunk running once every K tokens + tiny local decoder",
+   "nodes": [
+    "C5",
+    "D2",
+    "CI-TRUNK-SHORTLIST",
+    "IMPL-p5"
+   ],
+   "branch": "main-io9rgj-p5",
+   "brief": "experiments/tasks/p5.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p5",
+    "on_origin": true,
+    "head": "413458d",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 02:39",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p6",
+   "round": 2,
+   "title": "Distillation from TinyStories-28M into the two-level model, in GPT-2-compact tokens",
+   "nodes": [
+    "F1",
+    "IMPL-p6"
+   ],
+   "branch": "main-io9rgj-p6",
+   "brief": "experiments/tasks/p6.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p6",
+    "on_origin": true,
+    "head": "336b806",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 03:04",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p7",
+   "round": 2,
+   "title": "Tiny model as a free draft model for lossless speed-up of TinyStories-28M/8M/3M",
+   "nodes": [
+    "A1",
+    "CI-TINY-DRAFTER",
+    "IMPL-p7"
+   ],
+   "branch": "main-io9rgj-p7",
+   "brief": "experiments/tasks/p7.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p7",
+    "on_origin": true,
+    "head": "71a40b0",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:14",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p8",
+   "round": 2,
+   "title": "Speed/quality frontier of core sizes with the fast engine; count tail on TinyStories; same-session ratios to the published 1M/3M models",
+   "nodes": [
+    "E3",
+    "ALG-COUNTTAIL",
+    "ALG-INT8SCREEN",
+    "IMPL-p8"
+   ],
+   "branch": "main-io9rgj-p8",
+   "brief": "given in the session prompt; summarised in research/RESUME.md (Swarm status)",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p8",
+    "on_origin": true,
+    "head": "be1a990",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 02:46",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "p9",
+   "round": 2,
+   "title": "Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M",
+   "nodes": [
+    "A1",
+    "IMPL-p9"
+   ],
+   "branch": "main-io9rgj-p9",
+   "brief": "experiments/tasks/p9.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "14:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 11.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p9",
+    "on_origin": true,
+    "head": "2db12ac",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 02:49",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "p10",
+   "round": 2,
+   "title": "Draft head reading the target's hidden state (EAGLE-style) + index drafts for SmolLM2-135M",
+   "nodes": [
+    "A1",
+    "IMPL-p10"
+   ],
+   "branch": "main-io9rgj-p10",
+   "brief": "experiments/tasks/p10.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-p10",
+    "on_origin": true,
+    "head": "f37ba88",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:16",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "q1",
+   "round": 2,
+   "title": "Two-exit model: run the core only where the counts are unsure",
+   "nodes": [
+    "E1",
+    "H4",
+    "IMPL-q1"
+   ],
+   "branch": "main-io9rgj-q1",
+   "brief": "experiments/tasks/q1.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "20:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 17.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-q1",
+    "on_origin": true,
+    "head": "84cddd4",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 02:53",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "q2",
+   "round": 2,
+   "title": "Very large vocabulary (32k-512k, multi-word tokens) with short-list head and count tail",
+   "nodes": [
+    "N5",
+    "CI-BIGVOCAB-COUNTTAIL",
+    "IMPL-q2"
+   ],
+   "branch": "main-io9rgj-q2",
+   "brief": "experiments/tasks/q2.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "20:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 17.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-q2",
+    "on_origin": true,
+    "head": "447ad50",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:11",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "q5",
+   "round": 2,
+   "title": "Speculative pipelined decoding of one stream on 2-4 cores, exact output",
+   "nodes": [
+    "X-PIPE",
+    "IMPL-q5"
+   ],
+   "branch": "main-io9rgj-q5",
+   "brief": "experiments/tasks/q5.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "20:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 17.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-q5",
+    "on_origin": true,
+    "head": "7dbac06",
+    "commits_beyond_d223344": 4,
+    "last_commit_utc": "2026-12-22 03:19",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "q6",
+   "round": 2,
+   "title": "Learning by writing to the index instead of gradient steps: domain shift and new names",
+   "nodes": [
+    "G4",
+    "IMPL-q6"
+   ],
+   "branch": "main-io9rgj-q6",
+   "brief": "experiments/tasks/q6.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-q6",
+    "on_origin": true,
+    "head": "6264f8a",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:12",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "q9",
+   "round": 2,
+   "title": "Sample-quality audit: blind grading and strong-model likelihood of generated stories",
+   "nodes": [
+    "Q2",
+    "R-M18I",
+    "IMPL-q9"
+   ],
+   "branch": "main-io9rgj-q9",
+   "brief": "experiments/tasks/q9.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "18:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 15.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-q9",
+    "on_origin": true,
+    "head": "652a5ae",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:10",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "n1",
+   "round": 3,
+   "title": "Lagged heavy lane (IDEAS_ROUND3 N1)",
+   "nodes": [
+    "N1",
+    "C5",
+    "D2",
+    "IMPL-n1"
+   ],
+   "branch": "main-io9rgj-n1",
+   "brief": "experiments/tasks/n1.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "08:00 Dec 23",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 29.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n1",
+    "on_origin": true,
+    "head": "37cd777",
+    "commits_beyond_d223344": 2,
+    "last_commit_utc": "2026-12-22 03:19",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "n2",
+   "round": 3,
+   "title": "Sparse-stream core vs dense at equal multiply-adds (N2)",
+   "nodes": [
+    "N2",
+    "IMPL-n2"
+   ],
+   "branch": "main-io9rgj-n2",
+   "brief": "experiments/tasks/n2.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "08:00 Dec 23",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 29.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n2",
+    "on_origin": true,
+    "head": "7d38c8c",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 03:12",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "n3",
+   "round": 3,
+   "title": "Neural-key successor index vs a non-neural control (N3)",
+   "nodes": [
+    "N3",
+    "IMPL-n3"
+   ],
+   "branch": "main-io9rgj-n3",
+   "brief": "experiments/tasks/n3.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "08:00 Dec 23",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 29.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n3",
+    "on_origin": true,
+    "head": "ea74980",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:19",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "n4",
+   "round": 3,
+   "title": "Teacher-compiled soft index (N4)",
+   "nodes": [
+    "N4",
+    "IMPL-n4"
+   ],
+   "branch": "main-io9rgj-n4",
+   "brief": "experiments/tasks/n4.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "08:00 Dec 23",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 29.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n4",
+    "on_origin": true,
+    "head": "3946b64",
+    "commits_beyond_d223344": 1,
+    "last_commit_utc": "2026-12-22 03:10",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "n6",
+   "round": 3,
+   "title": "Topic-paged index: working-set curve, RAM at matched bits (N6)",
+   "nodes": [
+    "N6",
+    "G1",
+    "IMPL-n6"
+   ],
+   "branch": "main-io9rgj-n6",
+   "brief": "experiments/tasks/n6.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "20:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 17.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n6",
+    "on_origin": true,
+    "head": "dfe1a92",
+    "commits_beyond_d223344": 6,
+    "last_commit_utc": "2026-12-22 03:10",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "n7",
+   "round": 3,
+   "title": "Context-mixing head with no matrix product; the fast baseline at tiny-model quality (N7)",
+   "nodes": [
+    "N7",
+    "AN2",
+    "IMPL-n7"
+   ],
+   "branch": "main-io9rgj-n7",
+   "brief": "experiments/tasks/n7.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "20:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 17.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-n7",
+    "on_origin": false
+   }
+  },
+  {
+   "id": "r1",
+   "round": 2,
+   "title": "Prior-art sweep for all round-2 ideas, reading the papers",
+   "nodes": [
+    "Q3",
+    "IMPL-r1"
+   ],
+   "branch": "main-io9rgj-r1",
+   "brief": "experiments/tasks/r1.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "12:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 9.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-r1",
+    "on_origin": true,
+    "head": "f4f1ef5",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:11",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "r2",
+   "round": 2,
+   "title": "Laptop kit: one command for every pending target-hardware measurement",
+   "nodes": [
+    "V-LAPTOP",
+    "IMPL-r2"
+   ],
+   "branch": "main-io9rgj-r2",
+   "brief": "experiments/tasks/r2.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "12:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 9.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-r2",
+    "on_origin": true,
+    "head": "5628b46",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:16",
+    "notes_file_on_branch": false
+   }
+  },
+  {
+   "id": "a1",
+   "round": 2,
+   "title": "Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates",
+   "nodes": [
+    "AN1",
+    "AN4",
+    "R-M17",
+    "R-M17-SPEED",
+    "R-M15",
+    "VD-SPEC",
+    "IMPL-a1"
+   ],
+   "branch": "main-io9rgj-a1",
+   "brief": "experiments/tasks/a1.md",
+   "scripts": [],
+   "scripts_note": "new scripts live on the worker's branch until the parent merges it",
+   "status": "running",
+   "deadline_utc": "16:00 Dec 22",
+   "result_files": [],
+   "outcome": null,
+   "cost": {
+    "container_hours": 13.5,
+    "basis": "budget from the launch time stated in RESUME.md to the deadline; not measured use"
+   },
+   "origin": {
+    "branch": "main-io9rgj-a1",
+    "on_origin": true,
+    "head": "c441a9c",
+    "commits_beyond_d223344": 3,
+    "last_commit_utc": "2026-12-22 03:02",
+    "notes_file_on_branch": true
+   }
+  },
+  {
+   "id": "c1",
+   "round": 2,
+   "title": "Research controller, typed graph, experiment registry, lineage and the memory files required by RESEARCH_DIRECTIVE.md",
+   "nodes": [
+    "IMPL-c1"
+   ],
+   "branch": "main-io9rgj-c1",
+   "brief": "experiments/tasks/c1.md",
+   "scripts": [
+    "implementations/research_controller.py",
+    "experiments/c1_build_graph.py",
+    "experiments/c1_build_registry.py",
+    "experiments/c1_build_lineage.py",
+    "tests/test_research_controller.py"
+   ],
+   "status": "running",
+   "deadline_utc": "10:00 Dec 22",
+   "result_files": [
+    "results/c1_select_output.txt"
+   ],
+   "outcome": null,
+   "cost": {
+    "container_hours": 7.5,
+    "basis": "budget from the brief's commit to the deadline; not measured use"
+   }
+  }
+ ]
+}
