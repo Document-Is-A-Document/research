@@ -45,6 +45,51 @@
   "soff": null
  },
  {
+  "name": "A_ref_s1",
+  "m": 64,
+  "T": 128,
+  "bs": 64,
+  "prior": 1,
+  "c": 0,
+  "feats": 0,
+  "recent": 0,
+  "seed": 1,
+  "tokens": 40000000.0,
+  "threads": 1,
+  "bpb_excl_first": 0.7248930886823228,
+  "bpb_strict": 0.7422605869400117,
+  "bpb_all_contaminated": 0.700671097332322,
+  "top1_strict": 0.49590436333133175,
+  "bits_per_token_strict": 3.1132172263316624,
+  "resumed_at_steps": [],
+  "bpb_content": 0.7268191062491763,
+  "bpb_incl_eos": 0.7282627043511454,
+  "bits_per_token_all": 3.0392002010613623,
+  "top1": 0.505465976509986,
+  "top1_head_only": 0.5019843346240229,
+  "in_head": 0.9218691813322122,
+  "p_esc": 0.07331305962542711,
+  "tail_rate": 0.09230584419484654,
+  "in_cache_slot": null,
+  "train_tok_s": 4317.092927050046,
+  "train_seconds": 9310.237443447113,
+  "step0": {
+   "train_batch_bits_all_positions": 5.083549976348877,
+   "train_batch_bits_second_half_of_window": 5.04500150680542,
+   "eval_first40k_bits": 4.768000227704717
+  },
+  "a": 0.8028833270072937,
+  "off": [
+   -3.6223249435424805,
+   -0.8963907957077026,
+   -0.40065300464630127,
+   0.37181246280670166
+  ],
+  "off_not_index": null,
+  "wc": null,
+  "soff": null
+ },
+ {
   "name": "B_kn_s0",
   "m": 64,
   "T": 128,
@@ -145,6 +190,61 @@
   ]
  },
  {
+  "name": "D_T256_cache16_s0",
+  "m": 64,
+  "T": 256,
+  "bs": 32,
+  "prior": 1,
+  "c": 16,
+  "feats": 1,
+  "recent": 1,
+  "seed": 0,
+  "tokens": 40000000.0,
+  "threads": 1,
+  "bpb_excl_first": 0.7150713851682232,
+  "bpb_strict": 0.7321812563765705,
+  "bpb_all_contaminated": 0.6930546774211035,
+  "top1_strict": 0.5016020425469497,
+  "bits_per_token_strict": 3.070700315815744,
+  "resumed_at_steps": [],
+  "bpb_content": 0.7169771051507778,
+  "bpb_incl_eos": 0.7183417427263452,
+  "bits_per_token_all": 2.997797849431014,
+  "top1": 0.5110889287813046,
+  "top1_head_only": 0.5105616512240084,
+  "in_head": 0.929393156746151,
+  "p_esc": 0.06476144181862174,
+  "tail_rate": 0.08114201053116303,
+  "in_cache_slot": 0.35717860932588547,
+  "train_tok_s": 4158.964719588291,
+  "train_seconds": 9667.884013414383,
+  "step0": {
+   "train_batch_bits_all_positions": 7.453825950622559,
+   "train_batch_bits_second_half_of_window": 7.433707237243652,
+   "eval_first40k_bits": 7.164817043184763
+  },
+  "a": 0.7746388912200928,
+  "off": [
+   -1.8675786256790161,
+   0.8578832149505615,
+   1.2704898118972778,
+   1.9820679426193237
+  ],
+  "off_not_index": -3.2834925651550293,
+  "wc": {
+   "log1p_n_bigram_succ": 0.5657867789268494,
+   "log1p_n_token_succ": 0.3159107267856598,
+   "log1p_n_in_window": 0.2427251785993576,
+   "in_window": -0.05854759365320206,
+   "0.2*log1p_distance": 0.2507258653640747
+  },
+  "soff": [
+   0.05001143366098404,
+   0.15465278923511505,
+   -0.09986910969018936
+  ]
+ },
+ {
   "name": "E_m128_s0",
   "m": 128,
   "T": 128,
@@ -188,5 +288,60 @@
   "off_not_index": null,
   "wc": null,
   "soff": null
+ },
+ {
+  "name": "F128_kn_cache16_m128_s0",
+  "m": 128,
+  "T": 128,
+  "bs": 64,
+  "prior": 2,
+  "c": 16,
+  "feats": 1,
+  "recent": 1,
+  "seed": 0,
+  "tokens": 40000000.0,
+  "threads": 1,
+  "bpb_excl_first": 0.7098135069023275,
+  "bpb_strict": 0.7272065523428816,
+  "bpb_all_contaminated": 0.6885909181401073,
+  "top1_strict": 0.5028167529187427,
+  "bits_per_token_strict": 3.0501653881608823,
+  "resumed_at_steps": [],
+  "bpb_content": 0.7117281808723921,
+  "bpb_incl_eos": 0.7131435007350976,
+  "bits_per_token_all": 2.9761044440011126,
+  "top1": 0.5122360593448878,
+  "top1_head_only": 0.5120549334664273,
+  "in_head": 0.9581356237611869,
+  "p_esc": 0.038843637600450225,
+  "tail_rate": 0.04425491020481711,
+  "in_cache_slot": 0.30410234848939877,
+  "train_tok_s": 4217.740450850209,
+  "train_seconds": 9537.483927249908,
+  "step0": {
+   "train_batch_bits_all_positions": 7.509716510772705,
+   "train_batch_bits_second_half_of_window": 7.616447925567627,
+   "eval_first40k_bits": 7.108040793240396
+  },
+  "a": 0.7702912092208862,
+  "off": [
+   -0.9196863174438477,
+   0.6507067680358887,
+   1.3056265115737915,
+   2.2250735759735107
+  ],
+  "off_not_index": -3.644969940185547,
+  "wc": {
+   "log1p_n_bigram_succ": 0.5239812731742859,
+   "log1p_n_token_succ": 0.4965428411960602,
+   "log1p_n_in_window": 0.3165527582168579,
+   "in_window": -0.4004693329334259,
+   "0.2*log1p_distance": 0.8049647212028503
+  },
+  "soff": [
+   0.0004133828915655613,
+   0.10224074870347977,
+   0.009458840824663639
+  ]
  }
 ]
