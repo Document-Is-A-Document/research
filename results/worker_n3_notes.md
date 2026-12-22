@@ -83,4 +83,55 @@ literal index alone, m=64, index 0.8: 76.44% of validation targets
 - The gain on gradient-split text (+1.61) is not larger than on validation (+1.71): no sign that the codes are sharper on text the key model was trained on.
 - The code-keyed lists are small: 0.19 GB at the full index (857,014 distinct joint codes over 107.8 M positions), against 1.49 GB for the literal index and 2.31 GB for the class-context control's lists.
 
+## Results so far (IN PROGRESS: seed 1, the skip-gram control, the other index sizes, frozen-core variants and timing are still running)
+
+### Baselines reproduced in this container, on identical positions (test, 321,472 scored tokens; `results/n3_baselines_0.8.json`, `results/n3_base_s0.json`)
+
+| Model | bits/token, all | outside overlap spans (301,006 tokens) | inside (20,466) | first / second half of test |
+|---|---|---|---|---|
+| Full softmax, same core (gradient split only, 2e7 tokens) | 6.5158 | 6.5382 | 6.187 | 6.454 / 6.578 |
+| Count tier, Kneser-Ney order 4, same 80% index | 5.7231 | 5.8796 | 3.421 | 5.552 / 5.894 |
+| Count tier, order 5 | 5.6063 | 5.8130 | 2.566 | 5.410 / 5.803 |
+| Mixture full softmax + order-4 tier (weight 0.66, fitted on validation) | 5.4623 | 5.5870 | 3.629 | 5.305 / 5.620 |
+| Mixture full softmax + order-5 tier (weight 0.67) | 5.3606 | 5.5312 | 2.850 | 5.182 / 5.539 |
+| Two-level head, m = 64 (04g, reproduced here: seed 0) | 5.4766 | 5.6184 | 3.391 | 5.304 / 5.649 |
+
+The 04g baseline retrained here gives 5.4766 on test (M17: 5.477). The plain mixture of the full-softmax model with the order-5 count tier of the same index is 0.116 bit better than the two-level head (0.031 for the order-4 tier on clean tokens): the audit's point 4, reproduced with the weight fitted on validation.
+
+### Main comparison, 80% index, seed 0, 2e7 training tokens (two-level head trained from scratch with the source in place)
+
+| run | keyed source | slots c | seed | index | test bits/token | Δ vs baseline | outside overlap | Δ | inside overlap | coverage | top-1 | exact greedy needs tail | keyed lists |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base_s0 | (none) | 0 | 0 | 0.8 | 5.4766 | +0.0000 | 5.6184 | +0.0000 | 3.391 | 76.49% | 34.25% | 37.9% | 0.00 GB |
+| nk_s0 | codes kd/t64: J;c0;c1 | 16 | 0 | 0.8 | 5.4931 | +0.0165 | 5.6349 | +0.0165 | 3.408 | 77.82% | 34.30% | 36.5% | 0.19 GB |
+| ctl_class_s0 | c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0 [C256] | 16 | 0 | 0.8 | 5.4027 | -0.0740 | 5.5573 | -0.0611 | 3.128 | 76.61% | 35.19% | 38.4% | 2.31 GB |
+
+Paired differences on identical test tokens (block bootstrap over 2,048-token blocks, 95% interval; evaluation noise only, not seed noise):
+- neural keys − baseline: +0.0165 [+0.0119, +0.0208] on all tokens, +0.0165 [+0.0119, +0.0212] outside the overlap spans
+- class-context control − baseline: -0.0740 [-0.0803, -0.0659] on all tokens, -0.0611 [-0.0654, -0.0567] outside the overlap spans
+- neural keys − class-context control: +0.0904 [+0.0817, +0.0969] on all tokens, +0.0776 [+0.0725, +0.0827] outside the overlap spans
+
+**The neural-key arm is slightly worse than the baseline and 0.09 bit worse than the non-neural control, although it does what the hypothesis asked of it mechanically: coverage rises from 76.49% to 77.82%.** Where the difference comes from (`experiments/n3_decompose.py`, test):
+
+Neural keys vs baseline:
+
+| group of test positions | share | bits, baseline | bits, run | contribution to the difference |
+|---|---|---|---|---|
+| kept (in both lists) | 75.18% | 3.432 | 3.411 | -0.0160 |
+| gained (only in the run's list) | 2.64% | 9.712 | 8.279 | -0.0379 |
+| lost (only in the baseline's list) | 1.32% | 9.028 | 11.752 | +0.0358 |
+| in neither list | 20.87% | 12.081 | 12.247 | +0.0345 |
+
+Class-context control vs baseline:
+
+| group of test positions | share | bits, baseline | bits, run | contribution to the difference |
+|---|---|---|---|---|
+| kept (in both lists) | 75.31% | 3.446 | 3.354 | -0.0696 |
+| gained (only in the run's list) | 1.29% | 10.268 | 8.647 | -0.0210 |
+| lost (only in the baseline's list) | 1.18% | 8.785 | 11.019 | +0.0263 |
+| in neither list | 22.21% | 11.905 | 11.862 | -0.0097 |
+
+- The 2.64% of positions the code-keyed slots newly cover were the cheap part of the tail already (9.7 bits in the baseline against 12.1 for the rest of the tail) and still cost 8.3 bits as candidates; the positions that lose their literal candidate (1.32%) and the remaining tail (20.9%, 12.08 → 12.25 bits) pay it back. "Each point of coverage is worth 0.07 bit" does not hold for points gained this way: the tokens the key model's state proposes are the ones the core's own tail softmax already ranked high.
+- The control gains nothing from its candidates either (gained and lost cancel); its whole gain is better ranking of tokens that were in the list anyway (3.446 → 3.354 bits), i.e. its features.
+
 (Sections below are filled in as the runs finish.)
