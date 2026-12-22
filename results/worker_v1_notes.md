@@ -5,6 +5,35 @@ Branch `main-io9rgj-v1`. Container: cloud CPU child container, 4 vCPU (Intel Xeo
 hardware-independent. All times UTC, 2026-12-22. Sections are added as items finish; a section that is not there
 yet has not been run.
 
+## State at stop (10:31 UTC; the coordinator asked for the project to be wrapped up; message read at 10:31)
+
+**Finished and checked (pushed):**
+- Item 1, V-D256-MIX (seed 0, 2e7 gradient tokens): the two-level model at d = 256 is 0.179 [0.159, 0.198] bit/token behind
+  the plain mixture with the order-4 count tier and 0.270 [0.257, 0.284] behind the order-5 mixture on the same 321,472
+  test tokens (clean tokens: 0.208 and 0.256); at d = 128 it was 0.014 and 0.116 (clean 0.031 and 0.087). The gap widens
+  with width. Files: `results/v1_d256_mix.json`, `v1_clean_tokens_d256.json` (+ `_lp.npz`), `v1_d256_escape_split.json`,
+  `v1_two_level_plus_count.json`, `exp04g_v1_esc64_prior_d256.json`, `exp04e_v1_d256L2_dense_g80.json`.
+- Item 2, AN3: the pass-time step is real, a matrix-product kernel threshold at 4 positions (between k = 2 and k = 3),
+  present with 1 thread and with the cache held fixed; in the real loop k = 2 gives 1.16× (1 thread) and 1.20× (4 threads),
+  k = 4 is break-even, longer drafts lose. Files: `results/v1_an3_pass_time.json` (raw samples), `v1_an3_summary.json`.
+- Item 3, AN5: nothing is wrong; 0.127 of the 0.130-bit gap between running training loss and evaluation loss on clean
+  TinyStories is the scoring convention. Files: `results/v1_an5_gap_v1_esc64_prior.json`, `exp06_ts_v1_esc64_prior.json`.
+  Extra: the same one-protocol check on the WikiText d = 256 run of item 1 (`results/v1_wt_protocol_check_v1_esc64_prior_d256.json`).
+- Tests: 264 passed (247 before + 17 new in `tests/test_v1_scoring.py`), run at 10:20.
+
+**Partial (kept, labelled `"partial": true` inside the files):**
+- The extra of the brief, both d = 256 models with 6e7 gradient tokens: stopped at 10:31. Two-level run
+  (`results/exp04g_v1_esc64_prior_d256_60M.json`): last logged step 1,000 of 7,324 (running training loss 5.784);
+  full-softmax run (`results/exp04e_v1_d256L2_dense_g80_60M.json`): last logged step 500 of 7,324 (7.826).
+  Neither has a final evaluation, a checkpoint or a dump: **no 6e7 number exists**, only the two training curves.
+
+**Not started:**
+- The second seed of both d = 256 models (it was queued behind the 6e7 runs).
+- The one-protocol seen / unseen check on a 2.2-pass WikiText run (needs the 6e7 checkpoint).
+
+Nothing is running in this container. Everything below was written before the stop and is unchanged, except that the
+rows of the status table about the extras are superseded by this section.
+
 ## Status
 
 | Item | State |
