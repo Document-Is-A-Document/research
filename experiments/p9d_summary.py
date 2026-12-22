@@ -106,6 +106,9 @@ for m in MODELS:
         out.append("\nLimit of large N (full tree of width w, unlimited depth; a pass ends only when the true token is not among the first w candidates): "
                    + ", ".join(f"w={w}: {f(v['tokens_per_pass'], 2)}" for w, v in lim.items()) + ".\n")
         fine = sorted(int(k) for k in F if k.isdigit())
+        tpp = [F[str(N)]["bf2"]["tokens_per_pass"] for N in NS]
+        out.append("bf2 gain per doubling of N: " + ", ".join(f"{NS[i]}→{NS[i + 1]}: +{tpp[i + 1] - tpp[i]:.3f}" for i in range(len(NS) - 1)) +
+                   f"; least-squares slope over N = 4..256: {np.polyfit(np.log2(NS), tpp, 1)[0]:.3f} tokens/pass per doubling.\n")
         out.append("bf2 on the finer grid: " + ", ".join(f"N={N}: {f(F[str(N)]['bf2']['tokens_per_pass'])}" for N in fine) + ".\n")
         th = F["threshold"]
         out.append("Variable-size trees (bf2, every node with path probability ≥ θ): " +
@@ -158,6 +161,30 @@ for m in MODELS:
         for a in ALPHAS:
             out.append(row([a] + [f(F[str(N)]["bf2"]["predicted_ratio_alpha"][a], 2) for N in fine]))
         out.append("")
+
+# ---------------- store-size scaling
+out.append("\n## Store-size scaling (p9e): tokens per pass versus store tokens, all 300 prompts, cross-fitted\n")
+for m in MODELS:
+    E = load(f"p9e_store_scaling_{m}.json")
+    if E is None:
+        continue
+    keys = ["legacy_chain_16", "chain_requery_16", "bf2_N4", "bf2_N16", "bf2_N64", "bf2_N256"]
+    out.append(f"**{m}** (means over 3 random subsets; the full store is one point)\n")
+    out.append(row(["store prompts", "store tokens", "rank 1", "≤ 16"] + keys))
+    out.append(row(["---"] * (4 + len(keys))))
+    for nd in sorted({p["docs"] for p in E["points"]}):
+        pts = [p for p in E["points"] if p["docs"] == nd]
+        out.append(row([nd, f"{int(np.mean([p['store_tokens'] for p in pts])):,}", f(100 * np.mean([p["p_rank1"] for p in pts]), 1) + "%",
+                        f(100 * np.mean([p["p_rank_le16"] for p in pts]), 1) + "%"] + [f(np.mean([p["tokens_per_pass"][k] for p in pts])) for k in keys]))
+    x = np.log10([p["store_tokens"] for p in E["points"]])
+    cells_lin, cells_pow = [], []
+    for k in keys:
+        y = np.array([p["tokens_per_pass"][k] for p in E["points"]])
+        cells_lin.append(f(np.polyfit(x, y, 1)[0], 3))
+        cells_pow.append(f(np.polyfit(x, np.log10(y - 1), 1)[0], 3))
+    out.append(row(["slope, tokens/pass per decade of store", "", "", ""] + cells_lin))
+    out.append(row(["power-law exponent of (tokens/pass − 1)", "", "", ""] + cells_pow))
+    out.append("")
 
 # ---------------- step 3
 out.append("\n## Step 3. The real loop (timings: cloud CPU child container, not target hardware)\n")
