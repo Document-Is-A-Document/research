@@ -88,6 +88,36 @@
    "tokens_in_unigram_list": 32589,
    "seconds": 176.65297198295593,
    "peak_rss_gb_so_far": 11.035028
+  },
+  "5": {
+   "order": 5,
+   "builder": "bigvocab.build_index_lean",
+   "index_bytes": 3873539024,
+   "bytes_per_index_token": 39.86716483018478,
+   "bytes_per_index_text_byte": 4.69618382017969,
+   "successor_entries_by_context_length": [
+    15005062,
+    59367572,
+    80741201,
+    86966057
+   ],
+   "tokens_in_unigram_list": 32589,
+   "seconds": 246.16691160202026,
+   "peak_rss_gb": 9.0523
+  },
+  "3": {
+   "order": 3,
+   "builder": "bigvocab.build_index_lean",
+   "index_bytes": 1190222896,
+   "bytes_per_index_token": 12.249989501975358,
+   "bytes_per_index_text_byte": 1.4429970814727007,
+   "successor_entries_by_context_length": [
+    15005062,
+    59367573
+   ],
+   "tokens_in_unigram_list": 32589,
+   "seconds": 82.51261401176453,
+   "peak_rss_gb": 5.766256
   }
  },
  "tail_table": {

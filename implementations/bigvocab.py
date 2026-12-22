@@ -54,6 +54,47 @@ def build_index_n(train, V, order=4):
     return index_from_kn(KneserNey(train, order, V, keep_successors=True), V)
 
 
+def build_index_lean(train, V, order=4):
+    """The same flat index as build_index_n (array-for-array equal, tested), built without the Kneser-Ney tables:
+    ngram.KneserNey.__init__ restricted to what the successor lists need (same calls in the same order, so ties are
+    broken identically), freeing every array as soon as it is used. About half the peak memory, which is what lets an
+    order-5 index over ~1e8 phrase tokens be built in a 15 GB container."""
+    from ngram import keys_all, keys_at
+    tok = np.ascontiguousarray(train)
+    K = keys_all(tok, order)
+    uniq, first, cnt = np.unique(K, return_index=True, return_counts=True)
+    del K, uniq
+    rep = first.astype(np.int64) + (order - 1)
+    del first
+    cks, nts, lss, cnt_by_tok, order_u = {}, {}, {}, None, None
+    for n in range(order, 0, -1):
+        cnt = cnt.astype(np.int64)
+        if n > 1:
+            ck = keys_at(tok, rep - 1, n - 1)
+            o = np.lexsort((-cnt, ck))                        # by context, most frequent successor first
+            ck = ck[o]
+            nt = tok[rep[o]].astype(np.int32)
+            cn = cnt[o].astype(np.uint32)
+            del o
+            new = np.r_[True, ck[1:] != ck[:-1]]
+            tot = np.add.reduceat(cn.astype(np.float64), np.flatnonzero(new))
+            cks[n], nts[n], lss[n] = ck, nt, np.log(cn / tot[np.cumsum(new) - 1]).astype(np.float32)
+            if n == 2:
+                cnt_by_tok = np.bincount(nt, weights=cn.astype(np.float64), minlength=V)
+            del ck, nt, cn, new, tot
+            sk = keys_at(tok, rep, n - 1)                     # suffix (n-1)-gram of each unique n-gram
+            uniq, first, cnt = np.unique(sk, return_index=True, return_counts=True)
+            rep = rep[first]
+            del sk, first, uniq
+        else:
+            o = np.argsort(-cnt, kind="stable")
+            order_u = tok[rep[o]].astype(np.int32)
+    bounds = np.cumsum([0] + [len(cks[n]) for n in range(2, order + 1)]).astype(np.int64)
+    uls = np.log(np.maximum(cnt_by_tok[order_u], 0.5) / cnt_by_tok.sum()).astype(np.float32)
+    cat = lambda d: np.concatenate([d.pop(n) for n in range(2, order + 1)])
+    return [cat(cks), cat(nts), cat(lss), bounds, order_u, uls]
+
+
 def as_ref_layout(IDX):
     """the 11 arrays of escape_lm.build_index (views) from a flat order-4 index."""
     ck, nt, ls, b, uni, uls = IDX

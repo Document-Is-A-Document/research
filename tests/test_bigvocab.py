@@ -34,6 +34,18 @@ def test_flat_index_equals_reference_index_order4():
             assert a.dtype == b.dtype and a.shape == b.shape and (a == b).all()
 
 
+@pytest.mark.parametrize("order", [2, 3, 4, 5])
+def test_lean_index_builder_equals_the_builder_through_kneser_ney(order):
+    rng = np.random.default_rng(20 + order)
+    V = 90
+    train = np.minimum(_zipf(rng, V, 12000), 80).astype(np.uint16)       # many ties in the counts
+    for dt in (np.uint16, np.uint32):
+        a, b = bv.build_index_n(train.astype(dt), V, order), bv.build_index_lean(train.astype(dt), V, order)
+        assert len(a) == len(b) == 6
+        for x, y in zip(a, b):
+            assert x.dtype == y.dtype and x.shape == y.shape and np.array_equal(x, y)
+
+
 @pytest.mark.parametrize("order,m", [(4, 6), (4, 40), (5, 6), (3, 9)])
 def test_batch_shortlists_equal_reference_and_are_order_generic(order, m):
     rng = np.random.default_rng(1)
