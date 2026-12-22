@@ -1,8 +1,0 @@
-# follow-ups at K=8 (appended to the main job list when the main sweep is under way)
-# which heavy state: residual stream after block 6 of 8 instead of the final layer; both together; a richer adapter
-P8tap6_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap6
-S8tap6_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap6
-P8cat_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=final+tap6
-P8mlp_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 adapter=mlp
-P8tap4_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap4
-S8_s1 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=1

@@ -1,17 +1,28 @@
-# main sweep: 40M gradient tokens, the 20M-token gradient slice, TinyStories-28M states
+# main sweep: 40M gradient tokens, the 20M-token gradient slice, TinyStories-28M final-layer state at the input
 P8_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 S8_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 S1_s0 fam=S K=1 teacher=28M tokens=4e7 n_grad=2e7 seed=0
+fast_s1 fam=none tokens=4e7 n_grad=2e7 seed=1
 P1_s0 fam=P K=1 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 S2_s0 fam=S K=2 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 P2_s0 fam=P K=2 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 S4_s0 fam=S K=4 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 P4_s0 fam=P K=4 teacher=28M tokens=4e7 n_grad=2e7 seed=0
+# robustness of the K=8 result (run before K=16, 32 because they decide how the falsifier is read):
+# lagged attention memory (every heavy state up to the lag source), output-side projection, a mid-layer state
+P8mem_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 mem=1 inject=both
+S8mem_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 mem=1 inject=both
+P8tap6_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap6
+P8both_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 inject=both
 S16_s0 fam=S K=16 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 P16_s0 fam=P K=16 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 S32_s0 fam=S K=32 teacher=28M tokens=4e7 n_grad=2e7 seed=0
 P32_s0 fam=P K=32 teacher=28M tokens=4e7 n_grad=2e7 seed=0
-fast_s1 fam=none tokens=4e7 n_grad=2e7 seed=1
 P8_s1 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=1
-# control: the staleness embedding alone (no heavy information)
+# control: the lag schedule and the staleness embedding alone (no heavy information)
 P8ctl_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=zero
+S8_s1 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=1
+S8tap6_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap6
+P8mlp_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 adapter=mlp
+P8cat_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=final+tap6
+P8tap4_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap4
