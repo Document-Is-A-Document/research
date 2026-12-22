@@ -106,6 +106,17 @@ for key, r in RUNS.items():
         "margin": {s: {o: boot(adv(r, o), m) for o in OTHERS} for s, m in SUB.items()},
         "top1_exact_greedy": r["two"]["test"]["top1_acc_exact_greedy"],
         "multiply_adds_per_token": cost(r)}
+# where the margin comes from: positions whose true token is in the 64-candidate list, and the others
+for key, r in RUNS.items():
+    il = r["in_list"]
+    R["runs"][key]["by_list_membership"] = {
+        "share_true_token_in_list": float(il.mean()),
+        "bits_per_token_in_list_positions": {k: float(-r["lp"][k][il].mean() / LN2) for k in MODELS},
+        "bits_per_token_out_of_list_positions": {k: float(-r["lp"][k][~il].mean() / LN2) for k in MODELS},
+        "margin_contribution_bits_in_list": {o: float(adv(r, o)[il].sum() / N) for o in OTHERS},
+        "margin_contribution_bits_out_of_list": {o: float(adv(r, o)[~il].sum() / N) for o in OTHERS},
+        "clean_tokens": {"margin_contribution_bits_in_list": {o: float(adv(r, o)[il & SUB["clean"]].sum() / SUB["clean"].sum()) for o in OTHERS},
+                         "margin_contribution_bits_out_of_list": {o: float(adv(r, o)[~il & SUB["clean"]].sum() / SUB["clean"].sum()) for o in OTHERS}}}
 # change of every margin from the narrow to the wide core, paired over the same test blocks
 R["margin_change_wide_minus_narrow"] = {s: {o: boot(adv(RUNS["wide"], o) - adv(RUNS["narrow"], o), m) for o in OTHERS} for s, m in SUB.items()}
 # what the wider core buys each model
@@ -152,6 +163,14 @@ for lab, k in (("core", "core"), ("head, (m+1)·d", "head_m_plus_1_times_d"), ("
     print(f"| {lab} | " + " | ".join(f"{r['multiply_adds_per_token'][k]:,.0f}" for r in R["runs"].values()) + " |")
 print("| mixture ÷ two-level exact greedy | " + " | ".join(f"{r['multiply_adds_per_token']['full_softmax_or_mixture_every_token'] / r['multiply_adds_per_token']['two_level_exact_greedy']:.2f}" for r in R["runs"].values()) + " |")
 print("| tail needed, exact greedy (teacher-forced test positions) | " + " | ".join(f"{100 * r['multiply_adds_per_token']['tail_needed_exact_greedy']:.1f}%" for r in R["runs"].values()) + " |")
+print()
+print("| Core | Positions | Share | " + " | ".join(names[k] for k in MODELS) + " | margin vs mixture 4: contribution | vs mixture 5: contribution |")
+print("|---|---|---|" + "---|" * (len(MODELS) + 2))
+for key, r in R["runs"].items():
+    b = r["by_list_membership"]
+    for lab, kk, sh in (("true token in the list", "in_list", b["share_true_token_in_list"]), ("true token not in the list", "out_of_list", 1 - b["share_true_token_in_list"])):
+        print(f"| d = {r['d']} ({key}) | {lab} | {100 * sh:.1f}% | " + " | ".join(f3(b[f"bits_per_token_{kk}_positions"][k]) for k in MODELS)
+              + f" | {b[f'margin_contribution_bits_{kk}']['mix_kn4']:+.3f} | {b[f'margin_contribution_bits_{kk}']['mix_kn5']:+.3f} |")
 if EXTRA:
     print("\ntwo-run mean at the wide width:", {s: {o: ci(v) for o, v in d_.items()} for s, d_ in R["two_run_mean_wide"]["margin"].items() if s != "inside_spans"})
     print("change vs narrow:", {s: {o: ci(v) for o, v in d_.items()} for s, d_ in R["two_run_mean_wide"]["margin_change_vs_narrow"].items() if s != "inside_spans"})

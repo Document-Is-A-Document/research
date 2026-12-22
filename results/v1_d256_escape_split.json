@@ -1,0 +1,26 @@
+{
+ "two_level_run": "v1_esc64_prior_d256",
+ "full_softmax_run": "v1_d256L2_dense_g80",
+ "test_tokens": 321472,
+ "share_out_of_list": 0.2350904588891101,
+ "out_of_list": {
+  "two_level_bits": 11.68218871915572,
+  "minus_log2_p_escape": 1.6408271437854618,
+  "tail_softmax_bits": 10.041361575370258,
+  "full_softmax_bits": 10.655199784486465,
+  "mean_p_escape": 0.39116103376993655
+ },
+ "in_list": {
+  "two_level_bits": 3.49727579832446,
+  "minus_log2_one_minus_p_escape": 0.3248329950830878,
+  "within_list_softmax_bits": 3.1724428032413723,
+  "full_softmax_bits": 4.517034025428663,
+  "mean_p_escape": 0.17823674720528707
+ },
+ "list_membership_cross_entropy_bits_per_token": 0.6342106633969127,
+ "list_membership_entropy_at_base_rate_bits": 0.7867801104450816,
+ "two_level_bits_per_token": 5.421470732850087,
+ "of_which_membership_decision": 0.6342106633969127,
+ "of_which_within_list_softmax": 2.4266317688279035,
+ "of_which_tail_softmax": 2.3606283006252715
+}
