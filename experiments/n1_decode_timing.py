@@ -67,7 +67,7 @@ for nm in names:
                        adapter=a["adapter"], param=a.get("param", "scaled")).eval()
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"n1_{nm}.pt"), map_location="cpu")["model"])
     fl = FastLane(model, IDX, screen=bool(int(A["screen"])))
-    M[nm] = dict(fl=fl, fam=a["fam"], K=int(a["K"]), d=int(a["d"]), L=int(a["L"]), bits_per_byte=R["eval"]["all_eval_stories"]["bits_per_byte_excl_first_token"])
+    M[nm] = dict(fl=fl, fam=a["fam"], K=int(a["K"]), d=int(a["d"]), L=int(a["L"]), bits_per_byte=R.get("eval", {}).get("all_eval_stories", {}).get("bits_per_byte_excl_first_token"))
     fl.generate_two_lane(prompts[0], 4, M[nm]["K"], M[nm]["fam"], trunk, cmap); fl.replay(prompts[0], 4)          # compile
 print("models", names, "prompts", len(prompts), flush=True)
 

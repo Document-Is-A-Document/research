@@ -6,7 +6,8 @@ GPT-2-compact tokens.
          bs=64 T=128 n_index=2e8 n_grad=2e7 n_slice=2e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
      param     scaled (default) | plain: parametrisation of the projection, see lagged_lm.LaggedHead
      state     which heavy state: final (ln_f output, the default), tap6 / tap4 (residual stream after that block; only
-               for K = 8, 16, 32) or a concatenation such as final+tap6
+               for K = 8, 16, 32), a concatenation such as final+tap6, or zero (CONTROL: the lag schedule and the
+               staleness embedding, but the heavy state replaced by zeros: no heavy information at all)
      fam=none  the fast lane alone (exactly escape_lm.Head; K is ignored)
      fam=S     synchronous: while block j (K tokens, counted from the story start) is emitted the fast lane sees
                the heavy state at the last token of block j-1 (staleness 1..K)
@@ -55,6 +56,9 @@ ev = nc.load_eval().astype(np.int64)
 IDX = nc.cached_index(int(A["n_index"]), V)
 index_bytes = int(sum(a.nbytes for a in IDX))
 LAG = FAM in ("S", "P")
+CTL = A["state"] == "zero"                                     # control: the heavy state is replaced by zeros (staleness embedding kept)
+if CTL:
+    A["state"] = "final"                                       # (files are only used for their shape)
 feed = {}
 g_mean = g_std = None
 dg = 0
@@ -102,6 +106,8 @@ def batch(stream_t, starts, nm, mode="normal"):
     inj = None
     if LAG:
         g, st = feed[nm].windows(starts, T)
+        if CTL:                                                # control run: schedule and staleness embedding, but no heavy information
+            g = torch.zeros_like(g)
         if mode == "removed":                                  # diagnostic: the fast lane is told there is no heavy state
             st = torch.zeros_like(st)
         elif mode == "other_story":                            # diagnostic: heavy states of windows ~1,000 tokens away
@@ -139,6 +145,7 @@ def evaluate(arr, nm, limit=0, full=False, mode="normal"):
 
 n_core = sum(p.numel() for n_, p in model.named_parameters() if ".blocks." in n_ or ".nf." in n_)
 n_total = sum(p.numel() for p in params)
+A["state"] = "zero" if CTL else A["state"]
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_trainable_params": int(n_total),
      "heavy_state_dim": dg, "adapter_params": int(sum(p.numel() for n_, p in model.named_parameters() if n_.startswith("proj.") or n_.startswith("stale."))),
      "shortlist_index_bytes": index_bytes, "index_tokens": int(A["n_index"]), "gradient_slice": [int(g0), int(g1)],
