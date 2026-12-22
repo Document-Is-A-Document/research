@@ -91,12 +91,12 @@ def _aggregate(tok, n_index, ctx_len, rows_fn, V, part=0, parts=1, chunk=2_000_0
     return acc[1:]
 
 
-def _finish(ck, nt, ws, V, top, min_w, norm="occurrences"):
-    """Distinct (context, successor, weight) rows -> the stored level: contexts ascending, successors by decreasing
-    weight, at most `top` per context, weights >= min_w; ls = log share.
+def _finish_multi(ck, nt, ws, V, top, min_ws, norm="occurrences"):
+    """Distinct (context, successor, weight) rows -> the stored level, once per threshold in min_ws (one sort):
+    contexts ascending, successors by decreasing weight, at most `top` per context, weights >= min_w; ls = log share.
     norm="occurrences": share = weight / occurrences of the context (the pseudo-successor V must be present);
     norm="list": share = weight / sum of the weights of the context's successors (before trimming).
-    Returns (ck, nt, ls, entries before pruning)."""
+    Returns ([(ck, nt, ls) per threshold], entries before pruning)."""
     o = np.lexsort((-ws, ck))                                  # by context; within it by decreasing weight
     ck, nt, ws = ck[o], nt[o], ws[o]
     del o
@@ -108,12 +108,21 @@ def _finish(ck, nt, ws, V, top, min_w, norm="occurrences"):
     ck, nt, ws, grp = ck[~is_s], nt[~is_s], ws[~is_s], grp[~is_s]
     if norm == "list":
         den = np.bincount(grp, weights=ws)
-    n_before = len(ck)
     newc = np.r_[True, grp[1:] != grp[:-1]] if len(grp) else np.zeros(0, dtype=bool)
     rank = np.arange(len(ck)) - np.flatnonzero(newc)[np.cumsum(newc) - 1] if len(ck) else np.zeros(0, dtype=np.int64)
-    keep = (ws >= min_w) & (rank < top)                        # lists are sorted by decreasing weight: a prefix is kept
-    ls = np.log(np.maximum(ws[keep], 1e-30) / den[grp[keep]]).astype(np.float32)
-    return ck[keep], nt[keep], ls, n_before
+    ls = np.log(np.maximum(ws, 1e-30) / den[grp]).astype(np.float32)
+    inside = rank < top
+    del rank, newc, grp
+    out = []
+    for mw in min_ws:
+        keep = inside & (ws >= mw)                             # lists are sorted by decreasing weight: a prefix is kept
+        out.append((ck[keep], nt[keep], ls[keep]))
+    return out, len(ck)
+
+
+def _finish(ck, nt, ws, V, top, min_w, norm="occurrences"):
+    out, n = _finish_multi(ck, nt, ws, V, top, [min_w], norm)
+    return (*out[0], n)
 
 
 def _concat_levels(outs):
@@ -166,17 +175,17 @@ def build_soft_cont_index(tok, n_index, V, rows_fn, unigram, top=64, min_w=(0.0,
         ck, nt, ws, rep = _aggregate(tok, n_index, 3, rows_fn, V, part, parts[1], chunk)
         d2 = _merge(d2, _derive(tok, ck, nt, ws, rep, 3, V))
         del rep
-        for i, mw in enumerate(MW):
-            r = _finish(ck, nt, ws, V, top, mw[2])
-            lv3[i].append(r[:3])
-        nb3 += r[3]
+        r, n3 = _finish_multi(ck, nt, ws, V, top, [mw[2] for mw in MW])
+        for i in range(len(MW)):
+            lv3[i].append(r[i])
+        nb3 += n3
+        del r
         del ck, nt, ws
     L4 = [_concat_levels(x) for x in lv3]
     del lv3
     if verbose:
         print(f"3-token contexts: {[len(x[0]) for x in L4]} entries kept of {nb3}, {time.time() - t0:.0f} s", flush=True)
-    L3 = [_finish(d2[1], d2[2], d2[3], V, top, mw[1], norm="list") for mw in MW]
-    nb2 = L3[0][3]
+    L3, nb2 = _finish_multi(d2[1], d2[2], d2[3], V, top, [mw[1] for mw in MW], norm="list")
     del d2
     if verbose:
         print(f"2-token contexts: {[len(x[0]) for x in L3]} entries kept of {nb2}, {time.time() - t0:.0f} s", flush=True)
@@ -185,8 +194,7 @@ def build_soft_cont_index(tok, n_index, V, rows_fn, unigram, top=64, min_w=(0.0,
         ck, nt, ws, rep = _aggregate(tok, n_index, 2, rows_fn, V, part, parts[0], chunk, lo_t=2)
         d1 = _merge(d1, _derive(tok, ck, nt, ws, rep, 2, V))
         del ck, nt, ws, rep
-    L2 = [_finish(d1[1], d1[2], d1[3], V, top, mw[0], norm="list") for mw in MW]
-    nb1 = L2[0][3]
+    L2, nb1 = _finish_multi(d1[1], d1[2], d1[3], V, top, [mw[0] for mw in MW], norm="list")
     if verbose:
         print(f"1-token contexts: {[len(x[0]) for x in L2]} entries kept of {nb1}, {time.time() - t0:.0f} s", flush=True)
     out = [[L2[i][0], L2[i][1], L2[i][2], L3[i][0], L3[i][1], L3[i][2], L4[i][0], L4[i][1], L4[i][2], unigram[0], unigram[1]] for i in range(len(MW))]

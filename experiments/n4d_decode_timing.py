@@ -1,7 +1,8 @@
 """EXP-N4d: same-session, interleaved single-thread decoding speed of the n4 students (task n4).
 
   python experiments/n4d_decode_timing.py "machine label" NAME [NAME ...]
-In : results/n4_run_<NAME>.json, data/ckpt/n4_<NAME>.pt, data/idx/n4_<index>.npz    Out: results/n4_decode_timing.json
+In : results/n4_run_<NAME>.json, data/ckpt/n4_<NAME>.pt, data/idx/n4_<index>.npz
+Out: results/n4_decode_timing.json (or the file name in the environment variable N4_TIMING_OUT)
 Protocol (as 06e): greedy, KV cache, one thread, 100 new tokens after a 16-token prompt (the separator plus the first
 15 tokens of an evaluation story), the first 50 evaluation stories with >= 40 tokens. The models are timed
 INTERLEAVED: one round = every model, every mode once; 3 rounds (best and median reported); the whole measurement
@@ -61,7 +62,7 @@ for run in ("A", "B"):
                 outs[(n, c)] = res
     for n in names:
         row = R["models"].setdefault(n, {"index": M[n]["meta"]["index"], "index_bytes": M[n]["meta"]["index_stats"]["bytes"],
-                                         "eval_bits_per_byte_excl_first_token": M[n]["meta"]["eval"]["all"]["bits_per_byte_excl_first_token"],
+                                         "eval_bits_per_byte_excl_first_token": M[n]["meta"].get("eval", {}).get("all", {}).get("bits_per_byte_excl_first_token"),
                                          "runs": {}})
         row["runs"][run] = {}
         for c in M[n]["fns"]:
@@ -81,5 +82,5 @@ for n in names:
         fast_equals_ref_head_only=same(g("fast_head_only"), g("ref_head_only")),
         head_only_sequences_identical_to_exact=float(np.mean([(x == y).all() for x, y in zip(g("ref_head_only"), g("ref_exact_greedy"))])),
         sample_continuation=decode(g("ref_exact_greedy")[0][:PROMPT]) + " || " + decode(g("ref_exact_greedy")[0][PROMPT:]))
-json.dump(R, open(os.path.join(ROOT, "results", "n4_decode_timing.json"), "w"), indent=1)
+json.dump(R, open(os.path.join(ROOT, "results", os.environ.get("N4_TIMING_OUT", "n4_decode_timing.json")), "w"), indent=1)
 print(json.dumps({n: {k: v for k, v in R["models"][n].items() if k != "runs"} for n in names}, indent=1))

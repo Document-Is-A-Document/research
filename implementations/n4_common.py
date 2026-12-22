@@ -196,5 +196,5 @@ def heldout_diagnostics(IDX, held, V, m=64):
         head = torch.log_softmax(torch.cat([z, par[5].expand(z.shape[0], 1)], 1), 1)
         out["count_head_top1"] = float((cand[n:][np.arange(n), head[:, :m].argmax(1).numpy()] == y[n:]).mean())
         out["count_head_mean_p_escape"] = float(head[:, m].exp().mean())
-    out["count_head_scalars_a_b0_b1_b2_b3_e"] = [float(1.0 + par[0])] + [float(v) for v in par[1:].detach()]
+    out["count_head_scalars_a_b0_b1_b2_b3_e"] = [float(1.0 + par[0].detach())] + [float(v) for v in par[1:].detach()]
     return out

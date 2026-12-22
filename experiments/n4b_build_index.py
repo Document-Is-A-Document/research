@@ -6,7 +6,7 @@
         teacher-compiled soft index, the exact generalisation of the standard index (soft_index.build_soft_cont_index:
         expected counts at the 3-token level, soft continuation counts below). lam > 0: mixed with the token that
         actually followed. min_w: pruning thresholds for contexts of 1,2,3 tokens; several variants in one
-        aggregation as min_w=a,b,c/d,e,f/... (names get the suffix _w<c> of the 3-token threshold, or tag_<i>).
+        aggregation as min_w=a,b,c/d,e,f/... (names get the suffix _w<a>-<b>-<c>).
   python experiments/n4b_build_index.py softraw N [...]         soft index with raw expected counts at every level
 Out: data/idx/n4_<name>.npz and results/n4_index_<name>.json: entries, contexts, bytes (as stored and trimmed to the
 64 successors per context that the lookup can read), build time, peak memory, and network-free diagnostics on 400,000
@@ -25,7 +25,7 @@ import n4_common as nc  # noqa: E402
 import soft_index as si  # noqa: E402
 
 KIND, N = sys.argv[1], int(float(sys.argv[2]))
-A = dict(teacher="8M", k=16, p_src=0.003, lam=0.0, min_w="0,0,0", top=64, parts="1,2", tag="", n_grad=2e7)
+A = dict(teacher="8M", k=16, p_src=0.003, lam=0.0, min_w="0,0,0", top=64, parts="1,2", tag="", n_grad=2e7, chunk=2e6)
 for kv in sys.argv[3:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -54,10 +54,10 @@ else:
             LI = [IDX]
         else:
             H = nc.hard_index(N, V)                           # the unigram fill of the standard index of the same corpus
-            LI, n_before = si.build_soft_cont_index(tok, N, V, rows, (H[9], H[10]), top=int(A["top"]), min_w=MW, parts=parts, verbose=True)
+            LI, n_before = si.build_soft_cont_index(tok, N, V, rows, (H[9], H[10]), top=int(A["top"]), min_w=MW, parts=parts, chunk=int(A["chunk"]), verbose=True)
             del H
         for mw, IDX in zip(MW, LI):
-            built.append((base + (f"_w{mw[2]:g}" if len(MW) > 1 or any(mw) else ""), IDX, {"entries_before_pruning": n_before, "args": dict(A, min_w=list(mw))}))
+            built.append((base + (f"_w{mw[0]:g}-{mw[1]:g}-{mw[2]:g}" if len(MW) > 1 or any(mw) else ""), IDX, {"entries_before_pruning": n_before, "args": dict(A, min_w=list(mw))}))
     del tok
 build_s = time.time() - t0
 for name, IDX, extra in built:
