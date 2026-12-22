@@ -1,0 +1,67 @@
+{
+ "name": "tail_bi64",
+ "machine": "cloud CPU child container, 1 thread, nothing else running; not target hardware",
+ "threads": 1,
+ "m": 64,
+ "tail": "bigram",
+ "fixed_mass": 0,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "test_bits_per_token": 5.6921440364627305,
+ "test_bits_per_byte": 1.4212898929989537,
+ "test_top1_acc": 0.34254616498947144,
+ "core_params": 395776,
+ "index_bytes": 1490844696,
+ "tail_table_bytes": 56698428,
+ "configs": {
+  "exact_greedy_count_tail": {
+   "seconds_all_runs": [
+    2.2873308700000052,
+    2.211623716000304,
+    1.8512057329999152
+   ],
+   "seconds_best_of_3": 1.8512057329999152,
+   "new_tokens_per_s": 12100.221817971771,
+   "tail_comparisons_per_new_token": 0.4928125,
+   "tail_tokens_emitted_per_new_token": 0.012678571428571428
+  },
+  "head_only_never_tail": {
+   "seconds_all_runs": [
+    1.9829249839999648,
+    1.7427244810000957,
+    2.034022073000415
+   ],
+   "seconds_best_of_3": 1.7427244810000957,
+   "new_tokens_per_s": 12853.437387386291,
+   "tail_comparisons_per_new_token": 0.0,
+   "tail_tokens_emitted_per_new_token": 0.0
+  },
+  "ref_engine_head_only": {
+   "seconds_all_runs": [
+    1.9640314019998186,
+    1.673020182000073,
+    1.7730476729998372
+   ],
+   "seconds_best_of_3": 1.673020182000073,
+   "new_tokens_per_s": 13388.959823079422
+  },
+  "ref_engine_always_full_vocab": {
+   "seconds_all_runs": [
+    6.528268429000036,
+    6.009168417999717,
+    6.2153742339996825
+   ],
+   "seconds_best_of_3": 6.009168417999717,
+   "new_tokens_per_s": 3727.6372439327183
+  }
+ },
+ "head_only_sequences_identical_to_exact": 0.55,
+ "head_only_test_top1_acc": 0.3430127799510956,
+ "exact_speed_over_head_only_speed_same_engine": 0.9413996780228076,
+ "exact_speed_over_ref_engine_head_only_speed": 0.9037462191135888,
+ "exact_speed_over_ref_engine_always_full_vocab": 3.246083517827995,
+ "engine_tokens_equal_pytorch_exact_greedy": 1.0,
+ "engine_tokens_checked": 22400,
+ "frac_generated_tokens_from_tail": 0.012678571428571428
+}

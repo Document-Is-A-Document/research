@@ -1,0 +1,53 @@
+{
+ "name": "tail_bi64_fixedmass",
+ "machine": "cloud CPU child container, 1 thread, nothing else running; not target hardware",
+ "threads": 1,
+ "m": 64,
+ "tail": "bigram",
+ "fixed_mass": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "test_bits_per_token": 5.988523769287376,
+ "test_bits_per_byte": 1.4952939090700528,
+ "test_top1_acc": 0.335316926240921,
+ "core_params": 395776,
+ "index_bytes": 1490844696,
+ "tail_table_bytes": 56698428,
+ "configs": {
+  "exact_greedy_count_tail": {
+   "seconds_all_runs": [
+    2.767736705999596,
+    2.5913669130004564,
+    2.0346041689999765
+   ],
+   "seconds_best_of_3": 2.0346041689999765,
+   "new_tokens_per_s": 11009.512484686282,
+   "tail_comparisons_per_new_token": 1.0,
+   "tail_tokens_emitted_per_new_token": 0.14325892857142858
+  },
+  "ref_engine_head_only": {
+   "seconds_all_runs": [
+    2.5453855300002033,
+    1.7595563340000808,
+    2.1486319330006154
+   ],
+   "seconds_best_of_3": 1.7595563340000808,
+   "new_tokens_per_s": 12730.481864753398
+  },
+  "ref_engine_always_full_vocab": {
+   "seconds_all_runs": [
+    7.267177112000354,
+    6.550814879000427,
+    7.65661619399998
+   ],
+   "seconds_best_of_3": 6.550814879000427,
+   "new_tokens_per_s": 3419.4219213561355
+  }
+ },
+ "exact_speed_over_ref_engine_head_only_speed": 0.8648150636911927,
+ "exact_speed_over_ref_engine_always_full_vocab": 3.2196999194296363,
+ "engine_tokens_equal_pytorch_exact_greedy": 1.0,
+ "engine_tokens_checked": 22400,
+ "frac_generated_tokens_from_tail": 0.14325892857142858
+}

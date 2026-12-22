@@ -1,0 +1,67 @@
+{
+ "name": "tail_uni64",
+ "machine": "cloud CPU child container, 1 thread, nothing else running; not target hardware",
+ "threads": 1,
+ "m": 64,
+ "tail": "unigram",
+ "fixed_mass": 0,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "test_bits_per_token": 6.093059119733551,
+ "test_bits_per_byte": 1.5213956795274606,
+ "test_top1_acc": 0.34258970618247986,
+ "core_params": 395776,
+ "index_bytes": 1490844696,
+ "tail_table_bytes": 2326536,
+ "configs": {
+  "exact_greedy_count_tail": {
+   "seconds_all_runs": [
+    1.6219223580001199,
+    1.5454583649998312,
+    1.5882754589999877
+   ],
+   "seconds_best_of_3": 1.5454583649998312,
+   "new_tokens_per_s": 14494.081825363472,
+   "tail_comparisons_per_new_token": 0.49142857142857144,
+   "tail_tokens_emitted_per_new_token": 0.032723214285714286
+  },
+  "head_only_never_tail": {
+   "seconds_all_runs": [
+    1.4953730209999776,
+    1.5364847719999943,
+    1.5429573359999722
+   ],
+   "seconds_best_of_3": 1.4953730209999776,
+   "new_tokens_per_s": 14979.540011375086,
+   "tail_comparisons_per_new_token": 0.0,
+   "tail_tokens_emitted_per_new_token": 0.0
+  },
+  "ref_engine_head_only": {
+   "seconds_all_runs": [
+    1.5326841039998271,
+    1.5578528529999858,
+    1.51723752099997
+   ],
+   "seconds_best_of_3": 1.51723752099997,
+   "new_tokens_per_s": 14763.673907323864
+  },
+  "ref_engine_always_full_vocab": {
+   "seconds_all_runs": [
+    5.771103906999997,
+    6.054678722000062,
+    5.681244164999953
+   ],
+   "seconds_best_of_3": 5.681244164999953,
+   "new_tokens_per_s": 3942.7983289290974
+  }
+ },
+ "head_only_sequences_identical_to_exact": 0.29,
+ "head_only_test_top1_acc": 0.3430127799510956,
+ "exact_speed_over_head_only_speed_same_engine": 0.9675919163310108,
+ "exact_speed_over_ref_engine_head_only_speed": 0.9817394990127318,
+ "exact_speed_over_ref_engine_always_full_vocab": 3.6760900802400935,
+ "engine_tokens_equal_pytorch_exact_greedy": 1.0,
+ "engine_tokens_checked": 22400,
+ "frac_generated_tokens_from_tail": 0.032723214285714286
+}
