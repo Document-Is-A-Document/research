@@ -61,12 +61,18 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | p9 (extra) | `-p9` | Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M (`experiments/tasks/p9.md`) | 14:00 |
 | p10 (extra) | `-p10` | Draft head reading the target's hidden state (EAGLE-style) + index drafts for SmolLM2-135M: tokens per pass (`experiments/tasks/p10.md`) | 18:00 |
 | q6 (extra) | `-q6` | Learning by writing to the index instead of gradient steps: domain shift and new names (`experiments/tasks/q6.md`) | 18:00 |
+| n1 (max) | `-n1` | Lagged heavy lane: how much of TinyStories-28M's advantage survives when its state reaches the tiny model K tokens late (IDEAS_ROUND3 N1) | 08:00 Dec 23 |
+| n2 (max) | `-n2` | Sparse-stream core (wide, exactly k-sparse residual stream) vs dense at equal multiply-adds (N2) | 08:00 Dec 23 |
+| n3 (max) | `-n3` | Neural-key successor index vs a non-neural control (N3) | 08:00 Dec 23 |
+| n4 (extra) | `-n4` | Teacher-compiled soft index (N4) | 08:00 Dec 23 |
+| n6 (extra) | `-n6` | Topic-paged index: working-set curve, RAM at matched bits (N6) | 20:00 |
+| n7 (extra) | `-n7` | Context-mixing head with no matrix product; the fast baseline at tiny-model quality (N7) | 20:00 |
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
 
 The parent session scheduled wake-up checks for itself at 05:00, 09:00, 13:00, 16:30 and 20:30 UTC on 2026-12-22 (it also wakes when a background poll or sub-agent returns). At each check: fetch, verify, merge, fold results into the research files, push.
 
-Two local sub-agents were also started at 02:15 UTC: an "invention hypotheses" report and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
+Two local sub-agents were started at 02:15 UTC: an "invention hypotheses" report (returned 02:35 UTC, saved as `research/IDEAS_ROUND3.md`; its top ideas became workers n1-n7) and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
 
 When a worker finishes: `git fetch origin <branch>`, read `results/worker_<id>_notes.md`, check the numbers against its JSON files, `git merge --no-edit origin/<branch>`, run the tests, then add the result to MATHEMATICAL_RESULTS.md / BENCHMARKS.csv / the graph. Do not repeat a claim from a worker's notes without that check.
 
