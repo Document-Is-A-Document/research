@@ -7,7 +7,8 @@ all in ONE timing session, interleaved (implementations/tiny_infer_gated.py and 
              train slice for that target fraction of full-exit tokens; NAME:always / NAME:never = one exit only
              NAME:theta:P  -> top-probability gate at threshold P (models whose curve was scored with the gate in the loop)
              NAME:GATE:@X or NAME:theta:@X -> the cheapest MEASURED point of that curve whose clean bits/byte is within X of
-                                              the plain model `ref` (default ref_L1); X = 0 for equal bits/byte
+                                              the plain model `ref` (default ref_L1; or a fourth field: NAME:GATE:@X:REF);
+                                              X = 0 for equal bits/byte
 Protocol of experiments/06e: greedy, KV cache, batch 1, ONE thread, 100 new tokens after a 16-token prompt (separator +
 first 15 tokens of an evaluation story), the first `nseq` evaluation stories with >= 40 tokens that are NOT in the train
 file (dup = 0 in results/tinystories_eval_v1_flags.json: data contamination notice). Each configuration is
@@ -80,6 +81,7 @@ MODELS = {}
 for spec in [s for s in A["gated"].split(",") if s]:
     parts = spec.split(":")
     name, gname = parts[0], parts[1]
+    refname = parts[3] if len(parts) > 3 else A["ref"]      # NAME:GATE:@X:REF = within X bits/byte of the plain model REF
     if name not in MODELS:
         model, meta = gt.load_model(name, IDX)
         G = tg.prepare_gated(model)
@@ -108,11 +110,13 @@ for spec in [s for s in A["gated"].split(",") if s]:
         curve = json.load(open(os.path.join(ROOT, "results", f"q1_curve_{name}.json")))
         if parts[2].startswith("@"):
             loss = float(parts[2][1:])
-            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
+            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{refname}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
             ok_rows = [r for r in curve["gates"]["top"] if r["eval"]["clean"]["bits_per_byte_excl_first_token"] <= refb + loss]
-            assert ok_rows, f"{name}:theta never reaches {A['ref']} + {loss} bits/byte"
+            if not ok_rows:
+                print(f"SKIPPED {spec}: the curve never reaches {refname} + {loss} bits/byte", flush=True)
+                continue
             row = min(ok_rows, key=lambda r: r["eval"]["clean"]["frac_full"])
-            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {A['ref']} ({refb:.4f})")
+            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {refname} ({refb:.4f})")
             th = float(row["theta"])
         else:
             th = float(parts[2])
@@ -125,11 +129,13 @@ for spec in [s for s in A["gated"].split(",") if s]:
         if parts[2].startswith("@"):
             # the cheapest MEASURED point of the curve whose clean bits/byte is within the given loss of the plain reference
             loss = float(parts[2][1:])
-            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
+            refb = json.load(open(os.path.join(ROOT, "results", f"q1_{refname}.json")))["eval_clean"]["full"]["bits_per_byte_excl_first_token"]
             ok_rows = [r for r in curve["gates"][gname] if r["eval"]["clean"]["bits_per_byte_excl_first_token"] <= refb + loss]
-            assert ok_rows, f"{name}:{gname} never reaches {A['ref']} + {loss} bits/byte"
+            if not ok_rows:
+                print(f"SKIPPED {spec}: the curve never reaches {refname} + {loss} bits/byte", flush=True)
+                continue
             row = min(ok_rows, key=lambda r: r["eval"]["clean"]["frac_full"])
-            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {A['ref']} ({refb:.4f})")
+            info.update(chosen_as=f"cheapest measured point within +{loss} clean bits/byte of {refname} ({refb:.4f})")
             frac = row["target_frac"]
         else:
             frac = float(parts[2])
