@@ -1,55 +1,138 @@
 # Worker q2 — EXP-q2: is a very large vocabulary free when the output layer is a short list?
 
-Branch `main-io9rgj-q2`. Cloud child container (4 vCPU, ~15 GB, no GPU), 2026-12-22 from 02:19 UTC.
-**Every timing in this file is "cloud CPU child container, not target hardware".** One seed per model unless said.
-Nothing was tuned on the evaluation stories. STATUS: IN PROGRESS at 10:00 UTC — runs still in the queue are named
-as pending; the answer is provisional until they are in.
+Branch `main-io9rgj-q2`. Cloud child container (4 vCPU, ~15 GB, no GPU), 2026-12-22, 02:19 to 10:35 UTC.
+**Every timing in this file is "cloud CPU child container, not target hardware".** One seed per model.
+Nothing was tuned on the evaluation stories.
 
-Setup check: `bash experiments/setup_tinystories.sh` printed **"TinyStories data identical to the reference"**;
-`pytest tests`: 94 passed before my changes, 132 now (38 new, all in `tests/test_bigvocab.py`).
+## State at stop (10:35 UTC, wrap-up requested by the parent session)
 
-## Answer so far (provisional)
+**Stopped on request.** The parent's wrap-up message reached this session at 10:31 UTC; all jobs were stopped by
+10:34. The parent's two earlier messages about data contamination (queued 02:40 and 05:02 UTC) were delivered only
+then, together with the wrap-up message, because this session's turn never ended; so **nothing here was redone on
+the de-duplicated files: every model, index and tokenizer in this file was built on the RAW TinyStories files
+("contaminated data" in the parent's terms)**. The contamination was found independently here at 05:50 UTC (same
+602 stories: my flags equal the parent's `dup` flags exactly), and from then on every number was split by copied /
+not copied stories. At the stop, all finished runs were additionally re-tabulated, without retraining, on the
+parent's flags file (`results/tinystories_eval_v1_flags.json` of branch `main-io9rgj`): `clean` = 1,289 stories not
+in the train file, `strict` = 1,133 of them without near-duplicates (`experiments/q2n_clean_subsets.py`,
+`results/expq2_clean_subsets.json`; table below). The parent branch was NOT merged into this branch.
+
+Finished and checked (results files complete, per-story splits computed, pushed):
+- tokenizers and streams (8k reference; word-level 32k / 48k; phrase 12k / 16k / 24k / 32k / 64k / 128k / 512k),
+  indexes, tail tables, count-only Kneser-Ney baselines, coverage curves;
+- count-tail models, d=128, 2 layers, m=64, order 4, 4e7 tokens: 8k, phrase 16k / 32k / 64k / 128k / 512k;
+- 8k controls with the count tail: one layer, d=64 one layer, m=256, order-5 and order-6 index;
+  phrase-32k controls: m=256, one layer;
+- class-factored-tail models (extension): 8k (2 layers; 1 layer; 1 layer m=256; d=96 1 layer; d=64 1 layer),
+  phrase-16k (2 layers; 1 layer), phrase-32k (2 layers; 1 layer; m=256);
+- decoding sessions `s1`, `s2`, `s3` and their repeats (engine tokens = PyTorch exact greedy for every model timed);
+- 132 tests pass (94 existing + 38 new).
+
+Finished but less complete:
+- `ct_p512k` and `cls_p32k_L1`: trained and evaluated, per-story splits computed; NOT in a decoding session and no
+  matched-bytes analysis (`q2h`); `cls_p32k_L1`'s results file was written a minute before the stop.
+- `ct_w8k_o5`, `ct_w8k_o6`: timed in `s2` only (their indexes were deleted afterwards for disk space).
+
+Partial / not done (label `PARTIAL` in the results file, or no file):
+- `cls_p12k_L1`: stopped at about step 750 of 4,882 (results file has the curve only, labelled PARTIAL);
+  `cls_p16k_d64L1`: stopped seconds after starting (no results file).
+- Never started: word-level 32k / 48k two-level models (`ct_w32k`, `ct_w48k`; their count-only numbers and coverage
+  ARE measured and equal the 8k ones to three digits), the neural-tail reference at 32k (`nt_p32k_10M`) with its
+  matched count / class runs, phrase-24k, T=64, order-5 index and longer budget at phrase-16k (indexes and the larger
+  gradient text were prepared), seed replicates, a final decoding session with all models in one process.
+- The step-5 "push" of the task (order-5 index, T=64, longer budget) was therefore NOT done for a phrase vocabulary;
+  only the larger list (m=256) was.
+
+## Answer (as far as the finished runs go)
 
 1. **Word-level BPE cannot be made large here.** The trainer runs out of merges at 48,344 tokens, and 8,192 -> 48,344
    changes bytes/token by 1% (4.22 -> 4.26). Large tokens need merges across spaces: a phrase-level BPE (BPE continued
-   over the reference tokens, word-aligned, lossless) gives 7.6 / 8.7 / 9.8 / 10.8 / 12.7 bytes per token at
-   16k / 32k / 64k / 128k / 512k.
-2. **The evaluation stories contain 26.5% verbatim copies of index-text stories, and on the metric as the task
-   defines it (all stories) that decides the outcome.** An index whose contexts span more bytes retrieves the copies.
-   With the same order-4 index a phrase vocabulary spans 2-3x more bytes, so on all stories phrase-16k/32k look better
-   than 8k (0.706 / 0.717 vs 0.757 bits/byte) at 1.8-2.1x the bytes per token, and 128k looks equal (0.750) at 2.55x.
-   An 8k model with an order-6 index gets the same effect (0.678).
-3. **On the stories that are not copies, a larger vocabulary costs bits/byte with the count tail, steadily:**
-   0.780 (8k) -> 0.832 (16k) -> 0.879 (32k) -> 0.922 (64k) -> 0.966 (128k), same core, same budget. The loss is in the
-   tail: the true token is outside the 64-candidate list at 8% of the positions at 8k and 29-56% at 16k-128k, and a
-   token outside the list costs 12-14 bits with a count tail. At equal arithmetic the 8k vocabulary wins clearly: one
-   layer at 8k gives 0.790 at 48.5k multiply-adds per byte, and even d=64 with one layer gives 0.820 at 12.6k, against
-   0.832-0.966 at 37-53k for the phrase vocabularies.
-4. **With a tail that is not a count model the picture changes: the two families become about even, with a small
-   advantage for phrase-16k at the cheap end.** A class-factored neural tail (C*d + S*d instead of V*d; an extension
-   I added) gives on the stories that are not copies, at equal arithmetic per byte:
+   over the reference tokens, word-aligned, lossless; the idea of SuperBPE) gives 7.0 / 7.6 / 8.3 / 8.7 / 9.8 / 10.8 /
+   12.7 bytes per token at 12k / 16k / 24k / 32k / 64k / 128k / 512k.
+2. **On the metric as the task defines it (all 1,891 stories) a larger vocabulary looks like a clear win, and that
+   is contamination.** 26.5% of the evaluation stories are verbatim in the index text. With the same order-4 index a
+   phrase vocabulary spans 2-3x more bytes and retrieves them: 0.757 (8k) -> 0.706 (16k) -> 0.717 (32k) -> 0.734 (64k)
+   -> 0.750 (128k) -> 0.794 (512k) bits/byte, so "equal bits/byte at 2.5x the bytes per token" at 128k. An 8k model
+   with an order-6 index gets the same effect (0.678). None of this is about the vocabulary.
+3. **On stories that are not in the train file, with the count tail (the experiment as specified) a larger
+   vocabulary never pays.** Same core, same budget, clean / strict subsets: 0.789 / 0.810 (8k) -> 0.843 / 0.868 (16k)
+   -> 0.890 / 0.915 (32k) -> 0.933 / 0.959 (64k) -> 0.977 / 1.004 (128k) -> 1.051 / 1.078 (512k). The loss is in the
+   tail: the true token is outside the 64-candidate list at 8% of the positions at 8k and at 29-56% at 16k-128k, and
+   such a token costs 12-14 bits with a count tail (a higher-order count tail does not help). Shrinking the core at 8k
+   is far cheaper: one layer costs 0.010 bits/byte and halves the arithmetic; even d=64 with one layer (0.829 / 0.850
+   at 12.6k multiply-adds per byte, 183-192k bytes/s) beats every phrase vocabulary with the full core (37-53k
+   multiply-adds per byte, 80-114k bytes/s).
+4. **With a class-factored neural tail (my extension; C*d + S*d per use instead of V*d, exact greedy decoding with
+   bounds) the tail stops being the problem, and phrase-16k comes out slightly ahead at the cheap end, even at the
+   two-layer end; larger vocabularies stay behind.** Clean / strict bits/byte at equal arithmetic:
 
    | multiply-adds per byte | 8k vocabulary | phrase-16k | phrase-32k |
    |---|---|---|---|
-   | ~13k | 0.785 (d=64, 1 layer) | pending | |
-   | ~28k | 0.759 (d=96, 1 layer) | **0.748** (d=128, 1 layer) | pending |
-   | ~50-55k | 0.742 (1 layer); 0.732 (1 layer, m=256) | 0.734 (2 layers) | 0.760 (2 layers); 0.744 (m=256) |
-   | ~96k | 0.725 (2 layers) | | |
+   | ~13k | 0.794 / 0.812 (d=64, 1 layer; 191-198k bytes/s) | not run | |
+   | ~25-29k | 0.767 / 0.786 (d=96, 1 layer; 134-143k bytes/s) | **0.757 / 0.778** (d=128, 1 layer; 151-160k bytes/s) | 0.781 / 0.803 (1 layer; not timed) |
+   | ~50-55k | 0.750 / 0.769 (1 layer; 98-102k bytes/s); 0.741 / 0.759 (1 layer, m=256; 70-73k) | 0.744 / 0.765 (2 layers; 82-84k) | 0.770 / 0.791 (2 layers; 84-89k); 0.753 / 0.774 (m=256; 70-74k) |
+   | ~96k | 0.733 / 0.751 (2 layers; 46-49k bytes/s) | | |
 
-   At 28k multiply-adds per byte phrase-16k is 0.011 better than the 8k model of the same cost, and it is also the
-   faster of the two in the engine (session `s3` and repeat: 151-160k bytes/s against 134-143k; the 8k one-layer
-   d=128 model has 0.742 at 98-102k bytes/s). Interpolating the 8k points to 0.748 gives about 113k bytes/s, so
-   **phrase-16k is worth about 1.4x in bytes/s at equal bits/byte at this cheap operating point**, and about 1.1x
-   (within noise) at the two-layer point (0.734 at 82-84k bytes/s against 0.732-0.742 at 70-102k for 8k).
-   Phrase-32k is behind the 8k family at every cost measured so far (0.760 at 84-89k bytes/s against 0.759 at
-   134-143k). On the copied stories the phrase models are far ahead (0.25-0.35 against 0.65-0.70).
-5. Speed (session `s2` and its repeat, 100 prompts, 5 interleaved rounds, 1 thread, engine tokens = PyTorch exact
-   greedy for all 15 models): tokens/s is 13.5k at 8k and 10-11k at the phrase vocabularies in the reference engine
-   (+25% time per token: bigger tables, and the tail is consulted at 35-48% of the tokens instead of 4%), so bytes/s
-   is 50k (8k) against 80-87k (16k), 84-92k (32k), 109-114k (128k): 1.6-2.3x, less than the 1.8-2.55x in bytes per
-   token. Halving the core at 8k gives 95-98k bytes/s.
+   At ~28k multiply-adds per byte phrase-16k is 0.010 / 0.008 better than the 8k model of the same cost and 12%
+   faster in the engine; interpolating the 8k points to the same bits/byte gives roughly 113k bytes/s against 151-160k,
+   i.e. **about 1.4x in bytes/s at equal bits/byte at that operating point** (one seed each; the seed replicates were
+   not run, so 0.01 differences are not secured). At 50-55k the two vocabularies are equal within 0.006. Phrase-32k is
+   behind the 8k family at every cost. So for this model family the large vocabulary stops paying between 16k and 32k,
+   and only pays at all with a tail that is not a count model.
+5. Speed: a token costs 20-25% more time at the phrase vocabularies in the reference engine (indexes with 3x the
+   entries, candidate rows out of cache, the tail consulted at 35-48% of the tokens instead of 4%), so with the count
+   tail bytes/s grows by 1.6-2.3x where bytes per token grow by 1.8-2.55x (50k bytes/s at 8k; 80-87k at 16k; 84-92k
+   at 32k; 109-114k at 128k). The index is 2.2-2.6 GB against 0.81 GB.
 
-## The evaluation stories contain verbatim copies of training stories (found here; affects EXP-06 as well)
+### Finished runs re-scored on the parent's clean subsets (no retraining; models and indexes from the raw files)
+
+| run | all 1,891 stories | clean (1,289) | strict (1,133) | the 602 stories that are in train |
+|---|---|---|---|---|
+| cls_p16k | 0.6356 | 0.7436 | 0.7646 | 0.3900 |
+| cls_p16k_L1 | 0.6461 | 0.7571 | 0.7780 | 0.3939 |
+| cls_p32k | 0.6314 | 0.7695 | 0.7905 | 0.3174 |
+| cls_p32k_L1 | 0.6410 | 0.7814 | 0.8025 | 0.3219 |
+| cls_p32k_m256 | 0.6165 | 0.7533 | 0.7743 | 0.3056 |
+| cls_w8k | 0.7087 | 0.7332 | 0.7511 | 0.6530 |
+| cls_w8k_L1 | 0.7241 | 0.7503 | 0.7685 | 0.6647 |
+| cls_w8k_L1_m256 | 0.7106 | 0.7407 | 0.7587 | 0.6422 |
+| cls_w8k_d64L1 | 0.7632 | 0.7935 | 0.8124 | 0.6942 |
+| cls_w8k_d96L1 | 0.7392 | 0.7672 | 0.7857 | 0.6755 |
+| ct_p128k | 0.7501 | 0.9771 | 1.0039 | 0.2340 |
+| ct_p16k | 0.7059 | 0.8427 | 0.8678 | 0.3947 |
+| ct_p32k | 0.7167 | 0.8897 | 0.9151 | 0.3235 |
+| ct_p32k_L1 | 0.7169 | 0.8899 | 0.9154 | 0.3239 |
+| ct_p32k_m256 | 0.6779 | 0.8393 | 0.8632 | 0.3111 |
+| ct_p512k | 0.7940 | 1.0511 | 1.0783 | 0.2095 |
+| ct_p64k | 0.7337 | 0.9327 | 0.9589 | 0.2815 |
+| ct_w8k | 0.7572 | 0.7892 | 0.8099 | 0.6846 |
+| ct_w8k_L1 | 0.7669 | 0.7996 | 0.8205 | 0.6924 |
+| ct_w8k_d64L1 | 0.7939 | 0.8290 | 0.8497 | 0.7142 |
+| ct_w8k_m256 | 0.7133 | 0.7460 | 0.7647 | 0.6390 |
+| ct_w8k_o5 | 0.7123 | 0.7820 | 0.8038 | 0.5539 |
+| ct_w8k_o6 | 0.6780 | 0.7811 | 0.8036 | 0.4435 |
+| dense1M | 0.7827 | 0.7759 | 0.7888 | 0.7981 |
+| dense33M | 0.4670 | 0.4680 | 0.4800 | 0.4647 |
+| dense3M | 0.6269 | 0.6197 | 0.6321 | 0.6435 |
+| kn4_p128k | 0.7826 | 0.9814 | 1.0082 | 0.3308 |
+| kn4_p16k | 0.7666 | 0.9040 | 0.9299 | 0.4541 |
+| kn4_p32k | 0.7608 | 0.9249 | 0.9510 | 0.3877 |
+| kn4_p512k | 0.8216 | 1.0445 | 1.0718 | 0.3148 |
+| kn4_p64k | 0.7676 | 0.9509 | 0.9773 | 0.3511 |
+| kn4_w32k | 0.8844 | 0.9267 | 0.9471 | 0.7882 |
+| kn4_w8k | 0.8863 | 0.9266 | 0.9469 | 0.7946 |
+| kn5_w8k | 0.8169 | 0.8954 | 0.9182 | 0.6383 |
+
+(`dense*`: the published TinyStories models, 06b convention; `kn4_` / `kn5_`: count-only Kneser-Ney on the index text of
+that vocabulary. bits/byte, all story tokens charged. The "602 stories that are in train" column is the retrieval
+effect: it falls from 0.68 to 0.21 as the index span grows, while the dense models find those stories harder.)
+
+## The evaluation stories contain verbatim copies of training stories (affects EXP-06 as well)
+
+Found independently in this session at 05:50 UTC; the parent's audit had found the same 602 stories earlier, but its
+messages reached this session only at the stop. The split used in the sections below is by copies of the INDEX TEXT
+(502 stories, the ones the index can retrieve); the table at the top uses the parent's flags (602 stories in the whole
+train file, and the strict subset). The two splits give the same picture.
 
 `results/expq2_eval_duplicates.json`, `experiments/q2k_seen.py`, `experiments/q2i_per_story.py`.
 
@@ -117,12 +200,14 @@ evaluation stories. bytes/s: exact greedy, reference core, 1 thread, best round.
 | cls_p16k_L1 | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.646 | **0.748** | 0.353 | 26.1% | 3.05 | 78.6% | 63.0% | 2.23 | 29.0k | - | - | 150,852 | 160,376 |
 | ct_p16k | 16,384 | 7.61 | 0.767 / 0.730 | 0.893 | 0.706 | **0.832** | 0.343 | 25.1% | 2.96 | 78.6% | 45.2% | 2.23 | 52.8k | 80,517 | 87,117 | - | - |
 | cls_p32k | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.631 | **0.760** | 0.260 | 21.2% | 3.15 | 71.4% | 68.7% | 2.48 | 49.0k | 82,084 | 84,774 | 84,001 | 89,305 |
+| cls_p32k_L1 | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.641 | **0.772** | 0.264 | -% | - | 71.4% | 69.3% | 2.48 | 26.0k | - | - | - | - |
 | cls_p32k_m256 | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.616 | **0.744** | 0.250 | 21.7% | 3.18 | 83.1% | 58.7% | 2.48 | 51.0k | - | - | 69,657 | 74,370 |
 | ct_p32k | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.717 | **0.879** | 0.250 | 19.1% | 2.94 | 71.4% | 57.6% | 2.48 | 45.9k | 91,914 | 84,420 | - | - |
 | ct_p32k_L1 | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.717 | **0.879** | 0.251 | 19.1% | 2.94 | 71.4% | 57.5% | 2.48 | 23.4k | - | - | - | - |
 | ct_p32k_m256 | 32,768 | 8.74 | 0.761 / 0.739 | 0.914 | 0.678 | **0.829** | 0.244 | 20.8% | 3.10 | 83.1% | 39.9% | 2.48 | 48.8k | 75,293 | 73,967 | - | - |
 | ct_p64k | 65,536 | 9.77 | 0.768 / 0.755 | 0.940 | 0.734 | **0.922** | 0.193 | 14.8% | 2.83 | 65.1% | 66.7% | 2.57 | 41.1k | 106,344 | 102,975 | - | - |
 | ct_p128k | 131,072 | 10.76 | 0.783 / 0.775 | 0.971 | 0.750 | **0.966** | 0.129 | 11.5% | 2.71 | 59.4% | 67.8% | 2.60 | 37.3k | 113,631 | 108,573 | - | - |
+| ct_p512k | 524,288 | 12.74 | 0.822 / 0.819 | 1.034 | 0.794 | **1.040** | 0.087 | -% | - | 48.8% | 74.3% | 2.52 | 31.5k | - | - | - | - |
 
 ### Runs ordered by multiply-adds per byte
 
@@ -131,8 +216,10 @@ evaluation stories. bytes/s: exact greedy, reference core, 1 thread, best round.
 | ct_w8k_d64L1 | 8,192 | count | d=64, 1 layer | 64 | order 4, 0.81 GB | 12.6k | **0.820** | 0.794 | 0.720 | 191,581 | 183,037 | - | - |
 | cls_w8k_d64L1 | 8,192 | class | d=64, 1 layer | 64 | order 4, 0.81 GB | 13.0k | **0.785** | 0.763 | 0.700 | - | - | 190,605 | 197,977 |
 | ct_p32k_L1 | 32,768 | count | d=128, 1 layer | 64 | order 4, 2.48 GB | 23.4k | **0.879** | 0.717 | 0.251 | - | - | - | - |
+| cls_p32k_L1 | 32,768 | class | d=128, 1 layer | 64 | order 4, 2.48 GB | 26.0k | **0.772** | 0.641 | 0.264 | - | - | - | - |
 | cls_w8k_d96L1 | 8,192 | class | d=96, 1 layer | 64 | order 4, 0.81 GB | 28.3k | **0.759** | 0.739 | 0.683 | - | - | 133,922 | 143,128 |
 | cls_p16k_L1 | 16,384 | class | d=128, 1 layer | 64 | order 4, 2.23 GB | 29.0k | **0.748** | 0.646 | 0.353 | - | - | 150,852 | 160,376 |
+| ct_p512k | 524,288 | count | d=128, 2 layers | 64 | order 4, 2.52 GB | 31.5k | **1.040** | 0.794 | 0.087 | - | - | - | - |
 | ct_p128k | 131,072 | count | d=128, 2 layers | 64 | order 4, 2.60 GB | 37.3k | **0.966** | 0.750 | 0.129 | 113,631 | 108,573 | - | - |
 | ct_p64k | 65,536 | count | d=128, 2 layers | 64 | order 4, 2.57 GB | 41.1k | **0.922** | 0.734 | 0.193 | 106,344 | 102,975 | - | - |
 | ct_p32k | 32,768 | count | d=128, 2 layers | 64 | order 4, 2.48 GB | 45.9k | **0.879** | 0.717 | 0.250 | 91,914 | 84,420 | - | - |
@@ -304,7 +391,7 @@ consulted at 35-48% of the tokens instead of 4%). Bytes/s therefore grows by 1.6
   models are from one session.
 - The count-tail runs with the same core are not exactly comparable in training text: 4e7 tokens are 0.67 passes over
   the gradient text at 8k and 1.4-2.0 passes at the phrase vocabularies (same steps, same arithmetic).
-- One seed per configuration (seed replicates for two runs are at the end of the queue; pending).
+- One seed per configuration (the seed replicates that were queued did not run before the stop).
 - Token-level top-1 is not comparable across tokenizers (it falls from 51% to 12-25% on the stories that are not
   copies); the comparable figure is the bytes of true text matched by one greedy step (teacher-forced): 2.2 at 8k,
   2.7-3.1 at the phrase vocabularies on the stories that are not copies, i.e. 1.2-1.4x, not 1.8-2.5x.
@@ -479,7 +566,9 @@ The argument lists of all training runs are in their result files (`results/expq
 |---|---|---|---|---|---|---|---|---|---|
 | w8k | ref | 8,192 | 4.223 | 200.0M | 0.886 / 0.918 / 0.796 | 0.817 / 0.886 / 0.619 | 3.45 | 0.81 | 0 |
 | c32k_s64 | chunk | 32,768 | 7.793 | - | - / - / - | - / - / - | - | - | - |
+| p12k | phrase | 12,288 | 6.986 | 122.2M | - / - / - | - / - / - | - | 2.01 | 0 |
 | p16k | phrase | 16,384 | 7.609 | 112.0M | 0.767 / 0.893 / 0.401 | 0.730 / - / - | 5.55 | 2.23 | 0 |
+| p24k | phrase | 24,576 | 8.304 | 102.4M | - / - / - | - / - / - | - | 2.41 | 0 |
 | p32k | phrase | 32,768 | 8.740 | 97.2M | 0.761 / 0.914 / 0.319 | 0.739 / - / - | 6.46 | 2.48 | 0 |
 | p64k | phrase | 65,536 | 9.767 | 87.0M | 0.768 / 0.940 / 0.271 | 0.755 / - / - | 7.37 | 2.57 | 0 |
 | p128k | phrase | 131,072 | 10.759 | 78.8M | 0.783 / 0.971 / 0.242 | 0.775 / - / - | 8.34 | 2.60 | 0 |
@@ -506,12 +595,14 @@ The argument lists of all training runs are in their result files (`results/expq
 | cls_p16k_L1 | p16k | 16,384 | class | 64 | 4 | 128 | 40M | 7.61 | 0.6461 | **0.7478** | 0.3534 | 0.6473 | 4.917 | 34.9% | 30.6% | 78.6% | 0.312 | 63.0% | 3.08% | 0.362 / 0.284 | 2.23 | 215k | 28.3k | 1394 |
 | ct_p16k | p16k | 16,384 | count | 64 | 4 | 128 | 40M | 7.61 | 0.7059 | **0.8321** | 0.3426 | 0.7069 | 5.371 | 34.6% | 30.3% | 78.6% | 0.255 | 45.2% | 0.41% | 0.361 / 0.345 | 2.23 | 402k | 52.8k | 1446 |
 | cls_p32k | p32k | 32,768 | class | 64 | 4 | 128 | 40M | 8.74 | 0.6314 | **0.7603** | 0.2605 | 0.6324 | 5.518 | 34.1% | 30.1% | 71.4% | 0.385 | 68.7% | 3.11% | 0.285 / 0.346 | 2.48 | 424k | 48.5k | 2942 |
+| cls_p32k_L1 | p32k | 32,768 | class | 64 | 4 | 128 | 40M | 8.74 | 0.6410 | **0.7721** | 0.2639 | 0.6422 | 5.602 | 33.7% | 29.7% | 71.4% | 0.385 | 69.3% | 3.05% | 0.290 / 0.351 | 2.48 | 228k | 26.0k | 2333 |
 | cls_p32k_m256 | p32k | 32,768 | class | 256 | 4 | 128 | 40M | 8.74 | 0.6165 | **0.7439** | 0.2500 | 0.6175 | 5.388 | 34.7% | 30.7% | 83.1% | 0.257 | 58.7% | 0.89% | 0.387 / 0.229 | 2.48 | 445k | 51.0k | 3976 |
 | ct_p32k | p32k | 32,768 | count | 64 | 4 | 128 | 40M | 8.74 | 0.7167 | **0.8787** | 0.2504 | 0.7177 | 6.264 | 33.3% | 29.5% | 71.4% | 0.332 | 57.6% | 0.46% | 0.295 / 0.422 | 2.48 | 402k | 45.9k | 1752 |
 | ct_p32k_L1 | p32k | 32,768 | count | 64 | 4 | 128 | 40M | 8.74 | 0.7169 | **0.8789** | 0.2509 | 0.7181 | 6.266 | 33.3% | 29.4% | 71.4% | 0.332 | 57.5% | 0.43% | 0.295 / 0.422 | 2.48 | 205k | 23.4k | 1987 |
 | ct_p32k_m256 | p32k | 32,768 | count | 256 | 4 | 128 | 40M | 8.74 | 0.6779 | **0.8286** | 0.2443 | 0.6790 | 5.925 | 34.5% | 30.4% | 83.1% | 0.197 | 39.9% | 0.05% | 0.394 / 0.283 | 2.48 | 426k | 48.8k | 2871 |
 | ct_p64k | p64k | 65,536 | count | 64 | 4 | 128 | 40M | 9.77 | 0.7337 | **0.9217** | 0.1927 | 0.7348 | 7.166 | 32.3% | 28.8% | 65.1% | 0.413 | 66.7% | 0.60% | 0.246 / 0.487 | 2.57 | 402k | 41.1k | 2098 |
 | ct_p128k | p128k | 131,072 | count | 64 | 4 | 128 | 40M | 10.76 | 0.7501 | **0.9659** | 0.1290 | 0.7514 | 8.070 | 31.7% | 28.7% | 59.4% | 0.446 | 67.8% | 0.59% | 0.197 / 0.553 | 2.60 | 402k | 37.3k | 2516 |
+| ct_p512k | p512k | 524,288 | count | 64 | 4 | 128 | 40M | 12.74 | 0.7940 | **1.0398** | 0.0866 | 0.7953 | 10.112 | 30.0% | 27.6% | 48.8% | 0.581 | 74.3% | 2.23% | 0.129 / 0.665 | 2.52 | 402k | 31.5k | 5220 |
 
 ### Decoding, session `s2` (cloud CPU child container (4 vCPU), 1 thread, training jobs paused (SIGSTOP), nothing else running; not target hardware; 5 interleaved rounds, best round; 100 prompts)
 
