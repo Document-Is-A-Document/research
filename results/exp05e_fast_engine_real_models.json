@@ -437,6 +437,102 @@
    },
    "exact_equals_always_tail": true,
    "head_only_sequences_identical_to_exact": 0.73
+  },
+  "esc64_knprior": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 128,
+   "L": 2,
+   "test_bits_per_token": 5.440084407448446,
+   "test_top1_exact": 0.34496939182281494,
+   "test_top1_head_only": 0.344857394695282,
+   "core_params": 395776,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 5454.358374476754,
+     "tok_per_s_median": 5209.560547747339
+    },
+    "fast_engine": {
+     "tok_per_s_best": 10230.65491992376,
+     "tok_per_s_median": 9925.06545891323
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.41745535714285714
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 13052.42337392213,
+     "tok_per_s_median": 12793.84339785596
+    },
+    "fast_engine": {
+     "tok_per_s_best": 24017.54899696752,
+     "tok_per_s_median": 23517.227839862604
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 3146.120794615944,
+     "tok_per_s_median": 3124.833169743056
+    },
+    "fast_engine": {
+     "tok_per_s_best": 6101.174754093889,
+     "tok_per_s_median": 5887.433717627607
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.82
+  },
+  "esc64_knprior_L0": {
+   "kind": "two-level",
+   "m": 64,
+   "d": 128,
+   "L": 0,
+   "test_bits_per_token": 5.9914345589331095,
+   "test_top1_exact": 0.31701982021331787,
+   "test_top1_head_only": 0.3170447051525116,
+   "core_params": 256,
+   "exact_greedy": {
+    "reference_engine": {
+     "tok_per_s_best": 9997.889557085122,
+     "tok_per_s_median": 9107.454571102411
+    },
+    "fast_engine": {
+     "tok_per_s_best": 26149.739518612256,
+     "tok_per_s_median": 25698.112780786407
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.43964285714285717
+   },
+   "head_only": {
+    "reference_engine": {
+     "tok_per_s_best": 161115.05658685416,
+     "tok_per_s_median": 150836.66709151078
+    },
+    "fast_engine": {
+     "tok_per_s_best": 386440.15316333866,
+     "tok_per_s_median": 380652.68817407225
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 0.0
+   },
+   "always_tail": {
+    "reference_engine": {
+     "tok_per_s_best": 4420.930317816217,
+     "tok_per_s_median": 4248.359417780049
+    },
+    "fast_engine": {
+     "tok_per_s_best": 13378.51928221883,
+     "tok_per_s_median": 12515.769981924013
+    },
+    "identical_tokens_between_engines": true,
+    "tail_evaluations_per_new_token": 1.0
+   },
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 1.0
   }
  }
 }
