@@ -526,3 +526,32 @@ class TailHeadMW(TailHead):
             exact_tok = torch.where(tail_wins, ttok, head_tok)
         return {"lp": lp, "in_sl": in_sl, "pesc": lesc.exp(), "head_tok": head_tok, "exact_tok": exact_tok,
                 "tail_wins": tail_wins, "lc": lc, "cand": cand, "lesc": lesc, "lp_tail_y": lp_tail}
+
+
+# ------------------------------------------------------------------------ several memories read by one network, mixed
+@njit(cache=True)
+def _mix(L, g, hard):
+    K, T = L.shape
+    S = np.zeros(K)
+    out = np.empty(T)
+    for t in range(T):
+        if hard:
+            out[t] = L[np.argmax(S), t]
+        else:
+            smax = S.max(); mx = L[:, t].max()
+            num = 0.0; den = 0.0
+            for k in range(K):
+                w = np.exp(S[k] - smax)
+                den += w; num += w * np.exp(L[k, t] - mx)
+            out[t] = mx + np.log(num / den)
+        for k in range(K):
+            S[k] = g * S[k] + L[k, t]
+    return out
+
+
+def mix_memories(lps, W, hard=False):
+    """lps: per-token log-probabilities of the SAME token stream under K memories (the same network reading K different
+    indexes).  Returns the log-probabilities of the mixture  P(x_t) = sum_k w_k(t) P_k(x_t),
+    w_k(t) ~ exp(sum_{s<t} g^(t-1-s) log P_k(x_s)),  g = 1 - 1/W  (hard=True: the single best memory so far instead).
+    The weights at t depend on tokens before t only, so the mixture is causal and a proper distribution."""
+    return _mix(np.ascontiguousarray(np.stack(lps), dtype=np.float64), 1.0 - 1.0 / W, hard)

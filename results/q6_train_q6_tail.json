@@ -145,6 +145,59 @@
    "tokens": 38920192,
    "train_bits": 3.3513624057581684,
    "seconds": 3708.480081796646
+  },
+  {
+   "step": 4881,
+   "tokens": 39993344,
+   "train_bits": 3.3508659385331647,
+   "seconds": 3810.934987306595,
+   "eval_first40k_bits": 2.849468154521189
   }
- ]
+ ],
+ "train_seconds": 3814.309766292572,
+ "prior_scale_a": 0.8154228329658508,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.905616283416748,
+  -0.658464789390564,
+  -0.16011252999305725,
+  0.6270425319671631
+ ],
+ "eval": {
+  "tokens_scored": 357267,
+  "bits_per_token_all": 3.1869422318338816,
+  "top1": 0.5105033490358751,
+  "bpb": 0.7552554467484093,
+  "bpb_content": 0.757226941370175,
+  "bpb_incl_end_of_story": 0.7587024309495634,
+  "bits_per_token_excl_first": 3.2064058742747736,
+  "bytes_per_content_token": 4.222868173427581,
+  "in_shortlist": 0.9315777835624337,
+  "bits_per_token_when_in_shortlist": 2.4578028453611482,
+  "bits_per_token_when_in_tail": 13.114274155934035,
+  "share_of_bits_from_tail_positions": 0.2815575681779953,
+  "mean_p_escape": 0.07602998903782708,
+  "greedy_needs_tail": 0.0038766524755994816,
+  "bits_per_token_split": {
+   "in_list_positions_no_escape": 0.09713727694778411,
+   "in_list_positions_choice_within_list": 2.192497250167197,
+   "tail_positions_escape": 0.17702315403873753,
+   "tail_positions_choice_within_tail": 0.7202845506801632,
+   "mean_escape_bits_at_tail_positions": 2.5872174749011103,
+   "mean_within_tail_bits_at_tail_positions": 10.527056681032926
+  },
+  "name_tokens": 9730,
+  "name_occurrences": 9522,
+  "bits_per_name_occurrence": 4.003845872502651,
+  "bits_per_byte_from_name_tokens": 0.025404456567755602,
+  "bits_per_token_non_name": 3.16646765651607,
+  "name_tokens_in_shortlist": 0.8526207605344296,
+  "first_name_piece_in_shortlist": 0.8496114261709725,
+  "bits_first_piece_of_name": 3.9695710512088183,
+  "bits_rest_of_name": 0.03427482129383275,
+  "first_mentions": 2464,
+  "later_mentions": 7058,
+  "bits_per_name_first_mention_in_story": 3.92619052303929,
+  "bits_per_name_later_mention": 4.030955929328624,
+  "bits_token_after_a_name": 3.2451410483971594
+ }
 }

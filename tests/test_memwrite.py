@@ -289,3 +289,29 @@ def test_materialize_and_write_weight():
     assert only_new and all(np.allclose([l for _, l in l1[3][k]], [l for _, l in l100[3][k]], atol=1e-6) for k in only_new)
     shared = [k for k in l1[3] if k in main[3]]
     assert shared and any(l1[3][k] != l100[3][k] for k in shared)
+
+
+@pytest.mark.parametrize("hard", [False, True])
+def test_mix_memories_is_causal_proper_and_adapts(hard):
+    rng = np.random.default_rng(12)
+    A = 6
+    P = [rng.dirichlet(np.ones(A)), rng.dirichlet(np.ones(A) * 0.3)]            # two fixed "memories"
+    x = np.r_[rng.choice(A, 1500, p=P[0]), rng.choice(A, 1500, p=P[1])]         # the source changes half-way
+    lps = [np.log(P[k][x]) for k in range(2)]
+    m = mw.mix_memories(lps, 32, hard)
+    l2 = [l.copy() for l in lps]
+    l2[0][2000:] -= 3.0; l2[1][2000:] += 0.5                                    # change the future ...
+    m2 = mw.mix_memories(l2, 32, hard)
+    assert np.array_equal(m[:2000], m2[:2000])                                  # ... the past is unchanged
+    assert not np.array_equal(m[2000:], m2[2000:])
+    for t in (0, 700, 1510, 2900):                                              # sums to 1 over the alphabet at any step
+        tot = 0.0
+        for a in range(A):
+            lq = [l.copy() for l in lps]
+            for k in range(2):
+                lq[k][t] = np.log(P[k][a])
+            tot += np.exp(mw.mix_memories(lq, 32, hard)[t])
+        assert abs(tot - 1.0) < 1e-9
+    oracle = -np.r_[lps[0][:1500], lps[1][1500:]].mean()
+    best_single = min(-lps[0].mean(), -lps[1].mean())
+    assert -m.mean() < best_single and -m.mean() < oracle + 0.1                 # follows the change of source

@@ -343,6 +343,91 @@
      "bits_per_name_later_mention": 3.03381226958553,
      "bits_token_after_a_name": 3.2556953585800414
     }
+   },
+   "tail_rows": [
+    {
+     "added_tokens": 100000,
+     "b": 3.001581318090417,
+     "c": 2.6671779661076216,
+     "b_original": 0.7553334745347023,
+     "c_original": 2.7197320313608744
+    },
+    {
+     "added_tokens": 1000000,
+     "b": 2.507580500899801,
+     "c": 2.1848965065062815,
+     "b_original": 0.7554842568639686,
+     "c_original": 2.6316082123265323
+    },
+    {
+     "added_tokens": 10000000,
+     "b": 2.0808194969036236,
+     "c": 1.911142509747037,
+     "b_original": 0.7568066381165096,
+     "c_original": 2.533437324835199
+    }
+   ],
+   "a_tail": {
+    "domain_eval": {
+     "tokens_scored": 453128,
+     "bits_per_token_all": 10.499911490975338,
+     "top1": 0.12364276760650413,
+     "bpb": 3.694933968453277,
+     "bytes_per_token": 2.841698500868406,
+     "in_shortlist": 0.48084647163715327,
+     "bits_per_token_when_in_shortlist": 4.855095478993463,
+     "bits_per_token_when_in_tail": 15.728210470203928,
+     "share_of_bits_from_tail_positions": 0.777659503840385,
+     "mean_p_escape": 0.2842446609239842,
+     "greedy_needs_tail": 0.0526076517010646,
+     "bits_per_token_split": {
+      "in_list_positions_no_escape": 0.20359820063642278,
+      "in_list_positions_choice_within_list": 2.1309573298990787,
+      "tail_positions_escape": 1.0006299312262805,
+      "tail_positions_choice_within_tail": 7.164726029213558,
+      "mean_escape_bits_at_tail_positions": 1.9274258510421225,
+      "mean_within_tail_bits_at_tail_positions": 13.800784619161806
+     }
+    },
+    "original_eval": {
+     "tokens_scored": 357267,
+     "bits_per_token_all": 3.1869422318338816,
+     "top1": 0.5105033490358751,
+     "bpb": 0.7552554467484093,
+     "bpb_content": 0.757226941370175,
+     "bpb_incl_end_of_story": 0.7587024309495634,
+     "bits_per_token_excl_first": 3.2064058742747736,
+     "bytes_per_content_token": 4.222868173427581,
+     "in_shortlist": 0.9315777835624337,
+     "bits_per_token_when_in_shortlist": 2.4578028453611482,
+     "bits_per_token_when_in_tail": 13.114274155934035,
+     "share_of_bits_from_tail_positions": 0.2815575681779953,
+     "mean_p_escape": 0.07602998903782708,
+     "greedy_needs_tail": 0.0038766524755994816,
+     "bits_per_token_split": {
+      "in_list_positions_no_escape": 0.09713727694778411,
+      "in_list_positions_choice_within_list": 2.192497250167197,
+      "tail_positions_escape": 0.17702315403873753,
+      "tail_positions_choice_within_tail": 0.7202845506801632,
+      "mean_escape_bits_at_tail_positions": 2.5872174749011103,
+      "mean_within_tail_bits_at_tail_positions": 10.527056681032926
+     },
+     "name_tokens": 9730,
+     "name_occurrences": 9522,
+     "bits_per_name_occurrence": 4.003845872502651,
+     "bits_per_byte_from_name_tokens": 0.025404456567755602,
+     "bits_per_token_non_name": 3.16646765651607,
+     "name_tokens_in_shortlist": 0.8526207605344296,
+     "first_name_piece_in_shortlist": 0.8496114261709725,
+     "bits_first_piece_of_name": 3.9695710512088183,
+     "bits_rest_of_name": 0.03427482129383275,
+     "first_mentions": 2464,
+     "later_mentions": 7058,
+     "bits_per_name_first_mention_in_story": 3.92619052303929,
+     "bits_per_name_later_mention": 4.030955929328624,
+     "bits_token_after_a_name": 3.2451410483971594
+    },
+    "eval_seconds": 68.92156028747559
    }
   },
   "d3": {
@@ -445,6 +530,14 @@
      "d_full_large_original": 0.8980785344909232,
      "d_full_large_cpu_seconds": 2544.549227524,
      "d_full_large_gradient_tokens": 10002432,
+     "e": 0.7372705938134632,
+     "e_original": 0.7173877914060738,
+     "e_cpu_seconds": 317.786281157,
+     "e_gradient_tokens": 999424,
+     "e_scalars": 0.7737666333407738,
+     "e_scalars_original": 0.7022403809059572,
+     "e_scalars_cpu_seconds": 30.669785135999994,
+     "e_scalars_gradient_tokens": 98304,
      "gain_b": 0.2972811878701015,
      "gain_d": 0.36704807871447165,
      "share_b_of_d": 0.8099243807821641,

@@ -45,6 +45,14 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | 1e7 | 13.0 | 8.7 | - / 3415 | - / 2613 | 326 | 29 |
 | 5e7 | 40.4 | 42.2 | - / - | - / - | - | - |
 
+Count-tail ("memory-ready") model, same core: base **3.695** on this domain, 0.755 on the original set.
+
+| added tokens | b' write (index + tail) | c' replace (index + tail) | write CPU-s incl. tail |
+|---|---|---|---|
+| 1e5 | 3.002 (0.755) | 2.667 (2.720) | 1.8 |
+| 1e6 | 2.508 (0.755) | 2.185 (2.632) | 4.3 |
+| 1e7 | 2.081 (0.757) | 1.911 (2.533) | 15.4 |
+
 ### D3 TinyStories with invented character names
 
 Base two-level model (a): **1.076** bits/byte on this domain, 0.701 on the original evaluation set; true token in the 64-candidate list 83.8%.
@@ -56,7 +64,7 @@ Fine-tuning budgets (gradient tokens): 1e5 added -> 1e5 (1 epoch) / 1e6 (10 epoc
 |---|---|---|---|---|---|---|---|---|---|
 | 1e5 | 0.854 (0.701) | 1.178 (1.101) | 0.934 (0.782) | 0.924 (0.898) | 0.958 (0.831) | 0.944 (0.916) | 0.862 (0.783) / 0.925 (0.899) | 0.839 (0.711) | 0.853 (0.704) |
 | 1e6 | 0.799 (0.701) | 0.981 (0.946) | 0.774 (0.778) | 0.760 (0.828) | 0.840 (0.832) | 0.816 (0.869) | 0.763 (0.780) / 0.764 (0.831) | 0.757 (0.719) | 0.797 (0.701) |
-| 1e7 | 0.779 (0.701) | 0.874 (0.846) | - | 0.709 (0.828) | - | 0.778 (0.898) | - / 0.718 (0.834) | - | - |
+| 1e7 | 0.779 (0.701) | 0.874 (0.846) | - | 0.709 (0.828) | - | 0.778 (0.898) | - / 0.718 (0.834) | 0.737 (0.717) | 0.774 (0.702) |
 | 5e7 | 0.772 (0.701) | 0.829 (0.805) | - | - | - | - | - / - | - | - |
 
 CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
@@ -65,7 +73,7 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 |---|---|---|---|---|---|---|
 | 1e5 | 0.7 | 0.1 | 34 / 341 | 26 / 263 | 33 | 37 |
 | 1e6 | 3.2 | 0.7 | 340 / 1326 | 270 / 1065 | 321 | 31 |
-| 1e7 | 12.3 | 6.5 | - / 3248 | - / 2545 | - | - |
+| 1e7 | 12.3 | 6.5 | - / 3248 | - / 2545 | 318 | 31 |
 | 5e7 | 28.7 | 31.4 | - / - | - / - | - | - |
 
 Bits per occurrence of a character name (sum over the name's tokens); original names on the original evaluation set for reference:
@@ -74,7 +82,7 @@ Bits per occurrence of a character name (sum over the name's tokens); original n
 |---|---|---|---|---|---|---|---|
 | 1e5 | 57.2 | 23.5 | 17.2 | 14.0 | 13.5 | 20.5 | 2.9 |
 | 1e6 | 57.2 | 15.6 | 11.1 | 5.2 | 5.7 | 8.9 | 2.9 |
-| 1e7 | 57.2 | 12.7 | 10.1 | 3.6 | 4.1 | - | 2.9 |
+| 1e7 | 57.2 | 12.7 | 10.1 | 3.6 | 4.1 | 7.1 | 2.9 |
 | 5e7 | 57.2 | 11.2 | 9.8 | - | - | - | 2.9 |
 
 ### Writing against fine-tuning: gain and cost
@@ -88,7 +96,7 @@ Gain = bits/byte below the unchanged base two-level model (a) on the domain's ev
 | d2 | 1e7 | 1.269 | 1.701 | 1.630 | 75% | 13.0 | 3415 | 0.38% | 1.742 | 2.199 |
 | d3 | 1e5 | 0.222 | 0.152 | 0.237 | 146% | 0.7 | 341 | 0.19% | 0.944 | 0.854 |
 | d3 | 1e6 | 0.277 | 0.317 | 0.319 | 88% | 3.2 | 1326 | 0.24% | 0.816 | 0.799 |
-| d3 | 1e7 | 0.297 | 0.367 | - | 81% | 12.3 | 3248 | 0.38% | 0.778 | 0.779 |
+| d3 | 1e7 | 0.297 | 0.367 | 0.339 | 81% | 12.3 | 3248 | 0.38% | 0.778 | 0.779 |
 
 ### Cost of the write and of the lookup (one thread, idle machine; cloud CPU, not target hardware)
 
