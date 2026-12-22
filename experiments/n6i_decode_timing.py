@@ -57,6 +57,24 @@ for bb in bbs:
     bb_tok[bb] = int(sum(art_hi[a] - art_lo[a] for a in arts))
 G_FULL = len(groups)
 groups.append(np.array([[0, n_index]], dtype=np.int64))
+# a fixed random set is an UNPAGED small index: it is timed as one merged table (identical lists, see n6e merge_static)
+RAND_G = {}
+for n_, m_ in metas.items():
+    a_ = m_["args"]
+    if a_["mode"] == "random":
+        bbf_ = float(a_["bb"])
+        budget_ = float(a_["f"]) * n_index - (bb_tok[bbf_] if bbf_ > 0 else 0)
+        static_, _ = greedy_fill(np.random.default_rng(int(a_["rseed"])).permutation(K), shard_tokens, budget_)
+        ids_ = sorted(set(static_) | ({K + bbs.index(bbf_)} if bbf_ > 0 else set()))
+        rs = np.concatenate([groups[i] for i in ids_]); rs = rs[np.argsort(rs[:, 0])]
+        merged = [[int(rs[0, 0]), int(rs[0, 1])]]
+        for lo_, hi_ in rs[1:]:
+            if lo_ <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], int(hi_))
+            else:
+                merged.append([int(lo_), int(hi_)])
+        RAND_G[n_] = len(groups)
+        groups.append(np.asarray(merged, dtype=np.int64))
 TAB = build_group_tables(index, V, groups, log=lambda s: print(s, round(time.time() - t0), "s", flush=True))
 uni, uls = unigram_fill(index, V)
 gbytes = np.zeros(len(groups), dtype=np.int64)
@@ -98,8 +116,8 @@ for n in names:
             fixed = np.array([K + bbs.index(bbf)], dtype=np.int64)
         budget = f * n_index - (bb_tok[bbf] if bbf > 0 else 0)
         if mode == "random":
-            static, _ = greedy_fill(np.random.default_rng(int(a_["rseed"])).permutation(K), shard_tokens, budget)
-            cur_static = np.zeros(K, dtype=np.bool_); cur_static[static] = True
+            fixed = np.array([RAND_G[n]], dtype=np.int64)
+            cur_static = np.zeros(K, dtype=np.bool_)
             budget = -1.0
         else:
             resets = t_art if int(a_["reset"]) else np.zeros(0, dtype=np.int64)
@@ -130,6 +148,9 @@ for n in names:
         CFG[f"{n}|{tn}"] = make(tm)
     INFO[n] = {"mode": mode, "f": f, "bb": bbf, "test_bits_per_token": meta["test"]["bits_per_token"],
                "mean_groups_loaded": meta["mean_groups_loaded_test"], "mean_loaded_table_bytes": meta["mean_loaded_table_bytes_test"]}
+    if mode == "random":
+        INFO[n]["tables_consulted_in_this_timing"] = 1
+        INFO[n]["merged_table_bytes"] = int(gbytes[RAND_G[n]])
     if mode == "full":
         def run_unpaged(tail_mode, Wt=Wt, heads=heads, ew=ew, eb=eb, a=a, off=off, m=m):
             def run():
@@ -193,8 +214,7 @@ for pname in ("first", "repeat"):
                 fixed = np.array([K + bbs.index(bbf)], dtype=np.int64)
             budget = f * n_index - (bb_tok[bbf] if bbf > 0 else 0)
             if mode == "random":
-                static, _ = greedy_fill(np.random.default_rng(int(a_["rseed"])).permutation(K), shard_tokens, budget)
-                sel, nsel = np.array([sorted(static)], dtype=np.int32), np.array([len(static)], dtype=np.int32)
+                sel, nsel, fixed = np.zeros((1, 0), dtype=np.int32), np.zeros(1, dtype=np.int32), np.array([RAND_G[n]], dtype=np.int64)
             else:
                 resets = t_art if int(a_["reset"]) else np.zeros(0, dtype=np.int64)
                 Q = window_vectors(test, block, int(a_["W"]), idf, P, resets)

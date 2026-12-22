@@ -1,0 +1,17 @@
+Test positions scored: 321472 (301006 outside the overlap spans). d=128, 2 layers, m=64, 20M gradient tokens from the last 20% of train, index = first 80%.
+
+| model | index in RAM (tokens) | index tables in RAM | vs one table | test bits/token | outside overlap | bits/byte | top-1 | true token in list | tail needed | table rows read per token | train s (lookup s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| two-level, whole index (one table) | 100.00% | 1304 MB | 100.0% | 5.4907 | 5.6338 | 1.3710 | 34.14% | 76.57% | 37.9% | 948 | 5101 (348) |
+| two-level, paged working set f=5% | 4.95% | 141 MB | 10.8% | 5.3994 | 5.5740 | 1.3482 | 35.56% | 77.75% | 36.3% | 3722 | 5267 (1165) |
+| two-level, fixed random shards f=5% | 4.93% | 135 MB | 10.4% | 6.1860 | 6.2050 | 1.5446 | 27.23% | 65.40% | 57.9% | 3916 | 5254 (1043) |
+| count tier only, Kneser-Ney 5, full index | | | | 5.6063 | 5.8130 | | | | | | |
+| count tier only, Kneser-Ney 5, selected 5% | | | | 5.4704 | 5.6882 | | | | | | |
+| count tier only, Kneser-Ney 5, selected 20% | | | | 5.4502 | 5.6558 | | | | | | |
+| count tier only, Kneser-Ney 5, selected 1% | | | | 5.8304 | 6.0441 | | | | | | |
+| count tier only, Kneser-Ney 5, random shards 5% | | | | 7.3034 | 7.3036 | | | | | | |
+| count tier only, Kneser-Ney 5, random shards 20% | | | | 6.4154 | 6.5195 | | | | | | |
+
+| ensemble (probabilities mixed, weight from validation) | weight of the first | test bits/token | outside overlap |
+|---|---|---|---|
+| paged_f05 + full | 0.600 | 5.2425 | 5.4002 |

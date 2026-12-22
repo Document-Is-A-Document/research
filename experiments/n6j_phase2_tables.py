@@ -120,7 +120,7 @@ def fit(a, b):
     return best[0]
 
 
-for a, b in (("paged_f05", "full"), ("paged_f01", "full"), ("paged_f20", "full"), ("paged_f05", "dense"), ("full", "dense"), ("rand_f05", "dense")):
+for a, b in (("paged_f05", "full"), ("paged_f01", "full"), ("paged_f20", "full"), ("boost_f05", "full"), ("paged_f05", "dense"), ("full", "dense"), ("rand_f05", "dense")):
     if a in LPS and b in LPS:
         lam = fit(LPS[a]["validation"], LPS[b]["validation"])
         m = np.logaddexp(LPS[a]["test"] + np.log(max(lam, 1e-300)), LPS[b]["test"] + np.log(max(1 - lam, 1e-300)))
@@ -133,10 +133,11 @@ json.dump(OUT, open(os.path.join(ROOT, "results", "n6j_phase2_tables.json"), "w"
 L = [f"Test positions scored: {OUT['positions_scored_test']} ({OUT['positions_outside_overlap_test']} outside the overlap spans). d=128, 2 layers, m=64, 20M gradient tokens from the last 20% of train, index = first 80%.\n",
      "| model | index in RAM (tokens) | index tables in RAM | vs one table | test bits/token | outside overlap | bits/byte | top-1 | true token in list | tail needed | table rows read per token | train s (lookup s) |",
      "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-order = {"full": 0, "paged": 1, "random": 2}
+order = {"full": 0, "paged": 1, "random": 2, "boost": 3}
 for r in sorted(rows, key=lambda r: (order[r["mode"]], -r["f"], r["seed"])):
     label = {"full": "two-level, whole index (one table)", "paged": f"two-level, paged working set f={100 * r['f']:g}%" + (f" (backbone {100 * r['bb']:g}%)" if r["bb"] else ""),
-             "random": f"two-level, fixed random shards f={100 * r['f']:g}%"}[r["mode"]] + (f", seed {r['seed']}" if r["seed"] else "")
+             "random": f"two-level, fixed random shards f={100 * r['f']:g}%",
+             "boost": f"two-level, whole index + selected shards f={100 * r['f']:g}% with boosted counts"}[r["mode"]] + (f", seed {r['seed']}" if r["seed"] else "")
     L.append(f"| {label} | {100 * r['loaded_fraction_tokens']:.2f}% | {r['loaded_table_bytes_mean'] / 1e6:.0f} MB | {100 * (r['ram_fraction_vs_one_table'] or 0):.1f}% | {r['test_bits_all']:.4f} | {r['test_bits_outside_overlap']:.4f} | "
              f"{r['bits_per_byte_test']:.4f} | {100 * r['top1_exact']:.2f}% | {100 * r['true_token_in_list']:.2f}% | {100 * r['tail_needed']:.1f}% | {r['table_rows_read_per_position']:.0f} | "
              f"{(r['train_seconds'] or 0):.0f} ({(r['train_seconds_in_list_lookup'] or 0):.0f}) |")

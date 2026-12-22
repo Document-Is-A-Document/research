@@ -8,6 +8,7 @@ shards that are "in RAM", where the loaded set is re-selected every `block` toke
             random = one fixed random set of shards (seed) of the same token budget, never changed
             prefix = the first f of the index stream (a small unpaged index of documents in file order)
             hold=1 : a block whose context window is empty (first block of a document) keeps the previous set
+            lag=n  : model I/O latency: block j is scored with the set selected for block j - n
             sticky = like lsa, but a loaded shard is kept while it stays inside the top `keep`x budget of the ranking
      bb     backbone: fraction of the index tokens taken by a fixed random set of articles that is always loaded
      reset  1 = the selection window restarts at article headings of the scored stream (a causal signal: the heading
@@ -26,11 +27,12 @@ from paged_kn import PagedKN  # noqa: E402
 from topic_shards import window_vectors, greedy_fill, select_blocks, select_blocks_hold, max_shards_in_budget, random_articles  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(split="validation", K="1024", f=0.05, sel="lsa", W=256, bb=0.0, seed=0, reset=0, block=64, corpus="wt103", keep=2.0, limit=0, hold=0)
+A = dict(split="validation", K="1024", f=0.05, sel="lsa", W=256, bb=0.0, seed=0, reset=0, block=64, corpus="wt103", keep=2.0, limit=0, hold=0, lag=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
 block, W, f, bbf = int(A["block"]), int(A["W"]), float(A["f"]), float(A["bb"])
+LAG = int(A["lag"])
 if A["corpus"] == "wt103":
     V = json.load(open(os.path.join(ROOT, "results", "exp04a_tokenize_bpe8k.json")))["vocab"]
     train = np.load(os.path.join(ROOT, "data", "tok", "wt103_bpe8k_train.npy"))
@@ -81,7 +83,7 @@ sh_added = np.zeros(nb, dtype=np.int32); tok_added = np.zeros(nb, dtype=np.int64
 cur_sh = None
 t0 = time.time()
 for j in range(nb):
-    jj = min(j, len(sel) - 1)
+    jj = max(0, min(j, len(sel) - 1) - LAG)                # LAG > 0: the set chosen for block j is in RAM only LAG blocks later
     new_sh = sel[jj, :nsel[jj]]
     if cur_sh is None or not np.array_equal(new_sh, cur_sh):
         old = set(cur_sh.tolist()) if cur_sh is not None else set()

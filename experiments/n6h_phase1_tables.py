@@ -71,7 +71,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "results", "n6c_*.json"))):
     cl = CLEAN[split]
     row = {"name": r["name"], "split": split, "K": r["args"]["K"], "f": float(r["args"]["f"]), "sel": r["args"]["sel"], "bb": float(r["args"]["bb"]),
            "W": int(r["args"]["W"]), "reset": int(r["args"]["reset"]), "keep": float(r["args"]["keep"]) if r["args"]["sel"] == "sticky" else 1.0,
-           "block": int(r["args"]["block"]), "seed": int(r["args"]["seed"]),
+           "block": int(r["args"]["block"]), "seed": int(r["args"]["seed"]), "lag": int(r["args"].get("lag", 0)),
            "bits_all": bits(lp), "bits_outside_overlap": bits(lp[cl]), "bits_inside_overlap": bits(lp[~cl]),
            "delta_vs_full_all": bits(lp) - bits(full), "delta_vs_full_outside_overlap": bits(lp[cl]) - bits(full[cl]),
            "loaded_fraction_tokens": r["mean_loaded_fraction"], "mean_shards_loaded": r["mean_shards_loaded"],
@@ -185,7 +185,7 @@ for split in ("test", "validation"):
     L.append("| run | K | selection | RAM budget f | loaded (tokens) | loaded (table bytes) | bits all | vs full | bits outside overlap | vs full | index tokens loaded per text token | articles better than full |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in sorted((r for r in runs.values() if r["split"] == split), key=lambda r: (r["sel"] == "random", r["K"] != "1024", r["f"], r["name"])):
-        selname = "random shards" if r["sel"] == "random" else f"topic, W={r['W']}{', reset' if r['reset'] else ''}, keep={r['keep']:g}, every {r['block']}" + (f", backbone {r['bb']:g}" if r["bb"] else "")
+        selname = "random shards" if r["sel"] == "random" else f"topic, W={r['W']}{', reset' if r['reset'] else ''}, keep={r['keep']:g}, every {r['block']}" + (f", backbone {r['bb']:g}" if r["bb"] else "") + (f", set arrives {r['lag']} block(s) late" if r["lag"] else "")
         by = f"{100 * r['loaded_fraction_bytes_vs_whole_index_table']:.2f}%" if "loaded_fraction_bytes_vs_whole_index_table" in r else "-"
         ab = f"{r['articles_better_than_full']}/{r['articles']}" if "articles" in r else "-"
         L.append(f"| {r['name']} | {r['K']} | {selname} | {100 * r['f']:g}% | {100 * r['loaded_fraction_tokens']:.2f}% | {by} | {r['bits_all']:.4f} | {r['delta_vs_full_all']:+.4f} | "

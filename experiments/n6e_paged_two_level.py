@@ -3,9 +3,13 @@ trained with the paging in the loop.
 
   python experiments/n6e_paged_two_level.py NAME mode=paged f=0.05 K=1024 [bb=0 W=1024 reset=1 keep=2 seed=0 d=128 L=2 m=64 tokens=2e7 threads=3]
      mode=full    one table on the whole index portion (the unpaged reference in this pipeline)
-     mode=random  a fixed random set of shards holding f of the index tokens (the equal-RAM baseline; never changes)
+     mode=random  a fixed random set of shards holding f of the index tokens (the equal-RAM baseline; never changes;
+                  merge_static=1 stores the set as one table: identical lists, faster lookup)
      mode=paged   the shards selected every 64 tokens from the previous W tokens of the stream (topic_shards.py),
                   within a budget of f of the index tokens, plus an always-loaded backbone of bb (inside the budget)
+     mode=boost   the whole index always loaded PLUS the selected shards, whose counts are multiplied by `boost`
+                  (count = count_full + boost * count_selected): not a RAM saving, a test of what the topical counts
+                  add when RAM is not the constraint
 Split as in M17: the index is the first 80% of WikiText-103 train (bpe8k); gradient training samples windows from the
 last 20%. In mode=paged the working set of every training position is the one a streaming decoder would have at that
 position of the gradient stream (selection from the tokens before its 64-token block), so the network is trained on
@@ -20,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
 A = dict(mode="paged", f=0.05, K="1024", bb=0.0, W=1024, reset=1, keep=2.0, d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128,
-         index_frac=0.8, threads=3, block=64, rseed=0, eval_only=0, machine="cloud CPU child container, not target hardware")
+         index_frac=0.8, threads=3, block=64, rseed=0, eval_only=0, merge_static=0, boost=20, machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -28,6 +32,7 @@ os.environ["NUMBA_NUM_THREADS"] = str(int(A["threads"]))
 import torch  # noqa: E402
 torch.set_num_threads(int(A["threads"]))
 from paged_index import build_group_tables, paged_batch_shortlists, unigram_fill  # noqa: E402
+from paged_index_boost import paged_batch_shortlists_w  # noqa: E402
 from paged_escape_lm import PagedHead  # noqa: E402
 from topic_shards import window_vectors, select_blocks, max_shards_in_budget, greedy_fill, random_articles, shard_groups  # noqa: E402
 
@@ -63,7 +68,10 @@ if mode == "full":
 else:
     groups = shard_groups(art_lo, art_hi, assign)
     bb_tok = 0
-    if bbf > 0:
+    if mode == "boost":                                  # the whole index is always loaded; the selected shards are added with weight `boost`
+        groups.append(np.array([[0, n_index]], dtype=np.int64))
+        fixed = np.array([K], dtype=np.int64)
+    elif bbf > 0:
         arts = sorted(random_articles(art_hi - art_lo, bbf, n_index, 0))
         groups.append(np.array([[art_lo[a], art_hi[a]] for a in arts], dtype=np.int64))
         bb_tok = int(sum(art_hi[a] - art_lo[a] for a in arts))
@@ -74,8 +82,26 @@ else:
         for s in ("grad", "validation", "test"):
             SEL[s] = (np.array([sorted(static)], dtype=np.int32), np.array([len(static)], dtype=np.int32))
         loaded_tokens = used + bb_tok
-        keepg = set(static) | set(fixed.tolist())        # build tables only for the groups that are used
-        groups = [g if i in keepg else np.zeros((0, 2), dtype=np.int64) for i, g in enumerate(groups)]
+        if int(A["merge_static"]):
+            # the set never changes: store its union as ONE table (same candidate lists as consulting each shard's
+            # table and adding the counts: tests/test_paged_index.py), so that the lookup is not slowed by the
+            # number of shards. Articles of the backbone that are also in a chosen shard are counted once.
+            keepg = sorted(set(static) | set(fixed.tolist()))
+            rs = np.concatenate([groups[i] for i in keepg])
+            rs = rs[np.argsort(rs[:, 0])]
+            merged = [[int(rs[0, 0]), int(rs[0, 1])]]
+            for lo_, hi_ in rs[1:]:
+                if lo_ <= merged[-1][1]:
+                    merged[-1][1] = max(merged[-1][1], int(hi_))
+                else:
+                    merged.append([int(lo_), int(hi_)])
+            groups = [np.asarray(merged, dtype=np.int64)]
+            fixed = np.array([0], dtype=np.int64)
+            for s in ("grad", "validation", "test"):
+                SEL[s] = (np.zeros((1, 0), dtype=np.int32), np.zeros(1, dtype=np.int32))
+        else:
+            keepg = set(static) | set(fixed.tolist())    # build tables only for the groups that are used
+            groups = [g if i in keepg else np.zeros((0, 2), dtype=np.int64) for i, g in enumerate(groups)]
     else:
         for s, arr in (("grad", train), ("validation", valid), ("test", test)):
             resets = art[s].astype(np.int64) if int(A["reset"]) else np.zeros(0, dtype=np.int64)
@@ -84,6 +110,8 @@ else:
             SEL[s] = (np.ascontiguousarray(sel_[:, :int(nsel_.max())]), nsel_)      # drop the unused padding columns
             del Q, sel_
         loaded_tokens = float(np.mean([shard_tokens[SEL["test"][0][j, :SEL["test"][1][j]]].sum() for j in range(len(SEL["test"][1]))])) + bb_tok
+        if mode == "boost":
+            loaded_tokens += n_index
     print("selection", round(time.time() - t0), "s", flush=True)
 TAB = build_group_tables(index, V, groups, log=lambda s: print(s, round(time.time() - t0), "s", flush=True))
 uni, uls = unigram_fill(index, V)
@@ -98,7 +126,11 @@ del index
 
 def lists(x, pos0, stream):
     sel, nsel = SEL[stream]
-    c, ft, lv, rows = paged_batch_shortlists(x.numpy(), np.ascontiguousarray(pos0, dtype=np.int64), M_, V, block, sel, nsel, fixed, *TAB, uni, uls)
+    if mode == "boost":
+        c, ft, lv, rows = paged_batch_shortlists_w(x.numpy(), np.ascontiguousarray(pos0, dtype=np.int64), M_, V, block, sel, nsel, fixed,
+                                                   int(A["boost"]), 1, *TAB, uni, uls)
+    else:
+        c, ft, lv, rows = paged_batch_shortlists(x.numpy(), np.ascontiguousarray(pos0, dtype=np.int64), M_, V, block, sel, nsel, fixed, *TAB, uni, uls)
     return torch.from_numpy(c), torch.from_numpy(ft), torch.from_numpy(lv), rows
 
 
