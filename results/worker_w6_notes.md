@@ -57,7 +57,7 @@ Two trainings ran side by side at 2 threads each (the index is loaded from the c
 | c=16 + source 3, features, seed 1 | 9.243 | 9.196 |
 | c=0, no features, seed 1 | 6.890 | 6.766 |
 
-  No run has a training loss below held-out, at step 0 or at the end (end-of-training running train loss 5.42–5.55 against 5.24–5.43 on the same 40k validation tokens). The c=0 feature run reproduces the 04g baseline's step-0 numbers to 5 digits, so the script is the same model when the cache is off.
+  No run has a training loss below held-out, at step 0 or at the end (end-of-training running train loss 5.41–5.55 against 5.24–5.43 on the same 40k validation tokens). The c=0 feature run reproduces the 04g baseline's step-0 numbers to 5 digits, so the script is the same model when the cache is off.
 - The 9.3-bit start with source 3 is an initialisation effect, not a leak (train = held-out): 16 non-index candidates start with offset 0 while index candidates carry a negative log-share, so the untrained head puts most of its mass on them. off[4] is learned (-3.0) and the run ends below the others. Initialising off[4] near -3 would remove the bad start; not tried.
 
 ## Model-free measurements (validation set, 281,152 scored positions, m = 64)
