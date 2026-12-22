@@ -27,6 +27,7 @@ Cached summary of the last full state (summ=1): the cheap exit additionally read
 final hidden state of the most recent earlier position t' that ran the core (nothing before the first one). The
 cheap exit, and therefore the gate, then depend on the gate decisions of earlier positions: the gate is evaluated
 left to right (scan_gate; still a deterministic function of the context).
+summ=2 is the same model with the summary read-only in training (no gradient from the cheap exit into the full state).
 
 Trigger features (cema=K): the cheap exit's input also gets K exponential averages over the context,
 ema_k(t) = decay_k ema_k(t-1) + B_k[token_t] (decays 0.7, 0.9, 0.98; B_k a table, zero at start): rows and adds only.
@@ -343,6 +344,8 @@ class GatedHead(nn.Module):
     def summary_terms(self, hf, full_mask):
         """U hf(last full position) + AGE[tokens since it]  (AGE[last row] and no summary before the first one)."""
         B, T_, D = hf.shape
+        if self.summ == 2:                                   # read-only: the cheap exit's loss does not train the full state
+            hf = hf.detach()
         last = self.last_full(full_mask)
         has = last >= 0
         s = hf.gather(1, last.clamp(min=0)[..., None].expand(-1, -1, D)) * has[..., None]

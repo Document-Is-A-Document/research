@@ -314,3 +314,25 @@ def test_summary_scan_kernel_equals_pytorch_scan(kv, L):
     one = none.clone(); one[:, 10] = True
     f0, f1 = m.full_distribution(x, none)[:, :, 0], m.full_distribution(x, one)[:, :, 0]
     assert torch.allclose(f0[:, :11], f1[:, :11], atol=1e-5) and not torch.allclose(f0[:, 11:], f1[:, 11:], atol=1e-4)
+
+
+def test_read_only_summary_does_not_train_the_core():
+    """summ=2: same outputs as summ=1 with the same weights, but the cheap exit's loss sends no gradient into the
+    transformer layers (it does with summ=1)."""
+    train, IDX = _index()
+    x, y = _xy(3)
+    g = torch.rand(x.shape) < 0.5
+    grads = {}
+    for summ in (1, 2):
+        torch.manual_seed(0)
+        m = GatedHead(V, 64, 1, T, M, IDX, True, exits=2, kv="static", summ=summ)
+        for p in m.parameters():
+            torch.nn.init.normal_(p, std=0.3)
+        lp = m(x, y, g)
+        if summ == 1:
+            ref = lp.detach()
+        else:
+            assert torch.allclose(lp, ref, atol=1e-5)
+        (-lp[..., 0].mean()).backward()                                   # the cheap exit's loss only
+        grads[summ] = float(m.lm.blocks[0].f1.weight.grad.abs().max()) if m.lm.blocks[0].f1.weight.grad is not None else 0.0
+    assert grads[1] > 0 and grads[2] == 0.0

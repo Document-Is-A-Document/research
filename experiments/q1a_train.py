@@ -6,7 +6,8 @@ model with the same fast loss (exits=1: the same model, initialisation and batch
      exits=1          plain two-level model (escape_lm.Head; checkpoint loadable by tiny_infer.load_escape)
      exits=2          + cheap exit after `exit_layer` layers (0: token embedding + count features only)
      kv=std|static|mix   where later positions get their keys/values from (implementations/gated_lm.py)
-     summ=1           the cheap exit also reads a cached summary of the last full state (U hf + age embedding); the
+     summ=1|2         the cheap exit also reads a cached summary of the last full state (U hf + age embedding;
+                      2: read-only, the cheap exit's loss does not train the full state); the
                       gate pattern is then generated in training by the model's own top-probability gate, scanned
                       left to right without gradient, with a random threshold per sequence (theta ~ U(-0.1, 1.1),
                       <= 0: never full, >= 1: always full), so every operating point is trained
@@ -74,11 +75,19 @@ else:
     NBYTES = len(ev) * info["splits"]["test"]["bytes_per_token"]
     n_index = int(len(tr) * 0.8)
     ipath = os.path.join(ROOT, "data", "idx", f"wt103_bpe8k_succ4_{n_index}.npz")       # cached like tc.cached_index
+    lock = ipath + ".lock"                                  # never two index builds at once (each needs 5-6 GB)
+    while os.path.exists(lock) and not os.path.exists(ipath):
+        time.sleep(5)
     if os.path.exists(ipath):
         z = np.load(ipath); IDX = [z[f"a{i}"] for i in range(len(z.files))]
     else:
-        IDX = build_index(tr[:n_index], V)
-        np.savez(ipath, **{f"a{i}": a for i, a in enumerate(IDX)})
+        open(lock, "w").close()
+        try:
+            IDX = build_index(tr[:n_index], V)
+            np.savez(ipath[:-4] + ".tmp.npz", **{f"a{i}": a for i, a in enumerate(IDX)})
+            os.replace(ipath[:-4] + ".tmp.npz", ipath)
+        finally:
+            os.remove(lock)
     train = np.ascontiguousarray(tr[n_index:len(tr) - n_held])
     held = np.ascontiguousarray(tr[len(tr) - n_held:]).astype(np.int64)
     index_sample = np.ascontiguousarray(tr[n_index // 2:n_index // 2 + 1_000_000]).astype(np.int64)

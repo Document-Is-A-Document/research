@@ -25,8 +25,8 @@ if [ "$1" = "A" ]; then
   done_run mini_e3 || $P experiments/q1a_train.py mini_e3 d=128 L=1 tokens=6e6 n_held=5e5 dump=0 threads=2 $G cema=3 "$M" > logs/q1_mini_e3.log 2>&1
   run g_is    L=1 $G kv=static exit_layer=0            # option (iii) at 1 layer: static keys/values (table rows)
   curve g_is ref_L1
-  run g_isSE  L=1 $G kv=static exit_layer=0 summ=1 cema=3   # static k/v + cached summary + trigger features in the cheap exit
-  curve g_isSE ref_L1
+  run g_isS2E L=1 $G kv=static exit_layer=0 summ=2 cema=3   # static k/v + read-only cached summary + trigger features in the cheap exit
+  curve g_isS2E ref_L1
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
   run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
@@ -35,9 +35,12 @@ else
   run ref_L0  L=0 exits=1                              # plain two-level reference, no core
   run g_isS   L=1 $G kv=static exit_layer=0 summ=1     # static k/v + cached summary of the last full state in the cheap exit
   curve g_isS ref_L1
+  # 6M-token check of a small MLP in the cheap exit on top of the trigger features (compare with results/q1_mini_e3.json)
+  done_run mini_e3m || $P experiments/q1a_train.py mini_e3m d=128 L=1 tokens=6e6 n_held=5e5 dump=0 threads=2 $G cema=3 cmlp=128 "$M" > logs/q1_mini_e3m.log 2>&1
   run g_isE   L=1 $G kv=static exit_layer=0 cema=3     # static k/v + trigger features (exponential averages over the context)
   curve g_isE ref_L1
   run g_L0E   L=0 $G cema=3                            # no core at all: "full" exit = plain zero-layer model, cheap exit = the same + trigger features
+  run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
