@@ -114,5 +114,400 @@
   ],
   "bytes": 193013272,
   "build_seconds": 4.66560173034668
+ },
+ "nkd_t64r_J__c0__c1@0.1": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64r",
+  "levels": "J;c0;c1",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 1387045,
+    "rows": 7889896
+   },
+   {
+    "level": "c0",
+    "positions": 13470577,
+    "keys": 4094,
+    "rows": 248422
+   },
+   {
+    "level": "c1",
+    "positions": 13470577,
+    "keys": 4092,
+    "rows": 245988
+   }
+  ],
+  "bytes": 167686152,
+  "build_seconds": 4.632148742675781
+ },
+ "nkd_t64r_t_J__t_c0__t_c1@0.1": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64r",
+  "levels": "t,J;t,c0;t,c1",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t,J",
+    "positions": 13470577,
+    "keys": 7481332,
+    "rows": 10821873
+   },
+   {
+    "level": "t,c0",
+    "positions": 13470577,
+    "keys": 2553829,
+    "rows": 7264127
+   },
+   {
+    "level": "t,c1",
+    "positions": 13470577,
+    "keys": 2585405,
+    "rows": 7330644
+   }
+  ],
+  "bytes": 508332912,
+  "build_seconds": 19.437835454940796
+ },
+ "nk2_t64_J__c0__c1@0.1": {
+  "kind": "nk",
+  "key": "k2",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 651266,
+    "rows": 5276371
+   },
+   {
+    "level": "c0",
+    "positions": 13470577,
+    "keys": 4096,
+    "rows": 258291
+   },
+   {
+    "level": "c1",
+    "positions": 13470577,
+    "keys": 4096,
+    "rows": 260312
+   }
+  ],
+  "bytes": 115899512,
+  "build_seconds": 3.6930994987487793
+ },
+ "pC256_c-2_c-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-2,c-1,t0",
+    "positions": 13470575,
+    "keys": 3303876,
+    "rows": 7700959
+   }
+  ],
+  "bytes": 154019196,
+  "build_seconds": 5.2022576332092285
+ },
+ "pC256_c-3_c-2_c-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "c-3,c-2,c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-3,c-2,c-1,t0",
+    "positions": 13470574,
+    "keys": 7341430,
+    "rows": 10669584
+   }
+  ],
+  "bytes": 213391696,
+  "build_seconds": 11.50486135482788
+ },
+ "nk2_t64_J@0.1": {
+  "kind": "nk",
+  "key": "k2",
+  "pq": "t64",
+  "levels": "J",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 651266,
+    "rows": 5276371
+   }
+  ],
+  "bytes": 105527436,
+  "build_seconds": 2.096238851547241
+ },
+ "pC256_c-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "c-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-1,t0",
+    "positions": 13470576,
+    "keys": 584612,
+    "rows": 3373808
+   }
+  ],
+  "bytes": 67476176,
+  "build_seconds": 1.7579054832458496
+ },
+ "pC256_c-2_c-1_c0@0.1": {
+  "kind": "pat",
+  "pat": "c-2,c-1,c0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-2,c-1,c0",
+    "positions": 13470575,
+    "keys": 1362328,
+    "rows": 6202006
+   }
+  ],
+  "bytes": 124040136,
+  "build_seconds": 3.067798137664795
+ },
+ "pC256_c-3_c-2_c-1_c0@0.1": {
+  "kind": "pat",
+  "pat": "c-3,c-2,c-1,c0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-3,c-2,c-1,c0",
+    "positions": 13470574,
+    "keys": 5351864,
+    "rows": 10065518
+   }
+  ],
+  "bytes": 201310376,
+  "build_seconds": 8.058846473693848
+ },
+ "pC256_c-2_t-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "c-2,t-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-2,t-1,t0",
+    "positions": 13470575,
+    "keys": 4624018,
+    "rows": 8741547
+   }
+  ],
+  "bytes": 174830956,
+  "build_seconds": 6.436546087265015
+ },
+ "pC256_c-3_c-2_t-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "c-3,c-2,t-1,t0",
+  "cls": "C256",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "c-3,c-2,t-1,t0",
+    "positions": 13470574,
+    "keys": 8376726,
+    "rows": 11103828
+   }
+  ],
+  "bytes": 222076576,
+  "build_seconds": 11.751399755477905
+ },
+ "p_t-2_t0@0.1": {
+  "kind": "pat",
+  "pat": "t-2,t0",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-2,t0",
+    "positions": 13470575,
+    "keys": 2929958,
+    "rows": 7502643
+   }
+  ],
+  "bytes": 150052876,
+  "build_seconds": 4.974116325378418
+ },
+ "p_t-1@0.1": {
+  "kind": "pat",
+  "pat": "t-1",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-1",
+    "positions": 13470576,
+    "keys": 8086,
+    "rows": 497024
+   }
+  ],
+  "bytes": 9940496,
+  "build_seconds": 0.9315876960754395
+ },
+ "p_t-2_t-1@0.1": {
+  "kind": "pat",
+  "pat": "t-2,t-1",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-2,t-1",
+    "positions": 13470575,
+    "keys": 1493306,
+    "rows": 6708830
+   }
+  ],
+  "bytes": 134176616,
+  "build_seconds": 3.4191701412200928
+ },
+ "p_t-3_t-2_t0@0.1": {
+  "kind": "pat",
+  "pat": "t-3,t-2,t0",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-3,t-2,t0",
+    "positions": 13470574,
+    "keys": 8228379,
+    "rows": 11134898
+   }
+  ],
+  "bytes": 222697976,
+  "build_seconds": 12.596810102462769
+ },
+ "p_t-3_t-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "t-3,t-1,t0",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-3,t-1,t0",
+    "positions": 13470574,
+    "keys": 8225260,
+    "rows": 11038550
+   }
+  ],
+  "bytes": 220771016,
+  "build_seconds": 11.993614196777344
+ },
+ "p_t-3_t0@0.1": {
+  "kind": "pat",
+  "pat": "t-3,t0",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-3,t0",
+    "positions": 13470574,
+    "keys": 3800838,
+    "rows": 8457660
+   }
+  ],
+  "bytes": 169153216,
+  "build_seconds": 5.707406044006348
+ },
+ "p_t-3_t-2_t-1_t0@0.1": {
+  "kind": "pat",
+  "pat": "t-3,t-2,t-1,t0",
+  "cls": "",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "t-3,t-2,t-1,t0",
+    "positions": 13470574,
+    "keys": 9827830,
+    "rows": 11668662
+   }
+  ],
+  "bytes": 233373256,
+  "build_seconds": 12.593183755874634
+ },
+ "nkd_t32_J__c0__c1@0.1": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t32",
+  "levels": "J;c0;c1",
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 145472,
+    "rows": 1655352
+   },
+   {
+    "level": "c0",
+    "positions": 13470577,
+    "keys": 1024,
+    "rows": 64678
+   },
+   {
+    "level": "c1",
+    "positions": 13470577,
+    "keys": 1024,
+    "rows": 65156
+   }
+  ],
+  "bytes": 35703752,
+  "build_seconds": 2.7619011402130127
  }
 }
