@@ -124,6 +124,11 @@ All speed-up figures are the cited authors' own, on their baselines and hardware
 - Further shortlist work in translation seen in citation lists and not opened: Hoang et al., "Revisiting Locality Sensitive Hashing for Vocabulary Selection in Fast Neural Machine Translation" (2022); Chen et al., "Coarse-to-Fine Output Predictions for Efficient Decoding in NMT" (2022); Amer et al., "Fast Vocabulary Projection Method via Clustering for Multilingual Machine Translation on GPU", arXiv:2208.06874 [S: Semantic Scholar records].
 - Zamora-Martinez et al., "Fallback Variable History NNLMs: Efficient NNLMs by precomputation and stochastic training", PLoS ONE 2018 [S: record only].
 
+**Added by the worker after the section was closed (three more citation walks).**
+- Papers citing Bengio et al. 2003 (JMLR): Semantic Scholar counts 8,348 but its API returned only 546 of them; those were scanned for "short list", "shortlist", "out-of-shortlist", "candidate words", "candidate set", "vocabulary selection", "sub-vocabulary", "successor": two hits, both unrelated (an IPv6 address model and a Chinese input method). The walk the brief asked for could therefore not be completed, and the missing 7,800 citing papers are a gap [U].
+- Papers citing Schwenk & Gauvain, ICASSP 2002 (165, all scanned) and Schwenk & Gauvain, HLT/EMNLP 2005 (144, all scanned), filtered on short-list and candidate terms: no context-dependent short list among the hits. One further speed-related work came out of it:
+  - **Fast Neural Network Language Model Lookups at N-Gram Speeds** — Huang, Sethy, Ramabhadran, Interspeech 2017, www.isca-archive.org/interspeech_2017/huang17b_interspeech.html [V-body]. Feed-forward neural LM probabilities made "comparable to the word n-gram model without any approximations" for a speech decoder by three means: unnormalised output scores trained with noise-contrastive estimation (so that only the requested word's output unit is computed), precomputed projection-layer products, and a cache of hidden-layer outputs per history. Table 4: 100x (Broadcast News) and 225x (Switchboard) faster LM look-ups. It scores words proposed by the recogniser and does not generate, so there is no candidate set to choose; it is the other classical way of removing the vocabulary product (no normalisation at all), and it belongs beside NN-grams above.
+
 ---
 
 ## 2. Context-cache candidates and features in the short-list head
@@ -606,6 +611,8 @@ What was NOT found in 80 searches, including the citation walks (CALM: 513 citin
 - Thread-level speculation in compilers and architecture, and speculative parallel decoding of variable-length codes, were not searched beyond the two arXiv hits above. [U]
 - Patents: one Google Patents query with no relevant hit in the first ten results; this is not a patent search. [U]
 
+**Added by the worker after the section was closed.** The citation list of SPEED (68 citing papers) was retrieved and filtered on "cpu", "thread", "multi-core", "n-gram", "tiny", "small model", "exact": eleven hits, none of them a multi-core or CPU-thread implementation for a small model (the new ones, PackLoop arXiv:2611.30205 and LoopSkim arXiv:2611.19896 [V, Semantic Scholar abstracts], are pipelined self-speculative decoders for looped transformers on GPUs). The citation list of SpecPipe was refused again (HTTP 429) and remains unscanned [U].
+
 ---
 
 ## 7. A near-free tiny neural draft model for lossless speculative decoding of a larger model
@@ -975,27 +982,27 @@ No idea received the verdict "no close match found". For every idea the part tha
 
 ### Search effort per idea (from the helper's log)
 
-The counts in each section's "Searches run" line were written by the sub-agent that searched it and do not all treat empty result pages the same way. This table is generated from the log and is the one to quote. An arXiv listing query that matched nothing is not counted as a search with results.
+The counts in each section's "Searches run" line were written by the sub-agent that searched it and do not all treat empty result pages the same way. This table is generated from the log and is the one to quote. An arXiv listing query that matched nothing is not counted as a search with results. The last column includes the worker's retries after the sub-agents had finished.
 
 | Idea | Semantic Scholar keyword searches answered | arXiv queries with results (of sent) | Web searches | Patent queries | Searches with results | Citation-graph walks | Abstract records fetched | Semantic Scholar keyword searches refused (HTTP 429) |
 |---|---|---|---|---|---|---|---|---|
-| 1 short-list head | 1 | 28 of 41 | 12 | 2 | 43 | 10 | 49 | 4 |
+| 1 short-list head | 1 | 28 of 41 | 12 | 2 | 43 | 16 | 51 | 7 |
 | 2 context cache | 2 | 13 of 28 | 13 | 2 | 30 | 7 | 46 | 9 |
 | 3 trunk + local decoder | 3 | 28 of 47 | 14 | 2 | 47 | 7 | 65 | 4 |
 | 4 gated two-exit | 2 | 13 of 56 | 12 | 2 | 29 | 10 | 61 | 6 |
 | 5 very large vocabulary | 0 | 15 of 30 | 12 | 0 | 27 | 2 | 46 | 3 |
-| 6 pipelined decoding | 2 | 21 of 45 | 7 | 1 | 31 | 6 | 38 | 6 |
+| 6 pipelined decoding | 2 | 21 of 45 | 7 | 1 | 31 | 7 | 40 | 6 |
 | 7 tiny drafter | 3 | 19 of 32 | 4 | 1 | 27 | 6 | 69 | 3 |
 | 8 distillation | 3 | 19 of 40 | 7 | 2 | 31 | 6 | 57 | 7 |
 | 9 certified screen | 0 | 16 of 47 | 8 | 2 | 26 | 4 | 44 | 6 |
 | 10 compression (worker) | 1 | 1 of 2 | 4 | 0 | 6 | 0 | 8 | 1 |
-| **all** | 17 | 173 of 368 | 93 | 14 | 297 | 58 | 483 | 49 |
+| **all** | 17 | 173 of 368 | 93 | 14 | 297 | 65 | 487 | 52 |
 
-Paper bodies: 135 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
+Paper bodies: 136 PDFs converted to text (all ideas together). Every idea has at least 26 searches with results against the 10 the brief asks for; the weak point is the first column.
 
 ### Limits of this sweep
 
-- **Semantic Scholar's relevance search was unavailable for most of the pass** (HTTP 429 from the unauthenticated pool; nine searches shared one address). Its citation, reference and recommendation endpoints worked. Coverage therefore rests on arXiv listing search (which requires every query term to match: 195 of the 368 queries sent matched nothing), citation-graph walks from the closest works, and the web-search tool for leads. Recall is weakest for pre-2015 speech-recognition, compression and database literature and for venues outside arXiv. A second pass with an API key should repeat the keyword searches listed as unanswered in sections 2, 4, 6 and 7.
+- **Semantic Scholar's relevance search was unavailable for most of the pass** (HTTP 429 from the unauthenticated pool; nine searches shared one address). Its citation, reference and recommendation endpoints worked. Coverage therefore rests on arXiv listing search (which requires every query term to match: 195 of the 368 queries sent matched nothing), citation-graph walks from the closest works, and the web-search tool for leads. Recall is weakest for pre-2015 speech-recognition, compression and database literature and for venues outside arXiv. A second pass with an API key should repeat the keyword searches listed as unanswered in sections 2, 4, 6 and 7. The citation walk of Bengio et al. (2003) that the brief asked for could not be completed: the API returned 546 of 8,348 citing papers (section 1).
 - **Hosts not reachable:** IEEE Xplore, ACM DL, GitHub, PyPI, author home pages, vendor documentation; openreview.net (browser check). Works known only from those are marked [S] or [U]. The most important unread items are the Mausberg preprint and the open-source certified-head implementations (section 9), the ICASSP papers of Schwenk & Gauvain 2002, Huang, Zweig, Dumoulin 2014 and Chen et al. 2015-2016 (sections 1 and 4), and FEXIPRO's primary text (section 9).
 - **Patents** were searched with one or two free-text Google Patents queries per idea; that is not a patent search. The only family noted is Salesforce's on the pointer sentinel (section 2) [S].
 - **Division of labour.** Each idea was searched and its section drafted by a separate sub-agent of this session working to the same written rules. The worker then checked every arXiv ID in every section against the retrieved abstract records (all present, titles matching) and re-read about a hundred of the quoted passages and numbers of the closest works in the extracted paper texts; all matched. Passages that were not re-read rest on the sub-agent's reading. Text extracted from PDFs can garble tables; a number that matters for a write-up should be checked in the PDF itself.

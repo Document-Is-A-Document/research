@@ -5,7 +5,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 1. Short-list / two-level output layer over n-gram successor candidates
 
-56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 10 citation-graph walks, 49 abstract pages, 4 other page or PDF fetches; 4 failed requests.
+56 searches (Semantic Scholar 1, arXiv 41, web 12, patents 2), 16 citation-graph walks, 51 abstract pages, 4 other page or PDF fetches; 7 failed requests.
 
 - Semantic Scholar search: `neural language model short list n-gram candidate words softmax restricted context-dependent` (3)
 - web search: `neural language model output layer restricted to n-gram successor candidates of the context "short list" learned escape probability faster than full softmax` (10)
@@ -73,6 +73,12 @@ Generated from the search helper's log. One line per query that returned a respo
 - citations of: `ARXIV:1610.00072` (45)
 - citations of: `ARXIV:2511.21702` (8)
 - citations of: `ARXIV:2511.21702` (8)
+- references of: `ACL:H05-1026` (25)
+- citations of: `DOI:10.1162/153244303322533223 (paged, filter short list|shortlist|short-list|out-of-shortlist|candidate words|candidate set|vocabulary selection|sub-vocabulary|subset of the vocabulary)` (546)
+- citations of: `DOI:10.1109/ICASSP.2002.5743830 (paged, filter short list|shortlist|short-list|candidate|subset|n-gram)` (165)
+- citations of: `ACL:H05-1026 (paged, filter short list|shortlist|short-list|candidate|context-dependent|dynamic)` (144)
+- citations of: `DOI:10.1162/153244303322533223 (all pages, filter short list|shortlist|short-list|out-of-shortlist|candidate words|candidate set|vocabulary selection|sub-vocabulary|subset of the vocabulary|successor)` (546)
+- references of: `DOI:10.1109/TNN.2007.912312` (0)
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 
@@ -347,7 +353,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 6. Speculative, multi-core pipelined decoding of one stream (exact)
 
-55 searches (Semantic Scholar 2, arXiv 45, web 7, patents 1), 6 citation-graph walks, 38 abstract pages, 2 other page or PDF fetches; 8 failed requests.
+55 searches (Semantic Scholar 2, arXiv 45, web 7, patents 1), 7 citation-graph walks, 40 abstract pages, 2 other page or PDF fetches; 9 failed requests.
 
 - Semantic Scholar search: `predictive pipelined decoding compute latency trade-off exact` (5)
 - citations of: `ARXIV:2307.05908` (50)
@@ -410,6 +416,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `"early prediction" next token parallel decoding exact` (0)
 - arXiv search: `pipeline speculation "n-gram" token source` (1)
 - web search: `speculative decoding verification one thread per position OR candidate CPU cores small model n-gram draft no GPU parallel verify tokens multithread` (10)
+- citations of: `ARXIV:2310.12072` (68)
 
 ## Idea 7. Near-free tiny neural draft model for lossless speculative decoding
 
@@ -605,7 +612,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Paper bodies downloaded (all ideas)
 
-136 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
+137 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
 
 - `https://arxiv.org/pdf/2307.05908`
 - `https://arxiv.org/pdf/2406.02657`
@@ -743,3 +750,4 @@ Generated from the search helper's log. One line per query that returned a respo
 - `https://arxiv.org/pdf/1804.07705`
 - `https://arxiv.org/pdf/1812.02646`
 - `https://www.isca-archive.org/interspeech_2015/aleksic15_interspeech.pdf`
+- `https://www.isca-archive.org/interspeech_2017/huang17b_interspeech.pdf`
