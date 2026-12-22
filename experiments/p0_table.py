@@ -48,7 +48,11 @@ for name, label in OURS:
     full = bool(int(a["full"]))
     d, L = int(a["d"]), int(a["L"])
     core = L * 12 * d * d
+    q0 = ld(f"exp06_ts_{name}.json") or {}
+    c0 = (q0.get("curve") or [{}])[0]
     r = {"key": name, "model": label, "kind": "ours_full" if full else "ours_two_level", "params_core": q["core_params"],
+         "step0_train_bits_per_token_one_batch": c0.get("train_bits"), "step0_heldout_bits_per_token_first40k": c0.get("eval_first40k_bits"),
+         "threads": (q0.get("args") or {}).get("threads"),
          "params_total": q["total_trainable_params"], "index_bytes": q["shortlist_index_bytes"], "clean": q["clean"], "old": q["old"],
          "madds_per_token_core": core, "context_tokens": int(a["T"]), "train_seconds": q.get("train_seconds"),
          "gradient_tokens": a["tokens"], "seed": int(a["seed"]), "core_steps_per_token_long_text": 2.0}
@@ -107,6 +111,7 @@ json.dump(S, open(os.path.join(R_, "exp06_summary_clean.json"), "w"), indent=1)
 
 # ---- markdown -------------------------------------------------------------------------------------------------
 f3 = lambda v: "pending" if v is None else f"{v:.3f}"
+st0 = lambda r: "-" if r.get("step0_train_bits_per_token_one_batch") is None else f"{r['step0_train_bits_per_token_one_batch']:.2f} / {r['step0_heldout_bits_per_token_first40k']:.2f}"
 L = []
 w = L.append
 w("# TinyStories reference table on CLEAN data (worker p0)")
@@ -157,7 +162,7 @@ tl = [r for r in rows if r["kind"] == "ours_two_level"]
 if tl:
     w("Two-level models, clean set (all / strict): true token among the 64 candidates, positions where exact greedy needs the tail, head-only top-1.")
     w("")
-    w("| Model | bits/token (tokens 2..) | true token in the head | exact greedy needs tail | head-only top-1 | everything charged, bits/byte | train wall-clock |")
+    w("| Model | bits/token (tokens 2..) | true token in the head | exact greedy needs tail | head-only top-1 | everything charged, bits/byte | step 0: train batch / held-out, bits/token |")
     w("|---|---|---|---|---|---|---|")
     for r in tl + [r for r in rows if r["kind"] == "ours_full"]:
         a, s = r["clean"]["all"], r["clean"]["strict_flag0"]
@@ -166,10 +171,13 @@ if tl:
               f"{100 * a['true_token_in_shortlist_all']:.1f}% / {100 * s['true_token_in_shortlist_all']:.1f}% | "
               f"{100 * a['frac_positions_greedy_needs_tail_all']:.1f}% / {100 * s['frac_positions_greedy_needs_tail_all']:.1f}% | "
               f"{100 * a['top1_acc_head_only_greedy_tokens_2on']:.1f}% / {100 * s['top1_acc_head_only_greedy_tokens_2on']:.1f}% | "
-              f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {r['train_seconds']:,.0f} s |")
+              f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {st0(r)} |")
         else:
             w(f"| {r['model']} | {a['bits_per_token_excl_first_token']:.3f} / {s['bits_per_token_excl_first_token']:.3f} | - | - | - | "
-              f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {r['train_seconds']:,.0f} s |")
+              f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {st0(r)} |")
+    w("")
+    w("Step 0 = before any gradient step (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). "
+      "The train number is one batch of 8,192 tokens whose windows start anywhere (positions with 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context.")
     w("")
 d1 = by.get("dense_1M")
 if d1 and tl:
@@ -214,6 +222,31 @@ if C:
     w("Reading: \"advantage over published 1M\" = published 1M bits/byte minus the model's (positive = better than the 1M model). The contamination effect is the difference of that "
       "advantage between the two groups; the last number is how much the whole-set comparison against the 1M model was shifted by the in-train stories. "
       "In brackets: the number in worker w7's contaminated table (its models used the raw-file index and tokenizer; the published models are the same files, so their bracket must agree).")
+    w("")
+MI = ld("exp06clean_index_minus_200000000.json")
+MR = []
+for key, fn in [("kn4", "exp06clean_kn4_200000000_minus.json"), ("kn5", "exp06clean_kn5_200000000_minus.json")] + [(n, f"exp06clean_ts_{n}_idxminus.json") for n, _ in OURS]:
+    q = ld(fn)
+    if q and key in by:
+        MR.append((by[key], q))
+S["index_without_copies"] = {"index": MI, "rows": [{"key": r["key"], "model": r["model"], "with_copies": {"clean": r["clean"], "old": r["old"]},
+                                                     "without_copies": {"clean": q["clean"], "old": q["old"]}} for r, q in MR]}
+json.dump(S, open(os.path.join(R_, "exp06_summary_clean.json"), "w"), indent=1)
+if MR and MI:
+    w("## The verbatim copies, removed: same weights, same stories, index with and without them")
+    w("")
+    w(f"`experiments/p0_index_minus.py` removes from the indexed first 200M tokens exactly the {MI['removed_stories']} token spans ({MI['removed_tokens']:,} tokens, each verified token-identical "
+      f"to its evaluation story) that are copies of old-evaluation-set stories, and rebuilds the index / the count tables from the remaining {MI['tokens_left']:,} tokens. "
+      "The network weights are the same checkpoint; only the index differs. Bits/byte, with copies -> without copies.")
+    w("")
+    w("| Model | in train, copy in index (552 stories) | change | in train, copy beyond 260M (50) | not in train (1,289) | old set, all | clean set, all | published 1M minus model on the 552 stories: with -> without copies |")
+    w("|---|---|---|---|---|---|---|---|")
+    for r, q in MR:
+        g = lambda grp, st="old": f"{r[st][grp][BPB]:.3f} -> {q[st][grp][BPB]:.3f}"
+        adv = "-" if ref is None else (f"{ref['old']['in_train_copy_in_index'][BPB] - r['old']['in_train_copy_in_index'][BPB]:+.3f} -> "
+                                        f"{ref['old']['in_train_copy_in_index'][BPB] - q['old']['in_train_copy_in_index'][BPB]:+.3f}")
+        w(f"| {r['model']} | {g('in_train_copy_in_index')} | {q['old']['in_train_copy_in_index'][BPB] - r['old']['in_train_copy_in_index'][BPB]:+.3f} | {g('in_train_copy_in_unused')} | "
+          f"{g('not_in_train')} | {g('all')} | {g('all', 'clean')} | {adv} |")
     w("")
 if T:
     w("## Decoding speed, one session, interleaved rounds (cloud CPU child container, NOT target hardware; one thread)")
