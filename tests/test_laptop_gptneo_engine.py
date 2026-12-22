@@ -1,4 +1,4 @@
-"""laptop/gptneo_engine.py (the 06f engine as a module) must reproduce PyTorch's GPT-Neo: logits of a teacher-forced
+"""laptop/laptop_gptneo_engine.py (the 06f engine as a module) must reproduce PyTorch's GPT-Neo: logits of a teacher-forced
 sequence and greedy tokens, on a randomly initialised small model (no download). Worker r2."""
 import os, sys
 import numpy as np
@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "laptop"))
 pytest.importorskip("transformers")
 from transformers import GPTNeoConfig, GPTNeoForCausalLM  # noqa: E402
-import gptneo_engine as gn  # noqa: E402
+import laptop_gptneo_engine as gn  # noqa: E402
 
 
 @pytest.fixture(scope="module")

@@ -8,6 +8,11 @@ Last checkpoint: 2026-12-22 ~02:20 UTC, cloud session 2 (still running; a swarm 
 2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md`.
 3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M19). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
 
+## AUDIT AND DIRECTIVE (2026-12-22 ~02:40-03:10 UTC) — read before anything else
+
+- An independent audit (`research/AUDIT_SESSION2.md`, corrections in MATHEMATICAL_RESULTS.md M20) found the TinyStories evaluation contaminated (32% of evaluation stories verbatim in the train file, hence in the index) and the "8x" speed factor to be the published model's vocabulary. That claim is withdrawn; no breakthrough level is currently claimed. Fix: `experiments/06a0_tinystories_dedup.py` (in `setup_tinystories.sh`). All TinyStories workers were told at ~03:10 UTC to rebuild on clean data; anything they measured before is "contaminated, superseded". Clean reference table: worker p0.
+- The owner sent a new governing directive, saved verbatim as `research/RESEARCH_DIRECTIVE.md` (target 50,000 tok/s; four paths A-D; an executable research controller and more memory files; an independent review of the "8x" result). M21 is the 20-microsecond budget analysis it asks for. Worker c1 builds the controller and the new files.
+
 ## Owner's instructions that still apply (given during session 2)
 
 - Priority is a real invention; usage and time are not constraints ("take days if needed", "more subagents and swarm is fine", higher effort levels are fine for workers that need them).
@@ -58,10 +63,24 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | q2 (max) | `-q2` | Very large vocabulary (32k–512k, multi-word tokens) with short-list head and count tail: more bytes per step at equal bits/byte? | 20:00 |
 | q5 (max) | `-q5` | Speculative pipelined decoding of one stream on 2–4 cores, exact output | 20:00 |
 | q9 (max) | `-q9` | Sample-quality audit: blind grading and strong-model likelihood of generated stories, tiny model vs published 1M/3M/8M | 18:00 |
+| p9 (extra) | `-p9` | Multi-draft (tree) lossless speculation with free index drafts on SmolLM2-135M/360M (`experiments/tasks/p9.md`) | 14:00 |
+| p10 (extra) | `-p10` | Draft head reading the target's hidden state (EAGLE-style) + index drafts for SmolLM2-135M: tokens per pass (`experiments/tasks/p10.md`) | 18:00 |
+| q6 (extra) | `-q6` | Learning by writing to the index instead of gradient steps: domain shift and new names (`experiments/tasks/q6.md`) | 18:00 |
+| n1 (max) | `-n1` | Lagged heavy lane: how much of TinyStories-28M's advantage survives when its state reaches the tiny model K tokens late (IDEAS_ROUND3 N1) | 08:00 Dec 23 |
+| n2 (max) | `-n2` | Sparse-stream core (wide, exactly k-sparse residual stream) vs dense at equal multiply-adds (N2) | 08:00 Dec 23 |
+| n3 (max) | `-n3` | Neural-key successor index vs a non-neural control (N3) | 08:00 Dec 23 |
+| n4 (extra) | `-n4` | Teacher-compiled soft index (N4) | 08:00 Dec 23 |
+| n6 (extra) | `-n6` | Topic-paged index: working-set curve, RAM at matched bits (N6) | 20:00 |
+| n7 (extra) | `-n7` | Context-mixing head with no matrix product; the fast baseline at tiny-model quality (N7) | 20:00 |
+| p0 (extra) | `-p0` | CLEAN re-baseline of the TinyStories table on de-duplicated data + size of the contamination effect (`experiments/tasks/p0.md`) → `results/reference_table_clean.md` | 12:00 |
+| a1 (extra) | `-a1` | Audit corrections: WikiText overlap mask and clean-token numbers, one-session like-for-like timings, Dolly prompt duplicates (`experiments/tasks/a1.md`) | 16:00 |
+| c1 (extra) | `-c1` | Research controller, typed graph, experiment registry, lineage and the memory files required by RESEARCH_DIRECTIVE.md (`experiments/tasks/c1.md`); owns RESEARCH_GRAPH.json and the new files, not the parent-owned ones | 10:00 |
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
 
-Two local sub-agents were also started at 02:15 UTC: an "invention hypotheses" report and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
+The parent session scheduled wake-up checks for itself at 05:00, 09:00, 13:00, 16:30 and 20:30 UTC on 2026-12-22 (it also wakes when a background poll or sub-agent returns). At each check: fetch, verify, merge, fold results into the research files, push.
+
+Two local sub-agents were started at 02:15 UTC: an "invention hypotheses" report (returned 02:35 UTC, saved as `research/IDEAS_ROUND3.md`; its top ideas became workers n1-n7) and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
 
 When a worker finishes: `git fetch origin <branch>`, read `results/worker_<id>_notes.md`, check the numbers against its JSON files, `git merge --no-edit origin/<branch>`, run the tests, then add the result to MATHEMATICAL_RESULTS.md / BENCHMARKS.csv / the graph. Do not repeat a claim from a worker's notes without that check.
 
@@ -87,3 +106,10 @@ See `research/CURRENT_STATE.md`. In one paragraph: exact acceleration of real mo
 ## Rules that still bind
 
 Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together. Prior art is checked before the word "new" is used.
+
+## Operating the swarm: what actually works (learned 2026-12-22 05:00-06:10 UTC)
+
+- A `send_message` to a worker whose turn is running (it is polling a job) is NOT read, with default priority or with `priority: "next"`: it waits until that turn ends, which may be hours. To make a busy worker read its queue: send the message, then `interrupt_session` on it; the interrupt ends the current tool call (background jobs keep running) and the queued message starts a new turn. Verified on 13 workers.
+- Workers treat a peer message as information, not as an order, and prefer the non-destructive remedy. Ask for the cheapest fix that restores validity (e.g. re-score existing checkpoints on clean stories) rather than "stop everything and rebuild".
+- The contamination notice of 02:45 UTC reached nobody until 05:50-06:05 UTC. Workers p1-p8, q1, q2, q5, q6, q9 therefore worked about three hours on the raw TinyStories files; they were told to re-score on the clean stories of the original evaluation set (`results/tinystories_eval_v1_flags.json`: dup = 0, 1,289 stories; strict: 1,133) and got 2-3 hours more. Round-3 workers (n1, n2, n4, p0) were started after the fix and use the rebuilt clean data (`experiments/06a0_tinystories_dedup.py`). So two valid TinyStories evaluation variants exist: "clean-v2" (rebuilt data, 1,888 stories) and "clean-v1" (original set minus duplicates, 1,289 stories). Compare only within a variant; worker p0 reports the reference models on both.
+- Poll workers through `git fetch` and one line per branch; `list_sessions` and `list_events` are too large to use routinely.

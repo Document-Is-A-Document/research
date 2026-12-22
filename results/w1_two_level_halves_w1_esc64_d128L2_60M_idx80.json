@@ -1,0 +1,14 @@
+{
+ "name": "w1_esc64_d128L2_60M_idx80",
+ "index_tokens": 107764627,
+ "tokens_scored": 321472,
+ "bits_all_scored": 5.258352480740663,
+ "matches_exp04g_test_bits": true,
+ "positions_5_on": 321468,
+ "bits_positions_5_on": 5.258299356810733,
+ "first_half_bits": 5.087690260875897,
+ "second_half_bits": 5.428908452745569,
+ "frac_true_in_shortlist": 0.7649128373586174,
+ "bits_when_true_in_shortlist": 3.4084122175722573,
+ "bits_when_true_not_in_shortlist": 11.27735375590889
+}

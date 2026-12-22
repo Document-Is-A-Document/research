@@ -1,0 +1,44 @@
+{
+ "args": {
+  "seed": 0,
+  "chunk": 120000,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1
+ },
+ "model": "two-level d=128 L=2 m=64 prior=1 at initialisation (no gradient step)",
+ "held_out": {
+  "clean_eval_all": {
+   "tokens": 359054,
+   "bits_per_token": 5.073023269770039,
+   "true_token_in_shortlist": 0.9216942298372947
+  },
+  "clean_eval_first_chunk": {
+   "tokens": 120000,
+   "bits_per_token": 5.069913108674522,
+   "true_token_in_shortlist": 0.9220666666666667
+  }
+ },
+ "gradient_slice": {
+  "start": {
+   "tokens": 120000,
+   "bits_per_token": 4.818520127549126,
+   "true_token_in_shortlist": 0.935225,
+   "first_token": 200000178
+  },
+  "middle": {
+   "tokens": 120000,
+   "bits_per_token": 5.2001507930111925,
+   "true_token_in_shortlist": 0.9152833333333333,
+   "first_token": 230000168
+  },
+  "end": {
+   "tokens": 120000,
+   "bits_per_token": 5.022083343938614,
+   "true_token_in_shortlist": 0.9258916666666667,
+   "first_token": 259878419
+  }
+ },
+ "gradient_slice_mean_bits_per_token": 5.013584754832977,
+ "held_out_minus_gradient_slice_bits_per_token": 0.05943851493706198
+}

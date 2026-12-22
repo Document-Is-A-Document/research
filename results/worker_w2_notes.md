@@ -17,7 +17,7 @@ Branch `main-io9rgj-w2`. Written 2026-12-22 UTC. **Every timing below is from a 
 | B | `.venv/bin/python experiments/w2_count_baseline.py 0.5` (new script; builds order 4, frees it, then order 5) | 56 s + 91 s |
 | C train | as A with `w2_esc256_d256L2 ... m=256 ...`, **tokens=3e7 (full budget, not reduced)** | index ~90 s; training 4,167 s (~7,200 tok/s); 23:25–00:37 UTC |
 | C timing | as A timing with `w2_esc256_d256L2` | ~3 min |
-| D (extra, not in the task) | as A with `w2_esc64_d128L2_ctrl d=128`, then its 05b timing | see the section at the end |
+| D (extra, not in the task) | as A with `w2_esc64_d128L2_ctrl d=128` (everything else identical), then its 05b timing | training 3,021 s (~9,900 tok/s), 00:53–01:47 UTC; timing ~3 min |
 
 Core, seed, learning rate and token budget were not changed: d=256, L=2, seed=0, lr=2e-3, tokens=3e7 (3,662 steps × 64 × 128 = 29,999,104 tokens trained). Core parameters 1,577,984. Index = first 50% of train (67,352,892 tokens, 1.03 GB of arrays); gradient training on the second 50% (67,352,892 tokens available, 45% of it seen once).
 
@@ -52,8 +52,8 @@ Exact-greedy outputs were identical to always-tail on all 200 prompts in both ru
 
 ## Reading of the numbers
 
-- **The core now contributes more than at d=128.** The parent's d=128 model beat its order-5 count baseline by 0.13 bit; here the margin is 0.43 bit. This comparison is confounded: the index here is 50% of the corpus instead of 80% (weaker counts: order 5 scores 5.81 here against 5.61 on 80%), the budget is 30 M instead of 20 M tokens, and the learning rate differs. The extra control run D below removes those confounds.
-- **Absolute quality moved little against the parent's d=128 result** (5.38 vs 5.48 bits/token; top-1 34.3% vs 34.2%), with 4× the core parameters and a smaller index. Top-1 accuracy is essentially flat. Whether the 4× core is worth it depends on w3's full-softmax number with the same core; I do not have it.
+- **The core now contributes more than at d=128.** The parent's d=128 model beat its order-5 count baseline by 0.13 bit; here the margin is 0.43 bit. This comparison is confounded: the index here is 50% of the corpus instead of 80% (weaker counts: order 5 scores 5.81 here against 5.61 on 80%), the budget is 30 M instead of 20 M tokens, and the learning rate differs. Control run D (last section) removes those confounds: on identical data and budget the d=128 core beats order 5 by 0.32 bit and the d=256 core by 0.43 bit.
+- **Absolute quality moved little against the parent's d=128 result** (5.38 vs 5.48 bits/token; top-1 34.3% vs 34.2%), with 4× the core parameters and a smaller index. Top-1 accuracy is essentially flat. The like-for-like gain of the 4× core is 0.105 bit and 0.6 point of top-1 (control run D). How this compares with a full softmax on the same core depends on w3's number; I do not have it.
 - **Speed: the output layer is no longer the dominant cost at d=256.** Head-only decoding takes about 350 µs/token here, and that is almost all core. Removing the tail entirely buys only 1.84–1.89× over the same model evaluating the tail at every token; at d=128 the parent measured 3.07–3.65×. The shortlist head's speed advantage shrinks as the core grows, because core cost grows as d² and the tail as d.
 - **m=256 is the better operating point at this size, on every measure taken.** Slightly lower loss (−0.016 bit, below the ~0.03 one-seed resolution, so call it equal), the tail needed half as often in free-running decoding (20% vs 45%), exact greedy 27% faster (2,399 vs 1,896 tok/s), and head-only decoding almost faithful (95% of sequences identical to exact, vs 47%). Head-only is 5% slower than at m=64 (2,711 vs 2,859). With m=256, exact greedy reaches 88% of head-only speed, so the approximate mode is hardly worth using.
 - **Head-only at m=64 is a weaker approximation here than at d=128:** 47% of 112-token continuations identical to exact, against the parent's 73%. Teacher-forced top-1 is nearly unchanged (34.25% vs 34.29%), so the divergence is in which token is picked, not in accuracy.
@@ -68,3 +68,22 @@ Exact-greedy outputs were identical to always-tail on all 200 prompts in both ru
 - Training was faster than the task expected (~7,900 tok/s against 3,000–4,000), so the full 3e7 budget was used for A and C.
 - No script crashed. `experiments/w2_count_baseline.py` is new; no shared code was changed. `KneserNey.logprob` returns a `(logprob, hit)` tuple, which the one-line recipe in the task does not unpack; the script does.
 - The worker process restarted once at about 00:45 UTC, after runs A–C were pushed. It killed the first attempt of control run D at step 0; D was started again from scratch. No result of A, B or C was affected.
+
+## Extra: control run D — the same experiment at d=128 on this machine (not in the task)
+
+Reason: the parent's d=128 reference differs from run A in index fraction (0.8 vs 0.5), budget (20 M vs 30 M), learning rate and container, so A against that reference does not isolate the effect of core size. Run D is run A with `d=128` and nothing else changed (name `w2_esc64_d128L2_ctrl`; core 395,776 parameters; index first 50%, gradients on the second 50%, seed 0, lr 2e-3, 29,999,104 tokens, m=64, prior on). Files: `results/exp04g_w2_esc64_d128L2_ctrl.json`, `results/exp05b_cpu_inference_w2_esc64_d128L2_ctrl.json`. Timings: **cloud CPU child container, 1 thread, idle machine, not target hardware** (same container as A and C).
+
+| Model (m=64, same data, same budget, same machine) | Core params | Test bits/token | bits/byte | Top-1 exact | Needs tail (teacher-forced) | Exact greedy | Always tail | Head-only | Head-only seqs identical |
+|---|---|---|---|---|---|---|---|---|---|
+| D: d=128 | 0.40 M | 5.489 | 1.371 | 33.68% | 40.6% | 5,539 tok/s | 3,359 tok/s | 12,931 tok/s | 69% |
+| A: d=256 | 1.58 M | 5.384 | 1.344 | 34.29% | 40.3% | 1,896 tok/s | 1,556 tok/s | 2,859 tok/s | 47% |
+| A relative to D | 4.0× | −0.105 bit | | +0.61 point | same | 0.34× | 0.46× | 0.22× | |
+
+Validation for D: 5.472 bits/token, top-1 34.11%. Tail evaluations per new token in free-running exact greedy: 0.450 (A: 0.448).
+
+Reading:
+- **On identical data, budget and machine, quadrupling the core buys 0.105 bit/token and 0.6 point of top-1, and costs 2.9× in exact-greedy speed and 4.5× in head-only speed.** At 30 M training tokens this is a poor trade. Both models are under-trained (curves still falling), and a larger core usually needs more data to show its advantage, so this says nothing about the trade at convergence.
+- **Over the count-only baselines on the same index:** the d=128 core adds 0.41 bit over order 4 and 0.32 over order 5; the d=256 core 0.52 and 0.43. The index still supplies most of the quality; the 4× core adds a quarter to a third more on top of what the small core adds.
+- **The speed advantage of the head shrinks with core size, measured on one machine:** head-only against always-tail is 3.85× at d=128 and 1.84× at d=256; exact against always-tail is 1.65× and 1.22×.
+- **How often the tail is needed is independent of core size here** (40.6% vs 40.3% teacher-forced; 0.450 vs 0.448 free-running).
+- **Calibration against the parent's container:** the parent's d=128 model (80% index, 20 M tokens) timed 5,089 exact / 3,100 always-tail / 11,308 head-only; D times 5,539 / 3,359 / 12,931 here. Different checkpoints, so this is only a rough indication that this container is on the order of 10% faster.

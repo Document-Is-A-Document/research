@@ -10,6 +10,7 @@ stays a proper distribution (head over candidates + ESC, tail over the rest), so
      feats  1 = cache features + source offsets learned; 0 = cache candidates get only the learned constant off[4]
      recent 1 = source 3 (most recent distinct tokens) fills cache slots left over by sources 1 and 2
   python experiments/04h_escape_cache.py coverage mode=coverage     (no training: shortlist coverage on the validation set)
+  ... NAME <same args> eval_ckpt=04h_<NAME>.pt   (re-evaluate a saved checkpoint, adds missing valid/test to the JSON)
 Out: results/exp04h_<NAME>.json, data/ckpt/04h_<NAME>.pt. The index is cached in data/idx_cache_<index_frac>.npz.
 SMALL SCALE, CPU-trained. Quality numbers are hardware-independent; training speed is of the machine it ran on.
 """
@@ -24,7 +25,7 @@ from escape_cache_lm import CacheHead, batch_cache_shortlists  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled",
-         c=16, feats=1, recent=1, mode="train")
+         c=16, feats=1, recent=1, mode="train", eval_ckpt="")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -124,6 +125,26 @@ def evaluate(arr, limit=0):
             "bits_where_true_in_04g_shortlist": float(-(c["lp"] * c["in_base"]).sum() / max(1.0, float(c["in_base"].sum())) / math.log(2)),
             "bits_where_true_not_in_04g_shortlist": float(-(c["lp"] * (1 - c["in_base"])).sum() / max(1.0, float((1 - c["in_base"]).sum())) / math.log(2))}
 
+
+if A["eval_ckpt"]:               # recover the final evaluation of a finished run from its checkpoint (no training, nothing retrained)
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", A["eval_ckpt"])))
+    out_path = os.path.join(ROOT, "results", f"exp04h_{NAME}.json")
+    R = json.load(open(out_path))
+    for sname, arr in (("valid", valid), ("test", test)):
+        r = evaluate(arr)
+        r["bits_per_byte"] = r["bits_per_token"] / info["splits"]["test" if sname == "test" else "validation"]["bytes_per_token"]
+        r["expected_output_madds_exact_greedy"] = (M_ + 1) * d + r["frac_positions_greedy_needs_tail"] * V * d
+        r["expected_output_madds_sampling"] = (M_ + 1) * d + r["mean_p_escape"] * V * d
+        r["full_softmax_madds"] = V * d
+        if sname in R:
+            print(sname, "already present:", R[sname]["bits_per_token"], "recomputed:", r["bits_per_token"], flush=True)
+            R[sname + "_recomputed_from_checkpoint"] = r
+        else:
+            R[sname] = r
+            R[sname + "_note"] = "evaluated from the saved checkpoint in a second process (the training process was killed during this evaluation)"
+        print(sname, r, flush=True)
+    json.dump(R, open(out_path, "w"), indent=1)
+    sys.exit(0)
 
 n_core = sum(p.numel() for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n)
 R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "memory_params": int(sum(p.numel() for p in sparse)),

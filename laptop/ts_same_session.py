@@ -12,7 +12,7 @@ ours: the separator plus the first 15 tokens of each of the first nseq evaluatio
 published models: the first 16 GPT-2 tokens of each of the first nseq evaluation stories with >= 16 tokens.
 Bytes/s = UTF-8 bytes of the decoded new tokens / seconds (the tokenizers differ, so tokens/s are not comparable).
 Engines: ours = implementations/tiny_infer.py (reference engine) and implementations/tiny_infer_fast.py (w8's
-faster engine, same tokens); published = laptop/gptneo_engine.py (06f's engine). Checks stored in the output:
+faster engine, same tokens); published = laptop/laptop_gptneo_engine.py (06f's engine). Checks stored in the output:
 the fast engine's tokens equal the reference engine's; exact greedy equals always-tail; the GPT-Neo engine's logits
 and greedy tokens equal PyTorch's.
 """
@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import tiny_infer as ti  # noqa: E402
 import tiny_infer_fast as tf  # noqa: E402
 import tinystories_common as tc  # noqa: E402
-import gptneo_engine as gn  # noqa: E402
+import laptop_gptneo_engine as gn  # noqa: E402
 
 NAME = sys.argv[1]
 machine = sys.argv[2] if len(sys.argv) > 2 else "unlabelled"
