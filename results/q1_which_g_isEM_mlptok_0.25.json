@@ -1,0 +1,386 @@
+{
+ "name": "g_isEM",
+ "gate": "mlptok",
+ "target_frac": 0.25,
+ "frac_full_clean": 0.2339880273089475,
+ "by_longest_matched_context_order": {
+  "0": {
+   "share_of_tokens": 0.0,
+   "sent_to_core": null,
+   "mean_gain_of_core_bits": null
+  },
+  "1": {
+   "share_of_tokens": 0.004288545858610127,
+   "sent_to_core": 0.19607843137254902,
+   "mean_gain_of_core_bits": -0.04654962902102585
+  },
+  "2": {
+   "share_of_tokens": 0.03574188639958356,
+   "sent_to_core": 0.30461572933004705,
+   "mean_gain_of_core_bits": 0.046209775467978505
+  },
+  "3": {
+   "share_of_tokens": 0.9599695677418063,
+   "sent_to_core": 0.23152775112831508,
+   "mean_gain_of_core_bits": 0.07101176214748442
+  }
+ },
+ "by_cheap_top_probability": {
+  "0.0-0.1": {
+   "share_of_tokens": 0.020918173263659478,
+   "sent_to_core": 0.7857963246554365,
+   "mean_gain_of_core_bits": 0.37563441600904485
+  },
+  "0.1-0.2": {
+   "share_of_tokens": 0.10452679840631068,
+   "sent_to_core": 0.4486285626723874,
+   "mean_gain_of_core_bits": 0.13856430132701297
+  },
+  "0.2-0.3": {
+   "share_of_tokens": 0.14879772558912446,
+   "sent_to_core": 0.32308934337997847,
+   "mean_gain_of_core_bits": 0.1037169441632132
+  },
+  "0.3-0.4": {
+   "share_of_tokens": 0.14815704646925743,
+   "sent_to_core": 0.287,
+   "mean_gain_of_core_bits": 0.07028500044506295
+  },
+  "0.4-0.5": {
+   "share_of_tokens": 0.12755921276553148,
+   "sent_to_core": 0.22504394776494224,
+   "mean_gain_of_core_bits": 0.055726988720210036
+  },
+  "0.5-0.6": {
+   "share_of_tokens": 0.10351372454802091,
+   "sent_to_core": 0.1696646164558431,
+   "mean_gain_of_core_bits": 0.04827938497577663
+  },
+  "0.6-0.7": {
+   "share_of_tokens": 0.08511822531883796,
+   "sent_to_core": 0.13844851107870348,
+   "mean_gain_of_core_bits": 0.05309373940223106
+  },
+  "0.7-0.8": {
+   "share_of_tokens": 0.07734999099044988,
+   "sent_to_core": 0.12605477040948387,
+   "mean_gain_of_core_bits": 0.033323740030204496
+  },
+  "0.8-0.9": {
+   "share_of_tokens": 0.07622479828618335,
+   "sent_to_core": 0.09030258457659172,
+   "mean_gain_of_core_bits": 0.023433292277529386
+  },
+  "0.9-1.0": {
+   "share_of_tokens": 0.10783430436262438,
+   "sent_to_core": 0.04983290011139992,
+   "mean_gain_of_core_bits": 0.0041238200558412555
+  }
+ },
+ "by_position_in_story": {
+  "0-4": {
+   "share_of_tokens": 0.02064588463771598,
+   "sent_to_core": 0.08475562451512801,
+   "mean_gain_of_core_bits": 0.030913691076234612
+  },
+  "4-16": {
+   "share_of_tokens": 0.061937653913147935,
+   "sent_to_core": 0.10680113783294544,
+   "mean_gain_of_core_bits": 0.05084737881926113
+  },
+  "16-64": {
+   "share_of_tokens": 0.2476905519851042,
+   "sent_to_core": 0.2242915110658454,
+   "mean_gain_of_core_bits": 0.0463047531233052
+  },
+  "64-128": {
+   "share_of_tokens": 0.3237431677578233,
+   "sent_to_core": 0.26092764378478667,
+   "mean_gain_of_core_bits": 0.08711011462134079
+  },
+  "128-100000": {
+   "share_of_tokens": 0.3459827417062086,
+   "sent_to_core": 0.24739595389102356,
+   "mean_gain_of_core_bits": 0.07561927120284005
+  }
+ },
+ "current_token_ends_a_sentence": {
+  "share_of_tokens": 0.10095100806855267,
+  "sent_to_core": 0.6626472571496569,
+  "mean_gain_of_core_bits": 0.20569845716317006
+ },
+ "target_starts_a_word": {
+  "share_of_tokens": 0.8020701944060704,
+  "sent_to_core": 0.2346421706896982,
+  "mean_gain_of_core_bits": 0.07124183550257737
+ },
+ "target_continues_a_word": {
+  "share_of_tokens": 0.19276833443450056,
+  "sent_to_core": 0.2285993228225421,
+  "mean_gain_of_core_bits": 0.0648073229308296
+ },
+ "target_in_shortlist": {
+  "share_of_tokens": 0.9218691813322122,
+  "sent_to_core": 0.2107000603762439,
+  "mean_gain_of_core_bits": 0.04356329010088018
+ },
+ "target_not_in_shortlist": {
+  "share_of_tokens": 0.07813081866778786,
+  "sent_to_core": 0.5087638376383764,
+  "mean_gain_of_core_bits": 0.3770787361605342
+ },
+ "current_tokens_most_often_sent_to_core": [
+  {
+   "token": ".\"",
+   "count": 776,
+   "sent_to_core": 1.0
+  },
+  {
+   "token": "The",
+   "count": 832,
+   "sent_to_core": 1.0
+  },
+  {
+   "token": "?\"",
+   "count": 401,
+   "sent_to_core": 1.0
+  },
+  {
+   "token": "Ċ",
+   "count": 4462,
+   "sent_to_core": 1.0
+  },
+  {
+   "token": "!\"",
+   "count": 607,
+   "sent_to_core": 1.0
+  },
+  {
+   "token": "Ġthe",
+   "count": 9095,
+   "sent_to_core": 0.9839472237493128
+  },
+  {
+   "token": "ĠBut",
+   "count": 422,
+   "sent_to_core": 0.9739336492890995
+  },
+  {
+   "token": "ĠThe",
+   "count": 1210,
+   "sent_to_core": 0.8752066115702479
+  },
+  {
+   "token": "Ġtheir",
+   "count": 525,
+   "sent_to_core": 0.6
+  },
+  {
+   "token": ".",
+   "count": 17935,
+   "sent_to_core": 0.5682743239475885
+  },
+  {
+   "token": "Ġhis",
+   "count": 1809,
+   "sent_to_core": 0.5074626865671642
+  },
+  {
+   "token": "Ġsome",
+   "count": 367,
+   "sent_to_core": 0.49318801089918257
+  },
+  {
+   "token": "I",
+   "count": 326,
+   "sent_to_core": 0.4754601226993865
+  },
+  {
+   "token": ",",
+   "count": 9288,
+   "sent_to_core": 0.4145133505598622
+  },
+  {
+   "token": "Ġbig",
+   "count": 1003,
+   "sent_to_core": 0.40079760717846463
+  },
+  {
+   "token": "Ġnamed",
+   "count": 688,
+   "sent_to_core": 0.39098837209302323
+  },
+  {
+   "token": "Ġbut",
+   "count": 863,
+   "sent_to_core": 0.373117033603708
+  },
+  {
+   "token": "Ġher",
+   "count": 2736,
+   "sent_to_core": 0.33735380116959063
+  },
+  {
+   "token": "!",
+   "count": 964,
+   "sent_to_core": 0.27800829875518673
+  },
+  {
+   "token": "ĠThey",
+   "count": 1581,
+   "sent_to_core": 0.27703984819734345
+  },
+  {
+   "token": "Ġand",
+   "count": 9315,
+   "sent_to_core": 0.2717122920021471
+  },
+  {
+   "token": "Ġbird",
+   "count": 352,
+   "sent_to_core": 0.26420454545454547
+  },
+  {
+   "token": "<|endoftext|>",
+   "count": 1289,
+   "sent_to_core": 0.2622187742435997
+  },
+  {
+   "token": "'t",
+   "count": 928,
+   "sent_to_core": 0.24676724137931033
+  },
+  {
+   "token": "Ġnot",
+   "count": 711,
+   "sent_to_core": 0.2011251758087201
+  }
+ ],
+ "current_tokens_least_often_sent_to_core": [
+  {
+   "token": "Ġin",
+   "count": 1783,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġdo",
+   "count": 300,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Once",
+   "count": 998,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "One",
+   "count": 396,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġtime",
+   "count": 1219,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġup",
+   "count": 690,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġplay",
+   "count": 904,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġput",
+   "count": 390,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġfound",
+   "count": 371,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġplaying",
+   "count": 336,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġdown",
+   "count": 306,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġsmiled",
+   "count": 402,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "ĠOne",
+   "count": 610,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġsee",
+   "count": 331,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġdidn",
+   "count": 353,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġdecided",
+   "count": 328,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġaround",
+   "count": 460,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġtogether",
+   "count": 448,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġsomething",
+   "count": 315,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġaway",
+   "count": 368,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġmade",
+   "count": 368,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġhome",
+   "count": 367,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġfrom",
+   "count": 347,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġupon",
+   "count": 886,
+   "sent_to_core": 0.0
+  },
+  {
+   "token": "Ġhave",
+   "count": 465,
+   "sent_to_core": 0.0
+  }
+ ]
+}

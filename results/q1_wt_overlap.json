@@ -1,0 +1,10 @@
+{
+ "n": 32,
+ "train_tokens": 134705784,
+ "test_tokens": 321519,
+ "distinct_train_windows": 131789500,
+ "test_windows_found_in_train": 0.044710844572736774,
+ "share_of_test_tokens_inside_such_spans": 0.06379716284263139,
+ "share_of_test_targets_outside": 0.9362026387325126,
+ "seconds": 349.31122756004333
+}

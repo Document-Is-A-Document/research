@@ -1,0 +1,293 @@
+{
+ "name": "g_isFEM",
+ "args": {
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "n_held": 1500000.0,
+  "threads": 2,
+  "exits": 2,
+  "exit_layer": 0,
+  "kv": "static",
+  "cemb": 1,
+  "cctx": 0,
+  "clev": 1,
+  "summ": 0,
+  "cema": 0,
+  "fema": 3,
+  "cmlp": 128,
+  "wc": 1.0,
+  "mixsig": 1.0,
+  "eval_only": 0,
+  "dump": 1,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "data": "ts",
+  "save_every": 500
+ },
+ "vocab": 8192,
+ "core_params": 198016,
+ "total_trainable_params": 5524620,
+ "cheap_exit_params": 1082758,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "stream_split": {
+  "index": [
+   0,
+   200000000
+  ],
+  "gradient": [
+   200000000,
+   260000000
+  ],
+  "held_out_chunk_starts": [
+   260000000,
+   274158578,
+   288317156,
+   302475734,
+   316634312,
+   330792890,
+   344951468,
+   359110046,
+   373268624,
+   387427202,
+   401585780,
+   415744358,
+   429902936,
+   444061514,
+   458220092
+  ],
+  "held_out_chunk_tokens": 100000
+ },
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 2,
+ "madds_per_token": {
+  "always": 41472,
+  "skip": 0,
+  "full": 172160,
+  "tail": 1048576
+ },
+ "exit_names": [
+  "cheap",
+  "full"
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": [
+    5.0664486065877385,
+    5.46928253780779
+   ],
+   "seconds": 1.9259040355682373,
+   "held_first40k_bits": [
+    4.570097923278809,
+    5.006904125213623
+   ],
+   "eval_first40k_bits": [
+    4.539043426513672,
+    4.969913482666016
+   ]
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": [
+    3.9822218204063513,
+    3.998764143662241
+   ],
+   "seconds": 187.43142414093018
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": [
+    3.7611642640851417,
+    3.7343487291626127
+   ],
+   "seconds": 342.64572644233704
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": [
+    3.6186092206461664,
+    3.5566689810073226
+   ],
+   "seconds": 517.145485162735
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": [
+    3.535081718671023,
+    3.4565699187256422
+   ],
+   "seconds": 683.450822353363,
+   "held_first40k_bits": [
+    3.0336132049560547,
+    2.940854072570801
+   ],
+   "eval_first40k_bits": [
+    3.0291948318481445,
+    2.941042900085449
+   ]
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": [
+    3.486804468747324,
+    3.3994768381187157
+   ],
+   "seconds": 861.5281925201416
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": [
+    3.4379170243783634,
+    3.3419792543169597
+   ],
+   "seconds": 1041.450912475586
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": [
+    3.402508548288125,
+    3.301814426034459
+   ],
+   "seconds": 1219.0425658226013
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": [
+    3.3770867607681883,
+    3.272238569565582
+   ],
+   "seconds": 1389.848718881607,
+   "held_first40k_bits": [
+    2.8817942142486572,
+    2.755720615386963
+   ],
+   "eval_first40k_bits": [
+    2.8837716579437256,
+    2.762518882751465
+   ]
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": [
+    3.362648473262954,
+    3.2532035297680864
+   ],
+   "seconds": 1563.1815054416656
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": [
+    3.328811230670998,
+    3.217942614792288
+   ],
+   "seconds": 1716.8678209781647
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": [
+    3.3227044707041613,
+    3.2068266881364216
+   ],
+   "seconds": 1886.1319751739502
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": [
+    3.2962194864365904,
+    3.180399834004842
+   ],
+   "seconds": 2055.2473480701447,
+   "held_first40k_bits": [
+    2.8072261810302734,
+    2.6602861881256104
+   ],
+   "eval_first40k_bits": [
+    2.805299758911133,
+    2.6646482944488525
+   ]
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": [
+    3.274575469825506,
+    3.1574955285282353
+   ],
+   "seconds": 2232.396151304245
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": [
+    3.271411333014932,
+    3.1490694105318626
+   ],
+   "seconds": 2402.6858348846436
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_bits": [
+    3.24607828854284,
+    3.122684520167094
+   ],
+   "seconds": 2580.056774377823
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": [
+    3.2570101937622837,
+    3.130608792788249
+   ],
+   "seconds": 2761.808072090149,
+   "held_first40k_bits": [
+    2.7593884468078613,
+    2.603814125061035
+   ],
+   "eval_first40k_bits": [
+    2.7567367553710938,
+    2.6081197261810303
+   ]
+  }
+ ],
+ "step0_bits": {
+  "gradient_windows": [
+   4.930131167516376,
+   5.306168894663855
+  ],
+  "held_out_windows": [
+   4.95311245242751,
+   5.3194211898087405
+  ],
+  "index_windows": [
+   4.38989486187026,
+   4.75920958081633
+  ]
+ },
+ "status": "PARTIAL: training was stopped at about step 4000 of 4882 (last logged row) on the coordinator's wrap-up request at 10:31 UTC; no final evaluation exists for this run; the numbers in 'curve' are running training losses and progress evaluations on the first 40k tokens only (all stories, contaminated). A resumable state is in data/ckpt (not in git)."
+}

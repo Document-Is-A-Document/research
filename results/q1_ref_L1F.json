@@ -1,0 +1,420 @@
+{
+ "name": "ref_L1F",
+ "args": {
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "n_held": 1500000.0,
+  "threads": 2,
+  "exits": 1,
+  "exit_layer": 0,
+  "kv": "std",
+  "cemb": 1,
+  "cctx": 0,
+  "clev": 1,
+  "summ": 0,
+  "cema": 0,
+  "fema": 3,
+  "cmlp": 0,
+  "wc": 1.0,
+  "mixsig": 1.0,
+  "eval_only": 0,
+  "dump": 1,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "data": "ts",
+  "save_every": 500
+ },
+ "vocab": 8192,
+ "core_params": 198016,
+ "total_trainable_params": 4408838,
+ "cheap_exit_params": 0,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "stream_split": {
+  "index": [
+   0,
+   200000000
+  ],
+  "gradient": [
+   200000000,
+   260000000
+  ],
+  "held_out_chunk_starts": [
+   260000000,
+   274158578,
+   288317156,
+   302475734,
+   316634312,
+   330792890,
+   344951468,
+   359110046,
+   373268624,
+   387427202,
+   401585780,
+   415744358,
+   429902936,
+   444061514,
+   458220092
+  ],
+  "held_out_chunk_tokens": 100000
+ },
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 2,
+ "madds_per_token": {
+  "always": 205312,
+  "skip": 0,
+  "full": 0,
+  "tail": 1048576
+ },
+ "exit_names": [
+  "full"
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": [
+    5.30758513739718
+   ],
+   "seconds": 0.4186995029449463,
+   "held_first40k_bits": [
+    4.627328872680664
+   ],
+   "eval_first40k_bits": [
+    4.588501453399658
+   ]
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": [
+    4.0079139646534445
+   ],
+   "seconds": 123.63026404380798
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": [
+    3.790892841147985
+   ],
+   "seconds": 239.73286080360413
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": [
+    3.6205020617015626
+   ],
+   "seconds": 383.59011602401733
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": [
+    3.5097104940504398
+   ],
+   "seconds": 497.77607917785645,
+   "held_first40k_bits": [
+    2.985910415649414
+   ],
+   "eval_first40k_bits": [
+    2.9883344173431396
+   ]
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": [
+    3.4417742512719145
+   ],
+   "seconds": 616.3961315155029
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": [
+    3.3733936053235603
+   ],
+   "seconds": 729.1108253002167
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": [
+    3.3243830213765824
+   ],
+   "seconds": 834.4223458766937
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": [
+    3.2914252980611387
+   ],
+   "seconds": 931.562450170517,
+   "held_first40k_bits": [
+    2.775367021560669
+   ],
+   "eval_first40k_bits": [
+    2.7721469402313232
+   ]
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": [
+    3.2657355615711574
+   ],
+   "seconds": 1037.8624441623688
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": [
+    3.2249835845186117
+   ],
+   "seconds": 1142.6385397911072
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": [
+    3.2118671556679086
+   ],
+   "seconds": 1240.9798288345337
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": [
+    3.1819438942442884
+   ],
+   "seconds": 1339.977242231369,
+   "held_first40k_bits": [
+    2.657010555267334
+   ],
+   "eval_first40k_bits": [
+    2.655949354171753
+   ]
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": [
+    3.1567952151739216
+   ],
+   "seconds": 1447.8219845294952
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": [
+    3.1455447980850804
+   ],
+   "seconds": 1552.4629397392273
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_bits": [
+    3.1168536203722415
+   ],
+   "seconds": 1652.441831111908
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": [
+    3.1249343972056813
+   ],
+   "seconds": 1756.4879450798035,
+   "held_first40k_bits": [
+    2.5949409008026123
+   ],
+   "eval_first40k_bits": [
+    2.591301918029785
+   ]
+  },
+  {
+   "step": 4250,
+   "tokens": 34824192,
+   "train_bits": [
+    3.1118833217623063
+   ],
+   "seconds": 1870.5711176395416
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": [
+    3.1010164259848887
+   ],
+   "seconds": 1977.2799007892609
+  },
+  {
+   "step": 4750,
+   "tokens": 38920192,
+   "train_bits": [
+    3.090518948941525
+   ],
+   "seconds": 2081.352142572403
+  },
+  {
+   "step": 4881,
+   "tokens": 39993344,
+   "train_bits": [
+    3.090484896376654
+   ],
+   "seconds": 2135.8636729717255,
+   "held_first40k_bits": [
+    2.5683810710906982
+   ],
+   "eval_first40k_bits": [
+    2.568357229232788
+   ]
+  }
+ ],
+ "step0_bits": {
+  "gradient_windows": [
+   5.147626206414553
+  ],
+  "held_out_windows": [
+   5.169162837058439
+  ],
+  "index_windows": [
+   4.606529437169639
+  ]
+ },
+ "train_seconds": 2139.750419139862,
+ "end_bits": {
+  "gradient_windows": [
+   3.1010161508126473
+  ],
+  "held_out_windows": [
+   3.108687677730094
+  ],
+  "index_windows": [
+   2.7260736091858626
+  ]
+ },
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "prior_scale_a": 0.7940012812614441,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.727372169494629,
+  -0.8942149877548218,
+  -0.4308328926563263,
+  0.326180100440979
+ ],
+ "eval": {
+  "full": {
+   "tokens_scored": 357267,
+   "content_tokens": 355376,
+   "end_of_story_tokens": 1891,
+   "bits_per_token_all": 2.9218361306472067,
+   "bits_per_token_content": 2.9314873216376545,
+   "mean_bits_end_of_story_token": 1.1080859194248136,
+   "bits_per_byte_content": 0.6941934252373904,
+   "bits_per_byte_incl_end_of_story": 0.6955896950421572,
+   "utf8_bytes": 1500706,
+   "first_tokens": 1891,
+   "mean_bits_first_token_of_story": 1.6011253635681404,
+   "bits_per_token_excl_first_token": 2.9386042133380363,
+   "bits_per_byte_excl_first_token": 0.6921758894492297,
+   "top1_acc_exact_greedy_all": 0.5166584095368449,
+   "top1_acc_exact_greedy_content": 0.5151979874836793,
+   "top1_acc_head_only_greedy_content": 0.5111684525685471,
+   "mean_p_escape": 0.07519263029098511,
+   "frac_positions_greedy_needs_tail": 0.09113912004187344,
+   "frac_positions_tail_wins": 0.014465371836749546,
+   "mean_top_candidate_prob": 0.5189858675003052
+  },
+  "true_token_in_shortlist": 0.9315777835624337,
+  "bytes_per_content_token": 4.222868173427581
+ },
+ "eval_note": "CONTAMINATED: all 1,891 evaluation stories; 602 of them are verbatim in the train file (502 inside the index slice)",
+ "eval_clean": {
+  "full": {
+   "tokens_scored": 249735,
+   "content_tokens": 248446,
+   "end_of_story_tokens": 1289,
+   "bits_per_token_all": 2.9999000666871765,
+   "bits_per_token_content": 3.009699619408206,
+   "mean_bits_end_of_story_token": 1.1111028011099995,
+   "bits_per_byte_content": 0.7174712618640885,
+   "bits_per_byte_incl_end_of_story": 0.7188454826325126,
+   "utf8_bytes": 1042199,
+   "first_tokens": 1289,
+   "mean_bits_first_token_of_story": 1.5806945531929522,
+   "bits_per_token_excl_first_token": 3.017152321659615,
+   "bits_per_byte_excl_first_token": 0.7155162462873458,
+   "top1_acc_exact_greedy_all": 0.5104690972430777,
+   "top1_acc_exact_greedy_content": 0.5090240937668548,
+   "top1_acc_head_only_greedy_content": 0.5046247474300251,
+   "mean_p_escape": 0.07396897673606873,
+   "frac_positions_greedy_needs_tail": 0.09036778985724868,
+   "frac_positions_tail_wins": 0.0149118065149058,
+   "mean_top_candidate_prob": 0.5203912258148193
+  },
+  "true_token_in_shortlist": 0.9218691813322122,
+  "note": "the 1,289 evaluation stories that are not in the train file (dup = 0); headline"
+ },
+ "eval_strict": {
+  "full": {
+   "tokens_scored": 219292,
+   "content_tokens": 218159,
+   "end_of_story_tokens": 1133,
+   "bits_per_token_all": 3.0745639180292037,
+   "bits_per_token_content": 3.0845482125584955,
+   "mean_bits_end_of_story_token": 1.1520893282536224,
+   "bits_per_byte_content": 0.7352200928512027,
+   "bits_per_byte_incl_end_of_story": 0.7366462544358254,
+   "utf8_bytes": 915266,
+   "first_tokens": 1133,
+   "mean_bits_first_token_of_story": 1.7502348356753583,
+   "bits_per_token_excl_first_token": 3.091514092480757,
+   "bits_per_byte_excl_first_token": 0.7330534920282505,
+   "top1_acc_exact_greedy_all": 0.5013224376630246,
+   "top1_acc_exact_greedy_content": 0.4998831127755444,
+   "top1_acc_head_only_greedy_content": 0.4952626295500071,
+   "mean_p_escape": 0.07738243043422699,
+   "frac_positions_greedy_needs_tail": 0.09548911953012422,
+   "frac_positions_tail_wins": 0.01577348922897324,
+   "mean_top_candidate_prob": 0.5138592720031738
+  },
+  "true_token_in_shortlist": 0.9179860642431097,
+  "note": "the 1,133 clean stories that also do not share their first 120 characters with a train story (dup = 0, near = 0)"
+ },
+ "held": {
+  "full": {
+   "tokens_scored": 1499999,
+   "content_tokens": 1492907,
+   "end_of_story_tokens": 7092,
+   "bits_per_token_all": 2.978925132375917,
+   "bits_per_token_content": 2.9865393226031434,
+   "mean_bits_end_of_story_token": 1.376094070678763,
+   "first_tokens": 7092,
+   "mean_bits_first_token_of_story": 1.8617966604665768,
+   "bits_per_token_excl_first_token": 2.9919078745156438,
+   "top1_acc_exact_greedy_all": 0.5103463402308935,
+   "top1_acc_exact_greedy_content": 0.5092842353877368,
+   "top1_acc_head_only_greedy_content": 0.5047186462385131,
+   "mean_p_escape": 0.07532018423080444,
+   "frac_positions_greedy_needs_tail": 0.09228939485959657,
+   "frac_positions_tail_wins": 0.014819343212895476,
+   "mean_top_candidate_prob": 0.5188881158828735
+  },
+  "true_token_in_shortlist": 0.924661283107522
+ },
+ "eval_seconds": 97.97426390647888
+}

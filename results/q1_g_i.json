@@ -1,0 +1,223 @@
+{
+ "name": "g_i",
+ "args": {
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "n_held": 1500000.0,
+  "threads": 2,
+  "exits": 2,
+  "exit_layer": 0,
+  "kv": "std",
+  "cemb": 1,
+  "cctx": 0,
+  "clev": 1,
+  "summ": 0,
+  "cema": 0,
+  "fema": 0,
+  "cmlp": 0,
+  "wc": 1.0,
+  "mixsig": 1.0,
+  "eval_only": 0,
+  "dump": 1,
+  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+  "data": "ts",
+  "save_every": 500
+ },
+ "vocab": 8192,
+ "core_params": 198016,
+ "total_trainable_params": 2312588,
+ "cheap_exit_params": 1049478,
+ "embedding_params": 1064960,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "stream_split": {
+  "index": [
+   0,
+   200000000
+  ],
+  "gradient": [
+   200000000,
+   260000000
+  ],
+  "held_out_chunk_starts": [
+   260000000,
+   274158578,
+   288317156,
+   302475734,
+   316634312,
+   330792890,
+   344951468,
+   359110046,
+   373268624,
+   387427202,
+   401585780,
+   415744358,
+   429902936,
+   444061514,
+   458220092
+  ],
+  "held_out_chunk_tokens": 100000
+ },
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 2,
+ "madds_per_token": {
+  "always": 8320,
+  "skip": 32768,
+  "full": 204928,
+  "tail": 1048576
+ },
+ "exit_names": [
+  "cheap",
+  "full"
+ ],
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": [
+    5.045442989576657,
+    5.30758513739718
+   ],
+   "seconds": 0.7764403820037842,
+   "held_first40k_bits": [
+    4.546201705932617,
+    4.7758917808532715
+   ],
+   "eval_first40k_bits": [
+    4.509688377380371,
+    4.736374855041504
+   ]
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": [
+    4.190239996104444,
+    4.0786414858554725
+   ],
+   "seconds": 180.3541886806488
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": [
+    4.115985454698521,
+    3.808749455821769
+   ],
+   "seconds": 323.06897497177124
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": [
+    4.072752111959327,
+    3.6414897925169547
+   ],
+   "seconds": 461.4069633483887
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": [
+    4.0512945245417775,
+    3.5507397071361764
+   ],
+   "seconds": 607.1399524211884,
+   "held_first40k_bits": [
+    3.663832426071167,
+    3.0491442680358887
+   ],
+   "eval_first40k_bits": [
+    3.6366515159606934,
+    3.0461549758911133
+   ]
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": [
+    4.046817472174517,
+    3.5002868766790627
+   ],
+   "seconds": 758.8530158996582
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": [
+    4.031369646508717,
+    3.447903712948665
+   ],
+   "seconds": 905.5705292224884
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": [
+    4.018186144424178,
+    3.406574218154522
+   ],
+   "seconds": 1053.3960537910461
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": [
+    4.015285829000028,
+    3.3778582749399586
+   ],
+   "seconds": 1202.9176115989685,
+   "held_first40k_bits": [
+    3.6437888145446777,
+    2.8895862102508545
+   ],
+   "eval_first40k_bits": [
+    3.615429639816284,
+    2.881732940673828
+   ]
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": [
+    4.0240087890517895,
+    3.361394375772862
+   ],
+   "seconds": 1365.5543820858002
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": [
+    4.003932222320668,
+    3.323657254589941
+   ],
+   "seconds": 1521.192031621933
+  }
+ ],
+ "step0_bits": {
+  "gradient_windows": [
+   4.911520168142848,
+   5.147626206414553
+  ],
+  "held_out_windows": [
+   4.940446274156765,
+   5.169162837058439
+  ],
+  "index_windows": [
+   4.372896922175704,
+   4.606529161997399
+  ]
+ },
+ "status": "PARTIAL: training was stopped at about step 2500 of 4882 (last logged row) on the coordinator's wrap-up request at 10:31 UTC; no final evaluation exists for this run; the numbers in 'curve' are running training losses and progress evaluations on the first 40k tokens only (all stories, contaminated). A resumable state is in data/ckpt (not in git)."
+}
