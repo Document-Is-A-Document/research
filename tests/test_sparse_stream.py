@@ -1,0 +1,177 @@
+"""Sparse-stream core (worker n2): batch kernels against a dense PyTorch reference (forward and gradients), causality,
+normalisation of the two-level distribution, and the compiled decoding engine against the PyTorch model."""
+import os, sys
+import numpy as np
+import pytest
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "implementations"))
+import sparse_stream_lm as S  # noqa: E402
+import sparse_stream_infer as SI  # noqa: E402
+import tiny_infer_fast as tf  # noqa: E402
+from escape_lm import build_index  # noqa: E402
+
+
+def _randomise(model, seed):
+    """trained-like scales: the small-initialised writes are scaled up so that every sublayer matters."""
+    g = torch.Generator().manual_seed(seed)
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if n.endswith("Wo") or n.endswith("W2"):
+                p.mul_(30.0)
+            elif n.split(".")[-1] in ("relB", "b1", "b2", "ln1b", "ln2b", "lnfb", "pos"):
+                p.copy_(torch.randn(p.shape, generator=g) * 0.3)
+    return model
+
+
+def _head(V=40, d=64, L=2, T=32, m=6, k=4, H=2, da=16, strict=False, seed=0, n_train=6000):
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    train = rng.integers(0, V, size=n_train).astype(np.uint16)
+    IDX = build_index(train, V)
+    model = S.SparseHead(V, d, L, T, m, IDX, k, True, head="direct", H=H, da=da, strict=strict, pos_std=0.02)
+    return _randomise(model, seed).eval(), IDX, rng
+
+
+@pytest.mark.parametrize("D,k", [(64, 4), (96, 5), (128, 16), (512, 32), (1024, 16), (1024, 64), (4096, 60), (2048, 112), (37, 3)])
+def test_topk_is_exact_with_lowest_index_ties(D, k):
+    rng = np.random.default_rng(D + k)
+    for trial in range(60):
+        x = rng.standard_normal(D).astype(np.float32)
+        if trial % 3 == 0:
+            x = (np.round(x * 2) / 2).astype(np.float32)                 # many ties
+        if trial % 7 == 0:
+            x[:] = 0; x[rng.integers(0, D, 3)] = 1                       # almost everything tied
+        oi = np.empty(k, np.int32); ov = np.empty(k, np.float32)
+        S._topk(x, D, k, oi, ov, np.empty(D, np.float32), np.empty(D, np.int32), np.empty(D, np.float32))
+        ref = np.sort(np.lexsort((np.arange(D), -x))[:k])                # by value descending, then lowest index
+        assert (oi == ref).all() and (ov == x[ref]).all()
+
+
+def test_default_configurations_cost_what_a_dense_d128_block_costs():
+    for d, k in ((1024, 16), (512, 32), (2048, 8)):
+        c = S.SparseStreamCore(16, d, 2, 8, k)
+        assert c.madds_per_token() == 2 * 12 * 128 * 128 == 393216, (d, k, c.madds_per_token())
+
+
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("cfg", [(50, 64, 2, 12, 4, 2, 16), (60, 128, 2, 16, 8, 4, 32), (40, 256, 1, 10, 8, 4, 32)])
+def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg):
+    V, d, L, T, k, H, da = cfg
+    torch.manual_seed(1)
+    core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02), 1)
+    x = torch.randint(0, V, (3, T))
+    Wr = torch.randn(d, 7)
+    i_f, v_f = core.hidden(x)
+    y = S.SparseLinearFn.apply(i_f, v_f, Wr, S._NOBIAS)
+    lk = (y ** 2).sum() + y.sum()
+    xs = core.hidden_reference(x).reshape(-1, d)
+    yr = xs @ Wr
+    lr = (yr ** 2).sum() + yr.sum()
+    dense = torch.zeros(3 * T, d).scatter(1, i_f.long(), v_f)
+    assert ((dense != 0) == (xs != 0)).all()                             # the same units are selected
+    assert torch.allclose(dense, xs, rtol=1e-4, atol=1e-5)
+    assert abs(lk.item() - lr.item()) <= 1e-4 * abs(lr.item())
+    gk = torch.autograd.grad(lk, list(core.parameters()))
+    gr = torch.autograd.grad(lr, list(core.parameters()))
+    for (n, p), a, b in zip(core.named_parameters(), gk, gr):
+        assert (a - b).abs().max().item() <= 3e-3 * max(b.abs().max().item(), 1e-3), n
+
+
+def test_k_scale_changes_every_sparsity_level():
+    core = S.SparseStreamCore(30, 128, 1, 8, 8, H=2, da=16)
+    assert core.ks() == (8, 8, core.kh)
+    core.set_k_scale(2.0)
+    assert core.ks() == (16, 16, 2 * core.kh)
+    i_f, v_f = core.hidden(torch.randint(0, 30, (2, 8)))
+    assert i_f.shape == (16, 16)
+    idx = i_f.numpy()
+    assert (np.diff(idx, axis=1) > 0).all()                              # distinct units, ascending
+
+
+@pytest.mark.parametrize("strict", [False, True])
+def test_causality_later_tokens_do_not_change_earlier_outputs(strict):
+    model, IDX, rng = _head(strict=strict, seed=3)
+    T = 32
+    x = torch.from_numpy(rng.integers(0, 40, size=(2, T)))
+    y = torch.from_numpy(rng.integers(0, 40, size=(2, T)))
+    with torch.no_grad():
+        lp0 = model.logp(x, y)[0]
+        full0 = model.full_logprobs(x)
+        for t in (0, 5, 17, 30):
+            x2 = x.clone()
+            x2[:, t + 1:] = torch.from_numpy(rng.integers(0, 40, size=(2, T - t - 1)))
+            lp1 = model.logp(x2, y)[0]
+            assert torch.equal(lp0[:, :t + 1], lp1[:, :t + 1]), t          # bit-identical up to position t
+            assert torch.equal(full0[:, :t + 1], model.full_logprobs(x2)[:, :t + 1])
+            assert not torch.equal(lp0[:, t + 1:], lp1[:, t + 1:])          # and the change is visible afterwards
+
+
+@pytest.mark.parametrize("strict", [False, True])
+def test_two_level_probabilities_sum_to_one(strict):
+    model, IDX, rng = _head(strict=strict, seed=4)
+    x = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
+    y = torch.from_numpy(rng.integers(0, 40, size=(3, 32)))
+    with torch.no_grad():
+        full = model.full_logprobs(x)                                    # [B, T, V]
+        assert torch.allclose(torch.logsumexp(full.double(), -1), torch.zeros(3, 32, dtype=torch.float64), atol=1e-5)
+        lp = model.logp(x, y)[0]
+        assert torch.allclose(full.gather(2, y[..., None])[..., 0], lp, atol=1e-5)
+
+
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("cfg", [dict(d=64, k=4, H=2, da=16), dict(d=256, k=8, H=4, da=32), dict(d=512, k=32, H=4, da=128, L=1)])
+def test_engine_reads_are_bit_identical_to_the_pytorch_model(strict, cfg):
+    model, IDX, rng = _head(strict=strict, seed=5, **cfg)
+    T = 32
+    x = rng.integers(0, 40, size=T).astype(np.int64)
+    with torch.no_grad():
+        i_f, v_f = model.core.hidden(torch.from_numpy(x)[None])
+    FI, FV = SI.reads_sparse(x, *SI.load_sparse(model))
+    assert (FI == i_f.numpy()).all()
+    assert (FV == v_f.numpy()).all()                                     # exact equality, not allclose
+
+
+@pytest.mark.parametrize("strict", [False, True])
+def test_engine_exact_greedy_tokens_match_pytorch(strict):
+    model, IDX, rng = _head(strict=strict, seed=6)
+    E = tf.prepare_index_escape(*IDX)
+    V, T, m = 40, 32, 6
+    n_tail = 0
+    for trial in range(6):
+        with torch.no_grad():
+            model.esc_b.fill_(6.0 if trial % 2 else -6.0)                # escape fires on (almost) all / none
+        W = SI.load_sparse(model)
+        prompt = rng.integers(0, V, size=5).astype(np.int64)
+        out, tails = SI.generate_sparse(prompt, T - 5, m, 0, *W, *E)
+        n_tail += tails
+        ref = list(prompt)
+        with torch.no_grad():
+            for _ in range(T - 5):
+                xx = torch.tensor([ref]); yy = torch.zeros_like(xx)
+                ref.append(int(model.logp(xx, yy)[4][0, -1]))             # exact greedy token of the PyTorch model
+        assert list(out) == ref
+        out2, tails2 = SI.generate_sparse(prompt, T - 5, m, 1, *W, *E)   # tail at every token: same tokens
+        assert list(out2) == ref and tails2 == T - 5
+        out3, tails3 = SI.generate_sparse(prompt, T - 5, m, 2, *W, *E)   # head only: no tail evaluations
+        assert tails3 == 0
+    assert 0 < n_tail < 6 * (T - 5)                                      # both branches exercised
+
+
+def test_int8_engine_computes_the_dequantised_model():
+    model, IDX, rng = _head(d=256, k=8, H=4, da=32, seed=7)
+    T = 32
+    x = rng.integers(0, 40, size=T).astype(np.int64)
+    Wq = SI.load_sparse(model, quant="int8")
+    assert Wq[9].dtype == np.int8 and Wq[12].dtype == np.int8 and Wq[16].dtype == np.int8 and Wq[19].dtype == np.int8
+    assert Wq[24].dtype == np.int8
+    FI, FV = SI.reads_sparse(x, *Wq)
+    model.load_state_dict(SI.dequantised_state(model))
+    with torch.no_grad():
+        i_f, v_f = model.core.hidden(torch.from_numpy(x)[None])
+    same = (FI == i_f.numpy()).all(1)
+    assert same.mean() >= 0.9                                            # rounding can flip a selection at a near-tie
+    assert np.allclose(FV[same], v_f.numpy()[same], rtol=2e-3, atol=2e-3)
+    E = tf.prepare_index_escape(*IDX)
+    out, _ = SI.generate_sparse(x[:5], 20, 6, 0, *Wq, *E)
+    assert len(out) == 25 and (out[:5] == x[:5]).all()

@@ -1,0 +1,267 @@
+"""Single-stream compiled decoding for the sparse-stream model (implementations/sparse_stream_lm.py::SparseHead,
+head='direct'): one token per call path, key cache and sparse-read cache, exact greedy decoding of the two-level
+head. EVERY matrix product is a sum of weight rows addressed by the active units:
+
+    per layer   k rows of 2*da (queries, keys) + H*ka rows of d (attention output) + k rows of dff (feed-forward
+                input) + kh rows of d (feed-forward output);
+    head        k weight rows read at the m candidate columns (m*k scalar reads); the escape unit; and, only when
+                the escape could win, k rows of V floats for the rest of the vocabulary.
+
+The per-position primitives are the ones the PyTorch model's batch kernels use, called in the same order on the
+same numbers, so with float32 rows the stream, every selection and every sparse read are bit-identical to the
+PyTorch model's (tests/test_sparse_stream.py). With quant='int8' the rows of every weight matrix are stored as
+int8 with one float32 scale per row (4x less memory traffic per gathered row); that is a different (quantised)
+model, whose quality must be measured separately: dequantised_state() gives the PyTorch weights it corresponds to.
+
+Use:  W = load_sparse(model)                      # or load_sparse(model, quant='int8')
+      E = tiny_infer_fast.prepare_index_escape(*IDX)
+      toks, tails = generate_sparse(prompt, n_new, m, tail_mode, *W, *E)
+"""
+import math
+import numpy as np
+from numba import njit
+from sparse_stream_lm import _topk, _read_one, _axpy_rows, _scores, _softmax, _mix
+from tiny_infer_fast import _cands_fast, _argmax, _tail_wins
+
+_F0 = np.float32(0.0)
+_NEG = np.float32(-1e30)
+
+
+@njit(cache=True)
+def _rows(W, s, idx, val, K, y, vq):
+    """y += sum_j val[j] * row idx[j] of W. s: per-row scales of int8 rows (length 0: W holds float32 rows)."""
+    if s.shape[0] == 0:
+        _axpy_rows(W, idx, val, K, y)
+    else:
+        for j in range(K):
+            vq[j] = val[j] * s[idx[j]]
+        _axpy_rows(W, idx, vq, K, y)
+
+
+@njit(cache=True)
+def _truncate(r, k, oi, ov, wk, ci, cv):
+    """strict variant: keep the k largest positive entries of r, zero the rest."""
+    D = r.shape[0]
+    _topk(r, D, k, oi, ov, wk, ci, cv)
+    for i in range(D):
+        r[i] = _F0
+    for j in range(k):
+        if ov[j] > _F0:
+            r[oi[j]] = ov[j]
+
+
+@njit(cache=True)
+def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+                W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                ih, vh, vq, fi, fv):
+    """process toks[t]: updates the caches Kt [L, H, dh, T], Xi/Xv [L, T, k] and writes the final sparse read to
+    fi/fv [k]. Work buffers: r, delta, scb, abuf [d]; wk, cv (float32), ci (int32) [max(d, dff)]; qk [2*da];
+    sc [T]; u [dff]; ia/va [H*ka]; oi/ov [max(k, ka)]; i2/v2 [k]; ih/vh [kh]; vq [max(H*ka, kh, k)]."""
+    L = Wqk.shape[0]
+    d = emb.shape[1]
+    da = Wqk.shape[2] // 2
+    dh = da // H
+    dff = W1.shape[2]
+    scale = np.float32(1.0 / math.sqrt(dh))
+    tok = toks[t]
+    for i in range(d):
+        r[i] = emb[tok, i] + pos[t, i]
+    if strict:
+        _truncate(r, k, oi, ov, wk, ci, cv)
+    for l in range(L):
+        xi = Xi[l, t]
+        xv = Xv[l, t]
+        _read_one(r, ln1w[l], ln1b[l], k, scb, wk, ci, cv, xi, xv)
+        for i in range(2 * da):
+            qk[i] = _F0
+        _rows(Wqk[l], sqk[l], xi, xv, k, qk, vq)
+        for h in range(H):
+            Kh = Kt[l, h]
+            for c in range(dh):
+                Kh[c, t] = qk[da + h * dh + c]
+            _scores(Kh, qk[h * dh:(h + 1) * dh], t + 1, scale, sc)
+            for tau in range(t + 1):
+                sc[tau] += relB[l, h, t - tau]
+            _softmax(sc, t + 1)
+            _mix(abuf, Xi[l], Xv[l], 0, t + 1, sc, k)
+            _topk(abuf, d, ka, oi, ov, wk, ci, cv)
+            for i in range(ka):
+                ia[h * ka + i] = h * d + oi[i]
+                va[h * ka + i] = ov[i] if ov[i] > _F0 else _F0
+        for i in range(d):
+            delta[i] = _F0
+        _rows(Wo[l], so[l], ia, va, H * ka, delta, vq)
+        for i in range(d):
+            r[i] += delta[i]
+        if strict:
+            _truncate(r, k, oi, ov, wk, ci, cv)
+        _read_one(r, ln2w[l], ln2b[l], k, scb, wk, ci, cv, i2, v2)
+        for i in range(dff):
+            u[i] = b1[l, i]
+        _rows(W1[l], s1[l], i2, v2, k, u, vq)
+        _topk(u, dff, kh, ih, vh, wk, ci, cv)
+        for j in range(kh):
+            if vh[j] < _F0:
+                vh[j] = _F0
+        for i in range(d):
+            delta[i] = b2[l, i]
+        _rows(W2[l], s2[l], ih, vh, kh, delta, vq)
+        for i in range(d):
+            r[i] += delta[i]
+        if strict:
+            _truncate(r, k, oi, ov, wk, ci, cv)
+    _read_one(r, lnfw, lnfb, k, scb, wk, ci, cv, fi, fv)
+
+
+@njit(cache=True)
+def _alloc(L, H, T, d, da, dff, k, ka, kh):
+    dh = da // H
+    n = max(d, dff)
+    return (np.zeros((L, H, dh, T), dtype=np.float32), np.zeros((L, T, k), dtype=np.int32), np.zeros((L, T, k), dtype=np.float32),
+            np.zeros(d, dtype=np.float32), np.zeros(d, dtype=np.float32), np.zeros(d, dtype=np.float32),
+            np.zeros(n, dtype=np.float32), np.zeros(n, dtype=np.int32), np.zeros(n, dtype=np.float32),
+            np.zeros(2 * da, dtype=np.float32), np.zeros(T, dtype=np.float32), np.zeros(d, dtype=np.float32),
+            np.zeros(dff, dtype=np.float32), np.zeros(H * ka, dtype=np.int32), np.zeros(H * ka, dtype=np.float32),
+            np.zeros(max(k, ka), dtype=np.int32), np.zeros(max(k, ka), dtype=np.float32),
+            np.zeros(k, dtype=np.int32), np.zeros(k, dtype=np.float32), np.zeros(kh, dtype=np.int32), np.zeros(kh, dtype=np.float32),
+            np.zeros(max(H * ka, kh, k), dtype=np.float32))
+
+
+@njit(cache=True)
+def reads_sparse(toks, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+                 W2, s2, b2, lnfw, lnfb, ET, sE, esc_b, a_, off):
+    """final sparse read of every position of toks: (FI [n, k] int32, FV [n, k]) (for tests and for scoring)."""
+    L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
+    n = len(toks)
+    FI = np.zeros((n, k), dtype=np.int32); FV = np.zeros((n, k), dtype=np.float32)
+    for t in range(n):
+        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    ih, vh, vq, FI[t], FV[t])
+    return FI, FV
+
+
+@njit(cache=True)
+def _head_scores(ET, sE, fi, fv, k, cand, m, zc, vq):
+    """zc[c] = sum_j fv[j] * ET[fi[j], cand[c]] for the m candidates, and the escape logit (column V) as return
+    value: m*k + k scalar reads; vq[:k] is left holding the values with the row scales folded in."""
+    V = ET.shape[1] - 1
+    if sE.shape[0] == 0:
+        for j in range(k):
+            vq[j] = fv[j]
+    else:
+        for j in range(k):
+            vq[j] = fv[j] * sE[fi[j]]
+    for c in range(m):
+        zc[c] = _F0
+    e = _F0
+    for j in range(k):
+        row = ET[fi[j]]
+        v = vq[j]
+        for c in range(m):
+            zc[c] += np.float32(row[cand[c]]) * v
+        e += np.float32(row[V]) * v
+    return e
+
+
+@njit(cache=True)
+def generate_sparse(prompt, n_new, m, tail_mode, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so,
+                    ln2w, ln2b, W1, s1, b1, W2, s2, b2, lnfw, lnfb, ET, sE, esc_b, a_, off,
+                    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls):
+    """Greedy decoding of the two-level sparse-stream model (same conventions as tiny_infer_fast.generate_escape_fast).
+    tail_mode 0: exact greedy, the k vocabulary-length rows are summed only when the escape logit exceeds the best
+    candidate's score; 1: at every token (same tokens); 2: never (head-only, approximate);
+    3: TIMING HOOK, core only: no candidates, no head; pass the whole sequence as the prompt with n_new = 0 (the
+       core then processes its first len(prompt) - 1 tokens).
+    Returns (tokens, number of tail evaluations)."""
+    L, d, T = Wqk.shape[0], emb.shape[1], pos.shape[0]
+    V = ET.shape[1] - 1
+    P = len(prompt)
+    toks = np.zeros(P + n_new, dtype=np.int64)
+    toks[:P] = prompt
+    Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2, ih, vh, vq = _alloc(
+        L, H, T, d, Wqk.shape[2] // 2, W1.shape[2], k, ka, kh)
+    fi = np.zeros(k, dtype=np.int32); fv = np.zeros(k, dtype=np.float32)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    zc = np.zeros(m, dtype=np.float32)
+    z = np.zeros(V + 1, dtype=np.float32); w64 = np.zeros(V, dtype=np.float64)
+    stats = np.zeros(3, dtype=np.int64)
+    tails = 0
+    for t in range(P + n_new - 1):
+        step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, relB, Wo, so, ln2w, ln2b, W1, s1, b1,
+                    W2, s2, b2, lnfw, lnfb, Kt, Xi, Xv, r, delta, scb, wk, ci, cv, qk, sc, abuf, u, ia, va, oi, ov, i2, v2,
+                    ih, vh, vq, fi, fv)
+        if t < P - 1 or tail_mode == 3:
+            continue
+        _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                    stamp, t, cand, feat, lev)
+        e = _head_scores(ET, sE, fi, fv, k, cand, m, zc, vq) + esc_b
+        best, bv = cand[0], _NEG
+        for c in range(m):
+            v = zc[c] + a_ * feat[c] + off[lev[c]]
+            if v > bv:
+                bv, best = v, cand[c]
+        if (e > bv and tail_mode == 0) or tail_mode == 1:
+            tails += 1
+            for i in range(V + 1):
+                z[i] = _F0
+            _axpy_rows(ET, fi, vq, k, z)
+            for c in range(m):
+                z[cand[c]] = _NEG
+            zt = z[:V]
+            tb = _argmax(zt)
+            if _tail_wins(zt, e, bv, zt[tb], w64, stats, False):
+                best = tb
+        toks[t + 1] = best
+    return toks, tails
+
+
+# ------------------------------------------------------------------------------------------ preparation
+def _quant_rows(W):
+    """per-row int8 quantisation: (Q int8, s float32) with W ~ s[:, None] * Q, s = max|row| / 127."""
+    W = np.asarray(W, dtype=np.float32)
+    amax = np.abs(W).max(-1)
+    s = np.where(amax > 0, amax / 127.0, 1.0).astype(np.float32)
+    Q = np.clip(np.rint(W / s[..., None]), -127, 127).astype(np.int8)
+    return np.ascontiguousarray(Q), s
+
+
+def load_sparse(model, quant=None):
+    """SparseHead (head='direct') -> the weight arguments of generate_sparse / reads_sparse, in order.
+    quant=None: float32 rows. quant='int8': every row-gathered matrix (Wqk, Wo, W1, W2, ET) as int8 rows with a
+    float32 scale per row; embeddings, LayerNorm parameters and biases stay float32."""
+    assert model.head == "direct"
+    c = model.core
+    g = lambda p: np.ascontiguousarray(p.detach().cpu().numpy().astype(np.float32))
+    L = c.L
+    noscale = lambda n: np.zeros((n, 0), dtype=np.float32)
+    mats = {"Wqk": g(c.Wqk), "Wo": g(c.Wo), "W1": g(c.W1), "W2": g(c.W2), "ET": g(model.ET)}
+    if quant == "int8":
+        q = {n: _quant_rows(W) for n, W in mats.items()}
+        Wqk, sqk = q["Wqk"]; Wo, so = q["Wo"]; W1, s1 = q["W1"]; W2, s2 = q["W2"]; ET, sE = q["ET"]
+    else:
+        assert quant is None
+        Wqk, Wo, W1, W2, ET = mats["Wqk"], mats["Wo"], mats["W1"], mats["W2"], mats["ET"]
+        sqk, so, s1, s2, sE = noscale(L), noscale(L), noscale(L), noscale(L), np.zeros(0, dtype=np.float32)
+    return (int(c.k), int(c.ka), int(c.kh), int(c.H), bool(c.strict), g(c.emb), g(c.pos), g(c.ln1w), g(c.ln1b), Wqk, sqk,
+            g(c.relB), Wo, so, g(c.ln2w), g(c.ln2b), W1, s1, g(c.b1), W2, s2, g(c.b2), g(c.lnfw), g(c.lnfb), ET, sE,
+            np.float32(model.esc_b.item()), np.float32(model.a.item()), g(model.off))
+
+
+def dequantised_state(model):
+    """state_dict of the float32 PyTorch model that computes what the int8 engine computes (rows replaced by
+    scale * int8), for measuring the quality of the quantised model with the usual evaluation."""
+    import torch
+    sd = {n: v.clone() for n, v in model.state_dict().items()}
+    for n in ("core.Wqk", "core.Wo", "core.W1", "core.W2", "ET"):
+        Q, s = _quant_rows(sd[n].numpy())
+        sd[n] = torch.from_numpy(Q.astype(np.float32) * s[..., None])
+    return sd
+
+
+def weight_bytes(W):
+    """bytes of the arrays in a load_sparse tuple (what the engine holds in memory for the model)."""
+    return int(sum(a.nbytes for a in W if isinstance(a, np.ndarray)))

@@ -1,0 +1,862 @@
+"""Sparse-stream core (worker n2, IDEAS_ROUND3 N2): a wide residual stream that every sublayer reads only through an
+exactly k-sparse code, so that EVERY matrix product is a sum of k weight rows addressed by the active units.
+
+Model (one layer; r is the stream of width d, kept as a dense accumulator; "read" = LayerNorm -> top-k by value ->
+ReLU, the k active units and their values):
+
+    x  = read(r; ln1, k)                                   k (index, value) pairs
+    qk = sum_j x_j Wqk[i_j]                                k rows of 2*da floats   (queries and keys, da = H*dh)
+    p_h = softmax_tau( q_h . key_h(tau) / sqrt(dh) + relB[h, t-tau] )         causal, over the cached positions
+    a_h = top-ka( sum_tau p_h(tau) x(tau) )                the values ARE the cached sparse reads; ka units per head
+    r  += sum_h sum_i a_h,i Wo[h*d + i]                    H*ka rows of d floats
+    x2 = read(r; ln2, k)
+    u  = top-kh( relu( b1 + sum_j x2_j W1[i_j] ) )         k rows of dff floats, then kh hidden units survive
+    r  += b2 + sum_i u_i W2[i]                             kh rows of d floats
+  final:  xf = read(r; lnf, k);  logits = sum_j xf_j ET[i_j]  (k rows of V+1 floats: vocabulary + escape unit), or
+          through a low-rank output  h = LN(sum_j xf_j Wout[i_j])  (k rows of de floats), logits = E_out h.
+
+Multiply-adds per token and layer: 2*da*k + H*ka*d + k*dff + kh*d  (= 12*k*d with the defaults ka = k, dff = 4d,
+kh = 4k - ceil(2*da*k/d)), against 12*d0^2 for a dense block of width d0: d = 1024, k = 16 and d = 512, k = 32 both
+cost exactly what a dense d0 = 128 block costs (196,608). Not counted, as elsewhere in the repository: attention
+over the cache (here dh*n per head for the scores plus k*n scattered adds per head for the mixture; dense: 2*d0*n)
+and the selections (top-k over d five times, over d per head, over dff once per layer).
+
+"strict" variant (the literal reading of the idea: the stream itself is exactly k-sparse): after every write the
+accumulator is truncated to its k largest entries (r <- r * topk_mask(r)); everything else is unchanged.
+
+Training: the batch kernels below (numba, parallel over positions or sequences) are wrapped in autograd Functions.
+Gradients are the exact gradients of the forward function wherever it is differentiable (the selections are
+piecewise constant): only the selected units receive gradient, as for ReLU. k can be annealed (set_k_scale).
+The per-position primitives (_ln_stats, _topk, _axpy_rows, _scores, _softmax, _mix) are shared with the compiled
+decoding engine (implementations/sparse_stream_infer.py), so the engine reproduces this model's numbers exactly.
+"""
+import math
+import numpy as np
+import torch
+import torch.nn as nn
+from numba import njit, prange, get_num_threads
+
+_CT = {"contract"}                      # fused multiply-add allowed, no reordering
+_RE = {"reassoc", "contract"}           # reordering allowed (training-only reductions)
+_F0 = np.float32(0.0)
+_EPS = np.float32(1e-5)
+
+
+# ------------------------------------------------------------------------------------------- primitives
+@njit(cache=True)
+def _kth_largest(a, n, k):
+    """k-th largest value of a[:n], 1 <= k <= n (quickselect, median of three; a is permuted)."""
+    lo = 0
+    hi = n - 1
+    tgt = k - 1
+    while hi > lo:
+        mid = (lo + hi) >> 1
+        x0 = a[lo]; x1 = a[mid]; x2 = a[hi]
+        if x0 < x1:
+            if x1 < x2:
+                p = x1
+            elif x0 < x2:
+                p = x2
+            else:
+                p = x0
+        else:
+            if x0 < x2:
+                p = x0
+            elif x1 < x2:
+                p = x2
+            else:
+                p = x1
+        i = lo
+        j = hi
+        while i <= j:
+            while a[i] > p:
+                i += 1
+            while a[j] < p:
+                j -= 1
+            if i <= j:
+                t = a[i]; a[i] = a[j]; a[j] = t
+                i += 1
+                j -= 1
+        if tgt <= j:
+            hi = j
+        elif tgt >= i:
+            lo = i
+        else:
+            return a[tgt]
+    return a[tgt]
+
+
+@njit(cache=True)
+def _group_size(D, k):
+    """size S of the strided groups of the max prefilter of _topk (0: no prefilter). Needs D a multiple of 16*S and
+    at least 2k groups."""
+    S = 64
+    while S >= 2:
+        if D % (16 * S) == 0 and D // S >= 2 * k:
+            return S
+        S >>= 1
+    return 0
+
+
+@njit(cache=True)
+def _group_max(x, D, S, gm):
+    """gm[c*16 + l] = max_i x[c*16*S + 16*i + l], i < S: maxima of D/S strided groups, as element-wise operations on
+    16 lanes (no horizontal reduction, so the compiler vectorises it)."""
+    nc = D // (16 * S)
+    lanes = np.empty(16, dtype=np.float32)
+    for c in range(nc):
+        base = c * 16 * S
+        for l in range(16):
+            lanes[l] = x[base + l]
+        for i in range(1, S):
+            off = base + 16 * i
+            for l in range(16):
+                v = x[off + l]
+                m = lanes[l]
+                lanes[l] = v if v > m else m
+        for l in range(16):
+            gm[c * 16 + l] = lanes[l]
+
+
+@njit(cache=True)
+def _topk(x, D, k, oi, ov, wk, ci, cv):
+    """Exact top-k by value of x[:D]: indices in ASCENDING order in oi[:k], their values in ov[:k]; among equal
+    values the lowest indices win. wk, cv: float32 work arrays of length >= D; ci: int32 work array, length >= D.
+    With the prefilter: the k-th largest of the D/S group maxima is a lower bound thr0 of the k-th largest element
+    (k group maxima are >= it), so only elements >= thr0 can be selected; about 1.4k of them survive."""
+    if k >= D:
+        for i in range(D):
+            oi[i] = i; ov[i] = x[i]
+        return
+    S = _group_size(D, k)
+    if S > 0:
+        ng = D // S
+        _group_max(x, D, S, wk)
+        thr0 = _kth_largest(wk, ng, k)
+        nc = 0
+        for c in range(0, D, 16):
+            cnt = 0
+            for l in range(16):
+                cnt += 1 if x[c + l] >= thr0 else 0
+            if cnt > 0:
+                for l in range(16):
+                    v = x[c + l]
+                    if v >= thr0:
+                        ci[nc] = c + l; cv[nc] = v
+                        nc += 1
+        for i in range(nc):
+            wk[i] = cv[i]
+        thr = _kth_largest(wk, nc, k)
+        g = 0
+        for i in range(nc):
+            g += 1 if cv[i] > thr else 0
+        rem = k - g
+        j = 0
+        for i in range(nc):
+            v = cv[i]
+            if v > thr:
+                oi[j] = ci[i]; ov[j] = v
+                j += 1
+            elif v == thr and rem > 0:
+                oi[j] = ci[i]; ov[j] = v
+                j += 1
+                rem -= 1
+        return
+    for i in range(D):
+        wk[i] = x[i]
+    thr = _kth_largest(wk, D, k)
+    g = 0
+    for i in range(D):
+        g += 1 if x[i] > thr else 0
+    rem = k - g
+    j = 0
+    for i in range(D):
+        v = x[i]
+        if v > thr:
+            oi[j] = i; ov[j] = v
+            j += 1
+        elif v == thr and rem > 0:
+            oi[j] = i; ov[j] = v
+            j += 1
+            rem -= 1
+
+
+@njit(cache=True)
+def _ln_stats(r, D):
+    """(mean, sqrt(biased variance + 1e-5)) of r[:D] in float32, with a FIXED summation order (16 lanes, then a
+    fixed tree), so that the batch kernels and the decoding engine get the same bits."""
+    lanes = np.zeros(16, dtype=np.float32)
+    nb = D // 16
+    for c in range(nb):
+        for l in range(16):
+            lanes[l] += r[c * 16 + l]
+    s = (((lanes[0] + lanes[1]) + (lanes[2] + lanes[3])) + ((lanes[4] + lanes[5]) + (lanes[6] + lanes[7]))) + \
+        (((lanes[8] + lanes[9]) + (lanes[10] + lanes[11])) + ((lanes[12] + lanes[13]) + (lanes[14] + lanes[15])))
+    for i in range(nb * 16, D):
+        s += r[i]
+    mu = s / np.float32(D)
+    for l in range(16):
+        lanes[l] = _F0
+    for c in range(nb):
+        for l in range(16):
+            t = r[c * 16 + l] - mu
+            lanes[l] += t * t
+    s = (((lanes[0] + lanes[1]) + (lanes[2] + lanes[3])) + ((lanes[4] + lanes[5]) + (lanes[6] + lanes[7]))) + \
+        (((lanes[8] + lanes[9]) + (lanes[10] + lanes[11])) + ((lanes[12] + lanes[13]) + (lanes[14] + lanes[15])))
+    for i in range(nb * 16, D):
+        t = r[i] - mu
+        s += t * t
+    return mu, np.sqrt(s / np.float32(D) + _EPS)
+
+
+@njit(cache=True)
+def _read_one(r, w, b, k, sc, wk, ci, cv, oi, ov):
+    """LayerNorm(r) * w + b -> top-k by value -> ReLU. Returns (mean, sd); oi ascending."""
+    D = r.shape[0]
+    mu, sd = _ln_stats(r, D)
+    for i in range(D):
+        sc[i] = (r[i] - mu) / sd * w[i] + b[i]
+    _topk(sc, D, k, oi, ov, wk, ci, cv)
+    for j in range(k):
+        if ov[j] < _F0:
+            ov[j] = _F0
+    return mu, sd
+
+
+@njit(cache=True, fastmath=_CT)
+def _axpy_rows(Wt, idx, val, K, y):
+    """y += sum_{j<K} val[j] * Wt[idx[j], :]   (rows in the given order, 4 per pass; fixed arithmetic order).
+    Wt may be float32 or int8 (the decoding engine's quantised rows; the caller folds the row scale into val)."""
+    D = y.shape[0]
+    j = 0
+    while j + 4 <= K:
+        w0 = Wt[idx[j]]; w1 = Wt[idx[j + 1]]; w2 = Wt[idx[j + 2]]; w3 = Wt[idx[j + 3]]
+        v0 = val[j]; v1 = val[j + 1]; v2 = val[j + 2]; v3 = val[j + 3]
+        for i in range(D):
+            y[i] += np.float32(w0[i]) * v0 + np.float32(w1[i]) * v1 + np.float32(w2[i]) * v2 + np.float32(w3[i]) * v3
+        j += 4
+    while j < K:
+        w0 = Wt[idx[j]]
+        v0 = val[j]
+        for i in range(D):
+            y[i] += np.float32(w0[i]) * v0
+        j += 1
+
+
+@njit(cache=True, fastmath=_RE)
+def _dot(a, b):
+    s = _F0
+    for i in range(a.shape[0]):
+        s += a[i] * b[i]
+    return s
+
+
+@njit(cache=True, fastmath=_CT)
+def _scores(Kt, q, n, scale, sc):
+    """sc[tau] = scale * sum_c Kt[c, tau] * q[c] for tau < n; Kt [dh, T]; 4 columns per pass (as tiny_infer_fast)."""
+    dh = Kt.shape[0]
+    for i in range(n):
+        sc[i] = _F0
+    j = 0
+    while j + 4 <= dh:
+        q0 = q[j]; q1 = q[j + 1]; q2 = q[j + 2]; q3 = q[j + 3]
+        k0 = Kt[j]; k1 = Kt[j + 1]; k2 = Kt[j + 2]; k3 = Kt[j + 3]
+        for i in range(n):
+            sc[i] += k0[i] * q0 + k1[i] * q1 + k2[i] * q2 + k3[i] * q3
+        j += 4
+    while j < dh:
+        q0 = q[j]
+        k0 = Kt[j]
+        for i in range(n):
+            sc[i] += k0[i] * q0
+        j += 1
+    for i in range(n):
+        sc[i] *= scale
+
+
+@njit(cache=True)
+def _softmax(sc, n):
+    """in place softmax of sc[:n] (float32; sequential sum, so the result does not depend on vector width)."""
+    m = sc[0]
+    for i in range(1, n):
+        if sc[i] > m:
+            m = sc[i]
+    s = _F0
+    for i in range(n):
+        e = np.float32(math.exp(sc[i] - m))
+        sc[i] = e
+        s += e
+    for i in range(n):
+        sc[i] /= s
+
+
+@njit(cache=True)
+def _mix(abuf, idx, val, base, n, p, K):
+    """abuf[:] = sum_{tau<n} p[tau] * x(tau), x(tau) the sparse read (idx[base+tau], val[base+tau]) of position tau."""
+    for i in range(abuf.shape[0]):
+        abuf[i] = _F0
+    for tau in range(n):
+        pw = p[tau]
+        row = base + tau
+        for j in range(K):
+            abuf[idx[row, j]] += pw * val[row, j]
+
+
+# ------------------------------------------------------------------------------------------ batch kernels
+@njit(parallel=True, cache=True)
+def k_read_fwd(R, w, b, k, idx, val, musd, nt):
+    N, D = R.shape
+    for p in prange(nt):
+        sc = np.empty(D, dtype=np.float32); wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32)
+        ci = np.empty(D, dtype=np.int32)
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            mu, sd = _read_one(R[n], w, b, k, sc, wk, ci, cv, idx[n], val[n])
+            musd[n, 0] = mu; musd[n, 1] = sd
+
+
+@njit(parallel=True, cache=True)
+def k_read_bwd(R, w, idx, val, musd, gval, GR, gw_t, gb_t, nt):
+    """backward of k_read_fwd: GR [N,D] (dense: LayerNorm statistics), gw_t, gb_t [nt, D] per-thread sums."""
+    N, D = R.shape
+    K = idx.shape[1]
+    invD = np.float32(1.0) / np.float32(D)
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            mu = musd[n, 0]; sd = musd[n, 1]
+            a = _F0
+            c = _F0
+            for j in range(K):
+                if val[n, j] > _F0:
+                    i = idx[n, j]
+                    g = gval[n, j]
+                    z = (R[n, i] - mu) / sd
+                    gw_t[p, i] += g * z
+                    gb_t[p, i] += g
+                    gz = g * w[i]
+                    a += gz
+                    c += gz * z
+            a *= invD
+            c *= invD
+            for i in range(D):
+                GR[n, i] = -(a + (R[n, i] - mu) / sd * c) / sd
+            for j in range(K):
+                if val[n, j] > _F0:
+                    i = idx[n, j]
+                    GR[n, i] += gval[n, j] * w[i] / sd
+
+
+@njit(parallel=True, cache=True)
+def k_spl_fwd(idx, val, Wt, bias, Y, nt):
+    """Y[n] = bias + sum_j val[n,j] Wt[idx[n,j]]   (bias: array of length Dout, or length 0 for none)."""
+    N, K = idx.shape
+    Dout = Y.shape[1]
+    hb = bias.shape[0] == Dout
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            y = Y[n]
+            if hb:
+                for i in range(Dout):
+                    y[i] = bias[i]
+            else:
+                for i in range(Dout):
+                    y[i] = _F0
+            _axpy_rows(Wt, idx[n], val[n], K, y)
+
+
+@njit(cache=True)
+def k_sort_pairs(idx, val, Din, nt):
+    """counting sort of the (position, slot) pairs by input row: row_start [Din+1], order_n, order_v, and nt+1 row
+    boundaries that split the pairs evenly."""
+    N, K = idx.shape
+    row_start = np.zeros(Din + 1, dtype=np.int64)
+    for n in range(N):
+        for j in range(K):
+            row_start[idx[n, j] + 1] += 1
+    for r in range(Din):
+        row_start[r + 1] += row_start[r]
+    fill = row_start[:Din].copy()
+    order_n = np.empty(N * K, dtype=np.int32)
+    order_v = np.empty(N * K, dtype=np.float32)
+    for n in range(N):
+        for j in range(K):
+            r = idx[n, j]
+            q = fill[r]
+            order_n[q] = n
+            order_v[q] = val[n, j]
+            fill[r] = q + 1
+    bounds = np.zeros(nt + 1, dtype=np.int64)
+    r = 0
+    for p in range(1, nt):
+        target = p * N * K // nt
+        while r < Din and row_start[r] < target:
+            r += 1
+        bounds[p] = r
+    bounds[nt] = Din
+    return row_start, order_n, order_v, bounds
+
+
+@njit(parallel=True, cache=True)
+def k_spl_bwd(idx, Wt, G, gval, gWt, row_start, order_n, order_v, bounds, nt):
+    """backward of k_spl_fwd for a dense G [N, Dout]: gval[n,j] = Wt[idx[n,j]] . G[n];  gWt[r] += sum val * G[n]
+    over the pairs of row r (rows are split between the threads, so there are no write conflicts)."""
+    N, K = idx.shape
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            g = G[n]
+            for j in range(K):
+                gval[n, j] = _dot(Wt[idx[n, j]], g)
+    for p in prange(nt):
+        for r in range(bounds[p], bounds[p + 1]):
+            lo = row_start[r]; hi = row_start[r + 1]
+            if hi > lo:
+                _axpy_rows(G, order_n[lo:hi], order_v[lo:hi], hi - lo, gWt[r])
+
+
+@njit(parallel=True, cache=True)
+def k_hid_fwd(idx, val, W1t, b1, kh, oidx, oval, nt):
+    """fused first half of the feed-forward sublayer: u = b1 + sum_j val_j W1t[idx_j]; top-kh by value; ReLU."""
+    N, K = idx.shape
+    DH = W1t.shape[1]
+    for p in prange(nt):
+        u = np.empty(DH, dtype=np.float32); wk = np.empty(DH, dtype=np.float32); cv = np.empty(DH, dtype=np.float32)
+        ci = np.empty(DH, dtype=np.int32)
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            for i in range(DH):
+                u[i] = b1[i]
+            _axpy_rows(W1t, idx[n], val[n], K, u)
+            _topk(u, DH, kh, oidx[n], oval[n], wk, ci, cv)
+            for j in range(kh):
+                if oval[n, j] < _F0:
+                    oval[n, j] = _F0
+
+
+@njit(parallel=True, cache=True)
+def k_hid_bwd(idx, val, W1t, oidx, oval, goval, gval, gW1t, row_start, order_n, order_v, bounds, nt):
+    """backward of k_hid_fwd (sparse on both sides): only the kh selected hidden units carry gradient."""
+    N, K = idx.shape
+    KH = oidx.shape[1]
+    for p in prange(nt):
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            for j in range(K):
+                row = W1t[idx[n, j]]
+                s = _F0
+                for i in range(KH):
+                    if oval[n, i] > _F0:
+                        s += goval[n, i] * row[oidx[n, i]]
+                gval[n, j] = s
+    for p in prange(nt):
+        for r in range(bounds[p], bounds[p + 1]):
+            grow = gW1t[r]
+            for q in range(row_start[r], row_start[r + 1]):
+                n = order_n[q]
+                v = order_v[q]
+                if v != _F0:
+                    for i in range(KH):
+                        if oval[n, i] > _F0:
+                            grow[oidx[n, i]] += v * goval[n, i]
+
+
+@njit(parallel=True, cache=True)
+def k_attn_fwd(QK, idx, val, relB, B_, T_, H, ka, D, oidx, oval, P):
+    """Attention of the sparse-stream block for B_ sequences of T_ positions.
+    QK [B_*T_, 2*da] (queries then keys), idx/val [B_*T_, K] the sparse reads, relB [H, T_] relative-position bias.
+    Out: oidx [B_*T_, H*ka] (row numbers h*D + unit, ascending within a head), oval, P [B_, H, T_, T_]."""
+    da = QK.shape[1] // 2
+    dh = da // H
+    K = idx.shape[1]
+    scale = np.float32(1.0 / math.sqrt(dh))
+    for b in prange(B_):
+        Kt = np.empty((dh, T_), dtype=np.float32); sc = np.empty(T_, dtype=np.float32)
+        q = np.empty(dh, dtype=np.float32)
+        abuf = np.empty(D, dtype=np.float32); wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32)
+        ci = np.empty(D, dtype=np.int32); oi = np.empty(ka, dtype=np.int32); ov = np.empty(ka, dtype=np.float32)
+        base = b * T_
+        for h in range(H):
+            for t in range(T_):
+                for c in range(dh):
+                    Kt[c, t] = QK[base + t, da + h * dh + c]
+            for t in range(T_):
+                n = base + t
+                for c in range(dh):
+                    q[c] = QK[n, h * dh + c]
+                _scores(Kt, q, t + 1, scale, sc)
+                for tau in range(t + 1):
+                    sc[tau] += relB[h, t - tau]
+                _softmax(sc, t + 1)
+                for tau in range(t + 1):
+                    P[b, h, t, tau] = sc[tau]
+                _mix(abuf, idx, val, base, t + 1, sc, K)
+                _topk(abuf, D, ka, oi, ov, wk, ci, cv)
+                for i in range(ka):
+                    oidx[n, h * ka + i] = h * D + oi[i]
+                    oval[n, h * ka + i] = ov[i] if ov[i] > _F0 else _F0
+
+
+@njit(parallel=True, cache=True)
+def k_attn_bwd(QK, idx, val, oidx, oval, P, goval, B_, T_, H, ka, D, gQK, gval, grelB_b):
+    """backward of k_attn_fwd: gQK [N, 2da], gval [N, K] (ADDED to), grelB_b [B_, H, T_] per-sequence sums."""
+    da = QK.shape[1] // 2
+    dh = da // H
+    K = idx.shape[1]
+    scale = np.float32(1.0 / math.sqrt(dh))
+    for b in prange(B_):
+        gbuf = np.zeros(D, dtype=np.float32)
+        gp = np.empty(T_, dtype=np.float32)
+        base = b * T_
+        for h in range(H):
+            for t in range(T_):
+                n = base + t
+                for i in range(ka):
+                    if oval[n, h * ka + i] > _F0:
+                        gbuf[oidx[n, h * ka + i] - h * D] = goval[n, h * ka + i]
+                ds = _F0
+                for tau in range(t + 1):
+                    m = base + tau
+                    pw = P[b, h, t, tau]
+                    s = _F0
+                    for j in range(K):
+                        gg = gbuf[idx[m, j]]
+                        s += val[m, j] * gg
+                        gval[m, j] += pw * gg
+                    gp[tau] = s
+                    ds += pw * s
+                for tau in range(t + 1):
+                    m = base + tau
+                    gs = P[b, h, t, tau] * (gp[tau] - ds)
+                    grelB_b[b, h, t - tau] += gs
+                    gs *= scale
+                    for c in range(dh):
+                        gQK[n, h * dh + c] += gs * QK[m, da + h * dh + c]
+                        gQK[m, da + h * dh + c] += gs * QK[n, h * dh + c]
+                for i in range(ka):
+                    gbuf[oidx[n, h * ka + i] - h * D] = _F0
+
+
+@njit(parallel=True, cache=True)
+def k_topk_mask(R, k, M, nt):
+    """M[n, i] = 1 where R[n, i] is among the k largest entries of R[n] and positive, else 0 (strict variant)."""
+    N, D = R.shape
+    for p in prange(nt):
+        wk = np.empty(D, dtype=np.float32); cv = np.empty(D, dtype=np.float32); ci = np.empty(D, dtype=np.int32)
+        oi = np.empty(k, dtype=np.int32); ov = np.empty(k, dtype=np.float32)
+        for n in range(p * N // nt, (p + 1) * N // nt):
+            for i in range(D):
+                M[n, i] = _F0
+            _topk(R[n], D, k, oi, ov, wk, ci, cv)
+            for j in range(k):
+                if ov[j] > _F0:
+                    M[n, oi[j]] = np.float32(1.0)
+
+
+# --------------------------------------------------------------------------------------- autograd wrappers
+def _np(t):
+    return t.detach().numpy()
+
+
+class ReadFn(torch.autograd.Function):
+    """(r [N,D], w [D], b [D], k) -> idx [N,k] int32 (no gradient), val [N,k]."""
+
+    @staticmethod
+    def forward(ctx, r, w, b, k):
+        N, D = r.shape
+        idx = np.empty((N, k), dtype=np.int32); val = np.empty((N, k), dtype=np.float32)
+        musd = np.empty((N, 2), dtype=np.float32)
+        k_read_fwd(_np(r), _np(w), _np(b), k, idx, val, musd, get_num_threads())
+        ctx.save_for_backward(r, w)
+        ctx.aux = (idx, val, musd)
+        ti = torch.from_numpy(idx)
+        ctx.mark_non_differentiable(ti)
+        return ti, torch.from_numpy(val)
+
+    @staticmethod
+    def backward(ctx, _gi, gval):
+        r, w = ctx.saved_tensors
+        idx, val, musd = ctx.aux
+        N, D = r.shape
+        nt = get_num_threads()
+        GR = np.empty((N, D), dtype=np.float32)
+        gw = np.zeros((nt, D), dtype=np.float32); gb = np.zeros((nt, D), dtype=np.float32)
+        k_read_bwd(_np(r), _np(w), idx, val, musd, np.ascontiguousarray(_np(gval)), GR, gw, gb, nt)
+        return torch.from_numpy(GR), torch.from_numpy(gw.sum(0)), torch.from_numpy(gb.sum(0)), None
+
+
+class SparseLinearFn(torch.autograd.Function):
+    """(idx [N,K], val [N,K], Wt [Din, Dout], bias [Dout] or empty) -> Y [N, Dout] = bias + sum_j val_j Wt[idx_j]."""
+
+    @staticmethod
+    def forward(ctx, idx, val, Wt, bias):
+        N = idx.shape[0]
+        Y = np.empty((N, Wt.shape[1]), dtype=np.float32)
+        k_spl_fwd(_np(idx), np.ascontiguousarray(_np(val)), _np(Wt), _np(bias), Y, get_num_threads())
+        ctx.save_for_backward(idx, val, Wt, bias)
+        return torch.from_numpy(Y)
+
+    @staticmethod
+    def backward(ctx, G):
+        idx, val, Wt, bias = ctx.saved_tensors
+        nt = get_num_threads()
+        ix = _np(idx); vl = np.ascontiguousarray(_np(val)); Gn = np.ascontiguousarray(_np(G))
+        row_start, order_n, order_v, bounds = k_sort_pairs(ix, vl, Wt.shape[0], nt)
+        gval = np.empty(ix.shape, dtype=np.float32)
+        gWt = np.zeros(tuple(Wt.shape), dtype=np.float32)
+        k_spl_bwd(ix, _np(Wt), Gn, gval, gWt, row_start, order_n, order_v, bounds, nt)
+        gb = G.sum(0) if bias.numel() else None
+        return None, torch.from_numpy(gval), torch.from_numpy(gWt), gb
+
+
+class HiddenFn(torch.autograd.Function):
+    """(idx [N,K], val [N,K], W1t [d, dff], b1 [dff], kh) -> oidx [N,kh] int32, oval [N,kh]."""
+
+    @staticmethod
+    def forward(ctx, idx, val, W1t, b1, kh):
+        N = idx.shape[0]
+        oidx = np.empty((N, kh), dtype=np.int32); oval = np.empty((N, kh), dtype=np.float32)
+        k_hid_fwd(_np(idx), np.ascontiguousarray(_np(val)), _np(W1t), _np(b1), kh, oidx, oval, get_num_threads())
+        ctx.save_for_backward(idx, val, W1t)
+        ctx.aux = (oidx, oval)
+        to = torch.from_numpy(oidx)
+        ctx.mark_non_differentiable(to)
+        return to, torch.from_numpy(oval)
+
+    @staticmethod
+    def backward(ctx, _go, goval):
+        idx, val, W1t = ctx.saved_tensors
+        oidx, oval = ctx.aux
+        nt = get_num_threads()
+        ix = _np(idx); vl = np.ascontiguousarray(_np(val)); g = np.ascontiguousarray(_np(goval))
+        row_start, order_n, order_v, bounds = k_sort_pairs(ix, vl, W1t.shape[0], nt)
+        gval = np.empty(ix.shape, dtype=np.float32)
+        gW = np.zeros(tuple(W1t.shape), dtype=np.float32)
+        k_hid_bwd(ix, vl, _np(W1t), oidx, oval, g, gval, gW, row_start, order_n, order_v, bounds, nt)
+        mask = oval > 0
+        gb = np.bincount(oidx[mask], weights=g[mask], minlength=W1t.shape[1]).astype(np.float32)
+        return None, torch.from_numpy(gval), torch.from_numpy(gW), torch.from_numpy(gb), None
+
+
+class AttnFn(torch.autograd.Function):
+    """(QK [N, 2da], idx [N,K], val [N,K], relB [H,T]; B, T, H, ka, D) -> oidx [N, H*ka] int32 (rows h*D + unit), oval."""
+
+    @staticmethod
+    def forward(ctx, QK, idx, val, relB, B_, T_, H, ka, D):
+        N = QK.shape[0]
+        oidx = np.empty((N, H * ka), dtype=np.int32); oval = np.empty((N, H * ka), dtype=np.float32)
+        P = np.zeros((B_, H, T_, T_), dtype=np.float32)
+        k_attn_fwd(np.ascontiguousarray(_np(QK)), _np(idx), np.ascontiguousarray(_np(val)), _np(relB), B_, T_, H, ka, D, oidx, oval, P)
+        ctx.save_for_backward(QK, idx, val)
+        ctx.aux = (oidx, oval, P, B_, T_, H, ka, D)
+        to = torch.from_numpy(oidx)
+        ctx.mark_non_differentiable(to)
+        return to, torch.from_numpy(oval)
+
+    @staticmethod
+    def backward(ctx, _go, goval):
+        QK, idx, val = ctx.saved_tensors
+        oidx, oval, P, B_, T_, H, ka, D = ctx.aux
+        gQK = np.zeros(tuple(QK.shape), dtype=np.float32)
+        gval = np.zeros(tuple(val.shape), dtype=np.float32)
+        grb = np.zeros((B_, H, T_), dtype=np.float32)
+        k_attn_bwd(np.ascontiguousarray(_np(QK)), _np(idx), np.ascontiguousarray(_np(val)), oidx, oval, P,
+                   np.ascontiguousarray(_np(goval)), B_, T_, H, ka, D, gQK, gval, grb)
+        return torch.from_numpy(gQK), None, torch.from_numpy(gval), torch.from_numpy(grb.sum(0)), None, None, None, None, None
+
+
+def topk_mask(r, k):
+    """0/1 mask [N, D] of the k largest positive entries of each row (no gradient)."""
+    M = np.empty(tuple(r.shape), dtype=np.float32)
+    k_topk_mask(np.ascontiguousarray(_np(r)), k, M, get_num_threads())
+    return torch.from_numpy(M)
+
+
+_NOBIAS = torch.zeros(0)
+
+
+# ------------------------------------------------------------------------------------------------- model
+def default_kh(d, k, da=128):
+    """hidden units kept so that a block costs exactly 12*k*d multiply-adds: 2*da*k + 4*k*d + 4*k*d + kh*d."""
+    return 4 * k - int(math.ceil(2 * da * k / d))
+
+
+class SparseStreamCore(nn.Module):
+    """see the module docstring. hidden(x [B,T]) -> (idx_f [B*T, k], val_f [B*T, k]): the final sparse read."""
+
+    def __init__(self, V, d, L, T, k, H=4, da=128, dff=None, kh=None, ka=None, strict=False, pos_std=0.0):
+        super().__init__()
+        self.V, self.d, self.L, self.T, self.k, self.H, self.da = V, d, L, T, k, H, da
+        self.dff = dff or 4 * d
+        self.kh = kh or default_kh(d, k, da)
+        self.ka = ka or k
+        self.strict = bool(strict)
+        self.k_scale = 1.0
+        self.track = False
+        self.usage = {}
+        zbar = 2.6                                           # typical size of a selected LayerNorm value (init only)
+        s_in = 0.6 / (math.sqrt(k) * zbar)
+        self.emb = nn.Parameter(torch.randn(V, d) * 0.02)
+        self.pos = nn.Parameter(torch.randn(T, d) * pos_std)
+        P = lambda *s, std=1.0: nn.Parameter(torch.randn(*s) * std)
+        self.ln1w = nn.Parameter(torch.ones(L, d)); self.ln1b = nn.Parameter(torch.zeros(L, d))
+        self.ln2w = nn.Parameter(torch.ones(L, d)); self.ln2b = nn.Parameter(torch.zeros(L, d))
+        self.lnfw = nn.Parameter(torch.ones(d)); self.lnfb = nn.Parameter(torch.zeros(d))
+        self.Wqk = P(L, d, 2 * da, std=s_in)
+        self.relB = nn.Parameter(torch.zeros(L, H, T))
+        self.Wo = P(L, H * d, d, std=0.01 / (zbar * math.sqrt(H * self.ka)))
+        self.W1 = P(L, d, self.dff, std=s_in)
+        self.b1 = nn.Parameter(torch.zeros(L, self.dff))
+        self.W2 = P(L, self.dff, d, std=0.01 / (1.6 * math.sqrt(self.kh)))
+        self.b2 = nn.Parameter(torch.zeros(L, d))
+
+    # -- sparsity levels (annealing multiplies every k by k_scale >= 1)
+    def set_k_scale(self, c):
+        self.k_scale = float(c)
+
+    def ks(self):
+        c = self.k_scale
+        k = min(self.d // 2, int(round(self.k * c)))
+        ka = min(self.d // 2, int(round(self.ka * c)))
+        kh = min(self.dff // 2, int(round(self.kh * c)))
+        return k, ka, kh
+
+    def madds_per_token(self):
+        """multiply-adds of the matrix products of the core for one token (at k_scale = 1)."""
+        return self.L * (2 * self.da * self.k + self.H * self.ka * self.d + self.k * self.dff + self.kh * self.d)
+
+    def _use(self, name, idx, D):
+        if self.track:
+            c = np.bincount(_np(idx).ravel(), minlength=D)
+            self.usage[name] = self.usage.get(name, 0) + c
+
+    def _write(self, r, delta, k):
+        r = r + delta
+        if self.strict:
+            r = r * topk_mask(r, k)
+        return r
+
+    def hidden(self, x):
+        B, T = x.shape
+        d, H = self.d, self.H
+        k, ka, kh = self.ks()
+        r = (self.emb[x] + self.pos[:T][None]).reshape(B * T, d)
+        if self.strict:
+            r = r * topk_mask(r, k)
+        for l in range(self.L):
+            i1, v1 = ReadFn.apply(r, self.ln1w[l], self.ln1b[l], k)
+            self._use(f"read1.{l}", i1, d)
+            qk = SparseLinearFn.apply(i1, v1, self.Wqk[l], _NOBIAS)
+            ia, va = AttnFn.apply(qk, i1, v1, self.relB[l], B, T, H, ka, d)
+            self._use(f"attn.{l}", ia, H * d)
+            r = self._write(r, SparseLinearFn.apply(ia, va, self.Wo[l], _NOBIAS), k)
+            i2, v2 = ReadFn.apply(r, self.ln2w[l], self.ln2b[l], k)
+            self._use(f"read2.{l}", i2, d)
+            ih, vh = HiddenFn.apply(i2, v2, self.W1[l], self.b1[l], kh)
+            self._use(f"hidden.{l}", ih, self.dff)
+            r = self._write(r, SparseLinearFn.apply(ih, vh, self.W2[l], self.b2[l]), k)
+        i_f, v_f = ReadFn.apply(r, self.lnfw, self.lnfb, k)
+        self._use("readf", i_f, d)
+        return i_f, v_f
+
+    # -- plain PyTorch reference of hidden() with dense products (slow; for tests): returns the dense final read
+    def hidden_reference(self, x):
+        import torch.nn.functional as F
+        B, T = x.shape
+        d, H, da = self.d, self.H, self.da
+        dh = da // H
+        k, ka, kh = self.ks()
+
+        def read(r, w, b):
+            n = F.layer_norm(r, (d,), w, b, 1e-5)
+            v, i = n.topk(k, dim=-1)
+            return torch.zeros_like(n).scatter(-1, i, torch.relu(v))
+
+        def trunc(r):
+            if not self.strict:
+                return r
+            v, i = r.topk(k, dim=-1)
+            return torch.zeros_like(r).scatter(-1, i, torch.relu(v))
+
+        r = trunc(self.emb[x] + self.pos[:T][None])
+        causal = torch.ones(T, T, dtype=torch.bool).tril()
+        rel = (torch.arange(T)[:, None] - torch.arange(T)[None, :]).clamp(min=0)
+        for l in range(self.L):
+            xs = read(r, self.ln1w[l], self.ln1b[l])
+            qk = xs @ self.Wqk[l]
+            q = qk[..., :da].view(B, T, H, dh).transpose(1, 2); ky = qk[..., da:].view(B, T, H, dh).transpose(1, 2)
+            sc = q @ ky.transpose(-1, -2) / math.sqrt(dh) + self.relB[l][:, rel]
+            p = torch.softmax(sc.masked_fill(~causal, float("-inf")), -1)
+            a = p @ xs[:, None]                                             # [B,H,T,d]
+            v, i = a.topk(ka, dim=-1)
+            asp = torch.zeros_like(a).scatter(-1, i, torch.relu(v))
+            delta = sum(asp[:, h] @ self.Wo[l][h * d:(h + 1) * d] for h in range(H))
+            r = trunc(r + delta)
+            xs = read(r, self.ln2w[l], self.ln2b[l])
+            u = xs @ self.W1[l] + self.b1[l]
+            v, i = u.topk(kh, dim=-1)
+            us = torch.zeros_like(u).scatter(-1, i, torch.relu(v))
+            r = trunc(r + us @ self.W2[l] + self.b2[l])
+        return read(r, self.lnfw, self.lnfb)
+
+
+class SparseHead(nn.Module):
+    """Two-level short-list output layer (as escape_lm.Head: candidates from the count index, an escape unit, the
+    rest of the vocabulary as the tail) on top of the sparse-stream core.
+    head='direct':  logits = sum_j xf_j ET[i_j]   (ET [d, V+1]; column V is the escape unit; untied from the input)
+    head='lowrank': h = LayerNorm(sum_j xf_j Wout[i_j]) in R^de, logits = E_out h, escape = esc(h)."""
+
+    def __init__(self, V, d, L, T, m, IDX, k, prior=True, head="direct", de=128, **core_kw):
+        super().__init__()
+        self.V, self.m, self.IDX, self.head = V, m, IDX, head
+        self.core = SparseStreamCore(V, d, L, T, k, **core_kw)
+        zbar = 2.6
+        if head == "direct":
+            self.ET = nn.Parameter(torch.randn(d, V + 1) * (0.23 / (math.sqrt(k) * zbar)))
+            self.esc_b = nn.Parameter(torch.zeros(1))
+        else:
+            self.Wout = nn.Parameter(torch.randn(d, de) * (0.6 / (math.sqrt(k) * zbar)))
+            self.lno = nn.LayerNorm(de)
+            self.Eout = nn.Parameter(torch.randn(V, de) * 0.02)
+            self.esc = nn.Linear(de, 1)
+        self.a = nn.Parameter(torch.ones(1) if prior else torch.zeros(1), requires_grad=bool(prior))
+        self.off = nn.Parameter(torch.zeros(4), requires_grad=bool(prior))
+
+    def logits(self, x):
+        """(z [B,T,V], e [B,T,1])"""
+        B, T = x.shape
+        i_f, v_f = self.core.hidden(x)
+        if self.head == "direct":
+            za = SparseLinearFn.apply(i_f, v_f, self.ET, _NOBIAS).view(B, T, self.V + 1)
+            return za[..., :self.V], za[..., self.V:] + self.esc_b
+        h = self.lno(SparseLinearFn.apply(i_f, v_f, self.Wout, _NOBIAS)).view(B, T, -1)
+        return h @ self.Eout.t(), self.esc(h)
+
+    def _two_level(self, x, z, e):
+        from escape_lm import batch_shortlists
+        cand, feat, lev = batch_shortlists(x.numpy(), self.m, self.V, *self.IDX)
+        cand, feat, lev = torch.from_numpy(cand), torch.from_numpy(feat), torch.from_numpy(lev)
+        zc = z.gather(2, cand) + self.a * feat + self.off[lev]
+        head = torch.log_softmax(torch.cat([zc, e], -1), -1)
+        lt = torch.log_softmax(z.scatter(2, cand, float("-inf")), -1)
+        return cand, head, lt
+
+    def logp(self, x, y):
+        """same return values as escape_lm.Head.logp."""
+        z, e = self.logits(x)
+        cand, head, lt = self._two_level(x, z, e)
+        m = self.m
+        hit = cand == y[..., None]
+        in_sl = hit.any(-1)
+        lp_in = (head[..., :m] * hit).sum(-1)
+        lp_tail = head[..., m] + lt.gather(2, y[..., None])[..., 0]
+        lp = torch.where(in_sl, lp_in, lp_tail)
+        with torch.no_grad():
+            bh, bi = head[..., :m].max(-1)
+            head_tok = cand.gather(2, bi[..., None])[..., 0]
+            need_tail = head[..., m] > bh
+            tail_best_lp, tail_tok = lt.max(-1)
+            exact_tok = torch.where(need_tail & (head[..., m] + tail_best_lp > bh), tail_tok, head_tok)
+        return lp, in_sl, head[..., m].exp(), head_tok, exact_tok, need_tail
+
+    @torch.no_grad()
+    def full_logprobs(self, x):
+        """log P(w | context) for every w in the vocabulary, [B,T,V] (for tests: sums to 1)."""
+        z, e = self.logits(x)
+        cand, head, lt = self._two_level(x, z, e)
+        return (head[..., self.m:] + lt).scatter(2, cand, head[..., :self.m])
