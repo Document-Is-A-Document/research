@@ -82,9 +82,21 @@ Sublayer ablation of the pilot models (first 25.6k dev tokens with ≥ 64 tokens
 
 Reading (at this very small budget): with every sublayer off the sparse models are *better* than the dense one (4.09 vs 4.49 bits/token: the wide embedding → output-row path is a good bigram model), but their sublayers add half of what the dense sublayers add, and the sparse feed-forward sublayers add almost nothing. Units active at more than half of the positions take 3 of the 16 slots of the later reads and 5–8 of the 16 slots of each second-layer attention head (the mixture of many positions' reads is dominated by frequent units).
 
-## Stage 1 (4e7 tokens)
+## Stage 1 (4e7 tokens) — IN PROGRESS (started 06:04 UTC; sparse arms on 2 threads each)
 
-(pending)
+Arms: sparse d=1024 k=16 (`s1_d1024k16`: kh=60, dff=4096; 25.7M core parameters, 43.8M in all) and sparse d=512 k=32 (`s1_d512k32`: kh=112, dff=2048; 6.6M core, 16.1M in all), both with the recipe of the pilots (relative-position bias ×16, hybrid output with a 128-unit final read, straight-through bands), 393,216 core multiply-adds per token and 8,320 head multiply-adds per token, exactly as the dense d=128 L=2 reference (0.40M core parameters, 1.46M in all). Same data, seed, optimiser, schedule (4,882 steps of 64×128 tokens, lr 3e-3, 500 warm-up steps, cosine).
+
+Evaluations DURING training (mid-schedule, learning rate still high; not final numbers; evaluation set = 1,888 stories, strict subset = 1,686 stories without a near-duplicate opening in train; bits/byte with the convention of the reference table: story tokens 2.., all story bytes):
+
+| Arm | tokens seen | bits/byte, all stories | strict subset | bits/token | dev bits/token | top-1 | exact greedy needs tail |
+|---|---|---|---|---|---|---|---|
+| sparse d=1024 k=16 | 10.0M | 0.8417 | 0.8649 | 3.5333 | 3.4421 | 46.57% | 11.1% |
+| sparse d=512 k=32 | 10.0M | 0.8165 | 0.8393 | 3.4256 | 3.3275 | 47.47% | 10.9% |
+| dense d=128 L=2 (reference) | 20.0M | 0.7638 | 0.7850 | 3.2048 | 3.1140 | 48.83% | 9.8% |
+| sparse d=1024 k=16 | 20.0M | 0.7999 | 0.8224 | 3.3580 | 3.2631 | 48.13% | 11.1% |
+| sparse d=512 k=32 | 20.0M | 0.7641 | 0.7859 | 3.2072 | 3.1072 | 49.35% | 11.1% |
+
+At the half-way point the d=512 k=32 arm is level with the dense reference (+0.0003 bits/byte on all stories, +0.0009 on the strict subset, −0.007 bits/token on the dev slice) and the d=1024 k=16 arm is 0.036 bits/byte behind. Final numbers: pending.
 
 ## Decoding time
 
