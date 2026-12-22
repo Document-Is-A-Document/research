@@ -1,0 +1,78 @@
+{
+ "corpus": "wt103",
+ "index_tokens": 107764627,
+ "articles_in_index": 22882,
+ "lsa_rank": 128,
+ "seed": 0,
+ "selector_bytes_note": "idf (4V) + P (4Vr) + centroids (4Kr) bytes of float32",
+ "K": {
+  "256": {
+   "shards": 268,
+   "requested": 256,
+   "shard_tokens_min_median_mean_max": [
+    3560,
+    343289.0,
+    402106.8171641791,
+    1044442
+   ],
+   "articles_per_shard_min_median_max": [
+    1,
+    76.0,
+    271
+   ],
+   "selector_bytes": 4364288,
+   "seconds": 1.0
+  },
+  "1024": {
+   "shards": 1135,
+   "requested": 1024,
+   "shard_tokens_min_median_mean_max": [
+    241,
+    81792.0,
+    94946.80792951542,
+    261119
+   ],
+   "articles_per_shard_min_median_max": [
+    1,
+    19.0,
+    78
+   ],
+   "selector_bytes": 4808192,
+   "seconds": 1.4
+  },
+  "4096": {
+   "shards": 4923,
+   "requested": 4096,
+   "shard_tokens_min_median_mean_max": [
+    241,
+    16771.0,
+    21890.031891123297,
+    65603
+   ],
+   "articles_per_shard_min_median_max": [
+    1,
+    4.0,
+    35
+   ],
+   "selector_bytes": 6747648,
+   "seconds": 3.9
+  },
+  "art": {
+   "shards": 22882,
+   "requested": 0,
+   "shard_tokens_min_median_mean_max": [
+    78,
+    3492.0,
+    4709.580762171139,
+    36044
+   ],
+   "articles_per_shard_min_median_max": [
+    1,
+    1.0,
+    1
+   ],
+   "selector_bytes": 15942656,
+   "seconds": 0.1
+  }
+ }
+}
