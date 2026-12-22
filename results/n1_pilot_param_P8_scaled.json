@@ -1,0 +1,84 @@
+{
+ "name": "_pilotP8_scaled",
+ "args": {
+  "fam": "P",
+  "K": 8,
+  "teacher": "28M",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 3500000.0,
+  "n_slice": 20000000.0,
+  "n_val": 400000.0,
+  "threads": 1,
+  "adapter": "linear",
+  "eval_only": 0,
+  "resume": 0,
+  "max_stale": 64,
+  "state": "final",
+  "param": "scaled",
+  "stop_after": 600,
+  "val_every": 100,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 29364,
+ "core_params": 395776,
+ "total_trainable_params": 4244870,
+ "heavy_state_dim": 512,
+ "adapter_params": 73984,
+ "shortlist_index_bytes": 833060656,
+ "index_tokens": 200000000,
+ "gradient_slice": [
+  200000397,
+  203500265
+ ],
+ "validation_slice": [
+  220000301,
+  220400129
+ ],
+ "gradient_tokens_available": 3499868,
+ "steps": 4882,
+ "threads": 1,
+ "madds_per_token_core": 393216,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax": 3758592,
+ "madds_per_block_adapter": 65536,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 4.945950338121919,
+   "seconds": 1.6746985912322998,
+   "val_first40k_bits": 4.644265569607103,
+   "rms_token_embedding": 0.019994262605905533,
+   "rms_projected_heavy_state": 0.02033083140850067
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.002510840841901,
+   "seconds": 504.54809403419495
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.7496956632971674,
+   "seconds": 965.3371691703796,
+   "val_first40k_bits": 3.435416329572846,
+   "rms_token_embedding": 0.1457546502351761,
+   "rms_projected_heavy_state": 0.04472249001264572
+  }
+ ],
+ "step0": {
+  "gradient_first40k_bits": 4.640697392486555,
+  "validation_first40k_bits": 4.6675159973848555,
+  "eval_first40k_bits": 4.529439160049081
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "name": "P4_s0",
+ "args": {
+  "fam": "P",
+  "K": 4,
+  "teacher": "28M",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 20000000.0,
+  "n_slice": 20000000.0,
+  "n_val": 400000.0,
+  "threads": 1,
+  "adapter": "linear",
+  "eval_only": 0,
+  "resume": 1,
+  "max_stale": 64,
+  "state": "final",
+  "param": "scaled",
+  "stop_after": 0,
+  "val_every": 1000,
+  "inject": "in",
+  "mem": 0,
+  "state_drop": 0.0,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 29364,
+ "core_params": 395776,
+ "total_trainable_params": 4244870,
+ "heavy_state_dim": 512,
+ "adapter_params": 73984,
+ "shortlist_index_bytes": 833060656,
+ "index_tokens": 200000000,
+ "gradient_slice": [
+  200000397,
+  220000301
+ ],
+ "validation_slice": [
+  220000301,
+  220400129
+ ],
+ "gradient_tokens_available": 19999904,
+ "steps": 4882,
+ "threads": 1,
+ "madds_per_token_core": 393216,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax": 3758592,
+ "madds_per_block_adapter": 65536,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.146546774504678,
+   "seconds": 1.9147837162017822,
+   "val_first40k_bits": 4.98989208762761,
+   "rms_token_embedding": 0.019994305446743965,
+   "rms_projected_heavy_state": 0.020353369414806366
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.034329717599848,
+   "seconds": 462.87509989738464
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.7729837202297576,
+   "seconds": 861.0185534954071
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.617741048055171,
+   "seconds": 1269.55437374115
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.49202725537991,
+   "seconds": 1695.7168581485748,
+   "val_first40k_bits": 3.150964364024639,
+   "rms_token_embedding": 0.25607830286026,
+   "rms_projected_heavy_state": 0.07990874350070953
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.4306179553419027,
+   "seconds": 2104.177731513977
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.3810626913162216,
+   "seconds": 2520.093111515045
+  }
+ ],
+ "step0": {
+  "gradient_first40k_bits": 5.000538472305307,
+  "validation_first40k_bits": 5.025667515941216,
+  "eval_first40k_bits": 4.8708154917980115
+ },
+ "status": "PARTIAL - stopped on the project wrap-up request at 10:33 UTC, 2026-12-22, after step 1500 of 4882 (12,296,192 of 40,000,000 gradient tokens). No evaluation was run. Only the training curve below is valid; the running training loss and the validation-slice progress values are NOT comparable with finished runs."
+}

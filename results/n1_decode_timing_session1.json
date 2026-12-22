@@ -1,0 +1,150 @@
+{
+ "args": {
+  "name": "fast_s0,fast_s1,P8_s0,S8_s0,S1_s0",
+  "teacher": "28M",
+  "prompts": 50,
+  "new": 100,
+  "prompt_len": 16,
+  "rounds": 3,
+  "teacher_alone": 20,
+  "screen": 1,
+  "machine": "cloud CPU child container, not target hardware; 1 thread"
+ },
+ "machine": "cloud CPU child container, not target hardware; 1 thread",
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "models": {
+  "fast_s0": {
+   "family": "none",
+   "K": 1,
+   "d": 128,
+   "L": 2,
+   "eval_bits_per_byte": 0.7323499958079182,
+   "generated_utf8_bytes": 18972,
+   "tail_evaluations_per_new_token": 0.0388,
+   "heavy_passes": 0,
+   "heavy_tokens": 0,
+   "heavy_seconds_two_lane_run": 0.0,
+   "fast_seconds_two_lane_run_incl_python_per_block": 0.7533686720089463,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your car is so cool! Can I play with it?\"\nSpot said, \"Sure, let's play with it. But you have to be careful and not to play with it. You can play with it too.\"\nSpot said, \"Okay, I will play with you. But you have to be careful. You have to be careful and not to be careless.\"\nSpot said, \"Okay, I will play with you. But you have to be careful. You have to be careful",
+   "replay_reproduces_two_lane_text": true,
+   "fast_lane_seconds_rounds": [
+    0.7585098419949645,
+    0.6786126030019659,
+    0.516392730998632
+   ],
+   "fast_lane_tokens_per_s_best": 9682.553025738167,
+   "fast_lane_tokens_per_s_median": 7367.973977909625,
+   "fast_lane_bytes_per_s_best": 36739.4792008609,
+   "both_on_one_cpu_tokens_per_s": 9682.553025738167,
+   "heavy_seconds_per_pass": 0.0
+  },
+  "fast_s1": {
+   "family": "none",
+   "K": 1,
+   "d": 128,
+   "L": 2,
+   "eval_bits_per_byte": 0.7329950895957783,
+   "generated_utf8_bytes": 18818,
+   "tail_evaluations_per_new_token": 0.045,
+   "heavy_passes": 0,
+   "heavy_tokens": 0,
+   "heavy_seconds_two_lane_run": 0.0,
+   "fast_seconds_two_lane_run_incl_python_per_block": 0.7877160899988667,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your car is so cool!\" Spot wagged his tail and barked happily. They played together all day long.Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big tree with a swing. She wanted to climb it, but it was too high.\nLily's mom said, \"Lily, can you help me climb the tree.\" Lily was very happy and said, \"Thank you, Mom",
+   "replay_reproduces_two_lane_text": true,
+   "fast_lane_seconds_rounds": [
+    0.774489930980053,
+    0.7735980660145287,
+    0.6901666419762478
+   ],
+   "fast_lane_tokens_per_s_best": 7244.627160888016,
+   "fast_lane_tokens_per_s_median": 6463.304679339899,
+   "fast_lane_bytes_per_s_best": 27265.878782718137,
+   "both_on_one_cpu_tokens_per_s": 7244.627160888016,
+   "heavy_seconds_per_pass": 0.0
+  },
+  "P8_s0": {
+   "family": "P",
+   "K": 8,
+   "d": 128,
+   "L": 2,
+   "eval_bits_per_byte": 0.7292567265171549,
+   "generated_utf8_bytes": 18674,
+   "tail_evaluations_per_new_token": 0.0504,
+   "heavy_passes": 648,
+   "heavy_tokens": 5184,
+   "heavy_seconds_two_lane_run": 19.35163579703294,
+   "fast_seconds_two_lane_run_incl_python_per_block": 0.8981210140700568,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your car is so cool!\"\nSpot was very happy. He wanted to play with the car too. He said, \"I want to play with you, Spot! Let's play with it together!\"\nSpot and Fluffy played with the car all day. They had a lot of fun. They played with the car all day long. Spot was very happy. They played with the car all day.Once upon a time, there was a little girl named Lily. She loved to play with",
+   "replay_reproduces_two_lane_text": true,
+   "fast_lane_seconds_rounds": [
+    0.7297047469983227,
+    0.7197557010040327,
+    0.5797686290170532
+   ],
+   "fast_lane_tokens_per_s_best": 8624.129954180276,
+   "fast_lane_tokens_per_s_median": 6946.801523107332,
+   "fast_lane_bytes_per_s_best": 32209.400552872492,
+   "both_on_one_cpu_tokens_per_s": 250.86039564101605,
+   "heavy_seconds_per_pass": 0.029863635489248367
+  },
+  "S8_s0": {
+   "family": "S",
+   "K": 8,
+   "d": 128,
+   "L": 2,
+   "eval_bits_per_byte": 0.7088556802799307,
+   "generated_utf8_bytes": 18774,
+   "tail_evaluations_per_new_token": 0.056,
+   "heavy_passes": 700,
+   "heavy_tokens": 5600,
+   "heavy_seconds_two_lane_run": 20.722983172046952,
+   "fast_seconds_two_lane_run_incl_python_per_block": 1.0198976980354928,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your car is so cool!\"\nSpot looked at the car and said, \"I want to play with my car. I want to play with it!\"\nSpot ran to the car and started to play with it. He was very happy and played with the car all day long.\nAt the end of the day, Spot and his owner went home. Spot was very happy to have his car back. He was happy to have his car back and he played with his car.Once upon a",
+   "replay_reproduces_two_lane_text": true,
+   "fast_lane_seconds_rounds": [
+    0.8798962249857141,
+    0.7878038849921722,
+    0.6571721109939972
+   ],
+   "fast_lane_tokens_per_s_best": 7608.356953001725,
+   "fast_lane_tokens_per_s_median": 6346.757226323758,
+   "fast_lane_bytes_per_s_best": 28567.858687130876,
+   "both_on_one_cpu_tokens_per_s": 233.86172522170935,
+   "heavy_seconds_per_pass": 0.02960426167435279
+  },
+  "S1_s0": {
+   "family": "S",
+   "K": 1,
+   "d": 128,
+   "L": 2,
+   "eval_bits_per_byte": 0.5225390910025747,
+   "generated_utf8_bytes": 19081,
+   "tail_evaluations_per_new_token": 0.055,
+   "heavy_passes": 5749,
+   "heavy_tokens": 5749,
+   "heavy_seconds_two_lane_run": 72.23096388719205,
+   "fast_seconds_two_lane_run_incl_python_per_block": 2.06970974782962,
+   "sample": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your car is so cool! Can I play with it?\"\nSpot nodded and said, \"Yes, Spot, you can play with it. But be careful, it's very expensive.\"\nSpot and Fluffy played with the car all day. They had so much fun. When it was time to go home, Spot said, \"Thank you, Fluffy, for letting me play with your car. It was so much fun!\"\nFluffy smiled and said, \"You're welcome, Spot",
+   "replay_reproduces_two_lane_text": true,
+   "fast_lane_seconds_rounds": [
+    0.810613066998485,
+    0.5984228840025025,
+    0.655023727009393
+   ],
+   "fast_lane_tokens_per_s_best": 8355.295450197205,
+   "fast_lane_tokens_per_s_median": 7633.311273819399,
+   "fast_lane_bytes_per_s_best": 31885.47849704258,
+   "both_on_one_cpu_tokens_per_s": 68.65360566207043,
+   "heavy_seconds_per_pass": 0.012564091822437302
+  }
+ },
+ "heavy_model_alone": {
+  "model": "roneneldan/TinyStories-28M",
+  "loop": "own PyTorch forward, key/value cache, greedy, full 50,257-token output layer",
+  "sequences": 20,
+  "new_tokens_per_s": 43.0960462503511
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "name": "P16_s0",
+ "args": {
+  "fam": "P",
+  "K": 16,
+  "teacher": "28M",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 20000000.0,
+  "n_slice": 20000000.0,
+  "n_val": 400000.0,
+  "threads": 1,
+  "adapter": "linear",
+  "eval_only": 0,
+  "resume": 1,
+  "max_stale": 64,
+  "state": "final",
+  "param": "scaled",
+  "stop_after": 0,
+  "val_every": 1000,
+  "inject": "in",
+  "mem": 0,
+  "state_drop": 0.0,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 29364,
+ "core_params": 395776,
+ "total_trainable_params": 4244870,
+ "heavy_state_dim": 512,
+ "adapter_params": 73984,
+ "shortlist_index_bytes": 833060656,
+ "index_tokens": 200000000,
+ "gradient_slice": [
+  200000397,
+  220000301
+ ],
+ "validation_slice": [
+  220000301,
+  220400129
+ ],
+ "gradient_tokens_available": 19999904,
+ "steps": 4882,
+ "threads": 1,
+ "madds_per_token_core": 393216,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax": 3758592,
+ "madds_per_block_adapter": 65536,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.042897646343887,
+   "seconds": 1.9521985054016113,
+   "val_first40k_bits": 4.811185449991784,
+   "rms_token_embedding": 0.01999427005648613,
+   "rms_projected_heavy_state": 0.020354492589831352
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.089771074971696,
+   "seconds": 435.1710214614868
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.862709761797186,
+   "seconds": 828.6521627902985
+  }
+ ],
+ "step0": {
+  "gradient_first40k_bits": 4.796255492956096,
+  "validation_first40k_bits": 4.834164806114263,
+  "eval_first40k_bits": 4.66689467571529
+ },
+ "status": "PARTIAL - stopped on the project wrap-up request at 10:33 UTC, 2026-12-22, after step 500 of 4882 (4,104,192 of 40,000,000 gradient tokens). No evaluation was run. Only the training curve below is valid; the running training loss and the validation-slice progress values are NOT comparable with finished runs."
+}
