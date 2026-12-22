@@ -216,23 +216,28 @@ class DeltaIndex:
         self._merge(u, -c)
         self.tokens -= len(tokens)
 
-    def overlay(self):
+    def overlay(self, weight=1):
         """-> (uni, uls, OV): merged unigram fill (replaces IDX[9], IDX[10]) and OV = [ck2, nt2, ls2, ck3, nt3, ls3,
-        ck4, nt4, ls4] of the contexts whose successor lists differ from the main index."""
+        ck4, nt4, ls4] of the contexts whose successor lists differ from the main index.
+        weight (integer >= 1, default 1 = the index of old + new text): every count the written text contributes is
+        multiplied by it, so that a small text is not outvoted by a large main index (weight 1 is the exact merge;
+        other weights are a trade-off between the new text and the old one, still undone exactly by remove())."""
         ck2, nt2, _, ck3, nt3, _, ck4, nt4, _, _, _ = self.IDX
         C, V, mm = self.CNT, self.V, self.m_max
+        w = int(weight)
+        assert w >= 1
         m16 = np.uint64(0xFFFF)
         g4 = self.g
         t4 = np.stack([(g4 >> np.uint64(s)) & m16 for s in (48, 32, 16, 0)], 1).astype(np.int64).reshape(-1, 4)
-        k4, n4, c4, T4, new4, r4 = _merge_level(t4, self.c, ck4, nt4, C["cn4"], mm, V)
+        k4, n4, c4, T4, new4, r4 = _merge_level(t4, self.c * w, ck4, nt4, C["cn4"], mm, V)
         u3, a3 = np.unique(g4[new4] & np.uint64(0xFFFFFFFFFFFF), return_counts=True)
         t3 = np.stack([(u3 >> np.uint64(s)) & m16 for s in (32, 16, 0)], 1).astype(np.int64).reshape(-1, 3)
-        k3, n3, c3, T3, new3, r3 = _merge_level(t3, a3.astype(np.int64), ck3, nt3, C["cn3"], mm, V)
+        k3, n3, c3, T3, new3, r3 = _merge_level(t3, a3.astype(np.int64) * w, ck3, nt3, C["cn3"], mm, V)
         u2, a2 = np.unique(u3[new3] & np.uint64(0xFFFFFFFF), return_counts=True)
         t2 = np.stack([(u2 >> np.uint64(s)) & m16 for s in (16, 0)], 1).astype(np.int64).reshape(-1, 2)
-        k2, n2, c2, T2, new2, r2 = _merge_level(t2, a2.astype(np.int64), ck2, nt2, C["cn2"], mm, V)
-        c1 = C["c1"] + np.bincount((u2[new2] & m16).astype(np.int64), minlength=V)
-        cbt = C["cbt"] + np.bincount((u2 & m16).astype(np.int64), weights=a2.astype(np.float64), minlength=V)
+        k2, n2, c2, T2, new2, r2 = _merge_level(t2, a2.astype(np.int64) * w, ck2, nt2, C["cn2"], mm, V)
+        c1 = C["c1"] + w * np.bincount((u2[new2] & m16).astype(np.int64), minlength=V)
+        cbt = C["cbt"] + w * np.bincount((u2 & m16).astype(np.int64), weights=a2.astype(np.float64), minlength=V)
         k1 = keys_at(np.arange(V, dtype=np.int64), np.arange(V), 1)
         o = np.lexsort((k1, -c1))
         uni = o[c1[o] > 0].astype(np.int32)
@@ -246,6 +251,27 @@ class DeltaIndex:
                       "overlay_bytes": int(sum(a.nbytes for a in OV) + uni.nbytes + uls.nbytes),
                       "delta_state_bytes": int(self.g.nbytes + self.c.nbytes)}
         return uni, uls, OV
+
+
+def materialize(IDX, overlay):
+    """Main index + overlay as ONE plain index (the 11 arrays of escape_lm.build_index), for code that only knows the
+    plain layout (other model classes, the compiled decoding engines).  Contexts of the overlay keep at most m_max
+    successors, so lookups agree with the overlay path for m <= m_max.  Costs a copy of the main index."""
+    uni, uls, OV = overlay
+    out = []
+    for lev in range(3):
+        ck, nt, ls = IDX[3 * lev:3 * lev + 3]
+        ok, ot, ol = OV[3 * lev:3 * lev + 3]
+        if len(ok) == 0:
+            out += [ck, nt, ls]
+            continue
+        i = np.searchsorted(ok, ck)
+        i[i == len(ok)] = 0
+        keep = ok[i] != ck                                     # main entries of contexts the overlay does not replace
+        k = np.concatenate([ck[keep], ok])
+        o = np.argsort(k, kind="stable")                       # contexts ascending; entries of a context stay in order
+        out += [k[o], np.concatenate([nt[keep], ot])[o], np.concatenate([ls[keep], ol])[o]]
+    return out + [uni, uls]
 
 
 def empty_overlay():

@@ -250,3 +250,42 @@ def test_tail_model_distribution_and_causality(mode):
     lp2 = mod.full_distribution(x2)
     assert torch.allclose(lp[:, :t + 1], lp2[:, :t + 1], atol=1e-5)
     assert not torch.allclose(lp[:, t + 1:], lp2[:, t + 1:], atol=1e-5)
+
+
+def test_materialize_and_write_weight():
+    rng = np.random.default_rng(11)
+    V, m = 90, 12
+    old, new = _zipf(rng, V, 8000, hi=80), _zipf(rng, V, 1200, a=0.6)
+    IDX, CNT = mw.build_index_counts(old, V)
+    D = mw.DeltaIndex(IDX, CNT, V, m)
+    D.add(new, left_context=old)
+    x = np.concatenate([old[:300], new[:300], rng.integers(0, V, 200).astype(np.uint16)]).astype(np.int64).reshape(4, -1)
+    for w in (1, 7, 100):
+        uni, uls, OV = D.overlay(weight=w)
+        a = mw.batch_shortlists_ov(x, m, V, *IDX[:9], uni, uls, *OV)
+        b = batch_shortlists(x, m, V, *mw.materialize(IDX, (uni, uls, OV)))       # one plain index, same answers
+        for p, q in zip(a, b):
+            assert np.array_equal(p, q)
+        if w == 1:
+            base, ov1 = a, _lists(OV)
+            for p, q in zip(a, batch_shortlists(x, m, V, *build_index(np.concatenate([old, new]), V))):
+                assert np.array_equal(p, q)
+        else:
+            ovw = _lists(OV)
+            assert not np.array_equal(a[0], base[0]) or not np.array_equal(a[1], base[1])
+            for lev in (1, 2, 3):
+                assert set(ovw[lev]) == set(ov1[lev])                                 # same contexts are touched
+                for k, lst in ovw[lev].items():
+                    tot = np.exp([l for _, l in lst]).sum()
+                    assert tot <= 1 + 1e-5 and (len(lst) == m or abs(tot - 1) < 1e-5)  # shares of a full list sum to 1
+        mod = _model(V, m, IDX, seed=3)
+        mod.set_memory(IDX, (uni, uls, OV))
+        lp = mod.full_logprobs(torch.from_numpy(x[:, :48]))
+        assert torch.allclose(lp.exp().sum(-1), torch.ones(4, 48), atol=1e-4)
+    # a context that only the new text has: its shares do not depend on the weight; a shared context moves to the new text
+    l1, l100 = _lists(D.overlay(1)[2]), _lists(D.overlay(100)[2])
+    main = _lists(IDX)
+    only_new = [k for k in l1[3] if k not in main[3]]
+    assert only_new and all(np.allclose([l for _, l in l1[3][k]], [l for _, l in l100[3][k]], atol=1e-6) for k in only_new)
+    shared = [k for k in l1[3] if k in main[3]]
+    assert shared and any(l1[3][k] != l100[3][k] for k in shared)
