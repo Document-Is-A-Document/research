@@ -56,9 +56,16 @@ sets = pc.prompt_sets()
 R = {"run_length": RUN, "store_tokens": store.n_tokens(), "layout": "file layout (NL NL of the targets collapsed to NL)", "results": {}}
 
 
-def summarise(rows, flags):
+def n_own_docs(t):
+    f = os.path.join(ROOT, "data", "p7", f"selfgen_{t}.npz")
+    return len(np.load(f)["lens"]) if os.path.exists(f) else 0
+
+
+def summarise(rows, flags, target=None):
+    """strict uses the prompts of the own-output documents of THIS target (as p7d does); 16,384 for the human rows."""
     rows = np.asarray(rows)
-    dup, near, seen = (np.asarray(flags[k]) for k in ("dup", "near", "seen65k"))
+    dup, near = np.asarray(flags["dup"]), np.asarray(flags["near"])
+    seen = np.asarray(flags["seen65k" if target and n_own_docs(target) > 16384 else "seen16k"])
     out = {}
     for s, m in (("clean", dup == 0), ("memorised", dup == 1), ("strict", (dup == 0) & (near == 0) & (seen == 0)), ("all", dup >= 0)):
         if m.sum() == 0:
@@ -72,7 +79,7 @@ def summarise(rows, flags):
 
 
 for group, parts in (("test+extra", ("test", "extra")), ("dev", ("dev",))):
-    flags = {k: sum((FL["sets"][p][k] for p in parts if p in FL["sets"]), []) for k in ("dup", "near", "seen65k")}
+    flags = {k: sum((FL["sets"][p][k] for p in parts if p in FL["sets"]), []) for k in ("dup", "near", "seen16k", "seen65k")}
     items = [it for p in parts if p in sets for it in sets[p]]
     R["results"].setdefault("human continuation (first 128 tokens)", {})[group] = summarise(
         [analyse(store, lay, it["prompt"], it["human"][:pc.MAX_NEW]) for it in items], flags)
@@ -84,7 +91,7 @@ for group, parts in (("test+extra", ("test", "extra")), ("dev", ("dev",))):
         ref = [it for f in fs for it in json.load(gzip.open(f, "rt"))["items"]]
         assert [it["story"] for it in ref] == [it["story"] for it in items]
         R["results"].setdefault(f"TinyStories-{t} greedy continuation", {})[group] = summarise(
-            [analyse(store, lay, it["prompt"], it["gen"]) for it in ref], flags)
+            [analyse(store, lay, it["prompt"], it["gen"]) for it in ref], flags, t)
         print(group, t, R["results"][f"TinyStories-{t} greedy continuation"][group], flush=True)
 R["seconds"] = time.time() - t0
 json.dump(R, open(os.path.join(ROOT, "results", "p7_verbatim.json"), "w"), indent=1)
