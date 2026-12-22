@@ -1,12 +1,12 @@
 # RESUME — read this first
 
-Last checkpoint: 2026-12-22 ~02:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
+Last checkpoint: 2026-12-22 ~08:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). Merged so far: w1-w9, a1, c1, r1, r2 (final), p0 (interim). Clean results: MATHEMATICAL_RESULTS.md M22. The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
 
 ## How to continue in one minute
 
 1. Laptop: `git fetch origin main-io9rgj && git merge origin/main-io9rgj`.
 2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md`.
-3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M19). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
+3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M22; M20 = audit corrections, M21 = the 20-microsecond budget, M22 = clean re-measurements). Next experiments as ranked by the controller: `research/NEXT_EXPERIMENTS.md` (`python3 implementations/research_controller.py select`). Laptop measurements: `laptop/README.md` (one command). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
 
 ## AUDIT AND DIRECTIVE (2026-12-22 ~02:40-03:10 UTC) — read before anything else
 
@@ -77,6 +77,17 @@ Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC th
 | c1 (extra) | `-c1` | Research controller, typed graph, experiment registry, lineage and the memory files required by RESEARCH_DIRECTIVE.md (`experiments/tasks/c1.md`); owns RESEARCH_GRAPH.json and the new files, not the parent-owned ones | 10:00 |
 | r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
 | r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
+
+Phase 3 (started 06:47-08:12 UTC on 2026-12-22; picked from `research/NEXT_EXPERIMENTS.md` to bring replication, prior art and implementation up to the directive's shares; briefs in `experiments/tasks/`):
+
+| Worker (effort) | Branch | Session id | Question | Deadline |
+|---|---|---|---|---|
+| v1 (extra) | `-v1` | `session_0173x55wU5guqYxd7TbTcgzL` | Replication / falsification: two-level vs plain mixture at d=256 on identical clean tokens (V-D256-MIX); the pass-time step between k=2 and k=4 (AN3); training loss above evaluation loss on TinyStories (AN5) | 16:00 |
+| r3 (extra) | `-r3` | `session_0173x55wrckpbBwDL5sggh2e` | Prior art read in full for N1-N7, q6, p7/p9/p10 and three unstarted ideas (lookup-table layers, memoised local stack, look-ahead short-lists); re-verification of every [S]/[U] and 2026 citation | 15:00 |
+| b1 (max) | `-b1` | `session_0173x55yVFwE2iL5VmygkYNg` | A core made of table lookups instead of matrix products (N9 / C2): post-hoc and native, quality at equal measured time, falsifier fixed in advance | 23:00 |
+| x1 (extra) | `-x1` | `session_0173x55zCWu1YJiSPxYptjXE` | Lossless speculation on code-edit and rewriting workloads with a small code model (A2-REP; falsifier: <= 2.5 tokens per pass) | 18:00 |
+
+State of the earlier workers at 08:20 UTC: a1, c1, r1, r2 finished and merged; p0 merged up to its 05:03 commit (seed 1, 40M tokens, full softmax and timings pending); all others running (last commits 05:16-06:06). The parent's own container was restarted twice (05:50, 08:11): background jobs started here die with it, so anything longer than a few minutes belongs in a worker.
 
 The parent session scheduled wake-up checks for itself at 05:00, 09:00, 13:00, 16:30 and 20:30 UTC on 2026-12-22 (it also wakes when a background poll or sub-agent returns). At each check: fetch, verify, merge, fold results into the research files, push.
 
