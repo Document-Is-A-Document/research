@@ -76,7 +76,8 @@ with torch.no_grad():
             docs[b + r, :pc.PROMPT] = pr[r]; docs[b + r, pc.PROMPT:pc.PROMPT + len(c)] = c
             lens[b + r] = pc.PROMPT + len(c); new_tokens += len(c)
         if (b // B) % 20 == 0 or b + B >= N:
-            np.savez(out_npz, docs=docs[:b + len(pr)], lens=lens[:b + len(pr)], ended=ended[:b + len(pr)])
+            np.savez(out_npz + ".tmp.npz", docs=docs[:b + len(pr)], lens=lens[:b + len(pr)], ended=ended[:b + len(pr)])
+            os.replace(out_npz + ".tmp.npz", out_npz)                  # atomic: a killed run can always be resumed
             print(b + len(pr), "prompts", new_tokens, "tokens", round(time.time() - t0), "s", f"{new_tokens / (time.time() - t0):.0f} tok/s", flush=True)
 el = time.time() - t0
 R = {"model": f"roneneldan/TinyStories-{MODEL}", "prompts": N, "prompt_start_stream_position": int(A["start"]),

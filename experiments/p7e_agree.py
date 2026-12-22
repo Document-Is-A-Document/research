@@ -65,6 +65,9 @@ for i in range(N):
     s = s[:T + 1]
     X[i, :len(s)] = s
     Wm[i, pc.PROMPT:len(s) - 1] = 1.0                                    # targets X[i, 17:] = the generated tokens
+TL = int((X != 0).any(0).nonzero()[0].max()) + 2 if N else T + 1      # longest sequence (+1): shorter windows, same model
+TL = min(T + 1, max(TL, pc.PROMPT + 3))
+X, Wm = X[:, :TL], Wm[:, :TL - 1]
 H = int(A["holdout"])
 Xtr, Wtr, Xho, Who = torch.from_numpy(X[:N - H]), torch.from_numpy(Wm[:N - H]), torch.from_numpy(X[N - H:]), torch.from_numpy(Wm[N - H:])
 IDX = pt.cached_index(n_index, VT)
@@ -82,15 +85,16 @@ def evaluate(Xe, We, limit=0):
     model.eval()
     if limit:
         Xe, We = Xe[:limit], We[:limit]
-    nll = agree = agree_head = n = 0.0
+    nll = agree = agree_head = insl = n = 0.0
     for b in range(0, len(Xe), 64):
         x, y, w = Xe[b:b + 64, :-1], Xe[b:b + 64, 1:], We[b:b + 64]
         lp, in_sl, pesc, ht, et, need = model.logp(x, y)
         nll -= float((lp * w).sum()); n += float(w.sum())
         agree += float(((et == y).float() * w).sum()); agree_head += float(((ht == y).float() * w).sum())
+        insl += float((in_sl.float() * w).sum())
     model.train()
     return {"bits_per_token": nll / n / math.log(2), "agreement_exact_greedy": agree / n, "agreement_head_only": agree_head / n,
-            "positions": int(n)}
+            "target_token_in_shortlist": insl / n, "positions": int(n)}
 
 
 NAME = f"tinyA_{TARGET}{A['suffix']}"
