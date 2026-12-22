@@ -1,0 +1,83 @@
+{
+ "name": "d_kd09_40M",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "m": 64,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "vocab": 29364,
+ "prompts": "evaluation stories with >= 16 tokens and dup = 0",
+ "eval_bits_per_byte_clean": 0.7087174157827942,
+ "core_params": 395776,
+ "index_bytes": 795659752,
+ "runs": {
+  "50": {
+   "exact_greedy_tail_on_demand": {
+    "sequences": 50,
+    "seconds_best_of_3": 0.7650238619971788,
+    "new_tokens_per_s": 6535.743848495067,
+    "generated_utf8_bytes": 17605,
+    "generated_bytes_per_s": 23012.35409055113,
+    "tail_evaluations_per_new_token": 0.1086,
+    "unk_tokens_generated": 0
+   },
+   "always_tail": {
+    "sequences": 50,
+    "seconds_best_of_3": 3.6736479370010784,
+    "new_tokens_per_s": 1361.0449574222584,
+    "generated_utf8_bytes": 17605,
+    "generated_bytes_per_s": 4792.239295083772,
+    "tail_evaluations_per_new_token": 1.0,
+    "unk_tokens_generated": 0
+   },
+   "head_only_never_tail": {
+    "sequences": 50,
+    "seconds_best_of_3": 0.41481911099981517,
+    "new_tokens_per_s": 12053.44659253712,
+    "generated_utf8_bytes": 18722,
+    "generated_bytes_per_s": 45132.925421096,
+    "tail_evaluations_per_new_token": 0.0,
+    "unk_tokens_generated": 0
+   }
+  },
+  "200": {
+   "exact_greedy_tail_on_demand": {
+    "sequences": 200,
+    "seconds_best_of_3": 3.8672455929990974,
+    "new_tokens_per_s": 5171.639483203793,
+    "generated_utf8_bytes": 67822,
+    "generated_bytes_per_s": 17537.546651492383,
+    "tail_evaluations_per_new_token": 0.1566,
+    "unk_tokens_generated": 0
+   },
+   "always_tail": {
+    "sequences": 200,
+    "seconds_best_of_3": 14.435822145002021,
+    "new_tokens_per_s": 1385.4423945590388,
+    "generated_utf8_bytes": 67822,
+    "generated_bytes_per_s": 4698.1737041891565,
+    "tail_evaluations_per_new_token": 1.0,
+    "unk_tokens_generated": 0
+   },
+   "head_only_never_tail": {
+    "sequences": 200,
+    "seconds_best_of_3": 1.709117074002279,
+    "new_tokens_per_s": 11701.948511441371,
+    "generated_utf8_bytes": 74006,
+    "generated_bytes_per_s": 43300.72007688651,
+    "tail_evaluations_per_new_token": 0.0,
+    "unk_tokens_generated": 0
+   }
+  }
+ },
+ "engine_reproduces_pytorch_exact_greedy_5_prompts_40_tokens": [
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "outputs_identical_exact_vs_always_tail": true,
+ "head_only_sequences_identical_to_exact": 0.005,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  I want to play with it!\" Spot barked and wagged his tail. They played with the toy car and had fun.\n\n\n\nSpot said, \"I want to play with you, Spot. I want to play with you. I want to play with you.\"\nSpot said, \"No, I want to play with you. I want to play with you. I want to play with you.\"\nSpot said, \"No, I want to play with you. I"
+}
