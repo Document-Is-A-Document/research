@@ -118,14 +118,12 @@ def full_report(arr, name):
             R_["inside_overlap_spans"] = summarise(c, mask)
     else:
         import tinystories_common as tc
+        import cm_ts
         inf = D["info"]
         sep = inf["sep_id"]
         tg, prev = arr[1:1 + n], arr[:n]
-        R_["all_eval_stories"] = tc.split_bits(c["lp"], tg, sep, inf["eval"]["utf8_bytes_story_text"], prev)
-        fp = os.path.join(ROOT, "data", "tinystories", "valid_clean_neardup_flags.json")
-        if os.path.exists(fp):                               # strict subset: stories that are not near-duplicates of train
-            import cm_ts
-            R_["strict_subset_without_near_duplicates"] = cm_ts.strict_subset(c, arr, n, sep, json.load(open(fp)), BITS)
+        R_["all_eval_stories_split_bits"] = tc.split_bits(c["lp"], tg, sep, inf["eval"]["utf8_bytes_story_text"], prev)
+        R_["groups"] = cm_ts.groups(c, arr, n, sep, BITS)       # all / strict (no near-duplicates), p0's conventions
     return R_
 
 
