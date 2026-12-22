@@ -72,6 +72,23 @@ random to 15 batches of 4 prompts (52 items) and shuffles the items inside each 
 often; it writes the batches and, separately, the key. The key file is not opened until all grades are saved. Grades are written per
 batch with a one-line reason per item. During development only the 12 debugging prompts (never graded) were looked at.
 
+## Interim findings and incidents (before the samples of our models exist)
+
+- **The dataset exists in two forms, and the published models were trained on the other one.** `TinyStories-valid.txt` /
+  `-train.txt` (w7's evaluation set, our training stream) separate paragraphs with one newline and have real typographic
+  quotes. The dataset's parquet files (what `datasets.load_dataset` returns) have a blank line between paragraphs and
+  cp1252 mojibake for every non-ASCII character; the published models write exactly that form when sampled. Same 21,990
+  validation stories in the same order; my conversion function reproduces the parquet text of all 21,990 from the .txt text.
+  First measurement (TinyStories-1M, full evaluation set, w7's convention): 0.7827 bits/byte in the .txt form (w7's number
+  reproduced to four digits), **0.7644 with blank lines between paragraphs**. All five published models in both forms: pending.
+  Consequence for this audit: every continuation is converted to one canonical form (the .txt form) before it is shown to
+  the grader or measured, and to the parquet form before a published model scores it.
+- **Container restart at 03:28 UTC.** The machine rebooted (uptime reset; disk intact). It killed the first training run of the
+  two-level model at step ~3,500 of 4,882 (3 threads, 8.6k tokens/s) and the layout check after the 1M model. `06d` could not
+  resume, so I added an exact-resume option to it (`state_every`, `resume`; default off, existing behaviour unchanged) and
+  restarted the run from scratch on 4 threads (14.5k tokens/s). Step-0 losses of both runs equal w7's 40M-token run (train
+  5.2014, held-out slice 4.6940 bits/token).
+
 ## Results
 
 Pending.

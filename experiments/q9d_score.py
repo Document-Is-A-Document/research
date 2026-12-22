@@ -5,10 +5,12 @@ In : results/q9_prompts.json, the samples file (rows: model, prompt_id, temperat
 Out: results/q9_scores_<SCORER>.jsonl   one row per sample: bits of the continuation under the scorer, its bytes, and
                                         (for samples that ended) the bits the scorer charges for ending the story there
 
-Scoring. text = prompt + continuation, continuation in canonical layout (q9_common.canon: every white-space run that
-contains a newline becomes one "\\n"), then every "\\n" written as "\\n\\n", the paragraph layout the published
-models were trained on (q9h: the single-newline layout of the .txt files costs them 0.02-0.03 bits/byte for a reason
-that has nothing to do with the text). GPT-2 tokens, no leading token, context = the story so far (w7's convention).
+Scoring. text = prompt + continuation, the continuation first in canonical form (q9_common.canon: the form of the
+TinyStories .txt files, whatever the source wrote) and then converted to the form of the dataset's parquet files
+(q9_common.published_form: blank line between paragraphs, typographic characters as cp1252 mojibake), which is what
+the published models were trained on and write themselves (q9h: the .txt form costs them 0.02-0.03 bits/byte for
+reasons that have nothing to do with the text). GPT-2 tokens, no leading token, context = the story so far (w7's
+convention).
   bits        = sum of -log2 P over the tokens that start at or after the end of the prompt
   bytes       = UTF-8 bytes of the canonical continuation (single newlines), so bits/byte is comparable across sources
   end_bits    = -log2 P("\\n") - log2 P(<|endoftext|> | ... "\\n") after the last token, for samples that ended
@@ -25,7 +27,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
 from q9h_dense_layout_check import score_texts  # noqa: E402
-from q9_common import canon, load_prompts  # noqa: E402
+from q9_common import canon, demojibake, load_prompts, published_form  # noqa: E402
 
 if __name__ == "__main__":
     SCORER = sys.argv[1]
@@ -47,7 +49,8 @@ if __name__ == "__main__":
     for r in rows:
         prompt = P[r["prompt_id"]]["prompt"]
         cont = canon(r["text"])
-        full = prompt + cont.replace("\n", "\n\n")
+        assert published_form(prompt) == prompt             # prompts are ASCII without newlines
+        full = prompt + published_form(cont)
         enc = tok(full, add_special_tokens=False, return_offsets_mapping=True)
         ids, offs = enc["input_ids"], enc["offset_mapping"]
         k = next((j for j, (s, e) in enumerate(offs) if e > len(prompt)), len(ids))       # first continuation token
@@ -58,7 +61,7 @@ if __name__ == "__main__":
         ids_list.append(ids)
         ks = min(k + HALF, n_text)                           # first token of the second part of the continuation
         cut = offs[ks][0] if ks < n_text else len(full)
-        nb_a = len(full[len(prompt):max(cut, len(prompt))].replace("\n\n", "\n").encode("utf-8"))
+        nb_a = len(demojibake(full[len(prompt):max(cut, len(prompt))]).replace("\n\n", "\n").encode("utf-8"))
         meta.append((k, n_text, straddle, len(cont.encode("utf-8")), ks, nb_a))
     bits = score_texts(model, ids_list)
     out_path = os.path.join(ROOT, A["out"]) if A["out"] else os.path.join(ROOT, "results", f"q9_scores_{SCORER}.jsonl")
