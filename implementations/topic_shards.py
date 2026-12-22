@@ -194,3 +194,35 @@ def select_blocks(Q, C, shard_tokens, budget, keep, smax):
                 sel[j, n] = k; n += 1
         nsel[j] = n
     return sel, nsel
+
+
+def random_articles(art_tokens, frac_tokens, total_tokens, seed):
+    """a fixed random set of articles holding about frac_tokens * total_tokens tokens (the 'backbone')."""
+    rng = np.random.default_rng(int(seed) + 1000)
+    out, used, want = [], 0, frac_tokens * total_tokens
+    if want <= 0:
+        return out
+    for a in rng.permutation(len(art_tokens)):
+        if used + art_tokens[a] <= want:
+            out.append(int(a)); used += int(art_tokens[a])
+            if used >= 0.98 * want:
+                break
+    return out
+
+
+def shard_groups(art_lo, art_hi, assign):
+    """position ranges of every shard, adjacent articles merged: list of int64 arrays [k, 2]."""
+    K = int(assign.max()) + 1
+    order = np.argsort(assign, kind="stable")
+    start = np.concatenate([[0], np.cumsum(np.bincount(assign, minlength=K))])
+    out = []
+    for k in range(K):
+        a = np.sort(order[start[k]:start[k + 1]])
+        rs = []
+        for i in a:
+            if rs and rs[-1][1] == art_lo[i]:
+                rs[-1][1] = int(art_hi[i])
+            else:
+                rs.append([int(art_lo[i]), int(art_hi[i])])
+        out.append(np.asarray(rs, dtype=np.int64).reshape(-1, 2))
+    return out

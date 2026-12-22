@@ -21,7 +21,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from paged_kn import PagedKN  # noqa: E402
-from topic_shards import window_vectors, greedy_fill, select_blocks, max_shards_in_budget  # noqa: E402
+from topic_shards import window_vectors, greedy_fill, select_blocks, max_shards_in_budget, random_articles  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(split="validation", K="1024", f=0.05, sel="lsa", W=256, bb=0.0, seed=0, reset=0, block=64, corpus="wt103", keep=2.0, limit=0)
@@ -50,17 +50,9 @@ order_by_shard = np.argsort(assign, kind="stable")
 sh_start = np.concatenate([[0], np.cumsum(np.bincount(assign, minlength=n_sh))])
 arts_of = lambda k: order_by_shard[sh_start[k]:sh_start[k + 1]]
 
-rng = np.random.default_rng(int(A["seed"]) + 1000)
 budget = f * n_index
-# backbone: a fixed random set of articles, about bbf * n_index tokens
-bb_arts = []
-if bbf > 0:
-    used = 0
-    for a in rng.permutation(n_art):
-        if used + (art_hi[a] - art_lo[a]) <= bbf * n_index:
-            bb_arts.append(int(a)); used += int(art_hi[a] - art_lo[a])
-            if used >= 0.98 * bbf * n_index:
-                break
+# backbone: a fixed random set of articles, about bbf * n_index tokens, always loaded
+bb_arts = random_articles(art_hi - art_lo, bbf, n_index, int(A["seed"]))
 bb_tokens = int(sum(art_hi[a] - art_lo[a] for a in bb_arts))
 bb_set = set(bb_arts)
 sel_budget = budget - bb_tokens
@@ -118,6 +110,6 @@ R = {"name": NAME, "args": A, "machine": "cloud CPU child container, not target 
      "engine_stats": m.stats, "final_table_entries": ent, "engine_table_bytes": int(m.nbytes()), "seconds": round(sec, 1)}
 os.makedirs(os.path.join(ROOT, "data", "n6", "lp"), exist_ok=True)
 np.savez(os.path.join(ROOT, "data", "n6", "lp", NAME + ".npz"), lp=lp.astype(np.float32), hit=hit, loaded=loaded, sh_added=sh_added,
-         tok_added=tok_added, tok_removed=tok_removed, n_shards=n_shards)
+         tok_added=tok_added, tok_removed=tok_removed, n_shards=n_shards, sel=sel, nsel=nsel, bb_arts=np.asarray(bb_arts, dtype=np.int64))
 json.dump(R, open(os.path.join(ROOT, "results", f"n6c_{NAME}.json"), "w"), indent=1)
 print(json.dumps({k: R[k] for k in ("name", "bits_per_token", "mean_loaded_fraction", "mean_shards_loaded", "mean_tokens_loaded_new_per_block_after_first", "seconds")}), flush=True)
