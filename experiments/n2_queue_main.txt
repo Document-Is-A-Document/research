@@ -6,5 +6,8 @@ p1_dense            | 2 | arm=dense d=128 tokens=3.2e6 n_grad=6e7 pilot=1 eval_e
 p1_d1024k16_an4     | 2 | arm=sparse d=1024 k=16 anneal=4 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p1_d1024k16_aff     | 2 | arm=sparse d=1024 k=16 mix_affine=1 out_bias=1 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p1_d1024k16_st      | 2 | arm=sparse d=1024 k=16 st_read=4 st_out=2 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
-p1_d1024k16_strict  | 2 | arm=sparse d=1024 k=16 strict=1 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_lr6     | 2 | arm=sparse d=1024 k=16 lr=6e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
 p1_d1024k16_lr1     | 2 | arm=sparse d=1024 k=16 lr=1e-3 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_lowrank | 2 | arm=sparse d=1024 k=16 head=lowrank tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d1024k16_strict  | 2 | arm=sparse d=1024 k=16 strict=1 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100
+p1_d256k64          | 2 | arm=sparse d=256 k=64 tokens=3.2e6 n_grad=6e7 pilot=1 eval_every=1e12 progress_every=100

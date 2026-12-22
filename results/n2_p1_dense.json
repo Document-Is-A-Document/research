@@ -1,0 +1,106 @@
+{
+ "name": "p1_dense",
+ "args": {
+  "arm": "dense",
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 3200000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 2,
+  "eval_every": 1000000000000.0,
+  "eval_only": 0,
+  "resume": 1,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; 2 thread(s), other jobs on the other cores",
+  "wd": 0.01,
+  "k": 16,
+  "H": 4,
+  "da": 128,
+  "dff": 0,
+  "kh": 0,
+  "ka": 0,
+  "strict": 0,
+  "head": "direct",
+  "de": 128,
+  "pos_std": 0.0,
+  "st_read": 1.0,
+  "st_out": 1.0,
+  "st_final": 1.0,
+  "anneal": 1.0,
+  "anneal_frac": 0.3,
+  "dev_tokens": 400000,
+  "progress_every": 100,
+  "max_seconds": 0.0,
+  "fused": -1,
+  "pilot": 1
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "total_trainable_params": 1460870,
+ "shortlist_index_bytes": 850906632,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "dev_slice": [
+  380000000,
+  380400000
+ ],
+ "steps": 390,
+ "threads": 2,
+ "madds_per_token_core": 393216,
+ "eval_stories": 1888,
+ "eval_stories_strict": 1641,
+ "eval_bytes": 1500161,
+ "eval_bytes_strict": 1305076,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.198570494494772,
+   "seconds": 15.149486303329468,
+   "dev_first40k_bits": 4.199889309855457
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.075576645049021,
+   "seconds": 337.9290261268616
+  },
+  {
+   "step": 389,
+   "tokens": 3194880,
+   "train_bits": 3.9344256205210564,
+   "seconds": 521.3749308586121,
+   "dev_first40k_bits": 3.308052861596114
+  }
+ ],
+ "evals": [],
+ "step0": {
+  "eval_first40k_bits": NaN,
+  "dev_first40k_bits": 4.620179007608773,
+  "gradient_slice_first40k_bits": 4.830629051437229,
+  "note": "leak check (M17): before any update, loss on the gradient slice, on the dev slice and on the evaluation set under the same windowed protocol",
+  "train_bits_first_batch": 5.198570494494772
+ },
+ "train_seconds": 528.423392534256,
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; 2 thread(s), other jobs on the other cores",
+ "prior_scale_a": 1.0015733242034912,
+ "prior_offsets_by_context_order_0_to_3": [
+  -0.5375337600708008,
+  -0.4747515022754669,
+  -0.2802196741104126,
+  0.3608397841453552
+ ],
+ "dev": {
+  "bits_per_token_all": 3.740320654857781,
+  "tokens_scored": 399999,
+  "top1_acc_exact_greedy_all": 0.44474361185902966,
+  "true_token_in_shortlist": 0.9252973132432831,
+  "frac_positions_greedy_needs_tail": 0.0928302320755802
+ }
+}
