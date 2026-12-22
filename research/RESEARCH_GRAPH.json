@@ -88,7 +88,7 @@
   "conventions": {
    "classification": "RESEARCH_DIRECTIVE.md section XV. 'none' = not a claim (a question or a running experiment) or a claim that M20 withdrew. 'reproduced discovery' is used only where a separate session re-ran the measurement on a second model; it never means an independent re-implementation here.",
    "stage": "Highest stage of section XV reached IN ORDER, i.e. every earlier stage also has evidence; later stages that have evidence out of order are named in stage_note. 0 = none.",
-   "selection": "Priors for the select operation: p = probability that the node's stated success criterion is met, impact on a 0-10 scale (8 = attacks a deficit of M21 or a scaling law at the regime that matters; 6 = >= 10x on a narrower metric or decides whether a path has a route; 4 = a constant factor of 2-10x; 2 = <= 2x or the check of one claim), cost in hours of one 4-vCPU cloud container, information gain 0-1 = how much either outcome would change what is done next. All are judgments, never measurements; each carries its basis.",
+   "selection": "Priors for the select operation. p = probability that the node's stated success criterion (selection.success) is met, judged from the node's own content and source BEFORE the evidence edges of the graph are applied; propagate applies those and writes p_current and impact_current, so evidence is counted once. Impact on a 0-10 scale (8 = attacks a deficit of M21 or a scaling law at the regime that matters; 6 = >= 10x on a narrower metric or decides whether a path has a route; 4 = a constant factor of 2-10x; 2 = <= 2x or the check of one claim), cost in hours of one 4-vCPU cloud container, information gain 0-1 = how much either outcome would change what is done next. All are judgments, never measurements; each carries its basis.",
    "allocation": "The six classes of directive section IX. unconventional = a mechanism not derived from one of the project's discoveries D1-D17; existing_generalisation = follow-ups and generalisations of D1-D17; implementation_evaluation; replication_falsification; prior_art_cross_discipline; infrastructure.",
    "edge direction": "'X depends_on Y': X needs Y. 'X derived_from Y': Y is X's origin (an implementation derived_from a hypothesis tests it). 'X supports / contradicts / invalidates_assumption_of Y': X is the evidence. 'X generalises Y': X is the more general statement; 'X specialises Y': X is the special case. 'X requires_verification Y': claim X waits for experiment Y.",
    "legacy": "v1 edge types combines_with -> can_combine_with and alternative_to -> competes_with. v1 statuses are kept."
@@ -96,8 +96,8 @@
   "notation": "N params, b bits/weight, B memory bandwidth (bytes/s), P FLOP rate, r tokens/s, V vocab, d width, k tokens per pass",
   "reopen_candidates": [],
   "counts": {
-   "nodes": 136,
-   "edges": 184,
+   "nodes": 140,
+   "edges": 189,
    "v1_nodes": 40,
    "v1_edges": 28
   }
@@ -3077,6 +3077,186 @@
    "stage_note": "Stages 1-5 in order; stage 7 evidence: five core sizes at one budget."
   },
   {
+   "id": "R-M18A",
+   "type": "result",
+   "path": "C",
+   "title": "M18(a): run-to-run noise of the two-level model",
+   "summary": "Seeds 0 and 1 of the main configuration: 5.477 and 5.482 bits/token (sample standard deviation 0.004 from two values).",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp04g_w4_idx_0p8_seed1.json",
+     "ref": "M18(a)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04g_esc64_prior.json",
+     "ref": "M18(a)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/w4_index_scaling.json",
+     "ref": "M18(a)",
+     "note": "seed_noise_at_index_frac_0.8_m64",
+     "kind": "result"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 3,
+   "audit_note": "M20.9: 'differences >= 0.03 bit are real' rests on two pairs of seeds; a third seed is on worker w4's branch, not merged."
+  },
+  {
+   "id": "R-M18F",
+   "type": "result",
+   "path": "C",
+   "title": "M18(f): count-model tail in place of the neural tail",
+   "summary": "Kneser-Ney bigram tail: 5.692 bits/token at m = 64 against 5.477 with the neural tail (+0.216), 5.580 at m = 256; unigram tail 6.093 (+0.62); fixed list mass 5.989 (+0.30 at equal tail). Exact greedy at head-only speed: 12,081 against 5,910 tok/s for the neural tail in the same session (cloud CPU).",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp04j_tail_bi64.json",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04j_tail_bi256.json",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04j_tail_uni64.json",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04j_tail_bi64_fixedmass.json",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp05d_same_session.json",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/worker_w9_notes.md",
+     "ref": "M18(f)",
+     "note": "",
+     "kind": "result"
+    }
+   ],
+   "status": "stands_with_correction",
+   "classification": "experimental observation",
+   "stage": 5,
+   "audit_note": "M20.6: the learned escape is worth 0.30 bit, not 0.51 (corrected in M18 f; DISCOVERIES.md D13 still says 0.51); the fixed-mass arm takes the list's mass from a bigram while the list comes from 3-token contexts, so it is mis-specified as a test of Bengio's form (worker a1 item 5). One seed."
+  },
+  {
+   "id": "R-M18G",
+   "type": "result",
+   "path": "C",
+   "title": "M18(g): context cache in the head",
+   "summary": "Up to 16 cache slots plus cache features: 5.321 bits/token (-0.156 against 5.477); with a recent-token source 5.304 (seed 0) and 5.306 (seed 1) against 5.477 and 5.482; candidates alone and features alone are each worth about 0.074 bit and add up. Model-free bound: the index list misses the true token on 23.6% of positions and on only 5.0% is that token present earlier in the window.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp04h_c16_feats.json",
+     "ref": "M18(g)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04h_c16_feats_recent.json",
+     "ref": "M18(g)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04h_c16_feats_recent_seed1.json",
+     "ref": "M18(g)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04h_c0_feats.json",
+     "ref": "M18(g)",
+     "note": "features only: 5.402",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04h_c16_nofeats.json",
+     "ref": "M18(g)",
+     "note": "candidates only: 5.404",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp04h_window_analysis.json",
+     "ref": "M18(g)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/worker_w6_notes.md",
+     "ref": "M18(g)",
+     "note": "",
+     "kind": "result"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 5,
+   "audit_note": "M20: the four cache-head numbers match the result files; overlap caveat M20.5. No decoding path or timing exists."
+  },
+  {
+   "id": "R-M18H",
+   "type": "result",
+   "path": "A",
+   "title": "M18(h): faster exact engine",
+   "summary": "Same tokens as the reference engine on all 537,600 benchmark tokens, 50 new tests. Random-weight timings on one cloud CPU thread: d = 128, 2 layers head-only 69 -> 39 microseconds per token; d = 128, 1 layer 30 -> 16; d = 64, 1 layer 14 -> 6.2; full softmax at d = 128 273 -> 125.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp07_engine_benchmark.json",
+     "ref": "M18(h)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp07b_kernel_variants.json",
+     "ref": "M18(h)",
+     "note": "",
+     "kind": "result"
+    },
+    {
+     "file": "results/exp05e_fast_engine_real_models.json",
+     "ref": "M18(h)",
+     "note": "trained models; this committed re-run overlapped the audit's scans",
+     "kind": "result"
+    },
+    {
+     "file": "results/worker_w8_notes.md",
+     "ref": "M18(h)",
+     "note": "",
+     "kind": "result"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 5,
+   "audit_note": "M20.3: the speed-up is over the project's own first engine (not an efficiency level); '10,500 tok/s exact' was the best of 5 rounds of a partly contended run (median 9,672), in 8k-BPE tokens. M20: 'the exactness and relative speed of the faster engine' stand."
+  },
+  {
    "id": "R-M18I",
    "type": "result",
    "path": "C",
@@ -3832,7 +4012,7 @@
      "ref": "EXP-04g, prior=2, L=0",
      "outcome": "mixed",
      "note": "Kneser-Ney smoothed prior, no core: 5.991 bits/token against 6.056 with the raw share, i.e. 0.065 of the 0.33-0.45 bit gap to the count tier (5.723 / 5.606); the file is quoted in no document",
-     "at": "2026-12-22T03:23:29Z"
+     "at": "2026-12-22T03:25:07Z"
     }
    ],
    "status": "open",
@@ -3861,7 +4041,7 @@
    },
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "evaluate",
      "outcome": "mixed",
      "file": "results/exp04g_esc64_knprior_L0.json",
@@ -4935,7 +5115,7 @@
    "falsifier": "does not reach the published 3M model's bits/byte at >= 26,000 bytes/s (the question of the brief)",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -4986,7 +5166,7 @@
    "falsifier": "tokens per target pass no higher than suffix-match drafts alone",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5043,7 +5223,7 @@
    "falsifier": "no vocabulary gives more bytes/s at equal or better bits/byte",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5097,7 +5277,7 @@
    "falsifier": "either component fails its own falsifier",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5157,7 +5337,7 @@
    ],
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5206,7 +5386,7 @@
    "falsifier": "the head is within 0.03 bit of the same-index mixture at d = 256",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5255,7 +5435,7 @@
    "falsifier": "exact greedy with the cache head is more than 20% slower than the plain head",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5304,7 +5484,7 @@
    "falsifier": "a cited 2026 paper does not exist or says something else",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5353,7 +5533,7 @@
    "falsifier": "one of the running ideas is already published in full",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5400,7 +5580,7 @@
    "falsifier": "-",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ]
@@ -5449,7 +5629,7 @@
    "falsifier": "m = 128 does not steepen the index slope",
    "history": [
     {
-     "at": "2026-12-22T03:23:29Z",
+     "at": "2026-12-22T03:25:07Z",
      "op": "generate"
     }
    ],
@@ -5999,6 +6179,31 @@
    "from": "R-M16-SPEED",
    "to": "R-M16",
    "type": "derived_from"
+  },
+  {
+   "from": "R-M18A",
+   "to": "R-M17",
+   "type": "supports"
+  },
+  {
+   "from": "R-M18F",
+   "to": "ALG-COUNTTAIL",
+   "type": "supports"
+  },
+  {
+   "from": "R-M18G",
+   "to": "ALG-CACHEHEAD",
+   "type": "supports"
+  },
+  {
+   "from": "R-M18H",
+   "to": "ALG-INT8SCREEN",
+   "type": "supports"
+  },
+  {
+   "from": "R-M18H",
+   "to": "IMPL-a1",
+   "type": "requires_verification"
   },
   {
    "from": "CE-M20-CONTAM",

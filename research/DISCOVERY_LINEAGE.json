@@ -831,6 +831,7 @@
     "E3",
     "ALG-2LEVEL",
     "R-M17",
+    "R-M18A",
     "R-M17-SPEED",
     "R-M18B",
     "NR-M18B-MIX",
@@ -1030,7 +1031,8 @@
     "implementations/tiny_infer_tail.py"
    ],
    "graph_nodes": [
-    "ALG-COUNTTAIL"
+    "ALG-COUNTTAIL",
+    "R-M18F"
    ],
    "audited": true,
    "withdrawn": "The row of DISCOVERIES.md (and a line of FAILED_APPROACHES.md) still says 0.51 bit; M20.6 and M18(f) say 0.30.",
@@ -1123,6 +1125,7 @@
    ],
    "graph_nodes": [
     "ALG-CACHEHEAD",
+    "R-M18G",
     "G5",
     "V-CACHE-DECODE"
    ],
@@ -1214,6 +1217,7 @@
    ],
    "graph_nodes": [
     "ALG-INT8SCREEN",
+    "R-M18H",
     "A5",
     "X-PIPE"
    ],

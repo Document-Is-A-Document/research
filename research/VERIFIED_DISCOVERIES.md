@@ -180,7 +180,7 @@ Usefulness and novelty are reported separately, as the directive requires.
 - **Experiments:** EXP-04 (04g), EXP-05 (05b), w1, w4
 - **Evidence files:** `results/exp04g_esc64_prior.json`, `results/exp04g_count_baseline.json`, `results/exp05b_cpu_inference_esc64_prior.json`, `results/exp04g_w4_idx_0p8_seed1.json`, `implementations/escape_lm.py`, `experiments/04g_escape_softmax.py`
 - **Commits:** 4d295a9 2026-12-21 17:45 (added experiments/04g_escape_softmax.py); 2f7b374 2026-12-21 17:52 (added implementations/escape_lm.py); 63652a8 2026-12-21 18:46 (added results/exp04g_esc64_prior.json); 251dd0e 2026-12-21 19:50 (added results/exp04g_count_baseline.json, added results/exp05b_cpu_inference_esc64_prior.json); 60f5869 2026-12-21 20:20 (section M17 first written, row D11 first written in DISCOVERIES.md); 1d472d4 2026-12-22 02:00 (added results/exp04g_w4_idx_0p8_seed1.json); ba98cf4 2026-12-22 02:02 (section M18 first written); c1120a3 2026-12-22 02:38 (audit corrections (M20))
-- **Graph nodes:** E3, ALG-2LEVEL, R-M17, R-M17-SPEED, R-M18B, NR-M18B-MIX, CE-M20-OVERLAP
+- **Graph nodes:** E3, ALG-2LEVEL, R-M17, R-M18A, R-M17-SPEED, R-M18B, NR-M18B-MIX, CE-M20-OVERLAP
 - **Frozen implementation:** `discoveries/two_level_shortlist_head/` (README with environment and commands, MANIFEST with SHA-256)
 - **Withdrawn or superseded parts:** '1.38x (exact greedy) to 3.07x (head-only) faster' and 'exact greedy needs the full vocabulary product on 42% of tokens' in the row: the ratios are superseded (M20.3); the tail rate is 37.9% of teacher-forced test positions in the result file and 42% of free-running tokens in the timing run.
 
@@ -211,7 +211,7 @@ Usefulness and novelty are reported separately, as the directive requires.
 - **Experiments:** w9
 - **Evidence files:** `results/exp04j_tail_bi64.json`, `results/exp04j_tail_bi256.json`, `results/exp04j_tail_bi64_fixedmass.json`, `results/exp05d_same_session.json`, `implementations/escape_tail_lm.py`, `implementations/tiny_infer_tail.py`
 - **Commits:** 1662575 2026-12-21 23:03 (added implementations/escape_tail_lm.py, added implementations/tiny_infer_tail.py); e2925bf 2026-12-21 23:29 (added results/exp04j_tail_bi64.json); 7d5c70d 2026-12-21 23:45 (added results/exp04j_tail_bi256.json); 2c06ff5 2026-12-22 00:59 (added results/exp04j_tail_bi64_fixedmass.json); 60f33d9 2026-12-22 01:38 (added results/exp05d_same_session.json); ba98cf4 2026-12-22 02:02 (section M18 first written); 28135cc 2026-12-22 02:25 (row D13 first written in DISCOVERIES.md); c1120a3 2026-12-22 02:38 (audit corrections (M20))
-- **Graph nodes:** ALG-COUNTTAIL
+- **Graph nodes:** ALG-COUNTTAIL, R-M18F
 - **Withdrawn or superseded parts:** The row of DISCOVERIES.md (and a line of FAILED_APPROACHES.md) still says 0.51 bit; M20.6 and M18(f) say 0.30.
 
 ## D14 — Context-cache candidates and features in the head
@@ -226,7 +226,7 @@ Usefulness and novelty are reported separately, as the directive requires.
 - **Experiments:** w6
 - **Evidence files:** `results/exp04h_c16_feats.json`, `results/exp04h_c16_feats_recent.json`, `results/exp04h_c16_feats_recent_seed1.json`, `implementations/escape_cache_lm.py`, `experiments/04h_escape_cache.py`
 - **Commits:** 35a441b 2026-12-21 22:29 (added implementations/escape_cache_lm.py, added experiments/04h_escape_cache.py); d377946 2026-12-21 23:53 (added results/exp04h_c16_feats.json); 30ce26e 2026-12-22 01:20 (added results/exp04h_c16_feats_recent.json); ba98cf4 2026-12-22 02:02 (section M18 first written); 28135cc 2026-12-22 02:25 (row D14 first written in DISCOVERIES.md); 7a2d689 2026-12-22 02:28 (added results/exp04h_c16_feats_recent_seed1.json); c1120a3 2026-12-22 02:38 (audit corrections (M20))
-- **Graph nodes:** ALG-CACHEHEAD, G5, V-CACHE-DECODE
+- **Graph nodes:** ALG-CACHEHEAD, R-M18G, G5, V-CACHE-DECODE
 - **Withdrawn or superseded parts:** The row says 'one seed; final notes pending'; M18(g) and the result files hold two seeds.
 
 ## D15 — A faster exact engine for tiny models
@@ -241,7 +241,7 @@ Usefulness and novelty are reported separately, as the directive requires.
 - **Experiments:** EXP-07, EXP-05 (05e), w8
 - **Evidence files:** `results/exp07_engine_benchmark.json`, `results/exp07b_kernel_variants.json`, `results/exp05e_fast_engine_real_models.json`, `implementations/tiny_infer_fast.py`, `tests/test_tiny_infer_fast.py`
 - **Commits:** aeed187 2026-12-21 22:34 (added implementations/tiny_infer_fast.py, added tests/test_tiny_infer_fast.py); 7c94ec2 2026-12-21 23:29 (added results/exp07_engine_benchmark.json); 814e149 2026-12-22 00:02 (added results/exp07b_kernel_variants.json); ba98cf4 2026-12-22 02:02 (added results/exp05e_fast_engine_real_models.json, section M18 first written); 28135cc 2026-12-22 02:25 (row D15 first written in DISCOVERIES.md); c1120a3 2026-12-22 02:38 (audit corrections (M20))
-- **Graph nodes:** ALG-INT8SCREEN, A5, X-PIPE
+- **Graph nodes:** ALG-INT8SCREEN, R-M18H, A5, X-PIPE
 - **Frozen implementation:** `discoveries/exact_fast_engine/` (README with environment and commands, MANIFEST with SHA-256)
 - **Withdrawn or superseded parts:** The row's '10,500 tok/s exact and 24,400 head-only ... 15,500 / 57,100 at one layer' are not the values in results/exp05e_fast_engine_real_models.json (best 10,536 / 24,762 and 15,210 / 51,334; medians 9,978 / 24,454 and 14,952 / 50,745): the row quotes an earlier, partly contended run that is not in git.
 

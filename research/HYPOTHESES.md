@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-136 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 32 implementation, 7 negative_result, 7 proposition, 5 question, 10 result, 1 verified_discovery), 184 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+140 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 7 counterexample, 49 hypothesis, 32 implementation, 7 negative_result, 7 proposition, 5 question, 14 result, 1 verified_discovery), 189 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -83,6 +83,10 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | NR-M18C | negative_result | C | stands | experimental observation | 5 | M18(c): the short list's speed advantage shrinks as the core grows |
 | NR-M18D | negative_result | D | stands | experimental observation | 5 | M18(d): index growth is worth only 0.44 bit per decade to the two-level model |
 | R-M18E | result | C | stands | experimental observation | 5 | M18(e): core-size ablation at 20 M tokens |
+| R-M18A | result | C | stands | experimental observation | 3 | M18(a): run-to-run noise of the two-level model |
+| R-M18F | result | C | stands_with_correction | experimental observation | 5 | M18(f): count-model tail in place of the neural tail |
+| R-M18G | result | C | stands | experimental observation | 5 | M18(g): context cache in the head |
+| R-M18H | result | A | stands | experimental observation | 5 | M18(h): faster exact engine |
 | R-M18I | result | C | withdrawn | none | 5 | M18(i): tiny two-level model against the published TinyStories models |
 | R-M19 | result | A | stands_with_correction | reproduced discovery | 4 | M19: lossless speculation replicated on SmolLM2-360M |
 | VD-SPEC | verified_discovery | A | stands_with_correction | reproduced discovery | 4 | Lossless speculation with free suffix-store drafts: about 2 tokens per weight pass, exact, logarithmic in store size, on two models |
@@ -1152,7 +1156,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20.6: the learned escape is worth 0.30 bit over the fixed list mass at equal tail (not 0.51), and that arm is mis-specified as a test of Bengio's form. One seed. Follows Bengio et al. (2000), who used the trigram for out-of-list words.
 - **Evidence:** M18(f): `implementations/escape_tail_lm.py`; M18(f): `results/exp04j_tail_bi64.json` (5.692 bits/token); M18(f): `results/exp05d_same_session.json` (2.04x best / 2.01x median over the neural tail, same session)
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** ALG-COUNTTAIL specialises ALG-2LEVEL; N7 can_combine_with ALG-COUNTTAIL; N5 can_combine_with ALG-COUNTTAIL; CI-BIGVOCAB-COUNTTAIL derived_from ALG-COUNTTAIL
+- **Edges:** ALG-COUNTTAIL specialises ALG-2LEVEL; R-M18F supports ALG-COUNTTAIL; N7 can_combine_with ALG-COUNTTAIL; N5 can_combine_with ALG-COUNTTAIL; CI-BIGVOCAB-COUNTTAIL derived_from ALG-COUNTTAIL
 
 ### ALG-CACHEHEAD — Context-cache candidates and features in the short-list head
 
@@ -1162,7 +1166,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: the four cache-head numbers match the result files; WikiText overlap caveat M20.5 applies. Prior art: neural cache / pointer (PRIOR_ART.md, DISCOVERIES.md note for D14).
 - **Evidence:** M18(g): `implementations/escape_cache_lm.py`; M18(g): `results/exp04h_c16_feats_recent.json` (5.304); M18(g): `results/exp04h_c16_feats_recent_seed1.json` (5.306); M18(g): `tests/test_escape_cache.py`
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** ALG-CACHEHEAD specialises ALG-2LEVEL; ALG-CACHEHEAD supports G5; N3 can_combine_with ALG-CACHEHEAD; V-CACHE-DECODE derived_from ALG-CACHEHEAD; ALG-CACHEHEAD requires_verification V-CACHE-DECODE
+- **Edges:** ALG-CACHEHEAD specialises ALG-2LEVEL; ALG-CACHEHEAD supports G5; R-M18G supports ALG-CACHEHEAD; N3 can_combine_with ALG-CACHEHEAD; V-CACHE-DECODE derived_from ALG-CACHEHEAD; ALG-CACHEHEAD requires_verification V-CACHE-DECODE
 
 ### ALG-INT8SCREEN — Faster exact engine with an int8-screened full-vocabulary product
 
@@ -1172,7 +1176,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: 'the exactness and relative speed of the faster engine' stand; a speed-up over the project's own first engine is not an efficiency level; '10,500 tok/s exact' was the best of 5 rounds of a partly contended run (median 9,672).
 - **Evidence:** M18(h): `implementations/tiny_infer_fast.py`; M18(h): `tests/test_tiny_infer_fast.py`; M18(h): `results/exp07_engine_benchmark.json`; M18(h): `results/exp05e_fast_engine_real_models.json` (trained models, both engines, identical tokens)
 - **Status:** stands; **classification:** verified engineering improvement; **stage reached:** 5 (Competitive baseline comparison) — The improvement is over the project's own first engine (M20.3), on cloud CPUs only.
-- **Edges:** ALG-INT8SCREEN supports A5; X-PIPE can_combine_with ALG-INT8SCREEN; ALG-INT8SCREEN requires_verification V-LAPTOP
+- **Edges:** ALG-INT8SCREEN supports A5; R-M18H supports ALG-INT8SCREEN; X-PIPE can_combine_with ALG-INT8SCREEN; ALG-INT8SCREEN requires_verification V-LAPTOP
 
 ### ALG-SUFFIXSPEC — Lossless speculative loop with free suffix-store drafts
 
@@ -1392,7 +1396,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** (none stated)
 - **Evidence:** task brief: `experiments/tasks/a1.md`
 - **Status:** running; **classification:** none; **stage reached:** 0 (none)
-- **Edges:** IMPL-a1 derived_from AN1; IMPL-a1 derived_from AN4; R-M17-SPEED requires_verification IMPL-a1; R-M17 requires_verification IMPL-a1; R-M15 requires_verification IMPL-a1; VD-SPEC requires_verification IMPL-a1
+- **Edges:** IMPL-a1 derived_from AN1; IMPL-a1 derived_from AN4; R-M18H requires_verification IMPL-a1; R-M17-SPEED requires_verification IMPL-a1; R-M17 requires_verification IMPL-a1; R-M15 requires_verification IMPL-a1; VD-SPEC requires_verification IMPL-a1
 
 ### IMPL-r1 — Worker r1: Prior-art sweep for all round-2 ideas, reading the papers
 
@@ -1543,7 +1547,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Audit status (M20):** M20: stands subject to item 5 (6.4% of test tokens lie in spans of >= 32 tokens that occur verbatim in train; numbers outside those spans are owed by worker a1). M20.8: on the same index the count model alone scores 5.61 at lookup speed, so the network buys 0.13 bit. M20.10: the index is 1.49 GB, not 1.8. The baseline saw 15% of one epoch; one seed for the baseline.
 - **Evidence:** M17: `results/exp04g_esc64_prior.json`; M17: `results/exp04g_count_baseline.json`; M16: `results/exp04e_d128L2_dense.json` (full-softmax baseline 6.460); M18(a): `results/exp04g_w4_idx_0p8_seed1.json` (seed 1: 5.482)
 - **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
-- **Edges:** R-M17 supports E3; R-M17-SPEED derived_from R-M17; CE-M20-OVERLAP invalidates_assumption_of R-M17; R-M17 requires_verification IMPL-a1
+- **Edges:** R-M17 supports E3; R-M17-SPEED derived_from R-M17; R-M18A supports R-M17; CE-M20-OVERLAP invalidates_assumption_of R-M17; R-M17 requires_verification IMPL-a1
 
 ### R-M17-SPEED — M17 timing ratios of the two-level head (1.38x exact, 3.07x head-only)
 
@@ -1573,6 +1577,46 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M18(e): `results/exp04g_esc64_prior_L0.json`; M18(e): `results/exp04g_esc64_prior_d64L1.json`; M18(e): `results/exp04g_esc64_prior_L1.json`; M18(e): `results/exp04g_esc64_prior.json`; M18(e): `results/exp04g_esc64_prior_L4.json`; M18(e): `results/exp04g_esc64_knprior.json`; `results/exp04g_esc64_knprior_L0.json` (5.991; in the result file, not quoted in M18)
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison) — Stages 1-5 in order; stage 7 evidence: five core sizes at one budget.
 - **Edges:** R-M18E supports E3; AN2 derived_from R-M18E; AN6 derived_from R-M18E
+
+### R-M18A — M18(a): run-to-run noise of the two-level model
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** Seeds 0 and 1 of the main configuration: 5.477 and 5.482 bits/token (sample standard deviation 0.004 from two values).
+- **Assumptions:** (none stated)
+- **Audit status (M20):** M20.9: 'differences >= 0.03 bit are real' rests on two pairs of seeds; a third seed is on worker w4's branch, not merged.
+- **Evidence:** M18(a): `results/exp04g_w4_idx_0p8_seed1.json`; M18(a): `results/exp04g_esc64_prior.json`; M18(a): `results/w4_index_scaling.json` (seed_noise_at_index_frac_0.8_m64)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 3 (Minimal falsification experiment)
+- **Edges:** R-M18A supports R-M17
+
+### R-M18F — M18(f): count-model tail in place of the neural tail
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** Kneser-Ney bigram tail: 5.692 bits/token at m = 64 against 5.477 with the neural tail (+0.216), 5.580 at m = 256; unigram tail 6.093 (+0.62); fixed list mass 5.989 (+0.30 at equal tail). Exact greedy at head-only speed: 12,081 against 5,910 tok/s for the neural tail in the same session (cloud CPU).
+- **Assumptions:** (none stated)
+- **Audit status (M20):** M20.6: the learned escape is worth 0.30 bit, not 0.51 (corrected in M18 f; DISCOVERIES.md D13 still says 0.51); the fixed-mass arm takes the list's mass from a bigram while the list comes from 3-token contexts, so it is mis-specified as a test of Bengio's form (worker a1 item 5). One seed.
+- **Evidence:** M18(f): `results/exp04j_tail_bi64.json`; M18(f): `results/exp04j_tail_bi256.json`; M18(f): `results/exp04j_tail_uni64.json`; M18(f): `results/exp04j_tail_bi64_fixedmass.json`; M18(f): `results/exp05d_same_session.json`; M18(f): `results/worker_w9_notes.md`
+- **Status:** stands_with_correction; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
+- **Edges:** R-M18F supports ALG-COUNTTAIL
+
+### R-M18G — M18(g): context cache in the head
+
+- **Type / path:** result / C (New architecture)
+- **Summary:** Up to 16 cache slots plus cache features: 5.321 bits/token (-0.156 against 5.477); with a recent-token source 5.304 (seed 0) and 5.306 (seed 1) against 5.477 and 5.482; candidates alone and features alone are each worth about 0.074 bit and add up. Model-free bound: the index list misses the true token on 23.6% of positions and on only 5.0% is that token present earlier in the window.
+- **Assumptions:** (none stated)
+- **Audit status (M20):** M20: the four cache-head numbers match the result files; overlap caveat M20.5. No decoding path or timing exists.
+- **Evidence:** M18(g): `results/exp04h_c16_feats.json`; M18(g): `results/exp04h_c16_feats_recent.json`; M18(g): `results/exp04h_c16_feats_recent_seed1.json`; M18(g): `results/exp04h_c0_feats.json` (features only: 5.402); M18(g): `results/exp04h_c16_nofeats.json` (candidates only: 5.404); M18(g): `results/exp04h_window_analysis.json`; M18(g): `results/worker_w6_notes.md`
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
+- **Edges:** R-M18G supports ALG-CACHEHEAD
+
+### R-M18H — M18(h): faster exact engine
+
+- **Type / path:** result / A (Exact execution)
+- **Summary:** Same tokens as the reference engine on all 537,600 benchmark tokens, 50 new tests. Random-weight timings on one cloud CPU thread: d = 128, 2 layers head-only 69 -> 39 microseconds per token; d = 128, 1 layer 30 -> 16; d = 64, 1 layer 14 -> 6.2; full softmax at d = 128 273 -> 125.
+- **Assumptions:** (none stated)
+- **Audit status (M20):** M20.3: the speed-up is over the project's own first engine (not an efficiency level); '10,500 tok/s exact' was the best of 5 rounds of a partly contended run (median 9,672), in 8k-BPE tokens. M20: 'the exactness and relative speed of the faster engine' stand.
+- **Evidence:** M18(h): `results/exp07_engine_benchmark.json`; M18(h): `results/exp07b_kernel_variants.json`; M18(h): `results/exp05e_fast_engine_real_models.json` (trained models; this committed re-run overlapped the audit's scans); M18(h): `results/worker_w8_notes.md`
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 5 (Competitive baseline comparison)
+- **Edges:** R-M18H supports ALG-INT8SCREEN; R-M18H requires_verification IMPL-a1
 
 ### R-M18I — M18(i): tiny two-level model against the published TinyStories models
 

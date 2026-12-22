@@ -9,7 +9,7 @@ Parent-owned files (`MATHEMATICAL_RESULTS.md`, `CURRENT_STATE.md`, `RESUME.md`, 
 
 | Item of the brief | Files |
 |---|---|
-| 1. Typed graph, migrated in place | `research/RESEARCH_GRAPH.json` (136 nodes, 184 edges); v1 kept at `research/archive/RESEARCH_GRAPH_v1.json`; migration script `experiments/c1_build_graph.py`; view `research/HYPOTHESES.md` |
+| 1. Typed graph, migrated in place | `research/RESEARCH_GRAPH.json` (140 nodes, 189 edges); v1 kept at `research/archive/RESEARCH_GRAPH_v1.json`; migration script `experiments/c1_build_graph.py`; view `research/HYPOTHESES.md` |
 | 2. Operation graph and controller | `research/OPERATION_GRAPH.json`, `implementations/research_controller.py`; `implementations/graph_tool.py` is now a shim that keeps `render`, `set`, `edge` (v1 tool at `research/archive/graph_tool_v1.py`); `tests/test_research_controller.py` (29 tests) |
 | 3. Experiment registry | `research/EXPERIMENT_REGISTRY.json` (42 entries), built by `experiments/c1_build_registry.py` |
 | 4. Lineage, frozen implementations, checkpoints | `research/DISCOVERY_LINEAGE.json` (`experiments/c1_build_lineage.py`); `discoveries/{two_level_shortlist_head, lossless_suffix_speculation, exact_fast_engine}/` with README + MANIFEST; `implementations/freeze_discovery.py`; `checkpoints/README.md` |
@@ -19,7 +19,7 @@ Parent-owned files (`MATHEMATICAL_RESULTS.md`, `CURRENT_STATE.md`, `RESUME.md`, 
 Graph content: the 40 v1 nodes with every v1 field verbatim (a test compares them with the archive) plus typed
 fields; 5 questions; the three deficits of M21 as bottlenecks BN1-BN3; 5 propositions for the bounds (M3, M4, M7,
 M9, M21); N1-N9 and the pipelined-decoding hypothesis of q5; 5 algorithm nodes for the working mechanisms; M12-M19
-as 10 result and 7 negative-result nodes with their M20 status (2 withdrawn, 1 superseded); 7 counterexamples (the
+as 14 result and 7 negative-result nodes with their M20 status (2 withdrawn, 1 superseded); 7 counterexamples (the
 audit's findings and the M14 / M15 ones); 1 verified-discovery node; 6 anomalies; 26 implementation nodes for the
 round-2/3 workers (plus 6 verification experiments taken from the audit and the worker notes); 4 combined
 inventions created with the `combine` operation. All 12 node types and all 11 edge types of directive section V are in use.
@@ -185,7 +185,9 @@ gives 5.991 bits/token against 6.056 with the raw share. It bears on anomaly AN2
   was last built (`origin` in each entry: at that time every worker except n7 had a branch, 1-6 commits beyond d223344).
 - Edge factors and the exploration constant are defaults in `OPERATION_GRAPH.json -> parameters`; they were chosen to
   be moderate, not fitted to anything.
-- `HYPOTHESES.md` is now a full dump of 136 nodes (about 190 kB); the one-screen view is `NEXT_EXPERIMENTS.md`.
+- `HYPOTHESES.md` is now a full dump of 140 nodes (about 195 kB); the short view is `NEXT_EXPERIMENTS.md`.
+- Every controller command appends to `runs` in `OPERATION_GRAPH.json` (latest 200 kept), so that file changes with
+  each invocation; commit it together with the graph.
 
 ## 7. Checks run
 

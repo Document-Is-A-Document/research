@@ -194,4 +194,4 @@ NEXT EXPERIMENTS for a budget of 96 container-hours (free cloud candidates, allo
   AN5                2 h  replication_falsification    within target  Training loss above evaluation loss on TinyStories
   V-CACHE-DECODE     8 h  implementation_evaluation    within target  Decoding path and timing for the context-cache head
   unspent: 66 h. Room left under the targets: implementation_evaluation 72 h (1 free candidates), replication_falsification 17 h (3 free candidates), prior_art_cross_discipline 33 h (2 free candidates), infrastructure 26 h (0 free candidates)
-rendered 136 nodes -> /home/user/research/research/HYPOTHESES.md; 6 anomalies -> /home/user/research/research/UNEXPLAINED_ANOMALIES.md
+rendered 140 nodes -> /home/user/research/research/HYPOTHESES.md; 6 anomalies -> /home/user/research/research/UNEXPLAINED_ANOMALIES.md
