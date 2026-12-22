@@ -91,17 +91,17 @@ for name in names:
                     bytes_of_rows_read_per_token_core_float32=4 * c.madds_per_token(),
                     bytes_of_rows_read_per_token_core_int8=c.madds_per_token())
         if A["head"] == "direct":
-            mk = lambda mode, W, m=m: (lambda p: SI.generate_sparse(p, NEW, m, mode, *W, *E))
+            mk = lambda mode, W, m=m, n_new=NEW: (lambda p: SI.generate_sparse(p, n_new, m, mode, *W, *E))
         else:                                                            # low-rank head: dense two-level head with the int8 screen
             SCs = tf.prepare_screen(Wf[SI.N_CORE + 4])
-            mk = lambda mode, W, m=m, SCs=SCs: (lambda p: SI.generate_sparse_lowrank(p, NEW, m, mode, *W, *E, *SCs))
+            mk = lambda mode, W, m=m, SCs=SCs, n_new=NEW: (lambda p: SI.generate_sparse_lowrank(p, n_new, m, mode, *W, *E, *SCs))
         cells[f"{name}|sparse engine, float32 rows|exact greedy"] = mk(0, Wf)
         cells[f"{name}|sparse engine, float32 rows|tail at every token"] = mk(1, Wf)
         cells[f"{name}|sparse engine, float32 rows|head only (approximate)"] = mk(2, Wf)
         cells[f"{name}|sparse engine, int8 rows|exact greedy"] = mk(0, Wq)
         cells[f"{name}|sparse engine, int8 rows|head only (approximate)"] = mk(2, Wq)
-        core_cells[f"{name}|sparse engine, float32 rows|core only"] = (lambda s, mk=mk, W=Wf: mk(3, W)(s))
-        core_cells[f"{name}|sparse engine, int8 rows|core only"] = (lambda s, mk=mk, W=Wq: mk(3, W)(s))
+        core_cells[f"{name}|sparse engine, float32 rows|core only"] = mk(3, Wf, n_new=0)      # whole sequence as prompt
+        core_cells[f"{name}|sparse engine, int8 rows|core only"] = mk(3, Wq, n_new=0)
     R["models"][name] = info
 
 prompts = [ev[s:s + PROMPT] for s in starts]
