@@ -33,7 +33,7 @@ S = {"tokenizers": {}, "runs": {}}
 f = lambda v, n=3: "-" if v is None else f"{v:.{n}f}"
 
 print("### Tokenizers and count-only baselines\n")
-print("| tokenizer | kind | vocabulary | bytes/token (eval) | index tokens | KN order 4 bits/byte | KN order 5 bits/byte | KN5 bits/token | order-4 index GB | eval tokens unseen in index text |")
+print("| tokenizer | kind | vocabulary | bytes/token (eval) | index tokens | KN order 4 bits/byte: all / not copies / copies | KN order 5: all / not copies / copies | KN5 bits/token | order-4 index GB | eval tokens unseen in index text |")
 print("|---|---|---|---|---|---|---|---|---|---|")
 for n in order:
     t = toks[n]; k = kns.get(n, {})
@@ -51,8 +51,10 @@ for n in order:
     for o in (4, 5):                                           # count-only baseline split (q2b3_kn_split.py)
         row[f"kn{o}_bits_per_byte_not_copies"], row[f"kn{o}_bits_per_byte_copies"] = split(f"kn{o}_{n}")
     S["tokenizers"][n] = row
-    print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {f(row['index_tokens'] / 1e6 if row['index_tokens'] else None, 1)}M | {f(row['kn4_bits_per_byte_content'])} | "
-          f"{f(row['kn5_bits_per_byte_content'])} | {f(row['kn5_bits_per_token_content'], 2)} | {f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {row['eval_tokens_unseen_in_index_text']} |")
+    print(f"| {n} | {t['kind']} | {t['vocab']:,} | {f(row['bytes_per_token_eval'])} | {f(row['index_tokens'] / 1e6 if row['index_tokens'] else None, 1)}{'M' if row['index_tokens'] else ''} | "
+          f"{f(row['kn4_bits_per_byte_content'])} / {f(row['kn4_bits_per_byte_not_copies'])} / {f(row['kn4_bits_per_byte_copies'])} | "
+          f"{f(row['kn5_bits_per_byte_content'])} / {f(row['kn5_bits_per_byte_not_copies'])} / {f(row['kn5_bits_per_byte_copies'])} | {f(row['kn5_bits_per_token_content'], 2)} | "
+          f"{f(row['index4_bytes'] / 1e9 if row['index4_bytes'] else None, 2)} | {'-' if row['eval_tokens_unseen_in_index_text'] is None else row['eval_tokens_unseen_in_index_text']} |")
 
 print("\n### Two-level models\n")
 hdr = ["run", "tokenizer", "V", "tail", "m", "index order", "T", "gradient tokens", "bytes/token", "bits/byte (all story tokens)", "stories that are NOT copies", "copies", "incl. end marker",
