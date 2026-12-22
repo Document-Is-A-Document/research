@@ -10,7 +10,11 @@ first 15 tokens of an evaluation story), the first `nseq` evaluation stories wit
 timed `reps` times in each of two passes over all configurations (so every configuration is interleaved with every
 other); reported: best of the first pass, best of the second pass (the repeat), best overall.
 Modes: exact greedy (tail on demand; int8-screened full product, same tokens as the unscreened one) and head-only
-(tail never evaluated: approximate). Bytes/s = UTF-8 bytes of the decoded new tokens / seconds.
+(tail never evaluated: approximate). Bytes/s = UTF-8 bytes of the decoded new tokens / seconds. Tokens/s counts the
+100 new tokens against the whole time (prompt included, as 06e does); "us per token after the first" removes the
+prompt: (time for 100 new tokens - time for the prompt and one new token) / 99. The gated engine reads prompt positions
+as skipped positions (keys/values only) when no exit depends on the gate pattern, the plain engine runs the core on
+them: the prompt is cheaper for the gated model by construction.
 Check: for the first `verify` prompts the engine's exact-greedy tokens are compared with the PyTorch model's
 (gated_tools.reference_generate; plain models: tiny_infer.generate_escape, the reference engine).
 Out: results/q1_decode_<TAG>.json.     Cloud CPU child container, NOT target hardware.
@@ -54,9 +58,9 @@ for name in [n for n in A["plain"].split(",") if n]:
     SC = tf.prepare_screen(FW[0]) if int(A["screen"]) else tf.NO_SCREEN
     m = int(meta["args"]["m"])
 
-    def run(p, mode, FW=FW, heads=heads, ew=ew, eb=eb, a=a, off=off, SC=SC, m=m):
-        o = tf.generate_escape_fast(p, NEW, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)
-        return o[0], NEW, o[1]
+    def run(p, mode, n_new=NEW, FW=FW, heads=heads, ew=ew, eb=eb, a=a, off=off, SC=SC, m=m):
+        o = tf.generate_escape_fast(p, n_new, m, mode, *FW, heads, ew, eb, a, off, *E, *SC)
+        return o[0], n_new, o[1]
 
     def ver(p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, m=m):
         return ti.generate_escape(p, NEW, m, 0, *W, heads, ew, eb, a, off, *IDX)[0]
@@ -94,8 +98,8 @@ for spec in [s for s in A["gated"].split(",") if s]:
     gm, gthr, GN = gate.engine_args(V)
     m = int(meta["args"]["m"])
 
-    def run(p, mode, G=G, SC=SC, cf=cf, gm=gm, gthr=gthr, GN=GN, m=m):
-        o = tg.generate_gated(p, NEW, m, mode, gm, gthr, False, *cf, *G, *GN, *E, *SC)
+    def run(p, mode, n_new=NEW, G=G, SC=SC, cf=cf, gm=gm, gthr=gthr, GN=GN, m=m):
+        o = tg.generate_gated(p, n_new, m, mode, gm, gthr, False, *cf, *G, *GN, *E, *SC)
         return o[0], o[1], o[2]
 
     def ver(p, model=model, gate=gate):
@@ -111,7 +115,7 @@ for label, c in CFG.items():                                   # compile + corre
     same = [bool((c["run"](p, 0)[0] == c["verify"](p)).all()) for p in prompts[:nv]]
     c["info"]["exact_greedy_equals_reference_on_prompts"] = f"{sum(same)}/{nv}"
     print(label, "verified", c["info"]["exact_greedy_equals_reference_on_prompts"], flush=True)
-times = {(label, mode): [[], []] for label in CFG for mode in (0, 2)}
+times = {(label, mode): [[], []] for label in CFG for mode in (0, 2, "prompt")}
 last = {}
 for pss in range(2):
     for rep in range(int(A["reps"])):
@@ -121,6 +125,10 @@ for pss in range(2):
                 res = [c["run"](p, mode) for p in prompts]
                 times[(label, mode)][pss].append(time.perf_counter() - t0)
                 last[(label, mode)] = res
+            t0 = time.perf_counter()                                  # the prompt and ONE new token (head-only): the fixed cost
+            for p in prompts:
+                c["run"](p, 2, 1)
+            times[(label, "prompt")][pss].append(time.perf_counter() - t0)
 for label, c in CFG.items():
     row = dict(c["info"])
     for mode, mname in ((0, "exact_greedy"), (2, "head_only")):
@@ -128,8 +136,10 @@ for label, c in CFG.items():
         nb = sum(nbytes(r[0][PROMPT:]) for r in res)
         t1, t2 = min(times[(label, mode)][0]), min(times[(label, mode)][1])
         best = min(t1, t2)
+        tp = min(times[(label, "prompt")][0] + times[(label, "prompt")][1])
         row[mname] = {"seconds_best_pass1": t1, "seconds_best_pass2": t2, "tokens_per_s_pass1": NSEQ * NEW / t1, "tokens_per_s_pass2": NSEQ * NEW / t2,
                       "tokens_per_s_best": NSEQ * NEW / best, "us_per_token_best": 1e6 * best / (NSEQ * NEW), "generated_utf8_bytes": nb,
+                      "seconds_prompt_plus_one_token_best": tp, "us_per_token_after_the_first_best": 1e6 * (best - tp) / (NSEQ * (NEW - 1)),
                       "bytes_per_s_pass1": nb / t1, "bytes_per_s_pass2": nb / t2, "bytes_per_s_best": nb / best,
                       "frac_full_exit_free_running": sum(int(r[1]) for r in res) / (NSEQ * NEW),
                       "tail_evaluations_per_new_token": sum(int(r[2]) for r in res) / (NSEQ * NEW)}

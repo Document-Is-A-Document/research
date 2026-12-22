@@ -13,19 +13,21 @@
   "n_index": 200000000.0,
   "n_grad": 60000000.0,
   "n_held": 500000.0,
-  "threads": 3,
+  "threads": 2,
   "exits": 2,
   "exit_layer": 0,
   "kv": "std",
   "cemb": 1,
   "cctx": 0,
   "clev": 1,
+  "summ": 0,
   "wc": 1.0,
   "mixsig": 1.0,
-  "eval_only": 0,
-  "dump": 0,
+  "eval_only": 1,
+  "dump": 1,
   "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
-  "data": "ts"
+  "data": "ts",
+  "save_every": 500
  },
  "vocab": 8192,
  "core_params": 198016,
@@ -54,7 +56,7 @@
  },
  "gradient_train_tokens_available": 60000000,
  "steps": 732,
- "threads": 3,
+ "threads": 2,
  "madds_per_token": {
   "always": 8320,
   "skip": 32768,
@@ -119,35 +121,8 @@
    ]
   }
  ],
- "step0_bits": {
-  "gradient_windows": [
-   4.911520168142848,
-   5.147626206414553
-  ],
-  "held_out_windows": [
-   4.909379878449391,
-   5.159384316288742
-  ],
-  "index_windows": [
-   4.372896922175704,
-   4.606529161997399
-  ]
- },
  "train_seconds": 212.66025590896606,
- "end_bits": {
-  "gradient_windows": [
-   4.064938183406966,
-   3.6344031441985623
-  ],
-  "held_out_windows": [
-   4.033884720794935,
-   3.5884603867776748
-  ],
-  "index_windows": [
-   3.433723605798906,
-   3.080260183817558
-  ]
- },
+ "note": "final metrics recomputed from the saved checkpoint with eval_only=1",
  "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
  "prior_scale_a": 0.9433470368385315,
  "prior_offsets_by_context_order_0_to_3": [
@@ -254,5 +229,5 @@
   "mean_gain_of_full_exit_bits": 0.5090223322870525,
   "frac_positions_full_exit_better": 0.6826533653067306
  },
- "eval_seconds": 39.4489381313324
+ "eval_seconds": 80.93787980079651
 }

@@ -28,6 +28,9 @@ final hidden state of the most recent earlier position t' that ran the core (not
 cheap exit, and therefore the gate, then depend on the gate decisions of earlier positions: the gate is evaluated
 left to right (scan_gate; still a deterministic function of the context).
 
+Trigger features (cema=K): the cheap exit's input also gets K exponential averages over the context,
+ema_k(t) = decay_k ema_k(t-1) + B_k[token_t] (decays 0.7, 0.9, 0.98; B_k a table, zero at start): rows and adds only.
+
 Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
 as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
 a compiled gather-dot kernel and the tail softmax is evaluated only where it is needed.
@@ -112,6 +115,7 @@ def cand_logits(E, h, cand):
 
 
 AGE = 16                                            # distinct "tokens since the last full position" values (then clipped)
+EMA_DECAYS = (0.7, 0.9, 0.98)                       # decays of the exponential-average context features (cema)
 
 
 @njit(parallel=True, cache=True)
@@ -167,13 +171,14 @@ class GatedHead(nn.Module):
     escape_lm.Head(V, d, L, T, m, IDX, 0, prior) for the same torch seed (so its checkpoints load into the existing
     engines). exits=2 adds the cheap exit (parameters prefixed c_), created after the base parameters."""
 
-    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0):
+    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0):
         super().__init__()
         assert kv in KV_MODES and exits in (1, 2) and 0 <= exit_layer <= L
         assert kv != "mix" or (L == 2 and exit_layer == 0 and exits == 2)
         assert not summ or (exits == 2 and exit_layer == 0 and kv in ("std", "static"))   # full exit must not depend on the pattern
         self.V, self.d, self.L, self.T, self.m, self.IDX = V, d, L, T, m, IDX
-        self.exits, self.exit_layer, self.kv, self.summ = exits, exit_layer, kv, int(summ)
+        self.exits, self.exit_layer, self.kv, self.summ, self.cema = exits, exit_layer, kv, int(summ), int(cema)
+        assert not cema or (exits == 2 and cema <= len(EMA_DECAYS))
         self.lm = LM(V, d, L, T, 0, 0)
         nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
         self.esc = nn.Linear(d, 1)
@@ -192,6 +197,10 @@ class GatedHead(nn.Module):
             self.c_prev = nn.ModuleList([nn.Embedding(V, d) for _ in range(cctx)])   # same for the previous tokens
             self.c_lev = nn.Embedding(4, d) if clev else None            # longest matched context order (count feature)
             for e in ([self.c_emb] if cemb else []) + list(self.c_prev) + ([self.c_lev] if clev else []):
+                nn.init.zeros_(e.weight)
+            # exponential averages of per-token vectors over the context (trigger features): table rows and adds only
+            self.c_ema = nn.ModuleList([nn.Embedding(V, d) for _ in range(cema)])
+            for e in self.c_ema:
                 nn.init.zeros_(e.weight)
             if summ:                                                     # cached summary of the last full state
                 self.c_U = nn.Linear(d, d, bias=False)
@@ -279,7 +288,14 @@ class GatedHead(nn.Module):
             c = c + F.pad(e(x[:, :-s]), (0, 0, s, 0)) if s < x.shape[1] else c
         if self.c_lev is not None:
             c = c + self.c_lev(lev0)
+        for k, e in enumerate(self.c_ema):                               # ema_k(t) = sum_{s <= t} decay_k^(t-s) B_k[x_s]
+            c = c + torch.einsum("ts,bsd->btd", self.ema_weights(k, x.shape[1]), e(x))
         return c
+
+    @staticmethod
+    def ema_weights(k, T_):
+        t = torch.arange(T_)
+        return torch.tril(torch.tensor(EMA_DECAYS[k], dtype=torch.float64) ** (t[:, None] - t[None, :]).clamp(min=0)).float()
 
     @staticmethod
     def last_full(full_mask):

@@ -12,6 +12,7 @@ Gates (all deterministic functions of cheap, context-only features; none looks a
   lin      linear regression of the full exit's gain (log P_full(y) - log P_cheap(y)) on all scalar features
   mlp      one hidden layer (32 units) on the same features
   mlptok   mlp + a learned bias per current token
+  mlph     analysis only (not in the engine): one hidden layer (64) on the scalar features and the cheap hidden state
   oracle   the realised gain itself: NOT a valid gate (it looks at the target); the lower bound of every curve
 Models whose exits depend on the gate pattern (kv=mix, summ=1) are re-scored with the gate in the loop for a fixed,
 a-priori grid of thresholds of the top-probability gate (thetas=...); nothing is fitted for them.
@@ -223,6 +224,31 @@ GATES = {"top": gt.Gate("top"), "ent": gt.Gate("net", 0.0, ENT_NET),
          "lin": gt.Gate("net", 0.0, fit_net(list(range(NFE)), 1, False)),
          "mlp": gt.Gate("net", 0.0, fit_net(list(range(NFE)), 32, False)),
          "mlptok": gt.Gate("net", 0.0, fit_net(list(range(NFE)), 32, True))}
+
+
+def fit_hidden_gate(hidden=64, epochs=10, lr=2e-3):
+    """analysis-only gate: one hidden layer on the scalar features AND the cheap exit's hidden state (d more inputs;
+    (NF + d) * hidden multiply-adds per token). Returns its scores on the threshold part and on the evaluation set."""
+    F_ = gt.gate_features(HF, 0)
+    mu, sd = F_.mean(0), F_.std(0) + 1e-6
+    feats = lambda S: torch.cat([torch.from_numpy((gt.gate_features(S, 0) - mu) / sd).float(), torch.from_numpy(S["hc"].astype(np.float32))], 1)
+    X, y = feats(HF), torch.from_numpy(gain(HF)).float()
+    g = torch.Generator().manual_seed(int(A["seed"]))
+    net = torch.nn.Sequential(torch.nn.Linear(X.shape[1], hidden), torch.nn.ReLU(), torch.nn.Linear(hidden, 1))
+    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
+    n = len(X); bs = 4096; steps = epochs * (n // bs)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps)
+    for _ in range(steps):
+        ix = torch.randint(0, n, (bs,), generator=g)
+        loss = ((net(X[ix])[:, 0] - y[ix]) ** 2).mean()
+        opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+    with torch.no_grad():
+        return net(feats(HT))[:, 0].numpy().astype(np.float64), net(feats(E))[:, 0].numpy().astype(np.float64)
+
+
+EXTRA = {}
+if "hc" in HF:
+    EXTRA["mlph"] = fit_hidden_gate()
 fit_seconds = time.time() - t0
 np.savez(os.path.join(ROOT, "data", "q1", f"{NAME}_gates.npz"),
          **{f"{g}__{k}": (np.zeros(0) if v is None else np.asarray(v)) for g, G in GATES.items() if G.net is not None for k, v in G.net.items()})
@@ -234,8 +260,10 @@ R = {"name": NAME, "args": A, "model_args": MA, "cost_madds": COST, "held_fit_to
 sc_eval, sc_thr = {}, {}
 for gname, G in GATES.items():
     sc_thr[gname], sc_eval[gname] = G.scores(HT), G.scores(E)
+for gname, (a_, b_) in EXTRA.items():
+    sc_thr[gname], sc_eval[gname] = a_, b_
 sc_thr["oracle"], sc_eval["oracle"] = gain(HT), gain(E)
-for gname in list(GATES) + ["oracle"]:
+for gname in list(GATES) + list(EXTRA) + ["oracle"]:
     rows = []
     for f in fracs:
         if f <= 0:

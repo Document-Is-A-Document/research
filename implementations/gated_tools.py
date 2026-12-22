@@ -141,7 +141,7 @@ def load_model(name, IDX=None):
         IDX = tc.cached_index(int(A["n_index"]), V) if A.get("data", "ts") == "ts" else None
     model = GatedHead(V, int(A["d"]), int(A["L"]), int(A["T"]), int(A["m"]), IDX, bool(int(A["prior"])), exits=int(A["exits"]),
                       exit_layer=int(A["exit_layer"]), kv=A["kv"], cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]),
-                      summ=int(A.get("summ", 0)))
+                      summ=int(A.get("summ", 0)), cema=int(A.get("cema", 0)))
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{name}.pt"), map_location="cpu"))
     return model.eval(), meta
 

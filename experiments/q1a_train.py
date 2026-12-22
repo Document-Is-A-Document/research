@@ -10,6 +10,7 @@ model with the same fast loss (exits=1: the same model, initialisation and batch
                       gate pattern is then generated in training by the model's own top-probability gate, scanned
                       left to right without gradient, with a random threshold per sequence (theta ~ U(-0.1, 1.1),
                       <= 0: never full, >= 1: always full), so every operating point is trained
+     cema=K           the cheap exit also reads K exponential averages of per-token vectors over the context
      wc               weight of the cheap exit's loss (the full exit's weight is 1); both at every position
      data=ts          TinyStories: index = train[:n_index] (cached), gradient windows from train[n_index:n_index+n_grad],
                       held-out slice = n_held tokens in 100k-token chunks spread over train[n_index+n_grad:]
@@ -33,7 +34,7 @@ import gated_tools as gt  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, n_held=1.5e6, threads=4,
-         exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, wc=1.0, mixsig=1.0, eval_only=0, dump=1, machine="unlabelled",
+         exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, wc=1.0, mixsig=1.0, eval_only=0, dump=1, machine="unlabelled",
          data="ts", save_every=500)
 for kv_ in sys.argv[2:]:
     k, v = kv_.split("=", 1)
@@ -70,7 +71,12 @@ else:
     tr, ev = ld("train"), ld("test").astype(np.int64)
     NBYTES = len(ev) * info["splits"]["test"]["bytes_per_token"]
     n_index = int(len(tr) * 0.8)
-    IDX = build_index(tr[:n_index], V)
+    ipath = os.path.join(ROOT, "data", "idx", f"wt103_bpe8k_succ4_{n_index}.npz")       # cached like tc.cached_index
+    if os.path.exists(ipath):
+        z = np.load(ipath); IDX = [z[f"a{i}"] for i in range(len(z.files))]
+    else:
+        IDX = build_index(tr[:n_index], V)
+        np.savez(ipath, **{f"a{i}": a for i, a in enumerate(IDX)})
     train = np.ascontiguousarray(tr[n_index:len(tr) - n_held])
     held = np.ascontiguousarray(tr[len(tr) - n_held:]).astype(np.int64)
     index_sample = np.ascontiguousarray(tr[n_index // 2:n_index // 2 + 1_000_000]).astype(np.int64)
@@ -79,7 +85,7 @@ else:
 index_bytes = sum(a.nbytes for a in IDX)
 
 model = GatedHead(V, d, L, T, M_, IDX, bool(int(A["prior"])), exits=K, exit_layer=int(A["exit_layer"]), kv=A["kv"],
-                  cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]), summ=int(A["summ"]))
+                  cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]), summ=int(A["summ"]), cema=int(A["cema"]))
 SUMM = int(A["summ"])
 PAT = A["kv"] == "mix" or SUMM                 # an exit depends on the gate decisions of earlier positions
 dense = [p for p in model.parameters() if p.requires_grad]

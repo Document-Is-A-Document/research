@@ -18,6 +18,7 @@ Gate (gate_mode): 0 full iff log P_cheap(best candidate) < gate_thr;  1 always f
                   3 learned: full iff MLP(features) + token bias > gate_thr (features: gated_tools.SCALAR_FEATURES).
 Cached summary (models with summ=1): a full position stores U hf; a gated position adds it, and AGE[tokens since],
 to the cheap exit's input.
+Trigger features (cema): K running exponential averages of table rows, updated at every position.
 Prompt positions before the last one emit nothing; when no exit depends on the gate pattern (kvmode 0, 1 without
 summary) they are processed as skipped positions (keys/values only), otherwise they are gated like every other.
 
@@ -183,7 +184,7 @@ def _gate_net(fv, tok, gW1, gb1, gw2, gb2, gmu, gsd, gtok):
 @njit(cache=True)
 def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_layer, kvmode, heads,
                    emb, embT, pos, n1w, n1b, qT, kvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb,
-                   esc_w, esc_b, a_, off, cdelta, cprev, clev, cnw, cnb, cesc_w, cesc_b, ca_, coff, cUt, cage, tabkv, pkv,
+                   esc_w, esc_b, a_, off, cdelta, cprev, clev, cnw, cnb, cesc_w, cesc_b, ca_, coff, cUt, cage, cemaB, cemaD, tabkv, pkv,
                    gW1, gb1, gw2, gb2, gmu, gsd, gtok,
                    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
     """Exact greedy decoding of the gated two-exit model (tail_mode 0: tail on demand; 2: never, head-only greedy).
@@ -221,6 +222,8 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
     us = np.zeros(d, dtype=np.float32)
     last = -1
     A = cage.shape[0] - 1
+    KE = cemaB.shape[0]                               # exponential-average context features of the cheap exit
+    ema = np.zeros((max(KE, 1), d), dtype=np.float32)
     n_full = 0
     tails = 0
     first_emit = 0 if teacher else P - 1
@@ -228,6 +231,10 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
         tok = toks[t]
         for i in range(d):
             h[i] = emb[tok, i] + pos[t, i]
+        for k in range(KE):
+            dk = cemaD[k]
+            for i in range(d):
+                ema[k, i] = dk * ema[k, i] + cemaB[k, tok, i]
         if kvmode != 0:
             for l in range(L):
                 _kv_static(l, t, tok, heads, tabkv, pkv, Kt, Vc)
@@ -247,6 +254,9 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
                 l0 = lev[0]
                 for i in range(d):
                     c[i] = h[i] + cdelta[tok, i] + clev[l0, i]
+                for k in range(KE):
+                    for i in range(d):
+                        c[i] += ema[k, i]
                 if summ:
                     if last >= 0:
                         ai = min(t - last - 1, A - 1)
@@ -342,10 +352,16 @@ def prepare_gated(model, packed=True):
         cUt = np.ascontiguousarray(g("c_U.weight").T); cage = g("c_age.weight")
     else:
         cUt = np.zeros((1, 1), dtype=np.float32); cage = np.zeros((1, d), dtype=np.float32)
+    KE = len(getattr(model, "c_ema", []))
+    if KE:
+        from gated_lm import EMA_DECAYS
+        cemaB = np.ascontiguousarray(np.stack([g(f"c_ema.{k}.weight") for k in range(KE)])); cemaD = np.asarray(EMA_DECAYS[:KE], dtype=np.float32)
+    else:
+        cemaB = np.zeros((0, 1, d), dtype=np.float32); cemaD = np.zeros(0, dtype=np.float32)
     G = (emb, np.ascontiguousarray(emb.T), pos, n1w, n1b, qT, kvT, tr(ow), n2w, n2b, tr(f1w), f1b, tr(f2w), f2b, nfw, nfb,
          g("esc.weight")[0].copy(), np.float32(sd["esc.bias"][0]), np.float32(sd["a"][0]), g("off"),
          cdelta, cprev, clev, g("c_nf.weight"), g("c_nf.bias"), g("c_esc.weight")[0].copy(), np.float32(sd["c_esc.bias"][0]),
-         np.float32(sd["c_a"][0]), g("c_off"), cUt, cage, tabkv, pkv)
+         np.float32(sd["c_a"][0]), g("c_off"), cUt, cage, cemaB, cemaD, tabkv, pkv)
     return pack(G, max_bytes=8 << 20) if packed else G
 
 

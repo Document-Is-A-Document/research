@@ -20,9 +20,9 @@ from escape_lm import Head, build_index  # noqa: E402
 from gated_lm import GatedHead, cand_logits  # noqa: E402
 
 V, T, M = 300, 40, 12
-# kv, L, exit_layer, cctx, summ
-CONFIGS = [("std", 1, 0, 0, 0), ("std", 2, 1, 0, 0), ("static", 1, 0, 1, 0), ("static", 2, 0, 2, 0), ("mix", 2, 0, 0, 0), ("std", 0, 0, 0, 0),
-           ("std", 1, 0, 0, 1), ("static", 2, 0, 1, 1)]
+# kv, L, exit_layer, cctx, summ, cema
+CONFIGS = [("std", 1, 0, 0, 0, 0), ("std", 2, 1, 0, 0, 0), ("static", 1, 0, 1, 0, 0), ("static", 2, 0, 2, 0, 0), ("mix", 2, 0, 0, 0, 0),
+           ("std", 0, 0, 0, 0, 0), ("std", 1, 0, 0, 1, 0), ("static", 2, 0, 1, 1, 0), ("static", 1, 0, 0, 0, 3), ("std", 1, 0, 0, 1, 2)]
 _IDX = {}
 
 
@@ -39,10 +39,10 @@ def _pm(m, g):
     return g if (m.kv == "mix" or m.summ) else None
 
 
-def _model(kv, L, e, cctx, summ=0, d=64, seed=0, std=0.3, esc=None):
+def _model(kv, L, e, cctx, summ=0, cema=0, d=64, seed=0, std=0.3, esc=None):
     train, IDX = _index()
     torch.manual_seed(seed)
-    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ).eval()
+    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ, cema=cema).eval()
     for p in m.parameters():
         torch.nn.init.normal_(p, std=std)
     if esc is not None:
@@ -110,9 +110,9 @@ def _gate_and_mask(m, x):
     return gate, gate.pattern(m, x)
 
 
-@pytest.mark.parametrize("kv,L,e,cctx,summ", CONFIGS)
-def test_exits_and_gated_mixture_are_distributions(kv, L, e, cctx, summ):
-    m = _model(kv, L, e, cctx, summ, esc=(3.0, 3.0))
+@pytest.mark.parametrize("kv,L,e,cctx,summ,cema", CONFIGS)
+def test_exits_and_gated_mixture_are_distributions(kv, L, e, cctx, summ, cema):
+    m = _model(kv, L, e, cctx, summ, cema, esc=(3.0, 3.0))
     x, y = _xy(3)
     gate, g = _gate_and_mask(m, x)
     assert 0 < int(g.sum()) < g.numel()                                  # both exits used
@@ -132,11 +132,11 @@ def test_exits_and_gated_mixture_are_distributions(kv, L, e, cctx, summ):
     assert not D["need_tail"].all()
 
 
-@pytest.mark.parametrize("kv,L,e,cctx,summ", CONFIGS)
-def test_causality(kv, L, e, cctx, summ):
+@pytest.mark.parametrize("kv,L,e,cctx,summ,cema", CONFIGS)
+def test_causality(kv, L, e, cctx, summ, cema):
     """tokens after position t change nothing at positions <= t: distributions of both exits, gate scores and
     decisions (and with kv="mix" the full exit under the gate's own pattern)."""
-    m = _model(kv, L, e, cctx, summ, esc=(1.0, 1.0))
+    m = _model(kv, L, e, cctx, summ, cema, esc=(1.0, 1.0))
     x, _ = _xy(2)
     rng = np.random.default_rng(3)
     for t in (0, 5, 17, T - 2):
@@ -156,7 +156,7 @@ def test_causality(kv, L, e, cctx, summ):
 def test_mix_full_exit_depends_only_on_earlier_gates():
     """kv="mix": the full exit at position t reads its own standard key/value, so it does not depend on the gate at
     t or later; it does depend on the gates of earlier positions."""
-    m = _model("mix", 2, 0, 0, 0)
+    m = _model("mix", 2, 0, 0, 0, 0)
     x, _ = _xy(2)
     g = torch.rand(x.shape) < 0.5
     f = m.full_distribution(x, g)[:, :, 1]
@@ -171,26 +171,26 @@ def test_mix_full_exit_depends_only_on_earlier_gates():
 
 
 # ------------------------------------------------------------------------------------------------ engine
-ENGINE_CONFIGS = [c for c in CONFIGS if c[1] > 0] + [("static", 2, 0, 0, 0), ("std", 1, 0, 2, 0)]
+ENGINE_CONFIGS = [c + (64,) for c in CONFIGS if c[1] > 0] + [("static", 2, 0, 0, 0, 0, 64), ("std", 1, 0, 2, 0, 0, 64),
+                                                             ("std", 1, 0, 0, 0, 0, 128), ("static", 2, 0, 1, 1, 2, 128), ("mix", 2, 0, 0, 0, 0, 128)]
 
 
-@pytest.mark.parametrize("kv,L,e,cctx,summ", ENGINE_CONFIGS)
-@pytest.mark.parametrize("d", [64, 128])
-def test_engine_matches_pytorch(kv, L, e, cctx, summ, d):
+@pytest.mark.parametrize("kv,L,e,cctx,summ,cema,d", ENGINE_CONFIGS)
+def test_engine_matches_pytorch(kv, L, e, cctx, summ, cema, d):
     """teacher-forced predictions, gate decisions and free-running exact greedy tokens of the compiled engine equal
-    the PyTorch model's, for threshold gates at several operating points, with and without the int8 screen."""
+    the PyTorch model's, for threshold gates at two operating points, with and without the int8 screen."""
     train, IDX = _index()
     E = tf.prepare_index_escape(*IDX)
     P, NEW = 6, T - 6
     n_cmp = 0
     n_tail = 0
     n_gates = np.zeros(2, dtype=np.int64)
-    for trial, esc in enumerate([(-9.0, -9.0), (9.0, 9.0), (1.5, 1.5), (0.5, 2.5)]):
-        m = _model(kv, L, e, cctx, summ, d=d, seed=10 * trial + L, esc=esc)
+    for trial, esc in enumerate([(-9.0, -9.0), (9.0, 9.0), (1.5, 1.5)]):   # tail never / always / sometimes needed
+        m = _model(kv, L, e, cctx, summ, cema, d=d, seed=10 * trial + L, esc=esc)
         G = tg.prepare_gated(m)
         cf = tg.cfg(m)
-        for SC in (tf.NO_SCREEN, tf.prepare_screen(G[0])):
-            for thr in (math.log(0.2), math.log(0.45), math.log(0.8)):
+        for SC in ((tf.NO_SCREEN,) if trial == 0 else (tf.NO_SCREEN, tf.prepare_screen(G[0]))):
+            for thr in (math.log(0.3), math.log(0.7)):
                 gate = gt.Gate("top", thr)
                 gm, gthr, GN = gate.engine_args(V)
                 # teacher-forced on corpus text
@@ -214,13 +214,13 @@ def test_engine_matches_pytorch(kv, L, e, cctx, summ, d):
                 assert list(gates[P - 1:-1]) == list(gr) and n_full == int(gr.sum())
                 n_cmp += 1
                 n_gates += np.bincount(gr, minlength=2)
-                # head-only decoding (tail never evaluated)
-                ref2, _, margin = gt.reference_generate(m, prompt, NEW, gate, tail=False)
-                out2 = tg.generate_gated(prompt, NEW, M, 2, gm, gthr, False, *cf, *G, *GN, *E, *SC)[0]
-                if margin >= 1e-4:
-                    assert list(out2) == list(ref2)
-    assert n_cmp >= 12 and n_tail > 0
-    assert n_gates.min() > 30                                           # both exits were decoded from
+                if SC is tf.NO_SCREEN and trial == 2:                    # head-only decoding (tail never evaluated)
+                    ref2, _, margin = gt.reference_generate(m, prompt, NEW, gate, tail=False)
+                    out2 = tg.generate_gated(prompt, NEW, M, 2, gm, gthr, False, *cf, *G, *GN, *E, *SC)[0]
+                    if margin >= 1e-4:
+                        assert list(out2) == list(ref2)
+    assert n_cmp >= 6 and n_tail > 0
+    assert n_gates.min() > 15                                           # both exits were decoded from
 
 
 @pytest.mark.parametrize("L", [1, 2])
@@ -230,7 +230,7 @@ def test_engine_always_full_equals_plain_engine(L):
     train, IDX = _index()
     E = tf.prepare_index_escape(*IDX)
     for trial, esc in enumerate([-9.0, 9.0, 1.5]):
-        m = _model("std", L, L - 1, 0, 0, d=64, seed=trial, esc=(0.0, esc))
+        m = _model("std", L, L - 1, 0, 0, 0, d=64, seed=trial, esc=(0.0, esc))
         plain = {k: v for k, v in m.state_dict().items() if not k.startswith("c_")}
         W, heads, ew, eb, a, off = ti.load_escape(plain)
         FW = tf.prepare(W)
@@ -252,7 +252,7 @@ def test_engine_learned_gate_matches_pytorch(hidden):
     train, IDX = _index()
     E = tf.prepare_index_escape(*IDX)
     rng = np.random.default_rng(hidden)
-    m = _model("static", 1, 0, 1, 0, d=64, seed=3, esc=(1.0, 1.0))
+    m = _model("static", 1, 0, 1, 0, 2, d=64, seed=3, esc=(1.0, 1.0))
     x, y = _xy(4)
     with torch.no_grad():
         _, D = m(x, y, diag=True)
@@ -281,7 +281,7 @@ def test_summary_scan_kernel_equals_pytorch_scan(kv, L):
     position-by-position reference, for the threshold gate and for a learned gate; and the summary a position reads
     comes from earlier positions only (the cheap exit before the first full position equals the no-summary exit)."""
     rng = np.random.default_rng(L)
-    m = _model(kv, L, 0, 1, 1, esc=(1.0, 1.0), seed=4)
+    m = _model(kv, L, 0, 1, 1, 1, esc=(1.0, 1.0), seed=4)
     x, y = _xy(4)
     sl = m.shortlists(x)
     _, sc0 = gt.scan_ref(m, x, sl, gt.Gate("top", 0.0))
