@@ -14,14 +14,16 @@ waitend() { while running $1; do sleep 15; done; echo "$(date -u +%H:%M:%S) $1 e
 launch() { name=$1; shift; echo "$(date -u +%H:%M:%S) launch $name $*"; nohup $PY $S $name "$@" "$M" > logs/p5_$name.log 2>&1 & }
 threads() { echo "$(date -u +%H:%M:%S) $1 -> $2 threads"; echo $2 > logs/p5_$1.threads; }
 
-# first timing session as soon as both 40M trunk models exist, then the long K=4 run gets the freed thread
-( waitend k4_40M; bash experiments/p5_timing_session.sh s1 tiny_40M tinyT256_40M k4_40M k8_40M > logs/p5_session_s1.log 2>&1
-  threads k4_240M 2 ) &
+# (third version, started 05:58 UTC; the first timing session has run and k4_240M has its second thread)
 ( waitend tiny_240M; threads k8_240M 2 ) &
-# equal-cost control: the same multiply-adds per token spent on local depth instead of a trunk (4 local layers, no trunk)
+# equal-cost controls: the same multiply-adds per token spent on local depth instead of a trunk (no trunk, T=128):
+# 4 local layers ~ the K=8 trunk model's cost, 6 local layers ~ the K=4 trunk model's cost
 ( waitend k4_240M; launch tinyL4_40M K=0 L=4 T=128 tokens=4e7 threads=2 ) &
 ( waitstart tinyL4_40M; waitend tinyL4_40M; launch k2_40M K=2 $A tokens=4e7 threads=2 ) &
 ( waitend k8_240M; launch k4_L1_40M K=4 L=1 $A tokens=4e7 threads=2 ) &
-( waitstart k4_L1_40M; waitend k4_L1_40M; launch k1_40M K=1 $A tokens=4e7 threads=2 ) &
-( waitstart k2_40M; waitend k2_40M; waitstart k1_40M; threads k1_40M 4 ) &
+( waitstart k4_L1_40M; waitend k4_L1_40M; launch tinyL6_40M K=0 L=6 T=128 tokens=4e7 threads=2 ) &
+# K=1 (the trunk at every token): the first 2,000 steps of the 40M schedule only (comparable with every other 40M run at
+# equal steps); the whole run would take about 5 thread-hours that are not left
+( waitstart k2_40M; waitend k2_40M; launch k1_first16M K=1 $A tokens=4e7 stop_after=2001 threads=2 ) &
+( waitstart tinyL6_40M; waitend tinyL6_40M; waitstart k1_first16M; threads k1_first16M 4 ) &
 wait
