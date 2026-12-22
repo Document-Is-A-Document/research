@@ -2,10 +2,12 @@
 
 Branch `main-io9rgj-r2`. Nothing in this file is a target-hardware measurement: the kit was built and tested in a **cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware**. No file under `research/` was edited and no existing result file was changed.
 
+**State of the branches (06:55 UTC):** `main-io9rgj` merged this branch at commit `bd256bd` (05:12 UTC) and renamed the engine module. This branch has since merged `main-io9rgj` back (no conflicts) and added three things that `main-io9rgj` does not have yet, so **one more merge of `main-io9rgj-r2` is needed before the laptop pulls**: (1) a fix found by repeating the smoke run on the merged tree: the unit tests of `env_check` must run in the real repository, not in the `--quick` sandbox, because six tests of `tests/test_research_controller.py` read `research/` files; without it `--quick` reports `env_check` as failed on the merged tree (the run itself goes on, and the full run is not affected); (2) the full-size validation run with its by-products (`results/worker_r2_validation.json`, `results/nontarget_*.json`, `results/exp06_ts_nontarget_esc64_prior_40M.json`); (3) these notes. On the merged tree: 247 tests pass in the cloud environment and in the laptop-like environment (Python 3.12, torch 2.6.0, transformers 4.48.3; 134 s), and the smoke run completes all its CPU-path steps.
+
 ## What the owner does on the laptop
 
 ```
-git fetch origin main-io9rgj-r2 && git merge origin/main-io9rgj-r2      (or main-io9rgj once the parent has merged this branch)
+git fetch origin main-io9rgj && git merge origin/main-io9rgj            (after the parent has merged this branch once more; see above)
 laptop\run_all.bat --quick        smoke run of every step in a sandbox, about 10 minutes; nothing it writes is a measurement
 laptop\run_all.bat                the real run; interrupted? run it again, finished steps are skipped
 git add results && git add -f logs/laptop_*.log && git commit -m "Laptop measurements" && git push origin HEAD:refs/heads/laptop-results
