@@ -4,6 +4,9 @@ Model: implementations/trunk_lm.py. Data split, index, evaluation stream and bit
   python experiments/p5_trunk_train.py NAME K=4 D=256 Lt=4 d=128 L=2 m=64 T=256 tokens=4e7 n_index=2e8 n_grad=6e7 \
          [prior=1 seed=0 lr=3e-3 lr_trunk=0 bs=0 threads=4 dense_loss=0 full_eval_at=... resume=0 eval_only=0 machine=...]
      K=0            no trunk: the tiny model of 06d (use T=128 for the reference run)
+     inj_scale, gate, detach_in    how the trunk's vector enters the local decoder (see trunk_lm.TrunkHead)
+     aux=w          add w times the trunk-only auxiliary loss to the training loss (training only; see TrunkHead)
+     stop_after=N   pilot: run the first N steps of the schedule given by tokens=..., then stop (no final evaluation)
      bs=0           batch = 8192 // T windows, i.e. 8,192 tokens per step as in 06d
      lr_trunk=0     the trunk (and its two projections) use lr; otherwise their own peak learning rate
      dense_loss=1   train with Head.logp as 06d does (full V x d product everywhere) instead of logp_train (same loss)
@@ -22,7 +25,8 @@ import json, math, os, sys, time
 
 NAME = sys.argv[1]
 A = dict(K=4, D=256, Lt=4, d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, lr_trunk=0.0, bs=0, T=256, n_index=2e8,
-         n_grad=6e7, threads=4, dense_loss=0, full_eval_at="", resume=0, eval_only=0, dev=4e5, machine="unlabelled")
+         n_grad=6e7, threads=4, dense_loss=0, full_eval_at="", resume=0, eval_only=0, dev=4e5, inj_scale=1.0, gate=0, detach_in=0,
+         aux=0.0, stop_after=0, machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -49,7 +53,8 @@ dev = np.ascontiguousarray(stream[len(stream) - n_dev:]).astype(np.int64)
 ev = tc.load_eval().astype(np.int64)
 IDX = tc.cached_index(n_index, V)
 index_bytes = sum(a.nbytes for a in IDX)
-model = TrunkHead(V, d, L, T, M_, IDX, K, D, Lt, bool(int(A["prior"])))
+model = TrunkHead(V, d, L, T, M_, IDX, K, D, Lt, bool(int(A["prior"])), float(A["inj_scale"]), bool(int(A["gate"])), bool(int(A["detach_in"])),
+                  bool(float(A["aux"])) and not int(A["eval_only"]))
 trunk_params = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("head.")]
 local_params = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("head.")]
 dense = local_params + trunk_params
@@ -124,7 +129,7 @@ g = torch.Generator().manual_seed(int(A["seed"]))
 s0, run, elapsed0 = 0, 0.0, 0.0
 if int(A["eval_only"]) or int(A["resume"]):
     ck = torch.load(ckpt, map_location="cpu")
-    model.load_state_dict(ck["model"])
+    model.load_compat(ck["model"])
     if os.path.exists(out_path):
         old = json.load(open(out_path))
         R["curve"], R["evals_along_the_way"] = old.get("curve", []), old.get("evals_along_the_way", [])
@@ -151,15 +156,26 @@ for s in range(s0, steps):
     for gr in opt.param_groups:
         gr["lr"] = gr["peak"] * f
     x, y = batch(torch.randint(0, len(train) - T - 1, (BS,), generator=g).tolist())
-    loss = -(model.logp(x, y)[0] if int(A["dense_loss"]) else model.logp_train(x, y)[0]).mean()
+    if float(A["aux"]) and K:
+        lp_, _, lpa_ = model.logp_train(x, y, aux=True)
+        loss = -lp_.mean()
+        aux_loss = -lpa_.mean()
+        total = loss + float(A["aux"]) * aux_loss
+    else:
+        loss = -(model.logp(x, y)[0] if int(A["dense_loss"]) else model.logp_train(x, y)[0]).mean()
+        total = loss
     opt.zero_grad(set_to_none=True)
-    loss.backward()
+    total.backward()
     torch.nn.utils.clip_grad_norm_(dense, 1.0)
     opt.step()
     run = loss.item() if s == 0 else 0.98 * run + 0.02 * loss.item()
     if s % 250 == 0 or s == steps - 1:
         el = elapsed0 + time.time() - t0
         row = {"step": s, "tokens": (s + 1) * BS * T, "train_bits": run / math.log(2), "seconds": el}
+        if float(A["aux"]) and K:
+            row["aux_bits_this_step"] = aux_loss.item() / math.log(2)
+        if K and model.gate is not None:
+            row["gate"] = float(model.gate.item())
         if s % 1000 == 0 or s == steps - 1:
             row["dev_first100k_bits"] = evaluate(dev, 100000)["bits_per_token_all"]
             row["eval_first40k_bits"] = evaluate(ev, 40000)["bits_per_token_all"]      # progress only, not used for any choice
@@ -175,13 +191,19 @@ for s in range(s0, steps):
         torch.save({"model": model.state_dict()}, ckpt.replace(".pt", f"_at{(s + 1) * BS * T // 1000000}M.pt"))
     if s % 500 == 499:
         save(s)                                            # so a run cut short can be resumed or evaluated
+    if int(A["stop_after"]) and s + 1 >= int(A["stop_after"]):
+        R["stopped_after_steps"] = s + 1                   # pilot: the first steps of the full schedule, then stop
+        save(s)
+        json.dump(R, open(out_path, "w"), indent=1)
+        sys.exit(0)
 if steps:
     R["train_seconds"] = elapsed0 + time.time() - t0
     save(steps - 1)
 R["machine"] = A["machine"]
 R["prior_scale_a"] = float(model.head.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.head.off.tolist()
 if K:
-    R["injection_weight_rms"] = float(model.proj.weight.detach().pow(2).mean().sqrt())
+    R["injection_weight_rms"] = float(model.effective_proj().pow(2).mean().sqrt())
+    R["gate"] = float(model.gate.item()) if model.gate is not None else None
 t1 = time.time()
 R["dev"] = evaluate(dev)
 R["eval"] = full_eval(); R["eval_seconds"] = time.time() - t1

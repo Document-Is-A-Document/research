@@ -84,8 +84,9 @@ for name in names:
                          "madds": ev_.get("madds"), "bytes_per_content_token": ev_.get("bytes_per_content_token"), "runs": {}}
     # ---- the compiled path against the PyTorch model (exact greedy tokens) ---------------------------------
     if opts["check"]:
-        model = TrunkHead(V, int(A["d"]), int(A["L"]), int(A["T"]), m, IDX, K, int(A["D"]), int(A["Lt"]), bool(int(A["prior"]))).eval()
-        model.load_state_dict(state)
+        model = TrunkHead(V, int(A["d"]), int(A["L"]), int(A["T"]), m, IDX, K, int(A["D"]), int(A["Lt"]), bool(int(A["prior"])),
+                          float(A.get("inj_scale", 1.0)), bool(int(A.get("gate", 0))), bool(int(A.get("detach_in", 0)))).eval()
+        model.load_compat(state)
         same_ref = same_fast = 0
         with torch.no_grad():
             for s in starts[:opts["check"]]:

@@ -1,0 +1,70 @@
+{
+ "name": "k4_40M",
+ "args": {
+  "K": 4,
+  "D": 256,
+  "Lt": 4,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "lr_trunk": 0.0,
+  "bs": 0,
+  "T": 256,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "dense_loss": 0,
+  "full_eval_at": "",
+  "resume": 0,
+  "eval_only": 0,
+  "dev": 400000.0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+ },
+ "vocab": 8192,
+ "local_core_params": 395776,
+ "trunk_params_incl_projections": 3433984,
+ "total_trainable_params": 4911238,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "dev_tokens": 400000,
+ "steps": 4882,
+ "batch_windows": 32,
+ "threads": 1,
+ "madds_analytic": {
+  "local_core": 393216,
+  "head": 8320,
+  "tail_expected": 0.0,
+  "trunk_per_call": 3145728,
+  "trunk_io_per_call": 262144,
+  "trunk_per_token": 851968.0,
+  "total_per_token": 1253504.0
+ },
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.0892834310733965,
+   "seconds": 1.3580834865570068,
+   "dev_first100k_bits": 4.781269703403391,
+   "eval_first40k_bits": 4.274402662920539
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.213512481483184,
+   "seconds": 281.29722929000854
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 4.175702787589738,
+   "seconds": 528.9994611740112
+  }
+ ],
+ "evals_along_the_way": []
+}

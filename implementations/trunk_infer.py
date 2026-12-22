@@ -314,7 +314,10 @@ def load_trunk(state):
         TW, theads = ti.load(trunk)
         assert not TW[0].any(), "the trunk's token table must be the zero row"
         win = np.ascontiguousarray(state["win.weight"].detach().cpu().numpy().astype(np.float32))
-        proj = np.ascontiguousarray(state["proj.weight"].detach().cpu().numpy().astype(np.float32))
+        scale = float(state["inj_scale"]) if "inj_scale" in state else 1.0
+        if "gate" in state:
+            scale *= float(state["gate"])
+        proj = np.ascontiguousarray((state["proj.weight"].detach().cpu().numpy() * np.float32(scale)).astype(np.float32))
         K = win.shape[1] // d
     else:
         D = 32

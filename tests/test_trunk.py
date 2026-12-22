@@ -23,9 +23,9 @@ def _index():
     return _IDX[0]
 
 
-def _model(K, T=24, d=32, L=2, D=64, Lt=2, seed=0, std=0.3):
+def _model(K, T=24, d=32, L=2, D=64, Lt=2, seed=0, std=0.3, **kw):
     torch.manual_seed(seed)
-    m = TrunkHead(V, d, L, T, M, _index(), K, D, Lt, True)
+    m = TrunkHead(V, d, L, T, M, _index(), K, D, Lt, True, **kw)
     if std:
         for n, p in m.named_parameters():
             if p.requires_grad:
@@ -227,3 +227,66 @@ def test_engine_causality_prefix_property(K):
     for n in (1, 2, 3, 4, 7, 11):
         again, _, _ = tr.generate_trunk(full[:5 + n].copy(), T - 5 - n, M, 0, K, 1, *args)
         assert list(again) == list(full)
+
+
+@pytest.mark.parametrize("kw", [dict(inj_scale=0.25), dict(gate=True), dict(inj_scale=0.5, gate=True, detach_in=True)])
+def test_injection_options(kw):
+    """scaled / gated / detached injection: starts as the tiny model, same loss as Head.logp, causal, and the engines
+    (which receive the scale and the gate folded into P) reproduce PyTorch."""
+    K, T, d, D = 4, 32, 64, 96
+    torch.manual_seed(11)
+    ref = Head(V, d, 2, T, M, _index(), 0, True).eval()
+    m0 = _model(K, T=T, d=d, D=D, std=0, seed=11, **kw)
+    w = _tokens(3, T, seed=3)
+    x, y = w[:, :-1], w[:, 1:]
+    with torch.no_grad():
+        assert torch.allclose(ref.logp(x, y)[0], m0.logp(x, y)[0], atol=1e-6)
+    model = _model(K, T=T, d=d, D=D, seed=80, std=0.4, **kw)
+    full = model.logp(x, y)[0]
+    assert torch.allclose(model.logp_train(x, y)[0], full, atol=2e-4, rtol=1e-4)
+    with torch.no_grad():
+        base = model.log_dist(x)
+        x2 = x.clone(); x2[:, 17:] = (x[:, 17:] + 1) % V
+        assert torch.allclose(model.log_dist(x2)[:, :17], base[:, :17], atol=1e-4)
+        H = model.hidden(x[:1])[0].numpy()
+    if kw.get("detach_in"):                                  # no gradient reaches the embedding through the trunk input
+        e = model.head.lm.emb(x).detach().requires_grad_(True)
+        (g_e,) = torch.autograd.grad(model.injection(e).sum(), e, allow_unused=True)
+        assert g_e is None or not g_e.abs().sum()
+    LW, heads, ew, eb, a, off, TW, theads, win, proj, K_ = tr.load_trunk(model.state_dict())
+    FL, FT, winT, projT = tr.prepare_fast(LW, TW, win, proj)
+    toks = x[0].numpy()
+    scale = max(1.0, float(np.abs(H).max()))
+    assert np.allclose(tr.hidden_states_trunk(toks, K, 1, *LW, heads, *TW, theads, win, proj), H, rtol=2e-3, atol=2e-3 * scale)
+    assert np.allclose(tr.hidden_states_trunk_fast(toks, K, 1, *FL, heads, *FT, theads, winT, projT), H, rtol=2e-3, atol=2e-3 * scale)
+    IDX = _index()
+    prompt = toks[:6].copy()
+    out, _, _ = tr.generate_trunk(prompt, T - 6, M, 0, K, 1, *LW, heads, ew, eb, a, off, *TW, theads, win, proj, *IDX)
+    assert list(out) == _pytorch_greedy(model, prompt, T - 6)
+
+
+def test_auxiliary_head_is_training_only_and_causal():
+    K, T = 4, 24
+    m = _model(K, T=T, seed=90, std=0.3, gate=True, detach_in=True, aux=True)
+    w = _tokens(3, T, seed=5)
+    x, y = w[:, :-1], w[:, 1:]
+    lp, in_sl, lpa = m.logp_train(x, y, aux=True)
+    assert lpa.shape == (3, T - K + 1) and torch.isfinite(lpa).all()
+    assert torch.allclose(lp, m.logp(x, y)[0], atol=2e-4, rtol=1e-4)                  # the model's own loss is unchanged
+    # the auxiliary loss sends no gradient into the embedding, the escape unit, the prior scalars or the local core
+    ps = dict(m.named_parameters())
+    g = torch.autograd.grad(-lpa.mean(), [p for p in ps.values() if p.requires_grad], allow_unused=True)
+    for (name, _), gi in zip([(n, p) for n, p in ps.items() if p.requires_grad], g):
+        touched = gi is not None and bool(gi.abs().sum() > 0)
+        assert touched == (name.startswith("trunk.") or name.startswith("win.") or name.startswith("aux")), name
+    # causal: the auxiliary prediction at position t does not change when later tokens change
+    with torch.no_grad():
+        t = 13
+        w2 = w.clone(); w2[:, t + 2:] = (w[:, t + 2:] + 1) % V                         # x_{t+1} = y_t kept
+        lpa2 = m.logp_train(w2[:, :-1], w2[:, 1:], aux=True)[2]
+        assert torch.allclose(lpa2[:, :t - (K - 1) + 1], lpa[:, :t - (K - 1) + 1], atol=1e-5)
+    # a model built without the auxiliary head loads the same checkpoint
+    m2 = _model(K, T=T, seed=91, std=0.3, gate=True, detach_in=True)
+    m2.load_compat(m.state_dict())
+    with torch.no_grad():
+        assert torch.allclose(m2.logp(x, y)[0], m.logp(x, y)[0], atol=1e-6)

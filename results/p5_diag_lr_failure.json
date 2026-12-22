@@ -1,0 +1,140 @@
+{
+ "set": "dev",
+ "tokens": 39999,
+ "models": {
+  "k4_lrt3e-3_aborted": {
+   "args": {
+    "K": 4,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "checkpoint_step": 499,
+   "K": 4,
+   "bits_per_token": 3.9939801692525108,
+   "injection_zeroed": 3.995368720097878,
+   "trunk_states_shuffled": 3.9942527558465115,
+   "by_place_in_block": [
+    4.040163988937334,
+    3.974611658505748,
+    4.016812888953829,
+    3.944330203762058
+   ],
+   "by_place_in_block_injection_zeroed": [
+    4.0415771272516,
+    3.97560546483433,
+    4.017445278256246,
+    3.9468450337238097
+   ],
+   "by_place_in_block_trunk_states_shuffled": [
+    4.040520627314909,
+    3.975186774890778,
+    4.017315801031016,
+    3.9439859135512454
+   ],
+   "tokens_by_place": [
+    10000,
+    9999,
+    10000,
+    10000
+   ],
+   "rms_token_embedding": 0.030548701139484515,
+   "rms_injected_vector": 1.6192791927184889,
+   "rms_position_table": 0.03137003257870674,
+   "rms_proj_weight": 0.013048496097326279
+  },
+  "k8_lrt3e-3_aborted": {
+   "args": {
+    "K": 8,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "checkpoint_step": 499,
+   "K": 8,
+   "bits_per_token": 3.969299290476073,
+   "injection_zeroed": 3.981390912077003,
+   "trunk_states_shuffled": 3.9722354162389113,
+   "by_place_in_block": [
+    4.038265582472299,
+    3.990716062013547,
+    3.963004677097157,
+    3.884119511250353,
+    3.994127285619888,
+    3.9045198882805554,
+    4.027384043975898,
+    3.952261556453194
+   ],
+   "by_place_in_block_injection_zeroed": [
+    4.047414365542829,
+    4.004199492053422,
+    3.9679512966692188,
+    3.895610044249711,
+    4.011035984734764,
+    3.917766288594319,
+    4.038183495072425,
+    3.9689708914153274
+   ],
+   "by_place_in_block_trunk_states_shuffled": [
+    4.036676221033063,
+    3.9948152281180094,
+    3.966854639991731,
+    3.8882101480230564,
+    3.9972854092860266,
+    3.9070635966462457,
+    4.029849159866732,
+    3.9571334429088028
+   ],
+   "tokens_by_place": [
+    5000,
+    4999,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000
+   ],
+   "rms_token_embedding": 0.036656348058527,
+   "rms_injected_vector": 1.6861330674544155,
+   "rms_position_table": 0.03371019288897514,
+   "rms_proj_weight": 0.016943437978625298
+  }
+ }
+}

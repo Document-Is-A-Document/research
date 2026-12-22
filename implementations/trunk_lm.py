@@ -99,9 +99,23 @@ class _CandDot(torch.autograd.Function):
 
 
 class TrunkHead(nn.Module):
-    def __init__(self, V, d, L, T, m, IDX, K=4, D=256, Lt=4, prior=True):
+    def __init__(self, V, d, L, T, m, IDX, K=4, D=256, Lt=4, prior=True, inj_scale=1.0, gate=False, detach_in=False, aux=False):
+        """inj_scale: fixed factor on the injected vector (with Adam, a factor a on a zero-initialised projection is a
+                      learning rate a times smaller for it: it keeps the optimiser's per-weight noise on P from
+                      drowning the token embedding, see the notes);
+        gate:         instead of a zero-initialised P, a normally initialised P times ONE learned scalar that starts
+                      at 0 (the injection opens only when the trunk's content helps on average);
+        detach_in:    the trunk reads the token embeddings without sending gradients into them.
+        All three are folded into P when the weights are exported (trunk_infer.load_trunk): no decoding cost.
+        aux:          TRAINING ONLY: a second projection A (D -> K*d) + LayerNorm lets the trunk state alone predict
+                      each token of the coming block through the same two-level head (candidates and count prior of
+                      that position; embedding, escape unit and prior scalars used without gradient). Its loss is
+                      added to the training loss (logp_train(..., aux=True)); it gives the trunk a direct signal
+                      that does not depend on how much the local decoder already listens to it. Not used in
+                      evaluation or decoding."""
         super().__init__()
         self.V, self.d, self.T, self.m, self.K, self.D = V, d, T, m, int(K), D
+        self.detach_in = bool(detach_in)
         self.head = Head(V, d, L, T, m, IDX, 0, prior)        # created first: same initial local weights as 06d for a seed
         if self.K:
             assert T % self.K == 0
@@ -112,8 +126,32 @@ class TrunkHead(nn.Module):
             self.win = nn.Linear(self.K * d, D, bias=False)
             nn.init.normal_(self.win.weight, std=(self.K * d) ** -0.5)   # u has the scale of one embedding entry
             self.proj = nn.Linear(D, self.K * d, bias=False)
-            nn.init.zeros_(self.proj.weight)
+            self.register_buffer("inj_scale", torch.tensor(float(inj_scale)))
+            if gate:
+                self.gate = nn.Parameter(torch.zeros(1))
+            else:
+                self.gate = None
+                nn.init.zeros_(self.proj.weight)
+            if aux:
+                self.aux = nn.Linear(D, self.K * d, bias=False)
+                self.aux_nf = nn.LayerNorm(d)
+            else:
+                self.aux = None
         self.head.lm.hidden = self.hidden                      # Head.logp now sees the trunk-conditioned states
+
+    def load_compat(self, state):
+        """load_state_dict that also accepts checkpoints written before inj_scale existed (factor 1)."""
+        if self.aux is None:                                   # the training-only auxiliary head is not needed
+            state = {k: v for k, v in state.items() if not k.startswith("aux")}
+        missing, unexpected = self.load_state_dict(state, strict=False)
+        assert not unexpected and set(missing) <= {"inj_scale"}, (missing, unexpected)
+        if "inj_scale" in missing:
+            self.inj_scale.fill_(1.0)
+
+    def effective_proj(self):
+        """P with the fixed scale and the gate folded in: [K*d, D]."""
+        w = self.proj.weight.detach() * self.inj_scale
+        return w * self.gate.detach() if self.gate is not None else w
 
     # ------------------------------------------------------------------------------------------ forward
     def trunk_states(self, e):
@@ -131,38 +169,36 @@ class TrunkHead(nn.Module):
         K = self.K
         if T_ < K:
             return torch.zeros_like(e)
-        p = self.proj(self.trunk_states(e)).reshape(B, -1, d)   # index b*K + r  <->  input position t = b*K + r + K - 1
-        return F.pad(p[:, :T_ - (K - 1)], (0, 0, K - 1, 0))
+        p = self.project(self.trunk_states(e.detach() if self.detach_in else e)).reshape(B, -1, d)
+        return F.pad(p[:, :T_ - (K - 1)], (0, 0, K - 1, 0))    # index b*K + r  <->  input position t = b*K + r + K - 1
 
-    def hidden(self, x):
+    def project(self, G):
+        """trunk states [.., D] -> the K vectors each state adds to the local input [.., K*d]."""
+        p = self.proj(G) * self.inj_scale
+        return p * self.gate if self.gate is not None else p
+
+    def hidden(self, x, return_trunk=False):
         lm = self.head.lm
         e = lm.emb(x)
         h = e + lm.pos(torch.arange(x.shape[1]))[None]
-        if self.K:
-            h = h + self.injection(e)
+        G = None
+        if self.K and x.shape[1] >= self.K:
+            K, T_ = self.K, x.shape[1]
+            G = self.trunk_states(e.detach() if self.detach_in else e)
+            h = h + F.pad(self.project(G).reshape(x.shape[0], -1, self.d)[:, :T_ - (K - 1)], (0, 0, K - 1, 0))
         for blk in lm.blocks:
             h = blk(h)
-        return lm.nf(h)
+        return (lm.nf(h), G) if return_trunk else lm.nf(h)
 
     def logp(self, x, y):
         """exactly Head.logp (log P(y) and the decoding diagnostics), with the trunk-conditioned hidden states."""
         return self.head.logp(x, y)
 
-    def logp_train(self, x, y):
-        """log P(y) [B, T], equal to logp(x, y)[0]; the full-vocabulary product only where y is outside the shortlist.
-        Also returns the in-shortlist mask."""
-        hd = self.head
-        m, V = self.m, self.V
-        cand, feat, lev = batch_shortlists(x.numpy(), m, V, *hd.IDX)
-        B, T_ = x.shape
-        n = B * T_
-        cand = torch.from_numpy(cand).view(n, m); feat = torch.from_numpy(feat).view(n, m); lev = torch.from_numpy(lev).view(n, m)
-        h = self.hidden(x).reshape(n, -1)
-        E = hd.lm.emb.weight
-        # hd.off[lev] as a one-hot product: its backward is a matrix product instead of a slow index_put
-        zc = _CandDot.apply(E, h, cand) + hd.a * feat + F.one_hot(lev, 4).float() @ hd.off                 # [n, m]
-        head = torch.log_softmax(torch.cat([zc, hd.esc(h)], -1), -1)                                        # [n, m+1]
-        yf = y.reshape(n)
+    def _two_level(self, h, cand, prior_term, yf, E, esc_w, esc_b):
+        """log P(y) of the two-level head for hidden states h [n, d] (the formula of Head.logp, sparse form)."""
+        m = self.m
+        zc = _CandDot.apply(E, h, cand) + prior_term                                                        # [n, m]
+        head = torch.log_softmax(torch.cat([zc, h @ esc_w.t() + esc_b], -1), -1)                            # [n, m+1]
         hit = cand == yf[:, None]
         in_sl = hit.any(-1)
         lp = (head[:, :m] * hit).sum(-1)
@@ -171,7 +207,34 @@ class TrunkHead(nn.Module):
             zt = (h[idx] @ E.t()).scatter(1, cand[idx], float("-inf"))
             lp_tail = head[idx, m] + torch.log_softmax(zt, -1).gather(1, yf[idx][:, None])[:, 0]
             lp = lp + torch.zeros_like(lp).index_add(0, idx, lp_tail)
-        return lp.view(B, T_), in_sl.view(B, T_)
+        return lp, in_sl
+
+    def logp_train(self, x, y, aux=False):
+        """log P(y) [B, T], equal to logp(x, y)[0]; the full-vocabulary product only where y is outside the shortlist.
+        Also returns the in-shortlist mask. aux=True (models built with aux=True): additionally returns the
+        log-probabilities of the trunk-only auxiliary predictor at the positions that have a trunk state
+        ([B, T-K+1], positions K-1..T-1)."""
+        hd = self.head
+        m, V = self.m, self.V
+        cand, feat, lev = batch_shortlists(x.numpy(), m, V, *hd.IDX)
+        B, T_ = x.shape
+        n = B * T_
+        cand = torch.from_numpy(cand).view(n, m); feat = torch.from_numpy(feat).view(n, m); lev = torch.from_numpy(lev).view(n, m)
+        h, G = self.hidden(x, return_trunk=True)
+        h = h.reshape(n, -1)
+        E = hd.lm.emb.weight
+        # hd.off[lev] as a one-hot product: its backward is a matrix product instead of a slow index_put
+        prior_term = hd.a * feat + F.one_hot(lev, 4).float() @ hd.off
+        yf = y.reshape(n)
+        lp, in_sl = self._two_level(h, cand, prior_term, yf, E, hd.esc.weight, hd.esc.bias)
+        if not aux:
+            return lp.view(B, T_), in_sl.view(B, T_)
+        K = self.K
+        ha = self.aux_nf(self.aux(G).reshape(B, -1, self.d)[:, :T_ - (K - 1)])                             # positions K-1..T-1
+        sel = (torch.arange(n).view(B, T_)[:, K - 1:]).reshape(-1)
+        lpa, _ = self._two_level(ha.reshape(len(sel), -1), cand[sel], prior_term[sel].detach(), yf[sel], E.detach(),
+                                 hd.esc.weight.detach(), hd.esc.bias.detach())
+        return lp.view(B, T_), in_sl.view(B, T_), lpa.view(B, T_ - (K - 1))
 
     @torch.no_grad()
     def log_dist(self, x):
