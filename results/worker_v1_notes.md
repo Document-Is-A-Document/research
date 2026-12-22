@@ -12,7 +12,8 @@ yet has not been run.
 | 1. V-D256-MIX (two-level against a plain mixture at d = 256) | **done (seed 0, 2e7 tokens): the statement breaks at d = 256.** Extra runs: see the end of item 1 |
 | 2. AN3 (pass time against draft length) | **done: the step is real, it is a matrix-product kernel threshold at 4 positions (between k = 2 and k = 3), present with 1 thread, with the cache held fixed and on single matrices** |
 | 3. AN5 (training loss above evaluation loss, TinyStories) | **done: nothing is wrong; 0.127 of the 0.130-bit gap is the scoring convention (window positions with fewer than 65 tokens of context)** |
-| Extra (brief, "if you finish early") | both d = 256 models with 6e7 gradient tokens: training since 09:34 / 10:00 (2 threads each) |
+| Extra (brief, "if you finish early") | both d = 256 models with 6e7 gradient tokens: training since 09:34 / 10:00 (2 threads each), expected about 13:45 / 14:05; then the second seed of both d = 256 models (2e7 tokens) if it fits before 16:00 |
+| Extra (own) | one-protocol seen / unseen check on WikiText (end of item 3): done for the 2e7 run, queued for the 6e7 run |
 
 ## Setup
 
@@ -431,7 +432,33 @@ Reading:
    memorised, so a model would have to memorise more than that before the sign flipped. The like-for-like check
    is seen text against fresh text under ONE protocol; here it shows a generalisation gap of 0.03-0.07 bit at
    0.33 pass. For the WikiText runs that pass over the gradient data 2.2 times (60 M tokens on 27 M) the check
-   has not been made [UNTESTED here for d = 128; see the extra section for the d = 256 run of this worker if it is there].
+   was not made by anyone; the next subsection makes it for this worker's d = 256 runs.
 3. For comparisons between runs: the printed `train_bits` and `eval_first40k_bits` are not comparable with each
    other or with the final evaluation number (protocol, subset); only the final evaluation and a same-protocol
    train-slice number are.
+
+### The same check on WikiText (extra; `experiments/v1_wt_protocol_check.py`)
+
+AN5 cites WikiText too (training loss above validation at 60 M tokens, about 0.2 bit at step 0, read as "no
+overfitting"). The final two-level model of item 1 (d = 256, 2e7 tokens = 0.74 pass over the 26.9 M gradient
+tokens) scored under ONE protocol on seen and unseen text (`results/v1_wt_protocol_check_v1_esc64_prior_d256.json`;
+the training windows are replayed from the seed as in the TinyStories run, where the replay was verified against
+the step log; 04g keeps no step log):
+
+| Text, protocol | Tokens | all positions | positions 0-63 | positions 64-127 |
+|---|---|---|---|---|
+| validation, evaluation protocol (04g's number: 5.4198) | 281,271 | | | 5.420 ± 0.048 |
+| validation, training protocol (4,000 random windows) | 512,000 | 5.481 ± 0.013 | 5.549 | 5.413 ± 0.015 |
+| windows of the last 200 training batches | 1,638,400 | 5.432 ± 0.007 | 5.509 | 5.356 ± 0.008 |
+| fresh random windows of the gradient data | 512,000 | 5.443 ± 0.013 | 5.523 | 5.363 ± 0.015 |
+| of these, tokens no training window charged (47.2%) | 120,762 | | | 5.390 |
+| charged once (35.5%) / twice (13.2%) / three times or more (4.1%) | 135,238 | | | 5.336 / 5.379 / 5.234 |
+
+- The convention is worth 0.068 bit on validation and 0.076-0.080 on the gradient data here (0.127 on TinyStories):
+  the running training loss (5.473) sits above validation (5.420) by 0.053 for that reason alone.
+- Under one protocol the text the optimiser may have seen is EASIER than validation: fresh gradient windows are
+  0.051 bit below validation at positions 64-127, tokens charged at least once are 0.051 below tokens never charged,
+  and never-charged gradient tokens are 0.024 below validation (each of these differences is about 1.5-2.5
+  standard errors; different tokens, not paired). So at 0.74 pass the generalisation gap is about 0.05 bit and
+  is hidden by the convention: **the sign of "training loss above validation loss" says nothing about
+  overfitting on WikiText either.** The same check on the 6e7-token run (2.2 passes) is in the extra section below when it has run.
