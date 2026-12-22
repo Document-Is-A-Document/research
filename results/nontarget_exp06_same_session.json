@@ -1,0 +1,230 @@
+{
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "rounds": 5,
+ "protocol": "one process, configs interleaved in every round, greedy, KV cache, batch 1, one thread",
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMBA_NUM_THREADS": "1"
+ },
+ "configs": {
+  "ours_exact_reference_engine": {
+   "seconds_all_rounds": [
+    0.5441843890002929,
+    0.5577070929994079,
+    0.8536685790004412,
+    0.48975918799987994,
+    0.5544017940010235
+   ],
+   "generated_utf8_bytes": 19291,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 39388.745474653006,
+   "bytes_per_s_median": 34796.063448460605,
+   "new_tokens_per_s_best": 10209.098925574881,
+   "new_tokens_per_s_median": 9018.729834757298,
+   "tail_evaluations_per_new_token": 0.0548
+  },
+  "ours_exact_fast_engine": {
+   "seconds_all_rounds": [
+    0.33783457900062785,
+    0.32465229999979783,
+    0.3983290500000294,
+    0.27518833099929907,
+    0.30153422799958207
+   ],
+   "generated_utf8_bytes": 19291,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 70101.08288366754,
+   "bytes_per_s_median": 59420.49386377984,
+   "new_tokens_per_s_best": 18169.37506704358,
+   "new_tokens_per_s_median": 15401.0921838629,
+   "tail_evaluations_per_new_token": 0.0548
+  },
+  "ours_head_only_reference_engine": {
+   "seconds_all_rounds": [
+    0.5136951759996009,
+    0.5031736860000819,
+    0.7096227370002453,
+    0.5440703900003427,
+    0.47877091100053804
+   ],
+   "generated_utf8_bytes": 19264,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 40236.362647308684,
+   "bytes_per_s_median": 37500.838824336104,
+   "new_tokens_per_s_best": 10443.408079139504,
+   "new_tokens_per_s_median": 9733.398781233414,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "ours_head_only_fast_engine": {
+   "seconds_all_rounds": [
+    0.2254628889986634,
+    0.26892859600047814,
+    0.29017319299964583,
+    0.31847961699895677,
+    0.23602815300000657
+   ],
+   "generated_utf8_bytes": 19264,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 85441.99928225971,
+   "bytes_per_s_median": 71632.39717343317,
+   "new_tokens_per_s_best": 22176.59865091874,
+   "new_tokens_per_s_median": 18592.29577798826,
+   "tail_evaluations_per_new_token": 0.0
+  },
+  "ours_always_tail_reference_engine": {
+   "seconds_all_rounds": [
+    1.7625659260011162,
+    1.8483131980010512,
+    2.027589495999564,
+    1.740298555998379,
+    1.7588240259992745
+   ],
+   "generated_utf8_bytes": 19291,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 11084.879622239925,
+   "bytes_per_s_median": 10944.838837187293,
+   "new_tokens_per_s_best": 2873.070245772621,
+   "new_tokens_per_s_median": 2836.773323619121,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "ours_always_tail_fast_engine": {
+   "seconds_all_rounds": [
+    0.8388135410004907,
+    0.9064767410000059,
+    0.9288507350011059,
+    0.9181076509994455,
+    0.8332661719996395
+   ],
+   "generated_utf8_bytes": 19291,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 23151.06582774891,
+   "bytes_per_s_median": 21281.296173930044,
+   "new_tokens_per_s_best": 6000.483600577708,
+   "new_tokens_per_s_median": 5515.861327543944,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "TinyStories-1M_engine": {
+   "seconds_all_rounds": [
+    4.768436540000039,
+    4.860252051999851,
+    4.876160081999842,
+    4.454892612000549,
+    4.542755641999975
+   ],
+   "generated_utf8_bytes": 18228,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 4091.681121762078,
+   "bytes_per_s_median": 3822.636591070131,
+   "new_tokens_per_s_best": 1122.36151024854,
+   "new_tokens_per_s_median": 1048.561715786189
+  },
+  "TinyStories-3M_engine": {
+   "seconds_all_rounds": [
+    9.390863239999817,
+    9.476562703001036,
+    10.204022271000213,
+    8.958288343999811,
+    9.485261555000761
+   ],
+   "generated_utf8_bytes": 18661,
+   "new_tokens": 5000,
+   "bytes_per_s_best": 2083.098833551053,
+   "bytes_per_s_median": 1969.1739067046365,
+   "new_tokens_per_s_best": 558.1423379108978,
+   "new_tokens_per_s_median": 527.6174660266429
+  }
+ },
+ "checks": {
+  "TinyStories-1M_engine": {
+   "logits_max_abs_diff": 0.00015211105346679688,
+   "logits_argmax_agreement": 1.0,
+   "greedy_sequences_identical_to_pytorch": 20,
+   "greedy_sequences_checked": 20
+  },
+  "TinyStories-3M_engine": {
+   "logits_max_abs_diff": 9.870529174804688e-05,
+   "logits_argmax_agreement": 1.0,
+   "greedy_sequences_identical_to_pytorch": 20,
+   "greedy_sequences_checked": 20
+  },
+  "ours": {
+   "fast_engine_tokens_equal_reference_engine_exact": true,
+   "fast_engine_tokens_equal_reference_engine_head_only": true,
+   "exact_equals_always_tail": true,
+   "head_only_sequences_identical_to_exact": 0.6
+  }
+ },
+ "ours": {
+  "name": "nontarget_esc64_prior_40M",
+  "m": 64,
+  "d": 128,
+  "L": 2,
+  "core_params": 395776,
+  "index_bytes": 812299528,
+  "index_tokens": 200000000,
+  "trained_tokens": 40000000.0,
+  "trained_on": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); trained on the CPU, 4 threads",
+  "training_device": "cpu",
+  "eval_bits_per_byte_excl_first_token": 0.7010382467826763,
+  "eval_bits_per_byte_content": 0.7030290569051475
+ },
+ "published": {
+  "1M": {
+   "repo": "roneneldan/TinyStories-1M",
+   "d": 64,
+   "layers": 8,
+   "heads": 16,
+   "vocab": 50257,
+   "madds_per_token_core": 393216,
+   "madds_per_token_output_layer": 3216448,
+   "eval_bits_per_byte_excl_first_token": 0.7827024624213645,
+   "quality_source": "results/exp06_dense_1M_eval.json (hardware-independent number, evaluated in the cloud by worker w7)"
+  },
+  "3M": {
+   "repo": "roneneldan/TinyStories-3M",
+   "d": 128,
+   "layers": 8,
+   "heads": 16,
+   "vocab": 50257,
+   "madds_per_token_core": 1572864,
+   "madds_per_token_output_layer": 6432896,
+   "eval_bits_per_byte_excl_first_token": 0.6269318483469668,
+   "quality_source": "results/exp06_dense_3M_eval.json (hardware-independent number, evaluated in the cloud by worker w7)"
+  }
+ },
+ "ratios_bytes_per_s": {
+  "best": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.7797236758601054,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.553376023644514,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 9.62654329663165,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 17.13258702170774,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 9.833699511261264,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 20.881881246274688,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 18.90872619207756,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 33.652307684396526,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 19.315628235803803,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 41.016776499560976
+  },
+  "median": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.7076786272617466,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.1792211805105777,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 9.102634430315959,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 15.544374268427468,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 9.810202442978735,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 18.739002640421013,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 17.670386211185864,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 30.17534086830277,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 19.043944618935573,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 36.3768770902049
+  }
+ },
+ "note": "The published models run in the 06f engine, which is of the same kind as our REFERENCE engine; ratios with our fast engine compare a tuned engine with an untuned one and say so in their name. Quality (bits/byte) is hardware-independent: ours is from the training run named in ours.trained_on, the published models' from the files named in quality_source.",
+ "process_cpu_seconds_over_wall_seconds": 0.9763312574074894,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  Spot, you can play with your car?\"\nSpot barked and wagged his tail. He liked to play with his ball and run around. Spot was very happy. He had a new friend. They played with Spot and had fun. They were very happy.One day, a little girl named Mia went to the park with her mom. They saw a big slide and wanted to go on it. Mia said, \"Mom, can we go on the slide?\"\nHer mom said, \""
+}

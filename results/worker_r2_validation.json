@@ -1,0 +1,523 @@
+{
+ "what": "full-size (not --quick) run of laptop/run_all.py on worker r2's cloud CPU child container, as a test of the kit; NOT target hardware. The container was restarted by the platform at 03:27 UTC (other host CPU afterwards); the run was continued with the same command.",
+ "machine_label_after_restart": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132)",
+ "steps": {
+  "env_check": {
+   "status": "done",
+   "seconds": 53.1,
+   "cpu_seconds_over_wall_seconds": 0.5,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "spec_gpu_135M": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_regen_135M": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_gpu_135M_ownref": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_gpu_360M": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_regen_360M": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_gpu_360M_ownref": {
+   "status": "skipped",
+   "note": "no CUDA GPU on this machine (the CPU steps cover the CPU)"
+  },
+  "spec_cpu_135M": {
+   "status": "done",
+   "seconds": 711.0,
+   "cpu_seconds_over_wall_seconds": 3.72,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "spec_cpu_360M": {
+   "status": "done",
+   "seconds": 1901.0,
+   "cpu_seconds_over_wall_seconds": 3.11,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 2,
+   "device": "cpu"
+  },
+  "wt_tokenize": {
+   "status": "done",
+   "seconds": 211.1,
+   "cpu_seconds_over_wall_seconds": 2.21,
+   "cpu_busy_percent_before": 100.0,
+   "attempts": 1,
+   "note": "exp04a_tokenize_bpe8k.json identical to the committed reference",
+   "device": "cpu"
+  },
+  "wt_train": {
+   "status": "done",
+   "seconds": 1164.6,
+   "cpu_seconds_over_wall_seconds": 2.43,
+   "cpu_busy_percent_before": 51.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "wt_timing": {
+   "status": "done",
+   "seconds": 232.7,
+   "cpu_seconds_over_wall_seconds": 0.99,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "ts_download": {
+   "status": "done",
+   "seconds": 9.0,
+   "cpu_seconds_over_wall_seconds": 0.36,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "ts_tokenize": {
+   "status": "done",
+   "seconds": 256.9,
+   "cpu_seconds_over_wall_seconds": 3.08,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "note": "exp06_tinystories_data.json identical to the committed reference",
+   "device": "cpu"
+  },
+  "ts_index": {
+   "status": "done",
+   "seconds": 102.6,
+   "cpu_seconds_over_wall_seconds": 0.98,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "ts_train": {
+   "status": "done",
+   "seconds": 4872.6,
+   "cpu_seconds_over_wall_seconds": 3.26,
+   "cpu_busy_percent_before": 3.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "ts_timing": {
+   "status": "done",
+   "seconds": 148.1,
+   "cpu_seconds_over_wall_seconds": 0.96,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "hw_calibration": {
+   "status": "done",
+   "seconds": 5.5,
+   "cpu_seconds_over_wall_seconds": 1.56,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "wt_full_train": {
+   "status": "done",
+   "seconds": 1487.7,
+   "cpu_seconds_over_wall_seconds": 3.74,
+   "cpu_busy_percent_before": 0.5,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "wt_full_timing": {
+   "status": "done",
+   "seconds": 506.9,
+   "cpu_seconds_over_wall_seconds": 0.99,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  },
+  "llama_cpp": {
+   "status": "skipped",
+   "note": "the llama_cpp module is not installed (optional step)"
+  },
+  "summary": {
+   "status": "done",
+   "seconds": 0.5,
+   "cpu_seconds_over_wall_seconds": 0.08,
+   "cpu_busy_percent_before": 0.0,
+   "attempts": 1,
+   "device": "cpu"
+  }
+ },
+ "timing_caveat": "spec_cpu_135M, spec_cpu_360M, wt_train and ts_train ran while other jobs of this worker (tests, smoke runs) used the CPU: their wall-clock numbers are NOT measurements and are not copied here. wt_timing, ts_timing and wt_full_timing ran with the machine otherwise idle.",
+ "exp03c_counts_first_30_test_prompts": {
+  "SmolLM2-135M-Instruct": {
+   "n_test": 30,
+   "tokens": 2802,
+   "transformers": "5.27.1",
+   "torch": "2.16.0+cu132",
+   "machine_of_this_run": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); CPU, torch default threads (4 physical cores)",
+   "greedy_prompts_differing_from_cloud_reference": 0,
+   "by_k": {
+    "2": {
+     "self+context": {
+      "tokens_per_pass": 1.663895486935867,
+      "passes": 1684,
+      "drafted_positions": 3297,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.2661545413465884,
+      "passes": 2213,
+      "drafted_positions": 997,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "4": {
+     "self+context": {
+      "tokens_per_pass": 1.828981723237598,
+      "passes": 1532,
+      "drafted_positions": 5904,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.3292220113851991,
+      "passes": 2108,
+      "drafted_positions": 1561,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "8": {
+     "self+context": {
+      "tokens_per_pass": 1.9391003460207612,
+      "passes": 1445,
+      "drafted_positions": 10856,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.3701711491442543,
+      "passes": 2045,
+      "drafted_positions": 2537,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "16": {
+     "self+context": {
+      "tokens_per_pass": 1.9830148619957537,
+      "passes": 1413,
+      "drafted_positions": 19917,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.3885034687809712,
+      "passes": 2018,
+      "drafted_positions": 4217,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    }
+   }
+  },
+  "SmolLM2-360M-Instruct": {
+   "n_test": 30,
+   "tokens": 2229,
+   "transformers": "5.27.1",
+   "torch": "2.16.0+cu132",
+   "machine_of_this_run": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); CPU, torch default threads (4 physical cores)",
+   "greedy_prompts_differing_from_cloud_reference": 0,
+   "by_k": {
+    "2": {
+     "self+context": {
+      "tokens_per_pass": 1.740046838407494,
+      "passes": 1281,
+      "drafted_positions": 2488,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.3363309352517985,
+      "passes": 1668,
+      "drafted_positions": 894,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "4": {
+     "self+context": {
+      "tokens_per_pass": 1.9518388791593695,
+      "passes": 1142,
+      "drafted_positions": 4350,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.4261036468330135,
+      "passes": 1563,
+      "drafted_positions": 1365,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "8": {
+     "self+context": {
+      "tokens_per_pass": 2.104815864022663,
+      "passes": 1059,
+      "drafted_positions": 7762,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.486991327551701,
+      "passes": 1499,
+      "drafted_positions": 2144,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    },
+    "16": {
+     "self+context": {
+      "tokens_per_pass": 2.1831537708129285,
+      "passes": 1021,
+      "drafted_positions": 13892,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     },
+     "context": {
+      "tokens_per_pass": 1.518392370572207,
+      "passes": 1468,
+      "drafted_positions": 3461,
+      "prompts_differing_from_reference": 0,
+      "prompts_differing_from_same_run_greedy": 0
+     }
+    }
+   }
+  }
+ },
+ "data": {
+  "wikitext_tokenisation_identical_to_committed_reference": true,
+  "tinystories_data_identical_to_committed_reference": true,
+  "tinystories_download": {
+   "TinyStories-valid.txt": {
+    "bytes": 19447282,
+    "expected_bytes": 19447282,
+    "how": "huggingface_hub"
+   },
+   "TinyStories-train.txt": {
+    "bytes": 1924281556,
+    "expected_bytes": 1924281556,
+    "how": "huggingface_hub"
+   }
+  },
+  "tinystories_download_seconds": 8.64514970779419,
+  "index_200M": {
+   "index_bytes": 812299528,
+   "seconds": 101.39779543876648,
+   "peak_rss_gb": 8.575972,
+   "ram_available_gb_before": 15.994904576,
+   "ram_needed_gb_estimate": 10.0
+  },
+  "index_200M_reference_bytes_and_peak_gb": [
+   812299528,
+   8.569788
+  ]
+ },
+ "wikitext_two_level_model": {
+  "file": "results/exp04g_nontarget_esc64_prior.json (not committed)",
+  "args": {
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "prior": 1,
+   "tokens": 5000000.0,
+   "device": "cpu",
+   "index_frac": 0.8
+  },
+  "note": "the CPU variant with the reduced budget of 5e6 tokens (no CUDA here); the cloud's 2e7-token model has 5.477",
+  "test_bits_per_token": 5.832548034998771,
+  "test_top1_exact": 0.3291328549385071,
+  "step0_train_bits_vs_valid_bits": [
+   6.899833195788727,
+   6.603946791012713
+  ]
+ },
+ "tinystories_two_level_model_40M": {
+  "file": "results/exp06_ts_nontarget_esc64_prior_40M.json",
+  "args": {
+   "d": 128,
+   "L": 2,
+   "m": 64,
+   "prior": 1,
+   "tokens": 40000000.0,
+   "n_index": 200000000.0,
+   "n_grad": 60000000.0,
+   "seed": 0,
+   "threads": 4,
+   "device": "cpu"
+  },
+  "eval_bits_per_byte_excl_first_token": 0.7010382467826763,
+  "eval_bits_per_byte_content": 0.7030290569051475,
+  "frac_positions_greedy_needs_tail": 0.09653564421007257,
+  "train_seconds_contended": 4841.898706197739,
+  "cloud_reference_w7": {
+   "file": "results/exp06_ts_esc64_prior_40M.json",
+   "eval_bits_per_byte_excl_first_token": 0.7010382470236066,
+   "eval_bits_per_byte_content": 0.7030290572604968
+  }
+ },
+ "wikitext_full_softmax_baseline_20M": {
+  "file": "results/exp04e_nontarget_d128L2_min18.json (not committed)",
+  "args": {
+   "d": 128,
+   "L": 2,
+   "mem_in": 18,
+   "tokens": 20000000.0,
+   "seed": 0,
+   "kn": 0,
+   "sl": 0
+  },
+  "test_bits_per_token": 6.224768110489171,
+  "cloud_reference": {
+   "file": "results/exp04e_d128L2_min18.json",
+   "test_bits_per_token": 6.2247680744543885
+  }
+ },
+ "wt_timing_idle_machine": {
+  "file": "results/nontarget_exp05e_fast_engine.json (not committed)",
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+  "process_cpu_over_wall": 0.9961743672076353,
+  "model": "the 5e6-token model above",
+  "tok_per_s_best": {
+   "exact_greedy": {
+    "reference_engine": 5498.281653331,
+    "fast_engine": 9937.72649686938,
+    "identical_tokens": true
+   },
+   "head_only": {
+    "reference_engine": 12389.077635841348,
+    "fast_engine": 22664.19287002274,
+    "identical_tokens": true
+   },
+   "always_tail": {
+    "reference_engine": 3397.889619783818,
+    "fast_engine": 6290.617121127038,
+    "identical_tokens": true
+   }
+  }
+ },
+ "ts_timing_idle_machine": {
+  "file": "results/nontarget_exp06_same_session.json",
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+  "process_cpu_over_wall": 0.9763312574074894,
+  "bytes_per_s_best": {
+   "ours_exact_reference_engine": 39388.745474653006,
+   "ours_exact_fast_engine": 70101.08288366754,
+   "ours_head_only_reference_engine": 40236.362647308684,
+   "ours_head_only_fast_engine": 85441.99928225971,
+   "ours_always_tail_reference_engine": 11084.879622239925,
+   "ours_always_tail_fast_engine": 23151.06582774891,
+   "TinyStories-1M_engine": 4091.681121762078,
+   "TinyStories-3M_engine": 2083.098833551053
+  },
+  "bytes_per_s_median": {
+   "ours_exact_reference_engine": 34796.063448460605,
+   "ours_exact_fast_engine": 59420.49386377984,
+   "ours_head_only_reference_engine": 37500.838824336104,
+   "ours_head_only_fast_engine": 71632.39717343317,
+   "ours_always_tail_reference_engine": 10944.838837187293,
+   "ours_always_tail_fast_engine": 21281.296173930044,
+   "TinyStories-1M_engine": 3822.636591070131,
+   "TinyStories-3M_engine": 1969.1739067046365
+  },
+  "ratios_best": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.7797236758601054,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.553376023644514,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 9.62654329663165,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 17.13258702170774,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 9.833699511261264,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 20.881881246274688,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 18.90872619207756,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 33.652307684396526,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 19.315628235803803,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 41.016776499560976
+  },
+  "ratios_median": {
+   "ours_exact_fast_engine / ours_exact_reference_engine": 1.7076786272617466,
+   "ours_exact_reference_engine / ours_always_tail_reference_engine": 3.1792211805105777,
+   "ours_exact_reference_engine / TinyStories-1M_engine": 9.102634430315959,
+   "ours_exact_fast_engine / TinyStories-1M_engine": 15.544374268427468,
+   "ours_head_only_reference_engine / TinyStories-1M_engine": 9.810202442978735,
+   "ours_head_only_fast_engine / TinyStories-1M_engine": 18.739002640421013,
+   "ours_exact_reference_engine / TinyStories-3M_engine": 17.670386211185864,
+   "ours_exact_fast_engine / TinyStories-3M_engine": 30.17534086830277,
+   "ours_head_only_reference_engine / TinyStories-3M_engine": 19.043944618935573,
+   "ours_head_only_fast_engine / TinyStories-3M_engine": 36.3768770902049
+  },
+  "checks": {
+   "TinyStories-1M_engine": {
+    "logits_max_abs_diff": 0.00015211105346679688,
+    "logits_argmax_agreement": 1.0,
+    "greedy_sequences_identical_to_pytorch": 20,
+    "greedy_sequences_checked": 20
+   },
+   "TinyStories-3M_engine": {
+    "logits_max_abs_diff": 9.870529174804688e-05,
+    "logits_argmax_agreement": 1.0,
+    "greedy_sequences_identical_to_pytorch": 20,
+    "greedy_sequences_checked": 20
+   },
+   "ours": {
+    "fast_engine_tokens_equal_reference_engine_exact": true,
+    "fast_engine_tokens_equal_reference_engine_head_only": true,
+    "exact_equals_always_tail": true,
+    "head_only_sequences_identical_to_exact": 0.6
+   }
+  }
+ },
+ "wt_full_timing_idle_machine": {
+  "file": "results/nontarget_exp05e_with_full_softmax.json (not committed)",
+  "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
+  "process_cpu_over_wall": 0.9956888125529104,
+  "tok_per_s_best": {
+   "nontarget_esc64_prior": {
+    "exact_greedy": {
+     "reference_engine": 4531.9463097455755,
+     "fast_engine": 8905.26398371632,
+     "identical_tokens": true
+    },
+    "head_only": {
+     "reference_engine": 10289.41832879541,
+     "fast_engine": 19072.84525334889,
+     "identical_tokens": true
+    },
+    "always_tail": {
+     "reference_engine": 2753.82621005606,
+     "fast_engine": 5381.168567638765,
+     "identical_tokens": true
+    }
+   },
+   "nontarget_d128L2_min18": {
+    "full_softmax": {
+     "reference_engine": 3383.946947764077,
+     "fast_engine": 6304.312398897663,
+     "identical_tokens": true
+    },
+    "shortlist_64": {
+     "reference_engine": 12309.365103065553,
+     "fast_engine": 24207.176811486475,
+     "identical_tokens": true
+    }
+   }
+  }
+ }
+}
