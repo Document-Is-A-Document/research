@@ -1,0 +1,46 @@
+{
+ "name": "neural64_ref",
+ "machine": "cloud CPU child container, 1 thread, nothing else running; not target hardware",
+ "threads": 1,
+ "m": 64,
+ "tail": "neural",
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "test_bits_per_token": 5.476621651274097,
+ "test_top1_acc": 0.34246528148651123,
+ "configs": {
+  "exact_greedy_tail_on_demand": {
+   "seconds_all_runs": [
+    4.8249632970000675,
+    4.0379626090016245,
+    3.7551611390008475
+   ],
+   "seconds_best_of_3": 3.7551611390008475,
+   "new_tokens_per_s": 5965.123511573212,
+   "tail_evaluations_per_new_token": 0.4226785714285714
+  },
+  "always_tail": {
+   "seconds_all_runs": [
+    5.778255515000637,
+    6.566849173999799,
+    6.843070569999327
+   ],
+   "seconds_best_of_3": 5.778255515000637,
+   "new_tokens_per_s": 3876.602538923468,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "head_only_never_tail": {
+   "seconds_all_runs": [
+    1.6954469569991488,
+    2.028911999999764,
+    2.2280595020001783
+   ],
+   "seconds_best_of_3": 1.6954469569991488,
+   "new_tokens_per_s": 13211.8553798031,
+   "tail_evaluations_per_new_token": 0.0
+  }
+ },
+ "outputs_identical_exact_vs_always_tail": true,
+ "head_only_sequences_identical_to_exact": 0.73
+}
