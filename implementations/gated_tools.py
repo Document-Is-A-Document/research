@@ -33,6 +33,7 @@ def score_stream(model, arr, T, batch=64, limit=0, mask_fn=None, hidden=True):
       in_sl [n];  lp1, lp2, lpesc, ent [n,K]: log-prob of the best and second candidate, of ESC, entropy (nats) of
       the (m+1)-way head;  feat0, feat1, lev0, lev1: log share and context order of the first two candidates;
       nlev [n,4]: candidates per context order;  x, y: the current token and the target;  pos: position in the window;
+      tok_exact [n,K]: the exact-greedy token of each exit;  full [n]: the gate pattern used (if mask_fn was given);
       hc [n,d] float16: the cheap exit's hidden state (if hidden and K == 2).
     mask_fn(model, x, sl) -> full_mask [B,T] for models whose full exit depends on the gate pattern (kv="mix")."""
     was_training = model.training
@@ -47,7 +48,7 @@ def score_stream(model, arr, T, batch=64, limit=0, mask_fn=None, hidden=True):
     out.update({k: np.zeros((n, K), dtype=bool) for k in ("ok_exact", "ok_head", "need_tail", "tail_wins")})
     out.update(in_sl=np.zeros(n, dtype=bool), feat0=np.zeros(n, dtype=np.float32), feat1=np.zeros(n, dtype=np.float32),
                lev0=np.zeros(n, dtype=np.int8), lev1=np.zeros(n, dtype=np.int8), nlev=np.zeros((n, 4), dtype=np.int8),
-               pos=np.zeros(n, dtype=np.int16), full=np.zeros(n, dtype=bool))
+               pos=np.zeros(n, dtype=np.int16), full=np.zeros(n, dtype=bool), tok_exact=np.zeros((n, K), dtype=np.int16))
     if hidden and K == 2:
         out["hc"] = np.zeros((n, model.d), dtype=np.float16)
     for b in range(0, len(starts), batch):
@@ -63,7 +64,7 @@ def score_stream(model, arr, T, batch=64, limit=0, mask_fn=None, hidden=True):
             out["lp"][sl_] = lp[i, l:].numpy()
             for k, v in (("lp1", D["lp1"]), ("lp2", D["lp2"]), ("lpesc", D["lpesc"]), ("ent", D["ent"]), ("ok_exact", ok_e),
                          ("ok_head", ok_h), ("need_tail", D["need_tail"]), ("tail_wins", D["tail_wins"]), ("in_sl", D["in_sl"]),
-                         ("nlev", nlev)):
+                         ("nlev", nlev), ("tok_exact", D["exact_tok"])):
                 out[k][sl_] = v[i, l:].numpy()
             out["feat0"][sl_] = D["feat"][i, l:, 0].numpy(); out["feat1"][sl_] = D["feat"][i, l:, 1].numpy()
             out["lev0"][sl_] = D["lev"][i, l:, 0].numpy(); out["lev1"][sl_] = D["lev"][i, l:, 1].numpy()
@@ -139,20 +140,46 @@ def load_model(name, IDX=None):
     if IDX is None:
         IDX = tc.cached_index(int(A["n_index"]), V) if A.get("data", "ts") == "ts" else None
     model = GatedHead(V, int(A["d"]), int(A["L"]), int(A["T"]), int(A["m"]), IDX, bool(int(A["prior"])), exits=int(A["exits"]),
-                      exit_layer=int(A["exit_layer"]), kv=A["kv"], cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]))
+                      exit_layer=int(A["exit_layer"]), kv=A["kv"], cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]),
+                      summ=int(A.get("summ", 0)))
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{name}.pt"), map_location="cpu"))
     return model.eval(), meta
+
+
+def head_features(head, feat, lev):
+    """gate_features of one head: head [N, m+1] log-probabilities (torch), feat, lev [N, m] (torch) -> [N, NF] numpy."""
+    m = feat.shape[-1]
+    head = head.detach()
+    top2 = head[:, :m].topk(2, -1).values
+    S = {"lp1": top2[:, :1].numpy(), "lp2": top2[:, 1:2].numpy(), "lpesc": head[:, m:].numpy(),
+         "ent": (-(head.exp() * head).sum(-1, keepdim=True)).numpy(), "feat0": feat[:, 0].numpy(), "feat1": feat[:, 1].numpy(),
+         "lev0": lev[:, 0].numpy(), "nlev": torch.stack([(lev == j).sum(-1) for j in range(4)], -1).numpy()}
+    return gate_features(S, 0)
 
 
 def features_from_diag(D, k=0):
     """gate_features for the diagnostics dict of GatedHead.forward(diag=True): [B*T, NF] (row-major)."""
     m = D["feat"].shape[-1]
-    fl = lambda a: a.reshape(-1, a.shape[-1]).numpy()
-    S = {"lp1": fl(D["lp1"]), "lp2": fl(D["lp2"]), "lpesc": fl(D["lpesc"]), "ent": fl(D["ent"]),
-         "feat0": D["feat"][..., 0].reshape(-1).numpy(), "feat1": D["feat"][..., 1].reshape(-1).numpy(),
-         "lev0": D["lev"][..., 0].reshape(-1).numpy(),
-         "nlev": torch.stack([(D["lev"] == j).sum(-1) for j in range(4)], -1).reshape(-1, 4).numpy()}
-    return gate_features(S, k)
+    return head_features(D["head"][:, :, k].reshape(-1, m + 1), D["feat"].reshape(-1, m), D["lev"].reshape(-1, m))
+
+
+@torch.no_grad()
+def scan_ref(model, x, sl, gate):
+    """PyTorch reference of GatedHead.scan_gate (summ=1): the gate evaluated left to right, one position at a time.
+    Returns (full_mask [B,T] bool tensor, scores [B,T])."""
+    cand, feat, lev = sl
+    B, T_ = x.shape
+    he, h = model.streams(x)
+    hf = model.lm.nf(h)
+    base = model.cheap_base(x, he, lev[..., 0])
+    g = torch.zeros(B, T_, dtype=torch.bool); sc = np.zeros((B, T_))
+    for t in range(T_):
+        hc = model.c_nf(base[:, t] + model.summary_terms(hf[:, :t + 1], g[:, :t + 1])[:, t])      # reads gates < t only
+        head = model.head_logprobs(torch.stack([hc, hc], 1), cand[:, t], feat[:, t], lev[:, t])[:, 0]
+        s_ = gate.score_arrays(head_features(head, feat[:, t], lev[:, t]), x[:, t].numpy())
+        sc[:, t] = s_
+        g[:, t] = torch.from_numpy(np.asarray(gate.decide(s_)))
+    return g, sc
 
 
 class Gate:
@@ -195,13 +222,27 @@ class Gate:
         """gate decisions for every position of x [B,T] (bool tensor). The cheap exit (exit_layer=0) does not depend on
         the gate pattern, so one extra forward pass gives the features."""
         if self.kind in ("always", "never"):
-            return torch.full(x.shape, self.kind == "always")
+            g = torch.full(x.shape, self.kind == "always")
+            return (g, np.full(x.shape, np.inf if self.kind == "always" else -np.inf)) if return_scores else g
         sl = sl if sl is not None else model.shortlists(x)
+        if getattr(model, "summ", 0):
+            g, sc = scan_ref(model, x, sl, self)
+            return (g, sc) if return_scores else g
         fm0 = torch.zeros(x.shape, dtype=torch.bool) if model.kv == "mix" else None
         _, D = model(x, torch.zeros_like(x), fm0, diag=True, sl=sl)
         sc = self.score_arrays(features_from_diag(D, 0), x.reshape(-1).numpy())
         g = torch.from_numpy(self.decide(sc)).view(x.shape)
         return (g, sc.reshape(x.shape)) if return_scores else g
+
+    def mask_fn(self):
+        """mask_fn for score_stream: the gate pattern of a window batch, for models whose exits depend on it
+        (kv="mix": one extra forward pass; summ=1: the compiled left-to-right scan)."""
+        def f(model, x, sl):
+            if getattr(model, "summ", 0):
+                gm, thr, net = self.engine_args(model.V)
+                return model.scan_gate(x, sl, gm, thr, net)[0]
+            return self.pattern(model, x, sl)
+        return f
 
     def engine_args(self, V):
         """(gate_mode, gate_thr, net tuple) for tiny_infer_gated.generate_gated."""
@@ -219,11 +260,11 @@ def reference_teacher(model, seq, gate, tail=True):
     """PyTorch reference for the engine's teacher-forced mode: (prediction after every position of seq[:-1], gates)."""
     x = torch.from_numpy(np.asarray(seq[:-1], dtype=np.int64))[None]
     sl = model.shortlists(x)
-    g, sc = (gate.pattern(model, x, sl, True) if gate.kind in ("top", "net") else (gate.pattern(model, x, sl), None))
-    _, D = model(x, torch.zeros_like(x), g if model.kv == "mix" else None, diag=True, sl=sl)
+    g, sc = gate.pattern(model, x, sl, True)
+    _, D = model(x, torch.zeros_like(x), g if (model.kv == "mix" or model.summ) else None, diag=True, sl=sl)
     tok = D["exact_tok"] if tail else D["head_tok"]
     pred = torch.where(g[0], tok[0, :, 1], tok[0, :, 0]).numpy()
-    return pred, g[0].numpy().astype(np.int64), (None if sc is None else sc[0])
+    return pred, g[0].numpy().astype(np.int64), sc[0]
 
 
 @torch.no_grad()
@@ -235,12 +276,11 @@ def reference_generate(model, prompt, n_new, gate, tail=True):
     for _ in range(n_new):
         x = torch.tensor([toks])
         sl = model.shortlists(x)
+        g, sc = gate.pattern(model, x, sl, True)
         if gate.kind in ("top", "net"):
-            g, sc = gate.pattern(model, x, sl, True)
-            margin = min(margin, float(np.abs(sc[0, -1] - (-gate.thr if gate.kind == "top" else gate.thr))))
-        else:
-            g = gate.pattern(model, x, sl)
-        _, D = model(x, torch.zeros_like(x), g if model.kv == "mix" else None, diag=True, sl=sl)
+            pos_ = slice(None) if (model.kv == "mix" or model.summ) else slice(-1, None)     # earlier gates matter too
+            margin = min(margin, float(np.abs(sc[0, pos_] - (-gate.thr if gate.kind == "top" else gate.thr)).min()))
+        _, D = model(x, torch.zeros_like(x), g if (model.kv == "mix" or model.summ) else None, diag=True, sl=sl)
         k = 1 if bool(g[0, -1]) else 0
         toks.append(int((D["exact_tok"] if tail else D["head_tok"])[0, -1, k])); gates.append(k)
     return np.array(toks, dtype=np.int64), np.array(gates, dtype=np.int64), margin

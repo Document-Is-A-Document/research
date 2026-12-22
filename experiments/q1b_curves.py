@@ -13,6 +13,8 @@ Gates (all deterministic functions of cheap, context-only features; none looks a
   mlp      one hidden layer (32 units) on the same features
   mlptok   mlp + a learned bias per current token
   oracle   the realised gain itself: NOT a valid gate (it looks at the target); the lower bound of every curve
+Models whose exits depend on the gate pattern (kv=mix, summ=1) are re-scored with the gate in the loop for a fixed,
+a-priori grid of thresholds of the top-probability gate (thetas=...); nothing is fitted for them.
 Protocol: the held-out slice of the TRAIN stream is cut into its 100k-token chunks; even chunks fit the learned gates,
 odd chunks give the threshold for each target fraction. The evaluation set is only scored. Nothing is tuned on it.
 """
@@ -25,8 +27,8 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 import gated_tools as gt  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(ref="", fracs="0,0.02,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1", seed=0, threads=1,
-         mixgates="top,mlptok", mixfracs="0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1")
+A = dict(ref="", fracs="0,0.02,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1", seed=0, threads=4,
+         thetas="0,0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.99,1.01")
 for kv_ in sys.argv[2:]:
     k, v = kv_.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -47,9 +49,115 @@ else:
     info = json.load(open(os.path.join(ROOT, "results", "exp04a_tokenize_bpe8k.json")))
     SEP, NBYTES = -1, len(E["y"]) * info["splits"]["test"]["bytes_per_token"]
 LN2 = math.log(2)
+SUMM = int(MA.get("summ", 0))
+PAT = KV == "mix" or SUMM
 COST = gt.madds(d, L, m, V, KV if KV != "mix" else "static", EL, 2)
 if KV == "mix":
     COST["full"] = 10 * d * d + 12 * d * d + (m + 1) * d          # layer 1 static (q only), layer 2 standard q, k, v
+if SUMM:
+    COST["full"] += d * d                                       # U hf, once per full position
+
+# ---- curve --------------------------------------------------------------------------------------------------
+def masks(S):
+    if TS:
+        return gt.conv_masks(S, SEP)
+    one = np.ones(len(S["y"]), dtype=bool)
+    return one, one
+
+
+def point(S, g, nbytes):
+    """metrics of the gated model on a scored stream S when the positions in g take the full exit."""
+    lp = np.where(g, S["lp"][:, 1], S["lp"][:, 0]).astype(np.float64)
+    bits = -lp / LN2
+    cont, rest = masks(S)
+    need = np.where(g, S["need_tail"][:, 1], S["need_tail"][:, 0])
+    ok = np.where(g, S["ok_exact"][:, 1], S["ok_exact"][:, 0]); okh = np.where(g, S["ok_head"][:, 1], S["ok_head"][:, 0])
+    f = float(g.mean()); r = float(need.mean())
+    core = COST["always"] + (1 - f) * COST["skip"] + f * COST["full"]
+    P = {"frac_full": f, "bits_per_token_all": float(bits.mean()), "bits_per_token_excl_first_token": float(bits[rest].mean()),
+         "top1_exact_greedy_content": float(ok[cont].mean()), "top1_head_only_content": float(okh[cont].mean()),
+         "tail_rate_exact_greedy": r, "tail_rate_at_full_positions": float(need[g].mean()) if g.any() else 0.0,
+         "tail_rate_at_cheap_positions": float(need[~g].mean()) if (~g).any() else 0.0,
+         "madds_per_token_head_only": core, "madds_per_token_exact_greedy": core + r * COST["tail"]}
+    if nbytes:
+        P.update(bits_per_byte_excl_first_token=float(bits[rest].sum() / nbytes), bits_per_byte_content=float(bits[cont].sum() / nbytes),
+                 bits_per_byte_incl_end_of_story=float(bits.sum() / nbytes))
+    return P
+
+
+
+# ---- reference: the plain model of the same size ----------------------------------------------------------------
+key = "bits_per_byte_excl_first_token" if TS else "bits_per_byte_incl_end_of_story"
+
+
+def cost_at(rows, target, ckey):
+    """smallest cost on the measured curve whose bits/byte is <= target; linear interpolation between the two
+    neighbouring measured points (flagged). rows sorted by fraction."""
+    pts = [(r["eval"][key], r["eval"][ckey], r["eval"]["frac_full"]) for r in rows]
+    best = None
+    for i, (b, c, f) in enumerate(pts):
+        if b <= target:
+            if i == 0:
+                best = {"cost": c, "frac_full": f, "interpolated": False}
+            else:
+                b0, c0, f0 = pts[i - 1]
+                w = (b0 - target) / (b0 - b) if b0 != b else 1.0
+                best = {"cost": c0 + w * (c - c0), "frac_full": f0 + w * (f - f0), "interpolated": True,
+                        "between_fracs": [f0, f], "measured_upper_point": {"cost": c, "frac_full": f, "bits_per_byte": b}}
+            break
+    return best
+
+
+def add_reference(R):
+    if not A["ref"]:
+        return
+    ref = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))
+    rb = ref["eval"]["full"][key if TS else "bits_per_byte"]
+    rc = ref["madds_per_token"]["always"]
+    rtail = ref["eval"]["full"]["frac_positions_greedy_needs_tail"] * ref["madds_per_token"]["tail"]
+    R["reference"] = {"name": A["ref"], "bits_per_byte": rb, "madds_per_token_head_only": rc, "madds_per_token_exact_greedy": rc + rtail,
+                      "top1_exact_greedy_content": ref["eval"]["full"].get("top1_acc_exact_greedy_content")}
+    R["speedup_vs_reference_madds"] = {}
+    for gname, rows in R["gates"].items():
+        out = {}
+        for tag, delta in (("equal_bits_per_byte", 0.0), ("loss_0.005", 0.005), ("loss_0.01", 0.01), ("loss_0.02", 0.02)):
+            o = {}
+            for ckey, refc in (("madds_per_token_head_only", rc), ("madds_per_token_exact_greedy", rc + rtail)):
+                c = cost_at(rows, rb + delta, ckey)
+                o[ckey] = None if c is None else dict(c, speedup=refc / c["cost"])
+            out[tag] = o
+        R["speedup_vs_reference_madds"][gname] = out
+
+
+def show_speedups(R, gates):
+    if A["ref"]:
+        print("reference", R["reference"])
+        for g in gates:
+            print(g, {t: (None if v["madds_per_token_head_only"] is None else (round(v["madds_per_token_head_only"]["speedup"], 2), round(v["madds_per_token_head_only"]["frac_full"], 3)),
+                          None if v["madds_per_token_exact_greedy"] is None else round(v["madds_per_token_exact_greedy"]["speedup"], 2))
+                      for t, v in R["speedup_vs_reference_madds"][g].items()})
+
+
+if PAT:
+    # ---- exits depend on the gate pattern: score the evaluation set with the gate in the loop, per threshold ---------
+    assert TS
+    model, _ = gt.load_model(NAME)
+    ev = tc.load_eval().astype(np.int64)
+    R = {"name": NAME, "args": A, "model_args": MA, "cost_madds": COST, "eval_tokens": int(len(E["y"])),
+         "note": "exits depend on the gate pattern: each row is a separate scoring pass of the evaluation set with the top-probability gate "
+                 "at a fixed threshold theta (a-priori grid, nothing fitted or tuned)", "gates": {"top": []}}
+    for th in [float(v) for v in A["thetas"].split(",")]:
+        gate = gt.Gate("never") if th <= 0 else (gt.Gate("always") if th > 1 else gt.Gate("top", math.log(th)))
+        S = gt.score_stream(model, ev, int(MA["T"]), mask_fn=gate.mask_fn(), hidden=False)
+        row = {"theta": th, "target_frac": None, "eval": point(S, S["full"], NBYTES)}
+        R["gates"]["top"].append(row)
+        print(f"theta {th:5.2f}  frac_full {row['eval']['frac_full']:.3f}  {key} {row['eval'][key]:.4f}  top1 {row['eval']['top1_exact_greedy_content']:.4f}"
+              f"  madds {row['eval']['madds_per_token_head_only']:.0f} / {row['eval']['madds_per_token_exact_greedy']:.0f}", flush=True)
+        json.dump(R, open(os.path.join(ROOT, "results", f"q1_curve_{NAME}.json"), "w"), indent=1)
+    add_reference(R)
+    json.dump(R, open(os.path.join(ROOT, "results", f"q1_curve_{NAME}.json"), "w"), indent=1)
+    show_speedups(R, ["top"])
+    sys.exit(0)
 
 # ---- split of the held-out slice into gate-fitting and threshold parts (alternate 100k chunks) -------------
 n_h = len(H["y"])
@@ -120,34 +228,6 @@ np.savez(os.path.join(ROOT, "data", "q1", f"{NAME}_gates.npz"),
          **{f"{g}__{k}": (np.zeros(0) if v is None else np.asarray(v)) for g, G in GATES.items() if G.net is not None for k, v in G.net.items()})
 
 
-# ---- curve --------------------------------------------------------------------------------------------------
-def masks(S):
-    if TS:
-        return gt.conv_masks(S, SEP)
-    one = np.ones(len(S["y"]), dtype=bool)
-    return one, one
-
-
-def point(S, g, nbytes):
-    """metrics of the gated model on a scored stream S when the positions in g take the full exit."""
-    lp = np.where(g, S["lp"][:, 1], S["lp"][:, 0]).astype(np.float64)
-    bits = -lp / LN2
-    cont, rest = masks(S)
-    need = np.where(g, S["need_tail"][:, 1], S["need_tail"][:, 0])
-    ok = np.where(g, S["ok_exact"][:, 1], S["ok_exact"][:, 0]); okh = np.where(g, S["ok_head"][:, 1], S["ok_head"][:, 0])
-    f = float(g.mean()); r = float(need.mean())
-    core = COST["always"] + (1 - f) * COST["skip"] + f * COST["full"]
-    P = {"frac_full": f, "bits_per_token_all": float(bits.mean()), "bits_per_token_excl_first_token": float(bits[rest].mean()),
-         "top1_exact_greedy_content": float(ok[cont].mean()), "top1_head_only_content": float(okh[cont].mean()),
-         "tail_rate_exact_greedy": r, "tail_rate_at_full_positions": float(need[g].mean()) if g.any() else 0.0,
-         "tail_rate_at_cheap_positions": float(need[~g].mean()) if (~g).any() else 0.0,
-         "madds_per_token_head_only": core, "madds_per_token_exact_greedy": core + r * COST["tail"]}
-    if nbytes:
-        P.update(bits_per_byte_excl_first_token=float(bits[rest].sum() / nbytes), bits_per_byte_content=float(bits[cont].sum() / nbytes),
-                 bits_per_byte_incl_end_of_story=float(bits.sum() / nbytes))
-    return P
-
-
 fracs = [float(v) for v in A["fracs"].split(",")]
 R = {"name": NAME, "args": A, "model_args": MA, "cost_madds": COST, "held_fit_tokens": int(fit.sum()), "held_threshold_tokens": int(thr_part.sum()),
      "eval_tokens": int(len(E["y"])), "gate_fit_seconds": fit_seconds, "gates": {}}
@@ -192,59 +272,17 @@ for lo, hi in zip(edges[:-1], edges[1:]):
         R["gain_distribution_eval_bits"]["by_cheap_top_prob_bin"].append(
             {"p_lo": lo, "p_hi": min(hi, 1.0), "frac_tokens": float(s_.mean()), "bits_cheap": float(-E["lp"][s_, 0].mean() / LN2),
              "bits_full": float(-E["lp"][s_, 1].mean() / LN2), "top1_cheap": float(E["ok_exact"][s_, 0].mean()), "top1_full": float(E["ok_exact"][s_, 1].mean()),
-             "same_greedy_token": float((E["ok_exact"][s_, 0] == E["ok_exact"][s_, 1]).mean())})
+             "same_greedy_token": float((E["tok_exact"][s_, 0] == E["tok_exact"][s_, 1]).mean())})
 
-# ---- reference: the plain model at the same size, and the speed-up at equal / near-equal bits per byte --------------
-key = "bits_per_byte_excl_first_token" if TS else "bits_per_byte_incl_end_of_story"
-
-
-def cost_at(rows, target, ckey):
-    """smallest cost on the measured curve whose bits/byte is <= target; linear interpolation between the two
-    neighbouring measured points (flagged). rows sorted by fraction."""
-    pts = [(r["eval"][key], r["eval"][ckey], r["eval"]["frac_full"]) for r in rows]
-    best = None
-    for i, (b, c, f) in enumerate(pts):
-        if b <= target:
-            if i == 0:
-                best = {"cost": c, "frac_full": f, "interpolated": False}
-            else:
-                b0, c0, f0 = pts[i - 1]
-                w = (b0 - target) / (b0 - b) if b0 != b else 1.0
-                best = {"cost": c0 + w * (c - c0), "frac_full": f0 + w * (f - f0), "interpolated": True,
-                        "between_fracs": [f0, f], "measured_upper_point": {"cost": c, "frac_full": f, "bits_per_byte": b}}
-            break
-    return best
-
-
-if A["ref"]:
-    ref = json.load(open(os.path.join(ROOT, "results", f"q1_{A['ref']}.json")))
-    rb = ref["eval"]["full"][key if TS else "bits_per_byte"]
-    rc = ref["madds_per_token"]["always"]
-    rtail = ref["eval"]["full"]["frac_positions_greedy_needs_tail"] * ref["madds_per_token"]["tail"]
-    R["reference"] = {"name": A["ref"], "bits_per_byte": rb, "madds_per_token_head_only": rc, "madds_per_token_exact_greedy": rc + rtail,
-                      "top1_exact_greedy_content": ref["eval"]["full"].get("top1_acc_exact_greedy_content")}
-    R["speedup_vs_reference_madds"] = {}
-    for gname, rows in R["gates"].items():
-        out = {}
-        for tag, delta in (("equal_bits_per_byte", 0.0), ("loss_0.005", 0.005), ("loss_0.01", 0.01), ("loss_0.02", 0.02)):
-            o = {}
-            for ckey, refc in (("madds_per_token_head_only", rc), ("madds_per_token_exact_greedy", rc + rtail)):
-                c = cost_at(rows, rb + delta, ckey)
-                o[ckey] = None if c is None else dict(c, speedup=refc / c["cost"])
-            out[tag] = o
-        R["speedup_vs_reference_madds"][gname] = out
+add_reference(R)
 json.dump(R, open(os.path.join(ROOT, "results", f"q1_curve_{NAME}.json"), "w"), indent=1)
 
 # ---- print ---------------------------------------------------------------------------------------------------
-print(NAME, "cost", COST, "ref", R.get("reference"))
+print(NAME, "cost", COST)
 print("rank correlation of gate score with realised gain (held):", {k: round(v, 3) for k, v in R["gate_rank_correlation_with_gain_held"].items()})
 hdr = "frac  " + "  ".join(f"{g:>8s}" for g in R["gates"])
 print("bits/byte (eval) by gate; rows = target fraction of full-exit tokens\n" + hdr)
 for i, f in enumerate(fracs):
     print(f"{f:4.2f}  " + "  ".join(f"{R['gates'][g][i]['eval'][key]:8.4f}" for g in R["gates"]))
 print("actual eval fraction (top / mlptok):", [(round(R["gates"]["top"][i]["eval"]["frac_full"], 3), round(R["gates"]["mlptok"][i]["eval"]["frac_full"], 3)) for i in range(len(fracs))])
-if A["ref"]:
-    for g in ("top", "mlptok", "oracle"):
-        print(g, {t: (None if v["madds_per_token_head_only"] is None else (round(v["madds_per_token_head_only"]["speedup"], 2), round(v["madds_per_token_head_only"]["frac_full"], 3)),
-                      None if v["madds_per_token_exact_greedy"] is None else round(v["madds_per_token_exact_greedy"]["speedup"], 2))
-                  for t, v in R["speedup_vs_reference_madds"][g].items()})
+show_speedups(R, ["top", "mlptok", "oracle"])

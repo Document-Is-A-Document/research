@@ -23,6 +23,11 @@ Keys/values that later positions attend to (the "attention cache" problem), opti
            static ones from positions that skipped it. The full exit then depends on the gate pattern of the
            earlier positions; forward() takes that pattern.
 
+Cached summary of the last full state (summ=1): the cheap exit additionally reads  U hf(t') + AGE[t - t' - 1],  hf(t') the
+final hidden state of the most recent earlier position t' that ran the core (nothing before the first one). The
+cheap exit, and therefore the gate, then depend on the gate decisions of earlier positions: the gate is evaluated
+left to right (scan_gate; still a deterministic function of the context).
+
 Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
 as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
 a compiled gather-dot kernel and the tail softmax is evaluated only where it is needed.
@@ -35,6 +40,8 @@ import torch.nn.functional as F
 from numba import njit, prange
 from tiny_lm import LM
 from escape_lm import batch_shortlists
+from tiny_infer_fast import _mv_acc, _dot, _ln
+from tiny_infer_gated import _head, _top_logp, _head_stats, _gate_net, NF, NO_GATE_NET
 
 
 # ------------------------------------------------------------------ candidate scores without the V-wide product
@@ -104,6 +111,53 @@ def cand_logits(E, h, cand):
     return _CandLogits.apply(E, h, cand)
 
 
+AGE = 16                                            # distinct "tokens since the last full position" values (then clipped)
+
+
+@njit(parallel=True, cache=True)
+def _scan(base, hf, Ut, age, cnw, cnb, emb, cand, feat, lev, ca, coff, cew, ceb, gate_mode, thr, gW1, gb1, gw2, gb2, gmu, gsd,
+          gtok, toks, out, score):
+    """left-to-right gate of a summ=1 model, one sequence per thread. base [B,T,d]: the cheap exit's input without
+    the summary terms; hf [B,T,d]: final hidden state of every position (used only where the gate says full).
+    gate_mode as in tiny_infer_gated.generate_gated; thr [B]. out [B,T] uint8, score [B,T] float64."""
+    B, T, d = base.shape
+    m = cand.shape[2]
+    A = age.shape[0] - 1
+    for b in prange(B):
+        c = np.zeros(d, dtype=np.float32); hc = np.zeros(d, dtype=np.float32); us = np.zeros(d, dtype=np.float32)
+        sc = np.zeros(m, dtype=np.float32); fv = np.zeros(NF, dtype=np.float64)
+        last = -1
+        for t in range(T):
+            if last >= 0:
+                ai = min(t - last - 1, A - 1)
+                for i in range(d):
+                    c[i] = base[b, t, i] + us[i] + age[ai, i]
+            else:
+                for i in range(d):
+                    c[i] = base[b, t, i] + age[A, i]
+            _ln(c, cnw, cnb, hc)
+            bi, bv = _head(emb, cand[b, t], feat[b, t], lev[b, t], m, hc, ca, coff, sc)
+            e = _dot(cew, hc) + ceb
+            full = False
+            if gate_mode == 0:
+                v = _top_logp(sc, m, e, bv)
+                score[b, t] = -v
+                full = v < thr[b]
+            elif gate_mode == 3:
+                _head_stats(sc, m, e, bi, bv, lev[b, t], feat[b, t], fv)
+                v = _gate_net(fv, toks[b, t], gW1, gb1, gw2, gb2, gmu, gsd, gtok)
+                score[b, t] = v
+                full = v > thr[b]
+            elif gate_mode == 1:
+                full = True
+            out[b, t] = 1 if full else 0
+            if full:
+                last = t
+                for i in range(d):
+                    us[i] = np.float32(0.0)
+                _mv_acc(Ut, hf[b, t], us)
+
+
 # ------------------------------------------------------------------------------------------------- model
 KV_MODES = ("std", "static", "mix")
 
@@ -113,12 +167,13 @@ class GatedHead(nn.Module):
     escape_lm.Head(V, d, L, T, m, IDX, 0, prior) for the same torch seed (so its checkpoints load into the existing
     engines). exits=2 adds the cheap exit (parameters prefixed c_), created after the base parameters."""
 
-    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1):
+    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0):
         super().__init__()
         assert kv in KV_MODES and exits in (1, 2) and 0 <= exit_layer <= L
         assert kv != "mix" or (L == 2 and exit_layer == 0 and exits == 2)
+        assert not summ or (exits == 2 and exit_layer == 0 and kv in ("std", "static"))   # full exit must not depend on the pattern
         self.V, self.d, self.L, self.T, self.m, self.IDX = V, d, L, T, m, IDX
-        self.exits, self.exit_layer, self.kv = exits, exit_layer, kv
+        self.exits, self.exit_layer, self.kv, self.summ = exits, exit_layer, kv, int(summ)
         self.lm = LM(V, d, L, T, 0, 0)
         nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
         self.esc = nn.Linear(d, 1)
@@ -138,6 +193,10 @@ class GatedHead(nn.Module):
             self.c_lev = nn.Embedding(4, d) if clev else None            # longest matched context order (count feature)
             for e in ([self.c_emb] if cemb else []) + list(self.c_prev) + ([self.c_lev] if clev else []):
                 nn.init.zeros_(e.weight)
+            if summ:                                                     # cached summary of the last full state
+                self.c_U = nn.Linear(d, d, bias=False)
+                self.c_age = nn.Embedding(AGE + 1, d)
+                nn.init.zeros_(self.c_U.weight); nn.init.zeros_(self.c_age.weight)
 
     # ---------------------------------------------------------------------------------------------- core
     def static_kv(self, l, x):
@@ -193,15 +252,25 @@ class GatedHead(nn.Module):
                 he = h
         return he, h
 
-    def hidden(self, x, lev0=None, full_mask=None):
-        """hidden states fed to the head: [B,T,K,d]; K = exits, the cheap exit first when exits == 2."""
+    def hidden(self, x, lev0=None, full_mask=None, scan=None, sl=None):
+        """hidden states fed to the head: [B,T,K,d]; K = exits, the cheap exit first when exits == 2.
+        summ=1: full_mask [B,T] is the gate pattern, or scan = (gate_mode, thr [B], net tuple) to compute it here
+        (left to right, without gradient); the pattern used is kept in self.last_pattern."""
         he, h = self.streams(x, full_mask)
         hf = self.lm.nf(h)
         if self.exits == 1:
             return hf[:, :, None]
-        return torch.stack([self.cheap_hidden(x, he, lev0), hf], 2)
+        base = self.cheap_base(x, he, lev0)
+        if not self.summ:
+            return torch.stack([self.c_nf(base), hf], 2)
+        if full_mask is None:
+            assert scan is not None, "summ=1 needs the gate pattern (full_mask) or a gate to scan with"
+            full_mask = self.scan_gate(x, sl, scan[0], scan[1], scan[2], base=base, hf=hf)[0]
+        self.last_pattern = full_mask
+        return torch.stack([self.c_nf(base + self.summary_terms(hf, full_mask)), hf], 2)
 
-    def cheap_hidden(self, x, he, lev0):
+    def cheap_base(self, x, he, lev0):
+        """input of the cheap exit before the summary terms and the LayerNorm."""
         c = he
         if self.c_emb is not None:
             c = c + self.c_emb(x)
@@ -210,7 +279,41 @@ class GatedHead(nn.Module):
             c = c + F.pad(e(x[:, :-s]), (0, 0, s, 0)) if s < x.shape[1] else c
         if self.c_lev is not None:
             c = c + self.c_lev(lev0)
-        return self.c_nf(c)
+        return c
+
+    @staticmethod
+    def last_full(full_mask):
+        """index of the most recent position strictly before t that ran the core, or -1: [B,T] long."""
+        B, T_ = full_mask.shape
+        idx = torch.where(full_mask, torch.arange(T_)[None].expand(B, T_), torch.full((B, T_), -1))
+        return F.pad(torch.cummax(idx, dim=1).values[:, :-1], (1, 0), value=-1)
+
+    def summary_terms(self, hf, full_mask):
+        """U hf(last full position) + AGE[tokens since it]  (AGE[last row] and no summary before the first one)."""
+        B, T_, D = hf.shape
+        last = self.last_full(full_mask)
+        has = last >= 0
+        s = hf.gather(1, last.clamp(min=0)[..., None].expand(-1, -1, D)) * has[..., None]
+        age = torch.where(has, (torch.arange(T_)[None] - last - 1).clamp(max=AGE - 1), torch.full_like(last, AGE))
+        return self.c_U(s) + self.c_age(age)
+
+    @torch.no_grad()
+    def scan_gate(self, x, sl, gate_mode, thr, net=NO_GATE_NET, base=None, hf=None):
+        """gate pattern of a summ=1 model, evaluated left to right with the compiled kernel:
+        (full_mask [B,T] bool, score [B,T] float64). thr: [B] (or a float) threshold per sequence."""
+        cand, feat, lev = sl
+        if base is None:
+            he, h = self.streams(x)
+            hf = self.lm.nf(h)
+            base = self.cheap_base(x, he, lev[..., 0])
+        B, T_ = x.shape
+        thr = np.full(B, float(thr)) if np.isscalar(thr) else np.asarray(thr, dtype=np.float64)
+        f32 = lambda t: np.ascontiguousarray(t.detach().numpy().astype(np.float32))
+        out = np.zeros((B, T_), dtype=np.uint8); score = np.zeros((B, T_), dtype=np.float64)
+        _scan(f32(base), f32(hf), f32(self.c_U.weight.t()), f32(self.c_age.weight), f32(self.c_nf.weight), f32(self.c_nf.bias),
+              f32(self.lm.emb.weight), cand.numpy(), feat.numpy(), lev.numpy(), np.float32(self.c_a.item()), f32(self.c_off),
+              f32(self.c_esc.weight[0]), np.float32(self.c_esc.bias.item()), int(gate_mode), thr, *net, x.numpy(), out, score)
+        return torch.from_numpy(out.astype(bool)), score
 
     # ---------------------------------------------------------------------------------------------- head
     def _head_params(self):
@@ -238,13 +341,13 @@ class GatedHead(nn.Module):
         zt = zt.scatter(2, cand[:, None, :].expand(-1, hs.shape[1], -1), float("-inf"))
         return torch.log_softmax(zt, -1)
 
-    def forward(self, x, y, full_mask=None, diag=False, sl=None):
+    def forward(self, x, y, full_mask=None, diag=False, sl=None, scan=None):
         """exact log P(y) under every exit: lp [B,T,K].  With diag=True also a dict of per-position diagnostics
-        and gate features (all detached)."""
+        and gate features (all detached). full_mask / scan: the gate pattern or the gate (kv="mix", summ=1)."""
         B, T_ = x.shape
         m, N = self.m, B * T_
         cand, feat, lev = sl if sl is not None else self.shortlists(x)
-        hs = self.hidden(x, lev[..., 0], full_mask).reshape(N, -1, self.d)
+        hs = self.hidden(x, lev[..., 0], full_mask, scan, (cand, feat, lev)).reshape(N, -1, self.d)
         K = hs.shape[1]
         cand, feat, lev = cand.reshape(N, m), feat.reshape(N, m), lev.reshape(N, m)
         head = self.head_logprobs(hs, cand, feat, lev)
@@ -285,12 +388,12 @@ class GatedHead(nn.Module):
         return lp.view(B, T_, K), D
 
     @torch.no_grad()
-    def full_distribution(self, x, full_mask=None):
+    def full_distribution(self, x, full_mask=None, scan=None):
         """log P(w) for every vocabulary entry and every exit: [B,T,K,V] (tests: sums to 1, causality)."""
         B, T_ = x.shape
         m, N = self.m, B * T_
         cand, feat, lev = self.shortlists(x)
-        hs = self.hidden(x, lev[..., 0], full_mask).reshape(N, -1, self.d)
+        hs = self.hidden(x, lev[..., 0], full_mask, scan, (cand, feat, lev)).reshape(N, -1, self.d)
         K = hs.shape[1]
         cand, feat, lev = cand.reshape(N, m), feat.reshape(N, m), lev.reshape(N, m)
         head = self.head_logprobs(hs, cand, feat, lev)

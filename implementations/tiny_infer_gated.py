@@ -16,8 +16,10 @@ Keys/values (kvmode):
 
 Gate (gate_mode): 0 full iff log P_cheap(best candidate) < gate_thr;  1 always full;  2 never full;
                   3 learned: full iff MLP(features) + token bias > gate_thr (features: gated_tools.SCALAR_FEATURES).
-Prompt positions before the last one emit nothing; when the full exit does not depend on the gate pattern
-(kvmode 0, 1) they are processed as skipped positions (keys/values only), otherwise (kvmode 2) they are gated.
+Cached summary (models with summ=1): a full position stores U hf; a gated position adds it, and AGE[tokens since],
+to the cheap exit's input.
+Prompt positions before the last one emit nothing; when no exit depends on the gate pattern (kvmode 0, 1 without
+summary) they are processed as skipped positions (keys/values only), otherwise they are gated like every other.
 
 Use:  G = prepare_gated(model)            # gated_lm.GatedHead (exits=2), eval mode
       E = tiny_infer_fast.prepare_index_escape(*IDX);  SC = tiny_infer_fast.prepare_screen(G[0]) or NO_SCREEN
@@ -181,7 +183,7 @@ def _gate_net(fv, tok, gW1, gb1, gw2, gb2, gmu, gsd, gtok):
 @njit(cache=True)
 def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_layer, kvmode, heads,
                    emb, embT, pos, n1w, n1b, qT, kvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb,
-                   esc_w, esc_b, a_, off, cdelta, cprev, clev, cnw, cnb, cesc_w, cesc_b, ca_, coff, tabkv, pkv,
+                   esc_w, esc_b, a_, off, cdelta, cprev, clev, cnw, cnb, cesc_w, cesc_b, ca_, coff, cUt, cage, tabkv, pkv,
                    gW1, gb1, gw2, gb2, gmu, gsd, gtok,
                    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls, Qt, sw, cw):
     """Exact greedy decoding of the gated two-exit model (tail_mode 0: tail on demand; 2: never, head-only greedy).
@@ -215,6 +217,10 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
     for i in range(cw.shape[0]):
         if cw[i] > cwmax:
             cwmax = cw[i]
+    summ = cUt.shape[0] == d                         # cached summary of the last full state feeds the cheap exit
+    us = np.zeros(d, dtype=np.float32)
+    last = -1
+    A = cage.shape[0] - 1
     n_full = 0
     tails = 0
     first_emit = 0 if teacher else P - 1
@@ -232,7 +238,7 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
         bi = 0
         bv = np.float32(0.0)
         e = np.float32(0.0)
-        if emit or kvmode == 2:
+        if emit or kvmode == 2 or summ:
             _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                         stamp, t, cand, feat, lev)
             if gate_mode == 1:
@@ -241,6 +247,14 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
                 l0 = lev[0]
                 for i in range(d):
                     c[i] = h[i] + cdelta[tok, i] + clev[l0, i]
+                if summ:
+                    if last >= 0:
+                        ai = min(t - last - 1, A - 1)
+                        for i in range(d):
+                            c[i] += us[i] + cage[ai, i]
+                    else:
+                        for i in range(d):
+                            c[i] += cage[A, i]
                 for j in range(cprev.shape[0]):
                     if t - 1 - j >= 0:
                         pt = toks[t - 1 - j]
@@ -259,6 +273,11 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
                 _layer(l, t, heads, kvmode == 0 or (kvmode == 2 and l >= 1), n1w, n1b, qT, kvT, owT, n2w, n2b, f1T, f1b, f2T, f2b,
                        Kt, Vc, h, x, y, a, u, sc)
             _ln(h, nfw, nfb, hf)
+            if summ:
+                for i in range(d):
+                    us[i] = np.float32(0.0)
+                _mv_acc(cUt, hf, us)
+                last = t
             if emit:
                 bi, bv = _head(emb, cand, feat, lev, m, hf, a_, off, s2)
                 e = _dot(esc_w, hf) + esc_b
@@ -319,10 +338,14 @@ def prepare_gated(model, packed=True):
         pkv = g("pkv")
     else:
         tabkv = np.zeros((1, 1, 2 * d), dtype=np.float32); pkv = np.zeros((1, 1, 2 * d), dtype=np.float32)
+    if getattr(model, "summ", 0):
+        cUt = np.ascontiguousarray(g("c_U.weight").T); cage = g("c_age.weight")
+    else:
+        cUt = np.zeros((1, 1), dtype=np.float32); cage = np.zeros((1, d), dtype=np.float32)
     G = (emb, np.ascontiguousarray(emb.T), pos, n1w, n1b, qT, kvT, tr(ow), n2w, n2b, tr(f1w), f1b, tr(f2w), f2b, nfw, nfb,
          g("esc.weight")[0].copy(), np.float32(sd["esc.bias"][0]), np.float32(sd["a"][0]), g("off"),
          cdelta, cprev, clev, g("c_nf.weight"), g("c_nf.bias"), g("c_esc.weight")[0].copy(), np.float32(sd["c_esc.bias"][0]),
-         np.float32(sd["c_a"][0]), g("c_off"), tabkv, pkv)
+         np.float32(sd["c_a"][0]), g("c_off"), cUt, cage, tabkv, pkv)
     return pack(G, max_bytes=8 << 20) if packed else G
 
 
