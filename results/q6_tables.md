@@ -28,7 +28,7 @@ Base full-softmax model, same core: **3.944** on this domain, 0.780 on the origi
 | added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (large) | e write + FT | e write + 6 scalars |
 |---|---|---|---|---|---|---|---|---|---|
 | 1e5 | 2.922 (0.701) | 2.851 (1.555) | 2.731 (1.677) | 2.567 (1.924) | 3.512 (2.948) | 2.722 (2.395) | 2.723 (1.929) | - | - |
-| 1e6 | 2.529 (0.701) | 2.390 (1.504) | - | - | - | - | - | - | - |
+| 1e6 | 2.529 (0.701) | 2.390 (1.504) | 2.173 (1.475) | 1.990 (1.738) | 2.164 (2.050) | - | 2.090 (1.763) | - | - |
 | 1e7 | 2.199 (0.702) | 2.125 (1.452) | - | - | - | - | - | - | - |
 | 5e7 | 2.032 (0.704) | 1.996 (1.416) | - | - | - | - | - | - | - |
 
@@ -37,7 +37,7 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |
 |---|---|---|---|---|---|---|
 | 1e5 | 0.5 | 0.1 | 39 / 914 | 75 / 248 | - | - |
-| 1e6 | 2.5 | 0.8 | - / - | - / - | - | - |
+| 1e6 | 2.5 | 0.8 | 329 / 1282 | 258 / - | - | - |
 | 1e7 | 13.0 | 8.7 | - / - | - / - | - | - |
 | 5e7 | 40.4 | 42.2 | - / - | - / - | - | - |
 
@@ -49,18 +49,27 @@ Base full-softmax model, same core: **1.078** on this domain, 0.780 on the origi
 | added tokens | b write | c replace | d two-level FT, small budget | d two-level FT, large budget | d full-softmax FT, small | d full-softmax FT, large | d then write (large) | e write + FT | e write + 6 scalars |
 |---|---|---|---|---|---|---|---|---|---|
 | 1e5 | 0.854 (0.701) | 1.178 (1.101) | - | - | - | - | - | - | - |
+| 1e6 | 0.799 (0.701) | 0.981 (0.946) | - | - | - | - | - | - | - |
+| 1e7 | 0.779 (0.701) | 0.874 (0.846) | - | - | - | - | - | - | - |
+| 5e7 | 0.772 (0.701) | 0.829 (0.805) | - | - | - | - | - | - | - |
 
 CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 
 | added tokens | b write | c build | d two-level small / large | d full small / large | e fine-tune part | e 6 scalars |
 |---|---|---|---|---|---|---|
 | 1e5 | 0.7 | 0.1 | - / - | - / - | - | - |
+| 1e6 | 3.2 | 0.7 | - / - | - / - | - | - |
+| 1e7 | 12.3 | 6.5 | - / - | - / - | - | - |
+| 5e7 | 28.7 | 31.4 | - / - | - / - | - | - |
 
 Bits per occurrence of a character name (sum over the name's tokens); original names on the original evaluation set for reference:
 
 | added tokens | a base | b write | c replace | d two-level FT large | d full FT large | e write + FT | familiar names, base model, original set |
 |---|---|---|---|---|---|---|---|
 | 1e5 | 57.2 | 23.5 | 17.2 | - | - | - | 2.9 |
+| 1e6 | 57.2 | 15.6 | 11.1 | - | - | - | 2.9 |
+| 1e7 | 57.2 | 12.7 | 10.1 | - | - | - | 2.9 |
+| 5e7 | 57.2 | 11.2 | 9.8 | - | - | - | 2.9 |
 
 ### Writing against fine-tuning: gain and cost
 
@@ -69,6 +78,7 @@ Gain = bits/byte below the unchanged base two-level model (a) on the domain's ev
 | domain | added tokens | gain of writing (b) | gain of fine-tuning (d) | gain of both (e) | b as share of d | write CPU-s | fine-tune CPU-s | cost share | full-softmax FT reaches | b reaches |
 |---|---|---|---|---|---|---|---|---|---|---|
 | d2 | 1e5 | 0.546 | 0.901 | - | 61% | 0.5 | 914 | 0.06% | 2.722 | 2.922 |
+| d2 | 1e6 | 0.939 | 1.478 | - | 64% | 2.5 | 1282 | 0.19% | 2.164 | 2.529 |
 
 ### Cost of the write and of the lookup (one thread, idle machine; cloud CPU, not target hardware)
 

@@ -177,7 +177,25 @@
      "b_original": 0.7012475132638685,
      "c_original": 1.5041312413422396,
      "b_write_cpu_seconds": 2.4719890999999734,
-     "c_build_cpu_seconds": 0.8486188839999613
+     "c_build_cpu_seconds": 0.8486188839999613,
+     "d_two_small": 2.172911540504105,
+     "d_two_small_original": 1.475085001076456,
+     "d_two_small_cpu_seconds": 329.158836693,
+     "d_two_small_gradient_tokens": 999424,
+     "d_two_small_then_write": 2.1874552081131444,
+     "d_two_large": 1.9904469483391514,
+     "d_two_large_original": 1.737761712705591,
+     "d_two_large_cpu_seconds": 1282.3932173029998,
+     "d_two_large_gradient_tokens": 3997696,
+     "d_two_large_then_write": 2.0898770000488014,
+     "d_full_small": 2.1636148433929687,
+     "d_full_small_original": 2.04988649428199,
+     "d_full_small_cpu_seconds": 257.508864132,
+     "d_full_small_gradient_tokens": 999424,
+     "gain_b": 0.9393573030554174,
+     "gain_d": 1.477827748931191,
+     "share_b_of_d": 0.6356338238572042,
+     "cost_share": 0.001927637378805552
     },
     {
      "added_tokens": 10000000,
@@ -297,6 +315,36 @@
      "c_original": 1.1007642623214313,
      "b_write_cpu_seconds": 0.6559480249999865,
      "c_build_cpu_seconds": 0.0661399290000304
+    },
+    {
+     "added_tokens": 1000000,
+     "a": 1.0762945113978244,
+     "b": 0.7991637051951551,
+     "c": 0.9812267071047556,
+     "b_original": 0.7010377082527638,
+     "c_original": 0.9462566492954596,
+     "b_write_cpu_seconds": 3.212718828999982,
+     "c_build_cpu_seconds": 0.7201778909999348
+    },
+    {
+     "added_tokens": 10000000,
+     "a": 1.0762945113978244,
+     "b": 0.7790133235277229,
+     "c": 0.8739319016932647,
+     "b_original": 0.7010070796330978,
+     "c_original": 0.845729648983636,
+     "b_write_cpu_seconds": 12.323838816000034,
+     "c_build_cpu_seconds": 6.533124321000059
+    },
+    {
+     "added_tokens": 50000000,
+     "a": 1.0762945113978244,
+     "b": 0.7715744316150623,
+     "c": 0.8290725440304075,
+     "b_original": 0.7009128051403081,
+     "c_original": 0.8046336193640206,
+     "b_write_cpu_seconds": 28.727023631999828,
+     "c_build_cpu_seconds": 31.363951798000016
     }
    ],
    "a_two_level": {
