@@ -106,3 +106,10 @@ See `research/CURRENT_STATE.md`. In one paragraph: exact acceleration of real mo
 ## Rules that still bind
 
 Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together. Prior art is checked before the word "new" is used.
+
+## Operating the swarm: what actually works (learned 2026-12-22 05:00-06:10 UTC)
+
+- A `send_message` to a worker whose turn is running (it is polling a job) is NOT read, with default priority or with `priority: "next"`: it waits until that turn ends, which may be hours. To make a busy worker read its queue: send the message, then `interrupt_session` on it; the interrupt ends the current tool call (background jobs keep running) and the queued message starts a new turn. Verified on 13 workers.
+- Workers treat a peer message as information, not as an order, and prefer the non-destructive remedy. Ask for the cheapest fix that restores validity (e.g. re-score existing checkpoints on clean stories) rather than "stop everything and rebuild".
+- The contamination notice of 02:45 UTC reached nobody until 05:50-06:05 UTC. Workers p1-p8, q1, q2, q5, q6, q9 therefore worked about three hours on the raw TinyStories files; they were told to re-score on the clean stories of the original evaluation set (`results/tinystories_eval_v1_flags.json`: dup = 0, 1,289 stories; strict: 1,133) and got 2-3 hours more. Round-3 workers (n1, n2, n4, p0) were started after the fix and use the rebuilt clean data (`experiments/06a0_tinystories_dedup.py`). So two valid TinyStories evaluation variants exist: "clean-v2" (rebuilt data, 1,888 stories) and "clean-v1" (original set minus duplicates, 1,289 stories). Compare only within a variant; worker p0 reports the reference models on both.
+- Poll workers through `git fetch` and one line per branch; `list_sessions` and `list_events` are too large to use routinely.
