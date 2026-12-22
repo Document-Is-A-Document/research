@@ -164,6 +164,31 @@
    "train_ce_bits": 3.114021643155365,
    "train_kl_bits": 1.5223185374681103,
    "seconds": 11543.146534442902
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_loss_bits": 1.6581238984083608,
+   "train_ce_bits": 3.0981145184286114,
+   "train_kl_bits": 1.4981249797024927,
+   "seconds": 12237.758897542953
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_loss_bits": 1.654182474590351,
+   "train_ce_bits": 3.095109582769779,
+   "train_kl_bits": 1.4940795032702145,
+   "seconds": 12973.170348405838,
+   "eval_first40k_bits": 2.5490638866004227
+  },
+  {
+   "step": 4250,
+   "tokens": 34824192,
+   "train_loss_bits": 1.6401131366276753,
+   "train_ce_bits": 3.082787563052042,
+   "train_kl_bits": 1.4798160214555274,
+   "seconds": 13777.76201081276
   }
  ],
  "data": "duplicate-free: index = first occurrences among the stories of train[:a]; gradient = stories of train[a:b] whose text occurs nowhere earlier in the train file (experiments/p6_dedup.py)",
