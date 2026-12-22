@@ -53,7 +53,8 @@ Each pilot: 390 steps of 64 × 128 tokens, same seed and batches, scored on the 
 | sparse d=1024 k=16 | 3.9239 | +0.184 vs dense |
 | sparse d=1024 k=16, k annealed from 4k over the first 30% | 3.9073 | −0.017 vs no annealing; fewer units ever active, not more |
 | sparse d=1024 k=16, per-head gain/bias on the attention mixture + output bias | 3.9228 | −0.001: no effect |
-| (round 2, pending) relative-position bias × 16, then on top of it: wider final read, straight-through bands, lr 6e-3, d=512 k=32, low-rank head, d=256 k=64, strict stream; dense at lr 6e-3 | | |
+| **round 2:** sparse d=1024 k=16, relative-position bias × 16 (`n2_p2_rb16`) | 3.8765 | −0.047 vs round-1 base; +0.136 vs dense. Learned biases now reach 4.1 (a "previous token" head, a "self" head, a "3–7 back" head) |
+| (round 2, pending, all on top of the ×16 bias) wider final read with direct / hybrid / low-rank output; straight-through bands; lr 6e-3; d=512 k=32; d=256 k=64; strict stream; dense at lr 6e-3 | | |
 
 **A flaw of my first design, found at 04:48 UTC and fixed (pilot round 2).** The sparse arm's only positional signal is a learned bias per head and relative offset, initialised at 0. Adam moves a scalar by about the learning rate per step, so after the 390 pilot steps the largest bias in the round-1 model was 0.31 (measured on `n2_p1_d1024k16`): its attention could not depend on position at all, while the dense reference has position embeddings in its stream. `relb_scale=16` multiplies the bias by 16 (same parameter count and decoding cost; the product is stored in the engine). Every round-1 number above is with the handicapped attention; they remain valid as comparisons between round-1 variants only. The straight-through pilot of round 1 was stopped at step ~150 to free the cores and rerun in round 2.
 
