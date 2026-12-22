@@ -1,0 +1,50 @@
+{
+ "model": "roneneldan/TinyStories-28M",
+ "mode": "time",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 512,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 2048,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   4
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 51987968,
+ "params_token_embedding": 25731584,
+ "params_position_embedding": 1048576,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 25207808,
+ "madds_per_token_core": 25165824,
+ "madds_per_token_output_layer": 25731584,
+ "madds_per_token_total": 50897408,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "loops": {
+  "hf_generate": {
+   "seconds_best_of_3": 107.08428822099995,
+   "new_tokens_per_s": 46.69219063847189,
+   "generated_utf8_bytes": 19027,
+   "generated_bytes_per_s": 177.68246225564096
+  },
+  "manual_kv_loop": {
+   "seconds_best_of_3": 91.9326169230003,
+   "new_tokens_per_s": 54.38766095593508,
+   "generated_utf8_bytes": 19038,
+   "generated_bytes_per_s": 207.08645785581842
+  }
+ },
+ "loops_identical_output": 0.96,
+ "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, your ||  car is so pretty! Can I play with it?\" Kitty said, \"Yes, Spot, you can play with my car.\"\n\nSpot and Kitty played with the shiny car all day. They had so much fun. When it was time to go home, Spot said, \"Thank you, Kitty, for letting me play with your shiny car.\" Kitty said, \"You're welcome, Spot. I'm glad we could play together.\"\n\nFrom that day on, Spot and Kitty became"
+}

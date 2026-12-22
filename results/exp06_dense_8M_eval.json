@@ -1,0 +1,56 @@
+{
+ "model": "roneneldan/TinyStories-8M",
+ "mode": "eval",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "d": 256,
+ "layers": 8,
+ "heads": 16,
+ "d_ff": 1024,
+ "vocab": 50257,
+ "max_positions": 2048,
+ "attention_types": [
+  [
+   [
+    "global",
+    "local"
+   ],
+   4
+  ]
+ ],
+ "window_size": 256,
+ "params_total_unique": 19702528,
+ "params_token_embedding": 12865792,
+ "params_position_embedding": 524288,
+ "output_layer_tied_to_embedding": true,
+ "params_core_excl_embeddings": 6312448,
+ "madds_per_token_core": 6291456,
+ "madds_per_token_output_layer": 12865792,
+ "madds_per_token_total": 19157248,
+ "stories": 1891,
+ "utf8_bytes": 1500706,
+ "content_tokens": 359586,
+ "bytes_per_content_token": 4.173427219079719,
+ "tokens_scored": 357695,
+ "bits_per_token_scored": 2.199865689563682,
+ "top1_acc_scored": 0.6111351850039839,
+ "bits_per_byte_excl_first_token": 0.5243405156163041,
+ "definition": "bits of tokens 2.. of every story (context = the story so far, no leading token) / UTF-8 bytes of ALL story text; the first token of each story and the end-of-story marker are not charged",
+ "convention_check_first300": {
+  "stories": 300,
+  "tokens_2_onward": 63195,
+  "bits_per_token_2on_with_leading_endoftext": 1.864857145245823,
+  "bits_per_token_2on_without": 1.8563692378154002,
+  "mean_bits_first_token_given_endoftext": 16.80525322183775,
+  "mean_bits_endoftext_after_story": 18.400439248388434,
+  "raw_layout": "<|endoftext|>\\n story \\n<|endoftext|> (the layout of the training text file)",
+  "raw_layout_bits_per_token_2on": 1.848924480167361,
+  "raw_layout_mean_bits_first_token": 3.4414554071893653,
+  "raw_layout_mean_bits_newline_plus_endoftext_after_story": 0.7201511970716689,
+  "utf8_bytes_these_stories": 256650,
+  "raw_layout_bits_per_byte_everything_charged": 0.4601257140286565,
+  "bits_per_byte_excl_first_token_these_stories": 0.4570943073592216
+ },
+ "eval_seconds": 412.29127049446106
+}

@@ -1,0 +1,12 @@
+{
+ "index_tokens": 50000000,
+ "index_bytes": 326712968,
+ "bytes_per_index_token": 6.53425936,
+ "successor_entries_by_context_length_1_2_3": [
+  948239,
+  5479406,
+  13987952
+ ],
+ "seconds": 29.719885110855103,
+ "peak_rss_gb": 2.730892
+}
