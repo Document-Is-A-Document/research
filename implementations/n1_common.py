@@ -164,3 +164,14 @@ def eval_meta():
     nb = np.array([len(s.encode("utf-8")) for s in st], dtype=np.int64)
     flags = np.array(json.load(open(os.path.join(D, "valid_clean_neardup_flags.json")))[:len(st)], dtype=np.int64)
     return nb, flags == 0
+
+
+def tap_rows(stream, every=8, sep=SEP):
+    """Intermediate-layer ("tap") states are stored only at the positions that can be a lag source for K = 8, 16,
+    32: story tokens whose index within the story is every-1 modulo `every`. Returns (rowmap, n_rows): rowmap[t] is
+    the row of stream position t in the tap file (rows are numbered in stream order), -1 if t is not stored."""
+    stream = np.asarray(stream)
+    q = np.arange(len(stream)) - story_start_index(stream, sep)
+    qual = (stream != sep) & (q % every == every - 1)
+    rowmap = np.where(qual, np.cumsum(qual) - 1, -1)
+    return rowmap, int(qual.sum())

@@ -138,12 +138,29 @@ class LaggedHead(Head):
 
 
 class StateFeeder:
-    """Heavy states of one token stream (float16 memmap aligned with the stream) under one lag schedule.
+    """Heavy states of one token stream under one lag schedule.
+    Gs: one float16 array or a list of them (their columns are concatenated); rowmaps: per array None (row = stream
+    position) or an int array stream position -> row (n1_common.tap_rows, for states stored only at lag sources).
     windows(starts, T) -> (g [B,T,dg] float32, stale [B,T] int64) for the input positions start .. start+T-1."""
 
-    def __init__(self, G, src, stale, max_stale=64):
-        self.G, self.src, self.stale = G, src, np.minimum(stale, max_stale)
-        self.dg = G.shape[1]
+    def __init__(self, Gs, src, stale, max_stale=64, rowmaps=None):
+        self.Gs = list(Gs) if isinstance(Gs, (list, tuple)) else [Gs]
+        self.rowmaps = list(rowmaps) if rowmaps is not None else [None] * len(self.Gs)
+        self.G = self.Gs[0]
+        self.src, self.stale = src, np.minimum(stale, max_stale)
+        self.dg = int(sum(G.shape[1] for G in self.Gs))
+
+    def rows(self, pos):
+        """states [len(pos), dg] float32 of the stream positions pos (sorted; all must be stored)."""
+        out = np.zeros((len(pos), self.dg), dtype=np.float32)
+        c = 0
+        for G, rm in zip(self.Gs, self.rowmaps):
+            r = pos if rm is None else rm[pos]
+            assert (r >= 0).all()
+            lo, hi = int(r.min()), int(r.max()) + 1
+            out[:, c:c + G.shape[1]] = np.asarray(G[lo:hi])[r - lo] if hi - lo <= 4 * len(r) + 4096 else np.asarray(G[r])
+            c += G.shape[1]
+        return out
 
     def windows(self, starts, T):
         B = len(starts)
@@ -155,7 +172,5 @@ class StateFeeder:
             st[r] = self.stale[s:s + T]
             ok = sr >= 0
             if ok.any():
-                lo, hi = int(sr[ok].min()), int(sr[ok].max()) + 1
-                blk = np.asarray(self.G[lo:hi])                # one contiguous read per window
-                g[r, ok] = blk[sr[ok] - lo]
+                g[r, ok] = self.rows(sr[ok])                   # one contiguous read per window and state file
         return torch.from_numpy(g), torch.from_numpy(st)

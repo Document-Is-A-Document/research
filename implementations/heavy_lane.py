@@ -44,16 +44,19 @@ class NeoTrunk:
         return h + F.linear(F.gelu(F.linear(a, *l["fc"]), approximate="tanh"), *l["pr"])
 
     @torch.no_grad()
-    def hidden(self, x):
-        """x [B, T] GPT-2 ids (right-padded) -> ln_f output [B, T, d]: the state after reading x[:, :t+1]."""
+    def hidden(self, x, taps=()):
+        """x [B, T] GPT-2 ids (right-padded) -> ln_f output [B, T, d]: the state after reading x[:, :t+1].
+        taps: block numbers (1-based); with taps the result is (ln_f output, [residual stream after each tapped
+        block, not normalised])."""
         B, T_ = x.shape
+        tapped = {}
         assert T_ <= self.max_pos
         h = self.wte[x] + self.wpe[:T_]
         band = None
         if T_ > self.window:
             i = torch.arange(T_)
             band = (i[None, :] <= i[:, None]) & (i[:, None] - i[None, :] < self.window)
-        for l in self.layers:
+        for li, l in enumerate(self.layers):
             a = F.layer_norm(h, (self.d,), l["ln1"][0], l["ln1"][1], self.eps)
             q, k, v = self._split(F.linear(a, l["q"])), self._split(F.linear(a, l["k"])), self._split(F.linear(a, l["v"]))
             if l["local"] and band is not None:
@@ -62,7 +65,10 @@ class NeoTrunk:
                 o = F.scaled_dot_product_attention(q, k, v, is_causal=True)
             h = h + F.linear(o.transpose(1, 2).reshape(B, T_, self.d), *l["o"])
             h = self._mlp(h, l)
-        return F.layer_norm(h, (self.d,), self.lnf[0], self.lnf[1], self.eps)
+            if li + 1 in taps:
+                tapped[li + 1] = h
+        out = F.layer_norm(h, (self.d,), self.lnf[0], self.lnf[1], self.eps)
+        return (out, [tapped[i] for i in taps]) if taps else out
 
     def new_cache(self):
         return {"n": 0, "k": [None] * self.L, "v": [None] * self.L}

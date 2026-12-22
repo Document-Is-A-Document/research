@@ -339,3 +339,44 @@ def test_fast_lane_alone_is_the_existing_engine(idx):
         out = fl.generate_two_lane(prompt, 42)
         assert np.array_equal(out["tokens"], ref) and out["tail_evaluations"] == tails
         assert np.array_equal(fl.replay(prompt, 42)[0], ref)
+
+
+def test_taps_are_the_residual_stream_and_tap_rows_cover_the_lag_sources():
+    m = _tiny_teacher()
+    trunk = NeoTrunk(m)
+    x = torch.randint(0, V, (2, 40))
+    with torch.no_grad():
+        hs = m.transformer(input_ids=x, output_hidden_states=True).hidden_states     # [embeddings, after block 1, ...]
+    out, (t2, t3) = trunk.hidden(x, (2, 3))
+    assert torch.allclose(out, trunk.hidden(x), atol=1e-6)
+    assert torch.allclose(t2, hs[2], atol=2e-4) and torch.allclose(t3, hs[3], atol=2e-4)
+    rng = np.random.default_rng(9)
+    s = np.r_[SEP, _stream(rng, 40, 1, 60)]
+    rowmap, n_rows = nc.tap_rows(s, 8)
+    assert n_rows == (rowmap >= 0).sum() and sorted(rowmap[rowmap >= 0]) == list(range(n_rows))
+    b = nc.story_start_index(s)
+    for t in np.flatnonzero(rowmap >= 0):
+        assert s[t] != SEP and (t - b[t]) % 8 == 7
+    for K in (8, 16, 32):                                      # every lag source of these K is a stored row
+        for fam in ("S", "P"):
+            src, _ = nc.lag_sources(s, K, fam)
+            assert (rowmap[src[src >= 0]] >= 0).all()
+
+
+def test_state_feeder_with_tap_files_and_concatenation():
+    rng = np.random.default_rng(10)
+    s = _stream(rng, 30, 1, 70)
+    G = rng.standard_normal((len(s), 5)).astype(np.float16)
+    H = rng.standard_normal((len(s), 3)).astype(np.float16)
+    rowmap, n_rows = nc.tap_rows(s, 8)
+    Ht = H[rowmap >= 0]                                        # the tap file holds only the lag-source rows
+    assert len(Ht) == n_rows
+    for fam, K in (("S", 8), ("P", 8), ("S", 16), ("P", 32)):
+        src, stale = nc.lag_sources(s, K, fam)
+        starts = [0, 11, len(s) - 50]
+        g_tap, st = StateFeeder([Ht], src, stale, 64, [rowmap]).windows(starts, 50)
+        g_cat, st2 = StateFeeder([G, Ht], src, stale, 64, [None, rowmap]).windows(starts, 50)
+        g_ref, _ = StateFeeder(H, src, stale).windows(starts, 50)
+        g_fin, _ = StateFeeder(G, src, stale).windows(starts, 50)
+        assert torch.equal(g_tap, g_ref) and torch.equal(g_cat[..., :5], g_fin) and torch.equal(g_cat[..., 5:], g_ref)
+        assert torch.equal(st, st2)

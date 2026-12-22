@@ -3,7 +3,9 @@ receives a LAGGED state of a frozen heavy model at its input (implementations/la
 GPT-2-compact tokens.
 
   python experiments/n1_train.py NAME fam=S|P|none K=8 teacher=28M [d=128 L=2 m=64 prior=1 tokens=4e7 seed=0 lr=3e-3
-         bs=64 T=128 n_index=2e8 n_grad=1e7 n_val=4e5 threads=1 adapter=linear eval_only=0 resume=1 machine=...]
+         bs=64 T=128 n_index=2e8 n_grad=1e7 n_val=4e5 threads=1 adapter=linear state=final eval_only=0 resume=1 machine=...]
+     state     which heavy state: final (ln_f output, the default), tap6 / tap4 (residual stream after that block; only
+               for K = 8, 16, 32) or a concatenation such as final+tap6
      fam=none  the fast lane alone (exactly escape_lm.Head; K is ignored)
      fam=S     synchronous: while block j (K tokens, counted from the story start) is emitted the fast lane sees
                the heavy state at the last token of block j-1 (staleness 1..K)
@@ -22,7 +24,7 @@ import json, math, os, sys, time
 
 NAME = sys.argv[1]
 A = dict(fam="none", K=1, teacher="28M", d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128,
-         n_index=2e8, n_grad=1e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64,
+         n_index=2e8, n_grad=1e7, n_val=4e5, threads=1, adapter="linear", eval_only=0, resume=1, max_stale=64, state="final",
          machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
@@ -54,19 +56,32 @@ g_mean = g_std = None
 dg = 0
 if LAG:
     assert (2 if FAM == "P" else 1) * K <= int(A["max_stale"])
+    parts = A["state"].split("+")                              # "final" (ln_f output) and/or "tap<i>" (residual stream after block i)
     for nm, stream, lo, hi in (("grad", train, g0, g1), ("val", val, g1, v1), ("eval", ev, 0, len(ev))):
         meta = json.load(open(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}.json")))
-        G = np.load(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}.npy"), mmap_mode="r")
         if nm != "eval":                                       # the state file may cover a longer slice starting at lo
             assert meta["lo"] == lo and meta["n_index"] == int(A["n_index"]) and meta["tokens_done"] >= hi - lo, f"heavy states missing for {nm}"
+            full = np.asarray(tr[meta["lo"]:meta["hi"]]) if meta["hi"] - meta["lo"] != hi - lo else stream
+        else:
+            full = stream
         assert meta.get("stories_longer_than_context", 0) == 0
+        Gs, rms = [], []
+        for part in parts:
+            if part == "final":
+                Gs.append(np.load(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}.npy"), mmap_mode="r")); rms.append(None)
+            else:
+                assert part.startswith("tap") and int(part[3:]) in meta["taps"] and K % meta["tap_every"] == 0
+                rowmap, n_rows = nc.tap_rows(full, meta["tap_every"])
+                G = np.load(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}_{part}.npy"), mmap_mode="r")
+                assert G.shape[0] == n_rows
+                Gs.append(G); rms.append(rowmap)
         src, stale = nc.lag_sources(stream, K, FAM)
-        feed[nm] = StateFeeder(G, src, stale, int(A["max_stale"]))
+        feed[nm] = StateFeeder(Gs, src, stale, int(A["max_stale"]), rms)
     dg = feed["grad"].dg
-    rs = np.random.RandomState(12345)                          # fixed statistics of the heavy state (same for every run)
-    pos = rs.randint(0, len(train), 200_000)
-    pos = np.sort(pos[train[pos] != nc.SEP])
-    sample = np.asarray(feed["grad"].G[pos]).astype(np.float32)
+    rs = np.random.RandomState(12345)                          # fixed statistics of the heavy state at lag-source positions
+    pos = feed["grad"].src[rs.randint(0, len(train), 400_000)]
+    pos = np.unique(pos[pos >= 0])[:200_000]
+    sample = feed["grad"].rows(pos)
     g_mean, g_std = sample.mean(0), sample.std(0) + 1e-6
     del sample
 model = LaggedHead(V, d, L, T, M_, IDX, dg, bool(int(A["prior"])), int(A["max_stale"]), g_mean, g_std, A["adapter"])

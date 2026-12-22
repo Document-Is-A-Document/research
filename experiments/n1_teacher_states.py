@@ -3,7 +3,9 @@ frozen published TinyStories model, teacher-forced, stored as float16 memory map
 token streams of experiments/06h (CLEAN TinyStories).
 
   python experiments/n1_teacher_states.py MODEL WHAT [n_index=2e8 n_grad=2e7 n_val=4e5 threads=4 max_pos=8192
-                                                      chunk=4000 limit_tokens=0 states=1 machine=...]
+                                                      chunk=4000 limit_tokens=0 states=1 taps=4,6 machine=...]
+     taps   also store the residual stream after these blocks (1-based, not normalised), only at the positions that
+            can be a lag source for K = 8, 16, 32 (n1_common.tap_rows) -> data/n1/h_<MODEL>_<WHAT>_tap<i>.npy
      MODEL  1M | 3M | 8M | 28M | 33M
      WHAT   eval  the evaluation stream; also SCORES the model: bits of story tokens 2.. computed (a) from the
                   float32 state and (b) from the stored float16 state through the model's own output projection
@@ -30,7 +32,7 @@ import n1_common as nc  # noqa: E402
 from heavy_lane import load_published, batches_by_length  # noqa: E402
 
 MODEL, WHAT = sys.argv[1], sys.argv[2]
-A = dict(n_index=2e8, n_grad=2e7, n_val=4e5, threads=4, max_pos=8192, chunk=4000, limit_tokens=0, states=1,
+A = dict(n_index=2e8, n_grad=2e7, n_val=4e5, threads=4, max_pos=8192, chunk=4000, limit_tokens=0, states=1, taps="",
          machine="cloud CPU child container, not target hardware")
 for kv in sys.argv[3:]:
     k, v = kv.split("=", 1)
@@ -40,7 +42,10 @@ os.makedirs(nc.N1, exist_ok=True)
 model, trunk = load_published(MODEL, ROOT)
 d = trunk.d
 cmap = nc.load_map()
+TAPS = tuple(int(v) for v in A["taps"].split(",") if v)             # e.g. taps=4,6: also store the residual stream after these blocks
+EVERY = 8                                                           # ... at story positions 7, 15, 23, ... (n1_common.tap_rows)
 out_npy = os.path.join(nc.N1, f"h_{MODEL}_{WHAT}.npy")
+tap_npy = lambda i: os.path.join(nc.N1, f"h_{MODEL}_{WHAT}_tap{i}.npy")
 out_json = os.path.join(nc.N1, f"h_{MODEL}_{WHAT}.json")
 
 
@@ -82,6 +87,8 @@ if WHAT == "eval":
     assert max(len(x) for x in ids) <= trunk.max_pos
     lens = np.array([len(x) for x in ids])
     G = np.lib.format.open_memmap(out_npy, mode="w+", dtype=np.float16, shape=(len(ev), d)) if int(A["states"]) else None
+    rowmap, n_rows = nc.tap_rows(ev, EVERY)
+    GT = [np.lib.format.open_memmap(tap_npy(i), mode="w+", dtype=np.float16, shape=(n_rows, d)) for i in TAPS]
     bits = np.full((len(ev) - 1, 2), np.nan, dtype=np.float32)
     hf_diff, hf_scale = check_against_hf([ids[i] for i in np.argsort(lens)[-3:]])
     print("own forward vs HF: max abs diff", hf_diff, "mean abs value", hf_scale, flush=True)
@@ -92,13 +99,17 @@ if WHAT == "eval":
     for bi, b in enumerate(bs):
         x = pad([ids[i] for i in b])
         t1 = time.time()
-        h = trunk.hidden(x)
+        h, tp = trunk.hidden(x, TAPS) if TAPS else (trunk.hidden(x), [])
         t_trunk += time.time() - t1
         h16 = h.to(torch.float16)
         for r, i in enumerate(b):
             n = len(ids[i]); s0 = int(starts[i])
             if G is not None:
                 G[s0:s0 + n] = h16[r, :n].numpy()
+            if n >= EVERY:
+                r0 = int(rowmap[s0 + EVERY - 1])
+                for gt, hh in zip(GT, tp):
+                    gt[r0:r0 + n // EVERY] = hh[r, EVERY - 1:n:EVERY].to(torch.float16).numpy()
             if n > 1:
                 tgt = torch.as_tensor(ids[i][1:])
                 for c, hh in enumerate((h[r, :n - 1], h16[r, :n - 1].float())):
@@ -111,6 +122,8 @@ if WHAT == "eval":
             print(bi, len(bs), round(time.time() - t0), "s", flush=True)
     if G is not None:
         G.flush()
+    for gt in GT:
+        gt.flush()
     np.save(os.path.join(nc.N1, f"bits_{MODEL}_eval.npy"), bits)
     nb, strict = nc.eval_meta()
     scored = ~np.isnan(bits[:, 0])
@@ -130,7 +143,7 @@ if WHAT == "eval":
     R["float16_minus_float32_bits_per_byte"] = (R["from_stored_float16_state"]["all_eval_stories"]["bits_per_byte_excl_first_token"]
                                                 - R["from_float32_state"]["all_eval_stories"]["bits_per_byte_excl_first_token"])
     json.dump(R, open(os.path.join(ROOT, "results", f"n1_teacher_{MODEL}_eval.json"), "w"), indent=1)
-    json.dump({"positions": int(len(ev)), "d": d, "done": True}, open(out_json, "w"))
+    json.dump({"positions": int(len(ev)), "d": d, "done": True, "taps": list(TAPS), "tap_rows": n_rows, "tap_every": EVERY}, open(out_json, "w"))
     print(json.dumps(R, indent=1), flush=True)
     sys.exit(0)
 
@@ -144,16 +157,20 @@ sep_pos = np.flatnonzero(stream == nc.SEP)
 st_start = np.r_[0, sep_pos[:-1] + 1]
 st_len = sep_pos - st_start
 n_st = len(sep_pos)
+rowmap, n_rows = nc.tap_rows(stream, EVERY)
 P = {"model": MODEL, "what": WHAT, "lo": int(lo), "hi": int(hi), "n_index": int(A["n_index"]), "d": d, "stories": int(n_st),
+     "taps": list(TAPS), "tap_rows": n_rows, "tap_every": EVERY,
      "stories_done": 0, "tokens_done": 0, "seconds": 0.0, "story_tokens_done": 0, "stories_longer_than_context": 0,
      "threads": int(A["threads"]), "machine": A["machine"]}
 if os.path.exists(out_json) and os.path.exists(out_npy):
     Q = json.load(open(out_json))
-    assert (Q["lo"], Q["hi"], Q["d"]) == (P["lo"], P["hi"], P["d"]), "existing state file belongs to another slice"
+    assert (Q["lo"], Q["hi"], Q["d"], Q.get("taps", [])) == (P["lo"], P["hi"], P["d"], P["taps"]), "existing state file belongs to another slice"
     P = Q
     G = np.load(out_npy, mmap_mode="r+")
+    GT = [np.load(tap_npy(i), mmap_mode="r+") for i in TAPS]
 else:
     G = np.lib.format.open_memmap(out_npy, mode="w+", dtype=np.float16, shape=(hi - lo, d))
+    GT = [np.lib.format.open_memmap(tap_npy(i), mode="w+", dtype=np.float16, shape=(n_rows, d)) for i in TAPS]
 print(MODEL, WHAT, "slice", lo, hi, "stories", n_st, "resume at story", P["stories_done"], flush=True)
 if P["stories_done"] == 0:
     P["own_forward_vs_hf_max_abs_diff"], _ = check_against_hf([cmap[stream[st_start[i]:st_start[i] + st_len[i]]] for i in range(3)])
@@ -169,11 +186,19 @@ while P["stories_done"] < n_st and not (limit and P["tokens_done"] >= limit):
     for b in batches_by_length(lens[nz], int(A["max_pos"])):
         b = nz[b]
         seqs = [cmap[stream[st_start[c0 + i]:st_start[c0 + i] + lens[i]]] for i in b]
-        h = trunk.hidden(pad(seqs)).to(torch.float16).numpy()
+        h, tp = trunk.hidden(pad(seqs), TAPS) if TAPS else (trunk.hidden(pad(seqs)), [])
+        h = h.to(torch.float16).numpy()
+        tp = [v[:, EVERY - 1::EVERY].to(torch.float16).numpy() for v in tp]
         for r, i in enumerate(b):
-            s0 = int(st_start[c0 + i])
-            G[s0:s0 + lens[i]] = h[r, :lens[i]]
+            s0 = int(st_start[c0 + i]); n = int(lens[i])
+            G[s0:s0 + n] = h[r, :n]
+            if n >= EVERY:
+                r0 = int(rowmap[s0 + EVERY - 1])
+                for gt, v in zip(GT, tp):
+                    gt[r0:r0 + n // EVERY] = v[r, :n // EVERY]
     G.flush()
+    for gt in GT:
+        gt.flush()
     P["stories_done"] = int(c1)
     P["tokens_done"] = int(sep_pos[c1 - 1] + 1)                 # the prefix [lo, lo + tokens_done) is complete
     P["story_tokens_done"] += int(lens.sum())
