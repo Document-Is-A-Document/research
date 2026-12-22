@@ -1,0 +1,28 @@
+{
+ "small": "1M",
+ "large": "28M",
+ "tokens": 360241,
+ "greedy_agreement": 0.600514655466757,
+ "tokens_per_pass_greedy": {
+  "4": 2.2463536762550897,
+  "8": 2.422407068696541,
+  "16": 2.468638428803443
+ },
+ "temperatures": {
+  "1.0": {
+   "mean_acceptance_1_minus_TV": 0.5704563092906637,
+   "tokens_per_pass_independence_formula": {
+    "4": 2.1874132681769116,
+    "8": 2.313158477662236,
+    "16": 2.3278848658530236
+   },
+   "tokens_per_pass_simulated": {
+    "4": 2.1407746796928855,
+    "8": 2.2720541396252356,
+    "16": 2.3044804953877254
+   },
+   "share_positions_acceptance_below_0.5": 0.41603260039806683,
+   "share_positions_acceptance_above_0.9": 0.15466590421412332
+  }
+ }
+}
