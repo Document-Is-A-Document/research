@@ -31,6 +31,8 @@ left to right (scan_gate; still a deterministic function of the context).
 Trigger features (cema=K): the cheap exit's input also gets K exponential averages over the context,
 ema_k(t) = decay_k ema_k(t-1) + B_k[token_t] (decays 0.7, 0.9, 0.98; B_k a table, zero at start): rows and adds only.
 
+fema=K puts the same kind of averages (own tables) into the input of the core, where every exit sees them.
+
 Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
 as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
 a compiled gather-dot kernel and the tail softmax is evaluated only where it is needed.
@@ -171,7 +173,7 @@ class GatedHead(nn.Module):
     escape_lm.Head(V, d, L, T, m, IDX, 0, prior) for the same torch seed (so its checkpoints load into the existing
     engines). exits=2 adds the cheap exit (parameters prefixed c_), created after the base parameters."""
 
-    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0):
+    def __init__(self, V, d, L, T, m, IDX, prior=True, exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, fema=0):
         super().__init__()
         assert kv in KV_MODES and exits in (1, 2) and 0 <= exit_layer <= L
         assert kv != "mix" or (L == 2 and exit_layer == 0 and exits == 2)
@@ -179,6 +181,7 @@ class GatedHead(nn.Module):
         self.V, self.d, self.L, self.T, self.m, self.IDX = V, d, L, T, m, IDX
         self.exits, self.exit_layer, self.kv, self.summ, self.cema = exits, exit_layer, kv, int(summ), int(cema)
         assert not cema or (exits == 2 and cema <= len(EMA_DECAYS))
+        assert fema <= len(EMA_DECAYS)
         self.lm = LM(V, d, L, T, 0, 0)
         nn.init.normal_(self.lm.emb.weight, std=0.02); nn.init.normal_(self.lm.pos.weight, std=0.02)
         self.esc = nn.Linear(d, 1)
@@ -206,6 +209,11 @@ class GatedHead(nn.Module):
                 self.c_U = nn.Linear(d, d, bias=False)
                 self.c_age = nn.Embedding(AGE + 1, d)
                 nn.init.zeros_(self.c_U.weight); nn.init.zeros_(self.c_age.weight)
+
+        # trigger features in the INPUT of the core (seen by every exit): same exponential averages, own tables
+        self.f_ema = nn.ModuleList([nn.Embedding(V, d) for _ in range(fema)])
+        for e in self.f_ema:
+            nn.init.zeros_(e.weight)
 
     # ---------------------------------------------------------------------------------------------- core
     def static_kv(self, l, x):
@@ -245,6 +253,8 @@ class GatedHead(nn.Module):
         """residual stream after the exit layer and after the last layer: (h_e [B,T,d], h_L [B,T,d]).
         full_mask [B,T] bool (only kv="mix"): True where the position runs the core."""
         h = self.lm.emb(x) + self.lm.pos(torch.arange(x.shape[1]))[None]
+        for k, e in enumerate(self.f_ema):
+            h = h + torch.einsum("ts,bsd->btd", self.ema_weights(k, x.shape[1]), e(x))
         he = h
         for l in range(self.L):
             if self.kv == "std":

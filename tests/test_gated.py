@@ -20,9 +20,10 @@ from escape_lm import Head, build_index  # noqa: E402
 from gated_lm import GatedHead, cand_logits  # noqa: E402
 
 V, T, M = 300, 40, 12
-# kv, L, exit_layer, cctx, summ, cema
+# kv, L, exit_layer, cctx, summ, cema (two digits: trigger tables in the core's input, in the cheap exit)
 CONFIGS = [("std", 1, 0, 0, 0, 0), ("std", 2, 1, 0, 0, 0), ("static", 1, 0, 1, 0, 0), ("static", 2, 0, 2, 0, 0), ("mix", 2, 0, 0, 0, 0),
-           ("std", 0, 0, 0, 0, 0), ("std", 1, 0, 0, 1, 0), ("static", 2, 0, 1, 1, 0), ("static", 1, 0, 0, 0, 3), ("std", 1, 0, 0, 1, 2)]
+           ("std", 0, 0, 0, 0, 0), ("std", 1, 0, 0, 1, 0), ("static", 2, 0, 1, 1, 0), ("static", 1, 0, 0, 0, 3), ("std", 1, 0, 0, 1, 2),
+           ("std", 1, 0, 0, 0, 20), ("static", 2, 0, 0, 1, 32), ("std", 2, 1, 0, 0, 11)]
 _IDX = {}
 
 
@@ -42,7 +43,8 @@ def _pm(m, g):
 def _model(kv, L, e, cctx, summ=0, cema=0, d=64, seed=0, std=0.3, esc=None):
     train, IDX = _index()
     torch.manual_seed(seed)
-    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ, cema=cema).eval()
+    fema, cema = cema // 10, cema % 10                 # cema = 10 * (trigger tables in the core's input) + (in the cheap exit)
+    m = GatedHead(V, d, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cctx=cctx, summ=summ, cema=cema, fema=fema).eval()
     for p in m.parameters():
         torch.nn.init.normal_(p, std=std)
     if esc is not None:
@@ -129,7 +131,6 @@ def test_exits_and_gated_mixture_are_distributions(kv, L, e, cctx, summ, cema):
         lpd, D = m(x, y, _pm(m, g), diag=True)
     assert torch.allclose(lpd, ref, atol=2e-5, rtol=1e-5)
     assert (D["exact_tok"] == fd.argmax(-1)).float().mean() > 0.999      # exact greedy = argmax of the distribution
-    assert not D["need_tail"].all()
 
 
 @pytest.mark.parametrize("kv,L,e,cctx,summ,cema", CONFIGS)

@@ -11,6 +11,7 @@ model with the same fast loss (exits=1: the same model, initialisation and batch
                       left to right without gradient, with a random threshold per sequence (theta ~ U(-0.1, 1.1),
                       <= 0: never full, >= 1: always full), so every operating point is trained
      cema=K           the cheap exit also reads K exponential averages of per-token vectors over the context
+     fema=K           K such averages in the input of the core (every exit sees them; also with exits=1)
      wc               weight of the cheap exit's loss (the full exit's weight is 1); both at every position
      data=ts          TinyStories: index = train[:n_index] (cached), gradient windows from train[n_index:n_index+n_grad],
                       held-out slice = n_held tokens in 100k-token chunks spread over train[n_index+n_grad:]
@@ -34,7 +35,7 @@ import gated_tools as gt  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, n_held=1.5e6, threads=4,
-         exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, wc=1.0, mixsig=1.0, eval_only=0, dump=1, machine="unlabelled",
+         exits=2, exit_layer=0, kv="std", cemb=1, cctx=0, clev=1, summ=0, cema=0, fema=0, wc=1.0, mixsig=1.0, eval_only=0, dump=1, machine="unlabelled",
          data="ts", save_every=500)
 for kv_ in sys.argv[2:]:
     k, v = kv_.split("=", 1)
@@ -85,7 +86,7 @@ else:
 index_bytes = sum(a.nbytes for a in IDX)
 
 model = GatedHead(V, d, L, T, M_, IDX, bool(int(A["prior"])), exits=K, exit_layer=int(A["exit_layer"]), kv=A["kv"],
-                  cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]), summ=int(A["summ"]), cema=int(A["cema"]))
+                  cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]), summ=int(A["summ"]), cema=int(A["cema"]), fema=int(A["fema"]))
 SUMM = int(A["summ"])
 PAT = A["kv"] == "mix" or SUMM                 # an exit depends on the gate decisions of earlier positions
 dense = [p for p in model.parameters() if p.requires_grad]
