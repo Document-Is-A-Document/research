@@ -1,48 +1,89 @@
 # RESUME — read this first
 
-Last checkpoint: 2026-12-21 UTC, cloud session 2 (ran overnight in a cloud container while the laptop was off). The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint).
+Last checkpoint: 2026-12-22 ~02:20 UTC, cloud session 2 (still running; a swarm of worker sessions is active, see "Swarm status"). The work is on git branch `main-io9rgj` of `https://github.com/Document-Is-A-Document/research` (`main` still holds the session-1 checkpoint). Worker branches are `main-io9rgj-w1 … -w9` (round 1) and `main-io9rgj-p1 … -p8`, `-q1`, `-q2`, `-q5`, `-q9` (round 2).
 
 ## How to continue in one minute
 
-1. On the laptop: `git fetch origin main-io9rgj && git merge origin/main-io9rgj`.
-2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md` section 1: the laptop-only measurements are the most valuable next step.
-3. Bounds and all measured results with their sources: `research/MATHEMATICAL_RESULTS.md` (M0–M17). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Every number is also a row in `research/BENCHMARKS.csv`.
+1. Laptop: `git fetch origin main-io9rgj && git merge origin/main-io9rgj`.
+2. Read `research/CURRENT_STATE.md` (one screen), then `research/NEXT_ACTIONS.md`.
+3. All measured results with sources: `research/MATHEMATICAL_RESULTS.md` (M0–M19). Hypothesis graph: `research/RESEARCH_GRAPH.json` (render with `implementations/graph_tool.py`). Numbers also in `research/BENCHMARKS.csv`. Each worker's own account: `results/worker_*_notes.md`.
+
+## Owner's instructions that still apply (given during session 2)
+
+- Priority is a real invention; usage and time are not constraints ("take days if needed", "more subagents and swarm is fine", higher effort levels are fine for workers that need them).
+- The original brief still binds: no fabricated numbers, fair baselines, matched quality, honest prior art, local-only inference, results stored in this folder.
+- The main session's effort level was raised to "extra" by the owner.
 
 ## Two environments — do not mix their timings
 
-| | Laptop (target) | Cloud container (session 2) |
+| | Laptop (target) | Cloud containers (session 2 and all workers) |
 |---|---|---|
 | Hardware | i5-10300H 4C/8T, GTX 1650 Ti 4 GB, 23.8 GB RAM, NVMe | 4 vCPU Xeon 2.1 GHz, 15 GB RAM, no GPU |
-| Python | `.venv/Scripts/python.exe` (3.12, torch 2.6.0+cu124) | `.venv/bin/python` (3.13, torch 2.16.0 CPU path, transformers 5.x) |
-| Timings | the only ones that count for the objectives | always labelled "cloud CPU, not target hardware" |
+| Python | `.venv/Scripts/python.exe` (3.12, torch 2.6.0+cu124) | `.venv/bin/python` (3.13, torch 2.16, transformers 5.x) |
+| Timings | the only ones that count for the objectives | always labelled "cloud CPU, not target hardware"; containers differ by ±20% |
 
-`.venv/`, `models/`, `data/`, `logs/` are not in git. Rebuild data with `experiments/00_download_assets.py`, `04a_tokenize.py gpt2`, `04a_tokenize.py smol`, `04d_bpe8k.py`. Checkpoints (`data/ckpt/*.pt`) are not in git either; the hashed-memory ones are ~0.5 GB each. In the cloud the environment named `research` allows huggingface.co; the Default environment does not.
+`.venv/`, `models/`, `data/`, `logs/` are not in git. Rebuild: `bash experiments/setup_cloud.sh` (WikiText side) and `bash experiments/setup_tinystories.sh` (TinyStories side). Checkpoints (`data/ckpt/*.pt`) are not in git. The cloud environment named `research` allows huggingface.co and, since session 2, arxiv.org, aclanthology.org, proceedings.neurips.cc, www.jmlr.org, www.isca-archive.org, openreview.net, api.semanticscholar.org, patents.google.com (added at a sub-agent's request and approved by the owner; removable in the environment settings).
 
-Cloud lessons: never run two index-building jobs at once (each needs 5–6 GB; three out-of-memory kills happened); keep total threads ≤ 4 or PyTorch slows 5–8×.
+Cloud lessons: never run two index builds at once (5–9 GB each; several out-of-memory kills); keep total threads ≤ 4; time things to be compared in one session; worker sessions cannot use `send_message` (it needs an approval nobody is there to give): they report by pushing to their branch, and the parent polls with `git fetch`. A worker that goes idle with a job running is nudged with `send_message` from the parent.
 
-## What exists
+## Swarm status (update this table when it changes)
 
-| Item | Where | Status |
+Round 1 (finished or finishing; merged into `main-io9rgj` unless noted):
+
+| Worker | Task | State at 02:20 UTC |
 |---|---|---|
-| Mandate, metric definitions | `research/OBJECTIVE.md` | done |
-| EXP-01 hardware calibration (laptop) | `benchmarks/hardware_calibration.py` → `results/hardware_calibration.json` | done |
-| Bounds M0–M11 | `research/MATHEMATICAL_RESULTS.md` | done |
-| EXP-02 weight redundancy, 135M and 360M | `experiments/02_weight_redundancy.py` → `results/exp02_*.json` | done (M12) |
-| Prior-art survey | `research/PRIOR_ART.md` | written in session 1 by a sub-agent; re-read in session 2; could not be re-verified from the cloud (arXiv unreachable) |
-| Suffix-match draft stores | `implementations/suffix_store.py`, `tests/test_suffix_store.py` | tested |
-| EXP-03 lossless speculation (135M) | `experiments/03a_generate.py`, `03b_replay.py`, `03c_speculative_loop.py` → `results/exp03*` | done (M15); GPU timing missing |
-| Count n-gram tier | `implementations/ngram.py`, `tests/test_ngram.py`, `experiments/04b_ngram_scaling.py` | done (M13) |
-| EXP-04c shortlist recall vs pretrained models | `experiments/04c_shortlist.py` → `results/exp04c_*` | done (M14) |
-| EXP-04e tiny core ± hashed memory | `experiments/04e_core_memory.py`, `implementations/tiny_lm.py` → `results/exp04e_*` | done at 20 M training tokens (M16) |
-| EXP-05 single-thread CPU inference | `implementations/tiny_infer.py`, `tests/test_tiny_infer.py`, `experiments/05_cpu_inference.py` | done on cloud CPU (M16) |
-| EXP-04g two-level shortlist output layer | `implementations/escape_lm.py`, `experiments/04g_escape_softmax.py`, `05b_cpu_inference_escape.py` | see CURRENT_STATE for which runs finished (M17) |
+| w1 | d=128, 60 M tokens: full softmax vs two-level | runs A–E done; final notes pending; merged up to run B/C/D |
+| w2 | two-level at d=256 | done, merged |
+| w3 | full-softmax baselines at d=256 | done, merged |
+| w4 | index-size scaling (WikiText) | sweep + seed 1 done and merged; seed 2 and m=128 pending |
+| w5 | EXP-03 on SmolLM2-360M | done, merged |
+| w6 | context cache in the head | runs done, final notes pending; code merged |
+| w7 | TinyStories vs published dense models | done, merged; an extra d=256 40 M-token run pending |
+| w8 | faster exact engine | done, merged (its session is blocked on a `send_message` approval; nothing is lost) |
+| w9 | count-model tail | done, merged |
 
-All 21 unit tests pass (`python -m pytest tests -q`).
+Round 2 (started 02:10–02:20 UTC on 2026-12-22; deadlines 16:00–20:00 UTC the same day; task briefs for p5–p7, q1, q2, q5, q9 are in `experiments/tasks/`, the others were given in the session prompt and are summarised here):
+
+| Worker (effort) | Branch | Question | Deadline |
+|---|---|---|---|
+| p1 | `-p1` | How far does much longer training (80 M, 240 M tokens) take the 0.40 M-parameter two-level model on TinyStories? Target: the published 3M model's 0.627 bits/byte | 16:00 |
+| p2 | `-p2` | Best head on TinyStories at fixed core and 40 M tokens: smoothed prior, context cache, context 256, m=128, combination, second seed | 16:00 |
+| p3 | `-p3` | Memory-lean index build; index-size sweep 10 M–400 M tokens and order-5 index on TinyStories | 16:00 |
+| p4 | `-p4` | Equal-vocabulary dense baselines (8,192 tokens, full softmax): d=128 L=2, d=64 L=8, d=128 L=8, long-trained, with timings | 16:00 |
+| p5 (max) | `-p5` | Global trunk running once every K tokens + tiny local decoder | 18:00 |
+| p6 (extra) | `-p6` | Distillation from TinyStories-28M into the two-level model, in GPT-2-compact tokens | 18:00 |
+| p7 (extra) | `-p7` | Tiny model as a free draft model for lossless speed-up of TinyStories-28M/8M/3M | 18:00 |
+| p8 | `-p8` | Speed/quality frontier of core sizes with the fast engine; count tail on TinyStories; same-session ratios to the published 1M/3M models | 16:00 |
+| q1 (max) | `-q1` | Two-exit model: run the core only where the counts are unsure | 20:00 |
+| q2 (max) | `-q2` | Very large vocabulary (32k–512k, multi-word tokens) with short-list head and count tail: more bytes per step at equal bits/byte? | 20:00 |
+| q5 (max) | `-q5` | Speculative pipelined decoding of one stream on 2–4 cores, exact output | 20:00 |
+| q9 (max) | `-q9` | Sample-quality audit: blind grading and strong-model likelihood of generated stories, tiny model vs published 1M/3M/8M | 18:00 |
+| r1 (extra) | `-r1` | Prior-art sweep for all round-2 ideas, reading the papers (`experiments/tasks/r1.md`) → `results/prior_art_round2.md` | 12:00 |
+| r2 | `-r2` | Laptop kit: `laptop/run_all.py`, one command for every pending target-hardware measurement (`experiments/tasks/r2.md`) | 12:00 |
+
+Two local sub-agents were also started at 02:15 UTC: an "invention hypotheses" report and a red-team audit of the claims in M12–M19 (leaks, fairness, arithmetic). Their reports are to be saved as `research/IDEAS_ROUND3.md` and `research/AUDIT_SESSION2.md` when they return, and acted on.
+
+When a worker finishes: `git fetch origin <branch>`, read `results/worker_<id>_notes.md`, check the numbers against its JSON files, `git merge --no-edit origin/<branch>`, run the tests, then add the result to MATHEMATICAL_RESULTS.md / BENCHMARKS.csv / the graph. Do not repeat a claim from a worker's notes without that check.
+
+## What exists (code)
+
+| Item | Where |
+|---|---|
+| Hardware calibration (laptop) | `benchmarks/hardware_calibration.py` |
+| Weight redundancy | `experiments/02_weight_redundancy.py` |
+| Suffix-match draft stores, lossless speculation | `implementations/suffix_store.py`, `experiments/03a–03d` |
+| Count n-gram tier | `implementations/ngram.py`, `experiments/04b`, `04i` |
+| Tiny cores ± hashed memory | `implementations/tiny_lm.py`, `experiments/04e` |
+| Two-level short-list head (index + escape + tail) | `implementations/escape_lm.py`, `experiments/04g`; count tail `escape_tail_lm.py`, `04j`; context cache `escape_cache_lm.py`, `04h` |
+| Compiled single-thread engines | `implementations/tiny_infer.py` (reference), `tiny_infer_fast.py` (w8, ~2× faster, same tokens), `tiny_infer_tail.py` |
+| CPU timing scripts | `experiments/05`, `05b`, `05c`, `05d*`, `05e`, `07`, `07b` |
+| TinyStories pipeline and published-model baselines | `experiments/06a–06h`, `implementations/tinystories_common.py`, `experiments/setup_tinystories.sh` |
+| Tests | `tests/` (73+ tests; `python -m pytest tests -q`) |
 
 ## Key findings so far
 
-See `research/CURRENT_STATE.md` for the table and `research/DISCOVERIES.md` for D1–D11. In one paragraph: exact acceleration of real models tops out near 2× on chat text (2.06 tokens per pass, logarithmic in store size); post-hoc weight compression is worth ~1.2×; count tables are cheap to read but need ~500× more bytes than a neural model of equal quality; the one place a large factor showed up is the output layer of a tiny in-domain core, where an n-gram successor shortlist removes about 70% of the per-token time on a CPU thread without hurting top-1 accuracy. No result has been timed on the laptop yet, so no breakthrough level is final.
+See `research/CURRENT_STATE.md`. In one paragraph: exact acceleration of real models tops out near 2× on chat text (2 tokens per weight pass, logarithmic in store size, replicated on two models); post-hoc weight compression is worth ~1.2×; a count index read through a short-list output layer (Bengio et al. 2000, re-discovered) makes a sub-million-parameter core better and several times faster, enough to beat the published TinyStories-1M model at 7–10× its speed, but the advantage shrinks as the core grows and index growth buys only 0.44 bit per decade. No result has been timed on the laptop yet, so no breakthrough level is final. Round 2 tests whether the tiny-model family can reach the published 3M/8M models' quality at ≥10× their speed against fair equal-vocabulary baselines, and several higher-risk ideas.
 
 ## Rules that still bind
 
-Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together.
+Never record a cloud timing as a laptop measurement. Never claim a speed-up without the same-machine baseline and the quality beside it. Mark anything untested as untested. Do not stack factors that were not tested together. Prior art is checked before the word "new" is used.
