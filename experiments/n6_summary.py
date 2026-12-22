@@ -6,6 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rows = []
 for f in sorted(glob.glob(os.path.join(ROOT, "results", "n6c_*.json"))):
     r = json.load(open(f))
+    if "name" not in r:
+        continue
     if not any(r["name"].startswith(p) for p in sys.argv[1:] or [""]):
         continue
     rows.append(r)

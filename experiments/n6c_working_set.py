@@ -21,10 +21,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from paged_kn import PagedKN  # noqa: E402
-from topic_shards import window_vectors, greedy_fill, select_blocks, max_shards_in_budget, random_articles  # noqa: E402
+from topic_shards import window_vectors, greedy_fill, select_blocks, select_blocks_hold, max_shards_in_budget, random_articles  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(split="validation", K="1024", f=0.05, sel="lsa", W=256, bb=0.0, seed=0, reset=0, block=64, corpus="wt103", keep=2.0, limit=0)
+A = dict(split="validation", K="1024", f=0.05, sel="lsa", W=256, bb=0.0, seed=0, reset=0, block=64, corpus="wt103", keep=2.0, limit=0, hold=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
@@ -36,9 +36,9 @@ if A["corpus"] == "wt103":
     q_art = np.load(os.path.join(ROOT, "data", "n6", f"articles_{A['split']}.npy"))[:-1]
 else:
     V = json.load(open(os.path.join(ROOT, "results", "exp06_tinystories_data.json")))["vocab"]
-    train = np.load(os.path.join(ROOT, "data", "tinystories", "tok", "train.npy"), mmap_mode="r")
-    q = np.load(os.path.join(ROOT, "data", "tinystories", "tok", "eval.npy"))
-    q_art = np.flatnonzero(q == 0)
+    train = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
+    q = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_eval.npy"))   # SEP story SEP story ... (SEP = token 0)
+    q_art = np.flatnonzero(q == 0) + 1                   # a story starts after every separator
 if int(A["limit"]):
     q = q[:int(A["limit"])]
 S = np.load(os.path.join(ROOT, "data", "n6", f"shards_{A['corpus']}_K{A['K']}.npz"))
@@ -64,7 +64,7 @@ if A["sel"] in ("lsa", "sticky"):
     resets = q_art.astype(np.int64) if int(A["reset"]) else np.zeros(0, dtype=np.int64)
     Q = window_vectors(q.astype(np.int64), block, W, S["idf"], S["P"], resets)
     keep = float(A["keep"]) if A["sel"] == "sticky" else 1.0
-    sel, nsel = select_blocks(Q, C, shard_tokens.astype(np.int64), float(sel_budget), keep, max_shards_in_budget(shard_tokens, sel_budget))
+    sel, nsel = (select_blocks_hold if int(A["hold"]) else select_blocks)(Q, C, shard_tokens.astype(np.int64), float(sel_budget), keep, max_shards_in_budget(shard_tokens, sel_budget))
 else:                                                    # one fixed random set of shards
     static, _ = greedy_fill(np.random.default_rng(int(A["seed"])).permutation(n_sh), shard_tokens, sel_budget)
     sel = np.array([sorted(static)], dtype=np.int32); nsel = np.array([len(static)], dtype=np.int32)

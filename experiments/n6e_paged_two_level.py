@@ -80,8 +80,9 @@ else:
         for s, arr in (("grad", train), ("validation", valid), ("test", test)):
             resets = art[s].astype(np.int64) if int(A["reset"]) else np.zeros(0, dtype=np.int64)
             Q = window_vectors(arr.astype(np.int64), block, int(A["W"]), S["idf"], S["P"], resets)
-            SEL[s] = select_blocks(Q, S["C"], shard_tokens, float(budget), float(A["keep"]), max_shards_in_budget(shard_tokens, budget))
-            del Q
+            sel_, nsel_ = select_blocks(Q, S["C"], shard_tokens, float(budget), float(A["keep"]), max_shards_in_budget(shard_tokens, budget))
+            SEL[s] = (np.ascontiguousarray(sel_[:, :int(nsel_.max())]), nsel_)      # drop the unused padding columns
+            del Q, sel_
         loaded_tokens = float(np.mean([shard_tokens[SEL["test"][0][j, :SEL["test"][1][j]]].sum() for j in range(len(SEL["test"][1]))])) + bb_tok
     print("selection", round(time.time() - t0), "s", flush=True)
 TAB = build_group_tables(index, V, groups, log=lambda s: print(s, round(time.time() - t0), "s", flush=True))
@@ -118,8 +119,8 @@ def evaluate(arr, stream, limit=0, keep_lp=False):
     half = T // 2
     starts = list(range(0, len(arr) - T - 1, half))
     acc = {k: [] for k in ("lp", "in", "pesc", "head_ok", "exact_ok", "need", "rows", "pos")}
-    for b in range(0, len(starts), 128):
-        st = starts[b:b + 128]
+    for b in range(0, len(starts), 32):                  # 32 windows at a time: the [B, T, V] logits dominate the memory
+        st = starts[b:b + 32]
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
         c, ft, lv, rows = lists(x, np.asarray(st), stream)
         lp, in_sl, pesc, ht, et, need = model.logp_c(x, y, c, ft, lv)
@@ -153,6 +154,13 @@ print(NAME, "core", n_core, "steps", steps, flush=True)
 if int(A["eval_only"]):
     model.load_state_dict(torch.load(ckpt))
     steps = 0
+else:
+    # leak check (M17): before any training, the loss on the gradient stream and on held-out text must be close.
+    # (If the index contained the gradient positions, the count features would give the targets away.)
+    R["step0_untrained_bits"] = {"gradient_stream_first_300k": evaluate(train[:300000], "grad")["bits_per_token"],
+                                 "validation_first_300k": evaluate(valid[:300000], "validation")["bits_per_token"],
+                                 "test_first_300k": evaluate(test[:300000], "test")["bits_per_token"]}
+    print("step-0 leak check", R["step0_untrained_bits"], flush=True)
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0; t_lists = 0.0
 for s in range(steps):
     for gr in opt.param_groups:

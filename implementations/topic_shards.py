@@ -226,3 +226,59 @@ def shard_groups(art_lo, art_hi, assign):
                 rs.append([int(art_lo[i]), int(art_hi[i])])
         out.append(np.asarray(rs, dtype=np.int64).reshape(-1, 2))
     return out
+
+
+@njit(cache=True)
+def select_blocks_hold(Q, C, shard_tokens, budget, keep, smax):
+    """select_blocks, except that a block whose context vector is empty (no token since the last reset: the first
+    block of a new document) keeps the working set of the previous block instead of falling back to the arbitrary
+    order of an all-zero score. Used for streams of short documents (TinyStories)."""
+    nb, K = Q.shape[0], C.shape[0]
+    sel = np.full((nb, smax), -1, dtype=np.int32)
+    nsel = np.zeros(nb, dtype=np.int32)
+    cur = np.zeros(K, dtype=np.bool_)
+    wide = np.zeros(K, dtype=np.bool_)
+    for j in range(nb):
+        empty = True
+        for i in range(Q.shape[1]):
+            if Q[j, i] != 0:
+                empty = False
+                break
+        if not (empty and j > 0):
+            order = np.argsort(-np.dot(C, Q[j]), kind="mergesort")
+            if keep > 1.0 and j > 0:
+                wide[:] = False
+                used = 0
+                for k in order:
+                    t = shard_tokens[k]
+                    if used + t <= keep * budget:
+                        wide[k] = True; used += t
+                        if used >= 0.98 * keep * budget:
+                            break
+                used = 0
+                for k in range(K):
+                    if cur[k]:
+                        if wide[k]:
+                            used += shard_tokens[k]
+                        else:
+                            cur[k] = False
+                for k in order:
+                    if used >= 0.98 * budget:
+                        break
+                    if (not cur[k]) and used + shard_tokens[k] <= budget:
+                        cur[k] = True; used += shard_tokens[k]
+            else:
+                cur[:] = False
+                used = 0
+                for k in order:
+                    t = shard_tokens[k]
+                    if used + t <= budget:
+                        cur[k] = True; used += t
+                        if used >= 0.98 * budget:
+                            break
+        n = 0
+        for k in range(K):
+            if cur[k]:
+                sel[j, n] = k; n += 1
+        nsel[j] = n
+    return sel, nsel
