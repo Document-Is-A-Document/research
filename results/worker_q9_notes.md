@@ -353,9 +353,9 @@ Wall-clock is of this shared 4-core container, mostly with other jobs running ne
 | Clean bits/byte | `$PY experiments/q9n_clean_eval.py tiny q9_esc64_prior_40M threads=1`, `... tiny q9_full_d128L2_40M threads=1`, `... dense 1M` (and 3M, 8M, 28M, 33M) | 78 s, 58 s; two layouts: 491 s, 513 s, 725 s, 1,230 s, 1,322 s |
 | Greedy appendix | `bash experiments/q9_run_greedy.sh` | 15 min in all (06:51-07:07 UTC): ours 5 s and 9 s; published 189 s, 251 s, 400 s, 834 s in parallel; measures 60 s |
 | Plausibility by position | `$PY experiments/q9p_position.py` | 619 s |
-| Appendix grading (truncated samplers) | `$PY experiments/q9r_blind_truncated.py make`, `... verify`, six fresh grader instances, `... join` | seconds |
+| Appendix grading (truncated samplers) | `$PY experiments/q9r_blind_truncated.py make`, `... verify`, six fresh grader instances in parallel, `$PY experiments/q9_check_grades.py prefix=grades2 dir=results/q9_blind_truncated`, `... join` | graders 15 to 28 min each; scripts seconds |
 | Correlations, tables | `$PY experiments/q9q_correlations.py`, `$PY experiments/q9i_tables.py` | seconds |
-| Tests | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 $PY -m pytest tests -q` | 124 passed in 159 s |
+| Tests | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 $PY -m pytest tests -q` | 124 passed in 159 s (next to other jobs), 64 s (alone, at the end) |
 
 ## Changes to existing code, and files
 
