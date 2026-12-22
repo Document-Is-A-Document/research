@@ -127,15 +127,47 @@ if os.path.exists(ep):
     P(f"Fast lane rate used: {E['r_fast_tokens_per_s']:,.0f} tok/s ({E['r_fast_source']}).\n")
     da = E["dense_models_alone_on_the_gpu_one_token_per_pass"]
     P("Dense published models alone on the GPU, one token per pass [ESTIMATE]: " + ", ".join(f"{k} {v['tokens_per_s']:,.0f} tok/s" for k, v in da.items()) + ".\n")
+    # the dense frontier: published models alone on the same GPU by the same model, with their measured clean bits/byte
+    import math
+    lad = []
+    for k, v in da.items():
+        tp = os.path.join(ROOT, "results", f"n1_teacher_{k}_eval.json")
+        if os.path.exists(tp):
+            lad.append((json.load(open(tp))["from_float32_state"]["all_eval_stories"]["bits_per_byte_excl_first_token"], v["tokens_per_s"], k))
+    lad.sort()
+
+    def dense_at(b):
+        """tok/s [ESTIMATE] of a dense published-style model of bits/byte b alone on the GPU: log-linear interpolation
+        between the two neighbouring published models (None outside their range)."""
+        for (b0, r0, _), (b1, r1, _) in zip(lad[:-1], lad[1:]):
+            if b0 <= b <= b1:
+                w = (b - b0) / (b1 - b0)
+                return math.exp((1 - w) * math.log(r0) + w * math.log(r1))
+        return None
+
+    P("Published models, measured clean bits/byte (this container) and estimated tok/s alone on the GPU: "
+      + "; ".join(f"{k}: {b:.4f} bits/byte, {r:,.0f} tok/s" for b, r, k in lad) + ".\n")
+    fa = dense_at(f["all"])
+    P(f"Fast lane alone: {f['all']:.4f} bits/byte at {E['r_fast_tokens_per_s']:,.0f} tok/s on one CPU thread (cloud CPU measurement); a dense model of equal bits/byte "
+      f"alone on the GPU: {fa:,.0f} tok/s [ESTIMATE, interpolated].\n" if fa else "")
     for heavy, H in E["two_lane"].items():
-        P(f"Heavy lane TinyStories-{heavy} (alone on the GPU: {H['heavy_model_alone_tokens_per_s']:,.0f} tok/s [ESTIMATE]):\n")
-        P("| K | heavy pass, microseconds [ESTIMATE] | P: tok/s [ESTIMATE] (limited by) | P: bits/byte measured (rho) | S: tok/s [ESTIMATE] | S: bits/byte measured (rho) |")
-        P("|---|---|---|---|---|---|")
+        if heavy != R["teacher"].split("-")[-1]:
+            continue
+        P(f"Heavy lane TinyStories-{heavy} (alone on the GPU: {H['heavy_model_alone_tokens_per_s']:,.0f} tok/s [ESTIMATE]). 'dense, equal quality' = tok/s [ESTIMATE] of a published-style dense model "
+          f"of the same measured bits/byte alone on the same GPU; ratio = two-lane tok/s / that.\n")
+        P("| K | heavy pass, microseconds | P: tok/s (limited by) | P: bits/byte measured (rho) | P: dense, equal quality; ratio | S: tok/s | S: bits/byte measured (rho) | S: dense, equal quality; ratio |")
+        P("|---|---|---|---|---|---|---|---|")
         for K, e in H["by_K"].items():
             cell = {}
             for fam in ("S", "P"):
-                r = [v for v in runs.values() if v["family"] == fam and v["K"] == int(K) and plain(v)] if heavy == R["teacher"].split("-")[-1] else []
-                cell[fam] = f"{r[0]['bits_per_byte']['all']:.4f} ({r[0]['rho']['all']:.3f})" if r else "-"
-            P(f"| {K} | {e['t_heavy_pass_us']:.0f} | {e['P_tokens_per_s']:,.0f} ({e['P_limited_by']}) | {cell['P']} | {e['S_tokens_per_s']:,.0f} | {cell['S']} |")
+                r = [v for v in runs.values() if v["family"] == fam and v["K"] == int(K) and plain(v)]
+                if r:
+                    b = r[0]["bits_per_byte"]["all"]
+                    dn = dense_at(b)
+                    rate = e[f"{fam}_tokens_per_s"]
+                    cell[fam] = (f"{b:.4f} ({r[0]['rho']['all']:.3f})", f"{dn:,.0f}; {rate / dn:.2f}x" if dn else "-")
+                else:
+                    cell[fam] = ("-", "-")
+            P(f"| {K} | {e['t_heavy_pass_us']:.0f} | {e['P_tokens_per_s']:,.0f} ({e['P_limited_by']}) | {cell['P'][0]} | {cell['P'][1]} | {e['S_tokens_per_s']:,.0f} | {cell['S'][0]} | {cell['S'][1]} |")
         P("")
 print("\n".join(out))
