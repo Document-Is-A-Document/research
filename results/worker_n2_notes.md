@@ -42,23 +42,35 @@ Before any update, with the same windowed protocol on the first 40k tokens of ea
 
 Two things to know about these slices: (1) the dev slice (end of the train file) is easier than the evaluation set for every model (after 1.2e6 tokens of training the dense model scores 4.14 bits/token on the evaluation set and 3.66 on the first 60k dev tokens): the validation file was stripped of every story that occurs in train, the train file only of its own exact repeats, so train-side slices keep near-copies of indexed stories. The gradient slice has the same property, so the count features are somewhat more reliable in training than at evaluation, equally for every arm. (2) The first 40k tokens of the evaluation set are easier than the rest (w7 noted the same).
 
-## Pilots (3.2e6 tokens, dev slice only) — IN PROGRESS
+## Pilots (3.2e6 tokens, dev slice only): how the stage-1 recipe was chosen
 
-Each pilot: 390 steps of 64 × 128 tokens, same seed and batches, scored on the 400k-token dev slice of the train stream (never on the evaluation set; `pilot=1`). Differences below about 0.02 bits/token are not resolved (one seed; a top-k network is not smooth, so rounding-level changes move the trajectory).
+Each pilot: 390 steps of 64 × 128 tokens, same seed and batches, scored on the 400k-token dev slice of the train stream (`pilot=1`: the evaluation set is not read). Differences below about 0.02 bits/token are not resolved (one seed; a top-k network is not smooth, so rounding-level changes move the trajectory). **Rule fixed before the runs:** a feature goes into stage 1 if it lowers the dev loss by at least 0.02 bits/token. All pilots at d = 1024, k = 16 unless stated; `experiments/n2_tables.py pilots` prints this table from the result files.
 
-| Run | dev bits/token | note |
-|---|---|---|
-| dense d=128 L=2 (reference, same budget) | 3.7403 | |
-| sparse d=512 k=32 | 3.8671 | +0.127 vs dense |
-| sparse d=1024 k=16 | 3.9239 | +0.184 vs dense |
-| sparse d=1024 k=16, k annealed from 4k over the first 30% | 3.9073 | −0.017 vs no annealing; fewer units ever active, not more |
-| sparse d=1024 k=16, per-head gain/bias on the attention mixture + output bias | 3.9228 | −0.001: no effect |
-| **round 2:** sparse d=1024 k=16, relative-position bias × 16 (`n2_p2_rb16`) | 3.8765 | −0.047 vs round-1 base; +0.136 vs dense. Learned biases now reach 4.1 (a "previous token" head, a "self" head, a "3–7 back" head) |
-| round 2: + final read of 64 units instead of 16 (`n2_p2_rb16_kf64`; the final read feeds only the output layer: 64·64 scalar reads at the candidates, still fewer than the dense head's 8,320 multiply-adds) | 3.7958 | −0.081 vs the row above; +0.055 vs dense |
-| round 2: + straight-through bands, 4× on the reads, 2× on the attention mixture and the hidden layer (`n2_p2_rb16_st`) | 3.8371 | −0.039 vs `n2_p2_rb16`; 1.3× the training time |
-| (round 2, pending) hybrid output with 64 and 128 units; lr 6e-3; d=512 k=32; d=256 k=64; low-rank output; strict stream; dense at lr 6e-3 | | |
+| Run (file `results/n2_<name>.json`) | dev bits/token | vs dense | decision |
+|---|---|---|---|
+| dense d=128 L=2, same budget (`p1_dense`) | 3.7403 | – | reference |
+| **Round 1** | | | |
+| sparse, first design (`p1_d1024k16`) | 3.9239 | +0.184 | |
+| sparse d=512 k=32, first design (`p1_d512k32`) | 3.8671 | +0.127 | |
+| + k annealed from 4k to k over the first 30% (`p1_d1024k16_an4`) | 3.9073 | +0.167 | −0.017: not taken (and fewer units ever active, not more) |
+| + per-head gain/bias on the attention mixture, output bias (`p1_d1024k16_aff`) | 3.9228 | +0.182 | −0.001: not taken |
+| **Round 2** (everything below has the relative-position bias × 16) | | | |
+| relative-position bias × 16 (`p2_rb16`) | 3.8765 | +0.136 | −0.047: taken |
+| + lr 6e-3 instead of 3e-3 (`p2_rb16_lr6`) | 3.9054 | +0.165 | +0.029 worse: lr stays 3e-3 |
+| + straight-through bands, 4× on the reads, 2× on mixture and hidden layer (`p2_rb16_st`) | 3.8371 | +0.097 | −0.039: taken (1.3× the training time) |
+| + final read of 64 units, direct output rows (`p2_rb16_kf64`) | 3.7958 | +0.055 | −0.081 |
+| + final read of 64 units, hybrid output (`p2_rb16_hybrid_kf64`) | 3.7415 | +0.001 | −0.054 vs direct: hybrid taken |
+| + final read of 128 units, hybrid output (`p2_rb16_hybrid_kf128`) | **3.7157** | **−0.025** | −0.026 vs 64 units: taken |
 
-**A flaw of my first design, found at 04:48 UTC and fixed (pilot round 2).** The sparse arm's only positional signal is a learned bias per head and relative offset, initialised at 0. Adam moves a scalar by about the learning rate per step, so after the 390 pilot steps the largest bias in the round-1 model was 0.31 (measured on `n2_p1_d1024k16`): its attention could not depend on position at all, while the dense reference has position embeddings in its stream. `relb_scale=16` multiplies the bias by 16 (same parameter count and decoding cost; the product is stored in the engine). Every round-1 number above is with the handicapped attention; they remain valid as comparisons between round-1 variants only. The straight-through pilot of round 1 was stopped at step ~150 to free the cores and rerun in round 2.
+**Stage-1 recipe:** relative-position bias × 16, hybrid output layer reading 128 units of the final read, straight-through bands, lr 3e-3. The combination hybrid + straight-through was not piloted (no time); each was piloted separately on the same base.
+
+What the three changes that mattered are, and what they cost at decoding time:
+
+1. **Relative-position bias × 16** (`relb_scale=16`). A flaw of my first design, found at 04:48 UTC: the sparse arm's only positional signal is a learned bias per head and relative offset, initialised at 0, and Adam moves a scalar by about the learning rate per step. After the 390 pilot steps the largest bias of the round-1 model was 0.31 (measured), so its attention could not depend on position, while the dense reference has position embeddings in its stream. With the ×16 parameterisation the biases reach 4.1 in the same 390 steps (a "previous token" head, a "self" head, a "3–7 tokens back" head appear). No cost: the engine stores the product. Round-1 numbers are with the handicapped attention and are comparable only among themselves.
+2. **A wider final read** (`kf`). The final read feeds nothing but the output layer, so its width is not part of the core: with k = 16 the whole output distribution had to be composed from 16 rows. With kf = 128 the head costs (64 + 1) · 128 = 8,320 scalar multiply-adds per token, exactly the dense head's (64 + 1) · 128.
+3. **Hybrid output layer** (`head=hybrid`). The candidates are scored from a matrix with one row per vocabulary entry, read only at (candidate, active unit) entries (64 · kf scalar reads; in training too, so the training cost does not grow with V · kf); the escape from one more vector; the rest of the vocabulary, needed only when the escape can win, from a 128-wide projection of the final read (kf rows of 128 floats) followed by the same V × 128 product the dense model uses. The low-rank tail generalises much better than one V-long row per unit (−0.054 at equal kf).
+
+Not taken into stage 1 and still to be run as information: the strict variant (stream truncated to k entries after every write), d = 256 k = 64, a low-rank output for the candidates too, and the dense reference at lr 6e-3 (fairness check of the learning rate).
 
 Sublayer ablation of the pilot models (first 25.6k dev tokens with ≥ 64 tokens of context; increase in bits/token when a sublayer's write is zeroed):
 

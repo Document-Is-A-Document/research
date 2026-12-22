@@ -1,5 +1,11 @@
-# Task n2, STAGE 1 (4e7 tokens, n_grad = 6e7, same schedule as the dense reference). Recipe chosen on the dev slice
-# (pilot rounds 1 and 2): relative-position bias x16, hybrid output (64 units of the final read: direct rows at the 64
-# candidates, low-rank tail on demand), straight-through bands (4x on the reads, 2x on the attention mixture and the
-# hidden layer; training only). Restart-safe: run the same command again after a reboot.
-s1_d1024k16     | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=hybrid kf=64 st_read=4 st_out=2 tokens=4e7 n_grad=6e7 eval_every=1e7
+# Task n2, STAGE 1 (4e7 tokens, n_grad = 6e7, the dense reference's schedule). Recipe chosen on the dev slice in pilot
+# rounds 1 and 2 (results/worker_n2_notes.md): relative-position bias x16; hybrid output layer reading kf=128 units of
+# the final read (the candidate matrix at the 64 candidates, a low-rank tail on demand); straight-through bands (4x on
+# the reads, 2x on the attention mixture and the hidden layer; training only); lr 3e-3 as the dense reference.
+# Restart-safe: run the same command again after a reboot (finished jobs are skipped, unfinished ones resume).
+#   nohup .venv/bin/python experiments/n2_queue.py experiments/n2_queue_stage1.txt > logs/n2_queue_stage1.log 2>&1 &
+s1_d1024k16     | 2 | arm=sparse d=1024 k=16 relb_scale=16 head=hybrid kf=128 st_read=4 st_out=2 tokens=4e7 n_grad=6e7 eval_every=1e7
+s1_d512k32      | 2 | arm=sparse d=512 k=32 relb_scale=16 head=hybrid kf=128 st_read=4 st_out=2 tokens=4e7 n_grad=6e7 eval_every=1e7
+# the dense reference (escape_lm.Head, exactly the model of 06d): started at 03:43 UTC on 2 threads, stopped at 05:35 with its
+# state of step 2,441 saved; it resumes here on 4 threads when both sparse arms are done
+dense_d128_40M  | 4 | arm=dense d=128 L=2 tokens=4e7 n_grad=6e7 eval_every=2e7

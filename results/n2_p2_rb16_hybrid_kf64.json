@@ -77,6 +77,14 @@
    "train_bits": 4.0391289575979386,
    "seconds": 749.1947541236877,
    "k_scale": 1.0
+  },
+  {
+   "step": 389,
+   "tokens": 3194880,
+   "train_bits": 3.9118951929062846,
+   "seconds": 1162.1513061523438,
+   "k_scale": 1.0,
+   "dev_first40k_bits": 3.326829285359462
   }
  ],
  "evals": [],
@@ -103,5 +111,95 @@
   "gradient_slice_first40k_bits": 4.65832142307705,
   "note": "leak check (M17): before any update, loss on the gradient slice, on the dev slice and on the evaluation set under the same windowed protocol",
   "train_bits_first_batch": 5.030105920738013
+ },
+ "train_seconds": 1173.825112581253,
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; 2 thread(s), other jobs on the other cores",
+ "prior_scale_a": 0.9764215350151062,
+ "prior_offsets_by_context_order_0_to_3": [
+  -0.5506018400192261,
+  -0.4958970844745636,
+  -0.30432072281837463,
+  0.37382400035858154
+ ],
+ "dev": {
+  "bits_per_token_all": 3.7415024363050775,
+  "tokens_scored": 399999,
+  "top1_acc_exact_greedy_all": 0.44296860742151856,
+  "true_token_in_shortlist": 0.9252973132432831,
+  "frac_positions_greedy_needs_tail": 0.10396525991314978,
+  "unit_usage_on_dev_slice": {
+   "read1.0": {
+    "units": 1024,
+    "frac_ever_active": 1.0,
+    "effective_units": 740.9836216963052,
+    "frac_active_above_tenth_of_uniform": 0.9912109375
+   },
+   "attn.0": {
+    "units_per_head": 1024,
+    "frac_ever_active_by_head": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "effective_units_by_head": [
+     397.647540907938,
+     440.2345659690585,
+     271.8642515283512,
+     507.9276698931855
+    ]
+   },
+   "read2.0": {
+    "units": 1024,
+    "frac_ever_active": 0.90625,
+    "effective_units": 480.43573660804674,
+    "frac_active_above_tenth_of_uniform": 0.7998046875
+   },
+   "hidden.0": {
+    "units": 4096,
+    "frac_ever_active": 1.0,
+    "effective_units": 2297.761356569846,
+    "frac_active_above_tenth_of_uniform": 0.855712890625
+   },
+   "read1.1": {
+    "units": 1024,
+    "frac_ever_active": 0.8955078125,
+    "effective_units": 217.54362820201763,
+    "frac_active_above_tenth_of_uniform": 0.564453125
+   },
+   "attn.1": {
+    "units_per_head": 1024,
+    "frac_ever_active_by_head": [
+     0.8369140625,
+     0.8857421875,
+     0.853515625,
+     0.8505859375
+    ],
+    "effective_units_by_head": [
+     72.00847223440601,
+     101.86063310010091,
+     69.34966697833273,
+     124.40256087852299
+    ]
+   },
+   "read2.1": {
+    "units": 1024,
+    "frac_ever_active": 0.892578125,
+    "effective_units": 314.6699840209249,
+    "frac_active_above_tenth_of_uniform": 0.6259765625
+   },
+   "hidden.1": {
+    "units": 4096,
+    "frac_ever_active": 0.99951171875,
+    "effective_units": 1610.281435863565,
+    "frac_active_above_tenth_of_uniform": 0.674072265625
+   },
+   "readf": {
+    "units": 1024,
+    "frac_ever_active": 0.91015625,
+    "effective_units": 455.92270218129073,
+    "frac_active_above_tenth_of_uniform": 0.8291015625
+   }
+  }
  }
 }
