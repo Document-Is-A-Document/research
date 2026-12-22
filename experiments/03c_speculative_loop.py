@@ -77,7 +77,10 @@ tests = G["test"][:n_test]
 R = {"model": name, "machine": machine, "device": dev, "threads": torch.get_num_threads(), "k": KS[0], "n_test": len(tests),
      "store_tokens": len(seq), "configs": {}}
 R.update(versions())
-R["reference_file"] = os.path.relpath(ref_path, ROOT).replace(os.sep, "/")
+try:
+    R["reference_file"] = os.path.relpath(ref_path, ROOT).replace(os.sep, "/")
+except ValueError:                              # Windows: the file is on another drive than the repository
+    R["reference_file"] = ref_path
 R["reference_generated_on"] = {"test": G.get("test_generated_on", G.get("machine")), "store": G.get("store_generated_on", G.get("machine"))}
 if dev == "cuda":
     R["gpu"] = torch.cuda.get_device_name(0)
@@ -108,11 +111,19 @@ def save():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path + ".tmp", "w") as f:
         json.dump(R, f, indent=1)
+    for attempt in range(20):                   # Windows: a virus scanner or sync client may hold the file for a moment
+        try:
+            os.replace(out_path + ".tmp", out_path)
+            return
+        except PermissionError:
+            time.sleep(0.5)
     os.replace(out_path + ".tmp", out_path)
 
 
 R["configs"]["greedy"], greedy_out = run_config(dict(k=0))
 print("greedy", R["configs"]["greedy"], flush=True)
+if "out" in opt:
+    save()                                      # partial results are kept; the file is complete when it has "alpha_by_k"
 g = R["configs"]["greedy"]
 for k in KS:
     R["by_k"][str(k)] = {}
@@ -123,6 +134,8 @@ for k in KS:
         if not MULTI:
             R["configs"][cname] = r
         print(f"k={k}" if MULTI else "", cname, r, flush=True)
+        if "out" in opt:
+            save()
 if int(opt.get("greedy_again", 0)):
     r, _ = run_config(dict(k=0))
     r["tok_per_s_ratio_to_first_greedy_run"] = r["tok_per_s"] / g["tok_per_s"]

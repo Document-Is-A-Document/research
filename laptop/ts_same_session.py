@@ -164,9 +164,8 @@ R["note"] = ("The published models run in the 06f engine, which is of the same k
 R["process_cpu_seconds_over_wall_seconds"] = (time.process_time() - _cpu0) / (time.perf_counter() - _wall0)
 R["sample_continuation"] = (tk.decode([int(t) for t in outs["ours_exact_reference_engine"][0][0][:PROMPT]]) + " || "
                             + tk.decode([int(t) for t in outs["ours_exact_reference_engine"][0][0][PROMPT:]]))
-os.makedirs(os.path.dirname(out_path), exist_ok=True)
-with open(out_path + ".tmp", "w") as fh:
-    json.dump(R, fh, indent=1)
-os.replace(out_path + ".tmp", out_path)
+sys.path.insert(0, HERE)
+import kit  # noqa: E402
+kit.write_json_atomic(out_path, R)              # replaces with retries (Windows file locks)
 print(json.dumps(R["ratios_bytes_per_s"], indent=1))
 print({k: round(v["bytes_per_s_best"]) for k, v in R["configs"].items()}, "bytes/s (best)")

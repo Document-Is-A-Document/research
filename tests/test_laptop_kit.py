@@ -218,8 +218,9 @@ def test_dry_run_and_list_write_nothing(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("facts,quick", [(LAPTOP, False), (LAPTOP, True), (CLOUD, False), (CLOUD, True)])
-def test_real_step_list(facts, quick, monkeypatch):
+def test_real_step_list(facts, quick, monkeypatch, tmp_path):
     monkeypatch.setattr(kit, "machine_facts", lambda python=None: dict(facts))
+    monkeypatch.setattr(run_all, "REAL_ROOT", str(tmp_path))       # an empty root: the test must not depend on earlier kit outputs
     r = run_all.Runner(run_all.parse_args(["--quick"] if quick else []))
     c, steps = r.c, r.steps
     tag = "laptop" if facts is LAPTOP else "nontarget"
@@ -311,3 +312,79 @@ def test_reference_is_regenerated_only_when_the_gpu_differs_from_the_cloud(tmp_p
     assert r.decide(regen)[0] == "done"
     act, why = r.decide(again)
     assert act == "run" and any(a.startswith("ref=") and a.endswith(regen.outputs[0][0]) for a in again.cmd) and "configs=self+context" in again.cmd
+
+
+def test_a_skip_does_not_erase_a_failure_and_paths_are_scrubbed(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step("a", "writes its output, then fails",
+                             [c.py, "-c", WRITE + "sys.exit(5)\n", "results/nontarget_a.json", c.label, json.dumps({"where": str(tmp_path)})],
+                             ["results/nontarget_a.json"], 30)]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 1
+    assert status(tmp_path)[0]["a"] == "failed"
+    r = make(tmp_path, monkeypatch, steps, ["--max-minutes", "1"])          # skipped this time: the estimate does not fit
+    r.main()
+    st, m = status(tmp_path)
+    assert st["a"] == "failed" and "--max-minutes" in m["steps"]["a"]["skip_note"]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.decide(r.steps[0])[0] == "run"                                  # the complete-looking output is not trusted
+    # the manifest and the log do not contain the repository path (it holds the account name on the laptop)
+    assert str(tmp_path) not in text(tmp_path / "results" / "nontarget_run_manifest.json")
+    assert "<repo>" in text(tmp_path / "results" / "nontarget_run_manifest.json")
+    assert str(tmp_path) not in text(tmp_path / "logs" / "nontarget_a.log")
+
+
+def test_download_resumes_and_never_keeps_a_short_file(tmp_path, monkeypatch):
+    """laptop/ts_setup.http_fetch against a local server that drops the connection once: the short file must not get
+    the final name, and the next call must continue from the partial file."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import ts_setup
+    data = np.random.default_rng(0).integers(0, 256, size=1_500_000, dtype=np.uint8).tobytes()
+    state = {"cut": 400_000, "ranges": []}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            rng = self.headers.get("Range")
+            state["ranges"].append(rng)
+            a, b = (rng.split("=")[1].split("-") + [""])[:2] if rng else ("0", "")
+            start, end = int(a), (int(b) if b else len(data) - 1)
+            if start >= len(data):
+                self.send_response(416); self.end_headers(); return
+            body = data[start:end + 1]
+            self.send_response(206 if rng else 200)
+            self.send_header("Content-Range", f"bytes {start}-{start + len(body) - 1}/{len(data)}")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if state["cut"]:
+                body, state["cut"] = body[:state["cut"]], 0             # the connection ends early, once
+            self.wfile.write(body)
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost"); monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    url = f"http://127.0.0.1:{srv.server_address[1]}/file"
+    dest = str(tmp_path / "f.bin")
+    try:
+        with pytest.raises(IOError):
+            ts_setup.http_fetch(url, dest)
+        assert not os.path.exists(dest) and os.path.getsize(dest + ".part") == 400_000
+        ts_setup.http_fetch(url, dest)                                      # resumes
+        assert state["ranges"][-1] == "bytes=400000-"
+        with open(dest, "rb") as f:
+            assert f.read() == data
+        assert not os.path.exists(dest + ".part")
+        first = str(tmp_path / "first.bin")                                 # only the first bytes (the smoke run)
+        ts_setup.http_fetch(url, first, limit=300_000)
+        with open(first, "rb") as f:
+            assert f.read() == data[:300_000]
+        whole = str(tmp_path / "whole.bin")                                 # a complete .part that was never renamed
+        with open(whole + ".part", "wb") as f:
+            f.write(data)
+        ts_setup.http_fetch(url, whole)
+        assert os.path.getsize(whole) == len(data)
+    finally:
+        srv.shutdown()

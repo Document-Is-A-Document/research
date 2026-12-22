@@ -23,11 +23,15 @@ R["facts"] = facts
 R["is_target_laptop"] = kit.is_target(facts)
 
 # ---- imports -----------------------------------------------------------------------------------------------------
-need = ("torch", "numpy", "numba", "scipy", "transformers", "tokenizers", "huggingface_hub", "pyarrow", "zstandard", "psutil", "pytest")
+need = ("torch", "numpy", "numba", "scipy", "transformers", "tokenizers", "huggingface_hub", "pyarrow", "psutil")
+nice = ("zstandard", "pytest")              # no step of the kit depends on these
 for m in need:
     if not facts.get(m):
         R["problems"].append(f"cannot import {m}: {facts.get('import_errors', {}).get(m)}")
-print("versions:", {m: facts.get(m) for m in need + ("safetensors", "llama_cpp")}, flush=True)
+for m in nice:
+    if not facts.get(m):
+        R["warnings"].append(f"cannot import {m} (no step needs it" + ("; the unit tests are skipped)" if m == "pytest" else ")"))
+print("versions:", {m: facts.get(m) for m in need + nice + ("safetensors", "llama_cpp")}, flush=True)
 
 # ---- GPU ---------------------------------------------------------------------------------------------------------
 R["cuda"] = {"available": bool(facts.get("cuda_available"))}
@@ -114,7 +118,7 @@ if facts.get("power_plan"):
     print("power plan:", facts["power_plan"], flush=True)
 
 # ---- unit tests -------------------------------------------------------------------------------------------------
-if int(opt.get("tests", 1)):
+if int(opt.get("tests", 1)) and facts.get("pytest"):
     env = dict(os.environ, OMP_NUM_THREADS="1", NUMBA_NUM_THREADS="1")
     if R["numba"].get("threading_layer_env"):
         env["NUMBA_THREADING_LAYER"] = R["numba"]["threading_layer_env"]

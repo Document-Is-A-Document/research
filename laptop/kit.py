@@ -99,14 +99,18 @@ print("PROBE" + json.dumps(out))
 def probe_python(python=None):
     """package versions and CUDA facts of the interpreter that will run the steps (in a subprocess: importing torch
     in run_all.py itself would be slow, and a broken install must not take the runner down)."""
-    try:
-        r = subprocess.run([python or sys.executable, "-c", PROBE], capture_output=True, text=True, timeout=300, errors="replace")
-        for line in r.stdout.splitlines():
-            if line.startswith("PROBE"):
-                return json.loads(line[5:])
-        return {"probe_error": (r.stderr or r.stdout)[-500:], "cuda_available": False, "torch": None}
-    except Exception as e:
-        return {"probe_error": repr(e), "cuda_available": False, "torch": None}
+    err = None
+    for attempt in range(2):                # a cold start (virus scan of torch's DLLs) can be slow once; try twice
+        try:
+            r = subprocess.run([python or sys.executable, "-c", PROBE], capture_output=True, text=True, timeout=600, errors="replace")
+            for line in r.stdout.splitlines():
+                if line.startswith("PROBE"):
+                    return json.loads(line[5:])
+            err = (r.stderr or r.stdout)[-500:]
+        except Exception as e:
+            err = repr(e)
+        time.sleep(3)
+    return {"probe_error": err, "cuda_available": False, "torch": None}
 
 
 def machine_facts(python=None):

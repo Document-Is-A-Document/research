@@ -291,6 +291,11 @@ class Runner:
         self.manifest = kit.read_json(self.manifest_path) or {"kit": "laptop/run_all.py (worker r2)", "steps": {}, "runs": []}
         self.numba_layer = None
         self.rows = []
+        home = os.path.expanduser("~")
+        pairs = [(REAL_ROOT, "<repo>"), (REAL_ROOT.replace("\\", "/"), "<repo>"), (REAL_ROOT.replace("\\", "\\\\"), "<repo>")]
+        if len(home) > 3:
+            pairs += [(home, "~"), (home.replace("\\", "/"), "~"), (home.replace("\\", "\\\\"), "~")]
+        self.scrub_pairs = sorted(set(pairs), key=lambda t: -len(t[0]))
         try:
             import psutil
             self.psutil = psutil
@@ -298,11 +303,24 @@ class Runner:
             self.psutil = None
 
     # ---- bookkeeping ---------------------------------------------------------------------------------------------
+    def scrub(self, x):
+        """the repository path and the home directory (they contain the account name) are replaced in everything
+        that is written to the manifest and the logs, which are meant to be pushed."""
+        if isinstance(x, str):
+            for full, short in self.scrub_pairs:
+                x = x.replace(full, short)
+            return x
+        if isinstance(x, list):
+            return [self.scrub(v) for v in x]
+        if isinstance(x, dict):
+            return {k: self.scrub(v) for k, v in x.items()}
+        return x
+
     def save(self):
         m, c = self.manifest, self.c
         m.update(mode="quick smoke run (NOT measurements)" if c.quick else "full", tag=c.tag, machine_label=c.label,
                  is_target_laptop=c.target, machine=c.facts, root=c.root, updated_utc=now())
-        kit.write_json_atomic(self.manifest_path, m)
+        kit.write_json_atomic(self.manifest_path, self.scrub(m))
 
     def path(self, rel):
         return rel if os.path.isabs(rel) else os.path.join(self.c.root, rel)
@@ -355,6 +373,8 @@ class Runner:
                     return "run", f"step {r} ran again after this output was made"
             lp = self.label_problem(step)
             if lp is None:
+                if step.gpu == "preferred" and self.c.cuda and rec.get("device") == "cpu":
+                    return "done", f"output exists, made on the CPU; CUDA is available now: --only {step.name} --force redoes it on the GPU"
                 return "done", "output exists"
             return "run", "existing output has another machine's label: " + lp
         if ok and a.force:
@@ -369,9 +389,12 @@ class Runner:
         if not os.path.isdir(self.protect_dir):
             return
         for name in os.listdir(self.protect_dir):
-            dst = os.path.join(self.c.root, "results", name)
-            shutil.copyfile(os.path.join(self.protect_dir, name), dst)
-            os.remove(os.path.join(self.protect_dir, name))
+            src = os.path.join(self.protect_dir, name)
+            if not name.endswith(".tmp") and kit.read_json(src) is not None:      # never restore from an incomplete backup
+                tmp = os.path.join(self.c.root, "results", name + ".restore.tmp")
+                shutil.copyfile(src, tmp)
+                os.replace(tmp, os.path.join(self.c.root, "results", name))
+            os.remove(src)
 
     def protect_before(self, step):
         for rel in step.protect:
@@ -380,7 +403,9 @@ class Runner:
                 os.remove(p)                    # the sandbox has no committed references, only an earlier smoke run's file
             elif os.path.exists(p):
                 os.makedirs(self.protect_dir, exist_ok=True)
-                shutil.copyfile(p, os.path.join(self.protect_dir, os.path.basename(p)))
+                bak = os.path.join(self.protect_dir, os.path.basename(p))
+                shutil.copyfile(p, bak + ".tmp")        # the backup appears under its name only when it is complete
+                os.replace(bak + ".tmp", bak)
 
     def protect_after(self, step, ok):
         """keep this machine's version as results/<tag>_<name> with its label, say whether it equals the committed
@@ -404,7 +429,8 @@ class Runner:
                 elif same:
                     notes.append(f"{base} identical to the committed reference")
             if os.path.exists(backup):
-                shutil.copyfile(backup, p)
+                shutil.copyfile(backup, p + ".restore.tmp")
+                os.replace(p + ".restore.tmp", p)
                 os.remove(backup)
         return notes
 
@@ -521,7 +547,7 @@ class Runner:
         log_path = self.log_name(step.name)
         t0 = time.time()
         with open(log_path, "a", encoding="utf-8", errors="replace") as log:
-            log.write(f"\n===== {now()} UTC  step {step.name}  machine: {self.c.label}\n===== {subprocess.list2cmdline(cmd)}\n")
+            log.write(f"\n===== {now()} UTC  step {step.name}  machine: {self.c.label}\n===== {self.scrub(subprocess.list2cmdline(cmd))}\n")
             log.flush()
             proc = subprocess.Popen(cmd, cwd=self.c.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace", bufsize=1)
@@ -530,6 +556,7 @@ class Runner:
 
             def pump():
                 for line in proc.stdout:
+                    line = self.scrub(line)
                     log.write(line); log.flush()
                     if not self.a.quiet:
                         say("    | " + line.rstrip()[:230])
@@ -612,7 +639,8 @@ class Runner:
             if outcome != "ok" and step.fallback:
                 say(f"    {step.name} {outcome} (exit code {code}); fallback: {step.fallback['note']}")
                 rec["fallback_used"] = step.fallback["note"]
-                rec["first_attempt"] = {"command": step.cmd, "exit_code": code, "outcome": outcome, "device": step.device, "seconds": rec.get("seconds")}
+                rec["first_attempt"] = {"command": step.cmd, "exit_code": code, "outcome": outcome, "device": step.device, "seconds": rec.get("seconds"),
+                                        "gpu_nvidia_smi": rec.pop("gpu_nvidia_smi", None)}
                 rec["command"], rec["device"] = step.fallback["cmd"], step.fallback["device"]
                 self.remove_outputs(step)
                 code, outcome = self.execute(step, step.fallback["cmd"], step.fallback["device"], rec, timeout_s)
@@ -660,6 +688,9 @@ class Runner:
                 "If it IS the laptop, run again with --target.")
         if f.get("battery") and not f["battery"]["on_ac_power"]:
             say("WARNING: on battery power. Plug the laptop in: timings on battery are not the machine's speed.")
+        if f.get("nvidia_smi") and not c.cuda:
+            say("WARNING: nvidia-smi sees a GPU but torch reports no CUDA: the GPU steps will be skipped and training will run on the CPU. "
+                "If that is unexpected, stop now (Ctrl-C) and check the torch installation.")
         if f.get("probe_error") or not f.get("torch"):
             say("WARNING: torch could not be imported by", c.py, "-", f.get("probe_error") or f.get("import_errors"))
         say("=" * 100)
@@ -709,6 +740,8 @@ class Runner:
             self.manifest["runs"].append(run)
             self.save()
             t_run = time.time()
+            ec = kit.read_json(self.path(f"results/{c.tag}_env_check.json")) or {}      # from an earlier run, when env_check is skipped now
+            self.numba_layer = (ec.get("numba") or {}).get("threading_layer_env")
             for s in chosen:
                 act, why = self.decide(s)
                 est_end = (time.time() - t_run) / 60 + s.minutes
@@ -717,11 +750,13 @@ class Runner:
                 if act == "done":
                     rec = self.manifest["steps"].setdefault(s.name, {"title": s.title, "status": "done", "outputs": [o for o, _ in s.outputs],
                                                                      "note": "output was already there when the kit first looked"})
-                    self.rows.append((s.name, "already done", f"{rec.get('seconds', 0) / 60:.1f}", s.outputs[0][0]))
+                    self.rows.append((s.name, "already done", f"{rec.get('seconds', 0) / 60:.1f}", why if "CPU" in why else s.outputs[0][0]))
                     continue
                 if act == "skip":
                     rec = self.manifest["steps"].get(s.name, {})
-                    if rec.get("status") not in ("done",) or not self.done(s)[0]:
+                    if rec.get("status") in BAD:        # the failure stays on record, so the step is retried when it can run
+                        rec.update(skipped_utc=now(), skip_note=why)
+                    elif rec.get("status") != "done" or not self.done(s)[0]:
                         self.manifest["steps"][s.name] = {"title": s.title, "status": "skipped", "note": why, "checked_utc": now()}
                     self.rows.append((s.name, "skipped", "-", why))
                     self.save()

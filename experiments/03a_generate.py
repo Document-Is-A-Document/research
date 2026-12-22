@@ -94,6 +94,12 @@ def generate(batch_prompts):
 def save(obj):
     with gzip.open(out_path + ".tmp", "wt", encoding="utf-8") as f:
         json.dump(obj, f)
+    for attempt in range(20):                   # Windows: a virus scanner or sync client may hold the file for a moment
+        try:
+            os.replace(out_path + ".tmp", out_path)
+            return
+        except PermissionError:
+            time.sleep(0.5)
     os.replace(out_path + ".tmp", out_path)
 
 
@@ -104,7 +110,7 @@ if TEST_ONLY:
     res = dict(G)
     res.update({"machine": machine, "device": dev, "torch": torch.__version__, "threads": torch.get_num_threads(),
                 "test_generated_on": machine, "store_generated_on": G.get("store_generated_on", G.get("machine")),
-                "test_regenerated_from": os.path.relpath(ref_path, ROOT).replace(os.sep, "/"),
+                "test_regenerated_from": os.path.basename(ref_path),
                 "note": "test_only=1: 'test' was regenerated on the machine named in test_generated_on from the stored "
                         "prompt token ids; 'store' and its timings are copied unchanged from the reference file",
                 "test": []})
