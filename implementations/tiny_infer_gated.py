@@ -19,6 +19,7 @@ Gate (gate_mode): 0 full iff log P_cheap(best candidate) < gate_thr;  1 always f
 Cached summary (models with summ=1): a full position stores U hf; a gated position adds it, and AGE[tokens since],
 to the cheap exit's input.
 Trigger features (cema): K running exponential averages of table rows, updated at every position.
+Combined head (comb < 1): at a full position the head scores are comb * full + (1 - comb) * cheap, the tail is the full exit's.
 Prompt positions before the last one emit nothing; when no exit depends on the gate pattern (kvmode 0, 1 without
 summary) they are processed as skipped positions (keys/values only), otherwise they are gated like every other.
 
@@ -182,7 +183,7 @@ def _gate_net(fv, tok, gW1, gb1, gw2, gb2, gmu, gsd, gtok):
 
 
 @njit(cache=True)
-def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_layer, kvmode, heads,
+def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_layer, kvmode, heads, comb,
                    emb, embT, pos, n1w, n1b, qT, kvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb,
                    esc_w, esc_b, a_, off, cdelta, cprev, clev, cnw, cnb, cesc_w, cesc_b, ca_, coff, cUt, cage, cemaB, cemaD, femaB, femaD, mnw, mnb, m1T, mb1, m2T, mb2, tabkv, pkv,
                    gW1, gb1, gw2, gb2, gmu, gsd, gtok,
@@ -254,12 +255,13 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
         bi = 0
         bv = np.float32(0.0)
         e = np.float32(0.0)
+        ec = np.float32(0.0)
         if emit or kvmode == 2 or summ:
             _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                         stamp, t, cand, feat, lev)
             if gate_mode == 1:
                 full = True
-            else:
+            if gate_mode != 1 or comb < 1.0:                      # the cheap head (the combined head needs it at full positions too)
                 l0 = lev[0]
                 for i in range(d):
                     c[i] = h[i] + cdelta[tok, i] + clev[l0, i]
@@ -291,6 +293,7 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
                 _ln(c, cnw, cnb, hc)
                 bi, bv = _head(emb, cand, feat, lev, m, hc, ca_, coff, s1)
                 e = _dot(cesc_w, hc) + cesc_b
+                ec = e
                 if gate_mode == 0:
                     full = _top_logp(s1, m, e, bv) < gate_thr
                 elif gate_mode == 3:
@@ -309,6 +312,14 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
             if emit:
                 bi, bv = _head(emb, cand, feat, lev, m, hf, a_, off, s2)
                 e = _dot(esc_w, hf) + esc_b
+                if comb < 1.0:                                      # combined head: alpha * full + (1 - alpha) * cheap scores
+                    bv = np.float32(-1e30)
+                    for i in range(m):
+                        v = comb * s2[i] + (np.float32(1.0) - comb) * s1[i]
+                        s2[i] = v
+                        if v > bv:
+                            bv, bi = v, i
+                    e = comb * e + (np.float32(1.0) - comb) * ec
         else:
             if kvmode == 0 and e_layer < L:
                 _kv_only(e_layer, t, heads, n1w, n1b, kvT, Kt, Vc, h, x, y)
@@ -340,8 +351,8 @@ def generate_gated(prompt, n_new, m, tail_mode, gate_mode, gate_thr, teacher, e_
 
 # ------------------------------------------------------------------------------------------ preparation
 def cfg(model):
-    """(e_layer, kvmode, heads) of a gated_lm.GatedHead."""
-    return int(model.exit_layer), KV_CODE[model.kv], max(1, model.d // 32)
+    """(e_layer, kvmode, heads, comb) of a gated_lm.GatedHead."""
+    return int(model.exit_layer), KV_CODE[model.kv], max(1, model.d // 32), np.float32(getattr(model, "comb_alpha", 1.0))
 
 
 def prepare_gated(model, packed=True):

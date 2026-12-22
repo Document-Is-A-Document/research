@@ -197,7 +197,8 @@ def load_model(name, IDX=None):
     model = GatedHead(V, int(A["d"]), int(A["L"]), int(A["T"]), int(A["m"]), IDX, bool(int(A["prior"])), exits=int(A["exits"]),
                       exit_layer=int(A["exit_layer"]), kv=A["kv"], cemb=int(A["cemb"]), cctx=int(A["cctx"]), clev=int(A["clev"]),
                       summ=int(A.get("summ", 0)), cema=int(A.get("cema", 0)), fema=int(A.get("fema", 0)), cmlp=int(A.get("cmlp", 0)))
-    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{name}.pt"), map_location="cpu"))
+    model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q1_{meta.get('checkpoint', name)}.pt"), map_location="cpu"))
+    model.comb_alpha = float(meta.get("comb_alpha", 1.0))       # combined head at full positions (experiments/q1i_combine.py)
     return model.eval(), meta
 
 

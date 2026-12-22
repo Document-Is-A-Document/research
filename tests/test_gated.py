@@ -336,3 +336,43 @@ def test_read_only_summary_does_not_train_the_core():
         (-lp[..., 0].mean()).backward()                                   # the cheap exit's loss only
         grads[summ] = float(m.lm.blocks[0].f1.weight.grad.abs().max()) if m.lm.blocks[0].f1.weight.grad is not None else 0.0
     assert grads[1] > 0 and grads[2] == 0.0
+
+
+@pytest.mark.parametrize("kv,L,e,cema,cmlp", [("static", 1, 0, 2, 24), ("std", 2, 1, 0, 0), ("std", 1, 0, 0, 0)])
+def test_combined_head(kv, L, e, cema, cmlp):
+    """comb_alpha < 1 (head scores of the full exit averaged with the cheap head's, tail of the full exit): still a
+    proper, causal distribution; the fast loss equals it; the engine decodes it exactly, gated and always-full."""
+    train, IDX = _index()
+    E = tf.prepare_index_escape(*IDX)
+    torch.manual_seed(7)
+    m = GatedHead(V, 64, L, T, M, IDX, True, exits=2, exit_layer=e, kv=kv, cema=cema, cmlp=cmlp).eval()
+    for p in m.parameters():
+        torch.nn.init.normal_(p, std=0.3)
+    with torch.no_grad():
+        m.esc.bias.fill_(1.5); m.c_esc.bias.fill_(1.5)
+    x, y = _xy(2)
+    plain = m.full_distribution(x)
+    m.comb_alpha = 0.6
+    fd = m.full_distribution(x)
+    assert torch.allclose(fd.exp().sum(-1), torch.ones(x.shape + (2,)), atol=2e-5)
+    assert torch.allclose(fd[:, :, 0], plain[:, :, 0], atol=1e-6) and not torch.allclose(fd[:, :, 1], plain[:, :, 1], atol=1e-3)
+    assert torch.allclose(m(x, y), fd.gather(3, y[..., None, None].expand(-1, -1, 2, 1))[..., 0], atol=2e-5, rtol=1e-5)
+    x2 = x.clone(); x2[:, 21:] = 3
+    assert torch.allclose(fd[:, :21], m.full_distribution(x2)[:, :21], atol=1e-4)
+    G, cf = tg.prepare_gated(m), tg.cfg(m)
+    seq = train[3000:3000 + T + 1].astype(np.int64)
+    sc0 = gt.reference_teacher(m, seq, gt.Gate("top", 0.0))[2]
+    n_ok = 0
+    for gate in (gt.Gate("always"), gt.Gate("top", -float(np.quantile(sc0, 0.5)))):
+        gm, gthr, GN = gate.engine_args(V)
+        pred, gref, sc = gt.reference_teacher(m, seq, gate)
+        out, n_full, tails, stats, gates = tg.generate_gated(seq, 0, M, 0, gm, gthr, True, *cf, *G, *GN, *E, *tf.NO_SCREEN)
+        safe = np.ones(len(gref), dtype=bool) if gate.kind == "always" else np.abs(sc + gate.thr) > 1e-4
+        assert (gates[:-1][safe] == gref[safe]).all() and (out[1:][safe] == pred[safe]).all()
+        prompt = train[540:546].astype(np.int64)
+        ref, gr, margin = gt.reference_generate(m, prompt, T - 6, gate)
+        if margin >= 1e-4:
+            out = tg.generate_gated(prompt, T - 6, M, 0, gm, gthr, False, *cf, *G, *GN, *E, *tf.prepare_screen(G[0]))
+            assert list(out[0]) == list(ref) and out[1] == int(gr.sum())
+            n_ok += 1
+    assert n_ok >= 1

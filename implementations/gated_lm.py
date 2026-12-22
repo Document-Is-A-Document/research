@@ -35,6 +35,10 @@ ema_k(t) = decay_k ema_k(t-1) + B_k[token_t] (decays 0.7, 0.9, 0.98; B_k a table
 fema=K puts the same kind of averages (own tables) into the input of the core, where every exit sees them.
 cmlp=H adds a small residual MLP (d -> H -> d, 2 d H multiply-adds) to the cheap exit before its LayerNorm.
 
+Combined head (comb_alpha < 1, set after training): at a full position the candidate and ESC scores of the full exit
+are replaced by  alpha * full + (1 - alpha) * cheap  (the cheap head is evaluated there anyway, for the gate); the tail
+is the full exit's. The result is again one two-level distribution, so exact greedy decoding is unchanged.
+
 Training loss: both exits get the exact log-likelihood at every position. Implementation is the same function
 as escape_lm.Head.logp (tested equal), but computed without the [B,T,V] logit tensor: candidate scores come from
 a compiled gather-dot kernel and the tail softmax is evaluated only where it is needed.
@@ -194,6 +198,7 @@ class GatedHead(nn.Module):
         assert not summ or (exits == 2 and exit_layer == 0 and kv in ("std", "static"))   # full exit must not depend on the pattern
         self.V, self.d, self.L, self.T, self.m, self.IDX = V, d, L, T, m, IDX
         self.exits, self.exit_layer, self.kv, self.summ, self.cema = exits, exit_layer, kv, int(summ), int(cema)
+        self.comb_alpha = 1.0                                # < 1: combined head at full positions (set after training; see head_logprobs)
         assert not cema or (exits == 2 and cema <= len(EMA_DECAYS))
         assert fema <= len(EMA_DECAYS)
         self.cmlp = int(cmlp)
@@ -393,7 +398,12 @@ class GatedHead(nn.Module):
         # off[k, lev[n, i]] as a one-hot product (its backward is a small matrix product, not a 1M-element scatter)
         zc = zc + a.view(1, K, 1) * feat[:, None, :] + (F.one_hot(lev, 4).to(zc.dtype) @ off.t()).permute(0, 2, 1)
         e = torch.stack([escs[k](hs[:, k]) for k in range(K)], 1)
-        return torch.log_softmax(torch.cat([zc, e], -1), -1)
+        z = torch.cat([zc, e], -1)
+        if K == 2 and self.comb_alpha < 1.0:
+            # combined head at full positions: the cheap head was evaluated there anyway (for the gate), so the full
+            # exit's head scores are averaged with it; the tail stays the full exit's. Still one proper distribution.
+            z = torch.stack([z[:, 0], self.comb_alpha * z[:, 1] + (1.0 - self.comb_alpha) * z[:, 0]], 1)
+        return torch.log_softmax(z, -1)
 
     def tail_logprobs(self, hs, cand):
         """log-softmax over the vocabulary outside the candidate list: [n,K,V] (candidates = -inf)."""

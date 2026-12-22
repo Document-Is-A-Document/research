@@ -22,6 +22,11 @@ curve () { [ -f results/q1_curve_$1.json ] && grep -q '"headline_subset"' result
            echo "$(date -u +%H:%M:%S) curve $1"
            $P experiments/q1b_curves.py $1 ref=$2 threads=2 thetas=0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.01 > logs/q1_curve_$1.log 2>&1
            bash experiments/q1_commit.sh "Q1 curve $1 (clean / strict / all)" results/q1_curve_$1.json; }
+# combined head at full positions for a trained two-exit model (no retraining), then its curve
+comb () { done_run $1 || return; done_run $2 || return
+          if ! done_run ${1}c; then echo "$(date -u +%H:%M:%S) combine $1"; $P experiments/q1i_combine.py $1 threads=2 > logs/q1_combine_$1.log 2>&1
+            bash experiments/q1_commit.sh "Q1 combined head ${1}c" results/q1_${1}c.json; fi
+          curve ${1}c $2; }
 if [ "$1" = "A" ]; then
   run ref_L1  L=1 exits=1                              # plain two-level reference, 1 layer
   # 6M-token check of the trigger features (compare with results/q1_mini_c.json: same configuration without them)
@@ -34,11 +39,13 @@ if [ "$1" = "A" ]; then
   curve g_isEM ref_L1
   run g_iiisEM L=2 $G kv=static exit_layer=0 cema=3 cmlp=128  # 2-layer static core + the strong cheap exit (trigger features + small MLP)
   curve g_iiisEM ref_L2
+  comb g_iiisEM ref_L2
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
   # step 4 of the brief: a core 4x more expensive (d=256, 2 layers, 20M gradient tokens as w7's d=256 reference), strong cheap exit
   run g256EM  d=256 tokens=2e7 L=2 $G kv=static exit_layer=0 cema=3 cmlp=256
   curve g256EM ref256_L2
+  comb g256EM ref256_L2
   # harder text: WikiText-103 with the setup of 04g (index = first 80% of train, 20M gradient tokens from the rest)
   run wt_g_is   data=wt tokens=2e7 L=1 $G kv=static exit_layer=0
   curve wt_g_is wt_ref_L1
@@ -57,6 +64,8 @@ else
   run g_L0EM  L=0 $G cema=3 cmlp=128                   # no core at all: "full" exit = plain zero-layer model, cheap exit = trigger features + small MLP
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
   run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
+  comb g_isEM ref_L1                                   # combined head at full positions: cheap + full head scores averaged
+  comb g_isE ref_L1
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2
@@ -66,8 +75,12 @@ else
   run wt_ref_L2 data=wt tokens=2e7 L=2 exits=1         # (M17: 5.477 bits/token)
   curve wt_g_is wt_ref_L1
   curve wt_g_isEM wt_ref_L1
+  # longer budget (80M gradient tokens from the same 60M-token slice): does the core pull away from the cheap exit with more training?
+  run g_isEM_80M L=1 tokens=8e7 $G kv=static exit_layer=0 cema=3 cmlp=128
+  curve g_isEM_80M ref_L1
 fi
 # sweep: curves whose reference run was not finished when their turn came (idempotent)
+for pair in g_isEM:ref_L1 g_isE:ref_L1 g_iiisEM:ref_L2 g256EM:ref256_L2; do comb ${pair%%:*} ${pair##*:}; done
 for pair in g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256EM:ref256_L2 wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
   curve ${pair%%:*} ${pair##*:}
 done
