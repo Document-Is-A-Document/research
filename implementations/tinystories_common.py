@@ -65,3 +65,36 @@ def split_bits(lp_nat, targets, sep_id, nbytes, prev=None):
                  bits_per_token_excl_first_token=float(bits[rest].mean()),
                  bits_per_byte_excl_first_token=float(bits[rest].sum() / nbytes))
     return R
+
+
+# ---- worker p3 additions (backward compatible: nothing above is changed) ----
+
+def load_slice(start, n):
+    """train[start : start+n] as an in-memory array (e.g. a fixed gradient slice at the end of the stream)."""
+    tr = np.load(os.path.join(TOK, "ts_bpe8k_train.npy"), mmap_mode="r")
+    assert 0 <= start and start + n <= len(tr), f"train stream has only {len(tr)} tokens"
+    return np.ascontiguousarray(tr[start:start + n])
+
+
+def train_len():
+    return len(np.load(os.path.join(TOK, "ts_bpe8k_train.npy"), mmap_mode="r"))
+
+
+def lean_index_path(n_index, order=4):
+    return os.path.join(ROOT, "data", "idx", f"ts_bpe8k_succ{order}lean_{n_index}.npz")
+
+
+def cached_index_lean(n_index, V, order=4, threads=4, chunk=1 << 23):
+    """lean_index.build_index_lean over train[:n_index] (order 4: same arrays as cached_index; order 5: 14 arrays),
+    cached in data/idx/ (git-ignored)."""
+    from lean_index import build_index_lean
+    p = lean_index_path(n_index, order)
+    if os.path.exists(p):
+        z = np.load(p)
+        return [z[f"a{i}"] for i in range(len(z.files))]
+    t0 = time.time()
+    IDX = build_index_lean(load_slice(0, n_index), V, order, chunk, threads)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    np.savez(p, **{f"a{i}": a for i, a in enumerate(IDX)})
+    print("lean index built", n_index, "tokens order", order, round(time.time() - t0), "s", round(sum(a.nbytes for a in IDX) / 1e9, 3), "GB", flush=True)
+    return IDX

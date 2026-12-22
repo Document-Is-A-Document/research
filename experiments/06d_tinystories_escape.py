@@ -2,6 +2,10 @@
 same core with a full softmax (implementations/tiny_lm.py; full=1) as the same-core baseline (worker w7).
 
   python experiments/06d_tinystories_escape.py NAME d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=6e7 [full=0 T=128 seed=0 lr=3e-3 bs=64 threads=3 machine=...]
+     options added by worker p3 (defaults reproduce the original behaviour):
+       grad_start=S   gradient windows from train[S : S+n_grad] instead of train[n_index : n_index+n_grad] (S >= n_index)
+       index_order=5  successor lists for contexts of up to 4 tokens (escape_lm5.Head5, lean_index.build_index_lean)
+       lean=1         build/cache the index with lean_index.build_index_lean (same arrays, bounded memory)
      n_index: the successor index is built from train[:n_index]; gradient training samples windows from
               train[n_index : n_index+n_grad] (disjoint, see M17). full=1: no index, ordinary softmax over 8,192.
 Out: results/exp06_ts_<NAME>.json, data/ckpt/ts_<NAME>.pt
@@ -24,7 +28,7 @@ from tiny_lm import LM  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled")
+         eval_only=0, machine="unlabelled", grad_start=-1.0, index_order=4, lean=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -34,7 +38,12 @@ torch.manual_seed(int(A["seed"])); np.random.seed(int(A["seed"]))
 inf = tc.info()
 V, SEP, NBYTES = inf["vocab"], inf["sep_id"], inf["eval"]["utf8_bytes_story_text"]
 n_index, n_grad = int(A["n_index"]), int(A["n_grad"])
-_, train = tc.load_train(n_index, n_grad)
+GRAD_START, ORDER, LEAN = int(A["grad_start"]), int(A["index_order"]), int(A["lean"])
+if GRAD_START >= 0:                                         # worker p3: fixed gradient slice train[grad_start : grad_start+n_grad]
+    assert FULL or GRAD_START >= n_index, "gradient slice must not overlap the index (M17)"
+    train = tc.load_slice(GRAD_START, n_grad)
+else:
+    _, train = tc.load_train(n_index, n_grad)
 ev = tc.load_eval().astype(np.int64)
 if FULL:
     IDX, index_bytes = None, 0
@@ -42,9 +51,14 @@ if FULL:
     nn.init.normal_(model.emb.weight, std=0.02); nn.init.normal_(model.pos.weight, std=0.02)
     core_named = [(n, p) for n, p in model.named_parameters() if n.startswith("blocks.") or n.startswith("nf.")]
 else:
-    IDX = tc.cached_index(n_index, V)
+    IDX = tc.cached_index_lean(n_index, V, ORDER, int(A["threads"])) if (LEAN or ORDER != 4) else tc.cached_index(n_index, V)
     index_bytes = sum(a.nbytes for a in IDX)
-    model = Head(V, d, L, T, M_, IDX, 0, bool(int(A["prior"])))
+    if ORDER == 5:                                          # worker p3: shortlist from 4-token contexts first
+        from escape_lm5 import Head5
+        model = Head5(V, d, L, T, M_, IDX, 0, bool(int(A["prior"])))
+    else:
+        assert ORDER == 4
+        model = Head(V, d, L, T, M_, IDX, 0, bool(int(A["prior"])))
     core_named = [(n, p) for n, p in model.named_parameters() if ".blocks." in n or ".nf." in n]
 dense = [p for p in model.parameters() if p.requires_grad]
 opt = torch.optim.AdamW(dense, lr=A["lr"], betas=(0.9, 0.98), weight_decay=0.01)
@@ -145,7 +159,7 @@ if steps:
     torch.save(model.state_dict(), ckpt)
 R["machine"] = A["machine"]
 if not FULL:
-    R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
+    R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()   # 5 entries (0..4) when index_order=5
 t1 = time.time()
 E = evaluate(ev)
 E["bytes_per_content_token"] = NBYTES / E["content_tokens"]
