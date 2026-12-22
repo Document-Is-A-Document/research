@@ -33,6 +33,7 @@ M135, M360 = "SmolLM2-135M-Instruct", "SmolLM2-360M-Instruct"
 ONE_THREAD = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMBA_NUM_THREADS": "1",
               "TOKENIZERS_PARALLELISM": "false"}
 BAD = ("running", "failed", "interrupted", "timeout")
+SUSPEND_GAP = 45.0      # seconds between two polls of a running step that can only mean the machine was asleep
 
 
 def now():
@@ -95,11 +96,12 @@ def output_complete(path, key=None):
 
 class Step:
     def __init__(self, name, title, cmd, outputs, minutes, gpu="no", threads=None, requires=(), when=None, protect=(),
-                 fallback=None, device="cpu", keep_outputs=False, skip=None, timeout_min=None):
+                 fallback=None, device="cpu", keep_outputs=False, skip=None, timeout_min=None, data_ref=None):
         self.name, self.title, self.cmd, self.minutes = name, title, cmd, minutes
         self.outputs = [(o, None) if isinstance(o, str) else o for o in outputs]     # (relative path, required JSON key)
         self.gpu, self.threads, self.requires, self.when, self.protect = gpu, threads, tuple(requires), when, tuple(protect)
         self.fallback, self.device, self.keep_outputs, self.skip, self.timeout_min = fallback, device, keep_outputs, skip, timeout_min
+        self.data_ref = data_ref        # this machine's tokenisation record: a difference from the reference is noted on the step
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -184,11 +186,11 @@ def build_steps(c):
     wt_out = [(res(f"exp04g_{wt_name}.json"), "test"), f"data/ckpt/{wt_name}.pt"]
     if c.cuda:
         S.append(Step("wt_train", "two-level model d=128 L=2 m=64 on WikiText-103 (04g), GPU", gpu_cmd, wt_out, 15 if not q else 2,
-                      gpu="preferred", device="cuda", requires=["wt_tokenize"],
-                      fallback={"cmd": cpu_cmd, "device": "cpu", "note": "the GPU run failed: CPU with a reduced budget"}))
+                      gpu="preferred", device="cuda", requires=["wt_tokenize"], data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json"),
+                      fallback={"cmd": cpu_cmd, "device": "cpu", "minutes": 15 if not q else 2, "note": "the GPU run failed: CPU with a reduced budget"}))
     else:
         S.append(Step("wt_train", "two-level model d=128 L=2 m=64 on WikiText-103 (04g), CPU with a reduced budget (no CUDA)",
-                      cpu_cmd, wt_out, 15 if not q else 2, gpu="preferred", requires=["wt_tokenize"]))
+                      cpu_cmd, wt_out, 15 if not q else 2, gpu="preferred", requires=["wt_tokenize"], data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json")))
     S.append(Step("wt_timing", "decoding speed of that model, one CPU thread, reference and fast engine (05e)",
                   [py, exp("05e_fast_engine_real_models.py"), lab("1 CPU thread"), wt_name, "out=" + res(f"{tag}_exp05e_fast_engine.json"), "full=none"]
                   + (["nseq=10", "reps=2"] if q else []),
@@ -219,11 +221,11 @@ def build_steps(c):
     ts_out = [(res(f"exp06_ts_{ts_name}.json"), "eval"), f"data/ckpt/ts_{ts_name}.pt"]
     if c.cuda:
         S.append(Step("ts_train", f"two-level model d=128 L=2 on TinyStories, {ts_tokens} tokens (06d), GPU", gpu_cmd, ts_out,
-                      20 if not q else 2, gpu="preferred", device="cuda", requires=["ts_index"],
-                      fallback={"cmd": cpu_cmd, "device": "cpu", "note": "the GPU run failed: same budget on the CPU"}))
+                      20 if not q else 2, gpu="preferred", device="cuda", requires=["ts_index"], data_ref=res(f"{tag}_exp06_tinystories_data.json"),
+                      fallback={"cmd": cpu_cmd, "device": "cpu", "minutes": 60 if not q else 2, "note": "the GPU run failed: same budget on the CPU"}))
     else:
         S.append(Step("ts_train", f"two-level model d=128 L=2 on TinyStories, {ts_tokens} tokens (06d), CPU (no CUDA)", cpu_cmd, ts_out,
-                      60 if not q else 2, gpu="preferred", requires=["ts_index"]))
+                      60 if not q else 2, gpu="preferred", requires=["ts_index"], data_ref=res(f"{tag}_exp06_tinystories_data.json")))
     S.append(Step("ts_timing", "our model and the published TinyStories-1M/3M in one session, one CPU thread, compiled engines",
                   [py, lap("ts_same_session.py"), ts_name, lab("1 CPU thread"), "out=" + res(f"{tag}_exp06_same_session.json"),
                    "models=1M,3M", "hf_cache=" + os.path.join(c.real_root, "models", "hf")]
@@ -241,7 +243,8 @@ def build_steps(c):
     S.append(Step("wt_full_train", "full-softmax baseline d=128 L=2 + input memory on WikiText-103 (04e), CPU",
                   [py, exp("04e_core_memory.py"), fs_name, "d=128", "L=2", "mem_in=18", f"tokens={'2e7' if not q else '2e5'}", "kn=0", "sl=0",
                    "machine=" + lab("trained on the CPU")],
-                  [(res(f"exp04e_{fs_name}.json"), "test"), f"data/ckpt/{fs_name}.pt"], 35 if not q else 1.5, requires=["wt_tokenize"]))
+                  [(res(f"exp04e_{fs_name}.json"), "test"), f"data/ckpt/{fs_name}.pt"], 35 if not q else 1.5, requires=["wt_tokenize"],
+                  data_ref=res(f"{tag}_exp04a_tokenize_bpe8k.json")))
     S.append(Step("wt_full_timing", "two-level model and full-softmax baseline timed in one session, one CPU thread (05e)",
                   [py, exp("05e_fast_engine_real_models.py"), lab("1 CPU thread"), wt_name, f"full={fs_name}",
                    "out=" + res(f"{tag}_exp05e_with_full_softmax.json")] + (["nseq=10", "reps=2"] if q else []),
@@ -393,19 +396,19 @@ class Runner:
             if not name.endswith(".tmp") and kit.read_json(src) is not None:      # never restore from an incomplete backup
                 tmp = os.path.join(self.c.root, "results", name + ".restore.tmp")
                 shutil.copyfile(src, tmp)
-                os.replace(tmp, os.path.join(self.c.root, "results", name))
-            os.remove(src)
+                kit.replace_retry(tmp, os.path.join(self.c.root, "results", name))
+            kit.remove_retry(src)
 
     def protect_before(self, step):
         for rel in step.protect:
             p = self.path(rel)
             if os.path.exists(p) and self.c.quick:
-                os.remove(p)                    # the sandbox has no committed references, only an earlier smoke run's file
+                kit.remove_retry(p)             # the sandbox has no committed references, only an earlier smoke run's file
             elif os.path.exists(p):
                 os.makedirs(self.protect_dir, exist_ok=True)
                 bak = os.path.join(self.protect_dir, os.path.basename(p))
                 shutil.copyfile(p, bak + ".tmp")        # the backup appears under its name only when it is complete
-                os.replace(bak + ".tmp", bak)
+                kit.replace_retry(bak + ".tmp", bak)
 
     def protect_after(self, step, ok):
         """keep this machine's version as results/<tag>_<name> with its label, say whether it equals the committed
@@ -430,8 +433,8 @@ class Runner:
                     notes.append(f"{base} identical to the committed reference")
             if os.path.exists(backup):
                 shutil.copyfile(backup, p + ".restore.tmp")
-                os.replace(p + ".restore.tmp", p)
-                os.remove(backup)
+                kit.replace_retry(p + ".restore.tmp", p)
+                kit.remove_retry(backup)
         return notes
 
     def remove_outputs(self, step):
@@ -440,10 +443,7 @@ class Runner:
         for rel, _ in step.outputs:
             p = self.path(rel)
             if os.path.isfile(p):
-                try:
-                    os.remove(p)
-                except OSError:
-                    pass
+                kit.remove_retry(p)
 
     def prepare_sandbox(self):
         """--quick: fresh copies of the code in data/quick_root/ (its data/ and results/ are kept between runs)."""
@@ -536,7 +536,7 @@ class Runner:
             pass
 
     def execute(self, step, cmd, device, rec, timeout_s):
-        """run one command; returns (exit code or None, outcome) with outcome in ok/failed/timeout."""
+        """run one command; returns (exit code or None, outcome) with outcome in ok/failed/timeout/suspended."""
         env = dict(os.environ)
         env.update(PYTHONUNBUFFERED="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8", HF_HUB_DISABLE_SYMLINKS_WARNING="1")
         if step.threads == 1:
@@ -565,9 +565,19 @@ class Runner:
             th.start()
             power, util, mem, cpu, last, last_cpu = [], [], [], None, 0.0, 0.0
             outcome = "ok"
+            tick = time.time()
             try:
                 while proc.poll() is None:
                     time.sleep(0.5)
+                    if time.time() - tick > SUSPEND_GAP:        # the wall clock jumped: the machine slept during the step,
+                        outcome = "suspended"                   # so its timings are worthless; stop it and run it again
+                        self.kill_tree(proc.pid)
+                        try:
+                            proc.kill()
+                        except Exception:
+                            pass
+                        break
+                    tick = time.time()
                     if time.time() - last_cpu >= 5.0:           # CPU seconds of the step's process tree (cheap, every 5 s)
                         last_cpu = time.time()
                         cs = self.cpu_seconds(proc.pid)
@@ -631,25 +641,42 @@ class Runner:
             self.remove_outputs(step)
         self.protect_before(step)
         self.save()
-        timeout_s = None if self.a.no_timeout else (step.timeout_min * 60.0 if step.timeout_min else max(1800.0, step.minutes * 60 * 6))
+        tmo = lambda minutes: None if self.a.no_timeout else (step.timeout_min * 60.0 if step.timeout_min else max(1800.0, minutes * 60 * 6))
         say(f"\n=== {step.name}: {step.title}\n    estimate {step.minutes:g} min; log {rec['log']}")
         t0 = time.time()
+        notes = []
+
+        def attempt(cmd, device, minutes):
+            """one command; a run during which the machine slept is repeated (twice at most)."""
+            for again in range(3):
+                code, outcome = self.execute(step, cmd, device, rec, tmo(minutes))
+                if outcome != "suspended":
+                    return code, outcome
+                rec["restarts_after_suspend"] = rec.get("restarts_after_suspend", 0) + 1
+                say(f"    {step.name}: the machine was suspended during the step; running it again")
+                self.remove_outputs(step)
+            return code, "interrupted"
+
         try:
-            code, outcome = self.execute(step, step.cmd, step.device, rec, timeout_s)
-            if outcome != "ok" and step.fallback:
+            code, outcome = attempt(step.cmd, step.device, step.minutes)
+            if outcome == "failed" and step.fallback and self.done(step)[0] and not self.label_problem(step):
+                # e.g. a crash while the interpreter shuts down, after everything was written: keep the GPU result
+                outcome = "ok"
+                notes.append(f"the process ended with exit code {code} after writing complete, correctly labelled outputs; they are kept")
+            if outcome in ("failed", "timeout") and step.fallback:
                 say(f"    {step.name} {outcome} (exit code {code}); fallback: {step.fallback['note']}")
                 rec["fallback_used"] = step.fallback["note"]
                 rec["first_attempt"] = {"command": step.cmd, "exit_code": code, "outcome": outcome, "device": step.device, "seconds": rec.get("seconds"),
                                         "gpu_nvidia_smi": rec.pop("gpu_nvidia_smi", None)}
                 rec["command"], rec["device"] = step.fallback["cmd"], step.fallback["device"]
                 self.remove_outputs(step)
-                code, outcome = self.execute(step, step.fallback["cmd"], step.fallback["device"], rec, timeout_s)
+                code, outcome = attempt(step.fallback["cmd"], step.fallback["device"], step.fallback.get("minutes", step.minutes))
         except KeyboardInterrupt:
             rec.update(status="interrupted", ended_utc=now(), seconds=round(time.time() - t0, 1), note="interrupted from the keyboard")
             self.protect_after(step, False)
             self.save()
             raise
-        notes = self.protect_after(step, outcome == "ok")
+        notes += self.protect_after(step, outcome == "ok")
         rec.update(exit_code=code, ended_utc=now(), ended_ts=time.time(), seconds=round(time.time() - t0, 1))
         rec.pop("pid", None)
         if outcome == "ok":
@@ -660,6 +687,13 @@ class Runner:
             elif lp:
                 outcome, notes = "failed", notes + ["LABEL PROBLEM: " + lp]
         rec["status"] = {"ok": "done"}.get(outcome, outcome)
+        if outcome == "interrupted":
+            notes.append("the machine was suspended during every attempt; the step will run again at the next start")
+        if outcome == "ok" and step.data_ref:
+            dr = kit.read_json(self.path(step.data_ref)) or {}
+            if dr.get("identical_to_committed_reference") is False:
+                notes.append(f"NOTE: this machine's tokenisation differs from the committed reference ({step.data_ref}); bits/byte in this "
+                             "result use the reference's bytes per token, timings are not affected")
         if step.name == "llama_cpp" and outcome == "ok" and (kit.read_json(self.path(step.outputs[0][0])) or {}).get("skipped"):
             rec["status"] = "skipped"; notes.append("llama_cpp is not importable")
         if notes:
@@ -697,8 +731,9 @@ class Runner:
 
     def main(self):
         a, c = self.a, self.c
-        sel = set(a.only.split(",")) if a.only else None
-        skip = set(a.skip.split(",")) if a.skip else set()
+        names = lambda v: {x for part in v for x in part.split(",") if x}      # "--only A,B" and "--only A B" both work
+        sel = names(a.only) or None
+        skip = names(a.skip)
         unknown = ((sel or set()) | skip) - set(self.by_name)
         if unknown:
             sys.exit(f"unknown step(s) {sorted(unknown)}; known: {', '.join(self.by_name)}")
@@ -723,10 +758,16 @@ class Runner:
             say(f"\nestimated time for the steps that would run: {tot:.0f} min "
                 "(estimates from cloud timings and guesses for the GPU; the first run also compiles the numba engines)")
             return 0
-        if os.name == "nt":                      # keep Windows from going to sleep during a long unattended run
+        if os.name == "nt":
             try:
                 import ctypes
-                ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+                k32 = ctypes.windll.kernel32
+                k32.SetThreadExecutionState(0x80000001)      # keep Windows from going to sleep during a long unattended run
+                # a click in a classic console window ("QuickEdit" selection) freezes every program writing to it:
+                # switch that mode off for this window while the kit runs
+                h, mode = k32.GetStdHandle(-10), ctypes.c_uint32()
+                if k32.GetConsoleMode(h, ctypes.byref(mode)):
+                    k32.SetConsoleMode(h, (mode.value & ~0x0040) | 0x0080)
             except Exception:
                 pass
         self.lock()
@@ -734,8 +775,8 @@ class Runner:
         try:
             if c.quick:
                 self.prepare_sandbox()
+            self.clean_stale()               # first stop a leftover step process: it could rewrite a file restored next
             self.restore_protected()
-            self.clean_stale()
             run = {"started_utc": now(), "argv": sys.argv[1:], "git_commit": c.facts.get("git_commit")}
             self.manifest["runs"].append(run)
             self.save()
@@ -761,7 +802,19 @@ class Runner:
                     self.rows.append((s.name, "skipped", "-", why))
                     self.save()
                     continue
-                rec = self.run_step(s, why)
+                try:
+                    rec = self.run_step(s, why)
+                except Exception as e:           # e.g. a file locked by another program: this step fails, the run goes on
+                    import traceback
+                    rec = self.manifest["steps"].setdefault(s.name, {"title": s.title})
+                    rec.update(status="failed", ended_utc=now(), note=f"the runner hit an error around this step: {e!r}",
+                               traceback=traceback.format_exc()[-2000:])
+                    rec.pop("pid", None)
+                    try:
+                        self.protect_after(s, False)
+                        self.save()
+                    except Exception:
+                        pass
                 if s.name == "env_check":
                     ec = kit.read_json(self.path(s.outputs[0][0])) or {}
                     self.numba_layer = (ec.get("numba") or {}).get("threading_layer_env")
@@ -795,7 +848,7 @@ class Runner:
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="laptop kit: run every pending target-hardware measurement (see laptop/README.md)")
     p.add_argument("--list", action="store_true"); p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--only", default=""); p.add_argument("--skip", default="")
+    p.add_argument("--only", nargs="+", default=[]); p.add_argument("--skip", nargs="+", default=[])
     p.add_argument("--force", action="store_true"); p.add_argument("--quick", action="store_true")
     p.add_argument("--max-minutes", type=float, default=0.0); p.add_argument("--no-timeout", action="store_true")
     p.add_argument("--machine", default=""); p.add_argument("--target", action="store_true")

@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "implementations"))
 import tinystories_common as tc  # noqa: E402
 from escape_lm import Head  # noqa: E402
 from tiny_lm import LM  # noqa: E402
+from gpu_info import cuda_memory  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
@@ -114,6 +115,7 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_tra
      "device": str(dev), "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else None, "torch": torch.__version__,
      "madds_per_token_core": int(L * 12 * d * d), "madds_per_token_full_softmax": int(V * d),
      "madds_per_token_head": 0 if FULL else int((M_ + 1) * d), "curve": []}
+R.update(cuda_memory("start", dev))
 out_path = os.path.join(ROOT, "results", f"exp06_ts_{NAME}.json")
 ckpt = os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}.pt")
 print(NAME, "core", n_core, "total", n_total, "steps", steps, flush=True)
@@ -151,6 +153,7 @@ if steps:
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
     torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ckpt)
 R["machine"] = A["machine"]
+R.update(cuda_memory("end", dev))
 if not FULL:
     R["prior_scale_a"] = float(model.a.item()); R["prior_offsets_by_context_order_0_to_3"] = model.off.tolist()
 t1 = time.time()

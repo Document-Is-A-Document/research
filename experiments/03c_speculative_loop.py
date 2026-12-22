@@ -33,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from suffix_store import SuffixStore  # noqa: E402
 from hf_compat import load_causal_lm, versions  # noqa: E402
+from gpu_info import cuda_memory  # noqa: E402
 import spec_decode  # noqa: E402
 
 pos = sys.argv[1:5]                       # the four positional arguments, as before
@@ -84,6 +85,7 @@ except ValueError:                              # Windows: the file is on anothe
 R["reference_generated_on"] = {"test": G.get("test_generated_on", G.get("machine")), "store": G.get("store_generated_on", G.get("machine"))}
 if dev == "cuda":
     R["gpu"] = torch.cuda.get_device_name(0)
+R.update(cuda_memory("after_model_load", dev))
 if MULTI:
     R["ks"] = KS
 R["by_k"] = {}
@@ -146,7 +148,6 @@ if int(opt.get("greedy_again", 0)):
 it = tests[0]
 R["pass_seconds_by_k"], R["alpha_by_k"] = spec_decode.measure_alpha(model, it["prompt"] + it["gen"][:64], dev,
                                                                     reps=int(opt.get("alpha_reps", 12)))
-if dev == "cuda":
-    R["cuda_max_memory_allocated_gb"] = torch.cuda.max_memory_allocated() / 1e9
+R.update(cuda_memory("end", dev))
 save()
 print(R["alpha_by_k"])

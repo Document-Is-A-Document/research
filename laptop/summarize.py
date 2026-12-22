@@ -48,6 +48,12 @@ for m in ("SmolLM2-135M-Instruct", "SmolLM2-360M-Instruct"):
                 L += [f"**{m}, {dev}**: not run (`results/{name}`)", ""]
             continue
         g = r["configs"]["greedy"]
+        if "alpha_by_k" not in r:
+            L += [f"**{m}, {dev}: INCOMPLETE** (`results/{name}` has no `alpha_by_k`: the run did not finish; the rows below are what it had written)", ""]
+        if r.get("cuda_memory_nearly_full"):
+            L += [f"**WARNING ({m}, {dev}): the GPU had less than 0.25 GB free at the end of this run "
+                  f"({r.get('cuda_free_gb_end', float('nan')):.2f} GB). On Windows a full GPU spills into shared system memory and slows down "
+                  "without an error: treat these timings as suspect.**", ""]
         L += [f"**{m}, {dev}** (`results/{name}`; {r['n_test']} prompts, {g['tokens']} tokens; threads {r.get('threads')}; reference generated on: "
               f"{(r.get('reference_generated_on') or {}).get('test')})", "",
               f"Plain greedy: {g['tok_per_s']:.1f} tok/s; prompts differing from the reference: {g['prompts_differing_from_reference']} of {r['n_test']}"
@@ -67,9 +73,14 @@ for m in ("SmolLM2-135M-Instruct", "SmolLM2-360M-Instruct"):
 # ---- WikiText two-level model -------------------------------------------------------------------------------------
 L += ["## WikiText-103: two-level model, one CPU thread", ""]
 t = ld(f"exp04g_{tag}_esc64_prior.json")
+tk_ = ld(f"{tag}_exp04a_tokenize_bpe8k.json")
+if tk_ and tk_.get("identical_to_committed_reference") is False:
+    L += [f"**WARNING: the WikiText tokenisation made on this machine differs from the committed reference (`results/{tag}_exp04a_tokenize_bpe8k.json`). "
+          "Models here were trained and timed on this machine's token streams; their bits/byte use the reference's bytes per token.**", ""]
 if t and "test" in t:
     L += [f"Model `{tag}_esc64_prior` (`results/exp04g_{tag}_esc64_prior.json`): trained on {t.get('device', 'cpu')} for {t['args']['tokens']:.3g} tokens in "
-          f"{t.get('train_seconds', 0) / 60:.1f} min; test {t['test']['bits_per_token']:.3f} bits/token, top-1 {100 * t['test']['top1_acc_exact_greedy']:.1f}%", ""]
+          f"{t.get('train_seconds', 0) / 60:.1f} min; test {t['test']['bits_per_token']:.3f} bits/token, top-1 {100 * t['test']['top1_acc_exact_greedy']:.1f}%"
+          + ("; **GPU memory nearly full at the end**" if t.get("cuda_memory_nearly_full") else ""), ""]
 else:
     L += [f"training: not run (`results/exp04g_{tag}_esc64_prior.json`)", ""]
 for name in (f"{tag}_exp05e_fast_engine.json", f"{tag}_exp05e_with_full_softmax.json"):
@@ -90,6 +101,10 @@ for name in (f"{tag}_exp05e_fast_engine.json", f"{tag}_exp05e_with_full_softmax.
 
 # ---- TinyStories --------------------------------------------------------------------------------------------------
 L += ["## TinyStories: our model against the published 1M / 3M models, same session, one CPU thread", ""]
+tk_ = ld(f"{tag}_exp06_tinystories_data.json")
+if tk_ and tk_.get("identical_to_committed_reference") is False:
+    L += [f"**WARNING: the TinyStories data or tokenisation on this machine differs from the committed reference (`results/{tag}_exp06_tinystories_data.json`): "
+          "the evaluation set or token streams are not the cloud's, so bits/byte here are not comparable with the cloud numbers.**", ""]
 r = ld(f"{tag}_exp06_same_session.json")
 if r:
     o = r["ours"]

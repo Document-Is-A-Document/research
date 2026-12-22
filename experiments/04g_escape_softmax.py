@@ -26,6 +26,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 from escape_lm import Head, build_index, build_index_kn  # noqa: E402
+from gpu_info import cuda_memory  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, mem_in=0, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", index_frac=0.8, grad_from=-1.0, machine="unlabelled", device="cpu", eval_bs=128)
@@ -101,6 +102,7 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "memory_pa
      "device": str(dev), "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else None, "torch": torch.__version__,
      "flops_per_token_core": int(2 * L * 12 * d * d), "flops_per_token_full_softmax": int(2 * V * d),
      "flops_per_token_head": int(2 * (M_ + 1) * d), "curve": []}
+R.update(cuda_memory("start", dev))
 out_path = os.path.join(ROOT, "results", f"exp04g_{NAME}.json")
 print(NAME, "core", n_core, "steps", steps, flush=True)
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
@@ -131,6 +133,7 @@ for s in range(steps):
         print(row, f"{(s + 1) * BS * T / max(el, 1e-9):.0f} tok/s", flush=True)
         json.dump(R, open(out_path, "w"), indent=1)
 R["train_seconds"] = time.time() - t0
+R.update(cuda_memory("end", dev))
 R["machine"] = A["machine"]
 os.makedirs(os.path.join(ROOT, "data", "ckpt"), exist_ok=True)
 torch.save({k: v.cpu() for k, v in model.state_dict().items()}, os.path.join(ROOT, "data", "ckpt", f"{NAME}.pt"))

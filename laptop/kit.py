@@ -155,18 +155,38 @@ def gpu_sample():
     return dict(zip(("power_w", "util_pct", "mem_used_mb", "temp_c"), vals[:4]))
 
 
+def replace_retry(src, dst, seconds=30.0):
+    """os.replace that waits out a short lock on Windows (virus scanner, search indexer, sync client)."""
+    t0 = time.time()
+    while True:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if time.time() - t0 > seconds:
+                raise
+            time.sleep(0.5)
+
+
+def remove_retry(path, seconds=30.0):
+    """os.remove with the same patience; a missing file is fine."""
+    t0 = time.time()
+    while os.path.exists(path):
+        try:
+            os.remove(path)
+            return
+        except PermissionError:
+            if time.time() - t0 > seconds:
+                raise
+            time.sleep(0.5)
+
+
 def write_json_atomic(path, obj):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, indent=1)
-    for attempt in range(10):               # Windows: a virus scanner or indexer may hold the target for a moment
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            time.sleep(0.3)
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
 
 
 def read_json(path):

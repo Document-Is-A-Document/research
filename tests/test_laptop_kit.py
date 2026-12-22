@@ -265,7 +265,10 @@ def test_real_step_list(facts, quick, monkeypatch, tmp_path):
     assert ("quick_prep" in by) == quick
     # no result file written by the cloud sessions is named like a kit output
     import subprocess
-    tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "results"], capture_output=True, text=True).stdout.split()
+    try:
+        tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "results"], capture_output=True, text=True).stdout.split()
+    except OSError:                                                # git is not on the PATH (e.g. only a desktop client)
+        tracked = []
     kit_made = ("laptop_", "nontarget_")
     outs = {o for s in steps for o, _ in s.outputs}
     assert not [t for t in tracked if t in outs and not any(k in t for k in kit_made)]
@@ -388,3 +391,58 @@ def test_download_resumes_and_never_keeps_a_short_file(tmp_path, monkeypatch):
         assert os.path.getsize(whole) == len(data)
     finally:
         srv.shutdown()
+
+
+def test_suspend_is_detected_and_the_step_is_repeated(tmp_path, monkeypatch):
+    """a jump of the wall clock between two polls means the machine slept: the step's timings are worthless, so it is
+    stopped and run again; here every poll looks like a jump, so the step ends as interrupted after three tries."""
+    monkeypatch.setattr(run_all, "SUSPEND_GAP", 0.05)
+
+    def steps(c):
+        return [run_all.Step("t", "slow step", [c.py, "-c", "import time; time.sleep(30)"], ["results/nontarget_t.json"], 0.1)]
+    r = make(tmp_path, monkeypatch, steps)
+    assert r.main() == 1
+    st, m = status(tmp_path)
+    assert st["t"] == "interrupted" and m["steps"]["t"]["restarts_after_suspend"] == 3 and "suspended" in m["steps"]["t"]["note"]
+    assert r.decide(r.steps[0])[0] == "run"
+
+
+def test_complete_gpu_result_is_kept_when_the_process_exits_badly(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step("t", "gpu training", [c.py, "-c", WRITE + "sys.exit(7)\n", "results/nontarget_t.json", c.label],
+                             [("results/nontarget_t.json", "value")], 0.1, gpu="preferred", device="cuda",
+                             fallback={"cmd": [c.py, "-c", "raise SystemExit('the fallback must not run')"], "device": "cpu", "minutes": 1, "note": "CPU"})]
+    r = make(tmp_path, monkeypatch, steps, facts=dict(CLOUD, cuda_available=True))
+    assert r.main() == 0
+    st, m = status(tmp_path)
+    assert st["t"] == "done" and "fallback_used" not in m["steps"]["t"] and m["steps"]["t"]["device"] == "cuda"
+    assert "exit code 7" in m["steps"]["t"]["note"]
+
+
+def test_an_error_in_the_runner_fails_one_step_not_the_run(tmp_path, monkeypatch):
+    def steps(c):
+        S = run_all.Step
+        return [S("a", "first", writer(c, "results/nontarget_a.json"), ["results/nontarget_a.json"], 0.1),
+                S("b", "second", writer(c, "results/nontarget_b.json"), ["results/nontarget_b.json"], 0.1)]
+    r = make(tmp_path, monkeypatch, steps)
+    real, calls = r.protect_before, []
+
+    def locked(step):
+        calls.append(step.name)
+        if step.name == "a":
+            raise PermissionError("[WinError 32] the file is being used by another process")
+        return real(step)
+    monkeypatch.setattr(r, "protect_before", locked)
+    assert r.main() == 1
+    st, m = status(tmp_path)
+    assert st == {"a": "failed", "b": "done"} and "WinError 32" in m["steps"]["a"]["note"] and calls == ["a", "b"]
+
+
+def test_only_accepts_commas_and_separate_words(tmp_path, monkeypatch):
+    def steps(c):
+        return [run_all.Step(n, n, writer(c, f"results/nontarget_{n}.json"), [f"results/nontarget_{n}.json"], 0.1) for n in "abc"]
+    for argv in (["--only", "a,c"], ["--only", "a", "c"]):
+        r = make(tmp_path, monkeypatch, steps, argv + ["--force"])
+        assert r.main() == 0 and [x[0] for x in r.rows] == ["a", "c"]
+    r = make(tmp_path, monkeypatch, steps, ["--skip", "a,b"])
+    assert r.main() == 0 and [x[0] for x in r.rows] == ["c"]
