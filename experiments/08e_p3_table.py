@@ -4,6 +4,8 @@
 Evaluation stories are split with results/p3_stream_check.json:
    all     all 1,891 stories (the convention of every earlier table)
    clean   stories that occur nowhere in the train stream verbatim
+   strict  clean stories that also do not share their first 120 normalised characters with a train story
+           (results/tinystories_eval_v1_flags.json, made by the parent session)
    dup     stories that occur verbatim somewhere in the train stream; "dup in index" = inside train[:N]
 bits/byte of a group = bits of story tokens 2.. of the group's stories / UTF-8 bytes of the group's stories.
 Fits: least squares of the metric on log10(index tokens). Out: results/p3_summary.json and a markdown table on stdout.
@@ -18,13 +20,17 @@ sc = J("p3_stream_check.json")
 first = np.array(sc["first_train_position_of_each_eval_story_or_minus1"])
 nbytes = np.array(sc["utf8_bytes_of_each_eval_story"], dtype=np.float64)
 clean = first < 0
+FL = J("tinystories_eval_v1_flags.json")                    # the parent's flags: dup = verbatim in train, near = same first 120 normalised characters
+assert np.array_equal(np.array(FL["dup"]) == 1, ~clean), "my verbatim-duplicate flags differ from the parent's"
+strict = clean & (np.array(FL["near"]) == 0)
+assert int(nbytes[clean].sum()) == FL["bytes_clean"] and int(nbytes[strict].sum()) == FL["bytes_strict"]
 NS = [10**7, 3 * 10**7, 10**8, 2 * 10**8, 4 * 10**8]
 
 
 def groups(ps, N):
     """per-group metrics from per-story sums. N = index tokens (None for a model without an index)."""
     b, n = np.array(ps["bits"]), np.array(ps["n"], dtype=np.float64)
-    G = {"all": np.ones(len(b), bool), "clean": clean, "dup": ~clean}
+    G = {"all": np.ones(len(b), bool), "clean": clean, "strict": strict, "dup": ~clean}
     if N is not None:
         G["dup_in_index"] = (first >= 0) & (first < N)
         G["dup_not_in_index"] = first >= N
@@ -50,7 +56,7 @@ def fit(xs, ys):
             "residuals": res.tolist(), "points": len(x)}
 
 
-S = {"groups_definition": __doc__, "stories": {"all": int(len(first)), "clean": int(clean.sum()), "dup": int((~clean).sum())}, "runs": {}, "kn": {}, "dense": {}, "fits": {}}
+S = {"groups_definition": __doc__, "stories": {"all": int(len(first)), "clean": int(clean.sum()), "strict": int(strict.sum()), "dup": int((~clean).sum())}, "runs": {}, "kn": {}, "dense": {}, "fits": {}}
 runs = {}
 for f in sorted(os.listdir(RES)):
     if f.startswith("exp06_ts_p3_") and f.endswith(".json"):
@@ -85,7 +91,7 @@ for m in ("1M", "3M", "8M", "28M", "33M"):
 
 sweep = {N: runs.get(f"p3_N{N:.0e}".replace("e+0", "e")) for N in NS}
 have = [N for N in NS if sweep[N]]
-for g in ("all", "clean"):
+for g in ("all", "clean", "strict"):
     for metric in ("bits_per_byte", "bits_per_token"):
         if len(have) >= 3:
             S["fits"][f"two_level_{g}_{metric}"] = fit(have, [sweep[N]["groups"][g][metric] for N in have])
@@ -99,7 +105,7 @@ for g in ("all", "clean"):
                 S["fits"][f"kn{o}_{g}_{metric}"]["index_tokens"] = hk
 # extrapolation (labelled as such): index tokens at which the fitted line reaches the published models' level
 S["extrapolation_NOT_A_MEASUREMENT"] = {}
-for g in ("all", "clean"):
+for g in ("all", "clean", "strict"):
     k = f"two_level_{g}_bits_per_byte"
     if k in S["fits"]:
         f_ = S["fits"][k]
@@ -112,30 +118,30 @@ for g in ("all", "clean"):
 json.dump(S, open(os.path.join(RES, "p3_summary.json"), "w"), indent=1)
 
 pc = lambda v: "—" if v is None else f"{100 * v:.1f}%"
-print("| N | index bytes | bits/byte all | clean | dup | bits/token all | clean | top-1 all | in head all | in head clean | tail rate | KN4 all | KN4 clean | KN5 all | KN5 clean | 2L−KN5 all | 2L−KN5 clean |")
-print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("| N | index bytes | bits/byte all | clean | strict | dup | bits/token all | clean | top-1 all | in head all | in head clean | tail rate | KN4 all | KN4 clean | KN5 all | KN5 clean | 2L−KN5 all | 2L−KN5 clean |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for N in NS:
     r = sweep[N]; k4 = S["kn"].get(f"kn4_{N}"); k5 = S["kn"].get(f"kn5_{N}")
     c = lambda d, g, m: (d["groups"][g][m] if d and g in d["groups"] else None)
     f3 = lambda v: "—" if v is None else f"{v:.3f}"
     df = lambda a, b: "—" if a is None or b is None else f"{a - b:+.3f}"
     print(f"| {N:.0e} | {r['index_bytes'] / 1e9:.3f} GB |" if r else f"| {N:.0e} | — |",
-          f3(c(r, 'all', 'bits_per_byte')), "|", f3(c(r, 'clean', 'bits_per_byte')), "|", f3(c(r, 'dup', 'bits_per_byte')), "|",
+          f3(c(r, 'all', 'bits_per_byte')), "|", f3(c(r, 'clean', 'bits_per_byte')), "|", f3(c(r, 'strict', 'bits_per_byte')), "|", f3(c(r, 'dup', 'bits_per_byte')), "|",
           f3(c(r, 'all', 'bits_per_token')), "|", f3(c(r, 'clean', 'bits_per_token')), "|", pc(c(r, 'all', 'top1')), "|",
           pc(c(r, 'all', 'true_token_in_head')), "|", pc(c(r, 'clean', 'true_token_in_head')), "|", pc(c(r, 'all', 'tail_rate')), "|",
           f3(c(k4, 'all', 'bits_per_byte')), "|", f3(c(k4, 'clean', 'bits_per_byte')), "|", f3(c(k5, 'all', 'bits_per_byte')), "|", f3(c(k5, 'clean', 'bits_per_byte')), "|",
           df(c(r, 'all', 'bits_per_byte'), c(k5, 'all', 'bits_per_byte')), "|", df(c(r, 'clean', 'bits_per_byte'), c(k5, 'clean', 'bits_per_byte')), "|")
 print()
-print("| run | N | order | m | grad tokens | index GB | bits/byte all | clean | dup | bits/token all | clean | top-1 all | clean | in head all | clean | tail all | clean |")
-print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("| run | N | order | m | grad tokens | index GB | bits/byte all | clean | strict | dup | bits/token all | clean | top-1 all | clean | in head all | clean | tail all | clean |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for name, r in runs.items():
     g = r["groups"]
-    print(f"| {name} | {r['index_tokens']:.0e} | {r['index_order']} | {r['m']} | {r['gradient_tokens']:.0e} | {r['index_bytes'] / 1e9:.3f} | {g['all']['bits_per_byte']:.3f} | {g['clean']['bits_per_byte']:.3f} | {g['dup']['bits_per_byte']:.3f} | "
+    print(f"| {name} | {r['index_tokens']:.0e} | {r['index_order']} | {r['m']} | {r['gradient_tokens']:.0e} | {r['index_bytes'] / 1e9:.3f} | {g['all']['bits_per_byte']:.3f} | {g['clean']['bits_per_byte']:.3f} | {g['strict']['bits_per_byte']:.3f} | {g['dup']['bits_per_byte']:.3f} | "
           f"{g['all']['bits_per_token']:.3f} | {g['clean']['bits_per_token']:.3f} | {pc(g['all']['top1'])} | {pc(g['clean']['top1'])} | {pc(g['all']['true_token_in_head'])} | {pc(g['clean']['true_token_in_head'])} | {pc(g['all']['tail_rate'])} | {pc(g['clean']['tail_rate'])} |")
 print()
 for m, d in S["dense"].items():
     g = d["groups"]
-    print(f"dense {m}: all {g['all']['bits_per_byte']:.3f}  clean {g['clean']['bits_per_byte']:.3f}  dup {g['dup']['bits_per_byte']:.3f}  top1 all {pc(g['all']['top1'])} clean {pc(g['clean']['top1'])}")
+    print(f"dense {m}: all {g['all']['bits_per_byte']:.3f}  clean {g['clean']['bits_per_byte']:.3f}  strict {g['strict']['bits_per_byte']:.3f}  dup {g['dup']['bits_per_byte']:.3f}  top1 all {pc(g['all']['top1'])} clean {pc(g['clean']['top1'])}")
 for k, v in S["kn"].items():
     g = v["groups"]
     print(k, {a: round(g[a]["bits_per_byte"], 4) for a in g})

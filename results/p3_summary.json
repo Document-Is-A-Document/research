@@ -1,11 +1,213 @@
 {
- "groups_definition": "Worker p3: tables and fits from the results files (no model is run).\n\n  python experiments/08e_p3_table.py\nEvaluation stories are split with results/p3_stream_check.json:\n   all     all 1,891 stories (the convention of every earlier table)\n   clean   stories that occur nowhere in the train stream verbatim\n   dup     stories that occur verbatim somewhere in the train stream; \"dup in index\" = inside train[:N]\nbits/byte of a group = bits of story tokens 2.. of the group's stories / UTF-8 bytes of the group's stories.\nFits: least squares of the metric on log10(index tokens). Out: results/p3_summary.json and a markdown table on stdout.\n",
+ "groups_definition": "Worker p3: tables and fits from the results files (no model is run).\n\n  python experiments/08e_p3_table.py\nEvaluation stories are split with results/p3_stream_check.json:\n   all     all 1,891 stories (the convention of every earlier table)\n   clean   stories that occur nowhere in the train stream verbatim\n   strict  clean stories that also do not share their first 120 normalised characters with a train story\n           (results/tinystories_eval_v1_flags.json, made by the parent session)\n   dup     stories that occur verbatim somewhere in the train stream; \"dup in index\" = inside train[:N]\nbits/byte of a group = bits of story tokens 2.. of the group's stories / UTF-8 bytes of the group's stories.\nFits: least squares of the metric on log10(index tokens). Out: results/p3_summary.json and a markdown table on stdout.\n",
  "stories": {
   "all": 1891,
   "clean": 1289,
+  "strict": 1133,
   "dup": 602
  },
  "runs": {
+  "p3_N1e7": {
+   "index_tokens": 10000000,
+   "index_order": 4,
+   "m": 64,
+   "gradient_tokens": 20000000.0,
+   "index_bytes": 104761816,
+   "train_seconds": 1828.6966240406036,
+   "threads": 4,
+   "bits_per_byte_all_file": 0.8113170243989717,
+   "prior_scale_a": 0.6835358738899231,
+   "offsets": [
+    -1.0541659593582153,
+    -0.43991801142692566,
+    -0.1814439296722412,
+    0.1092153787612915
+   ],
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.8113170243989718,
+     "bits_per_token": 3.4444129918318556,
+     "top1": 0.4660593801717187,
+     "true_token_in_head": 0.8878905752719352,
+     "tail_rate": 0.16258681415052972,
+     "mean_p_escape": 0.11244685483163804
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.7981730126978656,
+     "bits_per_token": 3.3656951478643244,
+     "top1": 0.47429366758780855,
+     "true_token_in_head": 0.8919108097282294,
+     "tail_rate": 0.15523331323814418,
+     "mean_p_escape": 0.10855541027651405
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.8151850863316198,
+     "bits_per_token": 3.437888516704894,
+     "top1": 0.46520693373144234,
+     "true_token_in_head": 0.887147162091178,
+     "tail_rate": 0.1625888142434547,
+     "mean_p_escape": 0.1128545842098182
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.8411937238842168,
+     "bits_per_token": 3.6273908166896827,
+     "top1": 0.446918967722519,
+     "true_token_in_head": 0.8785456323828155,
+     "tail_rate": 0.1796798585508991,
+     "mean_p_escape": 0.12149242854609503
+    },
+    "dup_not_in_index": {
+     "stories": 602,
+     "bits_per_byte": 0.8411937238842168,
+     "bits_per_token": 3.6273908166896827,
+     "top1": 0.446918967722519,
+     "true_token_in_head": 0.8785456323828155,
+     "tail_rate": 0.1796798585508991,
+     "mean_p_escape": 0.12149242854609503
+    }
+   }
+  },
+  "p3_N1e8": {
+   "index_tokens": 100000000,
+   "index_order": 4,
+   "m": 64,
+   "gradient_tokens": 20000000.0,
+   "index_bytes": 521778376,
+   "train_seconds": 1877.431083202362,
+   "threads": 4,
+   "bits_per_byte_all_file": 0.7506396119648995,
+   "prior_scale_a": 0.8282260894775391,
+   "offsets": [
+    -2.5882246494293213,
+    -0.687184751033783,
+    -0.2509138286113739,
+    0.36686837673187256
+   ],
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.7506396119648995,
+     "bits_per_token": 3.1868095379249373,
+     "top1": 0.4908327086014965,
+     "true_token_in_head": 0.9236488111235271,
+     "tail_rate": 0.11032717088419594,
+     "mean_p_escape": 0.08408867393886624
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.7684465378271008,
+     "bits_per_token": 3.240346068599581,
+     "top1": 0.48656117366694046,
+     "true_token_in_head": 0.9168261469430362,
+     "tail_rate": 0.10759557690051264,
+     "mean_p_escape": 0.08223454054812335
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.7864504603966724,
+     "bits_per_token": 3.3167056808189836,
+     "top1": 0.4770626560872891,
+     "true_token_in_head": 0.912793858800328,
+     "tail_rate": 0.11368683936486873,
+     "mean_p_escape": 0.08586703635801138
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.7101639805641564,
+     "bits_per_token": 3.0623650989064934,
+     "top1": 0.5007617936949815,
+     "true_token_in_head": 0.9395079377022045,
+     "tail_rate": 0.116676698517794,
+     "mean_p_escape": 0.08839856452700708
+    },
+    "dup_in_index": {
+     "stories": 350,
+     "bits_per_byte": 0.6507759251022288,
+     "bits_per_token": 2.824984936519957,
+     "top1": 0.5222673385189897,
+     "true_token_in_head": 0.9608629714788904,
+     "tail_rate": 0.1166772662785578,
+     "mean_p_escape": 0.0890175557513253
+    },
+    "dup_not_in_index": {
+     "stories": 252,
+     "bits_per_byte": 0.7923715984041991,
+     "bits_per_token": 3.3858150199825867,
+     "top1": 0.47145872680813244,
+     "true_token_in_head": 0.9104099544495056,
+     "tail_rate": 0.11667592489723363,
+     "mean_p_escape": 0.08755513826661676
+    }
+   }
+  },
+  "p3_N3e7": {
+   "index_tokens": 30000000,
+   "index_order": 4,
+   "m": 64,
+   "gradient_tokens": 20000000.0,
+   "index_bytes": 231600160,
+   "train_seconds": 1836.0373945236206,
+   "threads": 4,
+   "bits_per_byte_all_file": 0.7969553650889526,
+   "prior_scale_a": 0.7675610184669495,
+   "offsets": [
+    -1.7647989988327026,
+    -0.519437313079834,
+    -0.18146464228630066,
+    0.2335977852344513
+   ],
+   "groups": {
+    "all": {
+     "stories": 1891,
+     "bits_per_byte": 0.7969553650889525,
+     "bits_per_token": 3.383441159090715,
+     "top1": 0.4722831237534832,
+     "true_token_in_head": 0.9018119580746,
+     "tail_rate": 0.13624906290224478,
+     "mean_p_escape": 0.09820508036933896
+    },
+    "clean": {
+     "stories": 1289,
+     "bits_per_byte": 0.7839695104021712,
+     "bits_per_token": 3.3058025456354967,
+     "top1": 0.48045978871729306,
+     "true_token_in_head": 0.9057158000784926,
+     "tail_rate": 0.12970702832612468,
+     "mean_p_escape": 0.09459110045937681
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.8014543779828843,
+     "bits_per_token": 3.3799818580210785,
+     "top1": 0.4711509220093445,
+     "true_token_in_head": 0.9015463585008248,
+     "tail_rate": 0.13640301162072746,
+     "mean_p_escape": 0.09849252089726798
+    },
+    "dup": {
+     "stories": 602,
+     "bits_per_byte": 0.8264725693381981,
+     "bits_per_token": 3.563910337348104,
+     "top1": 0.45327665337446393,
+     "true_token_in_head": 0.8927375667745091,
+     "tail_rate": 0.15145587239485367,
+     "mean_p_escape": 0.10660569387289885
+    },
+    "dup_not_in_index": {
+     "stories": 602,
+     "bits_per_byte": 0.8264725693381981,
+     "bits_per_token": 3.563910337348104,
+     "top1": 0.45327665337446393,
+     "true_token_in_head": 0.8927375667745091,
+     "tail_rate": 0.15145587239485367,
+     "mean_p_escape": 0.10660569387289885
+    }
+   }
+  },
   "p3_N4e8": {
    "index_tokens": 400000000,
    "index_order": 4,
@@ -40,6 +242,15 @@
      "true_token_in_head": 0.9246673167258058,
      "tail_rate": 0.08598178485739834,
      "mean_p_escape": 0.06889110822756647
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.7760896266191933,
+     "bits_per_token": 3.273010829104543,
+     "top1": 0.48320016956493694,
+     "true_token_in_head": 0.9207975081326661,
+     "tail_rate": 0.09086929676628606,
+     "mean_p_escape": 0.07190930961202976
     },
     "dup": {
      "stories": 602,
@@ -82,6 +293,12 @@
      "bits_per_token": 4.338325676676828,
      "top_order_ngram_seen": 0.6698414368195115
     },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 1.050708121206411,
+     "bits_per_token": 4.431162253665953,
+     "top_order_ngram_seen": 0.657727645535558
+    },
     "dup": {
      "stories": 602,
      "bits_per_byte": 1.0579224243807124,
@@ -114,6 +331,12 @@
      "bits_per_byte": 0.9790799286810751,
      "bits_per_token": 4.128534181073114,
      "top_order_ngram_seen": 0.7538164001019595
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9998876765238708,
+     "bits_per_token": 4.216836665382475,
+     "top_order_ngram_seen": 0.743671265194032
     },
     "dup": {
      "stories": 602,
@@ -148,6 +371,12 @@
      "bits_per_token": 4.0497780913553285,
      "top_order_ngram_seen": 0.5668461746986733
     },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9831899323611706,
+     "bits_per_token": 4.146417095797182,
+     "top_order_ngram_seen": 0.5505377235907218
+    },
     "dup": {
      "stories": 602,
      "bits_per_byte": 0.9959275844561327,
@@ -180,6 +409,12 @@
      "bits_per_byte": 0.9405247754771212,
      "bits_per_token": 3.9659567824398265,
      "top_order_ngram_seen": 0.826118620957529
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9609401095105158,
+     "bits_per_token": 4.052582687195321,
+     "top_order_ngram_seen": 0.8177315160395529
     },
     "dup": {
      "stories": 602,
@@ -220,6 +455,12 @@
      "bits_per_token": 3.8533100660423507,
      "top_order_ngram_seen": 0.6601593319226241
     },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9365647835081237,
+     "bits_per_token": 3.949784372113693,
+     "top_order_ngram_seen": 0.6451116456092818
+    },
     "dup": {
      "stories": 602,
      "bits_per_byte": 0.7341150960206317,
@@ -258,6 +499,12 @@
      "bits_per_byte": 0.924164132974494,
      "bits_per_token": 3.8969680616850204,
      "top_order_ngram_seen": 0.859692422225549
+    },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9442855440474618,
+     "bits_per_token": 3.9823452155877366,
+     "top_order_ngram_seen": 0.8526121294222812
     },
     "dup": {
      "stories": 602,
@@ -298,6 +545,12 @@
      "bits_per_token": 3.765469023782496,
      "top_order_ngram_seen": 0.7090270556771606
     },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9155895518758232,
+     "bits_per_token": 3.861325310272397,
+     "top_order_ngram_seen": 0.6951471252292352
+    },
     "dup": {
      "stories": 602,
      "bits_per_byte": 0.6363858923623574,
@@ -337,6 +590,12 @@
      "bits_per_token": 3.8516976623600887,
      "top_order_ngram_seen": 0.886549844835469
     },
+    "strict": {
+     "stories": 1133,
+     "bits_per_byte": 0.9334450185501308,
+     "bits_per_token": 3.936627355009557,
+     "top_order_ngram_seen": 0.8804198575285911
+    },
     "dup": {
      "stories": 602,
      "bits_per_byte": 0.7889394769679808,
@@ -354,6 +613,24 @@
  },
  "dense": {},
  "fits": {
+  "two_level_all_bits_per_byte": {
+   "slope_per_decade": -0.05401828444026216,
+   "intercept_at_log10N_0": 1.1920968672414993,
+   "rms_residual": 0.0067216019403060845,
+   "residuals": [
+    -0.002651851760692381,
+    0.00875976057922978,
+    -0.009310979754502569,
+    0.003203070935966612
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
+   ]
+  },
   "kn4_all_bits_per_byte": {
    "slope_per_decade": -0.10860193641535955,
    "intercept_at_log10N_0": 1.7945725262005934,
@@ -388,6 +665,24 @@
     30000000,
     100000000,
     200000000
+   ]
+  },
+  "two_level_all_bits_per_token": {
+   "slope_per_decade": -0.22933240043908024,
+   "intercept_at_log10N_0": 5.060998122269754,
+   "rms_residual": 0.028536284033067804,
+   "residuals": [
+    -0.01125832736433674,
+    0.037189202539889,
+    -0.039529380832175054,
+    0.013598505656618798
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
    ]
   },
   "kn4_all_bits_per_token": {
@@ -426,6 +721,24 @@
     200000000
    ]
   },
+  "two_level_clean_bits_per_byte": {
+   "slope_per_decade": -0.025578072281022407,
+   "intercept_at_log10N_0": 0.9757935652584689,
+   "rms_residual": 0.00182152893001662,
+   "residuals": [
+    0.001425953406553493,
+    -0.0005737069491091873,
+    -0.0027224491831888686,
+    0.0018702027257456733
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
+   ]
+  },
   "kn4_clean_bits_per_byte": {
    "slope_per_decade": -0.07235800922720645,
    "intercept_at_log10N_0": 1.5271005374733566,
@@ -460,6 +773,24 @@
     30000000,
     100000000,
     200000000
+   ]
+  },
+  "two_level_clean_bits_per_token": {
+   "slope_per_decade": -0.10785630733990705,
+   "intercept_at_log10N_0": 4.114676411830585,
+   "rms_residual": 0.00768093005391069,
+   "residuals": [
+    0.006012887413088919,
+    -0.0024191781282927316,
+    -0.011479884511747862,
+    0.007886175226959669
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
    ]
   },
   "kn4_clean_bits_per_token": {
@@ -497,7 +828,130 @@
     100000000,
     200000000
    ]
+  },
+  "two_level_strict_bits_per_byte": {
+   "slope_per_decade": -0.024674453093094587,
+   "intercept_at_log10N_0": 0.9865103377894389,
+   "rms_residual": 0.001782777976752346,
+   "residuals": [
+    0.0013959201938430477,
+    -0.0005620821355937222,
+    -0.002664252648009735,
+    0.001830414589761964
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
+   ]
+  },
+  "kn4_strict_bits_per_byte": {
+   "slope_per_decade": -0.07347984378063611,
+   "intercept_at_log10N_0": 1.556583647985561,
+   "rms_residual": 0.007365361036844989,
+   "residuals": [
+    0.008483379685302772,
+    -0.00727826973601553,
+    -0.007804788229956339,
+    -0.0023397166383354318,
+    0.008939394919008525
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_strict_bits_per_byte": {
+   "slope_per_decade": -0.08284056020605213,
+   "intercept_at_log10N_0": 1.6017132126637126,
+   "rms_residual": 0.0017345776270872083,
+   "residuals": [
+    0.0008856331670142881,
+    -0.0024239475071718974,
+    0.0015383143401573873
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
+  },
+  "two_level_strict_bits_per_token": {
+   "slope_per_decade": -0.10405982686270061,
+   "intercept_at_log10N_0": 4.160420276036926,
+   "rms_residual": 0.007518528045811214,
+   "residuals": [
+    0.00588702870687241,
+    -0.0023704748183006608,
+    -0.011235980316337546,
+    0.007719426427768905
+   ],
+   "points": 4,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    400000000
+   ]
+  },
+  "kn4_strict_bits_per_token": {
+   "slope_per_decade": -0.30988730704029743,
+   "intercept_at_log10N_0": 6.564596357842618,
+   "rms_residual": 0.03106201346727599,
+   "residuals": [
+    0.03577704510541757,
+    -0.03069472242129656,
+    -0.03291521432491695,
+    -0.009867311237838017,
+    0.03770020287864595
+   ],
+   "points": 5,
+   "index_tokens": [
+    10000000,
+    30000000,
+    100000000,
+    200000000,
+    400000000
+   ]
+  },
+  "kn5_strict_bits_per_token": {
+   "slope_per_decade": -0.34936435347632305,
+   "intercept_at_log10N_0": 6.754921738878593,
+   "rms_residual": 0.007315252211410599,
+   "residuals": [
+    0.003734989937797195,
+    -0.010222538954316018,
+    0.0064875490165152705
+   ],
+   "points": 3,
+   "index_tokens": [
+    30000000,
+    100000000,
+    200000000
+   ]
   }
  },
- "extrapolation_NOT_A_MEASUREMENT": {}
+ "extrapolation_NOT_A_MEASUREMENT": {
+  "all": {
+   "3M_w7": {
+    "target_bits_per_byte": 0.627,
+    "log10_index_tokens": 10.46121462569641,
+    "index_tokens": 28921087918.645103
+   },
+   "8M_w7": {
+    "target_bits_per_byte": 0.524,
+    "log10_index_tokens": 12.367976402144638,
+    "index_tokens": 2333331274785.027
+   }
+  },
+  "clean": {},
+  "strict": {}
+ }
 }
