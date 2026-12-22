@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 PY=.venv/bin/python; S=experiments/p5_trunk_train.py
 M="machine=cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
 A="inj_scale=0.0625 detach_in=1 lr_trunk=1e-3"
-export OMP_WAIT_POLICY=passive
+# (OMP_WAIT_POLICY=passive was set here until 06:58 UTC: it made 2-thread jobs spend 20% of the CPU in the kernel and run at ~55% speed; removed)
 running() { pgrep -f "p5_trunk_train.py $1 " > /dev/null; }
 waitstart() { until running $1; do sleep 15; done; }
 waitend() { while running $1; do sleep 15; done; echo "$(date -u +%H:%M:%S) $1 ended"; }

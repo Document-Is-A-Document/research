@@ -8,7 +8,6 @@
 # The dense engine is experiments/06f (worker w7), unchanged; it writes results/exp06_dense_engine_<M>.json, which is a
 # committed reference file, so that file is saved first, the new result moved to results/p5_dense_engine_<M>_<TAG>_<k>.json
 # and the reference restored.
-set -e
 TAG=$1; shift
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 PY=.venv/bin/python
@@ -31,14 +30,17 @@ densefast() {  # densefast MODEL k
   grep -E "^(reference|fast)" logs/p5_dense_fast_$1_${TAG}_$2.log | cut -c1-200
 }
 NAMES=("$@")
+# Options through the environment: A_OPTS / B_OPTS = extra options of rounds a / b of ours (defaults: round a with the
+# PyTorch token check and the 200-prompt repeat, round b without both); ROUND_C=1 adds a third round like b;
+# DENSE=0 leaves the published models out (they are timed in another session of the same hour).
+A_OPTS=${A_OPTS-}; B_OPTS=${B_OPTS-check=0 n200=0}; DENSE=${DENSE-1}; ROUND_C=${ROUND_C-0}
 date -u
-dense 3M a
-ours a
-densefast 3M a
-densefast 1M a
-ours b check=0 n200=0
-densefast 3M b
-densefast 1M b
-dense 1M a
+[ "$DENSE" = 1 ] && dense 3M a
+ours a $A_OPTS
+[ "$DENSE" = 1 ] && { densefast 3M a; densefast 1M a; }
+ours b $B_OPTS
+[ "$DENSE" = 1 ] && { densefast 3M b; densefast 1M b; }
+[ "$ROUND_C" = 1 ] && ours c $B_OPTS
+[ "$DENSE" = 1 ] && dense 1M a
 date -u
 git status --short results/exp06_dense_engine_1M.json results/exp06_dense_engine_3M.json
