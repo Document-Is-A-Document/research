@@ -112,6 +112,9 @@ for t in TARGETS:
     if rep[t] is None or "selected_on_dev" not in rep[t]:
         continue
     for key, g in rep[t]["selected_on_dev"]["alpha"].items():
+        if key not in ("context", "human_all+context", "self+context", "tiny", "tinyA", "self+context>=n0|tiny", "self+context>=n0|tinyA",
+                       "self+human_all+context>=n0|tinyA"):
+            continue
         cells = []
         for a in ("0.02", "0.05", "0.1", "0.2"):
             e = g[a]

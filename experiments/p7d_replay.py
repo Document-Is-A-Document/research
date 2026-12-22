@@ -45,7 +45,7 @@ self_sizes = []
 sg = os.path.join(P7, f"selfgen_{TARGET}.npz")
 if os.path.exists(sg):
     nd = len(np.load(sg)["lens"])
-    self_sizes = [f"self_{nd // f}" for f in (64, 16, 4)]
+    self_sizes = [f"self_{n}" for n in (256, 1024, 4096, 16384, 65536) if n < nd]
     names += self_sizes + ["self"]
 ck = lambda n: os.path.exists(os.path.join(ROOT, "data", "ckpt", f"p7_{n}.pt")) and "eval" in json.load(open(os.path.join(ROOT, "results", f"p7_tiny_{n}.json")))
 tinies = []
@@ -53,6 +53,9 @@ if ck("tiny40M"):
     tinies += ["tiny", "tinyho"]
 if ck(f"tinyA_{TARGET}"):
     tinies += ["tinyA"]
+for sfx in ("_65k", "_d256"):                                           # further agreement-trained drafters, if they exist
+    if ck(f"tinyA_{TARGET}{sfx}"):
+        tinies += [f"tinyA{sfx}"]
 names += tinies
 if A["drafters"]:
     names = A["drafters"].split(",")
@@ -65,7 +68,7 @@ for name in names:
     p = os.path.join(P7, f"tab_{TARGET}_{SET}_{re.sub('[^A-Za-z0-9_.]', '-', name)}.npz")
     stamp = None
     if name.startswith("tiny"):                                         # a retrained checkpoint invalidates the table
-        nm = f"tinyA_{TARGET}" if name.startswith("tinyA") else (name.split(":")[1] if ":" in name else "tiny40M")
+        nm = f"tinyA_{TARGET}{name[5:]}" if name.startswith("tinyA") else (name.split(":")[1] if ":" in name else "tiny40M")
         stamp = os.path.getmtime(os.path.join(ROOT, "data", "ckpt", f"p7_{nm}.pt"))
     if name.startswith("self"):
         stamp = os.path.getmtime(sg)
