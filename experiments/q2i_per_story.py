@@ -13,9 +13,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 out_of = lambda run: os.path.join(ROOT, "results", f"expq2_perstory_{run}.json")
 
-if sys.argv[1] == "compare":
+if sys.argv[1].startswith("compare"):                        # compare | compare:not_copies | compare:copies
     runs = sys.argv[2:]
     D = {r: json.load(open(out_of(r))) for r in runs}
+    sub = sys.argv[1].split(":")[1] if ":" in sys.argv[1] else "all"
+    keep = np.ones(len(D[runs[0]]["story_bytes"]), dtype=bool)
+    if sub != "all":
+        dup = np.array(json.load(open(os.path.join(ROOT, "results", "expq2_eval_duplicates.json")))["copy_of_index_text_story"])
+        keep = dup if sub == "copies" else ~dup
+    for r in runs:
+        assert D[r]["story_bytes"] == D[runs[0]]["story_bytes"]
+        D[r]["story_bits"] = np.array(D[r]["story_bits"])[keep].tolist()
+    for r in runs:
+        D[r]["story_bytes"] = np.array(D[r]["story_bytes"])[keep].tolist()
+    print("stories:", sub, int(keep.sum()))
     nb = np.array(D[runs[0]]["story_bytes"], dtype=np.float64)
     rng = np.random.default_rng(0)
     idx = rng.integers(0, len(nb), size=(10000, len(nb)))
@@ -23,7 +34,6 @@ if sys.argv[1] == "compare":
     print(f"{runs[0]}: {a.sum() / nb.sum():.4f} bits/byte")
     res = {}
     for r in runs[1:]:
-        assert D[r]["story_bytes"] == D[runs[0]]["story_bytes"]
         b = np.array(D[r]["story_bits"])
         diff = b - a
         boot = diff[idx].sum(1) / nb[idx].sum(1)
@@ -32,7 +42,7 @@ if sys.argv[1] == "compare":
                   "ci95": [float(lo), float(hi)], "stories_where_better": float((diff < 0).mean())}
         print(f"{r}: {b.sum() / nb.sum():.4f} bits/byte; minus {runs[0]}: {diff.sum() / nb.sum():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]; "
               f"better on {100 * (diff < 0).mean():.1f}% of stories")
-    json.dump({"first": runs[0], "others": res}, open(os.path.join(ROOT, "results", f"expq2_compare_{runs[0]}.json"), "w"), indent=1)
+    json.dump({"first": runs[0], "stories": sub, "others": res}, open(os.path.join(ROOT, "results", f"expq2_compare_{sub}_{runs[0]}.json"), "w"), indent=1)
     sys.exit(0)
 
 RUN = sys.argv[1]

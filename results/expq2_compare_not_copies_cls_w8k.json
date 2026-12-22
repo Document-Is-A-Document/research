@@ -1,0 +1,15 @@
+{
+ "first": "cls_w8k",
+ "stories": "not_copies",
+ "others": {
+  "cls_p32k": {
+   "bits_per_byte": 0.7602513160431492,
+   "difference_to_first": 0.035317400747620104,
+   "ci95": [
+    0.03325182436555131,
+    0.03748704145269875
+   ],
+   "stories_where_better": 0.17278617710583152
+  }
+ }
+}
