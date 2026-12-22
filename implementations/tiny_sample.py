@@ -11,6 +11,8 @@ came out, among the tail tokens:
                 same operation as dividing a dense model's logits by temp (it needs the tail at every token);
     temp == 0 : the exact argmax of P (same rule as tiny_infer.generate_escape).
 Full-softmax model (tiny_lm.LM): sample_full() draws from softmax(E h / temp).
+Approximate samplers for comparison only (not the models' distributions): head_only=1 in sample_escape (never ESC,
+the m candidates renormalised) and top_k in sample_hf_causal.
 
 Random numbers are passed in (U[i, 0] for stage 1 / the dense draw of the i-th new token, U[i, 1] for stage 2), draws
 are by inverse CDF (candidates in list order, vocabulary in id order), so runs are reproducible and testable.
@@ -70,12 +72,31 @@ def tail_logp(h, cand, m, emb, lt):
 
 
 @njit(cache=True)
-def draw_escape(h, cand, feat, lev, m, emb, esc_w, esc_b, a, off, temp, u1, u2, lh, lt):
+def draw_escape(h, cand, feat, lev, m, emb, esc_w, esc_b, a, off, temp, u1, u2, lh, lt, head_only):
     """One token from P^(1/temp)/Z of the two-level model (temp == 0: the exact argmax of P).
+    head_only != 0: NOT the model's distribution: ESC is never taken, the token is drawn from the m candidates
+    with probability proportional to head_w^(1/temp) (the approximate fast mode; no tail product).
     Returns (token, source, tail_evaluated): source = context order of the candidate drawn (3, 2, 1; 0 = unigram
     fill), or -1 for a tail token."""
     V = emb.shape[0]
     head_logp(h, cand, feat, lev, m, emb, esc_w, esc_b, a, off, lh)
+    if head_only != 0:
+        bi = 0
+        for i in range(1, m):
+            if lh[i] > lh[bi]:
+                bi = i
+        if temp == 0.0:
+            return cand[bi], lev[bi], 0
+        it = 1.0 / temp
+        z = 0.0
+        for i in range(m):
+            z += math.exp((lh[i] - lh[bi]) * it)
+        c = 0.0
+        for i in range(m):
+            c += math.exp((lh[i] - lh[bi]) * it) / z
+            if u1 < c:
+                return cand[i], lev[i], 0
+        return cand[m - 1], lev[m - 1], 0
     if temp == 0.0:
         bi = 0
         for i in range(1, m):
@@ -160,9 +181,10 @@ def draw_full(h, emb, temp, u, lz):
 @njit(cache=True)
 def sample_escape(prompt, n_new, m, temp, U, stop_tok, hop, emb, pos, n1w, n1b, qkv, ow, n2w, n2b, f1w, f1b, f2w, f2b,
                   nfw, nfb, mem_in, mem_out, heads, esc_w, esc_b, a, off, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4,
-                  uni, uls):
+                  uni, uls, head_only=0):
     """Continue `prompt` (the model's window starts at prompt[0]) by up to n_new tokens drawn from the two-level
     model at temperature temp; stops after emitting stop_tok (pass -1 for never). U: [n_new, 2] uniforms in [0, 1).
+    head_only = 1: the approximate head-only sampler (see draw_escape) instead of the exact distribution.
     Returns (tokens = prompt + new tokens, source of every new token (see draw_escape), tail products computed)."""
     L, d, T, V = qkv.shape[0], emb.shape[1], pos.shape[0], emb.shape[0]
     out = np.zeros(len(prompt) + n_new, dtype=np.int64)
@@ -193,7 +215,7 @@ def sample_escape(prompt, n_new, m, temp, U, stop_tok, hop, emb, pos, n1w, n1b, 
             break
         _cands(win, p - 1, m, ck2, nt2, ls2, ck3, nt3, ls3, ck4, nt4, ls4, uni, uls, stamp, sid, cand, feat, lev)
         sid += 1
-        tok, s, te = draw_escape(h, cand, feat, lev, m, emb, esc_w, esc_b, a, off, temp, U[ngen, 0], U[ngen, 1], lh, lt)
+        tok, s, te = draw_escape(h, cand, feat, lev, m, emb, esc_w, esc_b, a, off, temp, U[ngen, 0], U[ngen, 1], lh, lt, head_only)
         out[k] = tok; src[ngen] = s; tails += te; ngen += 1
         if tok == stop_tok or ngen == n_new:
             break
@@ -342,10 +364,11 @@ def ref_greedy_full(model, prompt, n_new, T, hop):
     return _ref_greedy(nxt, prompt, n_new, T, hop)
 
 
-def sample_hf_causal(model, prompt_ids, n_new, temp, u, eos_id):
+def sample_hf_causal(model, prompt_ids, n_new, temp, u, eos_id, top_k=0):
     """Ancestral sampling from a Hugging Face causal LM (the published TinyStories GPT-Neo models) with a KV cache,
     batch 1: token i is drawn by inverse CDF (vocabulary in id order, float64) from softmax(logits / temp) with the
-    uniform u[i] (temp == 0: argmax). Stops after emitting eos_id. Returns the list of new token ids."""
+    uniform u[i] (temp == 0: argmax). top_k > 0: only the top_k most probable tokens are kept and renormalised
+    (NOT the model's distribution). Stops after emitting eos_id. Returns the list of new token ids."""
     import torch
     new = []
     with torch.no_grad():
@@ -355,6 +378,9 @@ def sample_hf_causal(model, prompt_ids, n_new, temp, u, eos_id):
             if temp == 0.0:
                 t = int(lg.argmax())
             else:
+                if top_k:
+                    kth = torch.topk(lg, top_k).values[-1]
+                    lg = torch.where(lg >= kth, lg, torch.full_like(lg, float("-inf")))
                 p = torch.softmax(lg / temp, -1)
                 t = int(torch.searchsorted(torch.cumsum(p, 0), torch.tensor(float(u[i]), dtype=torch.float64), right=True))
                 if t >= p.shape[0]:

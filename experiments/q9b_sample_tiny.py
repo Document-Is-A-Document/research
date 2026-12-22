@@ -1,7 +1,9 @@
 """q9b: story continuations sampled from our tiny models (two-level and same-core full softmax) for the
 sample-quality audit (worker q9).
 
-  python experiments/q9b_sample_tiny.py NAME LABEL [which=prompts|debug_prompts] [temps=1.0,0.7]
+  python experiments/q9b_sample_tiny.py NAME LABEL [which=prompts|debug_prompts] [temps=1.0,0.7] [head_only=0]
+     head_only=1 (two-level model only): the approximate head-only sampler (never ESCAPE, the 64 candidates
+     renormalised), NOT the model's distribution; used for the appendix on truncated sampling, never for the audit proper.
 In : data/ckpt/ts_NAME.pt, results/exp06_ts_NAME.json (experiments/06d), results/q9_prompts.json (q9a)
 Out: results/q9_samples_LABEL.jsonl  (which=prompts)  or  logs/q9_debug_LABEL.jsonl  (which=debug_prompts)
 
@@ -32,9 +34,10 @@ def uniforms(prompt_id, temp):
 
 if __name__ == "__main__":
     NAME, LABEL = sys.argv[1], sys.argv[2]
-    A = dict(which="prompts", temps="1.0,0.7")
+    A = dict(which="prompts", temps="1.0,0.7", head_only="0")
     for kv in sys.argv[3:]:
         k, v = kv.split("=", 1); A[k] = v
+    HEAD_ONLY = int(A["head_only"])
     torch.set_num_threads(1)
     meta = json.load(open(os.path.join(ROOT, "results", f"exp06_ts_{NAME}.json")))
     FULL, m, T = bool(int(meta["args"]["full"])), int(meta["args"]["m"]), int(meta["args"]["T"])
@@ -48,7 +51,7 @@ if __name__ == "__main__":
     else:
         W, heads, ew, eb, a, off = ti.load_escape(state)
         IDX = tc.cached_index(int(meta["index_tokens"]), W[0].shape[0])
-        run = lambda ids, temp, U: ts.sample_escape(ids, N_NEW, m, temp, U, SEP, T // 2, *W, heads, ew, eb, a, off, *IDX)
+        run = lambda ids, temp, U: ts.sample_escape(ids, N_NEW, m, temp, U, SEP, T // 2, *W, heads, ew, eb, a, off, *IDX, HEAD_ONLY)
     out_path = (os.path.join(ROOT, "results", f"q9_samples_{LABEL}.jsonl") if A["which"] == "prompts"
                 else os.path.join(ROOT, "logs", f"q9_debug_{LABEL}.jsonl"))
     t0 = time.time(); ntok = 0; rows = []

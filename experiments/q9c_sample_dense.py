@@ -1,6 +1,8 @@
 """q9c: story continuations sampled from the published TinyStories models (worker q9).
 
-  python experiments/q9c_sample_dense.py MODEL [which=prompts|debug_prompts] [temps=1.0,0.7]
+  python experiments/q9c_sample_dense.py MODEL [which=prompts|debug_prompts] [temps=1.0,0.7] [top_k=0]
+     top_k=64: top-k truncated sampling (NOT the model's distribution; label ts<MODEL>_top64), for the appendix on
+     truncated sampling only.
      MODEL: 1M | 3M | 8M | 28M | 33M   (HF roneneldan/TinyStories-<MODEL>, loaded as in experiments/06b)
 In : results/q9_prompts.json     Out: results/q9_samples_ts<MODEL>.jsonl  (or logs/q9_debug_ts<MODEL>.jsonl)
 
@@ -22,16 +24,17 @@ from q9b_sample_tiny import uniforms, N_NEW  # noqa: E402
 
 if __name__ == "__main__":
     MODEL = sys.argv[1]
-    A = dict(which="prompts", temps="1.0,0.7")
+    A = dict(which="prompts", temps="1.0,0.7", top_k="0")
     for kv in sys.argv[2:]:
         k, v = kv.split("=", 1); A[k] = v
+    TOP_K = int(A["top_k"])
     torch.set_num_threads(1)
     from transformers import AutoModelForCausalLM, AutoTokenizer
     cache = os.path.join(ROOT, "models", "hf")
     tok = AutoTokenizer.from_pretrained("EleutherAI/gpt-neo-125M", cache_dir=cache)
     model = AutoModelForCausalLM.from_pretrained(f"roneneldan/TinyStories-{MODEL}", cache_dir=cache).eval()
     EOS = tok.eos_token_id
-    LABEL = f"ts{MODEL}"
+    LABEL = f"ts{MODEL}" + (f"_top{TOP_K}" if TOP_K else "")
     P = json.load(open(os.path.join(ROOT, "results", "q9_prompts.json")))[A["which"]]
     out_path = (os.path.join(ROOT, "results", f"q9_samples_{LABEL}.jsonl") if A["which"] == "prompts"
                 else os.path.join(ROOT, "logs", f"q9_debug_{LABEL}.jsonl"))
@@ -40,7 +43,7 @@ if __name__ == "__main__":
         for p in P:
             ids = tok(p["prompt"], add_special_tokens=False)["input_ids"]
             assert tok.decode(ids, clean_up_tokenization_spaces=False) == p["prompt"]
-            new = ts.sample_hf_causal(model, ids, N_NEW, temp, uniforms(p["prompt_id"], temp)[:, 0], EOS)
+            new = ts.sample_hf_causal(model, ids, N_NEW, temp, uniforms(p["prompt_id"], temp)[:, 0], EOS, TOP_K)
             ntok += len(new)
             ended = bool(new) and new[-1] == EOS
             if ended:

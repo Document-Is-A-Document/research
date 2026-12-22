@@ -247,3 +247,52 @@ def test_hf_sampling_loop_matches_full_forward():
                     assert t == ts.inv_cdf(p, u[i])
             seq.append(t)
         assert len(new) == 20 or new[-1] == 49
+
+
+@pytest.mark.parametrize("temp", [1.0, 0.7, 0.0])
+def test_head_only_sampler_draws_from_renormalised_head(temp):
+    """head_only=1: never a tail token, no tail product, candidates drawn in proportion to head^(1/temp)."""
+    model, IDX, (W, heads, ew, eb, a, off), rng = _head(seed=6, esc_bias=2.0, std=0.2)       # P(ESC) is large here
+    for trial in range(5):
+        prompt = rng.integers(0, V, size=4 + trial).astype(np.int64)
+        x = torch.from_numpy(prompt)[None]
+        with torch.no_grad():
+            lp = ts.head_flat_logprobs(model, x)[0, -1].double().numpy()
+        cand, _, lev = batch_shortlists(x.numpy(), M, V, *IDX)
+        cand, lev = cand[0, -1], lev[0, -1]
+        if temp == 0.0:
+            out, src, tails = ts.sample_escape(prompt, 1, M, 0.0, np.zeros((1, 2)), -1, T // 2, *W, heads, ew, eb, a, off, *IDX, 1)
+            assert out[-1] == cand[int(np.argmax(lp[cand]))] and tails == 0
+            continue
+        ph = np.exp((lp[cand] - lp[cand].max()) / temp); ph /= ph.sum()
+        edges = np.cumsum(ph)
+        for _ in range(200):
+            u = rng.random(2)
+            if np.abs(edges - u[0]).min() < 1e-4:
+                continue
+            out, src, tails = ts.sample_escape(prompt, 1, M, temp, u[None], -1, T // 2, *W, heads, ew, eb, a, off, *IDX, 1)
+            i = ts.inv_cdf(ph, u[0])
+            assert out[-1] == cand[i] and src[0] == lev[i] and tails == 0
+
+
+def test_hf_top_k_sampling():
+    from transformers import GPTNeoConfig, GPTNeoForCausalLM
+    torch.manual_seed(1)
+    cfg = GPTNeoConfig(vocab_size=50, max_position_embeddings=64, hidden_size=32, num_layers=2, num_heads=2,
+                       attention_types=[[["global", "local"], 1]], window_size=16, intermediate_size=64)
+    model = GPTNeoForCausalLM(cfg).eval()
+    rng = np.random.default_rng(1)
+    prompt = rng.integers(0, 49, size=6).tolist()
+    u = rng.random(30)
+    new = ts.sample_hf_causal(model, prompt, 30, 1.0, u, eos_id=-1, top_k=5)
+    seq = list(prompt)
+    for i, t in enumerate(new):
+        with torch.no_grad():
+            lg = model(input_ids=torch.tensor([seq])).logits[0, -1].double().numpy()
+        top = np.argsort(-lg)[:5]
+        assert t in top
+        p = np.zeros_like(lg); p[top] = np.exp(lg[top] - lg[top].max()); p /= p.sum()
+        if np.abs(np.cumsum(p) - u[i]).min() > 1e-5:
+            assert t == ts.inv_cdf(p, u[i])
+        seq.append(t)
+    assert len(new) == 30

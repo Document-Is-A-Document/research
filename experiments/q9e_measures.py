@@ -163,7 +163,8 @@ if __name__ == "__main__":
 
     OUT = {"definitions": __doc__, "n_prompts": len(pids), "bootstrap_resamples": B, "index_tokens": N_INDEX,
            "training_word_vocabulary": len(vocab), "training_word_tokens_read": n_train_words, "sources": {}}
-    for src in cells():
+    order = [c for c in cells() if c in by] + [c for c in by if c not in cells()]      # extra sources (appendix runs) last
+    for src in order:
         es = by[src]
         nb, ended = col(es, "bytes"), col(es, "ended")
         S = {"samples": len(es), "empty": int((nb == 0).sum())}
