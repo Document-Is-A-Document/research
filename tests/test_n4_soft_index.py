@@ -148,3 +148,93 @@ def test_shortlists_read_the_soft_index_and_are_causal():
     x2 = x.copy(); x2[:, 60:] = (x2[:, 60:] + 7) % V
     c2, f2, l2 = batch_shortlists(x2, m, V, *IDX)
     assert np.array_equal(cand[:, :60], c2[:, :60]) and np.array_equal(feat[:, :60], f2[:, :60])
+
+
+# ---- the soft continuation-count index (the exact generalisation of the standard index) --------------------------
+def _dict_levels_close(A, B, tol=1e-4):
+    for li in range(3):
+        a, b = _levels(A)[li], _levels(B)[li]
+        assert set(a) == set(b), li
+        for k in a:
+            da, db = dict(a[k]), dict(b[k])
+            assert set(da) == set(db), (li, k)
+            for w in da:
+                assert abs(da[w] - db[w]) < tol, (li, w, da[w], db[w])
+
+
+def test_soft_cont_with_one_hot_rows_equals_standard_index():
+    tok, _, _ = _data(5)
+    n_index = 5000
+    S = build_index(np.ascontiguousarray(tok[:n_index]), V)
+    IDX, nb = si.build_soft_cont_index(tok, n_index, V, si.rows_hard(tok), (S[9], S[10]), top=10 ** 9, chunk=900)
+    _dict_levels_close(IDX, S)
+    assert [len(IDX[0]), len(IDX[3]), len(IDX[6])] == [len(S[0]), len(S[3]), len(S[6])] == nb
+    for li in range(3):                                       # same layout: keys ascending, shares decreasing inside a context
+        ck, ls = IDX[3 * li], IDX[3 * li + 2]
+        assert np.all(ck[1:] >= ck[:-1]) and np.all((ls[1:] <= ls[:-1] + 1e-6) | (ck[1:] != ck[:-1]))
+    assert np.array_equal(IDX[9], S[9]) and np.array_equal(IDX[10], S[10])
+    P, _ = si.build_soft_cont_index(tok, n_index, V, si.rows_hard(tok), (S[9], S[10]), top=10 ** 9, parts=(2, 3), chunk=900)
+    _dict_levels_close(P, S)
+
+
+def test_soft_cont_matches_dictionary_reference():
+    tok, ids, p = _data(6)
+    n_index = 4000
+    kk = 4
+    rows = lambda t: [(int(ids[t, j]), float(p[t, j])) for j in range(kk) if p[t, j] > 0]
+    uni = si.unigram_fill(tok, n_index, V)
+    IDX, _ = si.build_soft_cont_index(tok, n_index, V, si.rows_soft(tok, ids, p, k_use=kk), uni, top=10 ** 9, parts=(2, 2), chunk=700)
+    E3, occ3 = _reference(tok, n_index, 3, rows)
+    # 2-token contexts ending at t >= 2 (so that the level below sees exactly the suffixes of the level above)
+    E2, _ = defaultdict(lambda: defaultdict(float)), None
+    keys2 = keys_at(tok, np.arange(2, n_index - 1), 2).tolist()
+    for t, k in zip(range(2, n_index - 1), keys2):
+        for w, x in rows(t):
+            E2[k][w] += x
+    ref3 = {k: {w: x / occ3[k] for w, x in d.items()} for k, d in E3.items()}
+
+    def derive(E, c):
+        """W(suffix context, w) = sum over the longer contexts of min(1, E), normalised over the suffix context's list."""
+        W = defaultdict(lambda: defaultdict(float))
+        suffix = {}
+        for t in range(2, n_index - 1):
+            suffix[int(keys_at(tok, np.array([t]), c)[0])] = int(keys_at(tok, np.array([t]), c - 1)[0])
+        for k, d in E.items():
+            for w, x in d.items():
+                W[suffix[k]][w] += min(1.0, x)
+        return {k: {w: x / sum(d.values()) for w, x in d.items()} for k, d in W.items()}
+    refs = [derive(E2, 2), derive(E3, 3), ref3]
+    lv = _levels(IDX)
+    for li in range(3):
+        assert set(lv[li]) == set(refs[li]), li
+        for k, lst in lv[li].items():
+            got = dict(lst)
+            assert set(got) == set(refs[li][k])
+            for w, l in got.items():
+                assert abs(np.exp(l) - refs[li][k][w]) < 2e-4 * max(1.0, refs[li][k][w]) + 1e-6, (li, w)
+            sh = [l for _, l in lst]
+            assert all(sh[i] >= sh[i + 1] - 1e-6 for i in range(len(sh) - 1))
+
+
+def test_soft_cont_pruned_variants_from_one_aggregation():
+    tok, ids, p = _data(7)
+    n_index = 4000
+    rows = si.rows_soft(tok, ids, p, k_use=5, lam=0.2)
+    uni = si.unigram_fill(tok, n_index, V)
+    MW = [(0.0, 0.0, 0.0), (0.5, 0.3, 0.2), (2.0, 1.0, 0.6)]
+    many, nb = si.build_soft_cont_index(tok, n_index, V, rows, uni, top=6, min_w=MW, parts=(1, 2), chunk=900)
+    full, _ = si.build_soft_cont_index(tok, n_index, V, rows, uni, top=10 ** 9, chunk=900)
+    sizes = []
+    for mw, I in zip(MW, many):
+        one, nb1 = si.build_soft_cont_index(tok, n_index, V, rows, uni, top=6, min_w=mw, chunk=900)
+        assert nb1 == nb
+        for a, b in zip(one, I):
+            assert np.array_equal(a, b) if a.dtype != np.float32 else np.allclose(a, b, atol=1e-6)
+        sizes.append(sum(len(I[3 * li]) for li in range(3)))
+        # every pruned list is a prefix of the unpruned list of the same context, with the same shares
+        for li in range(3):
+            f, g = _levels(full)[li], _levels(I)[li]
+            for k, lst in g.items():
+                assert len(lst) <= 6 and [w for w, _ in lst] == [w for w, _ in f[k][:len(lst)]] or \
+                    np.allclose([l for _, l in lst], [l for _, l in f[k][:len(lst)]], atol=1e-6)
+    assert sizes[0] > sizes[1] > sizes[2] > 0

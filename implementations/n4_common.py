@@ -110,3 +110,91 @@ def open_teacher(model, start, n, K=32, mode="r"):
         os.makedirs(D4, exist_ok=True)
     return (np.memmap(pi, dtype=np.uint16, mode=mode, shape=(n, K)), np.memmap(pp, dtype=np.float16, mode=mode, shape=(n, K)),
             np.memmap(pt, dtype=np.float32, mode=mode, shape=(n,)))
+
+
+class TeacherStore:
+    """Teacher rows by stream position, stitched from the COMPLETE segment files written by experiments/n4a."""
+    def __init__(self, model, K=32):
+        import glob
+        self.K, self.segs = K, []
+        for f in sorted(glob.glob(os.path.join(D4, f"teach_{model}_*_meta.json"))):
+            start, n = (int(v) for v in os.path.basename(f)[:-len("_meta.json")].split("_")[2:4])
+            if json.load(open(f)).get("done", 0) >= n:
+                self.segs.append((start, n) + open_teacher(model, start, n, K))
+        self.segs.sort(key=lambda s: s[0])
+
+    def covered(self, s, e):
+        pos = s
+        for a, n, *_ in self.segs:
+            if a <= pos < a + n:
+                pos = a + n
+        return pos >= e
+
+    def _parts(self, s, e, which):
+        out, pos = [], s
+        for seg in self.segs:
+            a, n = seg[0], seg[1]
+            if a <= pos < a + n and pos < e:
+                hi = min(e, a + n)
+                out.append(seg[which][pos - a:hi - a]); pos = hi
+        assert pos >= e, f"teacher rows {s}..{e} are not covered by complete segments"
+        return out[0] if len(out) == 1 else np.concatenate(out)
+
+    def fetch(self, s, e):
+        return self._parts(s, e, 2), self._parts(s, e, 3)
+
+    def p_true(self, s, e):
+        return self._parts(s, e, 4)
+
+
+def heldout_diagnostics(IDX, held, V, m=64):
+    """Network-free quality of an index on a held-out token stream `held` (len 2n+1; never the evaluation set).
+    Coverage of the true next token by the m- and 16-candidate lists, and the "count head": the two-level
+    distribution of escape_lm.Head with the network removed,
+        P(w)   = softmax over list + ESC of [ a * log share(w) + b_level(w) ],  ESC logit = e          (6 scalars)
+        P(w)   = P(ESC) * unigram(w) / (unigram mass outside the list)          for w outside the list
+    fitted by maximum likelihood on the first half of `held` and scored on the second half (bits/token)."""
+    import torch
+    from escape_lm import batch_shortlists
+    n = (len(held) - 1) // 2
+    x = held[:-1].reshape(1, -1).astype(np.int64)
+    y = held[1:]
+    out = {"heldout_tokens_fit": n, "heldout_tokens_scored": n}
+    c16 = batch_shortlists(x, 16, V, *IDX)[0][0]
+    out["true_token_in_list_m16"] = float((c16 == y[:, None]).any(1)[n:].mean())
+    cand, feat, lev = (a[0] for a in batch_shortlists(x, m, V, *IDX))
+    hit = cand == y[:, None]
+    inl = hit.any(1)
+    out[f"true_token_in_list_m{m}"] = float(inl[n:].mean())
+    out["true_token_is_first_candidate"] = float(hit[n:, 0].mean())
+    out["true_token_found_at_context_length_3_2_1_0"] = [float((lev[n:][hit[n:]] == c).sum() / n) for c in (3, 2, 1, 0)]
+    out["mean_rank_of_true_token_when_in_list"] = float(hit[n:].argmax(1)[inl[n:]].mean())
+    uni = np.full(V, 1e-12)
+    uni[IDX[9]] = np.exp(IDX[10].astype(np.float64))
+    uni /= uni.sum()
+    lt = np.log(uni[y]) - np.log(np.maximum(1.0 - uni[cand].sum(1), 1e-9))        # log tail probability of the true token
+    F, Lv, H = torch.from_numpy(feat), torch.from_numpy(lev), torch.from_numpy(hit)
+    I, LT = torch.from_numpy(inl), torch.from_numpy(lt).float()
+    par = torch.zeros(6, dtype=torch.float32, requires_grad=True)                # a - 1, b0..b3, e
+
+    def nll(sl):
+        z = (1.0 + par[0]) * F[sl] + par[1:5][Lv[sl]]
+        head = torch.log_softmax(torch.cat([z, par[5].expand(z.shape[0], 1)], 1), 1)
+        lp = torch.where(I[sl], (head[:, :m] * H[sl]).sum(1), head[:, m] + LT[sl])
+        return -lp.mean()
+    opt = torch.optim.LBFGS([par], max_iter=200, line_search_fn="strong_wolfe")
+
+    def closure():
+        opt.zero_grad()
+        v = nll(slice(0, n)); v.backward()
+        return v
+    opt.step(closure)
+    with torch.no_grad():
+        out["count_head_bits_per_token_fit_half"] = float(nll(slice(0, n)) / np.log(2))
+        out["count_head_bits_per_token"] = float(nll(slice(n, 2 * n)) / np.log(2))
+        z = (1.0 + par[0]) * F[n:] + par[1:5][Lv[n:]]
+        head = torch.log_softmax(torch.cat([z, par[5].expand(z.shape[0], 1)], 1), 1)
+        out["count_head_top1"] = float((cand[n:][np.arange(n), head[:, :m].argmax(1).numpy()] == y[n:]).mean())
+        out["count_head_mean_p_escape"] = float(head[:, m].exp().mean())
+    out["count_head_scalars_a_b0_b1_b2_b3_e"] = [float(1.0 + par[0])] + [float(v) for v in par[1:].detach()]
+    return out

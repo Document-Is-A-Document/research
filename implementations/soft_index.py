@@ -29,16 +29,18 @@ def _pair_key(ck, w):
         return _mix(ck * _P + (w.astype(np.uint64) + np.uint64(1)))
 
 
-def _reduce(pk, ck, nt, ws):
-    """sort rows by pair key and sum the weights of equal pairs."""
+def _reduce(pk, ck, nt, ws, rep):
+    """sort rows by pair key and sum the weights of equal pairs (rep: a stream position where the context ends)."""
     o = np.argsort(pk, kind="stable")
     pk = pk[o]
     st = np.flatnonzero(np.r_[True, pk[1:] != pk[:-1]])
-    return pk[st], ck[o][st], nt[o][st], np.add.reduceat(ws[o].astype(np.float64), st)
+    return pk[st], ck[o][st], nt[o][st], np.add.reduceat(ws[o].astype(np.float64), st), rep[o][st]
 
 
 def _merge(A, B):
-    """A, B: (sorted unique pair keys, ck, nt, weight sums) -> merged, weights of common pairs added."""
+    """A, B: (sorted unique pair keys, ck, nt, weight sums, rep) -> merged, weights of common pairs added."""
+    if A is None:
+        return B
     ka, kb = A[0], B[0]
     i = np.searchsorted(ka, kb)
     ic = np.minimum(i, max(len(ka) - 1, 0))
@@ -60,56 +62,135 @@ def _merge(A, B):
     return tuple(out)
 
 
-def weighted_level(tok, n_index, ctx_len, rows_fn, V, top=64, min_w=0.0, parts=1, chunk=2_000_000):
-    """One level of the index. rows_fn(s, e) -> (rel [R] int64, succ [R] int, w [R] float): weighted successors of the
-    stream positions s + rel (positions s .. e-1; e <= n_index - 1 so that the successor lies inside the index region).
-    Returns ck (uint64, ascending), nt (int32), ls (float32 log share), and the number of entries before pruning."""
-    SENT = np.int32(V)                                         # pseudo-successor counting the occurrences of a context
-    lo_t, hi_t = ctx_len - 1, n_index - 1                      # contexts end at t in [lo_t, hi_t)
-    outs, n_before = [], 0
-    for part in range(parts):
-        acc = None
-        for s in range(lo_t, hi_t, chunk):
-            e = min(hi_t, s + chunk)
-            ckp = keys_at(tok, np.arange(s, e, dtype=np.int64), ctx_len)
-            sel = None
-            if parts > 1:
-                sel = (ckp >> np.uint64(40)) % np.uint64(parts) == np.uint64(part)   # a range-free split by key bits
-            rel, succ, w = rows_fn(s, e)
-            if sel is not None:
-                k = sel[rel]
-                rel, succ, w = rel[k], succ[k], w[k]
-                cs = ckp[sel]
-            else:
-                cs = ckp
-            ck = np.concatenate([ckp[rel], cs])
-            nt = np.concatenate([np.asarray(succ, dtype=np.int32), np.full(len(cs), SENT, dtype=np.int32)])
-            ws = np.concatenate([np.asarray(w, dtype=np.float32), np.ones(len(cs), dtype=np.float32)])
-            run = _reduce(_pair_key(ck, nt), ck, nt, ws)
-            acc = run if acc is None else _merge(acc, run)
-        _, ck, nt, ws = acc
-        del acc
-        o = np.lexsort((-ws, ck))                              # by context; within it by decreasing weight
-        ck, nt, ws = ck[o], nt[o], ws[o]
-        del o
-        newc = np.r_[True, ck[1:] != ck[:-1]]
-        grp = np.cumsum(newc) - 1                              # context number of every row
-        is_s = nt == SENT
-        occ = np.zeros(int(grp[-1]) + 1)
-        occ[grp[is_s]] = ws[is_s]                              # occurrences of each context (every context has a sentinel)
-        ck, nt, ws, grp = ck[~is_s], nt[~is_s], ws[~is_s], grp[~is_s]
-        n_before += len(ck)
-        newc = np.r_[True, grp[1:] != grp[:-1]] if len(grp) else np.zeros(0, dtype=bool)
-        rank = np.arange(len(ck)) - np.flatnonzero(newc)[np.cumsum(newc) - 1] if len(ck) else np.zeros(0, dtype=np.int64)
-        keep = (ws >= min_w) & (rank < top)                    # lists are sorted by decreasing weight: a prefix is kept
-        ls = np.log(np.maximum(ws[keep], 1e-30) / occ[grp[keep]]).astype(np.float32)
-        outs.append((ck[keep], nt[keep], ls))
-        del ck, nt, ws, grp, keep, rank, newc, is_s
-    if parts == 1:
-        return outs[0][0], outs[0][1], outs[0][2], n_before
+def _aggregate(tok, n_index, ctx_len, rows_fn, V, part=0, parts=1, chunk=2_000_000, lo_t=None):
+    """Expected successor counts of the contexts of ctx_len tokens that end at stream positions lo_t .. n_index-2
+    (the successor lies inside the index region), restricted to the contexts of one key partition.
+    Returns (ck, nt, ws, rep) for the distinct (context, successor) pairs, in pair-key order; the pseudo-successor
+    V carries the number of occurrences of each context. rep = a position where the context ends."""
+    SENT = np.int32(V)
+    lo_t = ctx_len - 1 if lo_t is None else lo_t
+    hi_t = n_index - 1
+    acc = None
+    for s in range(lo_t, hi_t, chunk):
+        e = min(hi_t, s + chunk)
+        posn = np.arange(s, e, dtype=np.int64)
+        ckp = keys_at(tok, posn, ctx_len)
+        rel, succ, w = rows_fn(s, e)
+        if parts > 1:
+            sel = (ckp >> np.uint64(40)) % np.uint64(parts) == np.uint64(part)      # a split by key bits
+            k = sel[rel]
+            rel, succ, w = rel[k], succ[k], w[k]
+            srel = np.flatnonzero(sel)
+        else:
+            srel = np.arange(e - s, dtype=np.int64)
+        ck = np.concatenate([ckp[rel], ckp[srel]])
+        nt = np.concatenate([np.asarray(succ, dtype=np.int32), np.full(len(srel), SENT, dtype=np.int32)])
+        ws = np.concatenate([np.asarray(w, dtype=np.float32), np.ones(len(srel), dtype=np.float32)])
+        rep = (np.concatenate([rel, srel]) + s).astype(np.uint32)
+        acc = _merge(acc, _reduce(_pair_key(ck, nt), ck, nt, ws, rep))
+    return acc[1:]
+
+
+def _finish(ck, nt, ws, V, top, min_w, norm="occurrences"):
+    """Distinct (context, successor, weight) rows -> the stored level: contexts ascending, successors by decreasing
+    weight, at most `top` per context, weights >= min_w; ls = log share.
+    norm="occurrences": share = weight / occurrences of the context (the pseudo-successor V must be present);
+    norm="list": share = weight / sum of the weights of the context's successors (before trimming).
+    Returns (ck, nt, ls, entries before pruning)."""
+    o = np.lexsort((-ws, ck))                                  # by context; within it by decreasing weight
+    ck, nt, ws = ck[o], nt[o], ws[o]
+    del o
+    grp = np.cumsum(np.r_[True, ck[1:] != ck[:-1]]) - 1        # context number of every row
+    is_s = nt == np.int32(V)
+    if norm == "occurrences":
+        den = np.zeros(int(grp[-1]) + 1)
+        den[grp[is_s]] = ws[is_s]
+    ck, nt, ws, grp = ck[~is_s], nt[~is_s], ws[~is_s], grp[~is_s]
+    if norm == "list":
+        den = np.bincount(grp, weights=ws)
+    n_before = len(ck)
+    newc = np.r_[True, grp[1:] != grp[:-1]] if len(grp) else np.zeros(0, dtype=bool)
+    rank = np.arange(len(ck)) - np.flatnonzero(newc)[np.cumsum(newc) - 1] if len(ck) else np.zeros(0, dtype=np.int64)
+    keep = (ws >= min_w) & (rank < top)                        # lists are sorted by decreasing weight: a prefix is kept
+    ls = np.log(np.maximum(ws[keep], 1e-30) / den[grp[keep]]).astype(np.float32)
+    return ck[keep], nt[keep], ls, n_before
+
+
+def _concat_levels(outs):
+    if len(outs) == 1:
+        return outs[0][0], outs[0][1], outs[0][2]
     ck = np.concatenate([o[0] for o in outs]); nt = np.concatenate([o[1] for o in outs]); ls = np.concatenate([o[2] for o in outs])
     o = np.argsort(ck, kind="stable")                         # stable: keeps the weight order inside each context
-    return ck[o], nt[o], ls[o], n_before
+    return ck[o], nt[o], ls[o]
+
+
+def weighted_level(tok, n_index, ctx_len, rows_fn, V, top=64, min_w=0.0, parts=1, chunk=2_000_000):
+    """One level with RAW expected counts. rows_fn(s, e) -> (rel [R] int64, succ [R] int, w [R] float): weighted
+    successors of the stream positions s + rel (positions s .. e-1).
+    Returns ck (uint64, ascending), nt (int32), ls (float32 log share), and the number of entries before pruning."""
+    outs, n_before = [], 0
+    for part in range(parts):
+        ck, nt, ws, _ = _aggregate(tok, n_index, ctx_len, rows_fn, V, part, parts, chunk)
+        r = _finish(ck, nt, ws, V, top, min_w)
+        outs.append(r[:3]); n_before += r[3]
+    return (*_concat_levels(outs), n_before)
+
+
+def _derive(tok, ck, nt, ws, rep, ctx_len, V):
+    """From the raw expected counts of contexts of ctx_len tokens: rows for the contexts one token shorter,
+    weight min(1, E) per (longer context, successor): the soft form of the Kneser-Ney continuation count
+    N1+(. c w) = number of distinct one-token-longer contexts after which w was seen (E >= 1 for a seen hard successor)."""
+    ns = nt != np.int32(V)
+    sk = keys_at(tok, rep[ns].astype(np.int64), ctx_len - 1)
+    return _reduce(_pair_key(sk, nt[ns]), sk, nt[ns], np.minimum(ws[ns], 1.0), rep[ns])
+
+
+def build_soft_cont_index(tok, n_index, V, rows_fn, unigram, top=64, min_w=(0.0, 0.0, 0.0), parts=(1, 2), chunk=2_000_000, verbose=False):
+    """The exact generalisation of the project's standard index (escape_lm.build_index) to weighted successors:
+        contexts of 3 tokens : raw expected counts E3(c, w), share = E3 / occurrences of c
+        contexts of 2 tokens : W2(c, w) = sum over the distinct 3-token contexts (u c) of min(1, E3((u c), w))
+        contexts of 1 token  : W1(c, w) = sum over the distinct 2-token contexts (u c) of min(1, E2((u c), w))
+        (W shares are normalised over the context's list, as the standard index does with continuation counts)
+    With one-hot rows (rows_hard) every array equals the standard index (tests). `unigram` = (order, log share)
+    arrays of the fill, taken from the standard index of the same corpus. parts = (partitions of the 2-token, of the
+    3-token aggregation). min_w = thresholds for the contexts of (1, 2, 3) tokens: entries whose aggregated weight is
+    below them are dropped (pruning happens after the lower levels were derived from the unpruned counts).
+    min_w may also be a LIST of such triples: then one aggregation yields one index per triple.
+    Returns (IDX, entries before pruning), or a list of IDX and the entries before pruning."""
+    import time
+    t0 = time.time()
+    many = isinstance(min_w[0], (tuple, list))
+    MW = list(min_w) if many else [min_w]
+    lv3, d2, nb3 = [[] for _ in MW], None, 0
+    for part in range(parts[1]):
+        ck, nt, ws, rep = _aggregate(tok, n_index, 3, rows_fn, V, part, parts[1], chunk)
+        d2 = _merge(d2, _derive(tok, ck, nt, ws, rep, 3, V))
+        del rep
+        for i, mw in enumerate(MW):
+            r = _finish(ck, nt, ws, V, top, mw[2])
+            lv3[i].append(r[:3])
+        nb3 += r[3]
+        del ck, nt, ws
+    L4 = [_concat_levels(x) for x in lv3]
+    del lv3
+    if verbose:
+        print(f"3-token contexts: {[len(x[0]) for x in L4]} entries kept of {nb3}, {time.time() - t0:.0f} s", flush=True)
+    L3 = [_finish(d2[1], d2[2], d2[3], V, top, mw[1], norm="list") for mw in MW]
+    nb2 = L3[0][3]
+    del d2
+    if verbose:
+        print(f"2-token contexts: {[len(x[0]) for x in L3]} entries kept of {nb2}, {time.time() - t0:.0f} s", flush=True)
+    d1 = None
+    for part in range(parts[0]):
+        ck, nt, ws, rep = _aggregate(tok, n_index, 2, rows_fn, V, part, parts[0], chunk, lo_t=2)
+        d1 = _merge(d1, _derive(tok, ck, nt, ws, rep, 2, V))
+        del ck, nt, ws, rep
+    L2 = [_finish(d1[1], d1[2], d1[3], V, top, mw[0], norm="list") for mw in MW]
+    nb1 = L2[0][3]
+    if verbose:
+        print(f"1-token contexts: {[len(x[0]) for x in L2]} entries kept of {nb1}, {time.time() - t0:.0f} s", flush=True)
+    out = [[L2[i][0], L2[i][1], L2[i][2], L3[i][0], L3[i][1], L3[i][2], L4[i][0], L4[i][1], L4[i][2], unigram[0], unigram[1]] for i in range(len(MW))]
+    return (out if many else out[0]), [nb1, nb2, nb3]
 
 
 def unigram_fill(tok, n_index, V):
@@ -125,13 +206,17 @@ def rows_hard(tok):
     return f
 
 
-def rows_soft(tok, t_ids, t_p, k_use=16, p_src=0.0, lam=0.0, offset=0):
-    """Teacher rows: t_ids/t_p [N,K] (row i = distribution of the token after stream position offset+i), the first
-    k_use columns, entries with probability >= p_src. lam > 0 adds the token that actually followed with weight lam
-    and scales the teacher by 1 - lam (the mixed index)."""
+def rows_soft(tok, t_ids, t_p=None, k_use=16, p_src=0.0, lam=0.0):
+    """Teacher rows. Either arrays t_ids/t_p [N,K] (row i = distribution of the token after stream position i) or,
+    with t_p=None, a callable t_ids(s, e) -> (ids [e-s,K], p [e-s,K]) (n4_common.TeacherStore.fetch). The first
+    k_use columns are used, entries with probability >= p_src. lam > 0 adds the token that actually followed with
+    weight lam and scales the teacher by 1 - lam (the mixed index)."""
+    fetch = t_ids if t_p is None else (lambda s, e: (t_ids[s:e], t_p[s:e]))
+
     def f(s, e):
-        ids = np.asarray(t_ids[s - offset:e - offset, :k_use]).astype(np.int32)
-        p = np.asarray(t_p[s - offset:e - offset, :k_use]).astype(np.float32)
+        ids, p = fetch(s, e)
+        ids = np.asarray(ids[:, :k_use]).astype(np.int32)
+        p = np.asarray(p[:, :k_use]).astype(np.float32)
         ok = p >= max(p_src, 1e-12)
         rel = np.broadcast_to(np.arange(e - s, dtype=np.int64)[:, None], ids.shape)[ok]
         succ, w = ids[ok], p[ok]

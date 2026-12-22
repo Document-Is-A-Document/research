@@ -1,0 +1,52 @@
+{
+ "name": "hard_50000000",
+ "kind": "hard",
+ "index_tokens": 50000000,
+ "entries": [
+  986987,
+  5406520,
+  13766623
+ ],
+ "contexts": [
+  21109,
+  986987,
+  5406520
+ ],
+ "bytes": 322730952,
+ "bytes_per_index_token": 6.45461904,
+ "bytes_trimmed_to_64_per_context": 282372344,
+ "entries_trimmed_to_64": [
+  390554,
+  4298493,
+  12948670
+ ],
+ "build_seconds_all_variants_of_this_call": 0.2482316493988037,
+ "peak_rss_gb": 2.107904,
+ "heldout": {
+  "heldout_tokens_fit": 200000,
+  "heldout_tokens_scored": 200000,
+  "true_token_in_list_m16": 0.82563,
+  "true_token_in_list_m64": 0.918365,
+  "true_token_is_first_candidate": 0.41533,
+  "true_token_found_at_context_length_3_2_1_0": [
+   0.78854,
+   0.09976,
+   0.029285,
+   0.00078
+  ],
+  "mean_rank_of_true_token_when_in_list": 5.025915621784367,
+  "count_head_bits_per_token_fit_half": 4.366159439086914,
+  "count_head_bits_per_token": 4.246835231781006,
+  "count_head_top1": 0.41532,
+  "count_head_mean_p_escape": 0.08449529111385345,
+  "count_head_scalars_a_b0_b1_b2_b3_e": [
+   1.1256535053253174,
+   -0.6534548997879028,
+   0.31978702545166016,
+   0.6055073738098145,
+   1.1976685523986816,
+   -1.4519912004470825
+  ]
+ },
+ "builder": "lean_index.build_index_lean (worker p3), identical to escape_lm.build_index"
+}
