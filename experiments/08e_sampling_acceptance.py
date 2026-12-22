@@ -7,7 +7,7 @@ stories (a proxy: in real decoding the context is the target's own sample): mean
 models at the same temperature), and the expected tokens per target pass for drafts of k tokens under the usual
 independence approximation AND from the empirical per-position acceptance sequence (runs simulated with fixed random numbers).
 
-  python experiments/08e_sampling_acceptance.py SMALL LARGE [threads=4]  ->  results/exp08e_sampling_acceptance_<S>_<L>.json
+  python experiments/08e_sampling_acceptance.py SMALL LARGE [threads=4] [temps=1.0,0.7,0.5]  ->  results/exp08e_sampling_acceptance_<S>_<L>.json
 Hardware-independent.
 """
 import json, math, os, sys, time
@@ -16,9 +16,9 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S_, L_ = sys.argv[1], sys.argv[2]
-A = dict(threads=4)
+A = dict(threads=4, temps="1.0,0.7,0.5")
 for kv in sys.argv[3:]:
-    k, v = kv.split("=", 1); A[k] = int(v)
+    k, v = kv.split("=", 1); A[k] = type(A[k])(v)
 torch.set_num_threads(A["threads"])
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 cache = os.path.join(ROOT, "models", "hf")
@@ -28,7 +28,7 @@ mL = AutoModelForCausalLM.from_pretrained(f"roneneldan/TinyStories-{L_}", cache_
 stories = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
 ids = [tok(s, add_special_tokens=False)["input_ids"] for s in stories]
 order = np.argsort([len(x) for x in ids], kind="stable")
-TEMPS = (1.0, 0.7, 0.5)
+TEMPS = tuple(float(t) for t in A["temps"].split(","))
 acc = {T: [None] * len(ids) for T in TEMPS}; agree = [None] * len(ids)
 PAD = tok.eos_token_id; t0 = time.time()
 with torch.no_grad():
@@ -77,7 +77,7 @@ for T in TEMPS:
                                  "tokens_per_pass_simulated": {str(k): spec(acc[T], k) for k in (4, 8, 16)},
                                  "share_positions_acceptance_below_0.5": float((allp < 0.5).mean()),
                                  "share_positions_acceptance_above_0.9": float((allp > 0.9).mean())}
-json.dump(R, open(os.path.join(ROOT, "results", f"exp08e_sampling_acceptance_{S_}_{L_}.json"), "w"), indent=1)
+json.dump(R, open(os.path.join(ROOT, "results", f"exp08e_sampling_acceptance_{S_}_{L_}" + ("" if A["temps"] == "1.0,0.7,0.5" else "_T" + A["temps"].replace(",", "_")) + ".json"), "w"), indent=1)
 print(f"{S_}->{L_}: greedy agreement {R['greedy_agreement']:.3f}, tokens/pass greedy k=4/8/16 {[round(v, 2) for v in R['tokens_per_pass_greedy'].values()]}")
 for T in TEMPS:
     r = R["temperatures"][str(T)]
