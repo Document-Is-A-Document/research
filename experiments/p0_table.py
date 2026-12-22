@@ -177,8 +177,10 @@ if tl:
             w(f"| {r['model']} | {a['bits_per_token_excl_first_token']:.3f} / {s['bits_per_token_excl_first_token']:.3f} | - | - | - | "
               f"{a['bits_per_byte_incl_end_of_story']:.3f} / {s['bits_per_byte_incl_end_of_story']:.3f} | {st0(r)} |")
     w("")
-    w("Step 0 = before any gradient step (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). "
-      "The train number is one batch of 8,192 tokens whose windows start anywhere (positions with 0-127 tokens of context); the held-out number is the first 40,000 evaluation tokens with >= 64 tokens of context.")
+    w("Step 0 as printed by `06d` (leak check M17: a count prior that had seen the training windows would make the train number much LOWER than the held-out one). "
+      "The train number is the loss of the first batch before any update (8,192 tokens, windows starting anywhere, so 0-127 tokens of context); the held-out number is the first 40,000 "
+      "evaluation tokens with >= 64 tokens of context, measured right after that first update (learning rate about 1e-5). The two are not measured alike; the like-for-like check is "
+      "`experiments/p0_leak_check.py` (`results/exp06clean_leak_check.json`): before any update, same windowing, held-out stream 5.07 bits/token, gradient slice 4.82 / 5.20 / 5.02 in three chunks.")
     w("")
 d1 = by.get("dense_1M")
 if d1 and tl:
@@ -265,5 +267,92 @@ if T:
             w(f"| {cn.rsplit('|', 1)[0].replace('|', ', ')}{' (APPROXIMATE)' if cv.get('approximate') else ''} | {cn.rsplit('|', 1)[1]} | {cv['tokens_per_s_best']:,.0f} | {cv['tokens_per_s_median']:,.0f} | "
               f"{cv['bytes_per_s_best']:,.0f} | {cv['bytes_per_s_median']:,.0f} | {cv['tail_evaluations_per_prediction']:.3f} | {cv['core_steps_per_prediction']:.2f} | {cv['madds_per_byte'] / 1e3:,.0f}k |")
         w("")
+# ---- speed ratios, per round (both configurations of a pair are measured in the same round) --------------------------
+import statistics
+
+
+def ratio(tv, a, b):
+    ca, cb = tv["configs"].get(a), tv["configs"].get(b)
+    if not ca or not cb:
+        return None
+    pr = [(ca["utf8_bytes"] / x) / (cb["utf8_bytes"] / y) for x, y in zip(ca["seconds"], cb["seconds"])]
+    return {"numerator": a, "denominator": b, "bytes_per_s_ratio_best_over_best": ca["bytes_per_s_best"] / cb["bytes_per_s_best"],
+            "bytes_per_s_ratio_median_over_median": ca["bytes_per_s_median"] / cb["bytes_per_s_median"],
+            "per_round_ratio_median": statistics.median(pr), "per_round_ratio_min": min(pr), "per_round_ratio_max": max(pr),
+            "tokens_per_s_ratio_best_over_best": ca["tokens_per_s_best"] / cb["tokens_per_s_best"],
+            "madds_per_byte_ratio_denominator_over_numerator": cb["madds_per_byte"] / ca["madds_per_byte"]}
+
+
+RAT = {}
+for tn, tv in T.items():
+    rr = []
+    escs = sorted({c.split("|")[0] for c in tv["configs"] if "|exact|" in c})
+    fulls = sorted({c.split("|")[0] for c in tv["configs"] if "|full|" in c})
+    for wl in ("TF_s64", "TF_s128", "FR"):
+        dw = "TF" if wl.startswith("TF") else "FR"
+        for e in escs:
+            for eng in ("ref", "fast_int8screen"):
+                for dn in ("dense_1M", "dense_3M"):
+                    rr.append((f"{e}|exact|{eng}|{wl}", f"{dn}|{dw}"))
+                for fu in fulls:
+                    rr.append((f"{e}|exact|{eng}|{wl}", f"{fu}|full|{eng}|{wl}"))
+            for eng in ("ref", "fast_int8screen"):
+                rr.append((f"{e}|headonly|{eng}|{wl}", f"dense_1M|{dw}"))
+            rr.append((f"{e}|exact|fast_int8screen|{wl}", f"{e}|exact|ref|{wl}"))
+        for fu in fulls:
+            for eng in ("ref", "fast_int8screen"):
+                rr.append((f"{fu}|full|{eng}|{wl}", f"dense_1M|{dw}"))
+    RAT[tn] = [x for x in (ratio(tv, a, b) for a, b in rr) if x]
+S["speed_ratios"] = RAT
+json.dump(S, open(os.path.join(R_, "exp06_summary_clean.json"), "w"), indent=1)
+if RAT:
+    w("## Speed ratios within one session (bytes/s of the first configuration / bytes/s of the second)")
+    w("")
+    w("TF pairs are over the same bytes. \"per round\" = the ratio formed inside each round, then the median and the range over the rounds; "
+      "the last column is the analytic multiply-add ratio for the same workload. s64 = the scored configuration of ours; s128 and FR do not re-read context (ours then spends one core step per token).")
+    w("")
+    for tn, rows_ in RAT.items():
+        w(f"Run `{tn}`:")
+        w("")
+        w("| faster configuration | reference configuration | best / best | median / median | per round: median (min - max) | multiply-adds per byte, reference / faster |")
+        w("|---|---|---|---|---|---|")
+        nm = lambda c: c.replace("|", ", ")
+        for x in rows_:
+            w(f"| {nm(x['numerator'])}{' (APPROXIMATE)' if 'headonly' in x['numerator'] else ''} | {nm(x['denominator'])} | {x['bytes_per_s_ratio_best_over_best']:.2f}x | {x['bytes_per_s_ratio_median_over_median']:.2f}x | "
+              f"{x['per_round_ratio_median']:.2f}x ({x['per_round_ratio_min']:.2f} - {x['per_round_ratio_max']:.2f}) | {x['madds_per_byte_ratio_denominator_over_numerator']:.2f}x |")
+        w("")
+d1 = by.get("dense_1M")
+o1 = by.get("clean_esc64_prior")
+if d1 and o1:
+    c1, out1 = d1["madds_per_token_core"], d1["madds_per_token_output"]
+    oc, tr = o1["madds_per_token_core"], o1["tail_rate_teacher_forced_clean_all"]
+    eq = c1 + V * 64
+    two = oc + 65 * 128 + tr * V * 128
+    two2 = 2 * oc + 65 * 128 + tr * V * 128
+    S["analytic_multiply_add_split"] = {
+        "published_1M_core": c1, "published_1M_output_50257x64": out1, "published_1M_total": c1 + out1,
+        "hypothetical_1M_style_core_with_8192_token_output": eq, "ours_core_per_step": oc, "ours_head_65x128": 65 * 128,
+        "ours_tail_8192x128": V * 128, "ours_tail_rate_teacher_forced_clean_all": tr,
+        "ours_two_level_one_core_step_per_token": two, "ours_two_level_long_text_two_core_steps_per_token": two2,
+        "ours_full_softmax_one_core_step": oc + V * 128, "ours_full_softmax_long_text": 2 * oc + V * 128,
+        "ratio_published_1M_over_ours_one_core_step": (c1 + out1) / two, "ratio_published_1M_over_ours_long_text": (c1 + out1) / two2,
+        "factor_from_vocabulary_50257_vs_8192_at_the_1M_core": (c1 + out1) / eq,
+        "factor_left_at_equal_vocabulary_one_core_step": eq / two, "factor_left_at_equal_vocabulary_long_text": eq / two2,
+        "note": "per token, not per byte (ours 4.20 bytes/token, GPT-2 BPE 4.14 on the clean set); attention over the cache ignored"}
+    json.dump(S, open(os.path.join(R_, "exp06_summary_clean.json"), "w"), indent=1)
+    w("## Where the multiply-adds go (analytic, per token)")
+    w("")
+    w("| | core | output layer | total | published 1M / this |")
+    w("|---|---|---|---|---|")
+    w(f"| Published TinyStories-1M | {c1:,} | {out1:,} (50,257 x 64) | {c1 + out1:,} | 1.00x |")
+    w(f"| The same core with an 8,192-token output (hypothetical, not trained, quality unknown) | {c1:,} | {V * 64:,} | {eq:,} | {(c1 + out1) / eq:.2f}x |")
+    w(f"| Ours two-level, one core step per token (generation within 128 tokens) | {oc:,} | {65 * 128:,} + {tr:.3f} x {V * 128:,} | {two:,.0f} | {(c1 + out1) / two:.2f}x |")
+    w(f"| Ours two-level, long text in the scored configuration (two core steps per token) | {2 * oc:,} | same | {two2:,.0f} | {(c1 + out1) / two2:.2f}x |")
+    w(f"| Ours full softmax, one core step / long text | {oc:,} / {2 * oc:,} | {V * 128:,} | {oc + V * 128:,} / {2 * oc + V * 128:,} | {(c1 + out1) / (oc + V * 128):.2f}x / {(c1 + out1) / (2 * oc + V * 128):.2f}x |")
+    w("")
+    w(f"The published 1M model's core costs exactly what ours costs per step ({c1:,}); {100 * out1 / (c1 + out1):.0f}% of its arithmetic is the 50,257-token output product. "
+      f"Of the {(c1 + out1) / two:.2f}x per-token ratio, {(c1 + out1) / eq:.2f}x is the vocabulary (50,257 against 8,192 at the same core) and {eq / two:.2f}x is the two-level head against a plain "
+      f"8,192-token output; on long text in the scored configuration the second factor is {eq / two2:.2f}x. (tail rate {tr:.3f} = teacher-forced, whole clean set.)")
+    w("")
 open(os.path.join(R_, "reference_table_clean.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L))

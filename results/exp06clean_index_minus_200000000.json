@@ -1,0 +1,15 @@
+{
+ "n_index": 200000000,
+ "removed_stories": 552,
+ "removed_tokens": 98911,
+ "tokens_left": 199901089,
+ "every_removed_span_token_identical_to_its_evaluation_story": true,
+ "index_bytes": 850559000,
+ "successor_entries_by_context_length_1_2_3": [
+  1759034,
+  12839917,
+  38556974
+ ],
+ "seconds": 197.75885319709778,
+ "peak_rss_gb": 8.747084
+}

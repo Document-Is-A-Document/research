@@ -4,7 +4,7 @@
   "chunk": 120000,
   "n_index": 200000000.0,
   "n_grad": 60000000.0,
-  "threads": 1
+  "threads": 2
  },
  "model": "two-level d=128 L=2 m=64 prior=1 at initialisation (no gradient step)",
  "held_out": {
@@ -17,6 +17,11 @@
    "tokens": 120000,
    "bits_per_token": 5.069913108674522,
    "true_token_in_shortlist": 0.9220666666666667
+  },
+  "clean_eval_first_40000_tokens_the_slice_06d_prints_during_training": {
+   "tokens": 39999,
+   "bits_per_token": 4.7398188853358345,
+   "true_token_in_shortlist": 0.9403735093377334
   }
  },
  "gradient_slice": {
