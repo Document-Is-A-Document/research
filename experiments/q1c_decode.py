@@ -167,6 +167,9 @@ for label, c in CFG.items():                                   # compile + corre
     print(label, "verified", c["info"]["exact_greedy_equals_reference_on_prompts"], flush=True)
 times = {(label, mode): [[], []] for label in CFG for mode in (0, 2, "prompt")}
 last = {}
+for label, c in CFG.items():                                   # warm-up pass over every configuration, not timed
+    for p in prompts:
+        c["run"](p, 0)
 for pss in range(2):
     for rep in range(int(A["reps"])):
         for label, c in CFG.items():
