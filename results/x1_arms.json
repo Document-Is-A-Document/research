@@ -1,0 +1,9 @@
+{
+ "note": "Arms of the real loop (experiments/x1c_loop.py) and of the policy section of the replay (03b_replay.py policies=). The sync parameters were fixed on DEVELOPMENT prompts only (experiments/x1d_policy_dev.py: 48 EditPackFT edits and 32 WikiText validation paragraphs that are store prompts, never test prompts), at 08:56 UTC with the canitedit store 192/252 prompts complete and no wikifix store yet (the parameters that matter were chosen on context-only rows).",
+ "arms": {
+  "context_k16": {"mode": "longest", "k": 16, "use_store": false},
+  "self+context_k16": {"mode": "longest", "k": 16, "use_store": true},
+  "sync+self_k64": {"mode": "sync", "k": 64, "first": "rep", "fallback": "ins", "w1": 16, "w2": 256, "n_glob": 3, "store_min_n": 1, "use_store": true},
+  "sync_k32_kweak4": {"mode": "sync", "k": 32, "kweak": 4, "first": "rep", "fallback": "none", "w1": 16, "w2": 256, "n_glob": 3, "use_store": false}
+ }
+}

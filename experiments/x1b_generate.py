@@ -5,7 +5,7 @@ and assembly of the 03a-format files that 03b / 03c read.
 Several worker processes share one job queue through claim files, so that 4 single-thread processes can run side by
 side (4 x 1 thread gives ~1.5x the throughput of 1 x 4 threads for this model on the cloud CPU):
 
-  python experiments/x1b_generate.py worker [model_dir] [batch=8] [threads=1] [machine=...] [dev_first=1]
+  python experiments/x1b_generate.py worker [model_dir] [batch=8] [threads=1] [machine=...] [dev_first=1] [only=w1,w2]
   python experiments/x1b_generate.py merge  [model_dir] [machine=...]
       -> results/exp03_gen_<model>_x1-<workload>.json.gz   (test part from experiments/x1c_loop.py's greedy arm)
 
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 mode = sys.argv[1]
 model_dir = sys.argv[2] if len(sys.argv) > 2 and "=" not in sys.argv[2] else "models/Qwen2.5-Coder-0.5B-Instruct"
-OPT = dict(batch="8", threads="1", machine="unlabelled", dev_first="1")
+OPT = dict(batch="8", threads="1", machine="unlabelled", dev_first="1", only="canitedit,wikifix,hesynth,hefix")
 OPT.update(dict(a.split("=", 1) for a in sys.argv[2:] if "=" in a))
 name = os.path.basename(model_dir.rstrip("/"))
 MAX_NEW = 512
@@ -67,6 +67,8 @@ def worker():
     P = load_prompts()
     os.makedirs(os.path.join(GEN, "claims"), exist_ok=True); os.makedirs(os.path.join(GEN, "store"), exist_ok=True)
     for jid, w, idx in jobs(P, int(OPT["batch"])):
+        if w not in OPT["only"].split(","):
+            continue
         try:
             os.close(os.open(os.path.join(GEN, "claims", jid), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
         except FileExistsError:
@@ -103,26 +105,26 @@ def merge():
         for r in J["items"]:
             store[J["workload"]][r["index"]] = r
     for w in WORKLOADS:
-        tf = os.path.join(GEN, "test", f"{w}.jsonl")
-        test = [json.loads(l) for l in open(tf)] if os.path.exists(tf) else []
+        test = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(GEN, "test", f"{w}_*.json")))]
         tdone = {t["index"]: t for t in test}
+        sw = w if store[w] else "canitedit"            # hefix has no store of its own: the canitedit (EditPackFT) store
         res = {"model": name, "workload": w, "machine": OPT["machine"], "seed": 0, "max_new": MAX_NEW, "eos": EOS, "vocab": len(tok),
                "note": "test: batch-1 plain greedy with a KV cache (the greedy arm of experiments/x1c_loop.py, 1 thread); "
                        "store: left-padded batched greedy (draft material, need not be exact); 'human' = the dataset's "
                        "reference answer, tokenised",
-               "test": [], "store": [], "store_seconds_batched_generation": secs[w]}
+               "test": [], "store": [], "store_seconds_batched_generation": secs[sw], "store_from_workload": sw,
+               "test_generated_on": sorted({t["machine"] for t in test}),
+               "test_greedy_seconds": sum(t["greedy"]["wall_seconds"] for t in test)}
         for i in sorted(tdone):
             it = P[w]["test"][i]; t = tdone[i]
             assert t["prompt"] == prompt_ids(tok, it["user"])
             res["test"].append({"row": it["row"], "category": it["category"], "cluster": it["cluster"], "index": i,
                                 "prompt": t["prompt"], "gen": t["gen"], "human": ref_ids(it["ref"])})
-        for i in sorted(store[w]):
-            it = P[w]["store"][i]
+        for i in sorted(store[sw]):
+            it = P[sw]["store"][i]
             res["store"].append({"row": it["row"], "category": it["category"], "cluster": it["cluster"], "index": i,
-                                 "dev": bool(i < DEV.get(w, 0)), "prompt": store[w][i]["prompt"], "gen": store[w][i]["gen"],
+                                 "dev": bool(i < DEV.get(sw, 0)), "prompt": store[sw][i]["prompt"], "gen": store[sw][i]["gen"],
                                  "human": ref_ids(it["ref"])})
-        if w == "hefix" and not res["store"]:
-            res["store_note"] = "no separate store generated: use the canitedit store (same prompt template, EditPackFT)"
         res["test_tokens"] = sum(len(t["gen"]) for t in res["test"]); res["store_tokens"] = sum(len(t["gen"]) for t in res["store"])
         res["test_hit_max_new_without_eos"] = sum(t["gen"][-1] != EOS for t in res["test"])
         res["store_hit_max_new_without_eos"] = sum(t["gen"][-1] != EOS for t in res["store"])
