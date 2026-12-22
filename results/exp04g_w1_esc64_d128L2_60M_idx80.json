@@ -1,0 +1,169 @@
+{
+ "name": "w1_esc64_d128L2_60M_idx80",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 60000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": 0.8,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "memory_params": 0,
+ "shortlist_index_bytes": 1490844696,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 7324,
+ "threads": 4,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 6.899833195788727,
+   "seconds": 0.9867510795593262,
+   "valid_bits": 6.704622211636672
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.008846096860356,
+   "seconds": 357.5937054157257
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.8020780831461085,
+   "seconds": 706.37859416008
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 5.688191225598338,
+   "seconds": 1064.7588584423065
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 5.5936406032690345,
+   "seconds": 1422.2244019508362
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": 5.54876953649895,
+   "seconds": 1783.5087201595306,
+   "valid_bits": 5.436178687427882
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": 5.504169223355078,
+   "seconds": 2159.3295221328735
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": 5.466704720434199,
+   "seconds": 2523.7166850566864
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": 5.4167859018933475,
+   "seconds": 2887.584489107132
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": 5.3845322830425495,
+   "seconds": 3265.474812746048
+  },
+  {
+   "step": 5000,
+   "tokens": 40968192,
+   "train_bits": 5.345046708548676,
+   "seconds": 3616.245057582855,
+   "valid_bits": 5.251369354370205
+  },
+  {
+   "step": 5500,
+   "tokens": 45064192,
+   "train_bits": 5.3266622958285055,
+   "seconds": 3976.222095489502
+  },
+  {
+   "step": 6000,
+   "tokens": 49160192,
+   "train_bits": 5.314681997724677,
+   "seconds": 4337.272864341736
+  },
+  {
+   "step": 6500,
+   "tokens": 53256192,
+   "train_bits": 5.295855795736561,
+   "seconds": 4677.689123630524
+  },
+  {
+   "step": 7000,
+   "tokens": 57352192,
+   "train_bits": 5.289069132022313,
+   "seconds": 5001.745106458664
+  },
+  {
+   "step": 7323,
+   "tokens": 59998208,
+   "train_bits": 5.305674640643275,
+   "seconds": 5201.543224573135,
+   "valid_bits": 5.18785809873243
+  }
+ ],
+ "train_seconds": 5203.59126663208,
+ "machine": "cloud CPU child container, not target hardware",
+ "prior_scale_a": 0.8840886354446411,
+ "prior_offsets_by_context_order_0_to_3": [
+  -4.058905601501465,
+  -0.30130326747894287,
+  -0.17113317549228668,
+  0.10839100182056427
+ ],
+ "valid": {
+  "bits_per_token": 5.2577772158048415,
+  "perplexity": 38.260324795696654,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7644266486167908,
+  "mean_p_escape": 0.23876403272151947,
+  "top1_acc_exact_greedy": 0.3558439016342163,
+  "top1_acc_head_only_greedy": 0.35532474517822266,
+  "frac_positions_greedy_needs_tail": 0.3884202837944031,
+  "bits_per_byte": 1.2924344312105935,
+  "expected_output_madds_exact_greedy": 415608.1875,
+  "expected_output_madds_sampling": 258682.234375,
+  "full_softmax_madds": 1048576
+ },
+ "test": {
+  "bits_per_token": 5.258352480740663,
+  "perplexity": 38.27558388468075,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.764909565448761,
+  "mean_p_escape": 0.23271401226520538,
+  "top1_acc_exact_greedy": 0.35358911752700806,
+  "top1_acc_head_only_greedy": 0.3530447483062744,
+  "frac_positions_greedy_needs_tail": 0.3792460858821869,
+  "bits_per_byte": 1.3129750735097396,
+  "expected_output_madds_exact_greedy": 405988.34375,
+  "expected_output_madds_sampling": 252338.328125,
+  "full_softmax_madds": 1048576
+ }
+}
