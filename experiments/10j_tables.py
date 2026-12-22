@@ -12,7 +12,7 @@ P = J(f"exp10d_policies_{name}_{tag}.json")
 f3 = lambda x: f"{x:.3f}"
 ci = lambda d: f"{d['tokens_per_pass']:.3f} ({d['ci95'][0]:.2f}–{d['ci95'][1]:.2f})"
 
-print(f"### Tokens per pass, chains, test prompts ({P['test_tokens']} tokens), head `{tag}`\n")
+print(f"### Tokens per pass, chains, {P['test_prompts']} test prompts without an identical store prompt ({P['test_tokens']} tokens), de-duplicated store, head `{tag}`\n")
 print("| Drafter | k=2 | k=4 | k=8 | k=16 (95% CI over prompts) | mean accepted L at k=16 | passes accepting nothing, k=16 |")
 print("|---|---|---|---|---|---|---|")
 rows = [("context lookup (prompt + generated so far)", P["index"]["context"]), ("suffix store of own answers", P["index"]["self"]),
@@ -46,6 +46,20 @@ print("|---|---|---|---|---|")
 bc = P["by_category_k16"]
 for c in bc["index"]:
     print(f"| {c} | {bc['index'][c]['tokens']} | {bc['index'][c]['tokens_per_pass']:.2f} | {bc['head'][c]['tokens_per_pass']:.2f} | {bc['fused'][c]['tokens_per_pass']:.2f} |")
+
+if "all_test_prompts" in P:
+    AP = P["all_test_prompts"]
+    print(f"\n### The same settings on all {AP['prompts']} test prompts ({AP['tokens']} tokens; 7 of them have an identical prompt in the original store), de-duplicated store\n")
+    print("| Drafter | k=2 | k=4 | k=8 | k=16 (95% CI) |")
+    print("|---|---|---|---|---|")
+    for nm, key in (("index", "index"), ("head alone", "head"), ("fused", "fused")):
+        d = AP[key]
+        print(f"| {nm} | " + " | ".join(f3(d[k]["tokens_per_pass"]) for k in ("2", "4", "8")) + f" | {ci(d['16'])} |")
+    print("\n| Nodes N | head tree | head tree + 16-token index chain | fused tree |")
+    print("|---|---|---|---|")
+    for N, e in AP["trees"].items():
+        print(f"| {N} | {ci(e['head'])} | {ci(e['head+index_chain16'])} | {ci(e['fused'])} |")
+    print("\nM15 check:", json.dumps(P["m15_check"]))
 
 pf = os.path.join(ROOT, "results", f"exp10h_predict_{name}_{tag}.json")
 if os.path.exists(pf):

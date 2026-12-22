@@ -78,10 +78,13 @@ n_sw = PJ["switch"][str(K)]["n_chosen_on_val"] if str(K) in PJ["switch"] else PJ
 rep = pol.Rep("test", keep="all")
 
 
+START = int(os.environ.get("P10_START", "0"))          # first test prompt of this run (prompts START .. START + n_test - 1)
+
+
 def replay_passes(policy):
     L = policy[0]
     out = []
-    for i in range(n_test):
+    for i in range(START, min(START + n_test, rep.nd)):
         a, T = int(rep.off[i]), int(rep.Ts[i]); t = p = 0
         while t < T:
             t += min(int(L[a + t]) + 1, T - t); p += 1
@@ -133,7 +136,7 @@ drafters = {c: make(c) for c in configs}
 for c in configs:
     if hasattr(drafters[c][0], "shortlist"):
         drafters[c][0].shortlist = shortlist
-tests = G["test"][:n_test]
+tests = G["test"][START:START + n_test]
 acc = {c: dict(tokens=0, passes=0, drafted=0, mism=0, tm=0.0, td=0.0, wall=0.0, passes_per_prompt=[], tokens_per_prompt=[]) for c in configs}
 twin = [tuple(it["prompt"]) in store_keys for it in tests]            # test prompts with an identical prompt in the original store
 t_start = time.time()
@@ -152,7 +155,7 @@ for i, it in enumerate(tests):
     if i % 10 == 0:
         print(i, {c: (acc[c]["passes"], round(acc[c]["tokens"] / acc[c]["wall"], 1)) for c in configs}, f"{time.time() - t_start:.0f}s", flush=True)
 
-R = {"model": name, "head": tag, "policy_settings_from": rtag, "machine": machine, "threads": threads, "head_path": "numpy (folded)" if FAST else "pytorch", "k": K, "n_test": len(tests), "store_tokens": len(seq),
+R = {"model": name, "head": tag, "policy_settings_from": rtag, "first_prompt": START, "machine": machine, "threads": threads, "head_path": "numpy (folded)" if FAST else "pytorch", "k": K, "n_test": len(tests), "store_tokens": len(seq),
      "switch_n": n_sw, "bias_context": PJ["fused"]["bias_context"], "bias_store": PJ["fused"]["bias_store"], "configs": {}}
 for c in configs:
     A = acc[c]

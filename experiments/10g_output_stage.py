@@ -10,7 +10,7 @@ drafted token is
                 optionally plus the tokens of the prompt (dynamic, free)
   lowrank r/M : top-M tokens under a rank-r factorisation of the projection (r x 49,152 multiply-adds), rescored
                 exactly (M x 576); the factorisation is the truncated SVD of W * std, plain or weighted by the
-                covariance of the head's predicted states ("data-aware")
+                covariance of the head's predicted states on other held-out prompts ("data-aware")
 and reports multiply-adds per drafted token of each output stage.
 
   python experiments/10g_output_stage.py <head tag> [n_docs] [depth] [model]
@@ -49,32 +49,38 @@ for j, dd in enumerate(G["store"]):
 forder = np.argsort(-freq)
 t0 = time.time()
 
-# 1. predicted states of the head (standardised) for every start of the first n_docs held-out prompts, depths 1..K
-Gs, labs, valid, prompt_sets, doc_of = [], [], [], [], []
-with torch.no_grad():
-    for b in range(0, n_docs, 10):
-        js = val[b:b + 10]
-        B, S = len(js), int(max(npos[j] for j in js))
-        feats = np.zeros((B, S, len(Fs), d), np.float32); tn = np.zeros((B, S), np.int64)
-        for r, j in enumerate(js):
-            a, n = int(start[j]), int(npos[j])
-            for c, f in enumerate(Fs):
-                feats[r, :n, c] = f[a:a + n]
-            tn[r, :n] = M["tok_next"][a:a + n].clip(0)
-        bases = torch.arange(S)[None].expand(B, S)
-        _, Gh = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False)
-        for r, j in enumerate(js):
-            a, n, fa = int(start[j]), int(npos[j]), int(first_ans[j])
-            bs_ = np.arange(fa, n - 1)                                  # starts: state predicting y[t-1], t >= 1
-            lab = np.full((len(bs_), K), -1, np.int64); ok = np.zeros((len(bs_), K), bool)
-            for jj in range(1, K + 1):
-                tp = bs_ + jj                                           # local position of the predicted state
-                m = tp <= n - 2                                         # its next token is known
-                lab[m, jj - 1] = M["tok_next"][a + tp[m]]; ok[m, jj - 1] = True
-            Gs.append(Gh[r, bs_].numpy()); labs.append(lab); valid.append(ok)
-            doc_of += [len(prompt_sets)] * len(bs_)
-            prompt_sets.append(np.unique(G["store"][j]["prompt"]))
-Gs = np.concatenate(Gs); labs = np.concatenate(labs); valid = np.concatenate(valid); doc_of = np.asarray(doc_of)
+# 1. predicted states of the head (standardised) for every start of some held-out prompts, depths 1..K
+def collect(doc_list):
+    Gs, labs, valid, prompt_sets, doc_of = [], [], [], [], []
+    with torch.no_grad():
+        for b in range(0, len(doc_list), 10):
+            js = doc_list[b:b + 10]
+            B, S = len(js), int(max(npos[j] for j in js))
+            feats = np.zeros((B, S, len(Fs), d), np.float32); tn = np.zeros((B, S), np.int64)
+            for r, j in enumerate(js):
+                a, n = int(start[j]), int(npos[j])
+                for c, f in enumerate(Fs):
+                    feats[r, :n, c] = f[a:a + n]
+                tn[r, :n] = M["tok_next"][a:a + n].clip(0)
+            bases = torch.arange(S)[None].expand(B, S)
+            _, Gh = head.tf_rollout(torch.from_numpy(feats), torch.from_numpy(tn), bases, K, dense=False)
+            for r, j in enumerate(js):
+                a, n, fa = int(start[j]), int(npos[j]), int(first_ans[j])
+                bs_ = np.arange(fa, n - 1)                                  # starts: state predicting y[t-1], t >= 1
+                lab = np.full((len(bs_), K), -1, np.int64); ok = np.zeros((len(bs_), K), bool)
+                for jj in range(1, K + 1):
+                    tp = bs_ + jj                                           # local position of the predicted state
+                    m = tp <= n - 2                                         # its next token is known
+                    lab[m, jj - 1] = M["tok_next"][a + tp[m]]; ok[m, jj - 1] = True
+                Gs.append(Gh[r, bs_].numpy()); labs.append(lab); valid.append(ok)
+                doc_of += [len(prompt_sets)] * len(bs_)
+                prompt_sets.append(np.unique(G["store"][j]["prompt"]))
+    return np.concatenate(Gs), np.concatenate(labs), np.concatenate(valid), np.asarray(doc_of), prompt_sets
+
+
+assert n_docs <= 240
+Gs, labs, valid, doc_of, prompt_sets = collect(val[:n_docs])
+G_cov = collect(val[-60:])[0].reshape(-1, d)        # OTHER held-out prompts: covariance for the data-aware factorisation
 NS = len(Gs)
 print("starts", NS, "depth", K, f"{time.time() - t0:.0f}s", flush=True)
 Wd = (emb * head.std[0]).numpy(); bias = (emb @ head.mean[0]).numpy()
@@ -132,7 +138,7 @@ for N in (1024, 2048, 4096, 8192, 16384, int((freq > 0).sum())):
         print(R["stages"][-1], flush=True)
 
 # 3. low-rank prefilter + exact rescoring
-C = (Gs.reshape(-1, d).T @ Gs.reshape(-1, d)) / len(Gf)
+C = (G_cov.T @ G_cov) / len(G_cov)
 ev, evec = np.linalg.eigh(C.astype(np.float64))
 ev = np.maximum(ev, 1e-8)
 Ch = (evec * np.sqrt(ev)) @ evec.T; Cih = (evec / np.sqrt(ev)) @ evec.T
