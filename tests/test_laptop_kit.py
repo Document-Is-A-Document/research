@@ -446,3 +446,35 @@ def test_only_accepts_commas_and_separate_words(tmp_path, monkeypatch):
         assert r.main() == 0 and [x[0] for x in r.rows] == ["a", "c"]
     r = make(tmp_path, monkeypatch, steps, ["--skip", "a,b"])
     assert r.main() == 0 and [x[0] for x in r.rows] == ["c"]
+
+
+def test_windows_only_branches_with_stand_ins(monkeypatch):
+    """the registry CPU name, the power plan and the nvidia-smi line as they come on Windows, with stand-in modules
+    (these branches never execute on the Linux containers)."""
+    import types
+    fake = types.ModuleType("winreg")
+    fake.HKEY_LOCAL_MACHINE = object()
+    opened = {}
+
+    class Key:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def OpenKey(root, sub):
+        opened["sub"] = sub
+        return Key()
+    fake.OpenKey = OpenKey
+    fake.QueryValueEx = lambda key, name: ("Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz  ", 1) if name == "ProcessorNameString" else (None, 0)
+    monkeypatch.setitem(sys.modules, "winreg", fake)
+    monkeypatch.setattr(kit.os, "name", "nt")
+    assert kit.cpu_brand() == "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz"
+    assert opened["sub"].endswith(r"CentralProcessor\0")
+    monkeypatch.setattr(kit, "run_text", lambda cmd, timeout=20: "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+                        if cmd[0] == "powercfg" else None)
+    assert kit.power_plan() == "Balanced"
+    monkeypatch.setattr(kit, "run_text", lambda cmd, timeout=20: "[N/A], 37 %, 1123 MiB, 51" if cmd[0] == "nvidia-smi" else None)
+    assert kit.gpu_sample() == {"power_w": None, "util_pct": None, "mem_used_mb": None, "temp_c": 51.0}
+    monkeypatch.setattr(kit, "run_text", lambda cmd, timeout=20: "23.41, 87, 1502, 64" if cmd[0] == "nvidia-smi" else None)
+    assert kit.gpu_sample() == {"power_w": 23.41, "util_pct": 87.0, "mem_used_mb": 1502.0, "temp_c": 64.0}
+    monkeypatch.setattr(kit, "run_text", lambda cmd, timeout=20: None)
+    assert kit.gpu_sample() is None and kit.power_plan() is None
