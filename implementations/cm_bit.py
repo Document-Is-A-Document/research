@@ -634,6 +634,65 @@ def _bit_pass(mode, arr, starts, T, score_from, lr, cfg, off, lam, keys, metas, 
 
 
 @njit(cache=True)
+def _bit_paths(arr, starts, T, score_from, cfg, off, lam, keys, metas, drs, shifts, Dk, c1, stoks, gcums, code_of, tok_of, Wt,
+               nodes, zs, bits):
+    """for every scored position (windows as _bit_pass) the nodes on the path of the target token: heap id (-1 for a
+    skipped node), the mixer's logit of the right branch, and the target's bit. For models that add to the logits
+    (cm_bit_core.py)."""
+    N = cfg[K_N]; V = cfg[K_V]; B = cfg[K_B]
+    F = N + 3
+    use_cache = cfg[K_CACHE] != 0
+    cx = np.zeros((8, 4), dtype=np.int64); fx = np.zeros((8, 3), dtype=np.float64)
+    wn = np.zeros(2 << B, dtype=np.int64)
+    lastp = np.zeros(V, dtype=np.int64); lst = np.zeros(V, dtype=np.int64); prevocc = np.zeros(T + 1, dtype=np.int64)
+    fcode = np.zeros(T + 1, dtype=np.int64); f2code = np.zeros(T + 1, dtype=np.int64); pn = np.zeros(2, dtype=np.int64)
+    pa = np.zeros(8, dtype=np.int64); pb = np.zeros(8, dtype=np.int64); pm = np.zeros(8, dtype=np.int64)
+    a = np.zeros(F, dtype=np.float64); sv = np.zeros(8, dtype=np.int64); rows = np.zeros(32, dtype=np.int64)
+    row = 0
+    for b in range(starts.shape[0]):
+        s0 = starts[b]
+        wid = b + 1
+        for q in range(T):
+            t = s0 + q
+            xt = arr[t]
+            if use_cache:
+                win_add(code_of[xt], B, wn, 1)
+                if lst[xt] != wid:
+                    lst[xt] = wid; lastp[xt] = -1
+                prevocc[q] = lastp[xt]
+                lastp[xt] = t
+            if q < score_from:
+                continue
+            y = code_of[arr[t + 1]]
+            bit_ctx(arr, t, s0, N, keys, metas, drs, shifts, Dk, cx, fx)
+            ctx_classes(arr, t, s0, cfg, code_of, cx)
+            pn[0] = 0; pn[1] = 0
+            if use_cache:
+                followers(arr, t, s0, code_of, prevocc, fcode, f2code, pn)
+            _root(cfg, cx, pn, pa, pb)
+            p = 0
+            for d in range(B):
+                bit = (y >> (B - 1 - d)) & 1
+                nodes[row, d] = -1; zs[row, d] = 0.0; bits[row, d] = bit
+                if node_feat(d, p, cfg, lam, c1, stoks, gcums, cx, fx, pa, pb, wn, fcode, f2code, pn, pm, a, sv) == 0:
+                    k = node_rows(d, p, cfg, off, xt, cx, sv, rows)
+                    nodes[row, d] = (1 << d) | p
+                    zs[row, d] = node_logit(F, Wt, rows, k, a)
+                if bit == 1:
+                    for n in range(2, N + 3):
+                        pa[n] = pm[n]
+                else:
+                    for n in range(2, N + 3):
+                        pb[n] = pm[n]
+                p = (p << 1) | bit
+            row += 1
+        if use_cache:
+            for q in range(T):
+                win_add(code_of[arr[s0 + q]], B, wn, -1)
+    return row
+
+
+@njit(cache=True)
 def bit_generate(prompt, n_new, mode, cfg, off, lam, keys, metas, drs, shifts, Dk, c1, stoks, gcums, code_of, tok_of, Wt):
     """greedy continuation of `prompt` (one window from its first token). mode 0: exact greedy (best-first search);
     mode 1: descent (approximate). Returns (tokens, st) with st[0] = nodes evaluated, st[1] = tokens generated."""
@@ -726,6 +785,16 @@ class BitModel:
         n = _bit_pass(mode, np.asarray(arr), starts, T, score_from, float(lr), *self.args(), self.Wt, AC, stats)
         assert n == len(stats)
         return stats
+
+    def paths(self, arr, starts, T, score_from):
+        """(nodes int64 [P, B] (-1: skipped node), mixer logits float64 [P, B], target bits int64 [P, B]) of the scored
+        positions of the windows (order as run_pass)."""
+        starts = np.asarray(starts, dtype=np.int64)
+        P = len(starts) * (T - score_from)
+        nodes = np.zeros((P, self.B), dtype=np.int64); zs = np.zeros((P, self.B), dtype=np.float64); bits = np.zeros((P, self.B), dtype=np.int64)
+        n = _bit_paths(np.asarray(arr), starts, T, score_from, *self.args(), self.Wt, nodes, zs, bits)
+        assert n == P
+        return nodes, zs, bits
 
     def generate(self, prompt, n_new, mode=0):
         return bit_generate(np.asarray(prompt, dtype=np.int64), int(n_new), int(mode), *self.args(), self.Wt)

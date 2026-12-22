@@ -216,3 +216,48 @@ def test_fast_decoder_equals_reference_decoder(setup, cache):
             hits = sum(int(cbf.generate_fast(m, fx, ws, seq[:k], 1, 0)[0][-1] == seq[k]) for k in range(10, 40))
             assert out.tolist() == seq.tolist() and st[3] == hits and st[1] == 30
             assert cb.reference_check(m, m.generate(seq[:6], 12, 0)[0], 6) == 0
+
+
+def test_paths_and_core_under_the_model(setup):
+    """BitModel.paths reproduces run_pass; with a core added to the node logits the model is still a proper
+    distribution and causal, and starts exactly at the mixer."""
+    import cm_bit_core as cbc
+    N, train, idx, bidx, kn = setup
+    ev = _stream(40, 400)
+    m = _model(idx, bidx, 1, seed=41)
+    T = 32
+    starts = np.array([0, 100], dtype=np.int64)
+    nodes, zs, bits = m.paths(ev, starts, T, 0)
+    lp = np.where(nodes >= 0, np.where(bits > 0, -np.log1p(np.exp(-zs)), -np.log1p(np.exp(zs))), 0.0).sum(1)
+    assert np.abs(lp - m.run_pass(0, ev, starts, T, 0)[:, 0]).max() < 1e-9
+    torch.manual_seed(0)
+    core = cbc.CoreBit(V, m.B, 16, 1, T)
+    x = torch.from_numpy(np.stack([ev[s:s + T] for s in starts]))
+    tn, tz, tb = torch.from_numpy(nodes), torch.from_numpy(zs), torch.from_numpy(bits)
+    with torch.no_grad():
+        assert (core.logp(x, tn, tz, tb).numpy() - lp).__abs__().max() < 1e-5          # U = 0, c = 0, alpha = 1: the mixer
+        core.U.weight.normal_(std=0.5); core.c.weight.normal_(std=0.5); core.alpha.fill_(0.7)
+        got = core.logp(x, tn, tz, tb).numpy()
+        h = core.lm.hidden(x).reshape(-1, 16)
+        ref = cb.BitRef(m)
+        for b_, t_ in ((0, 5), (0, 31), (1, 17)):
+            A, Rw, Mk, live = ref.node_tables(ev, starts[b_] + t_, starts[b_])
+            W = (torch.as_tensor(m.Wt)[torch.as_tensor(Rw)] * torch.as_tensor(Mk)[:, :, None]).sum(1)
+            zmix = (W[:, :m.F] * torch.as_tensor(A)).sum(1) + W[:, m.F]                 # mixer logit of every node
+            ids = torch.arange(1 << m.B)
+            z = core.node_logits(h[b_ * T + t_][None].expand(1 << m.B, -1), ids[:, None], zmix[:, None])[:, 0]
+            lv = torch.as_tensor(live)
+            lr = torch.where(lv, torch.nn.functional.logsigmoid(z), torch.full_like(z, -float("inf")))
+            ll = torch.where(lv, torch.nn.functional.logsigmoid(-z), torch.zeros_like(z))
+            full = torch.zeros(1, dtype=torch.float64)
+            for d in range(m.B):
+                sl = slice(1 << d, 2 << d)
+                full = torch.stack([full + ll[sl], full + lr[sl]], 1).reshape(-1)
+            full = full[:V][torch.as_tensor(bidx["code_of"])].numpy()
+            assert abs(np.exp(full).sum() - 1.0) < 1e-6                                  # float32 core, float64 tree
+            assert abs(full[ev[starts[b_] + t_ + 1]] - got[b_ * T + t_]) < 1e-5
+        ev2 = ev.copy(); ev2[21:] = (ev2[21:] * 5 + 1) % (V - 5)                         # causality of the whole model
+        n2, z2, b2 = m.paths(ev2, starts[:1], T, 0)
+        x2 = torch.from_numpy(ev2[None, :T])
+        got2 = core.logp(x2, torch.from_numpy(n2), torch.from_numpy(z2), torch.from_numpy(b2)).numpy()
+        assert np.abs(got2[:20] - got[:20]).max() < 1e-6 and np.abs(got2[20:] - got[20:T]).max() > 1e-3

@@ -5,13 +5,13 @@ Setup: `bash experiments/setup_cloud.sh` → 94 tests passed; `sha256sum data/to
 TinyStories: the steps of `experiments/setup_tinystories.sh` printed `TinyStories CLEAN data identical to the reference`.
 Every number below was produced by the runs listed and copied from `results/n7_tables.md`, which `experiments/n7e_tables.py` generates from the result files.
 
-**Status: PENDING sections are marked; everything else is final.**
+**Status 10:30 UTC, 2026-12-22: forms A and B complete on WikiText-103 and TinyStories, seven timing sessions done. A last experiment (a tiny transformer core under form B) is marked PENDING where it is not finished.**
 
 ## Answer in seven lines
 
-1. **Falsifier of N7 ("no configuration beats 5.60 bits at ≥ 160k tok/s"): not triggered.** Form A (mixing over 64 candidates) with a window cache: **5.301 bits/token at 326k tok/s best / 196k median**, its lean variant **5.320 bits at 506k / 326k**, exact greedy, one thread (session A; sessions B and C below).
-2. **Target of N7 (≤ 5.50 bits at ≥ 300k tok/s): met by the lean cache head of form A** (median 326k in session A); the full cache head meets it only in its best round.
-3. **Form B (bitwise over a code tree) was built after form A worked and is the better model:** **5.085 bits/token** with the cache, **5.449** with orders 1–5 only (the same information as Kneser-Ney order 5, which scores 5.606), on a 2.96 GB index; **5.212** on a 1.25 GB order-4 index. A second seed gives 5.086. It decodes exact greedy 3–4 times slower than form A (PENDING: session B/C numbers).
+1. **Falsifier of N7 ("no configuration beats 5.60 bits at ≥ 160k tok/s"): not triggered.** Form A (mixing over 64 candidates) with a window cache: **5.301 bits/token at 293–344k tok/s best / 190–203k median** over three sessions, its lean variant **5.320 bits at 317–506k best / 302–326k median**, exact greedy, one thread.
+2. **Target of N7 (≤ 5.50 bits at ≥ 300k tok/s, "about 5× the L1 point and more than 10× the L2 point"): met by the lean cache head of form A** (median ≥ 302k in all three sessions; by the median of per-round ratios 8× the d=128 L=1 and 18–19× the d=128 L=2 two-level model's head-only decoding, at 0.19 and 0.16 bit better). The full cache head meets the 300k only in its best rounds (5× and 12×).
+3. **Form B (bitwise over a code tree) was built after form A worked and is the better model:** **5.085 bits/token** with the cache, **5.449** with orders 1–5 only (the same information as Kneser-Ney order 5, which scores 5.606), on a 2.96 GB index; **5.212** on a 1.25 GB order-4 index. A second seed gives 5.086. It decodes exact greedy at **75–79k tok/s best / 60–63k median** (sessions B, C), 3–5 times slower than form A, and at 97k / 74k on the order-4 index.
 4. **Fair baselines (same vocabulary 8,192, same 20M gradient tokens, same index tokens, trained and timed here):** two-level d=64 L=1 5.603; d=128 L=1 5.508; d=128 L=2 5.477 (index 1.49 GB each). Form B without any cache beats all of them; form B on the smaller order-4 index with the cache is 0.27 bit better than the best of them.
 5. **Where the gain comes from, honestly:** (a) the window cache (0.23 bit in form A, 0.36 in form B); (b) in form B, a code tree in which distributionally similar tokens share subtrees (0.11 bit over frequency-ordered codes: weights, count states and the cache are then shared by class); (c) the mixing itself is the smallest part (form A, orders only: 0.074 bit over Kneser-Ney).
 6. **TinyStories (clean data; all stories / strict subset):** form A with cache 0.817 / 0.840 bits/byte, form B with cache **0.789 / 0.810**; two-level models trained here: d=64 L=1 0.806 / 0.828, d=128 L=1 0.771 / 0.792. So there form B is between the two neural baselines and form A is behind both: the count-and-cache models win on WikiText-103 and do not win on TinyStories.
@@ -139,7 +139,66 @@ Reading the quality table:
 
 One process, one thread, nothing else running; greedy; 200 prompts of 16 test tokens, 112 new tokens; every configuration decodes all prompts once per round, rounds interleaved. Two-level models: `tiny_infer_fast.py` (worker w8). New tokens per second, best / median over the rounds of each session.
 
-PENDING: tables of sessions A, B, C and the order-4 session (session A, form A and three two-level models only, is in `results/n7_tables.md`).
+Session A: form A + three two-level models (7 rounds). Session B: everything (9 rounds). Session C: repeat with a subset of form A and form B (9 rounds). Order-4 session: the order-4 index variants (9 rounds). "-": not in that session. In every session ALL checks passed (two-level fast engine = reference engine on 20 prompts; reference decoders = PyTorch references on every generated token of the first 20 prompts; fast decoders = reference decoders on all 200 prompts).
+
+| Configuration | bits/token | exact for its model | session A | session B | session C |
+|---|---|---|---|---|---|
+| Two-level L=0, exact greedy | 6.056 | yes | 19,777 / 15,081 | 17,166 / 12,706 | 17,462 / 13,370 |
+| Two-level L=0, head only | 6.056 | no | 518,830 / 355,843 | 496,220 / 329,495 | 484,632 / 353,239 |
+| Two-level d=64 L=1, exact greedy | 5.603 | yes | 34,234 / 29,542 | 33,311 / 22,018 | 30,230 / 24,228 |
+| Two-level d=64 L=1, head only | 5.603 | no | 131,377 / 121,489 | 120,077 / 88,700 | 125,976 / 90,876 |
+| Two-level d=128 L=1, exact greedy | 5.508 | yes | 15,782 / 14,155 | 11,768 / 11,060 | 12,781 / 11,599 |
+| Two-level d=128 L=1, head only | 5.508 | no | 56,154 / 50,851 | 51,729 / 37,537 | 43,250 / 37,834 |
+| Two-level d=128 L=2, exact greedy | 5.477 | yes | - | 8,374 / 7,921 | 8,837 / 7,969 |
+| Two-level d=128 L=2, head only | 5.477 | no | - | 22,730 / 16,514 | 20,278 / 16,934 |
+| Form A, orders 1–5 (`w_base`), exact greedy | 5.532 | yes | 378,864 / 351,334 | 347,561 / 203,117 | 383,922 / 211,459 |
+| — lean (`w_base_lean`) | 5.553 | yes | 686,375 / 416,625 | 574,908 / 403,800 | - |
+| — + skip (`w_bases`) | 5.514 | yes | 295,207 / 161,062 | 167,396 / 157,607 | - |
+| **Form A + cache (`w_c8`), exact greedy** | **5.301** | yes | 326,061 / 195,723 | 293,349 / 189,579 | 344,110 / 203,200 |
+| **— lean (`w_c8_lean`)** | **5.320** | yes | 506,131 / 326,499 | 316,952 / 302,435 | 432,877 / 321,577 |
+| — per-order weight sets only (`w_c8_min`) | 5.330 | yes | 371,480 / 226,201 | 223,683 / 213,295 | - |
+| Form A + cache + skip (`w_c8s`), exact greedy | 5.286 | yes | 242,852 / 150,755 | 157,606 / 140,689 | - |
+| — lean (`w_c8s_lean`) | 5.302 | yes | 312,633 / 211,103 | 210,289 / 197,975 | - |
+| `w_c8`, reference decoder (`cm_infer.py`), exact | 5.301 | yes | 102,873 / 90,784 | 68,488 / 67,647 | 87,809 / 70,644 |
+| `w_c8`, replay of the real test text (exact) | 5.301 | yes | 271,964 / 176,760 | 208,292 / 165,135 | 246,768 / 176,815 |
+| Form B, orders 1–5 (`bs_base`), exact greedy | 5.449 | yes | - | 52,490 / 49,888 | 67,005 / 52,347 |
+| **Form B + cache (`bs_c`), exact greedy** | **5.085** | yes | - | **79,329 / 60,416** | **75,055 / 62,815** |
+| `bs_c`, descent (the likelier branch at every node) | 5.085 | no | - | 109,038 / 68,805 | 87,062 / 74,350 |
+| `bs_c`, reference decoder (`cm_bit.py`), exact | 5.085 | yes | - | 51,763 / 43,704 | 52,909 / 45,019 |
+| `bs_c`, replay of the real test text (exact) | 5.085 | yes | - | 61,880 / 43,653 | 57,130 / 44,451 |
+| Form B + cache, frequency-ordered codes (`b_c_lr2`), exact greedy | 5.197 | yes | - | - | 69,701 / 64,337 |
+
+Order-4 session (index 1.25 GB for form B, 2.24 + 0.37 GB for form A, 1.49 GB for the two-level models):
+
+| Configuration | bits/token | exact for its model | best / median |
+|---|---|---|---|
+| Two-level d=64 L=1, exact greedy / head only | 5.603 | yes / no | 30,993 / 22,370 and 120,912 / 88,826 |
+| Two-level d=128 L=1, exact greedy / head only | 5.508 | yes / no | 14,741 / 11,455 and 45,106 / 36,826 |
+| Two-level d=128 L=2, exact greedy / head only | 5.477 | yes / no | 9,211 / 8,427 and 23,016 / 19,192 |
+| Form A, order-4 index (`w4_base`), exact greedy | 5.665 | yes | 461,037 / 258,521 |
+| Form A, order-4 index + cache + skip (`w4_c8s`), exact greedy | 5.414 | yes | 269,054 / 208,611 |
+| Form B, order-4 index (`bs4_base`), exact greedy | 5.587 | yes | 66,541 / 59,466 |
+| **Form B, order-4 index + cache (`bs4_c`), exact greedy** | **5.212** | yes | **96,518 / 74,034** |
+
+Median of the per-round ratios, context mixing exact greedy ÷ two-level (sessions B / C; the order-4 rows from the order-4 session):
+
+| | d=64 L=1 head only | d=128 L=1 head only | d=128 L=2 head only | d=128 L=2 exact |
+|---|---|---|---|---|
+| `w_c8_lean` (5.320) | 3.3× / 3.5× | 8.1× / 8.2× | 17.7× / 19.0× | 39.3× / 40.4× |
+| `w_c8` (5.301) | 2.0× / 2.2× | 5.0× / 5.3× | 11.5× / 12.2× | 24.4× / 25.9× |
+| `bs_c` (5.085) | 0.7× / 0.7× | 1.6× / 1.6× | 3.7× / 3.7× | 7.6× / 7.4× |
+| `bs_base` (5.449) | 0.5× / 0.6× | 1.3× / 1.3× | 3.0× / 3.0× | 6.4× / 6.6× |
+| `w4_c8s` (5.414), order-4 index | 2.2× | 5.2× | 11.0× | 25.3× |
+| `bs4_c` (5.212), order-4 index | 0.9× | 2.0× | 4.0× | 8.7× |
+
+(Ranges over the rounds and every other pair: `results/n7_tables.md`.)
+
+- **Timing noise is large on this machine.** Single rounds of the same configuration differ by up to 1.9×; the medians of sessions B and C are 25–42% below session A's for the same code (`w_base` 351k → 203k / 211k, two-level d=64 L=1 head only 121k → 89k / 91k). Best, median and per-round ratios are therefore all given, and only same-session ratios are compared: read them as "form A with cache ≈ 5–8× the d=128 L=1 and 12–19× the d=128 L=2 head-only point; form B with cache ≈ 1.6× and 3.7×", not to two digits.
+- The two-level "head only" numbers are approximate decoding (never the tail); their exact greedy decoding pays the 8,192 × d tail product on 42–61% of generated tokens. Form A's and form B's numbers are exact greedy of their models.
+- **Form B is 3–5 times slower than form A.** It evaluates 15.0 tree nodes per generated token with the cache (13 is the minimum) and 19.9 without, 19.9 / 21.3 on real text; a node costs about 0.5 µs of arithmetic with everything in cache (five subtree-mass updates and logarithms, three cache inputs, about twelve weight rows of nine numbers), and the per-position set-up (four context lookups, follower lists) 1–2 µs. Its "descent" mode (the likelier branch at every node, 13 nodes) is NOT a usable approximation: it reproduces the exact greedy sequence on 0–2% of prompts and is only 15–50% faster.
+- On real text (replay) form A is 15–25% slower than on its own greedy continuations, form B with the cache 20–30% (more search).
+- Where form A's time goes (differences between timed variants, session A best rounds): cache 0.4 µs/token, skip lists 1.0–1.2 µs, the per-level inputs and count-bucket biases that the lean variant drops 1.1–1.2 µs.
+- Memory actually held by the timed process: form A: index 4.97 GB + 1.93 GB of packed context rows and fine directories for its fast decoder + 0.37 GB skip lists where used; form B: 2.96 GB (order 5) or 1.25 GB (order 4) + 0.08 GB of split-point tables for long lists; two-level models: 1.49 GB.
 
 ## TinyStories (clean data)
 
@@ -166,7 +225,26 @@ Index: first 200M tokens of the clean stream (form A: 3.51 GB order 5 + 0.17 GB 
 - The same two effects as on WikiText-103, smaller: cache 0.055–0.077 bits/byte, similarity codes 0.025 with the cache and 0.007 without.
 - Top-1 is 1.2–2.7 points lower than the two-level models' although the bits are close: TinyStories rewards a model of the story so far more than WikiText rewards it, and a 128-token cache is not that.
 
-PENDING: TinyStories timing (session A, form A and three two-level models, is in `results/n7_tables.md`).
+TinyStories decoding speed (same protocol; new tokens per second, best / median; three sessions, ALL checks passed in each):
+
+| Configuration | bits/byte, all | exact for its model | session A | session B | session C |
+|---|---|---|---|---|---|
+| Two-level L=0, exact greedy / head only | 0.965 | yes / no | 66,232 / 54,900 and 505,009 / 452,675 | 64,035 / 45,702 and 491,361 / 358,381 | 68,613 / 56,867 and 523,469 / 482,156 |
+| Two-level d=64 L=1, exact greedy | 0.806 | yes | 95,216 / 90,933 | 104,846 / 90,886 | 104,464 / 88,347 |
+| Two-level d=64 L=1, head only | 0.806 | no | 120,902 / 106,647 | 138,049 / 115,626 | 138,961 / 119,790 |
+| Two-level d=128 L=1, exact greedy | 0.771 | yes | 38,293 / 36,169 | 38,151 / 29,345 | 41,919 / 35,668 |
+| Two-level d=128 L=1, head only | 0.771 | no | 51,978 / 48,817 | 53,859 / 42,582 | 55,929 / 51,686 |
+| Form A, orders 1–5 (`ts_base`), exact greedy | 0.875 | yes | 434,306 / 404,795 | 447,765 / 256,205 | - |
+| Form A + cache (`ts_c8`), exact greedy | 0.820 | yes | 363,992 / 352,797 | 354,683 / 221,892 | 371,580 / 316,876 |
+| — lean (`ts_c8_lean`) | 0.824 | yes | 568,605 / 468,361 | 574,831 / 367,798 | 591,139 / 505,086 |
+| Form A + cache + skip (`ts_c8s`), exact greedy | 0.817 | yes | 251,773 / 198,839 | 241,923 / 196,670 | - |
+| Form B, orders 1–5 (`ts_bs_base`), exact greedy | 0.866 | yes | - | 103,082 / 81,475 | 100,894 / 86,908 |
+| **Form B + cache (`ts_bs_c`), exact greedy** | **0.789** | yes | - | 99,194 / 62,796 | 95,062 / 76,794 |
+| Form B + cache, frequency-ordered codes (`ts_b_c`), exact greedy | 0.814 | yes | - | - | 104,257 / 84,664 |
+
+- On TinyStories the two-level models need the tail on only 4–16% of generated tokens, so their exact decoding is nearly as fast as head-only, and the d=64 L=1 model (0.806) decodes exactly at 88–91k tok/s median.
+- Form A: 0.82 bits/byte at 220–350k (cache) or 370–505k (lean) tok/s median: 2.5–4.4× the head-only speed of the d=64 L=1 model at 0.014–0.018 bits/byte worse, 6–10× that of the d=128 L=1 model at 0.05 worse.
+- Form B with cache: 0.789 at 63–77k tok/s median: by the median of per-round ratios 0.7–0.8× the d=64 L=1 model's head-only speed (0.8–0.9× its exact speed) at 0.017 bits/byte better, 1.5–1.7× the d=128 L=1 model's head-only speed at 0.018 worse. **No gain at matched quality on TinyStories:** form B sits on the line between the two transformer points.
 
 ## Bugs found on the way (both affected numbers; both fixed; superseded results are kept)
 
@@ -192,7 +270,14 @@ All results produced before the fixes are in `results/superseded_lookup_bug/` or
 
 ## What it means for the project's goal
 
-PENDING (after the timing sessions).
+- **On WikiText-103 there is a real, honestly measured gain in the tiny-quality regime, on both axes**, against two-level models with the same vocabulary, the same index tokens and the same 20M gradient tokens, trained and timed in the same container:
+  - *speed at better bits:* form A's lean cache head, 5.320 bits at a median of 302–326k tok/s, exact greedy: 8× the head-only (approximate) speed of the d=128 L=1 model (5.508) and 18–19× that of the d=128 L=2 model (5.477), 27× and 39–40× their exact speed. It is the section's target ("about 5× the L1 point and more than 10× the L2 point") with 0.16–0.19 bit to spare.
+  - *bits at equal or better speed:* form B with the cache, 5.085 bits at a median of 60–63k tok/s, exact greedy: 0.39 bit better than the d=128 L=2 model and 3.7× faster than its head-only decoding (7.5× its exact decoding); 0.42 bit better than the d=128 L=1 model at 1.6× its head-only speed; against the d=64 L=1 model 0.52 bit better at 0.7× its head-only speed. With the index cut to 1.25 GB (below the two-level models' 1.49 GB): 5.212 bits at 74k median.
+- **The gain is the cache, the code tree and exactness, in that order; it is not "a neural core is unnecessary".** With equal information (no cache) form B is 0.03–0.15 bit ahead of the two-level models on all test tokens and level with the d=128 ones outside the verbatim-overlap spans; the two-level models were never given a cache or a class structure. The interpolation diagnostic (`experiments/n7k_interpolation.py`, `results/n7_interpolation_diagnostic_v2.json`: weight fitted on the first half of the scored test tokens, bits on the second half; not a model) says the tiny transformers still know things form B does not: form B with cache alone 5.262 on that half; mixed with the d=64 L=1 / d=128 L=1 / d=128 L=2 two-level model 5.197 / 5.164 / 5.150 (0.07–0.11 bit; with form A in place of form B the same mixtures gain 0.12–0.20). Mixing form A into form B gains 0.011: form A adds nothing to form B.
+- **It does not carry over to TinyStories.** There form A is behind the d=64 L=1 two-level model and form B lies between the d=64 and the d=128 one-layer models in both bits and speed. A corpus of simple stories gives a 128-token cache and 200M tokens of counts less to exploit than an encyclopedia gives them, and a tiny transformer more.
+- **It does not approach useful quality and does not scale by itself.** 1.27 bits/byte against 0.98 for SmolLM2-135M on this text (M14). The model is the index: its bits come from 108M tokens of in-domain text held in 1.25–5 GB of RAM and from a 128-token cache; M13 / M18(d) measured how slowly counts improve with data.
+- **What the project can take from it.** (1) Baselines: Level-1 claims in the tiny regime (D9, D11) have to be restated against "counts + cache + mixer": on WikiText-103 no two-level model of this project (≤ 1.5M parameters, ≤ 2 layers, 20M gradient tokens) reaches form B's bits, and none reaches form A's speed at form A's bits. (2) Two measured budgets for exact, product-free prediction on one cloud thread: 2–4 µs per token for form A's 64 candidates, 10–16 µs for form B's 13 binary decisions (15–20 node evaluations). (3) The similarity code tree: it turned count states, per-node weights and a window cache into class-level statistics and was worth 0.11 bit on WikiText-103 and 0.025 bits/byte on TinyStories for a 8-second computation on index statistics; a neural core could be put under the same tree (a hierarchical softmax whose node logits start from the mixer); PENDING: the experiment below.
+- For the 50,000 tok/s target: form A exceeds it 4–6× and form B 1.2–1.6× on one cloud thread, both with exact greedy decoding, at tiny-model quality. That says nothing about reaching useful quality within that budget.
 
 ## Prior art (nothing here is claimed as new)
 
