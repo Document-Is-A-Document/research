@@ -1,11 +1,11 @@
 # Worker n6 notes — topic-paged index: how small a working set of the index gives nearly all of its benefit
 
-Branch `main-io9rgj-n6`. Written 2026-12-22 10:40 UTC; two optional runs still in progress are marked PENDING (a topic-boost arm and the full-length TinyStories 5% run); everything else is final.
+Branch `main-io9rgj-n6`. Written 2026-12-22 10:30 UTC; two optional runs still in progress are marked PENDING (a topic-boost arm and the full-length TinyStories 5% run); everything else is final.
 Every timing is **cloud CPU child container (4 vCPU, ~15 GB, no GPU), not target hardware**. Bits, coverage and token counts are hardware-independent. One seed per trained model (seed spread of this model family: 0.004 bit, M18a).
 
 ## Answer
 
-- **Count tier (Kneser-Ney order 5), WikiText-103 test.** Full index (first 80% of train, 107.8 M tokens): 5.606 bits/token. Topic shards selected causally from the preceding 1,024 tokens and re-selected every 64 tokens: **2% of the index tokens: 5.614 (+0.008); 5%: 5.470 (−0.136); 10%: 5.438; 20%: 5.450**; 1%: 5.830; 0.5%: 6.140. Equal-size unselected sets: random shards 7.28–7.40 (5%) and 6.42–6.62 (20%); random articles 6.92–7.01 (5%) and 6.24–6.38 (20%).
+- **Count tier (Kneser-Ney order 5), WikiText-103 test.** Full index (first 80% of train, 107.8 M tokens): 5.606 bits/token. Topic shards selected causally from the preceding 1,024 tokens and re-selected every 64 tokens (selected shards only: NO global backbone in any headline number; the backbone was tested and is neutral or harmful): **2% of the index tokens: 5.614 (+0.008); 5%: 5.470 (−0.136); 10%: 5.438; 20%: 5.450**; 1%: 5.830; 0.5%: 6.140. Equal-size unselected sets: random shards 7.28–7.40 (5%) and 6.42–6.62 (20%); random articles 6.92–7.01 (5%) and 6.24–6.38 (20%).
 - **Falsifier of N6** ("selected-5% more than 0.2 bit worse than full, or no better than random-20%"): **not triggered.** Selected-5% is 0.136 bit BETTER than the full index (95% interval from resampling the 60 test articles: −0.21 … −0.07; better on 43 articles) and 0.77–1.15 bit better than random-20%. On the test tokens outside the verbatim train/test overlap spans: −0.125. On TinyStories, the unfriendly case, it is not triggered either (selected-5% is 0.10 bit worse than full on the 60 k tokens run so far, and better than an unpaged 20%).
 - **In bytes the gain is about half of what the token fractions say.** Per-shard tables do not share n-grams: 5% of the tokens is 9.9% of the bytes of the one-table index, and the shard files total 2.0× the one-table index on disk. RAM at matched bits: about 25× less (2% of tokens = 3.9% of bytes); about 10× less at the 5% point, which is better than the full index.
 - **Two-level model trained with the paging in the loop** (d=128, 2 layers, m=64, 20 M gradient tokens, the core and recipe of M17), test bits/token and index tables in RAM: full softmax without index 6.516 (0); fixed random shards 5% 6.186 (102 MB); fixed random shards 20% 5.880 (340 MB); whole index 5.491 (1,304 MB); **paged 1% 5.534 (28 MB); paged 5% 5.399 (141 MB); paged 20% 5.411 (574 MB)**. The paged 5% model is 0.091 bit better than the whole-index model with 9.2× less index RAM (0.060 better outside the overlap spans); the paged 1% model is 0.043 worse with 47× less.
@@ -113,6 +113,26 @@ Sensitivity on test at f = 5% unless stated (full index 5.6058):
 - **Mixture with the full index** (weight of the selected model fitted on validation: 0.50 for selected-1%, 0.65 for selected-5%): 5.256 and 5.277, i.e. 0.33–0.35 bit below the full index alone (outside the overlap spans: −0.36 / −0.33). This is the classical topic-adaptation gain (the idea file cites Mahajan et al. 1999 from a search snippet; I have not read it and claim nothing new). Consequence for honesty: the plain full index is NOT the best count model one can build from the whole corpus; against the topic-adapted full index (5.26) the paged-only 5% model (5.47) is 0.21 bit worse.
 
 Validation numbers used for the choice of the policy (full index 5.5942): f=1%: W=1,024 with restart 5.829, without restart 6.107, W=256 5.846 (restart) / 5.902, W=4,096 5.880, sticky ×4 5.850, stateless 5.805; f=5%: 5.502 (main), W=512 5.493, W=2,048 5.509, without restart 5.689, stateless 5.486; backbone 1% inside 5%: 5.528, 2.5%: 5.605. (`results/n6h_phase1_tables.md` has every run of both splits.)
+
+### Seen and unseen text
+
+Worker r3's prior-art review asks every index result to be split by whether the text was seen, with the definition of arXiv:2612.08392 (read by r3, not by me): a target is "seen" if it ends a span of 8 tokens that occurs verbatim in the training tokens (here: the whole train split). 11.3% of the test tokens are seen. `results/n6n_seen_unseen.md`:
+
+| model | bits all | seen | unseen | vs reference: all | seen | unseen |
+|---|---|---|---|---|---|---|
+| count tier, full index (reference) | 5.6058 | 2.1383 | 6.0492 | 0 | 0 | 0 |
+| count tier, selected 1% | 5.8298 | 2.3955 | 6.2690 | +0.224 | +0.257 | +0.220 |
+| count tier, selected 2% | 5.6143 | 2.0588 | 6.0689 | +0.008 | −0.080 | +0.020 |
+| count tier, selected 5% | 5.4699 | 2.0016 | 5.9134 | −0.136 | −0.137 | −0.136 |
+| count tier, selected 20% | 5.4497 | 2.0569 | 5.8835 | −0.156 | −0.081 | −0.166 |
+| count tier, random articles 5% / 20% | 7.0101 / 6.3801 | 5.7544 / 4.8172 | 7.1706 / 6.5799 | +1.404 / +0.774 | +3.616 / +2.679 | +1.121 / +0.531 |
+| two-level, whole index (reference) | 5.4907 | 2.8439 | 5.8287 | 0 | 0 | 0 |
+| two-level, paged 1% | 5.5341 | 2.6643 | 5.9005 | +0.043 | −0.180 | +0.072 |
+| two-level, paged 5% | 5.3994 | 2.4720 | 5.7732 | −0.091 | −0.372 | −0.056 |
+| two-level, paged 20% | 5.4111 | 2.6314 | 5.7661 | −0.080 | −0.213 | −0.063 |
+| two-level, fixed random shards 5% / 20% | 6.1860 / 5.8797 | 5.0756 / 4.1563 | 6.3278 / 6.0998 | +0.695 / +0.389 | +2.232 / +1.312 | +0.499 / +0.271 |
+
+For the count tier the gain of the selected 5% is the same on seen and unseen text (−0.14 both): it is not a recall effect. For the trained two-level model the gain on unseen text is 0.056 bit (0.37 on seen text): two thirds of the size of the headline 0.091. A small unselected index loses most on seen text, as it must.
 
 ### Head coverage (true next token inside the 64-candidate list; test)
 
@@ -235,6 +255,7 @@ Index = first 200 M tokens of the clean train stream (923,305 stories, 1,070 sha
 - The first 64 tokens of every ~190-token story are scored with the previous story's shards; re-selecting every 16 tokens buys 0.18 bit at 1%.
 - Disk traffic is 20× that of WikiText per text token (13,688 index tokens per text token at 1%): the working set turns over with every story.
 - Conclusions are the same on the strict subset (differences within 0.02 bit).
+- Cross-check of the full-index number: under the convention of the clean reference table (first token of each story and separators not charged, bits per byte of story text) my full index scores 0.8863 on all stories and 0.9123 on the 1,641 strict ones; worker p0's table has 0.886 / 0.912.
 
 ## Caveats — all of them
 
@@ -251,7 +272,7 @@ Index = first 200 M tokens of the clean train stream (923,305 stories, 1,070 sha
 11. The models are tiny (0.40 M-parameter core, 1.35–1.38 bits/byte); M18(c) showed the index matters less as the core grows, so the RAM question may matter less too. Not tested here.
 12. Training ran at 2 threads beside other jobs; training seconds are not comparable with earlier runs.
 13. The evaluation stream is one concatenation of articles; the selector is causal on that stream (it sees the previous article's tail at an article start unless the heading restart is on).
-14. Prior art: topic-adapted n-gram models, IR-selected adaptation data and domain- or cluster-restricted datastores for kNN-LM are all known (the idea file lists them from search snippets, unread by me). Nothing here is claimed as new; what is measured is the working-set curve of this project's index.
+14. Prior art (worker r3's review, `results/prior_art_round3.md` section A5, papers read by r3 and not by me): Seymore & Rosenfeld 1997 and Florian & Yarowsky 1999 (topic selection from the history), Moore & Lewis 2010 (a selected 7% of the data beats the whole corpus, random subsets lose), plus the snippets of the idea file. r3's verdict: "published in parts"; "a selected 5% beats the full index is classical topic adaptation, not a discovery". I agree and claim nothing new. What this task adds is a measurement: the working-set curve of this project's index under causal periodic re-selection, in tokens, bytes, lookups and disk traffic.
 
 ## What I ran into
 

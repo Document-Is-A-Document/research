@@ -1,0 +1,156 @@
+{
+ "n": 8,
+ "definition": "target ends a span of 8 tokens that occurs verbatim in the train split",
+ "test_tokens": 321519,
+ "fraction_seen": 0.11337121600900725,
+ "count_tier": {
+  "full index": {
+   "bits_all": 5.6058216080539225,
+   "bits_seen": 2.1383337190260865,
+   "bits_unseen": 6.049209213751448,
+   "vs_full_all": 0.0,
+   "vs_full_seen": 0.0,
+   "vs_full_unseen": 0.0
+  },
+  "selected 0.5%": {
+   "bits_all": 6.139795129395636,
+   "bits_seen": 2.7516711095427047,
+   "bits_unseen": 6.573034478759317,
+   "vs_full_all": 0.5339735213417134,
+   "vs_full_seen": 0.6133373905166182,
+   "vs_full_unseen": 0.5238252650078694
+  },
+  "selected 1%": {
+   "bits_all": 5.829846910624893,
+   "bits_seen": 2.395539092974872,
+   "bits_unseen": 6.268991781271595,
+   "vs_full_all": 0.2240253025709702,
+   "vs_full_seen": 0.2572053739487856,
+   "vs_full_unseen": 0.2197825675201468
+  },
+  "selected 2%": {
+   "bits_all": 5.614276737904854,
+   "bits_seen": 2.0587578995390396,
+   "bits_unseen": 6.068920859300028,
+   "vs_full_all": 0.008455129850931442,
+   "vs_full_seen": -0.07957581948704684,
+   "vs_full_unseen": 0.01971164554857996
+  },
+  "selected 5%": {
+   "bits_all": 5.469889996392919,
+   "bits_seen": 2.001603292414349,
+   "bits_unseen": 5.913379746541914,
+   "vs_full_all": -0.13593161166100387,
+   "vs_full_seen": -0.1367304266117375,
+   "vs_full_unseen": -0.13582946720953437
+  },
+  "selected 10%": {
+   "bits_all": 5.438287684216553,
+   "bits_seen": 2.0156590921341015,
+   "bits_unseen": 5.875939132527969,
+   "vs_full_all": -0.16753392383736987,
+   "vs_full_seen": -0.12267462689198494,
+   "vs_full_unseen": -0.1732700812234791
+  },
+  "selected 20%": {
+   "bits_all": 5.449702686526592,
+   "bits_seen": 2.056916962111574,
+   "bits_unseen": 5.883538127957617,
+   "vs_full_all": -0.1561189215273302,
+   "vs_full_seen": -0.08141675691451233,
+   "vs_full_unseen": -0.16567108579383127
+  },
+  "random shards 5%": {
+   "bits_all": 7.303514785621132,
+   "bits_seen": 6.441709323209408,
+   "bits_unseen": 7.413713832534868,
+   "vs_full_all": 1.69769317756721,
+   "vs_full_seen": 4.303375604183321,
+   "vs_full_unseen": 1.3645046187834202
+  },
+  "random articles 5%": {
+   "bits_all": 7.010066725919019,
+   "bits_seen": 5.754413383758395,
+   "bits_unseen": 7.170627093189049,
+   "vs_full_all": 1.4042451178650968,
+   "vs_full_seen": 3.616079664732309,
+   "vs_full_unseen": 1.121417879437601
+  },
+  "random shards 20%": {
+   "bits_all": 6.415512424695635,
+   "bits_seen": 4.289849900714455,
+   "bits_unseen": 6.6873208483130036,
+   "vs_full_all": 0.8096908166417123,
+   "vs_full_seen": 2.151516181688369,
+   "vs_full_unseen": 0.6381116345615556
+  },
+  "random articles 20%": {
+   "bits_all": 6.380080083475968,
+   "bits_seen": 4.817217208239074,
+   "bits_unseen": 6.579923327479084,
+   "vs_full_all": 0.7742584754220454,
+   "vs_full_seen": 2.678883489212988,
+   "vs_full_unseen": 0.5307141137276359
+  }
+ },
+ "two_level": {
+  "whole index": {
+   "bits_all": 5.490650132597578,
+   "bits_seen": 2.843881839472486,
+   "bits_unseen": 5.828660494060739,
+   "vs_whole_index_all": 0.0,
+   "vs_whole_index_seen": 0.0,
+   "vs_whole_index_unseen": 0.0
+  },
+  "paged 1%": {
+   "bits_all": 5.534057350596851,
+   "bits_seen": 2.66434332943326,
+   "bits_unseen": 5.900539401975863,
+   "vs_whole_index_all": 0.04340721799927305,
+   "vs_whole_index_seen": -0.17953851003922594,
+   "vs_whole_index_unseen": 0.07187890791512341
+  },
+  "paged 5%": {
+   "bits_all": 5.399353397355308,
+   "bits_seen": 2.472044965082318,
+   "bits_unseen": 5.773190647815371,
+   "vs_whole_index_all": -0.09129673524226956,
+   "vs_whole_index_seen": -0.3718368743901679,
+   "vs_whole_index_unseen": -0.05546984624536844
+  },
+  "paged 20%": {
+   "bits_all": 5.411088833958803,
+   "bits_seen": 2.631393586717237,
+   "bits_unseen": 5.766074873997915,
+   "vs_whole_index_all": -0.07956129863877504,
+   "vs_whole_index_seen": -0.21248825275524874,
+   "vs_whole_index_unseen": -0.06258562006282453
+  },
+  "fixed random shards 5%": {
+   "bits_all": 6.186037156447359,
+   "bits_seen": 5.075598208262913,
+   "bits_unseen": 6.327847783102337,
+   "vs_whole_index_all": 0.695387023849781,
+   "vs_whole_index_seen": 2.231716368790427,
+   "vs_whole_index_unseen": 0.4991872890415978
+  },
+  "fixed random shards 20%": {
+   "bits_all": 5.879731660062036,
+   "bits_seen": 4.156324980847898,
+   "bits_unseen": 6.099822446286995,
+   "vs_whole_index_all": 0.3890815274644579,
+   "vs_whole_index_seen": 1.3124431413754118,
+   "vs_whole_index_unseen": 0.2711619522262563
+  }
+ },
+ "count_tier_positions": {
+  "all": 321514,
+  "seen": 36451,
+  "unseen": 285063
+ },
+ "two_level_positions": {
+  "all": 321472,
+  "seen": 36405,
+  "unseen": 285067
+ }
+}
