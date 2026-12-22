@@ -57,6 +57,80 @@
    "train_ce_bits": 4.065947968754693,
    "train_kl_bits": 2.495710402555003,
    "seconds": 1405.0682833194733
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_loss_bits": 2.971973990374335,
+   "train_ce_bits": 3.7631970139138353,
+   "train_kl_bits": 2.1807509683773993,
+   "seconds": 2529.4379336833954
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_loss_bits": 2.7895273621448875,
+   "train_ce_bits": 3.5730455863072708,
+   "train_kl_bits": 2.0060091478261537,
+   "seconds": 3491.3994512557983
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_loss_bits": 2.675540955216985,
+   "train_ce_bits": 3.448480248127745,
+   "train_kl_bits": 1.902601654375386,
+   "seconds": 4346.174559593201,
+   "eval_first40k_bits": 2.9094739193564756
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_loss_bits": 2.6216599950142734,
+   "train_ce_bits": 3.4019603446309947,
+   "train_kl_bits": 1.8413596557298155,
+   "seconds": 5072.850355148315
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_loss_bits": 2.5539739378900674,
+   "train_ce_bits": 3.3231405690278395,
+   "train_kl_bits": 1.784807312421407,
+   "seconds": 5726.6551768779755
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_loss_bits": 2.5229733375865817,
+   "train_ce_bits": 3.295767264743794,
+   "train_kl_bits": 1.7501794101481893,
+   "seconds": 6389.682513713837
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_loss_bits": 2.4896757844292976,
+   "train_ce_bits": 3.261292990665271,
+   "train_kl_bits": 1.7180585886674058,
+   "seconds": 7079.964736223221,
+   "eval_first40k_bits": 2.7116777739646056
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_loss_bits": 2.4471085727101007,
+   "train_ce_bits": 3.217853343664603,
+   "train_kl_bits": 1.6763638119846105,
+   "seconds": 7829.998855829239
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_loss_bits": 2.4219910418585724,
+   "train_ce_bits": 3.192561142507142,
+   "train_kl_bits": 1.6514209407675322,
+   "seconds": 8608.287298202515
   }
  ],
  "data": "duplicate-free: index = first occurrences among the stories of train[:a]; gradient = stories of train[a:b] whose text occurs nowhere earlier in the train file (experiments/p6_dedup.py)",
