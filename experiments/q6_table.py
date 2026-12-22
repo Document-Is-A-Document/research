@@ -128,10 +128,19 @@ for dom in ("d1", "d2", "d3"):
             P(f"| {sz(N)} | {f(a['domain_eval']['bits_per_name_occurrence'], 1)} | {f(r['b_added']['domain_eval']['bits_per_name_occurrence'], 1)} "
               f"| {f(r['c_replaced']['domain_eval']['bits_per_name_occurrence'], 1)} | {f(x(f'{dom}_d_two_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} "
               f"| {f(x(f'{dom}_d_full_N{sz(N)}_G{sz(g2)}') if g2 else None, 1)} | {f(x(f'{dom}_e_two_N{sz(N)}_G{sz(eG[N])}') if N in eG else None, 1)} | {f(ref, 1)} |")
+# clean single-thread write timings where they exist (the q6_memory runs were partly made beside other jobs)
+_TM = load("q6_timing.json")
+if _TM:
+    clean = {(r["domain"], r["added_tokens"]): r["write_cpu_seconds"] for r in _TM["rows"]}
+    for dom, Sd in S["domains"].items():
+        for row in Sd["rows"]:
+            if (dom, row["added_tokens"]) in clean:
+                row["b_write_cpu_seconds_beside_other_jobs"] = row["b_write_cpu_seconds"]
+                row["b_write_cpu_seconds"] = clean[(dom, row["added_tokens"])]
 # ---- the plain answer: share of the fine-tuning gain that writing gives, and at what share of the cost
 P("\n### Writing against fine-tuning: gain and cost\n")
 P("Gain = bits/byte below the unchanged base two-level model (a) on the domain's evaluation set. Fine-tuning = the two-level model fine-tuned "
-  "on the same text, larger budget (condition d). Cost = CPU-seconds (all threads).\n")
+  "on the same text, larger budget (condition d). Cost = CPU-seconds (all threads; write = clean single-thread timing).\n")
 P("| domain | added tokens | gain of writing (b) | gain of fine-tuning (d) | gain of both (e) | b as share of d | write CPU-s | fine-tune CPU-s | cost share | full-softmax FT reaches | b reaches |")
 P("|---|---|---|---|---|---|---|---|---|---|---|")
 for dom, Sd in S["domains"].items():

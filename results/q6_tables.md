@@ -22,6 +22,14 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | 1e7 | 8.7 | 5.0 | - / - | - / - | - | - |
 | 5e7 | 20.1 | 23.6 | - / - | - / - | - | - |
 
+Count-tail ("memory-ready") model, same core: base **0.741** on this domain, 0.755 on the original set.
+
+| added tokens | b' write (index + tail) | c' replace (index + tail) | write CPU-s incl. tail |
+|---|---|---|---|
+| 1e5 | 0.740 (0.755) | 1.087 (1.432) | 2.4 |
+| 1e6 | 0.738 (0.755) | 0.866 (1.218) | 3.7 |
+| 1e7 | 0.726 (0.755) | 0.747 (1.086) | 9.4 |
+
 ### D2 WikiText-103 (far out of domain)
 
 Base two-level model (a): **3.468** bits/byte on this domain, 0.701 on the original evaluation set; true token in the 64-candidate list 48.1%.
@@ -52,6 +60,7 @@ Count-tail ("memory-ready") model, same core: base **3.695** on this domain, 0.7
 | 1e5 | 3.002 (0.755) | 2.667 (2.720) | 1.8 |
 | 1e6 | 2.508 (0.755) | 2.185 (2.632) | 4.3 |
 | 1e7 | 2.081 (0.757) | 1.911 (2.533) | 15.4 |
+| 5e7 | 1.872 (0.761) | 1.786 (2.496) | 41.3 |
 
 ### D3 TinyStories with invented character names
 
@@ -76,6 +85,15 @@ CPU-seconds (all threads summed; fine-tuning on 4 threads, writing on 1):
 | 1e7 | 12.3 | 6.5 | - / 3248 | - / 2545 | 318 | 31 |
 | 5e7 | 28.7 | 31.4 | - / - | - / - | - | - |
 
+Count-tail ("memory-ready") model, same core: base **1.184** on this domain, 0.755 on the original set.
+
+| added tokens | b' write (index + tail) | c' replace (index + tail) | write CPU-s incl. tail |
+|---|---|---|---|
+| 1e5 | 0.919 (0.755) | 1.402 (1.440) | 2.4 |
+| 1e6 | 0.853 (0.755) | 1.084 (1.187) | 5.3 |
+| 1e7 | 0.823 (0.755) | 0.930 (1.055) | 13.5 |
+| 5e7 | 0.810 (0.756) | 0.871 (1.013) | 26.8 |
+
 Bits per occurrence of a character name (sum over the name's tokens); original names on the original evaluation set for reference:
 
 | added tokens | a base | b write | c replace | d two-level FT large | d full FT large | e write + FT | familiar names, base model, original set |
@@ -87,16 +105,16 @@ Bits per occurrence of a character name (sum over the name's tokens); original n
 
 ### Writing against fine-tuning: gain and cost
 
-Gain = bits/byte below the unchanged base two-level model (a) on the domain's evaluation set. Fine-tuning = the two-level model fine-tuned on the same text, larger budget (condition d). Cost = CPU-seconds (all threads).
+Gain = bits/byte below the unchanged base two-level model (a) on the domain's evaluation set. Fine-tuning = the two-level model fine-tuned on the same text, larger budget (condition d). Cost = CPU-seconds (all threads; write = clean single-thread timing).
 
 | domain | added tokens | gain of writing (b) | gain of fine-tuning (d) | gain of both (e) | b as share of d | write CPU-s | fine-tune CPU-s | cost share | full-softmax FT reaches | b reaches |
 |---|---|---|---|---|---|---|---|---|---|---|
-| d2 | 1e5 | 0.546 | 0.901 | 0.903 | 61% | 0.5 | 914 | 0.06% | 2.722 | 2.922 |
-| d2 | 1e6 | 0.939 | 1.478 | 1.384 | 64% | 2.5 | 1282 | 0.19% | 1.993 | 2.529 |
-| d2 | 1e7 | 1.269 | 1.701 | 1.630 | 75% | 13.0 | 3415 | 0.38% | 1.742 | 2.199 |
-| d3 | 1e5 | 0.222 | 0.152 | 0.237 | 146% | 0.7 | 341 | 0.19% | 0.944 | 0.854 |
-| d3 | 1e6 | 0.277 | 0.317 | 0.319 | 88% | 3.2 | 1326 | 0.24% | 0.816 | 0.799 |
-| d3 | 1e7 | 0.297 | 0.367 | 0.339 | 81% | 12.3 | 3248 | 0.38% | 0.778 | 0.779 |
+| d2 | 1e5 | 0.546 | 0.901 | 0.903 | 61% | 0.5 | 914 | 0.05% | 2.722 | 2.922 |
+| d2 | 1e6 | 0.939 | 1.478 | 1.384 | 64% | 2.2 | 1282 | 0.17% | 1.993 | 2.529 |
+| d2 | 1e7 | 1.269 | 1.701 | 1.630 | 75% | 11.8 | 3415 | 0.34% | 1.742 | 2.199 |
+| d3 | 1e5 | 0.222 | 0.152 | 0.237 | 146% | 0.6 | 341 | 0.18% | 0.944 | 0.854 |
+| d3 | 1e6 | 0.277 | 0.317 | 0.319 | 88% | 2.6 | 1326 | 0.20% | 0.816 | 0.799 |
+| d3 | 1e7 | 0.297 | 0.367 | 0.339 | 81% | 9.0 | 3248 | 0.28% | 0.778 | 0.779 |
 
 ### Cost of the write and of the lookup (one thread, idle machine; cloud CPU, not target hardware)
 

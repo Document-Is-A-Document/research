@@ -1,0 +1,43 @@
+{
+ "name": "d1_dev_two_lr3e-4",
+ "args": {
+  "dom": "d1",
+  "N": 1000000.0,
+  "G": 1000000.0,
+  "model": "two",
+  "mem": "base",
+  "lr": 0.0003,
+  "which": "all",
+  "seed": 0,
+  "dev": 1,
+  "threads": 2,
+  "base": ""
+ },
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",
+ "before_finetune_dev_bits_per_token": 2.752179224231178,
+ "finetune": {
+  "gradient_tokens": 999424,
+  "steps": 122,
+  "lr": 0.0003,
+  "which": "all",
+  "seed": 0,
+  "epochs_over_the_text": 0.999424,
+  "wall_seconds": 157.25926327705383,
+  "cpu_seconds": 299.167784885,
+  "threads": 2,
+  "first_step_train_bits_per_token": 2.814023645027943,
+  "last_train_bits_per_token_ema": 2.805912272544236,
+  "text_tokens_sampled_from": 1000000
+ },
+ "final": {
+  "dev_bits_per_token": 2.661409046552936
+ },
+ "prior_scale_a": 0.7917377352714539,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.6315414905548096,
+  -0.846060574054718,
+  -0.3541264832019806,
+  0.37993505597114563
+ ],
+ "total_wall_seconds": 186.11170840263367
+}
