@@ -2,6 +2,7 @@
 same core with a full softmax (implementations/tiny_lm.py; full=1) as the same-core baseline (worker w7).
 
   python experiments/06d_tinystories_escape.py NAME d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=6e7 [full=0 T=128 seed=0 lr=3e-3 bs=64 threads=3 machine=...]
+     [state_every=0 resume=0]  optional exact resume after an interruption (added by worker q9; off by default)
      n_index: the successor index is built from train[:n_index]; gradient training samples windows from
               train[n_index : n_index+n_grad] (disjoint, see M17). full=1: no index, ordinary softmax over 8,192.
 Out: results/exp06_ts_<NAME>.json, data/ckpt/ts_<NAME>.pt
@@ -24,7 +25,7 @@ from tiny_lm import LM  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(d=128, L=2, m=64, prior=1, tokens=2e7, seed=0, lr=3e-3, bs=64, T=128, n_index=2e8, n_grad=6e7, full=0, threads=3,
-         eval_only=0, machine="unlabelled")
+         eval_only=0, machine="unlabelled", state_every=0, resume=0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -117,7 +118,19 @@ if int(A["eval_only"]):
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"
     steps = 0
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
-for s in range(steps):
+# Optional exact resume (worker q9; both options default to off = the behaviour above is unchanged): with
+# state_every=N the full training state (model, optimiser, batch-sampler generator, running loss, curve, elapsed
+# seconds) is saved every N steps; with resume=1 a run restarts from that state, e.g. after a container restart.
+state_path = os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}.state.pt")
+STATE_EVERY, start = int(A["state_every"]), 0
+if steps and int(A["resume"]) and os.path.exists(state_path):
+    S_ = torch.load(state_path, map_location="cpu", weights_only=False)
+    model.load_state_dict(S_["model"]); opt.load_state_dict(S_["opt"]); g.set_state(S_["gen"])
+    run, start, R["curve"] = S_["run"], S_["step"] + 1, S_["curve"]
+    R["resumed_after_steps"] = S_.get("resumed_after_steps", []) + [S_["step"]]
+    t0 = time.time() - S_["seconds"]
+    print("resumed after step", S_["step"], flush=True)
+for s in range(start, steps):
     for gr in opt.param_groups:
         gr["lr"] = lr_at(s)
     ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
@@ -139,6 +152,12 @@ for s in range(steps):
     if s % 1000 == 999:
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         torch.save(model.state_dict(), ckpt)                # so a run cut short by the deadline can still be evaluated
+    if STATE_EVERY and s % STATE_EVERY == STATE_EVERY - 1:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "gen": g.get_state(), "run": run, "step": s,
+                    "curve": R["curve"], "seconds": time.time() - t0, "resumed_after_steps": R.get("resumed_after_steps", [])},
+                   state_path + ".tmp")
+        os.replace(state_path + ".tmp", state_path)
 if steps:
     R["train_seconds"] = time.time() - t0
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)

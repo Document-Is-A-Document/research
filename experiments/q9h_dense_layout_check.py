@@ -8,10 +8,14 @@ This script re-scores w7's evaluation stories with the published models in both 
 ALL story text IN THE ORIGINAL LAYOUT, so the two numbers are code lengths for the same text):
     orig    the stories as in the file (must reproduce results/exp06_dense_<MODEL>_eval.json)
     double  every run of newlines inside a story replaced by "\\n\\n"
+    parquet the same stories as they are in the dataset's parquet files (data/validation-*.parquet of
+            roneneldan/TinyStories, what datasets.load_dataset returns and presumably what the models were trained
+            on): blank lines between paragraphs AND, in the 5% of stories that have typographic quotes, their cp1252
+            mojibake (e.g. "â€œ" where the .txt file has a real left double quote). Same stories, same order (checked).
 It also reports where the difference sits: bits on the newline tokens and on the token after each newline.
 
-  python experiments/q9h_dense_layout_check.py MODEL [max_stories=0] [machine=...]
-Out: results/q9_layout_check_<MODEL>.json
+  python experiments/q9h_dense_layout_check.py MODEL [max_stories=0] [machine=...] [layouts=orig,double,parquet]
+Out: results/q9_layout_check_<MODEL>.json  (layouts already in the file are kept; the listed ones are recomputed)
 """
 import json, math, os, re, sys, time
 import numpy as np
@@ -50,7 +54,7 @@ def score_texts(model, ids_list, max_positions=2048):
 
 if __name__ == "__main__":
     MODEL = sys.argv[1]
-    A = dict(max_stories=0, machine="unlabelled")
+    A = dict(max_stories=0, machine="unlabelled", layouts="orig,double,parquet")
     for kv in sys.argv[2:]:
         k, v = kv.split("=", 1); A[k] = int(v) if isinstance(A[k], int) else v
     torch.set_num_threads(1)
@@ -69,9 +73,28 @@ if __name__ == "__main__":
     ref_path = os.path.join(ROOT, "results", f"exp06_dense_{MODEL}_eval.json")
     if os.path.exists(ref_path) and not A["max_stories"]:
         R["w7_reference_bits_per_byte"] = json.load(open(ref_path))["bits_per_byte_excl_first_token"]
-    for name, f in (("orig", lambda s: s), ("double", lambda s: re.sub(r"\n+", "\n\n", s))):
+    suffix = f"_first{A['max_stories']}" if A["max_stories"] else ""
+    out_path = os.path.join(ROOT, "results", f"q9_layout_check_{MODEL}{suffix}.json")
+    if os.path.exists(out_path):
+        R["layouts"] = json.load(open(out_path))["layouts"]
+    texts = {"orig": lambda: stories, "double": lambda: [re.sub(r"\n+", "\n\n", s) for s in stories]}
+
+    def parquet_texts():
+        import pyarrow.parquet as pq
+        from huggingface_hub import hf_hub_download
+        fp = hf_hub_download("roneneldan/TinyStories", "data/validation-00000-of-00001-869c898b519ad725.parquet", repo_type="dataset",
+                             local_dir=os.path.join(ROOT, "data", "tinystories_parquet"))
+        pv = [t.strip() for t in pq.read_table(fp).column("text").to_pylist()][:len(stories)]
+        flat = lambda t: re.sub(r"\s+", " ", t)
+        same = sum(flat(a) == flat(b) for a, b in zip(pv, stories))
+        assert all(flat(a) == flat(b) for a, b in zip(pv, stories) if b.isascii()), "parquet and .txt stories are not aligned"
+        R["parquet_stories_identical_to_txt_up_to_white_space"] = int(same)
+        R["parquet_stories_with_other_characters"] = int(len(stories) - same)
+        return pv
+    texts["parquet"] = parquet_texts
+    for name in A["layouts"].split(","):
         t0 = time.time()
-        ids = [tok(f(s), add_special_tokens=False)["input_ids"] for s in stories]
+        ids = [tok(t, add_special_tokens=False)["input_ids"] for t in texts[name]()]
         bits = score_texts(model, ids)
         tot = sum(float(b.sum()) for b in bits); ntok = sum(len(b) for b in bits)
         nl_bits = nl_n = after_bits = after_n = 0.0
@@ -89,7 +112,8 @@ if __name__ == "__main__":
                               "bits_per_byte_all_other_tokens": (tot - nl_bits - after_bits) / nbytes,
                               "seconds": time.time() - t0}
         print(MODEL, name, R["layouts"][name], flush=True)
-    R["bits_per_byte_orig_minus_double"] = R["layouts"]["orig"]["bits_per_byte"] - R["layouts"]["double"]["bits_per_byte"]
-    suffix = f"_first{A['max_stories']}" if A["max_stories"] else ""
-    json.dump(R, open(os.path.join(ROOT, "results", f"q9_layout_check_{MODEL}{suffix}.json"), "w"), indent=1)
+    for other in ("double", "parquet"):
+        if "orig" in R["layouts"] and other in R["layouts"]:
+            R[f"bits_per_byte_orig_minus_{other}"] = R["layouts"]["orig"]["bits_per_byte"] - R["layouts"][other]["bits_per_byte"]
+    json.dump(R, open(out_path, "w"), indent=1)
     print(json.dumps(R, indent=1))
