@@ -4,7 +4,7 @@ Branch `main-io9rgj-p0`. All timings: **cloud CPU child container (4 vCPU Xeon 2
 for decoding. Setup line: `TinyStories CLEAN data identical to the reference`. Nothing was tuned on the evaluation set.
 Deliverables: `results/reference_table_clean.md` (every table, both evaluation variants), `results/exp06_summary_clean.json`.
 
-## State at the end (10:45 UTC, 2026-12-22)
+## State at the end (10:42 UTC, 2026-12-22)
 
 Everything in `experiments/tasks/p0.md` is finished, checked and pushed; nothing is running. Steps 1-5: done on both evaluation variants and
 on the old set by group. Step 6: two sessions (run1: 9 rounds, 100 stories / 100 prompts; run2: 7 rounds, 40 / 40, idle machine, 40M model
@@ -33,7 +33,7 @@ the 30-second micro-benchmark, one scoring pass and this write-up were left.
    The model of w7's headline (20M tokens) is **not worse** than the published 1M model on clean data, but the margin is
    0.012 bits/byte on all stories and 0.007 on the strict subset, with either seed, not the 0.048 that was reported; the two seeds differ by 0.0003 (all) and 0.0002 (strict), so this small margin is not training noise (what two seeds can say; the evaluation set is the same for both). The 40M-token model is ahead by 0.050 / 0.045, on both variants
    (w7 reported 0.082). Nothing here is near the published 3M model: 0.144 / 0.150 behind at 20M tokens, 0.106 / 0.111 at 40M.
-   A plain full softmax on the same core and the same 8,192-token vocabulary, with no index at all, scores 0.766 / 0.785 at 40M tokens (better by 0.007 / better by 0.004 against the published 1M model): the published 1M model is matched by a 0.40M-parameter dense core trained in about four hours on one CPU thread, so being level with it says little about the index. What the two-level head adds over that full softmax is 0.057 bits/byte at 20M tokens and 0.042 at 40M (all; strict 0.055 and 0.041): the gain shrinks as training goes on.
+   A plain full softmax on the same core and the same 8,192-token vocabulary, with no index at all, scores 0.766 / 0.785 at 40M tokens (0.007 / 0.004 better than the published 1M model): the published 1M model is matched by a 0.40M-parameter dense core trained in about four hours on one CPU thread, so being level with it says little about the index. What the two-level head adds over that full softmax is 0.057 bits/byte at 20M tokens and 0.042 at 40M (all; strict 0.055 and 0.041): the gain shrinks as training goes on.
    How well 1,888 stories resolve this (paired bootstrap over stories, 10,000 resamples, 95% interval, `results/exp06clean_bootstrap.json`; ours minus published 1M, all / strict): two-level 20M seed 0 -0.012 [-0.018, -0.006] / -0.007 [-0.013, -0.001]; two-level 40M -0.050 [-0.056, -0.044] / -0.045 [-0.052, -0.040]; full softmax 40M -0.007 [-0.014, -0.001] / -0.004 [-0.011, +0.001] (the last interval includes zero: not resolved on the strict subset). Two-level 20M minus full softmax 40M: -0.004 [-0.007, -0.002] / -0.002 [-0.005, -0.000]; seed 0 minus seed 1: +0.000 [-0.000, +0.001]. This covers the choice of evaluation stories only.
    Conclusions are the same on "all" and on "strict"; the strict numbers are 0.015-0.026 higher for every model and the margins of
    ours over the published 1M model are 0.003-0.005 smaller.
@@ -57,7 +57,7 @@ the 30-second micro-benchmark, one scoring pass and this write-up were left.
 3. **Speed ratio to the published 1M model, same session** (one process, 9 interleaved rounds, one thread, both in compiled engines;
    this container; exact greedy): **7.2x in bytes/s teacher-forced over the same evaluation bytes in the scored configuration**
    (per-round median; 5.5-9.1 over the rounds; best/best 6.6x, median/median 6.9x), and 11.4x (10.6-14.6) free-running on the
-   116-token 06e protocol. With the faster engine for ours: 11.6x and 19.8x. The repeat session on the idle machine (run2, 7 rounds, smaller workload) gives 7.1x (6.3-8.1) teacher-forced and 12.8x (9.0-15.9) free-running for the 20M model, 6.8x (5.4-8.1) and 11.2x (10.1-12.6) for the 40M model. Head-only decoding (an approximation) adds 14% (TF) and
+   116-token 06e protocol. With the faster engine for ours: 11.5x and 19.8x. The repeat session on the idle machine (run2, 7 rounds, smaller workload) gives 7.1x (6.3-8.1) teacher-forced and 12.8x (9.0-15.9) free-running for the 20M model, 6.8x (5.4-8.1) and 11.2x (10.1-12.6) for the 40M model. Head-only decoding (an approximation) adds 14% (TF) and
    18% (FR) in the reference engine.
 
 4. **How much of that is the published model's vocabulary.** Analytic multiply-adds per token: published 1M = 393,216 core +
@@ -66,7 +66,7 @@ the 30-second micro-benchmark, one scoring pass and this write-up were left.
    head**. On text longer than 128 tokens in the configuration that was scored, ours needs two core steps per token (897,176): the
    ratio is 4.02x = 3.93x x 1.02x, i.e. **against a 1M-style core with our vocabulary the two-level model would have no arithmetic
    advantage there**, and 1.8x inside one 128-token window. That equal-vocabulary dense model was not trained here (worker p4);
-   its quality is unknown. Measured at equal vocabulary against our own same-core full softmax (which is 0.057 bits/byte WORSE):
+   its quality is unknown. Measured at equal vocabulary against our own same-core full softmax (which is 0.057 bits/byte WORSE at 20M tokens):
    1.54x (1.37-1.91) teacher-forced, 1.88x (1.33-2.51) free-running.
    The measured 7.2x is above the arithmetic 4.2x for that workload because the published model's engine realises fewer multiply-adds
    per second than ours on this container (1.6 G against 2.6 G): its 12.9 MB output matrix does not stay in the caches (measured: 2.4x
@@ -189,7 +189,7 @@ Ratios, each formed inside a round and then summarised over the 9 rounds (median
 | Ours two-level, exact greedy | against | TF, same bytes (scored configuration) | FR (<= 116 tokens) | multiply-adds TF / FR |
 |---|---|---|---|---|
 | reference engine | published 1M, compiled engine | **7.2x** (5.5 - 9.1); best/best 6.6x, median/median 6.9x | 11.4x (10.6 - 14.6); 12.3x, 11.8x | 4.2x / 7.6x |
-| fast engine, int8 screen | published 1M | 11.6x (8.5 - 16.2) | 19.8x (16.8 - 24.0) | 4.2x / 7.6x |
+| fast engine, int8 screen | published 1M | 11.5x (8.5 - 16.2) | 19.8x (16.8 - 24.0) | 4.2x / 7.6x |
 | reference engine | published 3M | 14.8x (13.9 - 17.9) | 26.3x (22.2 - 33.7) | 9.3x / 16.9x |
 | reference engine | ours full softmax, same core, same engine | **1.54x** (1.37 - 1.91) | 1.88x (1.33 - 2.51) | 2.1x / 3.0x |
 | fast engine, int8 screen | ours full softmax, fast engine, int8 screen | 1.69x (1.41 - 2.41) | 2.50x (1.92 - 3.29) | 2.1x / 3.0x |
