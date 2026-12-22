@@ -1,0 +1,384 @@
+{
+ "name": "tinyA_28M_65k",
+ "target": "roneneldan/TinyStories-28M",
+ "args": {
+  "VT": 8192,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.001,
+  "bs": 48,
+  "T": 192,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 3,
+  "eval_only": 1,
+  "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware",
+  "base": "tiny40M",
+  "epochs": 3.0,
+  "holdout": 512,
+  "n_train": 0
+ },
+ "train_docs": 50944,
+ "holdout_docs": 512,
+ "train_label_tokens": 6239662,
+ "holdout_label_tokens": 62486,
+ "steps": 3184,
+ "curve": [
+  {
+   "step": 0,
+   "docs_seen": 48,
+   "train_bits": 1.983901053513705,
+   "seconds": 0.8963775634765625,
+   "holdout": {
+    "bits_per_token": 1.9915487561236542,
+    "agreement_exact_greedy": 0.6282367250264059,
+    "agreement_head_only": 0.6246519220305349,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 100,
+   "docs_seen": 4848,
+   "train_bits": 1.7566988172040117,
+   "seconds": 90.2905626296997
+  },
+  {
+   "step": 200,
+   "docs_seen": 9648,
+   "train_bits": 1.5934035823522303,
+   "seconds": 175.33491230010986,
+   "holdout": {
+    "bits_per_token": 1.6601535999962125,
+    "agreement_exact_greedy": 0.6775277662196332,
+    "agreement_head_only": 0.6718945043689787,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 300,
+   "docs_seen": 14448,
+   "train_bits": 1.5567988501014032,
+   "seconds": 270.0121464729309
+  },
+  {
+   "step": 400,
+   "docs_seen": 19248,
+   "train_bits": 1.5229273522239979,
+   "seconds": 359.6804051399231,
+   "holdout": {
+    "bits_per_token": 1.5900241743758308,
+    "agreement_exact_greedy": 0.6898345229331371,
+    "agreement_head_only": 0.6845213327785424,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 500,
+   "docs_seen": 24048,
+   "train_bits": 1.491501651006862,
+   "seconds": 454.5274212360382
+  },
+  {
+   "step": 600,
+   "docs_seen": 28848,
+   "train_bits": 1.4939483733630343,
+   "seconds": 550.4466478824615,
+   "holdout": {
+    "bits_per_token": 1.5547402806176625,
+    "agreement_exact_greedy": 0.6963319783631533,
+    "agreement_head_only": 0.6907787344365138,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 700,
+   "docs_seen": 33648,
+   "train_bits": 1.469218235515886,
+   "seconds": 648.1622657775879
+  },
+  {
+   "step": 800,
+   "docs_seen": 38448,
+   "train_bits": 1.4424897439651592,
+   "seconds": 741.5488789081573,
+   "holdout": {
+    "bits_per_token": 1.5140470411973586,
+    "agreement_exact_greedy": 0.7041257241622123,
+    "agreement_head_only": 0.6981883942003009,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 900,
+   "docs_seen": 43248,
+   "train_bits": 1.4251600538638984,
+   "seconds": 842.390932559967
+  },
+  {
+   "step": 1000,
+   "docs_seen": 48048,
+   "train_bits": 1.4097969336611353,
+   "seconds": 935.0557448863983,
+   "holdout": {
+    "bits_per_token": 1.4990352995147438,
+    "agreement_exact_greedy": 0.7061901866017988,
+    "agreement_head_only": 0.6999487885286304,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 1100,
+   "docs_seen": 52848,
+   "train_bits": 1.3802851555424016,
+   "seconds": 1031.1174223423004
+  },
+  {
+   "step": 1200,
+   "docs_seen": 57648,
+   "train_bits": 1.352101058176755,
+   "seconds": 1122.881748199463,
+   "holdout": {
+    "bits_per_token": 1.4786605127642396,
+    "agreement_exact_greedy": 0.7107512082706526,
+    "agreement_head_only": 0.7044938066126812,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 1300,
+   "docs_seen": 62448,
+   "train_bits": 1.3574053912735853,
+   "seconds": 1218.8302328586578
+  },
+  {
+   "step": 1400,
+   "docs_seen": 67248,
+   "train_bits": 1.3432475117447369,
+   "seconds": 1310.30233669281,
+   "holdout": {
+    "bits_per_token": 1.4578256850228855,
+    "agreement_exact_greedy": 0.7150081618282496,
+    "agreement_head_only": 0.7084306884742182,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 1500,
+   "docs_seen": 72048,
+   "train_bits": 1.3271656883483087,
+   "seconds": 1405.4393396377563
+  },
+  {
+   "step": 1600,
+   "docs_seen": 76848,
+   "train_bits": 1.3235927650889256,
+   "seconds": 1496.9923882484436,
+   "holdout": {
+    "bits_per_token": 1.443706033022114,
+    "agreement_exact_greedy": 0.7185289504849086,
+    "agreement_head_only": 0.7121275165637103,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 1700,
+   "docs_seen": 81648,
+   "train_bits": 1.3209119540830734,
+   "seconds": 1595.940307855606
+  },
+  {
+   "step": 1800,
+   "docs_seen": 86448,
+   "train_bits": 1.3372961861395638,
+   "seconds": 1691.9996206760406,
+   "holdout": {
+    "bits_per_token": 1.4269645070007067,
+    "agreement_exact_greedy": 0.7230579649841564,
+    "agreement_head_only": 0.7165925167237461,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 1900,
+   "docs_seen": 91248,
+   "train_bits": 1.326114670944464,
+   "seconds": 1777.2118990421295
+  },
+  {
+   "step": 2000,
+   "docs_seen": 96048,
+   "train_bits": 1.2936374511625983,
+   "seconds": 1863.7033185958862,
+   "holdout": {
+    "bits_per_token": 1.414830955460177,
+    "agreement_exact_greedy": 0.7256825528918478,
+    "agreement_head_only": 0.7193131261402554,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 2100,
+   "docs_seen": 100848,
+   "train_bits": 1.3001546536981063,
+   "seconds": 1950.8078467845917
+  },
+  {
+   "step": 2200,
+   "docs_seen": 105648,
+   "train_bits": 1.2489446651442222,
+   "seconds": 2041.2210366725922,
+   "holdout": {
+    "bits_per_token": 1.4047577409060912,
+    "agreement_exact_greedy": 0.7276029830682073,
+    "agreement_head_only": 0.720849470281343,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 2300,
+   "docs_seen": 110448,
+   "train_bits": 1.2573778448956083,
+   "seconds": 2136.08992934227
+  },
+  {
+   "step": 2400,
+   "docs_seen": 115248,
+   "train_bits": 1.2411919139282146,
+   "seconds": 2227.0488045215607,
+   "holdout": {
+    "bits_per_token": 1.4002584437391992,
+    "agreement_exact_greedy": 0.728755241174023,
+    "agreement_head_only": 0.7221297570655827,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 2500,
+   "docs_seen": 120048,
+   "train_bits": 1.25400637958116,
+   "seconds": 2321.934018611908
+  },
+  {
+   "step": 2600,
+   "docs_seen": 124848,
+   "train_bits": 1.2493622539429845,
+   "seconds": 2416.0048110485077,
+   "holdout": {
+    "bits_per_token": 1.392716339610843,
+    "agreement_exact_greedy": 0.7290433057004769,
+    "agreement_head_only": 0.7220337355567648,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 2700,
+   "docs_seen": 129648,
+   "train_bits": 1.251943627233766,
+   "seconds": 2511.540750980377
+  },
+  {
+   "step": 2800,
+   "docs_seen": 134448,
+   "train_bits": 1.2609487418073155,
+   "seconds": 2604.272530078888,
+   "holdout": {
+    "bits_per_token": 1.3892695889940465,
+    "agreement_exact_greedy": 0.7297794706014147,
+    "agreement_head_only": 0.7231699900777774,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 2900,
+   "docs_seen": 139248,
+   "train_bits": 1.2346867401006751,
+   "seconds": 2704.7880890369415
+  },
+  {
+   "step": 3000,
+   "docs_seen": 144048,
+   "train_bits": 1.233964578369198,
+   "seconds": 2796.8470797538757,
+   "holdout": {
+    "bits_per_token": 1.3845545380475848,
+    "agreement_exact_greedy": 0.7318119258713952,
+    "agreement_head_only": 0.7250104023301219,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  },
+  {
+   "step": 3100,
+   "docs_seen": 148848,
+   "train_bits": 1.2392828214509235,
+   "seconds": 2892.4448664188385
+  },
+  {
+   "step": 3183,
+   "docs_seen": 152832,
+   "train_bits": 1.2344966423699668,
+   "seconds": 2969.428718328476,
+   "holdout": {
+    "bits_per_token": 1.3830470461649294,
+    "agreement_exact_greedy": 0.732516083602727,
+    "agreement_head_only": 0.7256025349678328,
+    "target_token_in_shortlist": 0.9674647120955094,
+    "positions": 62486
+   }
+  }
+ ],
+ "step0_base_model": {
+  "holdout": {
+   "bits_per_token": 1.9928291417313893,
+   "agreement_exact_greedy": 0.6280926927631789,
+   "agreement_head_only": 0.6244598790128989,
+   "target_token_in_shortlist": 0.9674647120955094,
+   "positions": 62486
+  },
+  "train_first_512_docs": {
+   "bits_per_token": 1.9159171046643497,
+   "agreement_exact_greedy": 0.6403574087862993,
+   "agreement_head_only": 0.6375849558783923,
+   "target_token_in_shortlist": 0.9734478224362731,
+   "positions": 63121
+  }
+ },
+ "train_seconds": 2973.0619025230408,
+ "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware",
+ "eval": {
+  "holdout": {
+   "bits_per_token": 1.3830470461649294,
+   "agreement_exact_greedy": 0.732516083602727,
+   "agreement_head_only": 0.7256025349678328,
+   "target_token_in_shortlist": 0.9674647120955094,
+   "positions": 62486
+  },
+  "train_first_512_docs": {
+   "bits_per_token": 1.154151028492027,
+   "agreement_exact_greedy": 0.7752728885790783,
+   "agreement_head_only": 0.7685239460718303,
+   "target_token_in_shortlist": 0.9734478224362731,
+   "positions": 63121
+  }
+ },
+ "prior_scale_a": 1.056870698928833
+}

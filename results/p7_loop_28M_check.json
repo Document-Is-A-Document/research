@@ -1,0 +1,169 @@
+{
+ "target": "roneneldan/TinyStories-28M",
+ "drafter": "self+context>=16|tinyA",
+ "confidence_cut_tau": 0.0,
+ "parts": [
+  "test",
+  "extra"
+ ],
+ "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware; exactness check only, machine busy",
+ "threads": 1,
+ "torch": "2.16.0+cu132",
+ "prompts": {
+  "clean": 300,
+  "memorised": 200,
+  "all": 500
+ },
+ "reference_tokens": 62746,
+ "exactness": {
+  "greedy_k0": {
+   "prompts": 500,
+   "prompts_differing_from_reference": 0,
+   "differences": [],
+   "seconds_all_prompts_not_a_timing": 1382.5430529117584
+  },
+  "4": {
+   "prompts": 500,
+   "prompts_differing_from_reference": 0,
+   "differences": [],
+   "identical_prompts_with_pass_count_different_from_replay": 0,
+   "seconds_all_prompts_not_a_timing": 866.9293296337128,
+   "target_seconds": 852.1732545487102,
+   "draft_seconds": 14.674381767072191,
+   "by_subset": {
+    "clean": {
+     "prompts": 300,
+     "identical_to_reference": 300,
+     "tokens": 37679,
+     "passes": 11060,
+     "drafted_positions": 43446,
+     "tokens_per_pass": 3.4067811934900543,
+     "replay_passes": 11060,
+     "replay_tokens_per_pass": 3.4067811934900543,
+     "replay_drafted_positions": 43446,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "memorised": {
+     "prompts": 200,
+     "identical_to_reference": 200,
+     "tokens": 25067,
+     "passes": 9286,
+     "drafted_positions": 36368,
+     "tokens_per_pass": 2.699440017230239,
+     "replay_passes": 9286,
+     "replay_tokens_per_pass": 2.699440017230239,
+     "replay_drafted_positions": 36368,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "all": {
+     "prompts": 500,
+     "identical_to_reference": 500,
+     "tokens": 62746,
+     "passes": 20346,
+     "drafted_positions": 79814,
+     "tokens_per_pass": 3.0839477047085424,
+     "replay_passes": 20346,
+     "replay_tokens_per_pass": 3.0839477047085424,
+     "replay_drafted_positions": 79814,
+     "passes_equal_replay_on_identical_prompts": true
+    }
+   }
+  },
+  "8": {
+   "prompts": 500,
+   "prompts_differing_from_reference": 0,
+   "differences": [],
+   "identical_prompts_with_pass_count_different_from_replay": 0,
+   "seconds_all_prompts_not_a_timing": 1071.0311977863312,
+   "target_seconds": 1052.1281628409524,
+   "draft_seconds": 18.824199698894517,
+   "by_subset": {
+    "clean": {
+     "prompts": 300,
+     "identical_to_reference": 300,
+     "tokens": 37679,
+     "passes": 8628,
+     "drafted_positions": 66250,
+     "tokens_per_pass": 4.367060732498841,
+     "replay_passes": 8628,
+     "replay_tokens_per_pass": 4.367060732498841,
+     "replay_drafted_positions": 66250,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "memorised": {
+     "prompts": 200,
+     "identical_to_reference": 200,
+     "tokens": 25067,
+     "passes": 8148,
+     "drafted_positions": 62644,
+     "tokens_per_pass": 3.0764604810996565,
+     "replay_passes": 8148,
+     "replay_tokens_per_pass": 3.0764604810996565,
+     "replay_drafted_positions": 62644,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "all": {
+     "prompts": 500,
+     "identical_to_reference": 500,
+     "tokens": 62746,
+     "passes": 16776,
+     "drafted_positions": 128894,
+     "tokens_per_pass": 3.7402241297091083,
+     "replay_passes": 16776,
+     "replay_tokens_per_pass": 3.7402241297091083,
+     "replay_drafted_positions": 128894,
+     "passes_equal_replay_on_identical_prompts": true
+    }
+   }
+  },
+  "16": {
+   "prompts": 500,
+   "prompts_differing_from_reference": 0,
+   "differences": [],
+   "identical_prompts_with_pass_count_different_from_replay": 0,
+   "seconds_all_prompts_not_a_timing": 1007.9199221134186,
+   "target_seconds": 976.9922176197579,
+   "draft_seconds": 30.844218100210128,
+   "by_subset": {
+    "clean": {
+     "prompts": 300,
+     "identical_to_reference": 300,
+     "tokens": 37679,
+     "passes": 7417,
+     "drafted_positions": 109851,
+     "tokens_per_pass": 5.080086288256708,
+     "replay_passes": 7417,
+     "replay_tokens_per_pass": 5.080086288256708,
+     "replay_drafted_positions": 109851,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "memorised": {
+     "prompts": 200,
+     "identical_to_reference": 200,
+     "tokens": 25067,
+     "passes": 7742,
+     "drafted_positions": 114535,
+     "tokens_per_pass": 3.2377938517179023,
+     "replay_passes": 7742,
+     "replay_tokens_per_pass": 3.2377938517179023,
+     "replay_drafted_positions": 114535,
+     "passes_equal_replay_on_identical_prompts": true
+    },
+    "all": {
+     "prompts": 500,
+     "identical_to_reference": 500,
+     "tokens": 62746,
+     "passes": 15159,
+     "drafted_positions": 224386,
+     "tokens_per_pass": 4.1391912395276735,
+     "replay_passes": 15159,
+     "replay_tokens_per_pass": 4.1391912395276735,
+     "replay_drafted_positions": 224386,
+     "passes_equal_replay_on_identical_prompts": true
+    }
+   }
+  }
+ },
+ "timing": {},
+ "replay_table_seconds": 39.62675976753235
+}
