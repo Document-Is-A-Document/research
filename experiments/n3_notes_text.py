@@ -59,6 +59,7 @@ Shortlist coverage = the true next token is among the 64 candidates. The table g
     add(RESULTS(H))
     add(MORE(H))
     add(CLOSING(H))
+    add(TAIL(H))
     return "\n".join(P)
 
 
@@ -282,9 +283,41 @@ From IDEAS_ROUND3, N3: *"Falsifier: less than 0.08 bit over the non-neural contr
 | same, seed 1 | {f4(nk1)} | {f4(cc1)} | {f4(d(nk1, cc1), True)} | {f4(d(o('nk_s1'), o('ctl_class_s1')), True)} |
 | Frozen two-level core, keys from its own state, head scalars refitted (one core) | {f4(tb('fr_nk2'))} | {f4(tb('fr_ctl'))} | {f4(d(tb('fr_nk2'), tb('fr_ctl')), True)} | {f4(d(o('fr_nk2'), o('fr_ctl')), True)} |
 | same, features only (no slot taken from the literal list) | {f4(tb('fr_nk2_c0'))} | {f4(tb('fr_ctl_c0'))} | {f4(d(tb('fr_nk2_c0'), tb('fr_ctl_c0')), True)} | {f4(d(o('fr_nk2_c0'), o('fr_ctl_c0')), True)} |
+| Frozen two-level core, keys from the DENSE model's state, head scalars refitted (two cores) | {f4(tb('fr_nkd'))} | {f4(tb('fr_ctl'))} | {f4(d(tb('fr_nkd'), tb('fr_ctl')), True)} | {f4(d(o('fr_nkd'), o('fr_ctl')), True)} |
+| same, features only (two cores) | {f4(tb('fr_nkd_c0'))} | {f4(tb('fr_ctl_c0'))} | {f4(d(tb('fr_nkd_c0'), tb('fr_ctl_c0')), True)} | {f4(d(o('fr_nkd_c0'), o('fr_ctl_c0')), True)} |
 | Frozen two-level core, output embeddings retrained for 2e7 tokens (one core) | {f4(tb('fr1_nk2'))} | {f4(tb('fr1_ctl'))} | {f4(d(tb('fr1_nk2'), tb('fr1_ctl')), True)} | {f4(d(o('fr1_nk2'), o('fr1_ctl')), True)} |
 | Frozen dense core with learned logit scale (one core) | {f4(tb('fzt_dense_nk'))} | {f4(tb('fzt_dense_ctl'))} | {f4(d(tb('fzt_dense_nk'), tb('fzt_dense_ctl')), True)} | {f4(d(o('fzt_dense_nk'), o('fzt_dense_ctl')), True)} |
 
-The neural arm had to be 0.08 bit BETTER than the control; it is worse in every row, on all tokens and on the tokens outside the verbatim-overlap spans, and it does not beat the plain baseline either (best case: {f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)} as features on a frozen core). Coverage reached {pct(tb('nk_s0', 'true_token_in_shortlist'))}, not 80-83%. The section named the risk itself ("the code comes from a state that already sees the context, so the counts may restate what the core knows"); the decomposition in section 2 is that risk, measured: the tokens the code proposes are the ones the core's own tail already rated likely.
+The neural arm had to be 0.08 bit BETTER than the control; it is worse in every row, on all tokens and on the tokens outside the verbatim-overlap spans. Against its own no-source baseline it ranges from {f4(d(tb('nk_s0'), tb('base_s0')), True)} (worse; trained from scratch, two cores) over {f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)} (one core, own codes, features only) to {f4(d(tb('fr_nkd_c0'), tb('fr_base')), True)} (frozen core, a second network's codes, two cores), against −0.15 to −0.35 expected. Coverage reached {pct(tb('nk_s0', 'true_token_in_shortlist'))}, not 80-83%. The section named the risk itself ("the code comes from a state that already sees the context, so the counts may restate what the core knows"); the decomposition in section 2 is that risk, measured: the tokens the code proposes are the ones the core's own tail already rated likely.
 """)
     return "\n".join(out)
+
+
+def TAIL(H):
+    J, run, tb, f4, pct, d = H.J, H.run, H.tb, H.f4, H.pct, H.d
+    B = J("n3_baselines_0.8.json") or {}
+    mix5 = B.get("mix_dense_kn5_test", {}).get("bits_per_token")
+    return f"""## What the result means for the project's goal (large, honestly measured gains at matched quality on a laptop)
+
+1. **N3 is closed as stated: it gives no gain, large or small.** Counts filed under a learned code of a tiny core's state restate what that core knows. Keyed by the model's own state (the only form with zero extra multiply-adds) they are worth {f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)} bit as features and cost {f4(d(tb('fr_nk2'), tb('fr_base')), True)} when they take 16 of the 64 slots; trained from scratch with a second core's codes they cost {f4(d(tb('nk_s0'), tb('base_s0')), True)} and a second core per token. This is the M16 absorption again, as the section's own falsifier anticipated, now measured on the output side.
+2. **Coverage is not the lever it looked like.** The code-keyed slots raised coverage by 1.3 points and the loss did not move: the tokens a network's state proposes are the ones its tail softmax already rated likely (9.7 bits in the baseline's tail against 12.1 for the rest), and moving them into the head makes the remaining tail dearer. "0.07 bit per point of coverage" holds only for candidates carrying information the core lacks.
+3. **Learned addressing only pays when the addressing network knows more than the network that consumes the lookups.** A second, independently trained core of the same size as key model gives 0.04 bit on a frozen core (an ensemble effect read through an index, and more than that second core's own logits give: {f4(d(tb('fr_ens'), tb('fr_base')), True)}), for double the core arithmetic. For the 20-microsecond budget (M21) that is the wrong direction; the place where it could pay is a much stronger key network off the per-token critical path, which is N1 / N4, not N3.
+4. **What helped is count statistics under non-neural keys, and only a little.** Class-context or skip-gram count features lower the loss by 0.06-0.08 bit at zero multiply-adds, can be added to an existing two-level model by fitting 145 scalars ({f4(tb('base_s0'))} → {f4(tb('fr_ctl_c0'))}), and cost 0.6-2.3 GB of RAM and three more lookups per token (speed in section 6). That is the size of the other head refinements (smoothed prior 0.04, window cache 0.17; whether they add up was not tested) and it does not change the picture of M18: the best two-level variant here ({f4(tb('fr_nkd_ctl'))} with two cores, {f4(tb('fr_ctl_c0'))} with one) is still not better than simply mixing the full-softmax model with an order-5 count tier ({f4(mix5)}), whose only drawback is speed.
+5. For Path D (quality per byte of a memory touched at 1e-5 per token): at this scale the informative keys are literal. The 0.19 GB of code-keyed lists bought nothing; 2.3 GB of class-context lists bought 0.07 bit; a decade of literal index buys 0.44 bit (M18 d). No sign of a large gain from changing the key.
+
+## Caveats, every one
+
+- One corpus (WikiText-103, 8k BPE), one core size (d = 128, 2 layers, 0.40 M parameters), 2e7 training tokens. Nothing here says what a learned key does for a larger or longer-trained model, or with a key network stronger than the core.
+- Two seeds for the main neural arm and the class control; one seed for everything else. Seed-to-seed spread of the baseline is 0.004-0.006 bit (w4, w6); the paired intervals quoted are evaluation noise only. Differences below about 0.02 bit between single-seed runs should not be read.
+- The weights of `nk_s0` and `ens_s0` start from a different random draw than the baseline's seed 0 (building the key model consumed random numbers before the model was built; fixed for all later runs, which re-seed first). Batches are identical. Effect: inside seed noise.
+- The pilot choices (key model, code-book form and size, level templates) were made on validation coverage; the frozen-core variants, the feature-only / candidate-only runs and the two-core controls were added after the first test results and are explorations, not pre-registered arms. The specified arm and the two named controls were fixed before any test number was seen.
+- The controls' lists are larger than the neural lists (2.31 GB class contexts, 0.60 GB skip-grams with singleton rows dropped, against 0.19 GB). The comparison is at equal slots, levels and features, not at equal bytes; a byte-matched control was not run. Since the control's gain is all in its features and the neural arm gains nothing, byte-matching cannot rescue the neural arm, but the control's 0.07 bit is not free.
+- Word classes: 256 classes by the exchange algorithm on gradient-split bigrams (12 sweeps, a local optimum). Other class counts were piloted for coverage only.
+- Code books: tree-structured k-means, not flat; fitted on 1e6 states with 12 Lloyd iterations. Flat 4,096-way k-means was not run (its assignment alone would cost more multiply-adds than the core); code-book sizes from 2 × 1,024 to 2 × 16,384 gave the same pilot coverage within 0.13 point.
+- The key of a training position with fewer than 64 tokens of context comes from a short-context state, while the index was filed from states with 64-127 tokens of context (the evaluation layout). Evaluation positions always have 64-127.
+- The baseline at the smaller index sizes is w4's (another container, all tokens only): the neural-minus-control difference at those sizes is measured here on identical tokens, the differences to the baseline are across containers.
+- Timings: one cloud CPU child container, one thread, reference-style engine with binary-search lookups; NOT the laptop, and not w8's faster engine. Only same-session ratios mean anything. Lagged keys and the two-core logit control have no compiled decoding path and were not timed.
+- The verbatim-overlap mask is my implementation (worker a1's file was not on the main branch); it reproduces the audit's percentages.
+- The tail-prior probe uses a coarse grid of scales and a frozen model; it is a probe, not a trained model.
+- Prior art was not checked beyond what IDEAS_ROUND3 lists (search snippets, unverified). Nothing here is claimed as new: class-based and skip n-gram features are textbook, and quantised-state retrieval is the kNN-LM / RetoMaton family.
+"""
