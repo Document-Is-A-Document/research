@@ -1,0 +1,42 @@
+{
+ "name": "q5_d128L1_40M",
+ "d": 128,
+ "L": 1,
+ "fit_windows": 1500,
+ "fit_positions": 148500,
+ "lags": {
+  "1": {
+   "inputs": 257,
+   "explained_variance_of_the_state_on_fit_data": 0.6705881032339652
+  },
+  "2": {
+   "inputs": 385,
+   "explained_variance_of_the_state_on_fit_data": 0.6576318690527079
+  },
+  "3": {
+   "inputs": 513,
+   "explained_variance_of_the_state_on_fit_data": 0.6589621484507246
+  }
+ },
+ "note": "counts only (hardware-independent); linear least-squares probe, not a trained predictor and not in the decoder",
+ "positions": 20000,
+ "first_guess_right": {
+  "index_order": 0.60045,
+  "lag1": 0.6792,
+  "lag2": 0.66315,
+  "lag3": 0.66165,
+  "true_state_head_only": 0.99495
+ },
+ "second_guess_right": {
+  "index_order": 0.15685,
+  "lag1": 0.1657,
+  "lag2": 0.1588,
+  "lag3": 0.146,
+  "true_state_head_only": 0.0
+ },
+ "chain4_positions_per_cycle_if_independent": {
+  "index_order": 2.177476567091125,
+  "lag1_then_lag2_then_lag3": 2.4276262357419998
+ },
+ "seconds": 76.07523727416992
+}
