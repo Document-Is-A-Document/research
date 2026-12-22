@@ -483,6 +483,60 @@ Tokens of the 8,192-token BPE. Cell: mean [95% bootstrap interval over prompts];
 | TinyStories-33M, T=0.7 | 17.0 / 5.9 | 17.6 / 7.0 | 17.6 / 7.8 | 17.6 / 6.3 |
 | Reference continuation (the validation story) | 14.4 / 5.1 | 66.6 / 60.1 | 124.3 / 122.7 | 15.1 / 4.2 |
 
+### Table 7 (greedy continuations, temperature 0; overlap_train). longest run of continuation tokens that occurs verbatim anywhere in the raw train stream
+
+Tokens of the 8,192-token BPE. Cell: mean [95% bootstrap interval over prompts]; median / 90th percentile / maximum; share of samples with at least 32 tokens.
+
+| Source | clean (147 prompts) | memorised (53 prompts) | memorised_copy_in_index (25 prompts) | memorised_only_outside_index (28 prompts) |
+|---|---|---|---|---|
+| Ours, two-level, T=0.0 | 18.9 [18.3, 19.6]; 18 / 23 / 29; 0% | 18.6 [17.7, 19.6]; 18 / 23 / 29; 0% | 19.4 [18.1, 20.8]; 19 / 23 / 29; 0% | 17.9 [16.7, 19.1]; 18 / 23 / 24; 0% |
+| Ours, full softmax, T=0.0 | 17.9 [17.4, 18.4]; 18 / 22 / 30; 0% | 18.0 [17.1, 19.0]; 18 / 23 / 27; 0% | 17.5 [16.2, 19.0]; 17 / 23 / 27; 0% | 18.5 [17.4, 19.7]; 18 / 23 / 25; 0% |
+| TinyStories-1M, T=0.0 | 17.0 [16.4, 17.5]; 17 / 21 / 27; 0% | 16.5 [15.2, 18.0]; 16 / 22 / 40; 2% | 15.5 [13.4, 17.4]; 16 / 21 / 23; 0% | 17.4 [15.6, 19.7]; 17 / 22 / 40; 4% |
+| TinyStories-3M, T=0.0 | 18.3 [17.6, 18.9]; 18 / 24 / 31; 0% | 20.7 [19.3, 22.5]; 19 / 29 / 43; 4% | 21.4 [19.0, 24.2]; 20 / 30 / 43; 8% | 20.1 [18.5, 22.0]; 18 / 28 / 31; 0% |
+| TinyStories-8M, T=0.0 | 21.6 [20.5, 22.6]; 20 / 28 / 45; 8% | 23.3 [21.5, 25.4]; 22 / 34 / 38; 17% | 23.0 [20.2, 26.1]; 22 / 36 / 38; 16% | 23.6 [21.2, 26.1]; 22 / 33 / 34; 18% |
+| TinyStories-33M, T=0.0 | 21.0 [20.1, 22.0]; 20 / 26 / 45; 7% | 23.8 [21.4, 26.6]; 22 / 36 / 56; 15% | 25.6 [21.1, 30.8]; 22 / 46 / 56; 24% | 22.2 [20.0, 24.6]; 22 / 31 / 36; 7% |
+| Reference continuation (the validation story) | 15.3 [14.5, 16.1]; 14 / 21 / 35; 3% | 123.5 [113.4, 132.7]; 145 / 151 / 159; 100% | 124.3 [109.5, 137.8]; 146 / 151 / 159; 100% | 122.7 [108.1, 135.5]; 144 / 151 / 155; 100% |
+
+### Table 7 (greedy continuations, temperature 0; follow_train). number of leading continuation tokens for which prompt + continuation is verbatim in the train stream
+
+Tokens of the 8,192-token BPE. Cell: mean [95% bootstrap interval over prompts]; median / 90th percentile / maximum; share of samples with at least 32 tokens.
+
+| Source | clean (147 prompts) | memorised (53 prompts) | memorised_copy_in_index (25 prompts) | memorised_only_outside_index (28 prompts) |
+|---|---|---|---|---|
+| Ours, two-level, T=0.0 | 6.0 [4.9, 7.2]; 3 / 18 / 21; 0% | 7.0 [5.3, 9.0]; 5 / 18 / 22; 0% | 7.8 [5.3, 10.5]; 6 / 18 / 22; 0% | 6.3 [3.9, 8.8]; 2 / 18 / 18; 0% |
+| Ours, full softmax, T=0.0 | 6.0 [4.8, 7.1]; 3 / 17 / 26; 0% | 6.4 [4.7, 8.2]; 4 / 17 / 24; 0% | 5.8 [3.9, 8.1]; 5 / 11 / 22; 0% | 6.9 [4.4, 9.8]; 4 / 17 / 24; 0% |
+| TinyStories-1M, T=0.0 | 5.2 [4.2, 6.3]; 3 / 17 / 20; 0% | 4.5 [3.3, 6.0]; 3 / 10 / 20; 0% | 3.5 [2.5, 4.5]; 3 / 8 / 9; 0% | 5.4 [3.3, 7.8]; 2 / 17 / 20; 0% |
+| TinyStories-3M, T=0.0 | 6.4 [5.1, 7.6]; 3 / 18 / 30; 0% | 7.8 [5.7, 10.3]; 5 / 18 / 43; 2% | 8.1 [5.0, 12.0]; 7 / 19 / 43; 4% | 7.5 [4.7, 10.7]; 4 / 18 / 30; 0% |
+| TinyStories-8M, T=0.0 | 9.3 [7.5, 11.1]; 4 / 28 / 34; 3% | 9.6 [7.1, 12.5]; 7 / 28 / 36; 8% | 9.4 [6.4, 12.8]; 7 / 18 / 36; 4% | 9.9 [5.9, 14.4]; 4 / 30 / 34; 11% |
+| TinyStories-33M, T=0.0 | 8.0 [6.6, 9.5]; 4 / 20 / 36; 1% | 10.0 [7.5, 12.8]; 7 / 20 / 43; 6% | 10.7 [7.1, 14.8]; 8 / 21 / 43; 8% | 9.4 [6.1, 13.1]; 4 / 20 / 36; 4% |
+| Reference continuation (the validation story) | 5.5 [4.4, 6.6]; 3 / 17 / 28; 0% | 120.6 [108.8, 131.3]; 145 / 151 / 159; 92% | 122.7 [106.3, 137.4]; 146 / 151 / 159; 96% | 118.8 [101.1, 134.1]; 144 / 151 / 155; 89% |
+
+### Table 7 (greedy continuations, temperature 0; source_prefix). number of leading continuation tokens equal to the prompt's own validation story
+
+Tokens of the 8,192-token BPE. Cell: mean [95% bootstrap interval over prompts]; median / 90th percentile / maximum; share of samples with at least 32 tokens.
+
+| Source | clean (147 prompts) | memorised (53 prompts) | memorised_copy_in_index (25 prompts) | memorised_only_outside_index (28 prompts) |
+|---|---|---|---|---|
+| Ours, two-level, T=0.0 | 1.7 [1.4, 2.0]; 1 / 4 / 13; 0% | 1.6 [1.1, 2.1]; 1 / 4 / 8; 0% | 1.5 [0.8, 2.4]; 1 / 4 / 8; 0% | 1.6 [1.1, 2.1]; 1 / 4 / 4; 0% |
+| Ours, full softmax, T=0.0 | 1.6 [1.3, 1.9]; 1 / 4 / 9; 0% | 1.8 [1.3, 2.4]; 1 / 4 / 9; 0% | 1.6 [0.9, 2.5]; 1 / 4 / 8; 0% | 2.0 [1.3, 2.8]; 1 / 4 / 9; 0% |
+| TinyStories-1M, T=0.0 | 1.5 [1.2, 1.8]; 1 / 4 / 8; 0% | 1.2 [0.9, 1.6]; 1 / 4 / 4; 0% | 0.8 [0.4, 1.1]; 1 / 2 / 4; 0% | 1.6 [1.1, 2.2]; 1 / 4 / 4; 0% |
+| TinyStories-3M, T=0.0 | 1.7 [1.4, 2.1]; 1 / 4 / 13; 0% | 1.8 [1.3, 2.3]; 1 / 4 / 8; 0% | 1.5 [0.8, 2.2]; 1 / 4 / 7; 0% | 2.0 [1.3, 2.8]; 1 / 4 / 8; 0% |
+| TinyStories-8M, T=0.0 | 1.9 [1.5, 2.2]; 1 / 4 / 13; 0% | 2.0 [1.4, 2.6]; 1 / 4 / 11; 0% | 1.8 [1.0, 2.9]; 1 / 4 / 11; 0% | 2.1 [1.5, 2.9]; 2 / 4 / 8; 0% |
+| TinyStories-33M, T=0.0 | 2.1 [1.7, 2.7]; 1 / 4 / 28; 0% | 2.4 [1.8, 3.1]; 1 / 5 / 11; 0% | 2.3 [1.3, 3.4]; 1 / 5 / 11; 0% | 2.5 [1.7, 3.5]; 2 / 4 / 10; 0% |
+| Reference continuation (the validation story) | 140.9 [138.7, 143.1]; 146 / 150 / 174; 100% | 142.9 [140.1, 145.5]; 146 / 151 / 159; 100% | 144.3 [139.5, 147.9]; 147 / 151 / 159; 100% | 141.7 [137.9, 145.2]; 146 / 151 / 155; 100% |
+
+### Table 7 (greedy continuations, temperature 0; index slice). The same inside the index slice only (train tokens 0-200M): mean longest overlap / mean follow length
+
+| Source | clean | memorised | memorised_copy_in_index | memorised_only_outside_index |
+|---|---|---|---|---|
+| Ours, two-level, T=0.0 | 18.1 / 5.8 | 18.0 / 6.3 | 18.9 / 6.8 | 17.2 / 5.9 |
+| Ours, full softmax, T=0.0 | 17.1 / 5.6 | 17.3 / 5.5 | 16.7 / 5.2 | 17.9 / 5.7 |
+| TinyStories-1M, T=0.0 | 16.5 / 5.0 | 16.1 / 4.0 | 15.2 / 3.2 | 16.9 / 4.7 |
+| TinyStories-3M, T=0.0 | 17.8 / 6.2 | 20.0 / 7.1 | 20.6 / 7.9 | 19.5 / 6.5 |
+| TinyStories-8M, T=0.0 | 20.1 / 8.3 | 21.9 / 8.4 | 21.2 / 8.4 | 22.5 / 8.3 |
+| TinyStories-33M, T=0.0 | 19.2 / 7.2 | 22.0 / 8.6 | 23.6 / 9.8 | 20.6 / 7.5 |
+| Reference continuation (the validation story) | 14.4 / 5.1 | 66.6 / 60.1 | 124.3 / 122.7 | 15.1 / 4.2 |
+
 ### Table 8a (clean). Appendix, truncated samplers (NOT the models' own distributions), prompts from clean stories: plausibility under strong published models (bits/byte of the continuations; 147 prompts)
 
 | Source | under 28M, pooled [95%] | under 28M, mean of per-sample ratios | first 75 tokens (28M) | after token 75 (28M) | under 33M, pooled | bits charged for the ending (28M; mean / median over ended samples) |
@@ -519,6 +573,15 @@ Tokens of the 8,192-token BPE. Cell: mean [95% bootstrap interval over prompts];
 Two-level sampler, Ours, two-level, head-only sampler, T=1.0: 94.3% of the sampled tokens were head candidates found under a 3-token context, 5.0% under 2 tokens, 0.7% under 1 token, 0.00% unigram fill, **0.0% from the tail** after ESCAPE (20873 tokens; tail products per token 0.000).
 
 Two-level sampler, Ours, two-level, head-only sampler, T=0.7: 98.7% of the sampled tokens were head candidates found under a 3-token context, 1.2% under 2 tokens, 0.1% under 1 token, 0.00% unigram fill, **0.0% from the tail** after ESCAPE (20995 tokens; tail products per token 0.000).
+
+### Table 8d. Appendix, truncated samplers, paired differences in plausibility: bits/byte under TinyStories-28M, first source minus second, same prompts (pooled over the group; 95% bootstrap interval over prompts; negative = the first is more plausible)
+
+| Difference | T | clean prompts | memorised prompts | clean, first 75 tokens | clean, after token 75 |
+|---|---|---|---|---|---|
+| Ours, two-level, head-only sampler - TinyStories-1M, top-64 | 1.0 | -0.035 [-0.066, -0.005] | -0.069 [-0.122, -0.018] | -0.038 [-0.075, -0.000] | -0.038 [-0.081, +0.006] |
+| Ours, two-level, head-only sampler - TinyStories-1M, top-64 | 0.7 | +0.023 [+0.003, +0.044] | +0.023 [-0.011, +0.058] | -0.011 [-0.039, +0.020] | +0.057 [+0.025, +0.090] |
+| Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 1.0 | +0.240 [+0.212, +0.270] | +0.250 [+0.205, +0.293] | +0.223 [+0.187, +0.259] | +0.256 [+0.215, +0.298] |
+| Ours, two-level, head-only sampler - TinyStories-3M, top-64 | 0.7 | +0.242 [+0.218, +0.264] | +0.251 [+0.217, +0.288] | +0.195 [+0.167, +0.225] | +0.290 [+0.256, +0.324] |
 
 ### Table 9 (clean). Where the samples lose plausibility: bits per GPT-2 token under TinyStories-28M by position in the continuation (147 prompts)
 

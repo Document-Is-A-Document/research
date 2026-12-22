@@ -8,6 +8,7 @@ characters; memorised = the story is verbatim in the raw train file.
 Reads: results/q9_prompt_flags.json, q9_clean_eval_*.json (q9n), q9_layout_check_<M>.json (q9h),
 q9_grades_summary.json, q9_grades2_summary.json, q9_grader_agreement.json (q9g, q9j), q9_measures_groups.json,
 q9_measures_truncated_groups.json (q9o), q9_memorisation.json, q9_memorisation_greedy.json (q9m),
+q9_position_28M.json (q9p), q9_correlations.json (q9q), q9_grades_truncated_summary.json (q9r),
 exp06_ts_q9_*.json (06d), exp06_dense_<M>_eval.json (w7). Sections whose inputs are missing are skipped.
 """
 import json, os, sys
@@ -299,14 +300,15 @@ if mg:
     auto_tables(mg, "memorised", "6", "Automatic measures, prompts from stories that are in the train file (\"memorised\")")
 
 
-# ---- Table 6d: paired differences in plausibility ---------------------------------------------------------------------
-psf = os.path.join(R, "q9_measures_per_sample.jsonl")
-if os.path.exists(psf) and flags:
+# ---- Table 6d / 8d: paired differences in plausibility ------------------------------------------------------------------
+def paired_table(per_file, prs, tag, title):
+    psf = os.path.join(R, per_file)
+    if not (os.path.exists(psf) and flags):
+        return
     per = [json.loads(l) for l in open(psf)]
     fl_p = {r["prompt_id"]: r for r in flags["prompts"]}
-    w("### Table 6d. Paired differences in plausibility: bits/byte under TinyStories-28M, first source minus second, same prompts (pooled over the group; 95% bootstrap interval over prompts; negative = the first is more plausible)\n")
+    w(f"### Table {tag}. {title}: bits/byte under TinyStories-28M, first source minus second, same prompts (pooled over the group; 95% bootstrap interval over prompts; negative = the first is more plausible)\n")
     grp_p = {"clean": lambda f: f["dup"] == 0, "memorised": lambda f: f["dup"] == 1}
-    prs = [("two_level_40M", "full_softmax_40M"), ("two_level_40M", "ts1M"), ("full_softmax_40M", "ts1M"), ("two_level_40M", "ts3M")]
     w("| Difference | T | " + " | ".join(f"{g} prompts" for g in grp_p) + " | clean, first 75 tokens | clean, after token 75 |")
     w("|---|---|" + "---|" * (len(grp_p) + 2))
     rngp = np.random.default_rng(0)
@@ -331,6 +333,11 @@ if os.path.exists(psf) and flags:
                 cellsp.append(f"{d:+.3f} [{np.percentile(db, 2.5):+.3f}, {np.percentile(db, 97.5):+.3f}]")
             w(f"| {SHORT[a_]} - {SHORT[b_]} | {t} | " + " | ".join(cellsp) + " |")
     w("")
+
+
+paired_table("q9_measures_per_sample.jsonl",
+             [("two_level_40M", "full_softmax_40M"), ("two_level_40M", "ts1M"), ("full_softmax_40M", "ts1M"), ("two_level_40M", "ts3M")],
+             "6d", "Paired differences in plausibility")
 
 # ---- Table 7: reproduction of training text -----------------------------------------------------------------------
 def mem_table(M, title):
@@ -364,6 +371,27 @@ if memg:
 
 if mgt:
     auto_tables(mgt, "clean", "8", "Appendix, truncated samplers (NOT the models' own distributions), prompts from clean stories")
+    paired_table("q9_measures_truncated_per_sample.jsonl", [("two_level_40M_headonly", "ts1M_top64"), ("two_level_40M_headonly", "ts3M_top64")],
+                 "8d", "Appendix, truncated samplers, paired differences in plausibility")
+
+# ---- Table 8e: blind grades of the truncated samplers (fresh instances only) ---------------------------------------
+gt = load("q9_grades_truncated_summary.json")
+if gt:
+    for g in ("clean", "memorised"):
+        O = gt["groups"][g]
+        w(f"### Table 8e ({g}). Appendix, truncated samplers: blind grades by fresh model instances only (same rubric and procedure; separate batches from the audit proper), {O['prompts']} prompts\n")
+        w("| Source | grammar | prompt consistency | plot coherence | overall | empty continuations |")
+        w("|---|---|---|---|---|---|")
+        for k, e in O["sources"].items():
+            w(f"| {label(k)} | {mc(e['G'])} | {mc(e['C'])} | {mc(e['P'])} | {mc(e['overall'])} | {e['empty_continuations']} |")
+        w("")
+        w("| Head-only two-level sampler vs | T | wins / ties / losses | win rate [95%] | sign test p | mean difference [95%] |")
+        w("|---|---|---|---|---|---|")
+        for k, e in O["head_only_two_level_vs"].items():
+            m, t = k.split("|")
+            w(f"| {SHORT[m]} | {t} | {e['wins']} / {e['ties']} / {e['losses']} | {e['win_rate_ties_half']:.2f} [{e['win_rate_ci95'][0]:.2f}, {e['win_rate_ci95'][1]:.2f}] | "
+              f"{e['sign_test_p']:.3f} | {e['mean_difference_overall']:+.2f} [{e['mean_difference_overall_ci95'][0]:+.2f}, {e['mean_difference_overall_ci95'][1]:+.2f}] |")
+        w("")
 
 # ---- Table 9: plausibility by position ----------------------------------------------------------------------------
 pos = load("q9_position_28M.json")
