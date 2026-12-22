@@ -71,7 +71,7 @@ for label, name in rows:
     extra = ["—"] * 4 if e0 is None else [f"{e0['tokens_per_pass_ci95'][0]:.2f}–{e0['tokens_per_pass_ci95'][1]:.2f}", f"{e0['mean_accepted_L']:.2f}",
                                           f"{100 * e0['frac_passes_L0']:.0f}%", f"{e0['drafted_positions_per_pass']:.1f}"]
     n0s = [rep[t]["selected_on_dev"]["n0"][name]["16"]["n0"] if rep[t] and name in rep[t].get("selected_on_dev", {}).get("n0", {}) else None for t in TARGETS]
-    lab = label + (f" (n0 = {'/'.join(str(x) for x in n0s)}, chosen on dev)" if any(x is not None for x in n0s) else "")
+    lab = label + (f" (n0 = {'/'.join('-' if x is None else str(x) for x in n0s)}, chosen on dev)" if any(x is not None for x in n0s) else "")
     print(f"| {lab} | " + " | ".join(cell(e) for e in es) + " | " + " | ".join(extra) + " |")
     S["tokens_per_pass"][name] = {t: (e["tokens_per_pass"] if e else None) for t, e in zip(TARGETS, es)}
 

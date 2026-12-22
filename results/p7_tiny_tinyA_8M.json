@@ -1,0 +1,99 @@
+{
+ "name": "tinyA_8M",
+ "target": "roneneldan/TinyStories-8M",
+ "args": {
+  "VT": 8192,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.001,
+  "bs": 48,
+  "T": 192,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 3,
+  "eval_only": 0,
+  "machine": "cloud CPU child container (4 vCPU Xeon, 15 GB, no GPU), not target hardware",
+  "base": "tiny40M",
+  "epochs": 4.0,
+  "holdout": 512,
+  "n_train": 0
+ },
+ "train_docs": 15872,
+ "holdout_docs": 512,
+ "train_label_tokens": 1944433,
+ "holdout_label_tokens": 62287,
+ "steps": 1322,
+ "curve": [
+  {
+   "step": 0,
+   "docs_seen": 48,
+   "train_bits": 1.7937883355622406,
+   "seconds": 0.9711799621582031,
+   "holdout": {
+    "bits_per_token": 1.8369077762352828,
+    "agreement_exact_greedy": 0.6567983688410102,
+    "agreement_head_only": 0.6534429335174274,
+    "target_token_in_shortlist": 0.973798705990014,
+    "positions": 62287
+   }
+  },
+  {
+   "step": 100,
+   "docs_seen": 4848,
+   "train_bits": 1.550264834762538,
+   "seconds": 102.8478364944458
+  },
+  {
+   "step": 200,
+   "docs_seen": 9648,
+   "train_bits": 1.3961508716858406,
+   "seconds": 198.55997157096863,
+   "holdout": {
+    "bits_per_token": 1.4419665331262357,
+    "agreement_exact_greedy": 0.7101160755855958,
+    "agreement_head_only": 0.7057170838216642,
+    "target_token_in_shortlist": 0.973798705990014,
+    "positions": 62287
+   }
+  },
+  {
+   "step": 300,
+   "docs_seen": 14448,
+   "train_bits": 1.3232167609891847,
+   "seconds": 297.1152415275574
+  },
+  {
+   "step": 400,
+   "docs_seen": 19248,
+   "train_bits": 1.2160817862233355,
+   "seconds": 386.6596746444702,
+   "holdout": {
+    "bits_per_token": 1.372972239334686,
+    "agreement_exact_greedy": 0.7253841090436206,
+    "agreement_head_only": 0.7209208984218216,
+    "target_token_in_shortlist": 0.973798705990014,
+    "positions": 62287
+   }
+  }
+ ],
+ "step0_base_model": {
+  "holdout": {
+   "bits_per_token": 1.8383325594061042,
+   "agreement_exact_greedy": 0.6566538764108081,
+   "agreement_head_only": 0.6532823863727584,
+   "target_token_in_shortlist": 0.973798705990014,
+   "positions": 62287
+  },
+  "train_first_512_docs": {
+   "bits_per_token": 1.7652952037900755,
+   "agreement_exact_greedy": 0.6641838452498173,
+   "agreement_head_only": 0.6608963567639679,
+   "target_token_in_shortlist": 0.9755423561922307,
+   "positions": 62966
+  }
+ }
+}

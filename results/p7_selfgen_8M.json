@@ -1,0 +1,17 @@
+{
+ "model": "roneneldan/TinyStories-8M",
+ "prompts": 16384,
+ "prompt_start_stream_position": 260000000,
+ "generated_tokens_total": 2052499,
+ "outputs_ended_with_eot": 2998,
+ "output_tokens_outside_compact_vocab": 0,
+ "batch": 64,
+ "threads": 3,
+ "generated_this_run": {
+  "prompts": 16384,
+  "tokens": 2052499,
+  "seconds": 1500.9788887500763,
+  "tokens_per_s": 1367.4402853921524
+ },
+ "machine": "cloud CPU child container (4 vCPU), not target hardware; batched generation, not a decoding-speed measurement"
+}
