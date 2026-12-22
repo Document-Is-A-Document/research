@@ -1,0 +1,24 @@
+{
+ "name": "wmax",
+ "args": {
+  "kind": "word",
+  "vocab": 1048576,
+  "sample_mb": 300,
+  "min_frequency": 0,
+  "split": "clause",
+  "src": "",
+  "check_ref": 0,
+  "streams": 0
+ },
+ "tokenizer_sample_stories": 367744,
+ "tokenizer_train_seconds": 35.760730266571045,
+ "tokenizer_train_peak_rss_gb": 0.918744,
+ "kind": "word",
+ "vocab": 48344,
+ "vocab_requested": 1048576,
+ "sep_id": 0,
+ "dtype": "uint16",
+ "trainer_stopped_before_requested_size": true,
+ "merges": 48087,
+ "seconds": 35.86565804481506
+}

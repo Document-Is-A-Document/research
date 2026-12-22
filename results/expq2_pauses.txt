@@ -1,0 +1,6 @@
+04:49:50 PAUSE s1 pids: 813 1165  ct_p32k_m256 cls_w8k 
+04:50:39 RESUME s1
+07:51:38 PAUSE s2 pids: 3529 3645  ct_p32k_L1 cls_p32k_m256 
+08:04:45 RESUME s2
+09:50:27 PAUSE s3 pids: 4495 4989  ct_p512k cls_p32k_L1 
+09:56:26 RESUME s3

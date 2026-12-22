@@ -1,0 +1,34 @@
+{
+ "name": "c32k_s64",
+ "args": {
+  "kind": "chunk",
+  "vocab": 32768,
+  "sample_mb": 64,
+  "min_frequency": 0,
+  "split": "clause",
+  "src": "",
+  "check_ref": 0,
+  "streams": 2
+ },
+ "tokenizer_sample_stories": 74455,
+ "tokenizer_train_seconds": 151.11454916000366,
+ "tokenizer_train_peak_rss_gb": 5.082328,
+ "kind": "chunk",
+ "vocab": 32768,
+ "vocab_requested": 32768,
+ "sep_id": 0,
+ "dtype": "uint16",
+ "trainer_stopped_before_requested_size": false,
+ "merges": 32511,
+ "eval": {
+  "stories": 1891,
+  "utf8_bytes_story_text": 1500706,
+  "tokens_incl_separators": 194464,
+  "content_tokens": 192572,
+  "bytes_per_content_token": 7.79296055501319,
+  "sum_token_byte_lengths": 1500706,
+  "round_trip_failures": 0,
+  "distinct_tokens": 26962
+ },
+ "seconds": 152.06517243385315
+}

@@ -1,0 +1,26 @@
+{
+ "name": "w8k_check",
+ "args": {
+  "kind": "trunc",
+  "vocab": 8192,
+  "sample_mb": 300,
+  "min_frequency": 0,
+  "split": "clause",
+  "src": "wmax",
+  "check_ref": 0,
+  "streams": 0
+ },
+ "truncated_from": "wmax",
+ "split_arg": "clause",
+ "sample_mb": 300,
+ "truncation_check": {
+  "same_vocabulary_as_reference_tokenizer": true
+ },
+ "kind": "word",
+ "vocab": 8192,
+ "vocab_requested": 8192,
+ "sep_id": 0,
+ "dtype": "uint16",
+ "trainer_stopped_before_requested_size": false,
+ "seconds": 0.35033082962036133
+}

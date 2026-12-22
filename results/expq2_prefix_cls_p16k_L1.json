@@ -1,0 +1,38 @@
+{
+ "run": "cls_p16k_L1",
+ "tok": "p16k",
+ "vocab": 16384,
+ "positions": 199106,
+ "bytes_per_token_true": 7.609492178586821,
+ "exact_greedy": {
+  "matched_bytes_per_step": 3.5372464918184283,
+  "greedy_token_bytes_per_step": 6.913458157966108,
+  "token_top1": 0.35388185187789417,
+  "text_correct_steps": 0.4136691008809378,
+  "text_correct_but_different_token": 0.05978724900304361,
+  "bytes_in_text_correct_tokens_per_step": 2.646439584944703,
+  "matched_bytes_per_step_when_token_wrong": 1.907863439205261,
+  "matched_bytes_per_step_not_copies": 3.0457287768165737,
+  "matched_bytes_per_step_copies": 4.9128302966708,
+  "token_top1_not_copies": 0.2607453763352898,
+  "token_top1_copies": 0.6145378231422303,
+  "text_correct_steps_not_copies": 0.3312336816846296,
+  "text_correct_steps_copies": 0.6443766097491176
+ },
+ "head_only_greedy": {
+  "matched_bytes_per_step": 3.5227617450001505,
+  "greedy_token_bytes_per_step": 6.998066356614065,
+  "token_top1": 0.348286842184565,
+  "text_correct_steps": 0.40505559852540857,
+  "text_correct_but_different_token": 0.05676875634084357,
+  "bytes_in_text_correct_tokens_per_step": 2.6097556075658193,
+  "matched_bytes_per_step_when_token_wrong": 1.8996840320591861,
+  "matched_bytes_per_step_not_copies": 2.990237983243689,
+  "matched_bytes_per_step_copies": 5.01310693503768,
+  "token_top1_not_copies": 0.24829062451002448,
+  "token_top1_copies": 0.6281407993894877,
+  "text_correct_steps_not_copies": 0.3154794772685441,
+  "text_correct_steps_copies": 0.6557474005532767
+ },
+ "seconds": 312.5156285762787
+}

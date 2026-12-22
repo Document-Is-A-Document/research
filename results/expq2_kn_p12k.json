@@ -1,0 +1,23 @@
+{
+ "name": "p12k",
+ "vocab": 12288,
+ "index_tokens": 122229368,
+ "kn": {},
+ "note": "no count-only baseline was run for this vocabulary",
+ "index": {
+  "4": {
+   "order": 4,
+   "builder": "bigvocab.build_index_lean",
+   "index_bytes": 2009165848,
+   "bytes_per_index_token": 16.437668629686442,
+   "bytes_per_index_text_byte": 2.4358634543177398,
+   "successor_entries_by_context_length": [
+    5729504,
+    40790410,
+    79046893
+   ],
+   "tokens_in_unigram_list": 12113,
+   "note": "statistics read back from the saved index (the script crashed after saving it: the results file did not exist yet)"
+  }
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "name": "cls_p32k_L1",
+ "args": {
+  "tok": "p32k",
+  "tail": "class",
+  "d": 128,
+  "L": 1,
+  "m": 64,
+  "order": 4,
+  "T": 128,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "threads": 2,
+  "prior": 1,
+  "eval_only": 0,
+  "tailK": 129,
+  "save_every": 250,
+  "die_at": -1,
+  "C": 0,
+  "grad": "grad",
+  "machine": "cloud CPU child container (4 vCPU), 2 threads, a second 2-thread training job alongside; not target hardware"
+ },
+ "vocab": 32768,
+ "tokenizer_kind": "phrase",
+ "bytes_per_content_token_eval": 8.73982144209098,
+ "core_params": 198016,
+ "total_trainable_params": 4441862,
+ "embedding_params": 4210688,
+ "shortlist_index_bytes": 2482082120,
+ "tail_table_bytes": 0,
+ "tail_note": "class-factored softmax mixed with the head (C x d + S x d per opened class)",
+ "index_tokens": 97161136,
+ "index_utf8_bytes": 824826960,
+ "gradient_train_tokens_available": 29166587,
+ "gradient_utf8_bytes_available": 247822567,
+ "steps": 4882,
+ "threads": 2,
+ "gradient_passes_over_the_gradient_text": 1.3712041110603719,
+ "madds_per_token_core": 196608,
+ "madds_per_token_head": 8320,
+ "madds_per_token_full_softmax_not_used_by_count_tail": 4194304,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 9.124428784699157,
+   "seconds": 7.60158634185791,
+   "train_bits_per_byte_this_batch": 1.078480415020712,
+   "eval_first_part_bits": 9.071220135880669,
+   "eval_first_part_bits_per_byte": 0.9959516673731831
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 8.623944352596927,
+   "seconds": 121.46509504318237
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 8.110134532329488,
+   "seconds": 548.2398552894592
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 7.643627354058873,
+   "seconds": 605.487596988678
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 7.415599864999894,
+   "seconds": 662.4432458877563,
+   "eval_first_part_bits": 7.308488448831798,
+   "eval_first_part_bits_per_byte": 0.8024170009721646
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 7.160175671443409,
+   "seconds": 864.1591255664825
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 7.025708330952357,
+   "seconds": 991.2153384685516
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 6.929571965571808,
+   "seconds": 1081.002358198166
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.841556931104886,
+   "seconds": 1185.7722539901733,
+   "eval_first_part_bits": 6.702109723589499,
+   "eval_first_part_bits_per_byte": 0.7358411827891279
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 6.727578879816558,
+   "seconds": 1336.8830161094666
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": 6.616293452799931,
+   "seconds": 1489.8879363536835
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": 6.534708636422342,
+   "seconds": 1601.580697774887
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": 6.512638296980829,
+   "seconds": 1670.2894382476807,
+   "eval_first_part_bits": 6.406696250584559,
+   "eval_first_part_bits_per_byte": 0.7034070078273701
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": 6.428793728440004,
+   "seconds": 1786.5887322425842
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": 6.4033165267071634,
+   "seconds": 1856.0548193454742
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_bits": 6.399605062219787,
+   "seconds": 1926.7755172252655
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": 6.371710957343438,
+   "seconds": 1999.832187652588,
+   "eval_first_part_bits": 6.230210360805074,
+   "eval_first_part_bits_per_byte": 0.684030186015003
+  },
+  {
+   "step": 4250,
+   "tokens": 34824192,
+   "train_bits": 6.296069522242333,
+   "seconds": 2114.3163707256317
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": 6.322464210221986,
+   "seconds": 2184.666308403015
+  },
+  {
+   "step": 4750,
+   "tokens": 38920192,
+   "train_bits": 6.283419979671776,
+   "seconds": 2251.8775742053986
+  },
+  {
+   "step": 4881,
+   "tokens": 39993344,
+   "train_bits": 6.297489793642546,
+   "seconds": 2287.960086107254,
+   "eval_first_part_bits": 6.180097519616684,
+   "eval_first_part_bits_per_byte": 0.6785281733870688
+  }
+ ],
+ "train_seconds": 2333.141978263855,
+ "machine": "cloud CPU child container (4 vCPU), 2 threads, a second 2-thread training job alongside; not target hardware",
+ "prior_scale_a": 0.8125104904174805,
+ "prior_offsets_by_context_length": [
+  -4.024105548858643,
+  -0.4002234637737274,
+  -0.7455618977546692,
+  0.0764877125620842
+ ],
+ "classes": 256,
+ "class_size": 128,
+ "eval": {
+  "tokens_scored": 173600,
+  "content_tokens": 171709,
+  "end_of_story_tokens": 1891,
+  "bits_per_token_all": 5.55147422349769,
+  "bits_per_token_content": 5.602447667652159,
+  "mean_bits_end_of_story_token": 0.9229183682255782,
+  "bits_per_byte_content": 0.6410254150812248,
+  "bits_per_byte_incl_end_of_story": 0.6421883601446245,
+  "utf8_bytes": 1500706,
+  "first_tokens": 1891,
+  "mean_bits_first_token_of_story": 5.771450358914543,
+  "bits_per_token_excl_first_token": 5.600565746482571,
+  "bits_per_byte_excl_first_token": 0.6337529628962483,
+  "top1_acc_exact_greedy_all": 0.3432546082949309,
+  "top1_acc_exact_greedy_content": 0.33709357109994237,
+  "top1_acc_head_only_greedy_content": 0.3324636448875714,
+  "byte_weighted_top1_exact_greedy": 0.2967436659812115,
+  "byte_weighted_top1_head_only_greedy": 0.2952297118822741,
+  "true_token_in_shortlist": 0.7142165898617512,
+  "true_token_in_shortlist_byte_weighted": 0.6752868316645632,
+  "mean_p_escape": 0.3848330398134486,
+  "frac_positions_p_escape_exceeds_best_candidate": 0.6925172811059908,
+  "frac_positions_exact_greedy_token_is_tail_token": 0.030472350230414745,
+  "bits_per_position_when_true_token_in_list": 3.5221684022846262,
+  "bits_per_position_when_true_token_in_tail": 10.623020828362755,
+  "bits_per_byte_contributed_by_in_list_positions": 0.28990405262020363,
+  "bits_per_byte_contributed_by_tail_positions": 0.3511213624610212,
+  "bytes_per_content_token": 8.73982144209098,
+  "madds_per_token_exact_greedy": 227620.4062672811,
+  "note_madds": "excludes the S x d of each opened class (free-running count in the decoding benchmark)",
+  "madds_per_byte_exact_greedy": 26044.056823754
+ },
+ "eval_seconds": 387.8674283027649
+}

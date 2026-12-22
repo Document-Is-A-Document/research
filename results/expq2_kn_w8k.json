@@ -1,0 +1,146 @@
+{
+ "name": "w8k",
+ "vocab": 8192,
+ "index_tokens": 200000000,
+ "index_utf8_bytes": 824826960,
+ "bytes_per_content_token_eval": 4.222868173427581,
+ "kn": {
+  "4": {
+   "order": 4,
+   "table_bytes": 946454772,
+   "n_grams": {
+    "4": 36723478,
+    "3": 12331921,
+    "2": 1709313,
+    "1": 8017
+   },
+   "build_seconds": 102.3089644908905,
+   "discounts": {
+    "4": 0.6741504101895859,
+    "3": 0.7060066973058875,
+    "2": 0.6034383532782145,
+    "1": 0.329923273657289
+   },
+   "eval": {
+    "tokens_scored": 357267,
+    "content_tokens": 355376,
+    "end_of_story_tokens": 1891,
+    "bits_per_token_all": 3.73749410935123,
+    "bits_per_token_content": 3.7425833200874847,
+    "mean_bits_end_of_story_token": 2.7810777399132345,
+    "bits_per_byte_content": 0.8862657242387316,
+    "bits_per_byte_incl_end_of_story": 0.889770086856177,
+    "utf8_bytes": 1500706,
+    "first_tokens": 1891,
+    "mean_bits_first_token_of_story": 1.9294001814085797,
+    "bits_per_token_excl_first_token": 3.752283107391732,
+    "bits_per_byte_excl_first_token": 0.8838345380216821
+   },
+   "peak_rss_gb_so_far": 8.577376
+  },
+  "5": {
+   "order": 5,
+   "table_bytes": 2651265576,
+   "n_grams": {
+    "5": 68620611,
+    "4": 36723478,
+    "3": 12331921,
+    "2": 1709313,
+    "1": 8017
+   },
+   "build_seconds": 139.14479064941406,
+   "discounts": {
+    "5": 0.717417039244053,
+    "4": 0.7790772849943421,
+    "3": 0.7060066973058875,
+    "2": 0.6034383532782145,
+    "1": 0.329923273657289
+   },
+   "eval": {
+    "tokens_scored": 357267,
+    "content_tokens": 355376,
+    "end_of_story_tokens": 1891,
+    "bits_per_token_all": 3.4447937335272214,
+    "bits_per_token_content": 3.449557912283677,
+    "mean_bits_end_of_story_token": 2.549460687649764,
+    "bits_per_byte_content": 0.816875585648171,
+    "bits_per_byte_incl_end_of_story": 0.8200880937345955,
+    "utf8_bytes": 1500706,
+    "first_tokens": 1891,
+    "mean_bits_first_token_of_story": 1.8195022608811569,
+    "bits_per_token_excl_first_token": 3.45827804252061,
+    "bits_per_byte_excl_first_token": 0.8145828788985969
+   },
+   "peak_rss_gb_so_far": 9.482872
+  }
+ },
+ "index": {
+  "4": {
+   "order": 4,
+   "index_bytes": 812299560,
+   "bytes_per_index_token": 4.0614978,
+   "bytes_per_index_text_byte": 0.9848120871315845,
+   "successor_entries_by_context_length": [
+    1709313,
+    12331921,
+    36723478
+   ],
+   "tokens_in_unigram_list": 8017,
+   "seconds": 105.69788193702698,
+   "peak_rss_gb_so_far": 8.577376,
+   "equals_cached_reference_index_of_06c": true
+  },
+  "5": {
+   "order": 5,
+   "index_bytes": 1910229344,
+   "bytes_per_index_token": 9.55114672,
+   "bytes_per_index_text_byte": 2.3159152605778064,
+   "successor_entries_by_context_length": [
+    1709313,
+    12331921,
+    36723478,
+    68620611
+   ],
+   "tokens_in_unigram_list": 8017,
+   "seconds": 143.59979152679443,
+   "peak_rss_gb_so_far": 9.482872
+  },
+  "6": {
+   "order": 6,
+   "builder": "bigvocab.build_index_lean",
+   "index_bytes": 3496125432,
+   "bytes_per_index_token": 17.48062716,
+   "bytes_per_index_text_byte": 4.238616826976655,
+   "successor_entries_by_context_length": [
+    1709313,
+    12331921,
+    36723478,
+    68620611,
+    99118505
+   ],
+   "tokens_in_unigram_list": 8017,
+   "seconds": 240.7585208415985,
+   "peak_rss_gb": 6.54016
+  }
+ },
+ "seconds_last_call": 143.7317590713501,
+ "tail_table": {
+  "bigram_types": 1709313,
+  "bigram_types_seen_once": 624754,
+  "bigram_types_seen_twice": 255396,
+  "discount_bigram": 0.5501793850711464,
+  "tokens_with_one_left_neighbour": 129,
+  "tokens_with_two_left_neighbours": 131,
+  "discount_unigram": 0.329923273657289,
+  "tokens_seen_as_successor": 8017,
+  "smallest_unigram_probability": 1.8889188355902318e-07,
+  "contexts_seen": 8017,
+  "top_list_length": 129,
+  "equals_the_table_on_disk": true,
+  "seconds": 5.227821588516235,
+  "bytes": 24935444,
+  "note": "statistics recomputed after the first run of q2b was killed by the memory limit before it wrote them; the table on disk is the one from that first run",
+  "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+  "kn_check_positions": 20000
+ }
+}

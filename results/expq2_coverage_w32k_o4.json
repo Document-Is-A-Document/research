@@ -1,0 +1,92 @@
+{
+ "name": "w32k",
+ "vocab": 32768,
+ "order": 4,
+ "tokens": 353898,
+ "by_m": {
+  "16": {
+   "true_token_in_list": 0.8403551305743463,
+   "true_token_in_list_content_tokens": 0.8396168258017597,
+   "true_token_in_list_byte_weighted": 0.7758594954641349,
+   "found_at_context_length": {
+    "0": 7.064182335023085e-05,
+    "1": 0.008061644880728346,
+    "2": 0.03892647033891121,
+    "3": 0.7932963735313565
+   },
+   "mean_rank_when_in_list": 2.0542299932750505
+  },
+  "32": {
+   "true_token_in_list": 0.8926300798535172,
+   "true_token_in_list_content_tokens": 0.8920987366728502,
+   "true_token_in_list_byte_weighted": 0.8436302646887531,
+   "found_at_context_length": {
+    "0": 0.00012998095496442478,
+    "1": 0.010714951765763016,
+    "2": 0.04678184109545688,
+    "3": 0.8350033060373327
+   },
+   "mean_rank_when_in_list": 3.230360873694207
+  },
+  "64": {
+   "true_token_in_list": 0.9306834172558195,
+   "true_token_in_list_content_tokens": 0.930333771771584,
+   "true_token_in_list_byte_weighted": 0.8963567814082172,
+   "found_at_context_length": {
+    "0": 0.0002966956580709696,
+    "1": 0.013489762586960085,
+    "2": 0.054029692171190566,
+    "3": 0.8628672668395978
+   },
+   "mean_rank_when_in_list": 4.929774385412018
+  },
+  "128": {
+   "true_token_in_list": 0.9568943593916891,
+   "true_token_in_list_content_tokens": 0.9566741570480133,
+   "true_token_in_list_byte_weighted": 0.9342216263545291,
+   "found_at_context_length": {
+    "0": 0.0005397035303957638,
+    "1": 0.016323912539771345,
+    "2": 0.0603422455057672,
+    "3": 0.8796884978157549
+   },
+   "mean_rank_when_in_list": 7.247180659278355
+  },
+  "256": {
+   "true_token_in_list": 0.9750125742445563,
+   "true_token_in_list_content_tokens": 0.9748868630453371,
+   "true_token_in_list_byte_weighted": 0.9612822231669628,
+   "found_at_context_length": {
+    "0": 0.0008505275531367796,
+    "1": 0.019163713838450627,
+    "2": 0.06550757562913608,
+    "3": 0.8894907572238329
+   },
+   "mean_rank_when_in_list": 10.469936676761675
+  },
+  "512": {
+   "true_token_in_list": 0.9865187144318419,
+   "true_token_in_list_content_tokens": 0.9864519739664268,
+   "true_token_in_list_byte_weighted": 0.9787246802504954,
+   "found_at_context_length": {
+    "0": 0.0013478459895224048,
+    "1": 0.022014817828865944,
+    "2": 0.06935896783819066,
+    "3": 0.8937970827752629
+   },
+   "mean_rank_when_in_list": 14.523720594511452
+  },
+  "1024": {
+   "true_token_in_list": 0.9934557414848346,
+   "true_token_in_list_content_tokens": 0.9934234262386827,
+   "true_token_in_list_byte_weighted": 0.9895435881511768,
+   "found_at_context_length": {
+    "0": 0.0018169076965679376,
+    "1": 0.02453814375893619,
+    "2": 0.07170710204635233,
+    "3": 0.8953935879829782
+   },
+   "mean_rank_when_in_list": 19.41553606271083
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "name": "w8k",
+ "args": {
+  "kind": "ref",
+  "vocab": 32768,
+  "sample_mb": 300,
+  "min_frequency": 0,
+  "split": "clause",
+  "src": "",
+  "check_ref": 0,
+  "streams": 1
+ },
+ "kind": "ref",
+ "vocab": 8192,
+ "vocab_requested": 8192,
+ "sep_id": 0,
+ "dtype": "uint16",
+ "trainer_stopped_before_requested_size": false,
+ "eval": {
+  "stories": 1891,
+  "utf8_bytes_story_text": 1500706,
+  "tokens_incl_separators": 357268,
+  "content_tokens": 355376,
+  "bytes_per_content_token": 4.222868173427581,
+  "sum_token_byte_lengths": 1500706,
+  "round_trip_failures": 0,
+  "distinct_tokens": 5777
+ },
+ "split": "reference split, exactly: index = text of ref_train[:2e8], gradient = text of ref_train[2e8:2.6e8]",
+ "index": {
+  "separators": 921208,
+  "utf8_bytes_story_text": 824826960,
+  "tokens_incl_separators": 200000000,
+  "bytes_per_content_token": 4.143218630741942
+ },
+ "grad": {
+  "separators": 279464,
+  "utf8_bytes_story_text": 247822567,
+  "tokens_incl_separators": 60000000,
+  "bytes_per_content_token": 4.149704332861313
+ },
+ "vocab_stats": {
+  "tokens_that_occur_in_index_text": 8016,
+  "tokens_that_occur_10_or_more_times_in_index_text": 7851,
+  "tokens_that_occur_100_or_more_times_in_index_text": 7370,
+  "eval_content_tokens_never_seen_in_index_text": 0,
+  "eval_distinct_tokens_never_seen_in_index_text": 0,
+  "share_of_index_tokens_spanning_several_words": 3.449890332868807e-05,
+  "share_of_index_bytes_in_tokens_spanning_several_words": 1.846932840313561e-05,
+  "multi_word_tokens_in_vocabulary": 3,
+  "max_token_bytes": 15,
+  "mean_token_bytes_over_vocabulary": 5.7037353515625,
+  "unigram_entropy_bits_per_token_index_text": 8.636848640579075,
+  "most_frequent_multi_word_tokens": [
+   "\\n ",
+   "  ",
+   " \\n "
+  ],
+  "last_tokens_of_the_vocabulary": [
+   " Pen",
+   " electric",
+   " tidying",
+   " generosity",
+   " environ",
+   " rotting",
+   " Robo",
+   " Rocky",
+   " heaven",
+   " Hold",
+   " mommies",
+   " rats"
+  ],
+  "index_count_of_last_tokens_of_the_vocabulary": [
+   592,
+   548,
+   552,
+   537,
+   618,
+   607,
+   568,
+   711,
+   527,
+   592,
+   485,
+   588
+  ]
+ },
+ "peak_rss_gb": 2.124092,
+ "seconds": 3.8052337169647217
+}
