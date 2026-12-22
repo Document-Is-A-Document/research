@@ -169,7 +169,11 @@ if __name__ == "__main__":
          "evaluation_set_first_1891": counts(range(n_eval)),
          "prompt_candidates_after_evaluation_set": counts(range(n_eval, len(val))),
          "evaluation_set_flags": {"dup": [int(x > 0) for x in dup[:n_eval]], "near": [int(x > 0) for x in near[:n_eval]],
-                                  "bytes": vbytes[:n_eval]},
+                                  "bytes": vbytes[:n_eval],
+                                  "copy_whole_in_index": [int(any(o < full_index for o in copies.get(i, ()))) for i in range(n_eval)],
+                                  "copy_in_gradient_slice": [int(any(full_index < o <= full_grad_end for o in copies.get(i, ())))
+                                                             for i in range(n_eval)],
+                                  "n_train_copies": [len(copies.get(i, ())) for i in range(n_eval)]},
          "prompts_200": pc(rows), "prompts_graded_60": pc([r for r in rows if r["graded"]]),
          "seconds": round(time.time() - t0, 1),
          "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware",

@@ -25,6 +25,8 @@ All text measures use the canonical layout of the continuation (q9_common.canon)
     occurring at least twice in the first 300 MB of TinyStories-train.txt). Sub-word models can glue fragments into
     strings that are not words; the human continuations give the natural rate (rare names and words).
 Intervals: 95% bootstrap over the 200 prompts (2,000 resamples).
+The same summary per prompt group (clean / strict / memorised, after the data-contamination notice) is made from the
+per-sample file by experiments/q9o_groups.py, which calls summarise() below.
 """
 import json, os, sys, time
 import numpy as np
@@ -56,6 +58,71 @@ def ngrams(w, n):
 
 def ci(x):
     return [float(np.nanpercentile(x, 2.5)), float(np.nanpercentile(x, 97.5))]
+
+
+def summarise(per, raw, pids, score_names, orders, seed=0):
+    """per-source summary of the per-sample rows `per` over the prompts `pids` (bootstrap: prompts resampled within
+    pids). raw: (model, temperature, prompt_id) -> canonical continuation text (for the pooled distinct-n)."""
+    ix = {p: i for i, p in enumerate(pids)}
+    rng = np.random.default_rng(seed)
+    boot = rng.integers(0, len(pids), (B, len(pids)))
+    by = {}
+    for e in per:
+        if e["prompt_id"] in ix:
+            by.setdefault((e["model"], e["temperature"]), [None] * len(pids))[ix[e["prompt_id"]]] = e
+
+    def col(es, k):
+        return np.array([np.nan if e.get(k) is None else float(e[k]) for e in es])
+
+    def mean_ci(x):
+        return {"mean": float(np.nanmean(x)), "ci95": ci(np.nanmean(x[boot], axis=1))}
+
+    def ratio_ci(num, den):
+        return {"value": float(np.nansum(num) / np.nansum(den)), "ci95": ci(np.nansum(num[boot], 1) / np.nansum(den[boot], 1))}
+
+    sources = {}
+    order = [c for c in cells() if c in by] + [c for c in by if c not in cells()]      # extra sources (appendix runs) last
+    for src in order:
+        es = by[src]
+        nb, ended = col(es, "bytes"), col(es, "ended")
+        S = {"samples": len(es), "empty": int((nb == 0).sum())}
+        for sc in score_names:
+            bits = col(es, f"bits_{sc}")
+            with np.errstate(invalid="ignore", divide="ignore"):
+                per_s = np.where(nb > 0, bits / nb, np.nan)
+            eb = col(es, f"end_bits_{sc}")
+            S[f"bits_per_byte_{sc}"] = {"pooled": ratio_ci(bits, nb), "per_sample_mean": mean_ci(per_s),
+                                        "pooled_first_75_gpt2_tokens": ratio_ci(col(es, f"bits_first75_{sc}"), col(es, "bytes_first75")),
+                                        "pooled_after_75_gpt2_tokens": ratio_ci(col(es, f"bits_after75_{sc}"), col(es, "bytes_after75")),
+                                        "end_bits_mean_over_ended": float(np.nanmean(eb)) if np.isfinite(eb).any() else None,
+                                        "end_bits_median_over_ended": float(np.nanmedian(eb)) if np.isfinite(eb).any() else None}
+        for n in (2, 3):
+            S[f"distinct{n}_per_sample"] = mean_ci(col(es, f"distinct{n}"))
+            allg = [g for e in es for g in ngrams(words(raw[(e["model"], e["temperature"], e["prompt_id"])]), n)]
+            S[f"distinct{n}_pooled"] = len(set(allg)) / len(allg)
+        S["repeat4_per_sample"] = mean_ci(col(es, "repeat4"))
+        mx = col(es, "max_4gram_count")
+        S["frac_samples_any_repeated_4gram"] = mean_ci((mx >= 2).astype(float))
+        S["frac_samples_4gram_loop_3x"] = mean_ci((mx >= 3).astype(float))
+        S["nonword_rate_per_sample"] = mean_ci(col(es, "nonword_rate"))
+        S["nonword_rate_pooled"] = ratio_ci(col(es, "nonwords"), col(es, "words"))
+        S["frac_samples_with_a_nonword"] = mean_ci((col(es, "nonwords") >= 1).astype(float))
+        S["own_tokens_before_end"] = mean_ci(col(es, "own_tokens"))
+        S["frac_ended_within_limit"] = mean_ci(ended)
+        for k in ("gpt2_tokens", "words", "bytes", "bpe8k_tokens"):
+            S[k] = mean_ci(col(es, k))
+        for n in orders:
+            S[f"copy{n}_per_sample"] = mean_ci(col(es, f"copy{n}"))
+            S[f"copy{n}_pooled"] = ratio_ci(col(es, f"copy{n}_hits"), col(es, f"copy{n}_n"))
+        if es[0].get("source_counts"):
+            tot = {k: sum(e["source_counts"][k] for e in es) for k in ("3", "2", "1", "0", "-1")}
+            n_all = sum(tot.values())
+            S["two_level_token_sources"] = {"context_3_tokens": tot["3"] / n_all, "context_2_tokens": tot["2"] / n_all,
+                                            "context_1_token": tot["1"] / n_all, "unigram_fill": tot["0"] / n_all,
+                                            "tail_after_escape": tot["-1"] / n_all, "sampled_tokens_incl_end_marker": n_all,
+                                            "tail_products_per_token": sum(e["tail_products"] for e in es) / n_all}
+        sources[f"{src[0]}|{src[1]}"] = S
+    return sources
 
 
 if __name__ == "__main__":
@@ -144,65 +211,9 @@ if __name__ == "__main__":
             f.write(json.dumps(e) + "\n")
     # ---- per-source summary -----------------------------------------------------------------------------------
     pids = sorted(P)
-    ix = {p: i for i, p in enumerate(pids)}
-    rng = np.random.default_rng(0)
-    boot = rng.integers(0, len(pids), (B, len(pids)))
-    by = {}
-    for e in per:
-        by.setdefault((e["model"], e["temperature"]), [None] * len(pids))[ix[e["prompt_id"]]] = e
     raw = {(r["model"], r["temperature"], r["prompt_id"]): canon(r["text"]) for r in rows}
-
-    def col(es, k):
-        return np.array([np.nan if e.get(k) is None else float(e[k]) for e in es])
-
-    def mean_ci(x):
-        return {"mean": float(np.nanmean(x)), "ci95": ci(np.nanmean(x[boot], axis=1))}
-
-    def ratio_ci(num, den):
-        return {"value": float(np.nansum(num) / np.nansum(den)), "ci95": ci(np.nansum(num[boot], 1) / np.nansum(den[boot], 1))}
-
     OUT = {"definitions": __doc__, "n_prompts": len(pids), "bootstrap_resamples": B, "index_tokens": N_INDEX,
-           "training_word_vocabulary": len(vocab), "training_word_tokens_read": n_train_words, "sources": {}}
-    order = [c for c in cells() if c in by] + [c for c in by if c not in cells()]      # extra sources (appendix runs) last
-    for src in order:
-        es = by[src]
-        nb, ended = col(es, "bytes"), col(es, "ended")
-        S = {"samples": len(es), "empty": int((nb == 0).sum())}
-        for sc in scores:
-            bits = col(es, f"bits_{sc}")
-            with np.errstate(invalid="ignore", divide="ignore"):
-                per_s = np.where(nb > 0, bits / nb, np.nan)
-            eb = col(es, f"end_bits_{sc}")
-            S[f"bits_per_byte_{sc}"] = {"pooled": ratio_ci(bits, nb), "per_sample_mean": mean_ci(per_s),
-                                        "pooled_first_75_gpt2_tokens": ratio_ci(col(es, f"bits_first75_{sc}"), col(es, "bytes_first75")),
-                                        "pooled_after_75_gpt2_tokens": ratio_ci(col(es, f"bits_after75_{sc}"), col(es, "bytes_after75")),
-                                        "end_bits_mean_over_ended": float(np.nanmean(eb)) if np.isfinite(eb).any() else None,
-                                        "end_bits_median_over_ended": float(np.nanmedian(eb)) if np.isfinite(eb).any() else None}
-        for n in (2, 3):
-            S[f"distinct{n}_per_sample"] = mean_ci(col(es, f"distinct{n}"))
-            allg = [g for e in es for g in ngrams(words(raw[(e["model"], e["temperature"], e["prompt_id"])]), n)]
-            S[f"distinct{n}_pooled"] = len(set(allg)) / len(allg)
-        S["repeat4_per_sample"] = mean_ci(col(es, "repeat4"))
-        mx = col(es, "max_4gram_count")
-        S["frac_samples_any_repeated_4gram"] = mean_ci((mx >= 2).astype(float))
-        S["frac_samples_4gram_loop_3x"] = mean_ci((mx >= 3).astype(float))
-        S["nonword_rate_per_sample"] = mean_ci(col(es, "nonword_rate"))
-        S["nonword_rate_pooled"] = ratio_ci(col(es, "nonwords"), col(es, "words"))
-        S["frac_samples_with_a_nonword"] = mean_ci((col(es, "nonwords") >= 1).astype(float))
-        S["own_tokens_before_end"] = mean_ci(col(es, "own_tokens"))
-        S["frac_ended_within_limit"] = mean_ci(ended)
-        for k in ("gpt2_tokens", "words", "bytes", "bpe8k_tokens"):
-            S[k] = mean_ci(col(es, k))
-        for n in ORDERS:
-            S[f"copy{n}_per_sample"] = mean_ci(col(es, f"copy{n}"))
-            S[f"copy{n}_pooled"] = ratio_ci(col(es, f"copy{n}_hits"), col(es, f"copy{n}_n"))
-        if es[0].get("source_counts"):
-            tot = {k: sum(e["source_counts"][k] for e in es) for k in ("3", "2", "1", "0", "-1")}
-            n_all = sum(tot.values())
-            S["two_level_token_sources"] = {"context_3_tokens": tot["3"] / n_all, "context_2_tokens": tot["2"] / n_all,
-                                            "context_1_token": tot["1"] / n_all, "unigram_fill": tot["0"] / n_all,
-                                            "tail_after_escape": tot["-1"] / n_all, "sampled_tokens_incl_end_marker": n_all,
-                                            "tail_products_per_token": sum(e["tail_products"] for e in es) / n_all}
-        OUT["sources"][f"{src[0]}|{src[1]}"] = S
+           "training_word_vocabulary": len(vocab), "training_word_tokens_read": n_train_words,
+           "sources": summarise(per, raw, pids, list(scores), ORDERS)}
     json.dump(OUT, open(os.path.join(ROOT, A["out"] + ".json"), "w"), indent=1)
     print("done", round(time.time() - t0), "s")

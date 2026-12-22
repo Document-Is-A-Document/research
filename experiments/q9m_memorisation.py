@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
 from overlap import longest_overlaps, common_prefix  # noqa: E402
-from q9_common import MODELS, TEMPS, canon, load_prompts  # noqa: E402
+from q9_common import MODELS, canon, load_prompts  # noqa: E402
 from q9l_prompt_flags import stories, src  # noqa: E402
 
 B = 2000
@@ -107,7 +107,9 @@ if __name__ == "__main__":
               "memorised": lambda f: f["dup"] == 1,
               "memorised_copy_in_index": lambda f: f["n_copies_whole_in_index"] > 0,
               "memorised_only_outside_index": lambda f: f["dup"] == 1 and f["n_copies_whole_in_index"] == 0}
-    srcs = [(m, t) for t in TEMPS for m in MODELS] + [("human", None)]
+    temps = sorted({r["temperature"] for r in rows if r["temperature"] is not None}, reverse=True)   # 1.0, 0.7 (or 0.0: greedy)
+    srcs = [(m, t) for t in temps for m in MODELS] + [("human", None)]
+    srcs = [s_ for s_ in srcs if any(e["model"] == s_[0] and e["temperature"] == s_[1] for e in per)]
     S = {"samples": len(rows), "train_tokens": N, "n_index": NI, "tokens": "8k BPE of the train stream, canonical text",
          "prompt_continuation_token_boundary_moved": n_boundary, "bootstrap_resamples": B,
          "measures": {"overlap_train": "longest run of continuation tokens verbatim anywhere in the raw train stream",

@@ -1,6 +1,6 @@
 """q9: merge the per-model sample files and the human continuations into results/q9_samples.jsonl (worker q9).
 
-  python experiments/q9_merge_samples.py [debug]
+  python experiments/q9_merge_samples.py [debug | greedy]      (greedy: the temperature-0 part files -> results/q9_samples_greedy.jsonl)
 In : results/q9_samples_<label>.jsonl for the six models (q9b, q9c), results/q9_prompts.json
 Out: results/q9_samples.jsonl   one row per continuation:
        model, prompt_id, temperature (null for the human continuation), text (as generated, trailing white space removed;
@@ -15,9 +15,13 @@ sys.path.insert(0, os.path.join(ROOT, "experiments"))
 from q9_common import MODELS, TEMPS  # noqa: E402
 
 DEBUG = len(sys.argv) > 1 and sys.argv[1] == "debug"       # the 12 debugging prompts: logs/q9_debug_<label>.jsonl -> logs/q9_debug_samples.jsonl
+GREEDY = len(sys.argv) > 1 and sys.argv[1] == "greedy"     # temperature-0 runs (q9_run_greedy.sh) -> results/q9_samples_greedy.jsonl
+if GREEDY:
+    TEMPS = [0.0]
 P = json.load(open(os.path.join(ROOT, "results", "q9_prompts.json")))["debug_prompts" if DEBUG else "prompts"]
 part_path = (lambda m: os.path.join(ROOT, "logs", f"q9_debug_{m}.jsonl")) if DEBUG else (lambda m: os.path.join(ROOT, "results", f"q9_samples_{m}.jsonl"))
-out_path = os.path.join(ROOT, "logs", "q9_debug_samples.jsonl") if DEBUG else os.path.join(ROOT, "results", "q9_samples.jsonl")
+out_path = (os.path.join(ROOT, "logs", "q9_debug_samples.jsonl") if DEBUG else
+            os.path.join(ROOT, "results", "q9_samples_greedy.jsonl" if GREEDY else "q9_samples.jsonl"))
 rows = []
 for m in MODELS:
     part = [json.loads(l) for l in open(part_path(m))]
