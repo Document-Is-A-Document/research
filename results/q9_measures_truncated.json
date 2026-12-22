@@ -1,0 +1,1456 @@
+{
+ "definitions": "q9e: automatic measures of the sampled continuations (worker q9, step 3).\n\n  python experiments/q9e_measures.py [orders=4,6,8,12,16]\nIn : results/q9_samples.jsonl, results/q9_prompts.json, results/q9_scores_<28M|33M>.jsonl (q9d),\n     data/tok/ts_bpe8k_train.npy (first 200M tokens = the index), data/tok/ts_bpe8k_tokenizer.json\nOut: results/q9_measures.json              per source (model x temperature, human continuation)\n     results/q9_measures_per_sample.jsonl  the per-sample values behind it\n\nAll text measures use the canonical layout of the continuation (q9_common.canon), identical for every source.\n(a) plausibility: bits/byte of the continuations under TinyStories-28M and -33M (q9d). \"pooled\" = total bits /\n    total bytes over the samples of a source; \"per_sample_mean\" = mean of the per-sample ratios. end_bits = what the\n    scorer charges for ending the story where the sample ended (samples that ended only).\n(b) diversity and loops, on lower-cased word tokens (q9_common.words):\n    distinct-n = distinct word n-grams / word n-grams, per sample (mean over samples with >= n words) and pooled over\n    all samples of the source; repeat-4 = share of a sample's word 4-grams that already occurred earlier in the same\n    sample; \"loop\" = some word 4-gram occurs at least 3 times in the sample (\"any repeat\": at least twice).\n(c) length: own tokens before the end-of-story marker (150 if it never came), share of samples that ended, and\n    tokenizer-independent lengths (GPT-2 tokens, words, bytes of the canonical continuation).\n(d) copying: the text SEP + prompt + continuation is tokenised with our 8,192-token BPE; an n-gram counts for the\n    continuation if its last token starts at or after the end of the prompt; copy-n = share of those n-grams that occur\n    verbatim in the first 200M tokens of the train stream. n = 4 is the task's measure (and the order of the index's\n    longest successor lists: a head candidate found under a 3-token context is such a 4-gram by construction);\n    larger n separate phrase reuse from copying of long passages.\n(e) non-words: share of a continuation's word tokens that are not in the training vocabulary (lower-cased words\n    occurring at least twice in the first 300 MB of TinyStories-train.txt). Sub-word models can glue fragments into\n    strings that are not words; the human continuations give the natural rate (rare names and words).\nIntervals: 95% bootstrap over the 200 prompts (2,000 resamples).\n",
+ "n_prompts": 200,
+ "bootstrap_resamples": 2000,
+ "index_tokens": 200000000,
+ "training_word_vocabulary": 20794,
+ "training_word_tokens_read": 60863440,
+ "sources": {
+  "two_level_40M_headonly|1.0": {
+   "samples": 200,
+   "empty": 0,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 1.077355074632864,
+     "ci95": [
+      1.0581598741629352,
+      1.0959276797848425
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 1.078575678244774,
+     "ci95": [
+      1.0590143276100468,
+      1.097084601306877
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 1.0367581177522396,
+     "ci95": [
+      1.0124974679125125,
+      1.060724520509103
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 1.1190016141122268,
+     "ci95": [
+      1.0936112528929292,
+      1.1433410919402731
+     ]
+    },
+    "end_bits_mean_over_ended": 3.2072578757406447,
+    "end_bits_median_over_ended": 1.3950903291214636
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 1.0916429121882492,
+     "ci95": [
+      1.0709706329007822,
+      1.1129577075544523
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 1.0915325494385753,
+     "ci95": [
+      1.0707533653865255,
+      1.1129789322593289
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 1.0453575088386886,
+     "ci95": [
+      1.0193630881632534,
+      1.0709923577064642
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 1.1391249656727978,
+     "ci95": [
+      1.1116209419087464,
+      1.1670231720061448
+     ]
+    },
+    "end_bits_mean_over_ended": 2.93676869760877,
+    "end_bits_median_over_ended": 1.0154752166507843
+   },
+   "distinct2_per_sample": {
+    "mean": 0.9283975733569347,
+    "ci95": [
+     0.922375036148389,
+     0.9338681285407657
+    ]
+   },
+   "distinct2_pooled": 0.44161702127659574,
+   "distinct3_per_sample": {
+    "mean": 0.9844613424527405,
+    "ci95": [
+     0.9812734385907771,
+     0.9871917409242106
+    ]
+   },
+   "distinct3_pooled": 0.7862231759656653,
+   "repeat4_per_sample": {
+    "mean": 0.0036761896429645833,
+    "ci95": [
+     0.0023015377465622788,
+     0.005257612770988317
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.21,
+    "ci95": [
+     0.155,
+     0.27
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.015,
+    "ci95": [
+     0.0,
+     0.035
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 0.00025680320118965137,
+    "ci95": [
+     8.134920634920634e-05,
+     0.000473273880114271
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 0.00025316455696202533,
+    "ci95": [
+     8.395239479813727e-05,
+     0.000464939837861912
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.03,
+    "ci95": [
+     0.01,
+     0.055
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 142.92,
+    "ci95": [
+     140.41,
+     145.095125
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.245,
+    "ci95": [
+     0.19,
+     0.305
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 143.905,
+    "ci95": [
+     141.369875,
+     146.09
+    ]
+   },
+   "words": {
+    "mean": 118.5,
+    "ci95": [
+     116.33462499999999,
+     120.37025
+    ]
+   },
+   "bytes": {
+    "mean": 586.12,
+    "ci95": [
+     575.37,
+     595.5554999999999
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 141.965,
+    "ci95": [
+     139.47924999999998,
+     144.080125
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.9423318331902908,
+    "ci95": [
+     0.9380687015151001,
+     0.9466367999834353
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.9429436833022223,
+    "ci95": [
+     0.9388601329315337,
+     0.9469763763035836
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.5298878151356959,
+    "ci95": [
+     0.5172857700964238,
+     0.5425312109119097
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.5296375867291234,
+    "ci95": [
+     0.517316526843842,
+     0.542369389830737
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.1984528596109868,
+    "ci95": [
+     0.18691659302561567,
+     0.21099763995116377
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.19680907265875391,
+    "ci95": [
+     0.1860219549520021,
+     0.20847879567363486
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.034005746449996946,
+    "ci95": [
+     0.029083650579247042,
+     0.03908507212381328
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.033491979552265114,
+    "ci95": [
+     0.028665394626860956,
+     0.038435982187203344
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.016511956426141162,
+    "ci95": [
+     0.013124838641746813,
+     0.02014343661144553
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.016191155492154066,
+    "ci95": [
+     0.012877214510352494,
+     0.01974427821098255
+    ]
+   },
+   "two_level_token_sources": {
+    "context_3_tokens": 0.9440156462822618,
+    "context_2_tokens": 0.048964481542276395,
+    "context_1_token": 0.006984947438270527,
+    "unigram_fill": 3.492473719135263e-05,
+    "tail_after_escape": 0.0,
+    "sampled_tokens_incl_end_marker": 28633,
+    "tail_products_per_token": 0.0
+   }
+  },
+  "two_level_40M_headonly|0.7": {
+   "samples": 200,
+   "empty": 0,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 0.8011193524048752,
+     "ci95": [
+      0.7860377008563108,
+      0.8170003899760037
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.802926463709779,
+     "ci95": [
+      0.7877874189755123,
+      0.8184117151410907
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.7509462726622241,
+     "ci95": [
+      0.729744608003103,
+      0.7718187184961562
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8537438944473739,
+     "ci95": [
+      0.8323936742802244,
+      0.8744306785854052
+     ]
+    },
+    "end_bits_mean_over_ended": 2.430158900023713,
+    "end_bits_median_over_ended": 0.860841573667738
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 0.8021496548285532,
+     "ci95": [
+      0.7859732633085951,
+      0.8186148104061198
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.8040641805462206,
+     "ci95": [
+      0.7881211443598286,
+      0.8202863017593257
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.7488720268846174,
+     "ci95": [
+      0.7266482608091843,
+      0.7709915409342706
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8580304336454228,
+     "ci95": [
+      0.8354301692076554,
+      0.8806151964929675
+     ]
+    },
+    "end_bits_mean_over_ended": 2.571519320055981,
+    "end_bits_median_over_ended": 0.7426882155873962
+   },
+   "distinct2_per_sample": {
+    "mean": 0.8710777355009981,
+    "ci95": [
+     0.863622626910101,
+     0.8783036500530318
+    ]
+   },
+   "distinct2_pooled": 0.3354348389325503,
+   "distinct3_per_sample": {
+    "mean": 0.9578883636416582,
+    "ci95": [
+     0.953626044454708,
+     0.9620824316916545
+    ]
+   },
+   "distinct3_pooled": 0.6398205418590469,
+   "repeat4_per_sample": {
+    "mean": 0.01499382297435222,
+    "ci95": [
+     0.012556484661126126,
+     0.017588703232329087
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.615,
+    "ci95": [
+     0.545,
+     0.68
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.075,
+    "ci95": [
+     0.04,
+     0.115
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 4.424778761061947e-05,
+    "ci95": [
+     0.0,
+     0.00013274336283185842
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 4.2811884579159176e-05,
+    "ci95": [
+     0.0,
+     0.00012954053101029344
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.005,
+    "ci95": [
+     0.0,
+     0.015
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 143.15,
+    "ci95": [
+     140.92475000000002,
+     145.225125
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.265,
+    "ci95": [
+     0.205,
+     0.325
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 144.535,
+    "ci95": [
+     142.245,
+     146.67024999999998
+    ]
+   },
+   "words": {
+    "mean": 116.79,
+    "ci95": [
+     114.8045,
+     118.63
+    ]
+   },
+   "bytes": {
+    "mean": 564.84,
+    "ci95": [
+     555.57875,
+     573.6957500000001
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 142.475,
+    "ci95": [
+     140.189625,
+     144.575
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.9869515479087986,
+    "ci95": [
+     0.9853651663533446,
+     0.9884955834312675
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.9868047025793999,
+    "ci95": [
+     0.9852213079049121,
+     0.9883325992562734
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.7572254744587457,
+    "ci95": [
+     0.7468993494415184,
+     0.7677903997760933
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.7571503772591682,
+    "ci95": [
+     0.7470294570233852,
+     0.7677747312710979
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.41745048154065506,
+    "ci95": [
+     0.4031413778432809,
+     0.43270749014911697
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.41740656255483416,
+    "ci95": [
+     0.4027605781831716,
+     0.432342489109082
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.09533205878132364,
+    "ci95": [
+     0.08555077632143701,
+     0.1055811591147396
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.09516282010749288,
+    "ci95": [
+     0.0853737726382709,
+     0.105532134306008
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.032792674211664305,
+    "ci95": [
+     0.026979940850556067,
+     0.03896537383529711
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.0327268850827944,
+    "ci95": [
+     0.026986617176591864,
+     0.03885296847508248
+    ]
+   },
+   "two_level_token_sources": {
+    "context_3_tokens": 0.9868563260467873,
+    "context_2_tokens": 0.012272077537217168,
+    "context_1_token": 0.0008715964159955375,
+    "unigram_fill": 0.0,
+    "tail_after_escape": 0.0,
+    "sampled_tokens_incl_end_marker": 28683,
+    "tail_products_per_token": 0.0
+   }
+  },
+  "ts1M_top64|1.0": {
+   "samples": 200,
+   "empty": 1,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 1.1212665096650847,
+     "ci95": [
+      1.0993980929510716,
+      1.1437309979311752
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 1.1235738172613263,
+     "ci95": [
+      1.101146164192656,
+      1.1473961836802586
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 1.0922347173634306,
+     "ci95": [
+      1.0672692505145167,
+      1.1193244147930685
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 1.1563896624069467,
+     "ci95": [
+      1.1278032160867226,
+      1.1874353666489965
+     ]
+    },
+    "end_bits_mean_over_ended": 3.7181734863003775,
+    "end_bits_median_over_ended": 2.694561486042246
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 1.1456323218237205,
+     "ci95": [
+      1.1211162736656473,
+      1.1717478297470063
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 1.1486809519882202,
+     "ci95": [
+      1.1229135189807897,
+      1.174991199530517
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 1.1092876822800335,
+     "ci95": [
+      1.0818883358440954,
+      1.140186157671739
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 1.1896026806902005,
+     "ci95": [
+      1.1570350821118078,
+      1.2249479320310435
+     ]
+    },
+    "end_bits_mean_over_ended": 3.945717317264383,
+    "end_bits_median_over_ended": 2.9676030021144535
+   },
+   "distinct2_per_sample": {
+    "mean": 0.9304024376080877,
+    "ci95": [
+     0.9249140550217477,
+     0.9354695462831703
+    ]
+   },
+   "distinct2_pooled": 0.48972895863052784,
+   "distinct3_per_sample": {
+    "mean": 0.9863717383572217,
+    "ci95": [
+     0.9830601729459996,
+     0.9890563412364577
+    ]
+   },
+   "distinct3_pooled": 0.8256444721808842,
+   "repeat4_per_sample": {
+    "mean": 0.0028022190072457013,
+    "ci95": [
+     0.0013533454993355616,
+     0.005023029399000802
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.16,
+    "ci95": [
+     0.11,
+     0.215
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.01,
+    "ci95": [
+     0.0,
+     0.025
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 0.0012565960139656394,
+    "ci95": [
+     0.0007515908658175719,
+     0.0018229829012667905
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 0.001224739742804654,
+    "ci95": [
+     0.0007473763036823143,
+     0.0017625266160097414
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.115,
+    "ci95": [
+     0.075,
+     0.16
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 133.26,
+    "ci95": [
+     128.905,
+     137.20024999999998
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.395,
+    "ci95": [
+     0.325,
+     0.465
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 129.795,
+    "ci95": [
+     125.475,
+     133.680125
+    ]
+   },
+   "words": {
+    "mean": 106.145,
+    "ci95": [
+     102.55475000000001,
+     109.5055
+    ]
+   },
+   "bytes": {
+    "mean": 532.82,
+    "ci95": [
+     515.154,
+     549.555125
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 127.475,
+    "ci95": [
+     123.219875,
+     131.25562499999998
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.7798088656868378,
+    "ci95": [
+     0.7703682504369743,
+     0.7898585745482651
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.7781133555599137,
+    "ci95": [
+     0.7686055315824785,
+     0.7881441668593211
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.3760219814113744,
+    "ci95": [
+     0.36218977539907893,
+     0.3897903464790591
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.3748970386350265,
+    "ci95": [
+     0.36107832707842125,
+     0.38918400739751874
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.14281355776895738,
+    "ci95": [
+     0.1321607217300374,
+     0.15402621904115246
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.14285153951755247,
+    "ci95": [
+     0.13210968095016132,
+     0.15395843666707365
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.025474003486850125,
+    "ci95": [
+     0.021069331619777205,
+     0.030283169084659847
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.025444693132288844,
+    "ci95": [
+     0.020978375039058167,
+     0.030162793039615183
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.01271667050125988,
+    "ci95": [
+     0.009637708121755203,
+     0.016139656795708095
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.013006125208813937,
+    "ci95": [
+     0.009894856236250828,
+     0.016426771543639744
+    ]
+   }
+  },
+  "ts1M_top64|0.7": {
+   "samples": 200,
+   "empty": 0,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 0.7781232042093057,
+     "ci95": [
+      0.7614208751227323,
+      0.7942918463053976
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.7944031310667277,
+     "ci95": [
+      0.7739730934350936,
+      0.8167675827960943
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.7568223094044033,
+     "ci95": [
+      0.7343423491755156,
+      0.7776795575199837
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8030012594206712,
+     "ci95": [
+      0.7814568322771174,
+      0.8238444199467536
+     ]
+    },
+    "end_bits_mean_over_ended": 2.7140998339524467,
+    "end_bits_median_over_ended": 1.6086959201764501
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 0.7828911502048228,
+     "ci95": [
+      0.7654198701861109,
+      0.7992128227755563
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.7974302584196457,
+     "ci95": [
+      0.776889288163448,
+      0.8197467035465769
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.7583359312640225,
+     "ci95": [
+      0.7365056353047724,
+      0.7787526355559474
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8115700436565577,
+     "ci95": [
+      0.7885738195779591,
+      0.8344983539322857
+     ]
+    },
+    "end_bits_mean_over_ended": 2.5700713952184966,
+    "end_bits_median_over_ended": 1.1488383628040348
+   },
+   "distinct2_per_sample": {
+    "mean": 0.8647483413690097,
+    "ci95": [
+     0.8550653498584005,
+     0.8739953292633178
+    ]
+   },
+   "distinct2_pooled": 0.3590013392003061,
+   "distinct3_per_sample": {
+    "mean": 0.9559531090915818,
+    "ci95": [
+     0.9498880541661819,
+     0.9618107023755775
+    ]
+   },
+   "distinct3_pooled": 0.6731214989376086,
+   "repeat4_per_sample": {
+    "mean": 0.016020470325844263,
+    "ci95": [
+     0.012602021576614601,
+     0.019965082260298212
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.545,
+    "ci95": [
+     0.475,
+     0.615
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.09,
+    "ci95": [
+     0.055,
+     0.13
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 0.00013611462284028657,
+    "ci95": [
+     0.0,
+     0.00030981879477454653
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 0.0001421262080727686,
+    "ci95": [
+     0.0,
+     0.00032806253523984057
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.015,
+    "ci95": [
+     0.0,
+     0.035
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 135.565,
+    "ci95": [
+     130.854625,
+     139.510875
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.36,
+    "ci95": [
+     0.295,
+     0.43
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 131.8,
+    "ci95": [
+     127.184375,
+     135.76049999999998
+    ]
+   },
+   "words": {
+    "mean": 105.54,
+    "ci95": [
+     101.809375,
+     108.7305
+    ]
+   },
+   "bytes": {
+    "mean": 514.31,
+    "ci95": [
+     496.313375,
+     529.336125
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 129.485,
+    "ci95": [
+     125.03987500000001,
+     133.3005
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.9221203569413623,
+    "ci95": [
+     0.9157800843312481,
+     0.928718560545947
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.9234274240259489,
+    "ci95": [
+     0.9171073671299786,
+     0.9297829766690678
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.6309463990486982,
+    "ci95": [
+     0.6142911664854629,
+     0.6472727627841998
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.631463103834421,
+    "ci95": [
+     0.6151521782958029,
+     0.6470891955330967
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.3222767983994524,
+    "ci95": [
+     0.3058934775081704,
+     0.33920270490726756
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.31945785226087964,
+    "ci95": [
+     0.303163840791324,
+     0.33542860395536184
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.06800662098532737,
+    "ci95": [
+     0.05902822968576048,
+     0.07748608050409331
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.06614094089450694,
+    "ci95": [
+     0.057906348235251565,
+     0.07462754968361171
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.024611081218400402,
+    "ci95": [
+     0.019442369843157645,
+     0.030088797554271962
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.024467585342937675,
+    "ci95": [
+     0.0195275928148656,
+     0.029561768693327748
+    ]
+   }
+  },
+  "ts3M_top64|1.0": {
+   "samples": 200,
+   "empty": 0,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 0.8344379452628975,
+     "ci95": [
+      0.8165249736017594,
+      0.8533915668268952
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.8350049698391518,
+     "ci95": [
+      0.8165675250335382,
+      0.8546343615572409
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.8185936808292202,
+     "ci95": [
+      0.7941338051256162,
+      0.8417170818257784
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8524674389125567,
+     "ci95": [
+      0.8275299585435819,
+      0.8782864719931504
+     ]
+    },
+    "end_bits_mean_over_ended": 2.282280907116251,
+    "end_bits_median_over_ended": 0.5645906958765338
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 0.8515421130327101,
+     "ci95": [
+      0.830705907514333,
+      0.8727797191489086
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.8522010996328763,
+     "ci95": [
+      0.8311518898001911,
+      0.8739817611737329
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.830144502739272,
+     "ci95": [
+      0.8051943117865736,
+      0.8552829131204669
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.8758908658901431,
+     "ci95": [
+      0.8471261268974816,
+      0.9060617580834316
+     ]
+    },
+    "end_bits_mean_over_ended": 2.025903162048309,
+    "end_bits_median_over_ended": 0.394591588862632
+   },
+   "distinct2_per_sample": {
+    "mean": 0.9167576799666218,
+    "ci95": [
+     0.9108792621874343,
+     0.9225001463007729
+    ]
+   },
+   "distinct2_pooled": 0.49414308884483693,
+   "distinct3_per_sample": {
+    "mean": 0.9813752033435318,
+    "ci95": [
+     0.9786833854072898,
+     0.9841130879861535
+    ]
+   },
+   "distinct3_pooled": 0.825013638843426,
+   "repeat4_per_sample": {
+    "mean": 0.004608252457617769,
+    "ci95": [
+     0.003308336812066206,
+     0.005904252024810846
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.27,
+    "ci95": [
+     0.21,
+     0.33
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.025,
+    "ci95": [
+     0.005,
+     0.05
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 0.0006130256036800208,
+    "ci95": [
+     0.0002600244229724807,
+     0.0010702454063699516
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 0.0005804607965708162,
+    "ci95": [
+     0.00026449720789831915,
+     0.0009893109519524498
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.055,
+    "ci95": [
+     0.025,
+     0.09
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 140.15,
+    "ci95": [
+     136.834875,
+     143.150125
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.3,
+    "ci95": [
+     0.24,
+     0.365
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 136.305,
+    "ci95": [
+     133.069625,
+     139.235375
+    ]
+   },
+   "words": {
+    "mean": 111.98,
+    "ci95": [
+     109.234875,
+     114.415125
+    ]
+   },
+   "bytes": {
+    "mean": 563.47,
+    "ci95": [
+     550.102125,
+     575.6564999999999
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 134.32,
+    "ci95": [
+     131.159875,
+     137.235
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.8086293171894741,
+    "ci95": [
+     0.7977924067047572,
+     0.8191297433236505
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.8087403216200119,
+    "ci95": [
+     0.7979849870181445,
+     0.8195583631661434
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.4300453974379902,
+    "ci95": [
+     0.41344453832574923,
+     0.4468287322966462
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.4319907683144729,
+    "ci95": [
+     0.4152838354741641,
+     0.44860444319443643
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.18393047196231435,
+    "ci95": [
+     0.17065209253588914,
+     0.19760194621866156
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.18400089338892198,
+    "ci95": [
+     0.17078943212823924,
+     0.19718928213278414
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.04359109914483156,
+    "ci95": [
+     0.0358425662712092,
+     0.05292221723839965
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.042107616634371736,
+    "ci95": [
+     0.03571217411336805,
+     0.04901157951818172
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.02119028235703859,
+    "ci95": [
+     0.015330109820717508,
+     0.029003199903429037
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.01961449964165818,
+    "ci95": [
+     0.015413248156847182,
+     0.024477942993427836
+    ]
+   }
+  },
+  "ts3M_top64|0.7": {
+   "samples": 200,
+   "empty": 0,
+   "bits_per_byte_28M": {
+    "pooled": {
+     "value": 0.5570229379075929,
+     "ci95": [
+      0.5417108173312319,
+      0.5717701312947961
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.5626141372697375,
+     "ci95": [
+      0.5464587184732873,
+      0.5779637238000946
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.546021352309509,
+     "ci95": [
+      0.5262757370974295,
+      0.5651724470456324
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.5696169188615561,
+     "ci95": [
+      0.5518593478969289,
+      0.5867786366193969
+     ]
+    },
+    "end_bits_mean_over_ended": 1.6288786290084096,
+    "end_bits_median_over_ended": 0.6107607196370421
+   },
+   "bits_per_byte_33M": {
+    "pooled": {
+     "value": 0.5626473685465879,
+     "ci95": [
+      0.5462703235786336,
+      0.5785011597357396
+     ]
+    },
+    "per_sample_mean": {
+     "mean": 0.5677352226222905,
+     "ci95": [
+      0.5510831408343128,
+      0.5836239583458858
+     ]
+    },
+    "pooled_first_75_gpt2_tokens": {
+     "value": 0.5490329431297096,
+     "ci95": [
+      0.5296281543115673,
+      0.5681666361285668
+     ]
+    },
+    "pooled_after_75_gpt2_tokens": {
+     "value": 0.5782323778955295,
+     "ci95": [
+      0.5584645223865695,
+      0.598588118742105
+     ]
+    },
+    "end_bits_mean_over_ended": 1.4529515702261462,
+    "end_bits_median_over_ended": 0.6222495732043171
+   },
+   "distinct2_per_sample": {
+    "mean": 0.8682707353302266,
+    "ci95": [
+     0.8606347174566877,
+     0.8755492176138037
+    ]
+   },
+   "distinct2_pooled": 0.3912482726853984,
+   "distinct3_per_sample": {
+    "mean": 0.9601025889015731,
+    "ci95": [
+     0.9551196943507482,
+     0.9647188174105978
+    ]
+   },
+   "distinct3_pooled": 0.7118549511854951,
+   "repeat4_per_sample": {
+    "mean": 0.014022557808459455,
+    "ci95": [
+     0.010860562171869818,
+     0.017299677374817416
+    ]
+   },
+   "frac_samples_any_repeated_4gram": {
+    "mean": 0.52,
+    "ci95": [
+     0.45,
+     0.59
+    ]
+   },
+   "frac_samples_4gram_loop_3x": {
+    "mean": 0.06,
+    "ci95": [
+     0.03,
+     0.095
+    ]
+   },
+   "nonword_rate_per_sample": {
+    "mean": 0.00041120708644073133,
+    "ci95": [
+     4.6296296296296294e-05,
+     0.0009587778092450991
+    ]
+   },
+   "nonword_rate_pooled": {
+    "value": 0.0003194888178913738,
+    "ci95": [
+     4.532567741326575e-05,
+     0.0006942965942749714
+    ]
+   },
+   "frac_samples_with_a_nonword": {
+    "mean": 0.02,
+    "ci95": [
+     0.005,
+     0.04
+    ]
+   },
+   "own_tokens_before_end": {
+    "mean": 139.915,
+    "ci95": [
+     136.739875,
+     142.7355
+    ]
+   },
+   "frac_ended_within_limit": {
+    "mean": 0.345,
+    "ci95": [
+     0.28,
+     0.415
+    ]
+   },
+   "gpt2_tokens": {
+    "mean": 135.79,
+    "ci95": [
+     132.714875,
+     138.565125
+    ]
+   },
+   "words": {
+    "mean": 109.55,
+    "ci95": [
+     107.095,
+     111.795
+    ]
+   },
+   "bytes": {
+    "mean": 537.955,
+    "ci95": [
+     525.66625,
+     549.4354999999999
+    ]
+   },
+   "bpe8k_tokens": {
+    "mean": 133.95,
+    "ci95": [
+     130.8445,
+     136.69062499999998
+    ]
+   },
+   "copy4_per_sample": {
+    "mean": 0.9203775713687848,
+    "ci95": [
+     0.9119685896163943,
+     0.9285042653343576
+    ]
+   },
+   "copy4_pooled": {
+    "value": 0.921351250466592,
+    "ci95": [
+     0.9129445730106391,
+     0.9292285326031758
+    ]
+   },
+   "copy6_per_sample": {
+    "mean": 0.6503785940801463,
+    "ci95": [
+     0.632649184150418,
+     0.6691172410609543
+    ]
+   },
+   "copy6_pooled": {
+    "value": 0.654721911160881,
+    "ci95": [
+     0.6368585878888782,
+     0.6725632514089662
+    ]
+   },
+   "copy8_per_sample": {
+    "mean": 0.35894115814388927,
+    "ci95": [
+     0.3395789503364842,
+     0.38037462750356105
+    ]
+   },
+   "copy8_pooled": {
+    "value": 0.3648376259798432,
+    "ci95": [
+     0.3455371348375099,
+     0.38510423647036196
+    ]
+   },
+   "copy12_per_sample": {
+    "mean": 0.10030092069720911,
+    "ci95": [
+     0.08859588038413072,
+     0.11316119767000193
+    ]
+   },
+   "copy12_pooled": {
+    "value": 0.10455122935505567,
+    "ci95": [
+     0.09264314746667328,
+     0.11769707195957144
+    ]
+   },
+   "copy16_per_sample": {
+    "mean": 0.04123482751249519,
+    "ci95": [
+     0.033564077096094484,
+     0.04946185998171222
+    ]
+   },
+   "copy16_pooled": {
+    "value": 0.04357529220410788,
+    "ci95": [
+     0.03561088242594442,
+     0.051795541058210486
+    ]
+   }
+  }
+ }
+}

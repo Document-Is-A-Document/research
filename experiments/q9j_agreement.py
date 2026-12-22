@@ -48,6 +48,18 @@ if __name__ == "__main__":
         if k != "overall":
             e.update(exact_agreement=float((a == b).mean()), within_one=float((np.abs(a - b) <= 1).mean()), quadratic_weighted_kappa=qwk(a, b))
         R["criteria"][k] = e
+    # Batches 12-15 were graded by grader 1 only after grader 2 had finished and its files had been committed unread,
+    # and grader 2 worked before grader 1's files for these batches existed: neither could have seen the other's grades.
+    R["by_batches"] = {}
+    for name, lo, hi in (("batches_01_11", 1, 11), ("batches_12_15", 12, 15)):
+        sub = [i for i in ids if lo <= g1[i]["batch"] <= hi]
+        e = {"items": len(sub)}
+        for k in ("G", "C", "P"):
+            ok = [i for i in sub if g1[i][k] is not None and g2[i][k] is not None]
+            x = np.array([g1[i][k] for i in ok], dtype=float); y = np.array([g2[i][k] for i in ok], dtype=float)
+            e[k] = {"exact_agreement": float((x == y).mean()), "within_one": float((np.abs(x - y) <= 1).mean()),
+                    "quadratic_weighted_kappa": qwk(x, y), "pearson": float(np.corrcoef(x, y)[0, 1])}
+        R["by_batches"][name] = e
     m1, m2 = [], []
     for src in cells():
         sel = [i for i in ids if (g1[i]["model"], g1[i]["temperature"]) == src]
@@ -59,6 +71,8 @@ if __name__ == "__main__":
     json.dump(R, open(os.path.join(ROOT, "results", "q9_grader_agreement.json"), "w"), indent=1)
     for k, e in R["criteria"].items():
         print(k, {a: (round(b, 3) if isinstance(b, float) else b) for a, b in e.items()})
+    for name, e in R["by_batches"].items():
+        print(name, e["items"], "items;", "  ".join(f"{k}: exact {e[k]['exact_agreement']:.3f}, kappa {e[k]['quadratic_weighted_kappa']:.3f}" for k in ("G", "C", "P")))
     print("source means: pearson", round(R["pearson_of_source_means"], 3), "spearman", round(R["spearman_of_source_means"], 3))
     for k, e in R["sources"].items():
         print(f"{k:24s} grader1 {e['overall_grader1']:.2f}  grader2 {e['overall_grader2']:.2f}")

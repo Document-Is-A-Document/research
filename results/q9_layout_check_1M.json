@@ -28,8 +28,23 @@
    "bits_per_byte_from_tokens_after_newline": 0.012170055971749243,
    "bits_per_byte_all_other_tokens": 0.7477455306028555,
    "seconds": 169.33220720291138
+  },
+  "parquet": {
+   "bits_per_byte": 0.7744564859273174,
+   "tokens_scored": 364573,
+   "bits_per_token": 3.187925313092414,
+   "newline_tokens": 12653,
+   "mean_bits_newline_token": 0.5376440399214277,
+   "mean_bits_token_after_newline": 2.9318584078279537,
+   "bits_per_byte_from_newline_tokens": 0.004533073124999717,
+   "bits_per_byte_from_tokens_after_newline": 0.012499470311495554,
+   "bits_per_byte_all_other_tokens": 0.7574239424908221,
+   "seconds": 192.15310859680176
   }
  },
  "w7_reference_bits_per_byte": 0.7827024624213645,
- "bits_per_byte_orig_minus_double": 0.01827604002656613
+ "parquet_stories_identical_to_txt_up_to_white_space": 1788,
+ "parquet_stories_with_other_characters": 103,
+ "bits_per_byte_orig_minus_double": 0.01827604002656613,
+ "bits_per_byte_orig_minus_parquet": 0.00824597682689343
 }
