@@ -1,0 +1,151 @@
+{
+ "note": "experiments/a1_blas_thread_check.py: reference engine, full softmax of the d=128 L=2 model, greedy, 200 prompts x 112 new tokens x 3 repetitions; runs in the order listed, one after the other, idle machine, not pinned. 'nolimit' = no thread limit in the environment (how EXP-05 was run); 'limit' = all limits 1; 'omp1' = only OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 (the later queue scripts). Cloud CPU child container, not target hardware.",
+ "runs": [
+  {
+   "mode": "nolimit",
+   "run": "a1_d128L2_dense_g80",
+   "env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null
+   },
+   "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "os_threads_in_process": 7,
+   "os_threads_that_used_more_than_1pct_of_the_cpu_time": 4,
+   "cpu_seconds_per_thread_top4": [
+    12.95,
+    12.94,
+    12.92,
+    12.92
+   ],
+   "wall_seconds": 13.027,
+   "process_cpu_seconds": 51.744,
+   "process_cpu_over_wall": 3.972,
+   "tokens_per_s_best_of_3": 5443,
+   "tokens_per_s_median_of_3": 5066,
+   "loadavg_1min_after": 1.15,
+   "machine": "cloud CPU child container (4 vCPU, worker a1), not target hardware"
+  },
+  {
+   "mode": "limit",
+   "run": "a1_d128L2_dense_g80",
+   "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+   },
+   "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "os_threads_in_process": 1,
+   "os_threads_that_used_more_than_1pct_of_the_cpu_time": 1,
+   "cpu_seconds_per_thread_top4": [
+    21.84
+   ],
+   "wall_seconds": 21.966,
+   "process_cpu_seconds": 21.835,
+   "process_cpu_over_wall": 0.994,
+   "tokens_per_s_best_of_3": 3164,
+   "tokens_per_s_median_of_3": 3033,
+   "loadavg_1min_after": 1.1,
+   "machine": "cloud CPU child container (4 vCPU, worker a1), not target hardware"
+  },
+  {
+   "mode": "nolimit",
+   "run": "a1_d128L2_dense_g80",
+   "env": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null
+   },
+   "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "os_threads_in_process": 7,
+   "os_threads_that_used_more_than_1pct_of_the_cpu_time": 4,
+   "cpu_seconds_per_thread_top4": [
+    13.11,
+    13.02,
+    12.94,
+    12.94
+   ],
+   "wall_seconds": 13.116,
+   "process_cpu_seconds": 52.001,
+   "process_cpu_over_wall": 3.965,
+   "tokens_per_s_best_of_3": 5336,
+   "tokens_per_s_median_of_3": 5335,
+   "loadavg_1min_after": 1.74,
+   "machine": "cloud CPU child container (4 vCPU, worker a1), not target hardware"
+  },
+  {
+   "mode": "limit",
+   "run": "a1_d128L2_dense_g80",
+   "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+   },
+   "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "os_threads_in_process": 1,
+   "os_threads_that_used_more_than_1pct_of_the_cpu_time": 1,
+   "cpu_seconds_per_thread_top4": [
+    23.9
+   ],
+   "wall_seconds": 23.916,
+   "process_cpu_seconds": 23.9,
+   "process_cpu_over_wall": 0.999,
+   "tokens_per_s_best_of_3": 2904,
+   "tokens_per_s_median_of_3": 2788,
+   "loadavg_1min_after": 1.49,
+   "machine": "cloud CPU child container (4 vCPU, worker a1), not target hardware"
+  },
+  {
+   "mode": "omp1",
+   "run": "a1_d128L2_dense_g80",
+   "env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": "1"
+   },
+   "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "os_threads_in_process": 1,
+   "os_threads_that_used_more_than_1pct_of_the_cpu_time": 1,
+   "cpu_seconds_per_thread_top4": [
+    24.42
+   ],
+   "wall_seconds": 24.488,
+   "process_cpu_seconds": 24.418,
+   "process_cpu_over_wall": 0.997,
+   "tokens_per_s_best_of_3": 2970,
+   "tokens_per_s_median_of_3": 2827,
+   "loadavg_1min_after": 0.97,
+   "machine": "cloud CPU child container (4 vCPU, worker a1), not target hardware"
+  }
+ ]
+}

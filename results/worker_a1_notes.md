@@ -360,6 +360,30 @@ teacher-forced decisions; the post-hoc shortlist reproduces 2% of the full-softm
 (first difference after 13 tokens) and 91.1% of its teacher-forced decisions (91.5% over the first 40 k test
 tokens, where top-1 is 26.7% against 26.2% for the full softmax).
 
+**Was EXP-05's full-softmax baseline a one-thread number? (audit: "thread count for EXP-05 is unverified")**
+`python experiments/a1_blas_thread_check.py nolimit|limit|omp1` → `results/a1_blas_thread_check.json`. The reference
+engine computes the vocabulary product with `np.dot` inside numba, which is a BLAS call. Same decoder and protocol
+(reference engine, full softmax, 200 prompts × 112 new tokens, 3 repetitions), idle machine, not pinned, runs one
+after the other (not interleaved: this is a check of the thread count, the rates are indicative):
+
+| Environment | OS threads that consumed CPU | process CPU time / wall time | tok/s best / median of 3 |
+|---|---|---|---|
+| no thread limit set (how `05_cpu_inference.py` runs by itself; it sets none) | **4** | **3.97** | 5,443 / 5,066 |
+| all limits = 1 | 1 | 0.99 | 3,164 / 3,033 |
+| no thread limit set (repeat) | **4** | **3.97** | 5,336 / 5,335 |
+| all limits = 1 (repeat) | 1 | 1.00 | 2,904 / 2,788 |
+| only `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1` (the later queue scripts) | 1 | 1.00 | 2,970 / 2,827 |
+
+So **without a thread limit the full-softmax decoder of the reference engine runs on all 4 cores** (the BLAS
+library threads the 8,192 × 128 product; four threads each burn a full core for a 1.7-1.8× gain), while the
+shortlist and head-only paths (128-element dot products) stay on one thread. `05_cpu_inference.py` writes
+`"threads": 1` as a constant and sets no limit, and no queue script of the EXP-05 run exists, so M16's "3,688 tok/s,
+one thread" for the full softmax cannot be taken as a one-thread figure: if no limit was set in the shell, it was
+a four-thread figure measured while a training job held the other three cores. `OMP_NUM_THREADS=1` alone (set by
+the later worker runs) does limit it to one thread, so those runs are single-thread as labelled. The denominators
+of M16's 3.4× and M17's 1.38× / 3.07× are therefore doubly unsafe (thread count, and the different process and
+model of finding 3); the ratios of this section replace them.
+
 Reading (this replaces the mixed-process ratios of M17):
 
 1. **Exact decoding: the two-level model is 1.3-1.6× faster than the full softmax of the same dense core**, in
@@ -539,6 +563,7 @@ Reading:
 | 3e | M17: exact vs the same model with the tail at every token | 1.64× | 1.56-1.77× median (reference engine), 1.45-1.74× (faster engine) | No |
 | 3f | M17: tail needed on 42% of tokens (free) / 37.9% (test) | 42% / 37.9% | 42.3% free-running, 37.5% on the 22,400 forced positions, 37.9% on all test tokens (38.5% on clean tokens) | No |
 | 3g | M18(h): faster engine vs reference engine | 2.2× on random weights (full softmax) | trained weights: 1.6-1.9× at the median for full softmax and for two-level exact | Smaller on trained weights |
+| 3h | M16: full softmax 3,688 tok/s "one thread" (EXP-05) | thread count written as a constant, none set | with no limit set the reference engine's full softmax uses 4 threads here (CPU/wall 3.97): 5,100-5,300 tok/s; on one verified thread 2,800-3,300 | The EXP-05 baseline is not a verified one-thread number; use the ratios of rows 3a-3c |
 | 4a | M15: tokens/pass, own answers + context, 135M | 2.06 (1.96-2.15) | **2.00 (1.93-2.09)** with the 8 duplicate-prompt store entries removed; 1.997 also without same-passage entries | No (inside the stated interval; the audit's estimate 2.01 confirmed) |
 | 4b | M19: same, 360M | 1.90 (1.80-2.02) | **1.87 (1.78-1.98)** | No |
 | 4c | M15: scaling law | 1.05 + 0.161·log10(store tokens); exponent 0.22 | 1.08 + 0.152·log10; exponent 0.217 | No (slightly slower growth) |
@@ -556,10 +581,12 @@ New files:
 - `experiments/a1_clean_tokens.py`; `results/a1_clean_tokens.json`, `results/a1_clean_tokens_lp.npz` (8.6 MB:
   per-position log-probabilities of the four models on validation and test), `results/a1_clean_tokens_denseall.json`;
   `results/exp04g_a1_esc64_prior.json`, `results/exp04e_a1_d128L2_dense_g80.json`,
-  `results/exp04e_a1_d128L2_dense_all.json` (item 2).
+  `results/exp04e_a1_d128L2_dense_all.json`; `experiments/a1_seed_check.py`, `results/a1_seed_check.json`,
+  `results/exp04g_a1_esc64_prior_seed1.json`, `results/exp04e_a1_d128L2_dense_g80_seed{1,2,3}.json` (item 2).
 - `implementations/tiny_infer_forced.py`, `tests/test_tiny_infer_forced.py` (10 tests);
   `experiments/a1_timing_one_session.py`; `results/a1_timing_one_session.json`,
-  `results/a1_timing_one_session_repeat.json` (item 3).
+  `results/a1_timing_one_session_repeat.json`; `experiments/a1_blas_thread_check.py`,
+  `results/a1_blas_thread_check.json` (item 3).
 - `results/exp03b_replay_SmolLM2-{135M,360M}-Instruct_dedup.json`, `..._dedup2.json` (item 4).
 - `implementations/bengio_fixed_mass.py`, `tests/test_bengio_fixed_mass.py` (7 tests);
   `experiments/a1_fixed_mass_kn4.py`; `results/a1_fixed_mass_kn4.json`, `results/exp04j_a1_tail_bi64.json`,
