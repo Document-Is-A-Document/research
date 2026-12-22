@@ -416,7 +416,7 @@
   }
  },
  "ts_timing_idle_machine": {
-  "file": "results/nontarget_exp06_same_session.json",
+  "file": "results/nontarget_exp06_same_session_rawdata.json",
   "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132); 1 CPU thread",
   "process_cpu_over_wall": 0.9763312574074894,
   "bytes_per_s_best": {
@@ -519,5 +519,6 @@
     }
    }
   }
- }
+ },
+ "data_contamination_note": "The TinyStories parts of this file (tinystories_two_level_model_40M, ts_timing_idle_machine, data.tinystories_*, data.index_200M) were produced from the RAW files: contaminated data (M20.1), superseded by results/worker_r2_validation_clean.json. RAW TinyStories files (before experiments/06a0_tinystories_dedup.py existed on this branch): 602 of the 1,891 evaluation stories are verbatim in the train file and 552 of them in the indexed part (M20.1). Contaminated data, superseded by the clean pass; added by worker r2 on 2026-12-22."
 }

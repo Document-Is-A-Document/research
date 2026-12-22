@@ -202,5 +202,6 @@
   "expected_output_madds_sampling": 88442.20797676338,
   "full_softmax_madds": 1048576
  },
- "eval_seconds": 24.91102433204651
+ "eval_seconds": 24.91102433204651,
+ "data_contamination_note": "RAW TinyStories files (before experiments/06a0_tinystories_dedup.py existed on this branch): 602 of the 1,891 evaluation stories are verbatim in the train file and 552 of them in the indexed part (M20.1). Contaminated data, superseded by the clean pass; added by worker r2 on 2026-12-22."
 }

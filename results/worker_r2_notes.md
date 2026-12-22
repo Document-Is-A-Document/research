@@ -123,7 +123,7 @@ New tests (the suite went from 94 to 146 tests, all passing):
 8. Tokenisation determinism across tokenizers versions on the smoke-run data: the BPE files and token streams made with tokenizers 0.21.4 and 0.23.3 are byte-identical (md5), for the WikiText and the TinyStories pipeline.
 9. A full-size (not `--quick`) run of the kit on this container: every CPU-path step finished and its by-products are below ("Full-size validation run").
 
-## Full-size validation run (cloud CPU child container, not target hardware)
+## Full-size validation, first run (cloud CPU child container, not target hardware; BEFORE the audit fixes were merged: its TinyStories part is on the raw, contaminated data and is superseded by the second pass below)
 
 `laptop/run_all.py` without `--quick`, in the cloud environment, to exercise the full-size paths: real downloads, the 200M-token index with its memory check, the comparison against the committed reference files, the timeouts, the CPU variants of the training steps. It ran from 03:13 to 06:34 UTC, across the container restart (see "Resumability" above). Every CPU-path step finished; the six GPU steps were skipped ("no CUDA GPU on this machine"), `llama_cpp` was skipped (module not installed in that environment). Facts collected in `results/worker_r2_validation.json`; the run record is `results/nontarget_run_manifest.json`.
 
@@ -136,7 +136,7 @@ New tests (the suite went from 94 to 146 tests, all passing):
 | `wt_train` | done | 19.4 | CPU variant, 5e6 tokens (no CUDA): 5.833 bits/token on test; step 0: train 6.90, held-out 6.60 bits |
 | `wt_timing` | done | 3.9 | machine idle; process CPU / wall 0.996 |
 | `ts_download` | done | 0.1 | 1,924,281,556 and 19,447,282 bytes through huggingface_hub in 8.6 s, sizes equal to the reference |
-| `ts_tokenize` | done | 4.3 | **TinyStories data identical to the reference** (the line COMMON.md asks for; here produced by the Python steps, not the bash script) |
+| `ts_tokenize` | done | 4.3 | raw data identical to the raw-data reference of that time (w7's); superseded: see the clean pass below |
 | `ts_index` | done | 1.7 | 200M tokens: 812,299,528 bytes (the reference's size exactly), peak memory 8.58 GB (reference 8.57), 16.0 GB were available |
 | `ts_train` | done | 81.2 | 4e7 tokens on the CPU, shared with other jobs (51 min in w7's run) |
 | `ts_timing` | done | 2.5 | machine idle; process CPU / wall 0.976 |
@@ -147,15 +147,15 @@ New tests (the suite went from 94 to 146 tests, all passing):
 
 No tracked file was modified by the run (`git status` clean apart from new `nontarget_*` files, of which only the three named here are committed).
 
-### By-products of that run that the parent may want
+### By-products of that run
 
-All hardware-independent, or cloud CPU and labelled so; none is a laptop number.
+All hardware-independent, or cloud CPU and labelled so; none is a laptop number. **The TinyStories items (a, first row) and (c) are on the raw data, which the audit showed to be contaminated (M20.1: 602 of the 1,891 evaluation stories are verbatim in the train file and 552 of them in the index): they say something about reproducibility and about speed, nothing about quality, and the speed of exact decoding is itself flattered (the tail is needed less often on memorised text).**
 
 **(a) The retrained models reproduce the cloud results digit for digit**, so the Python pipeline of the kit is the same pipeline (and CPU training is deterministic across two hosts and two sessions here):
 
 | Model | This run | Cloud result |
 |---|---|---|
-| TinyStories two-level, d=128 L=2 m=64, 4e7 tokens (`results/exp06_ts_nontarget_esc64_prior_40M.json`) | 0.7010382468 bits/byte (story tokens 2.., as in the table of M18 i); top-1 51.16637%; tail needed on 9.6536% of positions | 0.7010382470; 51.16637%; 9.6536% (`results/exp06_ts_esc64_prior_40M.json`, w7) |
+| TinyStories two-level, d=128 L=2 m=64, 4e7 tokens, RAW data (contaminated, superseded) (`results/exp06_ts_nontarget_esc64_prior_40M.json`) | 0.7010382468 bits/byte (story tokens 2.., as in the table of M18 i); top-1 51.16637%; tail needed on 9.6536% of positions | 0.7010382470; 51.16637%; 9.6536% (`results/exp06_ts_esc64_prior_40M.json`, w7) |
 | WikiText full softmax + input memory, d=128 L=2, 2e7 tokens | 6.22476811 bits/token | 6.22476807 (`results/exp04e_d128L2_min18.json`) |
 
 This is a reproducibility check, not a second seed.
@@ -167,9 +167,9 @@ This is a reproducibility check, not a second seed.
 | SmolLM2-135M (2,802 tokens) | 2 / 4 / 8 / 16 | 1.664 / 1.829 / 1.939 / 1.983 | 1.266 / 1.329 / 1.370 / 1.389 |
 | SmolLM2-360M (2,229 tokens) | 2 / 4 / 8 / 16 | 1.740 / 1.952 / 2.105 / 2.183 | 1.336 / 1.426 / 1.487 / 1.518 |
 
-(M15's 2.064 at k = 16 is over the first 100 prompts; these are the first 30.) About two thirds of the gain of k = 16 is already there at k = 2 (0.66 of 0.98 extra tokens per pass for the 135M model, 0.74 of 1.18 for the 360M model): on a machine where a verified position is not free, short drafts lose little.
+(M15's 2.064 at k = 16 is over the first 100 prompts; these are the first 30. None of the first 30 test prompts has a duplicate in the store: a1 lists the duplicates at test indices 75, 77, 82, 121, 185, 189, 263, so these counts contain no replayed answer; the store of this run still held the 8 entries, which the kit now removes with `dedup_prompts=1`.) About two thirds of the gain of k = 16 is already there at k = 2 (0.66 of 0.98 extra tokens per pass for the 135M model, 0.74 of 1.18 for the 360M model): on a machine where a verified position is not free, short drafts lose little.
 
-**(c) Same-session speed ratios on TinyStories, cloud CPU, one thread** (`results/nontarget_exp06_same_session.json`: machine otherwise idle, 50 prompts, 100 new tokens, 5 interleaved rounds, process CPU / wall 0.976; our model is the 4e7-token model of (a), 0.701 bits/byte; published models' bits/byte 0.783 and 0.627):
+**(c) Same-session speed ratios on TinyStories, RAW data (contaminated, superseded by the clean pass below), cloud CPU, one thread** (`results/nontarget_exp06_same_session_rawdata.json`: machine otherwise idle, 50 prompts, 100 new tokens, 5 interleaved rounds, process CPU / wall 0.976; our model is the 4e7-token model of (a), 0.701 bits/byte; published models' bits/byte 0.783 and 0.627):
 
 | Config | bytes/s best | bytes/s median |
 |---|---|---|
@@ -180,7 +180,7 @@ This is a reproducibility check, not a second seed.
 | TinyStories-1M, 06f engine | 4,092 | 3,823 |
 | TinyStories-3M, 06f engine | 2,083 | 1,969 |
 
-Ratios, best / median: ours exact (reference engine) over TinyStories-1M 9.63 / 9.10; over TinyStories-3M 18.9 / 17.7; with the fast engine 17.1 / 15.5 and 33.7 / 30.2, but that compares a tuned engine with an untuned one. The fast engine's tokens equal the reference engine's; exact greedy equals always-tail; the GPT-Neo engine equals PyTorch on 20 of 20 continuations for both published models; 60% of head-only continuations equal exact greedy. This agrees with the 9.9-10.2 of M18 (i), which rested on one timing run of separate scripts; here both sides are in one process. The caveats of M18 (i) are unchanged (vocabulary size explains most of the factor, 0.81 GB index, one seed, cloud CPU).
+Ratios, best / median: ours exact (reference engine) over TinyStories-1M 9.63 / 9.10; over TinyStories-3M 18.9 / 17.7; with the fast engine 17.1 / 15.5 and 33.7 / 30.2, but that compares a tuned engine with an untuned one. The fast engine's tokens equal the reference engine's; exact greedy equals always-tail; the GPT-Neo engine equals PyTorch on 20 of 20 continuations for both published models; 60% of head-only continuations equal exact greedy. This agrees with the 9.9-10.2 of M18 (i), which rested on one timing run of separate scripts; here both sides are in one process. It inherits everything M20 says about that comparison: contaminated evaluation and index (exact decoding needed the tail on 5.5% of tokens here, against the clean figure below), and the factor is the published models' 50,257-token output layer.
 
 **(d) Session-to-session variation on these hosts**: the same model and protocol timed in two processes 2 hours apart (`wt_timing` and `wt_full_timing`, both with the machine idle and one thread confirmed): exact greedy 5,498 against 4,532 tok/s in the reference engine, 9,938 against 8,905 in the fast engine, i.e. 10-20% apart. Same-session ratios are the only ones to quote.
 
