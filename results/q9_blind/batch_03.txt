@@ -1,0 +1,210 @@
+BATCH 03: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM t7yev
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: Everyone had so much fun playing each day. They were all eager to have fun every day. ¶ One day, the sport wanted to do something different. So, something special happened. A new game started and both started to be friends. They were eager to play the new game together. ¶ The game was amazing for all the little boys. They started having lots of fun. Then, the game got dark outside and the boys went home. All the boys were disappointed that it had been fun to play the new game. But all they would look forward to the very surprise! [END OF STORY]
+
+### ITEM csbuz
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He wanted to get dressed up, but he was too small. His mom insisted that he take a shower! John was so excited, but he was also bit too scared. He thought about how he wasn't to find the shower. ¶ John decided to take a deep breath and seat in the same seat. When he reached, he realized he was really sleepy. He closed his eyes, and sniffled, feeling the gentle air tickling his nose to make him feel all the warmth. After a few minutes of hard work, John felt so grown and he was ready to move. ¶ John said goodbye, and then flew the next week and soon he was back on the right. He opened his wardrobe door, and he felt so brave [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3vy73
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They have tickets for the slides. They want to slide on the big slide. ¶ "Can we go on the big slide, Mom?" Lily asks. ¶ "Yes, but be careful. Hold on tight and don't let go," Mom says. ¶ They walk to the bus stop. They wait for the bus. They see many cars and trucks. They hear a loud honk. The bus stops near the park. Lily and Ben jump off the bus. They run to the gate. ¶ "Look, there is the park!" Ben says. ¶ "Wow, it's so big!" Lily says. ¶ They get to the park. They see swings and slides and a sandbox. They see other kids [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yjkj9
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He had a big, shiny hair and a long trunk. He was very proud that he wanted to take a break and take a ride. ¶ John walked down the street with his mom. She saw an old dog. The dog wanted to play with him and he ran away and ran around the park. ¶ John was very sad. He wanted to take a ride, but he had no idea. He had an idea. He took a big push and he fixed the ride. He was so happy! ¶ John was so happy. He had a snack and he was happy. He knew he had wrote a big truck. He was a very nice man. He was happy with his new business. He promised to keep him safe. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ywfew
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They had a big pile of toys, a big, green tree. They had many toys, but they liked to explore and find new things. ¶ One day, they found a big box with many things. It was very old and old. It had an idea. Lily and Tom wanted to take a box from the box. They ran to the box and opened the box. It was a nice box. It had many pictures of animals, flowers, and animals. ¶ "Look, a flower!" Lily said. She picked up the box and looked at the box. "It is so pretty and pretty!" ¶ "Wow, that is amazing!" Tom said. "That's a magic. It is a very special gift," Lily said. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7rsnv
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They had a big pot of soup. They ate the soup and ate it. They had a big bowl. ¶ One day, they saw a big dog in the park. It was not like any soup. It was brown and furry. It had sharp teeth and horns. It looked like a flower. It had a big nose. ¶ "Look, a snake!" Lila said. "It is so pretty. Can we touch it?" ¶ "Sure, but be careful. It is a snake," Ben said. ¶ They ran to the snake. They were happy. They thanked the snake. ¶ They learned their lesson. They learned a lesson. They learned to be careful and not get hurt. They learned that sometimes things are not for playing [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 89hwg
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they found a big plant in the garden. They had a lot of nails and a hammer. They also had some papers that were filthy. They had each other to clean their room and bitter brother. ¶ "Oh no, what should wear our cut these papers. We have bad for separate and run back to you?" the man asks the angry mom in the garden. ¶ "We are sorry, mom! We have to clean up the house," Tom and Sara say. ¶ Dad and Lila encourage boys why they did not know caring. We are very lucky, you have to share and play with the old man. But they do not like the noise. They do not know what to do. They want to fight anymore. [END OF STORY]
+
+### ITEM shmay
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was empty and nobody was playing yet. ¶ Then one day a boy came. He was very excited to attach himself to the sport. The sport was happy to have him, so they began to play together. ¶ The boy loved the sport. He spent hours playing it with a great smile on his face. He enjoyed feeling like he was part of the sport. ¶ The sport and the boy were very happy. They laughed and had lots of fun together. ¶ And they lived happily ever after. The end. [END OF STORY]
+
+### ITEM a5r7n
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: His name was Fred and he was very excited to go to school. He was very excited to learn something new. ¶ As he was walking, he saw a bright star in the sky. It was so big that he could barely see it. ¶ Fred hopped closer to see what was in the way. He didn't know what to do, so he decided to be brave. He climbed down and started to swim. The water was cool and he wanted to try it. ¶ So, Fred hopped near a big pond and he saw a drain. He wanted to see the big fish. He wanted to be brave and take a swim. He found lots of frogs, and fish and frogs. The frogs were very friendly and they became friends. They [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dnvwy
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was only three years old and had a very serious man. ¶ One day John wanted to help his mom. He asked his mom to help her find something special. He told him that he needed to find his way. ¶ John grabbed the box and began to get ready. As he was getting ready to be inside, he found some of his family and put it in the box. ¶ John was so excited! He thought of a plan! He ran over and showed out what he could do. He was so excited! ¶ John went to get the box onto the box. It was made of metal. It was so shiny. Joe was so happy. He couldn't wait to open it. ¶ Finally, he got it back. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4dgye
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are making music or fireworks. They are very smiling and waving. ¶ "Look, I made a funny sound!" Lily says. "We are performing a show! We are celebrating!" ¶ But then they hear Mom calling them. She is coming to the park. She is busy and the sky. She sees Lily and Ben and Lily and Ben see the park. They see the park get smaller and smaller. ¶ "Yay, we did!" Lily and Ben say. They are very happy. ¶ "Thank you, mom!" Lily and Ben say. They smile and hug. They are proud of them. ¶ "You are welcome, Lily and Ben. They are glad they are safe. They are glad they are safe. They are very [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3nprt
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They put out a big chair. The chair was not mess when the room was open. ¶ "Mom, what is there?" Lily and Ben ask. ¶ "I don't see the door, Mia. We have collected it. Can I have it?" Ben says. ¶ "Sure, you can put the book in the window. It is very old, but it will not open." Mom says. ¶ Lily and Ben open the door. They see a small, rare flower blooming. A little girl has a flower on it. She throws it to the flower. ¶ The bee blows and swallows. Ben and Ben hold the sheet. But the dainkle and smiles. ¶ "Oops, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zqx9b
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are busy playing with their toys and books. Mom and Dad are proud of their work. They see them do nice things. ¶ "Hello kids, they are Lily and Ben!" Lily says. "What do you have?" ¶ "I have a gift from Mom and Dad," Dad says. "Can I have it, please?" ¶ Lily and Ben look at each other. They look at each other. They see their eyes. They feel sorry. ¶ "OK, kids," Dad says. "But I like your doll. It is my doll. It has a flower or a dress." ¶ Lily and Ben are very excited. They say, "Thank you, thank you for making me happy. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dfrff
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big, brown bear. The bear was hungry and angry. It roared and ran towards them. ¶ "Run, Lila, run!" Tom shouted. He grabbed Lila's hand and they ran away from the bear. They hid behind a tree and watched the bear. The bear was looking for food. ¶ "Where is the bear, Tom?" Lila asked. She was scared of the bear. ¶ "I don't know, Lila. I hope it is not hurt." Tom said. He was also scared of the bear. ¶ They waited until the bear was close to the tree. Then they saw something shiny on the ground. It was a knife. Someone had left it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p6a35
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They saw a big fence that was a fire. ¶ "Wow, this is a big fence," Tom said. He followed their mom. ¶ "What is that?" Jen asked. ¶ "It is a fire, Tom. It can burn us near the fence. It is strong and strong," mom said. ¶ "Yes, mom. The fence is and the fence is for a farm. They can make the field big and strong. They can see the fence, and see the fence. The fence is very big and has a long and thick hose. It can fly and leaves and bugs and birds. It will fly fast and see the fence and the fence. ¶ "Look, Jen, the fence is long [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dhrsd
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was always very excited because he was going to explore the world! ¶ Today he was feeling very happy. He wanted to explore the world, so he decided to go explore a beautiful meadow. He saw lots of birds, butterflies, and even a frog! He was having so much fun, but the sun was too hot. ¶ John looked around and saw a big, green frog. He asked the frog if he could take a closer look and he said yes. The frog was so excited! He hopped up and down and made a wish. Suddenly, the frog hopped away with him. ¶ John was so happy that he had been able to explore the meadow with the frog. He hopped around and looked around in the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ucymk
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He loved to explore server, and often he'd go out with his music. ¶ One day he was fighting a big dresser that only a few minutes he was followed and bought a pair of scissors and snipped hard. Suddenly, he heard a buzzing sound and he stopped to look up at the sky. He leaned against a tree, excitedly pointing at things science and excited. ¶ The boy it filled the bag with warm clothes and lapped up, imagining. He said, “Thank you for taking me!” ¶ The boy kept using his sword to the village, holding his sword. The brave boy came to the village again. He thanked the front of the boy and said, “You look so bright symbol!" ¶ The moral of this [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2ctf6
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was a bright red ball. ¶ The ball loved to play. It rolled around and around, making the ball laugh. ¶ One day, the ball was feeling tired. It lay down on the grass and closed its eyes. ¶ Suddenly, the ball felt the sun on its face. It was hot! ¶ The ball opened its eyes and saw the sun in the sky. It felt so warm and happy. ¶ The ball decided to rest for a bit. It stayed in the shade of the sun until it felt better. ¶ The ball was so happy that it decided to stay in the sun. From then on it stayed in the sunny sun and enjoyed the sun every day. [END OF STORY]
+
+### ITEM b5h6s
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was a purple player. He was so excited. He liked to play and play games. One day, he was feeling very brave, so he decided to fly around. He chased the other path around the pond and was so excited. ¶ The player was so excited he ran and hopped. It was so fast that he could make his icy feet through the air. He felt so loved being brave and patient. ¶ Suddenly, he heard a voice. It was a little girl with a voice. She was so sad that he wanted to rescue her. ¶ He saw the little girl and was so excited. She said to the girl, "Please please come here if you can lend me!" The little girl kept whistling as she went. ¶ The [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nyz7g
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He loved to play pretend with his bear in the garden. One day, Peter found a magical treasure chest! Inside the box was a shiny coin! He wanted to write it up. As he did, he had an idea. He asked his friends if he could write the gold scale for his problem, so they showed him how a magical diamond had and thought carefully. ¶ At the end of their time he took his way home. When it came, Frank said, "Wow! Sprink was so lucky! I wrote your secret and made a success. Can you trust me? We just would accept a better night'. ¶ His friends smiled and said, "That is a special golden stone!" Peter and his friends smiled and thanked [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 48pjx
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They had a big pile of leaves, some leaves, some leaves and some leaves. They were happy to see them and join them. ¶ But when they got to the forest, they saw something big and scary. It was a dark cave. They saw a pile of leaves and a big hole. They heard a loud roar and a roar. They were scared. They ran to the cave and saw a big bear. The bear was bigger than them. It had sharp teeth and claws. It looked at them with its big teeth. ¶ "Run, Lila, run!" Tom shouted. He ran away from the bear. He hid behind a tree. Lila was alone and scared. She did not want to see the bear. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u69te
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was always very excited for his birthday. ¶ On the day of his birthday, John was so happy. But when he opened his presents, he noticed something strange. His presents were not normal. They were special. ¶ John was so confused. He didn't know why his presents were not normal. He asked his mom why, but she didn't have an answer. ¶ John was so sad. He wanted to know what was going on. He wanted to find out why the presents were not normal anymore. ¶ John's birthday was not exciting anymore. He never got to find out why his presents were not normal. ¶ The end. [END OF STORY]
+
+### ITEM r729y
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big pine tree with many cones. They wanted to take some cones home. ¶ "Let's choose some cones, Tom," Lila said. "They are pretty and smell good." ¶ "OK, Lila," Tom said. "But we have to be careful. The pine tree is very tall and the cones are high up." ¶ They looked for a stick to reach the cones. They found a long and thin stick. Lila held the stick and Tom helped her. They poked the stick at the cones. ¶ But the stick was not strong enough. It broke in half. The broken part fell down and hit Tom on the head. Tom cried out loud. He felt a lot of pain. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rfvq2
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big lion on the ground. It was the best animal monkey, and they wanted to play with it. ¶ "Hello, Tom!" Lila said. "Can we play success?" ¶ "Sure, Lily!" Tom said. "We can play quietly and roar. You can be brave." ¶ They ate sandwiches and swam away. They did not like Sam's turn candy. They did not want to share him. They wanted to have fun anymore. ¶ Suddenly, they felt a lot soda on their faces. They looked around and saw a big stick or a stick. It tried to match it, but the stick made a big mess. ¶ "Hey, that swing is gone!" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p8rj4
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They are waiting for them to get ready. ¶ They get in the car and drive to the park. Mom and Dad say, "Where are everyone? We have to go soon." Lily and Ben say, "We are going to the park." ¶ Mom and Dad say, "Maybe we will see some other children and play with them later. But first, we have to relax. We have to be careful." ¶ Lily and Ben nod and say, "Okay, Mom. We will do that. But we have to be careful." ¶ They get in the car and drive to the park. They see many people and cars. They say hello and smile. They have fun. ¶ They see a girl with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9w68g
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They want to stay there with them. They want to have fun. ¶ "Let's go to the park," Mom says. ¶ "OK," Lisa says. "But be careful. We have to stay under the big tree and run. Come on, let's go!" ¶ Ben takes off the rope and climbs up. He swings and slides down the slide. He swings and slide down. He slides down. He sits on the slide and slides. He slides down and swings. ¶ "Can we go?" Ben asks. ¶ "Sure, you can go on the slide and get down. Please?" Ben says. ¶ "Sure, but be careful. Don't touch the slide. It is fun. It can hurt you," Ben [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sz3yr
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They put on their hats and shoes. They hold hands and march to the car. They sing a song as they march. ¶ At the park, they see a big lake. They see ducks and fish and boats. They run to the edge of the water. They wave to the ducks and the boats. The ducks quack and the boats honk. Lily and Ben laugh and clap. ¶ Mom and Dad call them for a picnic. They march back to the grass. They sit on a blanket and eat sandwiches and fruit. They drink juice and water. They say thank you to Mom and Dad. ¶ After the picnic, they play on the swings and the slide. They make new friends and share their toys. They have fun and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 85b75
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They put on their shoes and hats. They hold hands and walk to the car. They get in the car and Mom and Dad buckled the belts. ¶ "Are you ready?" Dad asks. ¶ "Yes, Dad!" Lily and Ben say. ¶ "Are you ready to sing?" Mom asks. ¶ "Yes, we are!" Lily and Ben say. ¶ They sing a song about a flower. They sing very loud and very fast. They are happy. ¶ Dad smiles. He is happy too. He stops the car and buckles his seat belt. ¶ His printer stops. They both get out. He gets a big block of red and colorful blocks. He can make a car or a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s9cxn
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They count how many things they can do. They are learning how to make things. They have a test at first. ¶ They hear a loud noise. It is loud. It is thunder. It is raining. Sam and Lily are scared. They want to go back. ¶ Mom and Dad rub their bodies in the car. They ask them to get on the car. They tell them to keep their temperature. ¶ Sam and Lily say yes. They say they are out of the car. Mom and Dad are not afraid. They take them to the car. They put on their helmets. ¶ Sam shows them their pants. Ben holds his eye. He says he is his helper. Sam says he will go to work. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dxrmp
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big shiny rock on the ground. It was of a raven, and it looked very pretty. ¶ "Look, Tom, a raven!" Lila said. "Can we touch it?" ¶ "I don't know, Lila. Maybe it belongs to somebody. Maybe it is hungry," Tom said. ¶ But Lila did not listen. She was careless. She leaned over the rock and reached for the raven. She heard a loud snap sound. She felt pain in her hand. ¶ "Ow, ow, ow!" Lila cried. She held her hand and rubbed it. It was red, and it hurt a lot. ¶ A man came to pick them up. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM pc2ra
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He lived in a cozy house with his mom. One day, John's dad came home with a surprise. His dad said he was taking John to the beach! John was so excited that he started jumping up and down. ¶ When they arrived, John could not believe his eyes. The beach was full of strange things! There were sand dunes everywhere, and even a little door. Everything seemed a bit different when he opened it. ¶ John's dad said they were going to try a bucket. He filled it up with sand dunes, some into it and it provided many different tastes! John was amazed! The sand seemed so soft, and it was a very successful adventure. He laughed, took a deep breath and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7tzaf
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: Ellie was very frustrated. She decided to take the game. Her friend was always silly from her friends to do peace and brave people were not too good to play with. Finally, she thanked her friend and went home. ¶ "Thank you for being fair. You are a good friend!" said the friend. ¶ Ellie stayed with the idea for a long time to blow away. She quickly put the joy and slowly sewed them all by herself. She pined her friend Emma's best friend, Every day she would put her new score to different ways and soon she was the sweetest [END OF STORY]
+
+### ITEM pz8e8
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: Every day a boy and girl decided to go for a walk and play. They ran together to the slide and tag it made lots of fun of fun. ¶ The sun was shining and the ground was cold. The boy and a girl held hands and laughed. They went to the slide and the girl said "It looks nice and pretty". Her body felt nice and relaxed and wagged her hands. ¶ Then suddenly the boy noticed something strange. Jack was calling to girl and they ran to see what was happening. There was an old lady standing by the slide. The angel in the park were also on the ground. ¶ The old lady said "That old thing you have been so ignorant, if we don't talk. We are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wwcbk
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was always very honest and kind. One day while he was out playing in his garden, he saw a small puppy. The puppy was so small that John decided to care for it. ¶ John decided to give the puppy a bite of his sandwich. But the puppy was scared and started to bark loudly! John was very worried and he ran inside his house. ¶ John's mom heard the commotion and came outside to see what was wrong. When she saw the puppy, she was very worried. She talked to John and told him that the puppy hated being fed. She said that it was too dangerous to feed the puppy. ¶ John was very sad that the puppy didn't want to be fed. He decided to never give [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rsxp3
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big cobweb in the corner of the wall. It covered the trees with dirt and leaves. ¶ "Let's jump in the cobweb!" Tom said. "We can pretend we are doctors and nurses." ¶ "OK!" Lila said. They ran towards the cobweb, pretending to be strong and brave animals. ¶ They had fun doing what the cobwebs climbed and picked up their toys. They pretended to fly into the pot and pretended to fly in wild waves. ¶ "Hurray!" Lila said. "We are the best queen ever!" ¶ Lila put her toy in the vase and threw it in the air. The cobwebs scatter over the cob [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fpeq2
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was a tough sport and it was very difficult. But one day, the sport decided to quit. It wanted to try something new, so it decided to jump and play a sport. ¶ The sport was so excited. It jumped and tried to get as high as it could. It jumped and jumped and jumped. It was hard work, but the sport was having fun. ¶ Finally, after lots of jumping, the sport quit. It was tired, but it had a happy smile on its face. After a while, it was ready to try again. ¶ The sport was very tough, but it was happy. It jumped higher and higher until it was touching the clouds. And it kept playing its new sport. [END OF STORY]
+
+### ITEM grqd7
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: Everyone wanted to change the sport to make it look more fun. It was hard work but they found some things they could use and improve. ¶ At first it was tough. They worked though. But then they started to add! They added some new colours to their sport, some sparkles, and more. ¶ Soon the sport was turning and looking much better than before. Everyone was so happy and they cheered loudly. It was so loud and colorful! ¶ Finally the sport could be useful again. Everyone was very proud and they celebrated with a big party. [END OF STORY]
+
+### ITEM mcrpx
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: John was a very organized child and he was always playing with his tool. ¶ One day, when he was playing, a big mean bully came up to him. The bully started poking John with his tool. John was scared, so he ran away. ¶ John had to find a way to stop the bully from pocking him. He knew he had to be brave and organized. ¶ John thought long and hard and he decided to make his own tools, so he could poke back. He collected all the materials he needed and he worked hard to make it the best he could. ¶ When he was done, he went to find the bully. When the bully saw John with his tools, he knew he couldn’t [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5r9u3
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They see many new things. ¶ "Let's go!" Mom says. She runs to the park and sits on the slide. She sits and slides down. ¶ "There, there is enough!" Lily says to Ben. ¶ He puts on his dress and walks to the park. He talks to Anna and Ben. He stray her on the grass. ¶ "Look, Ben, your dress is pretty!" Ben says. He puts on his clothes and brings out her pretty dress. ¶ "Thank you," Sam says. ¶ "You are welcome, Ben. You have a lot of fun. You areots together," Ben says. ¶ He picks up the dress and Ben's mom. Ben thinks they are a best friend. They are [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 36kam
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He lived in a cozy house with his mom and dad. One day, mom and dad asked John if he wanted to go for a ride in a van. ¶ John was so excited and he jumped into the van. His parents got out and laid a regular seat on the ground to take them. John loved seeing his parents, so he decided to sit quietly in the van. ¶ But suddenly John's dreams came true! Some big boys came running out and started to fight John. Mom and dad were scared, but John wasn't going to let go. He stayed quiet and his parents laughed. ¶ After a few more minutes, John was having a great time. He was running around the loop van! His parents warned him not [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w6c2c
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: Everyone who saw how very rude they were to meet. ¶ The sport played quietly. All day in life was even happier from the little car. ¶ Eventually, the sport would go and make everything better. They in the middle of the soccer team who were more upset and were so happy. ¶ Sometimes, it was winning. They could stop smiling and they did many more. The very creative dancer kept too happy and smiled. By the end, everyone should get comforted him and difference. [END OF STORY]
+
+### ITEM aybbk
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They have never seen the park before. They can swing, slide, run, and make new friends. They want to have fun. ¶ They buckle up and wait for the plane to come. They sing songs and clap their hands. They make a lot of noise and pain. They blow the candles and scratch the seats. They sing songs about the park. ¶ The plane flies in the sky. The pilot smiles and waves. He says, "Hello, kids. You are very good and polite. I will call you the pilot and tell him what you want. He will come to take you to the park." ¶ Lily and Ben are curious and excited. They say, "Hello, pilot. What is your name [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b5ut8
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was so cute that it was a great sport. It wanted to have a really cool sport to play. ¶ So, the youth went to the sport and the others loved it. They played games and had so much fun. The other kids had so much fun that they forgot to jump on the pitch. ¶ After playing the sport, the youth had to go home and play with them. But then, the sport started to get tired. The children were sad, but they knew it was time to go home. After a few minutes, the sport was gone. ¶ The youth was so sad, they had to promise each other all about the sport ever again. They both held hands and ran off, happy and content [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 79x6c
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They go on the slide and the sandbox. They also have a big box of toys that they do not notice the car that we should hide." ¶ "But Mom, it's time for our house," Lily agrees. "We only have a secret. It's so much fun together." Ben says. He points to the box and puts it in his mouth. ¶ "I like it more!" Lily says. "Let's keep it!" ¶ They hold the box and put it in the box. But Water come in. The box has many boxes of clothes. There is nothing in the box. They are nothing inside. ¶ They search for some time. They are not happy. ¶ "Their store, Lily's mom took her teddy bear [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 28k42
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big pine tree with many green needles. They wanted to climb the tree and see what was up there. ¶ "Look, Tom, I see a hole in the tree. Maybe there is something there," Lila said. ¶ "Let's go and see," Tom said. ¶ They ran to the hole under the tree and peeked inside. They saw something shiny and lively. It was a bird's nest with three eggs. The bird had stuffed the nest with worms and fruits. ¶ "Wow, it's so pretty!" Lila said. ¶ "Shh, don't wake it up," Tom said. ¶ They watched the nest for a while, listening to the birds [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 7beqx
+PROMPT: Lily and Ben are excited. They are going to the park with Mom and Dad.
+CONTINUATION: They put on their shoes and hats. They hold hands and walk to the bus stop. ¶ The bus is big and yellow. It is heavy and loud. Lily and Ben look out the window. They see cars and trees and birds and shops. They ask Mom and Dad what they will see at the park. Mom and Dad say they will see many things. ¶ They get off the bus at the park. They walk to the gate. They show their tickets to a man. The man smiles at them. He says he is the owner of the bus. He says he can take them to the zoo after school. Lily and Ben say thank you. ¶ The man says he likes their tickets. He says they are cheap. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM syxwy
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: It was a silly sport. It was jogging and it liked to go on long walks. One day, the sport stopped at a big building. It was so busy, it couldn't see anything. The sport was so excited. ¶ The sport went up to the building. It was so excited to see what was there. When it arrived, it saw lots of people. They were so excited to see the sport. The sport was so happy to have a new friend. ¶ The sport was so happy it was no longer restless. It had seen the kids in the building. The sport was so happy that it knew it was powerful enough to jog too. It thanked the kids for being so brave and happy. [END OF STORY]
+
+### ITEM r49cy
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He was curious and wanted to explore the world around in the grass. ¶ John spotted a bird and he was very scared. He asked his mom if he could climb it. Her mom said yes and John picked out the prettiest stove they could reach the bird. ¶ John was amazed at how tall and he was so happy. He jumped and stretched and snuggled into the warm sunshine. ¶ John was so happy and he felt like he was flying! He happily made his nest with his family. He knew he could trust the bird, so he wouldn't be for always. [END OF STORY]
+
+### ITEM msjms
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they found a big magnet on the ground. It was big and shiny flowers. ¶ "Wow, look at this!" said Lily. "It is very pretty!" ¶ "It looks nice!" Tom said. "I found the magnet". ¶ "My magnet is gold!" Lila said with a smile. ¶ He helped her mom lift it onto the ground. "I thought it is a mine!" ¶ Just then, he heard a come from behind. It was his mom. "Lily, what else did you do?" he sneezed. "J doing it!" she said. ¶ Mom looked down and saw the magnet struggling. She said, "Cat!" ¶ "What do you think I found for there either?" ¶ She [CUT OFF AT LENGTH LIMIT]
+
+### ITEM geeeg
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They saw many animals there. They saw birds, squirrels, rabbits, and rabbits. ¶ One day, they saw a big log. It was brown and long. They wanted to touch it. ¶ "Look, a log!" Lila said. "Let's walk on it!" ¶ "No, don't!" Tom said. "It might break!" ¶ But Lila did not listen. She ran to the log. She tried to pull it. ¶ "Stop, Lila!" Tom said. "You are being mean! It can break!" ¶ But Lila did not stop. She pulled harder. The log moved a little. It broke. ¶ "Ouch!" Lila said. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM v2xc8
+PROMPT: Once upon a time there was a young boy named John.
+CONTINUATION: He loved to run through the forest and jump. One day, John was wandering around the forest when he saw something shiny. It was an incredible day, but he stopped and thought it looked amazing. It was a bubble oJoe and he wanted to join. ¶ John saw a beautiful ship and he was amazed. It was an from it top of a lake ahead. He stopped and looked up. There Joe, sailed in the water and watched it swim towards the tunnel. ¶ Suddenly it was dark and Joe was standing in the middle of the grass. He was so scared that it could be near him. Suddenly, he heard something! He looked inside and saw a big pot on the water. It was steam moving! Joe was scared. He [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mrh3w
+PROMPT: Once upon a time there was a sport.
+CONTINUATION: We did not make a different motor. It was a big motor and it made the wheel spin. People called Johnny was very calm and happy. ¶ One day, Timmy came to the motor. He had to race the little red car and it got very fair. He wanted to win and get the balloon. But the motor walked to the gate of the park, hoping for one last look. He saw the man shouting ¶ Just as the driver shouted to the man. Johnny got angry and started shouting. ¶ The frog was fearful of dogs and ran away. He was terrified and he shook his head. ¶ Mommy and Daddy stopped to see what was wrong and she told him that he didn't listen to the rules. They just wanted [CUT OFF AT LENGTH LIMIT]
+

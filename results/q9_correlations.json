@@ -1,0 +1,165 @@
+{
+ "note": "Spearman rank correlations over graded samples; correlations, not causes",
+ "graders": {
+  "grader1": {
+   "plausibility_vs_overall_grade": {
+    "all models, T=1.0": {
+     "n": 359,
+     "spearman": -0.8828736068402285
+    },
+    "two_level_40M, T=1.0": {
+     "n": 60,
+     "spearman": -0.5550610642050903
+    },
+    "full_softmax_40M, T=1.0": {
+     "n": 60,
+     "spearman": -0.5479541775758959
+    },
+    "ts1M, T=1.0": {
+     "n": 59,
+     "spearman": -0.6742933157815139
+    },
+    "ts3M, T=1.0": {
+     "n": 60,
+     "spearman": -0.7757606654933804
+    },
+    "ts8M, T=1.0": {
+     "n": 60,
+     "spearman": -0.6878905982163441
+    },
+    "ts33M, T=1.0": {
+     "n": 60,
+     "spearman": -0.5773988943892784
+    },
+    "all models, T=0.7": {
+     "n": 360,
+     "spearman": -0.8382580874293711
+    },
+    "two_level_40M, T=0.7": {
+     "n": 60,
+     "spearman": -0.49094449619531877
+    },
+    "full_softmax_40M, T=0.7": {
+     "n": 60,
+     "spearman": -0.4699051592795331
+    },
+    "ts1M, T=0.7": {
+     "n": 60,
+     "spearman": -0.5677435728048602
+    },
+    "ts3M, T=0.7": {
+     "n": 60,
+     "spearman": -0.4156617750978352
+    },
+    "ts8M, T=0.7": {
+     "n": 60,
+     "spearman": -0.6140773964928539
+    },
+    "ts33M, T=0.7": {
+     "n": 60,
+     "spearman": -0.4209479838708536
+    }
+   },
+   "two_level": {
+    "T=1.0": {
+     "n": 60,
+     "mean_share_of_tokens_from_the_tail": 0.10129681546631297,
+     "mean_share_not_from_a_3_token_context": 0.23049390208141735,
+     "spearman_tail_share_vs_overall": -0.46415686281606194,
+     "spearman_tail_share_vs_grammar": -0.5299619104298556,
+     "spearman_not_3_context_share_vs_overall": -0.5259504590684998,
+     "spearman_nonword_rate_vs_grammar": -0.2947568933134623
+    },
+    "T=0.7": {
+     "n": 60,
+     "mean_share_of_tokens_from_the_tail": 0.022216964214557062,
+     "mean_share_not_from_a_3_token_context": 0.04194239730001259,
+     "spearman_tail_share_vs_overall": -0.284661585811658,
+     "spearman_tail_share_vs_grammar": -0.22793626794208366,
+     "spearman_not_3_context_share_vs_overall": -0.2909950361132148,
+     "spearman_nonword_rate_vs_grammar": null
+    }
+   }
+  },
+  "grader2": {
+   "plausibility_vs_overall_grade": {
+    "all models, T=1.0": {
+     "n": 359,
+     "spearman": -0.8728924727377922
+    },
+    "two_level_40M, T=1.0": {
+     "n": 60,
+     "spearman": -0.49399611824291967
+    },
+    "full_softmax_40M, T=1.0": {
+     "n": 60,
+     "spearman": -0.5753771800143697
+    },
+    "ts1M, T=1.0": {
+     "n": 59,
+     "spearman": -0.6372369352895839
+    },
+    "ts3M, T=1.0": {
+     "n": 60,
+     "spearman": -0.7359666605764936
+    },
+    "ts8M, T=1.0": {
+     "n": 60,
+     "spearman": -0.6897214434093718
+    },
+    "ts33M, T=1.0": {
+     "n": 60,
+     "spearman": -0.545462139554279
+    },
+    "all models, T=0.7": {
+     "n": 360,
+     "spearman": -0.8298574032321732
+    },
+    "two_level_40M, T=0.7": {
+     "n": 60,
+     "spearman": -0.4930500998921606
+    },
+    "full_softmax_40M, T=0.7": {
+     "n": 60,
+     "spearman": -0.5472366012301799
+    },
+    "ts1M, T=0.7": {
+     "n": 60,
+     "spearman": -0.585837628683179
+    },
+    "ts3M, T=0.7": {
+     "n": 60,
+     "spearman": -0.3218836054906099
+    },
+    "ts8M, T=0.7": {
+     "n": 60,
+     "spearman": -0.6220293150852236
+    },
+    "ts33M, T=0.7": {
+     "n": 60,
+     "spearman": -0.5304933624853964
+    }
+   },
+   "two_level": {
+    "T=1.0": {
+     "n": 60,
+     "mean_share_of_tokens_from_the_tail": 0.10129681546631297,
+     "mean_share_not_from_a_3_token_context": 0.23049390208141735,
+     "spearman_tail_share_vs_overall": -0.4528055236892675,
+     "spearman_tail_share_vs_grammar": -0.4732818739216969,
+     "spearman_not_3_context_share_vs_overall": -0.4983941429519984,
+     "spearman_nonword_rate_vs_grammar": -0.16541814335340563
+    },
+    "T=0.7": {
+     "n": 60,
+     "mean_share_of_tokens_from_the_tail": 0.022216964214557062,
+     "mean_share_not_from_a_3_token_context": 0.04194239730001259,
+     "spearman_tail_share_vs_overall": -0.28847981407896023,
+     "spearman_tail_share_vs_grammar": -0.22458854695233058,
+     "spearman_not_3_context_share_vs_overall": -0.33004364232626127,
+     "spearman_nonword_rate_vs_grammar": null
+    }
+   }
+  }
+ }
+}

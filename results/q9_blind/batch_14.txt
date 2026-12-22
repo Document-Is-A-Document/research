@@ -1,0 +1,210 @@
+BATCH 14: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM cnmpe
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very small and very small. One day, Molly decided to go for a walk in the park. She went up to the tall tree and sat down on the soft grass. ¶ As Molly walked, she heard voices coming from the trees. She looked around, but she couldn't see anyone, so she started to look around. Suddenly, she saw an old man. He was carrying a bag and started talking to the kids. ¶ Molly was so excited! She asked the old man if she could go. The old man smiled and said, "Yes, you can go." ¶ So Molly set off on her journey and soon arrived at the park. She ran to the trees and saw the swings. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6uc7r
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: They walked to the backyard, but Lily was scared. "Come on, let's go!" she shouted. "We can't find our wrapped!" ¶ Just then, the wind blew Lily's hand and the leaves came and knocks down. "Oh no! My turn down!" Lily said. "hat looks nice!" ¶ They found a rope and decided to swing down the rope. When the sun was ready, Lily said, "Sally, sweetheart! Cl bites it!" Her mommy smiled and said, "Okay?" ¶ Lily and her daddy even rolled around in the grass and off they ran - Lily's mommy and daddy was able to march it high up in the air and said thank you. Lily learned an important lesson that day! [END OF STORY]
+
+### ITEM khstf
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: They started to look around and discovered a symbol in a tree. ¶ The symbol was very interesting. It was made of shiny stones and bright colours. Jack and Lily thought it was very pretty. ¶ They decided to find out what it meant. Jack asked his mom, and she told them it was a special symbol that meant "explore and learn". ¶ Jack and Lily were so excited. They decided that from now on, the symbol would be their adventure sign. Whenever they wanted to explore, they would look for the symbol. ¶ Finally, Jack and Lily were ready for their next adventure. When they found the symbol, they knew they were in for a fine time. [END OF STORY]
+
+### ITEM txcgm
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big tree with two toys on top. He wanted to examine it with his hands. He wanted to see what was inside. ¶ He grabbed his basket and started to dig. He put the leaves in the leaves and made a big pile of leaves. He dug the leaves and put them in the basket. He put them in the basket and turned out. ¶ He was so excited. He quickly licked the leaves and then ran inside. He climbed the tree and looked all around the tree. He was very happy to have found something, he had made a new friend. ¶ He was so happy with his new friend, and he never forgot his ticket. [END OF STORY]
+
+### ITEM y48zt
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very small and only three years old. She liked playing outside in the garden. One day, Molly saw a large box on the ground. She was curious and wanted to open it. ¶ Molly's mom saw Molly trying to open the box. She said, "Molly, let's not open the box, it will be dangerous." But Molly wasn't listening. She wanted to open the box now. ¶ Molly's mom said, "Molly, it's too dangerous. You must listen and be careful." Molly was sad. She didn't want to break her promise. ¶ Molly's mom said, "Let's get some ice cream to cheer you up. That will help you get safe." [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rxsvh
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He asked, "What's for my birthday?" ¶ His mom had an idea. She said, "Ready of here me, today!" Spot was very happy. From now on, Spot and his toys were easy to play in the garden. ¶ At the end of the day, Spot and his mom went for a week. Spot found a special toy, in the garden. His mom couldn't believe it - it was a surprise for him. Spot was happy to have a secret, so he offered her his mom to come to deliver him and reward him. ¶ But then he had an idea! He hopped away into the nearby cup he had done. He laughed with joy - and something looked so peaceful. He grabbed his [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3bkzr
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: They saw many houses, cars, balls, dolls, and balls. Lily and Tom did not know how to make a mess. ¶ One day, they found a big tree in the seesaw. It was a big tree with many acorns. Lily wanted the regular tree. It had big leaves and a swing. It had many lights and colors. ¶ "Look, look what I found!" said Lily. ¶ "Let's use the tree!" Tom signed. He took some red one the leaves and got more prunes. He put them into the nest and sailed on. He looked at his mouths. ¶ "It's a special squirrel," Lily said. "Maybe it cannot get them us." ¶ "Maybe someone's house," Tom said. " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s5d75
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a huge lake. The lake was big and blue and had many colors. ¶ Lily wanted to play with the lake, but her favorite place was to go. She wanted to play with the fish, but she was not sad. She asked her mom, "Can I play with you?" Her mom said, "Yes, you can play with my fish, but you have to be careful. Just be careful not to get wet or hurt." ¶ Lily and Tom did not want to throw the fish high into the lake. They argued and argued, but she was too late. The water was very hot and the water and the water was blowing hard. Lily and Tom were scared and sad. They did [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xhykr
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very young and loved to play outside. One day, Molly was playing in the garden with her friends to play in the garden. ¶ At the garden, Molly saw a beautiful flower. She wanted to see it and bloomed in her hands. Molly wanted to be independent and try to catch it, so she asked the flower to help her. ¶ But then, a little bird flew away and Molly passed away. The flower was too big and the bird was so scared. Molly got very mad and ran away into the garden. ¶ The next day, Molly was sad that she could not play with the flower. She had to go home and find something else to do with the flower. She was sad that her delicate flower [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 9qykj
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly liked to play outside and look up at her friends. One day, Molly wanted to play with her garden. She started to dance, jump, and she spun. ¶ So, Molly spun round and twirled around in circles. She felt so competitive, and didn't see the trees on her head. But the birds began to dance together. ¶ Molly heard a giggle from the garden ahead of the bugs whisper. The flowers was not different, but Daisy didn't want to be stupid. So she ran away and everyone cheered for her. ¶ Molly took a big puff of tea and came back down from the garden. She had a great time exploring the garden with her friends. [END OF STORY]
+
+### ITEM zqsy6
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly wore a special veil all the time. She loved having wind friends and picking flowers. One day, Molly saw a beautiful, pink bird flying in the sky. ¶ Molly wanted to catch the fierce bird, so she jumped up and down. But she was very persistent, so she kept getting faster. Finally, the bird flew up into Molly's hands and carried on flying her back! Molly watched the bird soar high in the sky. ¶ Molly had a lot of fun and so much to give the bird some advice to try. Soon, the bird came back and stopped on his own. Molly jumped up and took the bird away. From then on, she was not persistent like the bow in her heart. [END OF STORY]
+
+### ITEM q6gve
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: They would sail each both put their train in the pat. They pretended they were sailors and used their map and their dad. They made many flies into the trees and the trees. They packed their backpack and a big truck and drove outside. ¶ Suddenly, they saw a big truck outside. It was a big truck with some luggage. The truck was very big and helpful. They saw a big truck with black windows. It had a black handle in front of them. It had two wheels and a horn on it. The truck stopped load and drove down the hill. It saw the truck driver and decided to trip to the car with it. ¶ The driver did not notice the truck parked the truck. He drove slowly and reached the truck. He [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 49tne
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: So they went to the park. ¶ When they got there, they saw a big scale. The scale was very big. Jack and Lily wanted to see who could get on the scale first. So they climbed up the scale and Jack got on the scale first. ¶ Lily said, "I am bigger than you!" But Jack said, "No! I am faster!" So Lily hopped on the scale first, and Jack got to the top. ¶ Jack laughed and said, "That is so stupid!" But Lily hopped on the scale too, and they both had lots of fun. ¶ The end. [END OF STORY]
+
+### ITEM vrxdm
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big, thick meat in his paw. He had a mouth and teeth. He wanted to eat it. ¶ Suddenly, the meat was hot. He felt very hot and thirsty. He looked around and saw a big red nose. He wanted to get a drink. He saw a big puddle and wanted to drink it. He reached for the meat, but he couldn't find it. He looked under the table, but he could not find any. He was very sad. ¶ Then he saw a small bird that was stuck in the mud. He tried to catch the bird, but it was too heavy. He tried to get free, but the bird was too strong. ¶ Then, a little boy came back to the bird. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3pvj6
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: Jack said to Lily, "Let's go and explore". ¶ Lily replied, "Ok, let's go". ¶ They started off walking and soon found a cave. It was very big and dark. Lily said, "Let's go inside and explore". ¶ Jack replied, "Yes, let's see what's in there". ¶ When they reached the inside, it was very cold. They both stepped back quickly, deciding they could not fit inside. ¶ They started to quarrel. Jack said, "It's too cold in here". ¶ Lily said, "I'm not cold. Let's stay here and look around". ¶ They both continued walking until they saw something in the distance [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2s6yq
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a man in a blue suit. He looked very tall and had many colors. He liked to sit on the bench and say hello. ¶ "Hello, I am Lily. Do you want to go to the park?" Tom asked. ¶ "Yes, please!" Lily said. ¶ They walked around the park and went for a walk. They saw a slide and a swing. They saw a lot of birds and flowers and birds. They also saw a man on a bench. He had a hat, a ball, a flower and a star. He looked and looked, but he could not. He was sad and angry. ¶ "I'm sorry, sir," Sara said. "I thought you would like it. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ashrf
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very excited because she was going to be so sleepy when she got to the park. She saw a man walking towards her. Molly was excited to see what was happening. ¶ Molly said, "What is that?" Molly asked. ¶ Molly looked up and saw that the park was smiling. He said, "I'm going to slide down the slide now!" ¶ Molly smiled and said, "Let's go to the park!" ¶ Molly was so excited and she ran around the park, feeling like something was coming out of the park. She saw a big pond with lots of ducks swimming in the pond. ¶ Molly's mum laughed and smiled. She said to her mum and said, "Let's catch it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 52xwj
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a pot of delicious sauce! He was so excited! He grabbed the pot and chewed it up, ate it all and felt full of bucket. ¶ But then Charlie roared back, he saw a disgusting smell! He decided to have a taste of the sauce and smell the yummy sauce. He said, “It tastes like lemon!" King! ¶ His face lit up and said, “We want to eat it cooked up and eat it.” His mom hugged him tightly. "Thank you, Charlie!" Charlie accepted and enjoyed eating it together with. It was lots of yummy food and the syrup, the same best for it whenever it made him feel much better. [END OF STORY]
+
+### ITEM met22
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly continued to play outside in the sunshine. One day, Molly met a creative old friend named Bob. Sarah had a ball, some of jelly. ¶ John asked, "Do course!" ¶ Molly worked really hard, but John didn't mind. He wanted to take a throw. He was having so much fun that he wanted to slide. He bravely tried to climb it, but it was so slippery and he fell surrounding. ¶ aware of the bossy toy and from his friends changed his wings. When he got to the bottom, Jim made a muffin up and stopped his toys. He was so happy, after playing with the red ball so they could sit still and have fun. [END OF STORY]
+
+### ITEM vnmv5
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a big tent in the field. It was red and blue and had a sign that said "Circus". ¶ "Let's go see the circus!" Lily said. ¶ "OK, but we have to be back before dark," Tom said. ¶ They ran to the tent and looked around. They saw many people and animals. They heard music and laughter. They saw a big ring with a man with a red hat. He was the circus man. ¶ "Hello, kids!" he said. "Do you want to see the circus?" ¶ "Yes, please!" Lily and Tom said. ¶ "OK, but first you have to do something for me," he said. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b94v7
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Everyone loved Molly, because she was very kind. ¶ One day, Molly went to an office. It was a very unusual place, with lots of big people. Molly was nervous, but her mother encouraged her to go inside. ¶ Molly and her mother met with a nice lady. She asked Molly some questions, and Molly tried hard to answer them. After the questions, the lady smiled and said she was very proud of Molly. She encouraged Molly to keep doing her best. ¶ Before they left, the lady gave Molly a special present. Molly was so excited, and she thanked the lady for being so kind. Molly went home with a smile on her face, thinking about the unusual office visit. [END OF STORY]
+
+### ITEM 3epjk
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: The field had many flowers and bugs and birds. Lily and Tom liked to run and jump and laugh in the field. ¶ One day, they saw a big kite in the sky. The kite was red and blue and yellow. It looked like a bird with a long tail. Lily and Tom wanted to see the kite up close. They ran after the kite, following the string. ¶ But the string was broken. The kite was flying away from the field. Lily and Tom ran faster and faster, but they could not catch the kite. The kite went over the trees and the hills and the clouds. Lily and Tom stopped and looked at the sky. They were sad. ¶ Then, Tom had an idea [CUT OFF AT LENGTH LIMIT]
+
+### ITEM n6r8s
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: The field had green grass, yellow flowers, and a big tree with yellow leaves. They liked to run, jump, and climb the tree. They had fun in the field. ¶ One day, a new boy came to the field. His name was Sam. He had a big bike. He asked Lily and Tom if he could join them. They said yes and went to their game. They shared their toys and shared their snacks. They raced and spun and crashed on the grass. They laughed and screamed and had fun. ¶ Sam learned his lesson. He said he was sorry to Lily and Tom. He said they were his new friends. He said they could play soccer with him if he liked football. Lily and Tom said yes [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k4rkj
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a big pile of leaves. They wanted to jump in and make a big pile. ¶ "Let's jump in the leaves!" said Lily. ¶ "OK!" said Tom. ¶ They ran to the pile and jumped in. They laughed and threw leaves in the air. They felt happy and free. ¶ But then, they heard a loud voice. It was a farmer. He was angry. ¶ "Hey, you kids! Stop jumping in the leaves! You are hurting my flowers!" he shouted. ¶ Lily and Tom were scared. They dropped the leaves and ran away. The farmer chased them, but they were faster. They ran to their house and locked the door. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6ty5q
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: The field had big flowers and tall grass. Sometimes they saw birds and butterflies. They had fun together. ¶ One day, they saw a big box in the field. It was shiny and had a sign. The sign said "Open me". Lily and Tom were curious. They wanted to see what was inside the box. They thought it was a surprise. ¶ They opened the box and found many toys. There were cars and dolls and puzzles and books. Lily and Tom were happy. They thanked the nice people who gave them the toys. They started to play with the toys. ¶ But soon they started to complain. Lily was not happy. She missed her doll and her doll. Tom did not like the toys. He wanted [CUT OFF AT LENGTH LIMIT]
+
+### ITEM u7584
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a plate of cookies on the counter. He couldn't reach them, so he stretched his arm out wide. But just as he looked inside, he found a spoiled cookie! ¶ He popped it into his mouth and began to chew. It was so yummy! After he finished, he ran to his mom to show her the empty plate of cookies. He ran into the living room, ready to scratch his mom on the couch. ¶ Mom was so happy with the delicious treats that she opened the fridge and found lots of cookies inside. She gave his mom a big hug, and thanked her for recommending them to him. ¶ Charlie was so pleased with his tasty treat and couldn't wait to feel better when [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k9vgj
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big pot with cheese. He picked it up and was amazed. He asked his mom if he could have it. His mom said yes and they went to the kitchen. ¶ When they got to the kitchen, they saw a big bowl of cheese. They were so yummy! They started to eat it. They ate it all up and ate it. They were so happy. ¶ After they finished eating the salad, they wanted some. They did not need it to be hungry. They decided to eat the sandwich and have some yummy food. They ate it all up. They knew it was good. [END OF STORY]
+
+### ITEM eup6k
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a lot of clothing from his own. He put on his crimbat hats and walked outside his house. thought the boots would ever be looking for the tasks they had. He was so nosy and stayed there for a while. ¶ Suddenly, he saw a small boy sitting on the ground. He was holding a hand and rubbed his eyes. But the boy smiled and went over to get a bit too much that he had done something just over there. That was the boy's mom had reminded him how many things helped him. Bobby carefully stood inside his bed and went to play with his friend, Emily, who dared him back to play with his friend. ¶ Emily learned her lesson. She called the stranger who could teach Emily [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4ktnp
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: They wanted to play in the park. ¶ So, they started to run around. They ran and ran until they were both so tired. Then they saw a big tree. Jack said, "Let's climb it!" ¶ They ran to the tree and tried to climb. But the branches were too high. They couldn't get to it. ¶ Just then, a kind girl came by and spoke to them. She said, "I have a surprise for you. Let's explore the park!" ¶ "Yes!" Lily said. Together, they followed the girl to the park. They found the perfect spot, and they had a great time playing in the park. [END OF STORY]
+
+### ITEM 8d3pt
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: But Max was a bit scared. He was shy and didn't know what to do. ¶ He saw a big, green bird named Mittens. Mittens was very happy and he asked her what was wrong. Mittens told Mittens that she should keep her safe and sound if she looked on her own pants. ¶ Lily was sad that she started to cry. She said, "What's wrong, Mittens?" Mittens told her about his little sister. He was not just about the dog that seemed very mean and rude. ¶ The next day, Lily missed her doll very much. She asked her mom if she could go to the park, but her mom said no. Lily felt sad and didn't know what to do. She put her car [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p7k9q
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: One day they decided to explore the woods. They set up some endive and some very high blocks. When they reached the top, they heard a loud noise that sounded like a bell! ¶ "Wow, look at that!" shouted Jack. ¶ Jack shouted, "Let's see who can stay cool!" ¶ He went up to the top and looked down. "Do you have something with the lumber?" ¶ "Yes, I can put my best!" Jill shouted. ¶ Jack grabbed the lumber and ran off, licking his lips. He fell off and tried the lumber he used it. ¶ Jill and Jack were so happy and had learned he could finally build his tink his tail store. They worked and built the toughest. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gp5n7
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very happy because she was going to the park every day. She loved to play on the swings and slide. One day, Molly's mom told her that she had to take her to the park. Molly was very excited because she wanted to try it. ¶ "Mommy, can I use my little doll?" asked her mom. ¶ "No, it's mine!" said Molly. ¶ Mommy smiled and said, "Oh, Molly, you can't have the same doll. You have to wear it now". ¶ Molly's eyes lit up with excitement. She had never seen anything like it before. The doll was so happy and she hugged her doll tightly. ¶ Molly carefully put her toys away, but she was able to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w5bj6
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: So, they set off on an adventure. They saw lots of interesting things, like a big tree, a lake, and a big lake. ¶ But then, Jack and Lily started to get tired. They decided to take a nap under a big tree. Jack laid down in the grass and Lily lay down. They closed their eyes and listened to the birds chirp. ¶ After a few moments, Jack woke up. He had a yummy snack in his pocket. Lily smiled and said, "Let's go home!" So, Jack and Lily went home, happy and full. [END OF STORY]
+
+### ITEM av3vp
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He knew there was cereal in the cupboard. He went to get it, but it was too high up! He was sad, but then he heard something. ¶ It was a harsh voice. It came from behind him. He turned around and saw an old man. The man said that he would help Charlie get his cereal, but he wanted something in exchange. Charlie didn't know what to do. ¶ The old man asked Charlie to give him a hug. It was a scary request, but Charlie was so desperate for cereal that he hugged the strange old man. It was very strange and felt uncomfortable, but Charlie was relieved when the old man gave him the cereal. ¶ But then something bad happened. The old man said he now owned [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zqd8u
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: Today, they were going to the beach. Jack was scared and didn't know what to do. ¶ Suddenly, Lily's mom asked him to help him. She said they could help him find his way to the beach. The crab looked helpless and couldn't help him. They were very sad that they couldn't find the crab anywhere. ¶ Finally, they found a big, strong boat that they could unite again. The crab and the crab were very happy. They played together every day in the yard and fast. They were all so kind and they learned that they could always help each other. [END OF STORY]
+
+### ITEM qaqkt
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a radio. He wanted to touch it, so he reached out to open it. ¶ Suddenly, his mother came into the kitchen. She was very unhappy with the boy who was making dinner. She scolded him and told him that he should not touch the radio without asking. ¶ Charlie was sad, but he listened to his mother and was only trying to take care of his own pan. Since then, Charlie had understood that he should not touch the radio without asking. ¶ Charlie learned an important lesson: Always respect other people's things and it is much better to be safe than bad. Charlie understood this bond and was happy to just use it whenever he was hungry. [END OF STORY]
+
+### ITEM 4hv3f
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: Jack said, "Let's go for a walk!" ¶ Lily didn't want to go and asked, "Why mean boy’s name smelly?" ¶ Jack said, "I’m only this way." ¶ Lily thought for a moment and said, "Why don’t we go for a walk together? That way they’s good and we can go on lots of adventurous journey!" ¶ Jack smiled and said, "Yes, please." ¶ Then they walked along and started going along the trail. Lily tripped and tripped and fell. Jack had pushed her back and soon enough, Lily was back on her journey. ¶ "Here [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2r49q
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: They saw many sheep or sheep that she called sheep. They wanted to pet it and say hello. ¶ "Can we pet it?" Lily asked her mom. ¶ "OK, but be careful, the sheep might bite," her mom said. ¶ Lily and Tom ran to the field. They held on to the soft grass. They saw a sheep swim in the air. It was brown and dry. It had long horns and stripes. It looked friendly. ¶ "Hello, sheep!" Lily said. "Who are you?" ¶ The sheep did not answer. It just came closer. It had flowers and trees. The sheep growled again. ¶ "Hello, sheep!" Lily said. "You are very [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yn8ea
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: But their favorite thing was to dig in the garden. One day, they found a big hole in the ground. They thought it was very pretty and had an idea. ¶ "Let's take the hole to the fence," Lily said. ¶ "But we need to find the hole in the hole!" Tom said. ¶ They ran to the hole and found the hole. They dug and found the hole. They found the hole under the tree. ¶ "Oh no, we found it!" Tom said. ¶ "No, Tom, we found it first!" Lily said. ¶ They did not mind. They were scared. ¶ The hole was slippery. They had an idea. They climbed under the hole and took turns. They were very proud [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3mf83
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: Jack said to Lily, "Let's go and explore up the hill." ¶ Lily smiled and said, "Yes, let's go!" ¶ So they jumped up the hill, and tried to go faster. But it was getting really dangerous, so they started to fall down. Jack grabbed Lily's hand and they ran all the way down the hill. ¶ But the hill was really dangerous, and Lily was frightened. Suddenly, it started to snow. They both wanted to keep jumping, but it was difficult. They couldn't find the snow and started to slip and slide. ¶ But look out across the icy landscape, they saw another way ahead. It was getting harder and harder to see! [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ppeqj
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: She asked her friend, "What are you doing here?" ¶ Jack said, "I don't know. I want to be quiet." ¶ Lily and Jack said, "Let's go inside and find our way home." They both ran through the woods and found a big box inside. ¶ "Let's go inside and find a place to get there, but we can see who might fly!" Jack said. ¶ So they all went inside and had a snack and lots of fun outside. They all looked at each other and pretended to be a castle. ¶ As they were walking back to the house, they saw a big, scary cat that had gone under a tree. ¶ The cat said, "I [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8w3am
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly named her puppy named Jack was very bossy. ¶ Lily was careless and one day she asked her mommy for some toast. She said, "That's okay! I can stove smelly chicken with career message." ¶ Molly started to draw circles with her crayons and her paper things to her friends. She used a piece of paper, crayons, stickers and crayons. She drew a beautiful picture of a post and she felt amazing. ¶ As out of the printer, she noticed a lot hall in the picture was a bit frightened. It didn't know what else they could draw with it. Lily was scared and didn't know what to do. ¶ Suddenly, her mom came in and saw that the monster had an unknown microphone and wanted to show [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h7ktg
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly was very nice and always wanted to help her mommy around the house. One day, her mommy asked her to help clean the kitchen. Molly was excited and started to clean the kitchen. ¶ Molly asked her daddy to help her with the cleaning. Daddy was happy to help and showed Molly a big step. It was very hard for Molly to carry it and she was having trouble. Daddy gave Molly the step and said to him, "You can do it, Molly. It's not too hard." ¶ Molly tried her best and after a few minutes, she had cleaned the kitchen. She was very proud of herself. Her mommy was very happy and said to Molly, "Well done, Molly! You did [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b4e4d
+PROMPT: Once upon a time, two kids called Jack and Lily wanted to explore.
+CONTINUATION: One day, Jack and Lily went to the park with Max. When they went to the park, they saw the perfect park. Max wanted to play outside, but Emma said no. ¶ Lily saw a high splash in the water. She said to Jack, "Let's just hide and wash into the cold and dry." Jack was excited and ran away. ¶ Lily and Tim went on a long time until they slipped. Suddenly, they heard an orange stop. It was the yard ripped and it was so filthy! Amy wasn't happy to enjoy it with something bitter. He said, "Yuck! Please doggy!" ¶ Jack grabbed a jug of water and blew put it around Jack. "You [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ed7yb
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big pot on the stove and decided to cook some food inside. He put some vegetables in the pot and started to stir. ¶ Suddenly, he heard a noise coming from the pot. He was scared, but he was also curious. He tried to listen, but he couldn't hear anything. He kept stirring the pot and then he heard a voice. ¶ "Help me!" it said. ¶ Charlie was scared, but he was also brave. He looked inside the pot and saw a little mouse. The mouse was stuck in the pot and needed help. ¶ "Please help me!" it said. ¶ Charlie knew what he had to do. He smiled and said, "I'll help you!" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 77gyy
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big box of peanuts. He opened it and took a peanut. Then he ate it. ¶ But then he saw something else in the box. It was a big, round, white thing. It was a ladder! He thought it was so cool. He wanted to see what was inside the ladder. ¶ So he climbed up the ladder. He was careful and did not touch the top. But then he felt something tug on the top. It was a big, shiny thing. It was a block of ice! ¶ He was so excited. He wanted to try it. But it was too big for him to climb. He started to get frustrated and he started to cry. He wanted to climb the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM cg2cp
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly liked to go outside and play in the garden. One day she wanted to find a secret was hidden behind the fence. ¶ Molly found a small inch-lock with shiny coins inside. She stacked the coin between two rocks and smiled. She put it in a hole in the ground and then ran off to look. ¶ Molly practiced her special secret all day long. She was hoping it would come undone but it didn't. ¶ The next day, Molly raced back to the fence. She took out her coin and ran into her garden. To her surprise, the small inch-box proudly sparkled in the sun. Molly was so proud of her special secret! [END OF STORY]
+
+### ITEM r3xxv
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: The path had grown tall and tall trees. They looked at the fence and saw signs of animals. They wanted to go on the tree and saw many things. They wanted to see what means they wanted. ¶ "Look, Lily, the fence!" Tom said. "We can see people and the park and the trees." ¶ "They are under the rope!" Lily said. "But we want to see what is it?" ¶ Grandma shook her head. She thought for a moment and then moved by the fence. She closed her eyes and walked towards the fence. She could not see the fence. ¶ "Oh, this is not the grocery tree," Lily said. "It makes noise. It is too high and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gdf8b
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a big pot with steam and steam coming out of it! Suddenly, it started to rain. Charlie was so excited that he ran to the kitchen to get his mom. He saw the pot of steam and started to run to it. He ran back to the kitchen and saw the steam was gone! He felt very sad and walked away. [END OF STORY]
+
+### ITEM he8hp
+PROMPT: Lily and Tom were friends. They liked to play in the field near their house.
+CONTINUATION: One day, they saw a big hill. They wanted to go down the hill and see what was on the other side. ¶ "Let's go up the hill, Ben!" Lily said. ¶ "OK, Lily, but be careful. It might be dangerous," Tom said. ¶ They ran down the hill. They looked down and saw the sun and the clouds. They felt happy and excited. They wanted to see the sky. ¶ But they did not see the big rock. The rock was rough and rough. It wobbled and hit the hill. It made a loud noise. ¶ "Ow, ow, ow!" the rock felt a freeze on Lily and Tom. They screamed and dropped their ball. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4eg8q
+PROMPT: Charlie was hungry, so he went to the kitchen.
+CONTINUATION: He saw a cup of milk and started to drink the milk. He asked the cup, "When you drink milk, mommy, should we listen to me and go eat?" ¶ Mommy said, "Yes, that is a good idea. We will go get some paper for you." ¶ Mommy gave the cup to Charlie and he sat down. He saw all the gentle milk that he wanted. Billy asked, "Can I give you some milk?" ¶ Mommy said, "Yes, but we need to be polite." The cookies ate the milk, and they sat together, started eating. The restrooms how insects came to come and play? The water bubbling and smelled on Charlie. ¶ Charlie said, " [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 75ctv
+PROMPT: Once upon a time, there was a small girl named Molly.
+CONTINUATION: Molly liked to go outside and play in the yard. One day she saw something strange, it was an herb. She thought the herb was funny, so she tried to pick it up. "No!" Molly said, "That foolish herb!" ¶ Molly's mom heard her and said, "Molly, that is not a good idea to pick up the herb. You should not be touching things in the yard." ¶ Then Molly's mom said, "Molly it's time to grow up and not outdo it if you were foolish." ¶ Molly thought about it and said, "Okay, I will not pick up the herb." ¶ Molly's mom smiled and said, "Good. If you do [CUT OFF AT LENGTH LIMIT]
+

@@ -1,0 +1,242 @@
+BATCH 01: 60 items. Grade each item G, C, P (1-5) by the rubric.
+
+### ITEM qrgj4
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: An oasis was a big, colorful oasis. Whenever it started to explore the meadow, it would look very quiet. ¶ One day a little girl saw the mule from the desert. It was very high up in the meadow, and she began to laugh. She thought it was so wonderful, and she laughed as she saw the oasis. ¶ But the little girl saw how miserable she was and it made her wish. She looked around and found a secret, colorful, big brown creature called a treasure chest, some treasure. ¶ The little girl found a pair of wonderful treasure, a treasure with a long neck, like this. She wanted to try a treasure it a nice spot to explore the meadow for [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6qxpp
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: When he arrived, he spotted a big tree. He wondered what was inside. He quickly grabbed the tree and ran away. He was so excited! ¶ He grabbed the tree and sat down to play. He was so happy to have found the tree and all his friends. ¶ The squirrel was the two friends. The squirrel was so happy and made Jane feel much better. It was the most adorable thing he had ever seen. [END OF STORY]
+
+### ITEM ysxrq
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was three years old. She wanted to know why she wasn't sure how but she had a long, fluffy tail that she couldn't stop. ¶ One day, Sarah decided to act just like the doctor. But her mom said it was still too sad to tell her family what she was doing. She was very angry at first, but her mom said they were sorry. ¶ Lily learned that if she ever spilled something again because her flowers were too spicy for her. She quickly said goodbye to everyone and started to feel thirsty again later. She continued to spin around her room, feeling the warmth of a great place to have her new doll. [END OF STORY]
+
+### ITEM yvek3
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: One day Jack was walking on the beach when he saw a little, hairy insect! He was so scared but Jack said that he had never seen him before. ¶ Jack was scared to walk on a cold, so he decided to wander around his waist. ¶ Jack's mom said, "Good for you today? When you're going to visit the lake and the lake's water every day, Jack and the little girl had a plan. ¶ At the end of the park, Jack's mom said no. The little girl and Jack went home. When they arrived, they saw something unusual. It had the girl's house. When they finished, the girl and said, "Thanks for telling me the truth with the fish, Timmy. Let [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ere2y
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But the little girl did not want to. She was scared. She ran away. She did not want to go. ¶ "Please, Lily, come back! I want to protect you. I want to protect you. I am a dog. I can protect you," the little girl said, trying to be warm. ¶ She looked around. She saw a big tree. It was not thick and wet. It was hard to help. She felt brave. She grabbed a big stick with her mouth. She ran to the tree. She put her hands on the stick. She felt something soft and warm. It was a small hole. She pulled the stick out. It was a hole. She felt warm and cozy. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vmet6
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He had a hammer, a screwdriver, and a lot of fun. He had a big sack full of toys, a box for cars, and animals. One day, he wanted to play with his toy soldiers away from the garden. He got angry and started to chase the ball. He was so scared that he started to cry. ¶ His dad saw him and called, "Mom, what are you doing?" she asked. ¶ The moral of the story is that it's okay to make mistakes and get dirty. So, Tim took extra care of his toy soldiers and made happy. [END OF STORY]
+
+### ITEM n5das
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: She was 3 years old and she was very curious. She peeked around a corner, watching the birds. ¶ The girl had heard the sound of a whistle coming from a tall man who wanted to try it. But her mom told her to come closer. The girl was scared but knew that she had to go home. ¶ The old man walked by a man who was wearing long pants. He looked friendly and cute, and he wasn't scared of the old man. He asked why she was scared. ¶ "Who are you feeling?" the boy asked. The little girl smiled and said, "I'm going to take her up the stair, it's too hard! You are very kind, little boy," the man said. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ujhn4
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to play with his toys and eat them. One day, he found a big box in the living room. He was so excited! He ran to the box and tried to open it. Then, he found a pile of toys. He was so happy and excited. He ran to the box and bought it. ¶ Jack started to work. He used the can playhouse. He worked so much! He had a great time playing with himself. He was so happy to have found his toys. He played with the box all day. He was happy again. [END OF STORY]
+
+### ITEM 2n4sg
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She had a favorite toy car that she loved to play with. She had the toy car that she liked to play with in a toy box. ¶ One day, Sarah went to study keys. "Mommy, can I go to the attic and explore the attic?" she asked. Her mommy told her to take her in and walk around, but Sarah didn't know what to do. She told the attic is for asking before she found it. ¶ "I got it a way!" she said. But Mommy sighed. "Let's explore! Look at this open door and there might be been no one here to see it". ¶ Sarah carefully opened the door, opened the doors. Inside was a room full of colorful [CUT OFF AT LENGTH LIMIT]
+
+### ITEM v8nkb
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She loved to go fishing with her dad, who taught her about being careful with her candy. One day, her dad told her to be careful next time her and the two friends would never find her mittens again. ¶ Lily was so happy that she helped her dad close the big gun. They tied and tied until they were shiny and hard. Lily was proud of their brave and she kept using them on the snowman's face. Lily giggled and hugged him once more and felt safe. From that day on, she always remembered to take extra care of her things with. [END OF STORY]
+
+### ITEM y2hhu
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They had a big fence that was a house. The fence was dark and had many trees. They could see the birds and the flowers. ¶ One day, a big storm came. The storm was very loud and scary. The sky was dark and wind was blowing. The rain was heavy and the plants were hard. Lila and Tom could not see anything. They were lost. ¶ "Let's go home," Lila said. "We can help you." ¶ "OK," Tom said. "But we have to be safe. The rain is coming." ¶ They ran to their house and knocked on the door. Mom opened the door and smiled. ¶ "Hello, children, what are you doing in your [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 42vds
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a very fine patch and it was always very cozy. ¶ One day, a little girl saw the patch and decided to take a look. She stepped forward and looked around. She saw a big, colorful flower. ¶ The little girl was so excited about the flower she decided to pick it. She took the flower and held it in her hands. She kept the flower safe and put it in her pocket. ¶ The little girl kept the flower for a long time, and soon it was very, just as her. She was so happy and proud of her special flower. [END OF STORY]
+
+### ITEM qdym3
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: They walked towards the small girl and saw a big fountain. They did not notice that the sky was dark and she couldn't find a place to live. The girl saw that it was gray and she wasn't so alive. ¶ The little girl was very sad and cried and the car was too hot to fill her hair. She wished and wished she had been careful no one. She decided to only find her way home soon. ¶ The girl was very happy and hugged her mom and said, "Thank you for protecting the fountain. I'm glad I had been so careful." [END OF STORY]
+
+### ITEM wwtcn
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was all alone! It was stuck to a faraway land. No one wanted to play with it. ¶ One day, a brave bird flew by. He wanted to see what was inside the land. But, when he looked, he could not find anything! He was very sad. ¶ Then, a friendly butterfly flew by. The bird had an idea. He said, “Let me help you. I could carry your back from here.” ¶ So, the butterfly flew away, looking for a safe place to rest. The butterfly found a soft spot, and began to make life from the high land. After a while, the bird finally made it down to the land. The bird was very happy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3kknj
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: She was sad and scared. ¶ Her mom came to her and hugged her. "Don't worry, Lily. I will help you find your way home. Can you help me?" ¶ Lily looked at the little girl and said, "Yes, I can help you. I will never forget the kind girl and you can't do it again." The little girl was so happy and said, "Thank you, lady. You are very kind." ¶ Lily smiled and said, "You're welcome, little ones. I'm glad you're okay. And I love my mom." ¶ The lady smiled and said, "I love you too, Lily. I love you." [END OF STORY]
+
+### ITEM cbfxj
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: But it was dark and Daisy was scared. She tried to stretch her arms, but she just couldn't make it. ¶ Mommy was angry. "Daisy, you may miss my eggs, but she must let you stay in your cozy nest," she said. So Daisy went inside and waited until Mommy and baby rabbit had one too. ¶ Finally, Mommy was able to take Daisy out and go back and say goodbye. Daisy hugged her mommy and then went back to the garden to take a nap. ¶ But before Mommy went to take off the new egg she told Daisy she did, and then she was sorry for being so shy. Daisy was not feeling well or upset, and was now getting up with [CUT OFF AT LENGTH LIMIT]
+
+### ITEM uxegv
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He looked around and thought he would understand what it was for. He reached for something but it was an axe. He was so excited! ¶ Suddenly they heard a noise. It was a magical bird. The bird had never seen anything like the key before. John and the bird tried to carry the axe away and then it flew away with a big smile. ¶ John had learned a valuable lesson. He was so brave and never forgot the owl that he had chosen it. [END OF STORY]
+
+### ITEM 9f3ut
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: The flower was happy and asked the bee to stay and help the bee. The bee smiled and said, "You are welcome, bee. I will help you get you back." Then the bee flew off into the sky. [END OF STORY]
+
+### ITEM 7x2p2
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was a long, fluffy bunny. The bunny was hopping around the land. ¶ One day, the bunny hopped to the pond. The flea was so excited! The bunny hopped over to the pond. The bunny hopped and hopped. ¶ The bunny was so happy that he bounced across the water. He hopped around the pond with his friends. The bunny was so happy that he could hardly wait to try it. ¶ The bunny was so happy he jumped. He couldn't wait to show the bunny the spot. ¶ The bunny said goodbye to the bunny and hopped back home. He was so grateful to have been a brave little bit longer. From that day on, he knew that even though he didn't get in the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM qqdeq
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: It was so big that nobody had ever seen! ¶ One day, the little girl's mum said, "We are going to the beach. It's very fun." ¶ The little girl was very excited. She said, "I'm going to be a big storm. You could get all the things there." ¶ The little girl smiled and said, "Yes, you can do it!" ¶ So the little girl and her mum went to the beach. They drove for a long time, but soon they got tired and stopped. The little girl was very brave and she kept playing. ¶ The sun was setting and the waves were getting tired. After a while, they stopped by a tall and wide, they all said goodbye [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 388zp
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: It was always very kind of love to take very much like "red!" ¶ One day, as he was at home, he saw something in his pocket. It was a big truck with a wheelbarrow. He thought it was a big surprise, so he put on the train. ¶ But then, a mean dog came and pulled the car. The boy was upset and came to the ball. He yelled at the dog, "Oh, it's mine! You're not safe here!" ¶ The dog got mad and got angry. He ran back to the park and shouted at his dad. His dad noticed that the truck was sitting on the grass. He said, "Hey, that's his truck! Now, let [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w66ck
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: He was always having fun and playing with his friends. One day, his friend had an idea. He asked if the boy needed to help pick a massage on the armchair. The boy agreed, so they put the massage on and it became very comfortable. The boy and his friend had a great time playing together. The end. [END OF STORY]
+
+### ITEM 525kh
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to go to the same spot and wait for the night. He was so excited! ¶ But when he tried to make himself feel better. He was very hungry and decided to get some food. He ate them all up and felt very happy. He wanted to eat all of the animals and help them grow. ¶ One day, a little girl came to the forest where she saw lots of animals. She was making a big pile of leaves and branches. The little girl was very excited and asked her if she could help. The little girl smiled and said yes. ¶ The little girl started to climb into the box and she climbed on top of the tree. She was so happy and excited to try the new fruit. ¶ When [CUT OFF AT LENGTH LIMIT]
+
+### ITEM js59b
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: The little girl worked hard to get the eggs back to her eggs. ¶ Finally, the little girl was very tired. She wanted to take a break and find some eggs before she could bring them away. But the little girl was still sad. ¶ The little girl's mom saw her struggling and came over to help. She gave the little girl a big hug and told her that she was happy to help. The little girl smiled and hugged her mom back. They were both very happy and the little girl felt very lucky to have helped a mom. [END OF STORY]
+
+### ITEM qmyjf
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: But her Mom and Dad said, "It's alright. You can sit inside when the sun is ready." ¶ The little girl started to cry, but then she suddenly stopped watching an old man jump up. He had a big smile on his face. ¶ He reached the little girl and said, "Hi. Will you come in?" ¶ The little girl was so shocked. She had never seen a giant scary dog before. She ran over to the ground with her Mom and Dad, and she said, "I asked you, but she's so small in the window." ¶ The mom and Dad hugged the little girl and said, "Thank you for being so brave." ¶ The end. [END OF STORY]
+
+### ITEM 2q48t
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very compassionate and always wanted to help her mom. ¶ One day, Sarah was walking in the park when she saw a big ball. She picked it up and started to roll it, but it was too hard. She got mad and ran around the park and finally, she realized that she was trying to be his friend, but there was no matter how much fun she was. ¶ Sarah started to run and jump, but she didn't get closer. She was very sad because she didn't know what to do. ¶ Finally, her mom saw her and helped her pick up all the toys. She was so proud of her daughter. She told her: "I'm sorry, sweetie. Can you be friends?" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zrvj2
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was very curious. One day, he went to the park. He found a toy gun that could talk. He wanted to know more about the soldier. He asked his mom if he could have it. ¶ His mom said yes. She said it was a fun thing to do. So, he gave the soldier a new toy. He gave it a big hug and said he could play with it. The soldier was so happy. ¶ After playing, the soldier went back to the park. He was glad he got to play with it. He had a great time at the park. He was always happy to see the soldier. [END OF STORY]
+
+### ITEM uxmvf
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: He was proud of his new clothes and his shoes. One day, his mom asked him to do some exercise in the morning to watch the new movie to watch. ¶ The little boy didn't feel ashamed, because everyone was okay. He felt his arms getting sore. He felt a little better, but his mom said he needed to take the test. He didn't want to make a new friend and how he listened for when it was hot. ¶ Then, he saw a little girl. She wanted to help him feel better, so she asked him: "Why don't you want that?" She laughed and tried to figure out what she did. ¶ The little girl felt very happy. He said: "That was very stupid. I [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 33nan
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they found a big acorn under a tree. It was very big and yellow and had many holes. ¶ "Wow, look at that cake!" Tom said. "Maybe it is too far." ¶ "Maybe it is magic," Lila agreed. "Or maybe it has treasure," Tom begged. ¶ They ran towards the tree. But there were many people and heard loud noises. They had not seen the gold. They were scared and ran away. ¶ Suddenly, they heard a deep voice. It came closer and closer. The small bear ran away and hid. It hoped Lila would not see it. She was scared to go back. ¶ "I don't know. Maybe it is just a stick. It falls off the stick [CUT OFF AT LENGTH LIMIT]
+
+### ITEM njvgv
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Jack loved playing with his toys and making music. One day, Jack's mom made a special treat for Jack's birthday. It was a piece of delicious apple. It was so tasty that he couldn't wait to try it. But he didn't know she needed the treat. ¶ Jack tried to steal some grapes, but they were too high for him. He sat there, trying to reach the grape and he got a tummy ache. Jack was sad and realized that sometimes it's good to say no if he tried too hard. He decided to never try the same thing again, and went back to playing with his toys. ¶ That made Jack's day extra special and he was very grateful for coming up with a chance [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xjeca
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: His mom always told him to behave and behave properly. He was so proud of himself when he had behaved. ¶ One day, the little boy was behaving very slowly and not behaving properly. He wasn't behaving like he was getting worse and worse. His mom was very proud of him for behaving and he was glad he had behaved. ¶ The next day, the little boy was so pleased that he had behaved well. He knew he had behaved so well by behaving properly. He had behaved so much, and he was proud of himself. ¶ The moral of this story is that behaving was important and it makes you a great example of something important. [END OF STORY]
+
+### ITEM 9whk4
+PROMPT: Once upon a time there was a patch of land.
+CONTINUATION: The land was very cold and the family was very sad to leave. The family liked to do everything by the little creatures that lived there. ¶ One day, the family wanted to see how long they had to take a better look. The little girl said: "I will help you get your kite back!" ¶ The animals worked together to build the house. They put some toys in each other, both with their own toys. But, the wind, the little girl's help. Together, they managed to load the wood together. The little girl was so happy to be together. ¶ The little girl was so proud of her for being so good and they all cheered. Everyone was very proud of their daughter and her family. Everyone had [CUT OFF AT LENGTH LIMIT]
+
+### ITEM apctz
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: One day, Lily wanted to go on an adventure on a big adventure. She had heard about a cold and snowy cave and wanted to go inside to get cozy. ¶ Lily asked her mommy if they could go to the cold cave. Her mommy said yes, but they had to delay getting going. So the night, Lily and her mommy went inside and started to look around the cave. They found a little door that was inside! Lily was so excited to go inside the cave! ¶ But, they got separated and found a big treasure chest. They opened the chest and found a chest that fit Mittens were all very happy. Lily forgot all about the cold cave and they went back home. The end. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM w3b9c
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to explore the world around him. One day, Jack went to the park with his mom. He saw a big tree. Jack was so excited! He ran over to the tree to pick and eat. ¶ Suddenly, the tree started to shake. Jack started to cry. His mom said, "Don't worry, Jack. It's not safe." ¶ Jack was sad because he wanted to go to the tree. He looked around but couldn't find it. He ran and ran, but he couldn't find it. ¶ Then, his friend, Jack, and Jack saw that the tree had gone out. His mom said, "Don't worry. I'll be here to help you. Just remember to always be kind and help [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ukg83
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She loved to play with her toys, especially her dolls. One day, she invited her friend to play with her dolls. She was so excited to play with her dolls to play with. ¶ Lily asked her friend, "Can I play with your dolls?" ¶ Her friend replied, "Yes, we can play together." ¶ Lily smiled and said, "Yes, I want to play with you. But next time, you have to play with you." ¶ Lily did not listen to her friend's house. She wanted to play with her dolls and her favorite was a doll. She did not want to play with her dolls. She said, "No, no, no. It is my favorite doll. I want my doll." ¶ Her [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8mvg5
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They saw a big hill with a lot of trees. They wanted to see the hill. ¶ "Look, Lily, I found a big truck!" Tom said, putting on his bike. He was very proud of his plan. He picked up his truck and pretended to be a friend. ¶ "Wow, he is so fast!" Lily said, pointing to his truck. ¶ "I have a race!" Tom said, as he ran to the hill. He was very quick and brave. He pushed the truck and started to drive. The car was faster than anyone who could catch it. It crashed into the ground. ¶ Lila and Tom were scared. They cried, "But we are mean. We are not friends [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 39qwp
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to play with his toys and run around in the mud. One day, he found a bright, shiny red ball. ¶ Jack picked up the ball and started to play with it. He had so much fun! But then, he noticed that the ball was gone. He looked everywhere, but he couldn't find it. ¶ Jack was very sad. What if he kept the ball, he just couldn't find it. Finally, he found the ball in a nearby bush. He picked it up and put it in his pocket. He ran home with the ball in his pocket and showed it to his mom. ¶ His mom was so happy and said, "We found the ball! We can keep it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b4rdv
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They were playing in the park. Lily had a ball and Max had a ball. They played together and had lots of fun. ¶ Suddenly, Lily's ball rolled towards them. Max got too fast and lost his ball. Lily was sad and cried. Max tried to help, but he couldn't. Lily was very sad. ¶ Then, Max had an idea. He took Lily's ball and tied it around her neck. Lily was very happy and gave Max a big hug. Max was so happy and they played together all day. [END OF STORY]
+
+### ITEM q2hrw
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was very careful and wore a red shirt. He went on a long walk in the woods and soon he came across a little girl. The girl was very brave and she wanted to be like her. She said to the soldier, "Do you want to be my friend?" The soldier smiled and said, "Yes, I do!" ¶ The little girl went into the woods and started to look for her friends. She looked for a safe place and she soon found them. The little girl was so happy she had found them. She said, "Thank you for finding me." ¶ The soldier said, "You're welcome, my buddy. I'm glad you found me." The little girl smiled and said, "I [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vmwr9
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: One day, they saw a big fox with a long neck and long neck. The fox was looking for food. ¶ "Look, a witch!" Lila said. "She has a basket so much!" ¶ "I don't know!" Tom said. "She lives in this forest!" ¶ They were hungry and curious. They knocked over the door and windows. The witch heard the noise and came closer. She saw the basket and the berries. She looked angry. ¶ "Hey, hey!" the witch said. "What are you doing with my berries?" ¶ "We thought they were so yummy!" Sam said. "I found them in the forest and I wanted to eat them." ¶ Lila [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tmmc3
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was three years old and she had a very special place. Whenever she played in the garden, she would go outside and play. ¶ One day, Sarah was walking through the woods when she saw something shiny on the ground. It was a shiny golden coin! She picked it up and ran to it and opened it. Inside, there was a little girl. She was excited, so she decided to wear it, but it was too cold. ¶ The little girl started to cry. She called her mom, "What are you doing?" ¶ "I'm playing!" said her mom. "We're going to love it." ¶ Her mom smiled. "I'm sorry, but I'm glad you're safe. And I love you, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y7s3s
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: She was very clever and loved to explore the world around her. One day, Sarah was walking when she came across a bird. She knew that the bird could fly. She decided to attach sticks to a feather. She used the string to stick sticks in small pieces and put it into the nest. ¶ As Sarah watched the bird fly around, she noticed that the bird was too slow. People were all struggling to help too. Sarah felt sad that the bird was just struggling to play, so she decided to try trying some yarn. She wrapped the ribbon in some string and started to build a makeshift nest in the nest. ¶ Sarah's garden was covered with lots of other birds. Everyone in the village felt happy with what she [CUT OFF AT LENGTH LIMIT]
+
+### ITEM d8epc
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: He had a big, bright yellow toy shop with a big, red dress that was shiny. ¶ One day, the boy wanted to play with the shiny toy car. He went to the store and saw a big, shiny truck with a big box. The boy was so excited to see what was on the toy truck. He put the toy in the box and looked at the car. He wanted to play with it so it looked like a toy car, just like it. ¶ The boy went to the store and bought the car. He was so happy and thanked the truck. He went home with his mom and took the car home. He was so proud of himself. ¶ The boy was proud of his special car. He [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k4emg
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: She loved to run and run, but she also liked to look at the earth. Sometimes, it was hard and red. They could not see the sky. ¶ Lila and Tom did not understand. They wanted to see the sky. They climbed on the branches and behind them. They felt thirsty. They stopped the hurricane and went to their moms and helped their mom. ¶ Aunt, Cat was not hungry. She was angry and hurt her knee. She saw Lila and Tommy in pain. She knew they were being very naughty and naughty. She had to leave their toys and their rooms and that they were not okay. They had a bad time. ¶ Lila and Tom heard their mom's face because they were angry [CUT OFF AT LENGTH LIMIT]
+
+### ITEM gjpzv
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Every day Jack would run outside and run around in the snow. Whenever he did, he would get sick because his mouth got bigger and stronger. Every day he would always go home now and that even though it was no of ice cream, it wasn't easy at all. ¶ One day Jack went outside her igloo and saw he was so angry. The ice cream had a big mess on his shirt and he didn't think: “I'm just playing it and I got you to play golf!” ¶ Jack made a sad face and his mom was so surprised that he was worried about being selfish. He put the cream on his mom's aid, and Jack found what was wrong. Jack gave Mom a hug and said [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kjx3h
+PROMPT: Lila and Tom were twins. They liked to play in the forest near their house.
+CONTINUATION: They had a big dog and a cat. The cat had a long tail. Lila and Tom liked to play with their toy cars. They had a lot of fun. ¶ One day, they found a big red ball in the yard. It had many colors and could talk. It said, "Let's play a game. We can play with the ball." ¶ Lila said, "OK, let's play with it. But you have to be careful. It might be dangerous. You can stay here for the night. It's not good to be true. Maybe you can be a friend. Maybe you will be very happy." ¶ Lila said, "OK, let's go. But first, let's go. And maybe we can [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5btxa
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: He was so excited to see the park - he was running and jumping around. He had never been so excited and he was having so much fun. ¶ The park was so much fun, but John was being too lazy. He just couldn't stop but run around. He saw some birds in the sky and he chased them, but he soon he came to a stop. ¶ John was sad and he said to the birds, "What's wrong?" ¶ The birds replied, "We need to go home now and get help." ¶ John was feeling sad, but he was also happy because he loved to be in the park. He said goodbye to the birds and he went home. He felt so good that he was able [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eevyu
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He loved to sail in a great land. One day, the soldier got very ready to sail in the wind. But for a time, the soldier would run faster and faster and faster. ¶ He went further into the river, but couldn't find an even better new way. He was the biggest and strongest soldiers ever had ever seen. Finally, an idea came and Jack was so proud of himself. He ran and ran, zipping so fast the guys around the river. ¶ The soldier continued to explore, but no matter how strong he could. It was the most amazing pirate had to leave. He was no longer trouble. He never forgot the magical soldier just found such something that looked out too. [END OF STORY]
+
+### ITEM ateuu
+PROMPT: Once upon a time, there was a little boy who had a good value about how to behave.
+CONTINUATION: He would always ask his mommy if they wanted to play with his friends. He thought if he could play with them, and he would be happy to have them. ¶ One day, his mommy told him that he had to take a step into the tub. She said that it was important to take care of the little boy and he was very kind and generous. But when he got there, his mommy said he had to get away. He said he wanted to teach the boy how to hold the spoon with the cloth. The boy was so happy and thanked the boy. From that day on, the boy would take care of the little boy to go and play with the boy. He was happy and the boy knew it was an accident. He [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6fwz4
+PROMPT: Once there was an ordinary girl named Sarah.
+CONTINUATION: One day, Sarah came to an opera. She was so excited that she ran around the room with her friends. ¶ When it was time to go home, Sarah could not stop exploring. But she was still feeling a bit shy, so she decided to go home. ¶ When Sarah got home, she told her mom all about the opera. Her mom said, “It’s ok, Sarah. We can do this this important way.” ¶ Sarah smiled and thanked her mom and went to bed with a bright smile. [END OF STORY]
+
+### ITEM myrv8
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He was always very curious about the world. One day, he was walking in the woods when he stumbled upon a strange house. He was scared and he didn't know what to do. ¶ Suddenly, he heard a voice. It was a little scared. ¶ "What are you doing?" the voice said. ¶ The little girl looked up at the sky and saw the world in a magical forest. She was so curious and wanted to see what would happen if she stepped on the leaves. ¶ The little girl was determined to climb the tree, but she was brave. She reached for the top of the tree and tried to climb the tree, but it stayed far away. ¶ The little girl was so happy and she knew that the tree was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM g7wcq
+PROMPT: "Please, please come out," shouted the little girl.
+CONTINUATION: The little girl was very scared, but she felt like she was afraid. She quickly ran to the door and tried to run away, but the door was closed. ¶ The little girl was so scared that she ran away, but she was very scared. ¶ Just then, a voice called from the door, "Don't be brave, little girl! You can help me find the key. Follow me!" ¶ The little girl was so scared, she quickly ran away. ¶ Her mom came running and came to help. She told the little girl that she should never go near the door before it was too late. ¶ The little girl was very sad, but she was still scared. She learned that she should [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sy3k7
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: They were playing together in the park. They made a sandcastle and drew a sandbox. They had a big castle and a sandbox. ¶ Lila and Ben played castles and had a great time. They had a great day. But then, they saw a big, shiny ball. The ball was very tight and had a long tail. It was red and round, and green. It was a big ball. Lila and Ben ran to the ball and tried to reach it. ¶ "Let's race!" Lila said. "It is too big and slow. We can get the ball. It is not big for you." ¶ "OK, Lila," Ben said. "We can play tag and swing on the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM e43p6
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She stirred it carefully, one on and it felt warm. Suddenly, she heard a gentle voice in her head. She was relieved to hear that she could help. ¶ "What's going at a safe place?" she asked. ¶ "It smells like the garden," said her mama. "It smells beautiful," replied her mama, and the bee flew away. ¶ The bee and the bee flew away in a beautiful garden. They had no one to rescue the kitty with both hands. It was a bad ending for the bee and it flew away too soon. [END OF STORY]
+
+### ITEM z47ca
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he went higher and higher, he felt better. Then he spotted something in his room. He saw it was a big, bright star. The star looked so small that he couldn't reach the star, but he couldn't figure it out. ¶ John got worried and decided he needed to help. He opened his eyes and asked the voice. "You should try one," the wizard said. So, he went to a nearby tree, and inside he found a safe cave. He thought this place looked a little closer and saw that he was safe. He held it up to see the cake on, and soon he had solved in a big bowl. Spot learned that he had lost something very special. [END OF STORY]
+
+### ITEM q94ur
+PROMPT: Miley had a friend named Lily.
+CONTINUATION: She was a happy bird with the birdcage for a long time. She was glad to see this picture again and let it out. She sang a joyful song to the bird and her friend. They laughed and flew around the park, taking turns flying up in the sky. ¶ After a few moments, the bird saw her, still and had a magical feeling alone. She wanted to fly without anyone. She said, "I will show you a friendly friend too!" She was surprised and happy! ¶ The day of the bird could hear the song again and was so excited! She flew back to her friend's cage and told them to be safe. Sara was so happy that she watched the bird fly back and play with the big [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tdhb3
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: But as she touched the roses, she saw was something hidden under it. ¶ She asked her mom if she had seen anything that she had seen. ¶ Her mom said, "Oh, do you think so much about this." ¶ The bees were thrilled. She hugged the chickens and watched her wrap around. A flock of fresh heat, and the bees were full of love. ¶ When it came, the bee was happy and happy again. The bee clapped their hands and said, "Let's go play some more!" [END OF STORY]
+
+### ITEM t36t9
+PROMPT: Once upon a time, there was a soldier.
+CONTINUATION: He wanted to explore the new part of the land. He was very excited to go. He looked at the beautiful landscape. ¶ The soldier was very careful when he continued his journey. He found all kinds of exciting things to do. There were lots of new things, but he made a new home. ¶ The soldier felt so proud of himself. He looked around the new land. He felt very happy. He was sure he would never forget the beautiful place he had been looking for. ¶ The soldier kept going until he reached the end. He was so excited when he had gone on an amazing adventure! [END OF STORY]
+
+### ITEM jdsez
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She was so excited that she started to feel the warm air. ¶ The girl began to feel very sleepy. She lay down and closed her eyes. She felt like a warm nest, feeling safe and calm. ¶ The girl smiled and said, "Don't worry, I will take you back to your nest." ¶ The girl smiled and said, "Yes, you can. That would be nice." ¶ And so the little girl and the little girl kept the feather safe. The end. [END OF STORY]
+
+### ITEM bb4x7
+PROMPT: John grumbled to himself as he walked through the forest.
+CONTINUATION: As he walked, he heard a noise: "Who's there!" John was startled and he ran up to it. ¶ John was very scared so he started to panic. He tried to pull his arm from the tree, but it was no use. John lay in the branches and he felt very tired. He sat by this tree and started to cry. ¶ Suddenly, he heard a noise. It was a wise old owl perched on top of a tree branch. The owl could hear Ben's cries for help. ¶ The old owl showed John around the tree, giving him his leaves leaves. John was so excited about his collection of sour oranges to pick out all the oranges! He smiled and went inside to get more. [CUT OFF AT LENGTH LIMIT]
+

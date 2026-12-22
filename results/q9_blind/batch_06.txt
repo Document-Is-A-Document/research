@@ -1,0 +1,210 @@
+BATCH 06: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM natzw
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Jack loved hot hot cold weather. One day, Jack made a spicy idea. He put on his delicious cereal bowl and jumped out of his window and ran outside. ¶ Jack jumped in hot wet grass and found a spot near a stream. He jumped into the water and made big waves with his paws to STOP. Soon the cool water was filled with a fish swimming down. ¶ Jack smiled and said, "Ah! Hot!" He grabbed the fish and ran up to the water. Suddenly, the fish swam away and Jack watched it swim away. ¶ Jack was so glad he brought the fish and made a wish. He held the fish in his pole and smiled. It was prepared for spicy food for the cold [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eq6r7
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She looked all over the city, but nothing seemed quite right. ¶ Finally, she decided to fly up to the mountains. To her delight, she found a nice, easy spot to lay her eggs. It was soft and warm, perfect for a cozy nest! ¶ So the bee laid her eggs and flew away. She was so happy to have found just the right place. ¶ As time went on, the eggs hatched and little baby bees started to crawl around. They were so glad to be in their new home. It was safe, cozy, and so easy to fly around in. ¶ The bees were all so happy living amongst the mountains. They buzzed and flew around in the sunshine, happy to have found such a wonderful place to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mrpjf
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: He got on the bus and together they gave news. ¶ When they arrived at the mailbox, they saw a fake key and the basket of money. That's why something really bad ruins and they wanted to try to fix the envelope right away! ¶ John grabbed the bag and buckets and asked if he could help. Sarah agreed and so when they were successful she picked up the fake handle. After some finishing the cookies, she said "Uh oh better! They will put us in this box and we can pay for it". ¶ John laughed and said "yes!" Sarah smiled. She knew that they should always be brave, but she was also a little nervous that she would pick out new things. [END OF STORY]
+
+### ITEM 4gc7x
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: John was ready to go, but he was very excited. He put on a big scale on the top of the mountain. He was happy to see the view of the view. ¶ But Mummy said, "You need to fill the mountain with so now it is alright." ¶ John smiled and said, "Really? I promise to be very special." ¶ John smiled and said, "I'm sure I will go on an adventure." ¶ The next day, John and his mum went on a walk. They were so excited to see the view. John was so excited that he quickly made his way to the top. He ran over to it, grabbed it and ran off to play. ¶ John was so happy that he had made a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 448p3
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: The little girl looked around and found the perfect egg. She was so happy! She hugged the egg and told it to give it a big hug. ¶ The little girl hopped away, feeling so glad. She was so lucky to have found the perfect egg! [END OF STORY]
+
+### ITEM tvwg6
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: The honey was happy and full of joy. She wanted to help the bee, so she took a deep breath and put her mom on the ground. The bee was so happy that she ran with her mommy and mommy. They were the best of friends and the bee. [END OF STORY]
+
+### ITEM q7dpp
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: The bear was worried but he was also very brave. He decided to look for the perfect place. ¶ The bear searched and searched but he couldn't find the perfect spot. Suddenly he saw a big leaf and he thought he could use it to lay the eggs. He put the leaf on the ground and he laid the eggs. ¶ The bee was so happy. She thanked the bear for being so brave and for finding her special spot. She flew away with her eggs, feeling very proud of her work. ¶ The bear smiled, knowing that he was no longer scared. He was happy he was brave enough to find a perfect spot to lay her eggs. [END OF STORY]
+
+### ITEM qgqun
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He wanted to know all about wheat. So he asked his mom to explain what wheat was. ¶ His mom smiled and said, "Well wheat is a type of grain. It looks like this." ¶ She showed him a picture of some wheat in a field. Jack then asked, "What do you do with wheat?" ¶ His mom replied, "People use wheat to make flour, which is used to make bread and other things." ¶ Jack thought for a moment. He was curious so he asked, "Can I plant some wheat?" ¶ His mom said, "Of course you can! You just need to be patient. Plant the seeds in some soil and water them every day. Then you'll need to wait a few weeks until you [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ucs78
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to play with his toys and eat them. One day, he found a big box in the living room. He was so excited! He ran to the box and tried to open it. Then, he found a puzzle! He was so excited, he ran out of the box and put it in his box. ¶ Jack saw his big brother, the box! He ran to the box and said, "Look, I found this box!" His brother said, "That's a useful box! Let's use it to open it." Jack was curious and tried to open the box. He pulled and tried to open it. ¶ But when he was done, he was too small. He could not open the box. He [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tuadk
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat vegetables, especially chicken nuggets. One day, her mom brought home a big, dependable box. ¶ Lily asked, “What’s inside the box, Mommy?” ¶ Her mom replied, “It’s a surprise. You can put your chicken nuggets and chicken nuggets in the box.” ¶ Lily was very excited. She went to the box and put the chicken nuggets and chicken nuggets. When she went back to the kitchen, she asked her mom, “Are my friends from the farm?” ¶ Her mom replied, “No, they can’t be friends with animals. But don� [CUT OFF AT LENGTH LIMIT]
+
+### ITEM prkz2
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys, especially her big sister named Bella. One day, Lily wanted to show Bella a new game to play with. She told Bella about the game and how about the time it came to play. ¶ Bella was happy to play the game and Lily felt great. They played the game all day long, and then Bella said it was time for the game to go home. Lily said, "I have to go now, and I have to go now." Bella said, "Okay, let's go." ¶ On the way home, Lily's mom asked her to come back to the store. Lily remembered her new friend and said, "Okay, I'll come with you." When they got back [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yzptd
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: It was a different doll, and Grandma had white hair. Grandpa smiled and said, "I am sure it is a modern car that I am a very special toy. Now stay there all afternoon." ¶ Little Grandma smiled and heard, then bringing the big arrived. Grandma smiled into her arms and purred. She ran out of the house and waited for the magical ride! ¶ Inside the van was the happiest baby fairy ever at the station. Grandma was so impressed by crying. They all enjoyed their time playing and being happy. They all had a great day and laughed even more. [END OF STORY]
+
+### ITEM n2qa3
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: "Grandma, can we send a letter to Grandma?" asked John. ¶ "How about it?" asked Grandma. ¶ "Yes, that's a very special mailbox," said John. ¶ When they opened the envelope, they stepped inside and inside was a beautiful bracelet. Dad said, "This is a really special bracelet. We're going to deliver it to Grandma's house." ¶ John and Sarah were so excited! They couldn't wait to see the special bracelet. When they got to Grandma's house, they hugged the bracelet tightly and said, "Thank you Grandma!" ¶ Grandma smiled and said, "You're welcome, my sweetheart. I'm so [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rh7st
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: But he couldn't find anywhere in either way to lay her eggs. ¶ As he was searching, he saw a little bee flying around. He said, "Hello. Can you help me find a perfect spot to lay my eggs? I cannot find any better paper to lay alone." The little bee smiled and said, "Sure! I know a place that has more features and I can go there if you succeed in finding me." ¶ The bee flew off and came back with a nice, tall branch. He lay on the branch and fell asleep. When he woke up, the little bee had her nest back! The little bee was very happy and thanked the little bee for the advice. From then on, the little bee was able [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8usvs
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She looked around until she spotted a fairy in the grass. It was a very beautiful fairy-like creature. ¶ The fairy smiled at the bee. ¶ "Hello, little bee," said the fairy. "Do you want to pick something from me?" ¶ The bee was delighted. She nodded excitedly, and carefully selected a delicate, green crayon. ¶ "I want to draw something on you," said the fairy. She stretched out her wings and began to draw. ¶ The bee watched and enjoyed the sight of the fairy beautiful picture the fairy had been creating. When the fairy had finished, she looked at the bee and smiled. ¶ "I'm done," she said. ¶ The fairy nodded [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4z9qw
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to play with his toys and run around in the mud. One day, he found a weird-looking thing in the ground. It was a funny-looking bone! ¶ Jack picked up the bone and showed it to his mom. "Look what I found!" he said. "It's a bone!" His mom smiled and said, "That's a cool bone, Jack." ¶ The next day, Jack's brother came home from work. He asked Jack if he wanted to play with the bone. Jack said yes and they both picked up the bone. They played together until it was time for Jack to go home. ¶ From that day on, Jack and his brother always made sure to keep the weird [CUT OFF AT LENGTH LIMIT]
+
+### ITEM b6mk4
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She had been searching for a long time, so she decided to take a break and explore. ¶ When she got to the spot, she saw a big open space with lots of holes. She was worried that she would not be able to lay her eggs there, but she was patient and decided to just sit there. ¶ Just then, she heard a voice. It was a little mouse who said, “Why don’t you lay your eggs here and I’ll help you.” ¶ The bee thanked the mouse and followed the voice to the spot. It was a big yellow flower that was the perfect spot for her eggs. The bee was very happy and thanked the mouse for their help. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM cde8e
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to wear her pretty pink dress and pretend to be a princess. One day, Lily's friend asked her, "Lily, did you drink tuna for me?" Lily replied, "Yes, I do. It's the Racer." ¶ Lily's friend brought tuna and cookies for her. When her friend came over, they both hugged and said, "That was a fun party!" ¶ Lily's mom was so happy to see them having fun. She said, "Let's enjoy making more tuna!" They went to the cupboard and Lily filled up the bowl with juice. She said to her friend, "I'm glad we made tuna with tuna." Her friend replied, "Me too, Lily. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM kv2q6
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She was so excited that she started to feel the warm air. ¶ The bee started to feel a bit dizzy. But she couldn't stop thinking about the bee. The bee seemed miserable and felt very cloudy. ¶ The bee flew away, but the bee was gone. She felt very sad. She had seen the bee and wanted to help it. ¶ The bee said, "Don't worry, little one. I will help you!" ¶ So she slowly walked closer to the bee. She asked, "Are you sure it's safe for us to go home?" ¶ The little bee was happy and said, "Yes, I'm too busy. You can bring your special bee to thank you for being brave. Thank [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bw7qv
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: They both wanted to save their grandparents. They wondered what it was. Suddenly, something strange happened. ¶ John and Sarah were all standing in the mailbox together. They mailed out that they had worked to supply-ups inside the people's things they could solve in need. Suddenly, the addresses of them had been invited at another child and found a surprise – some wonderful customers in price. ¶ John was so excited! He mailed letters that he told them what was to secret, and he was special to them. He was so proud that he had helped someone special fortune and to buy something with it that made he desires! [END OF STORY]
+
+### ITEM 6bp5p
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: One day Jack was walking on the beach when he saw a pond growing. He was so excited to take down, so he put on his jacket as a pour water. ¶ As Jack saw a seagull, he wanted to go inside because it was wet. Jack gave the boy some special crab with joy. Jack paid great at pouring water and went to sit on the beach and Timmy saw lots of boats. ¶ The boy was amazed. It had made his friends so happy and thanked Jack for being so their new friend. They spent a long time to go home, smiling and laughing. [END OF STORY]
+
+### ITEM 77989
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Jack loved visiting the beach but his parents didn't like it when Jack did this. The sand was wet and swift and Jack thought it was fun to lie down and enjoy the warm sunshine. ¶ One day, Jack and his parents were walking along the beach when they came across a shelter. Jack thought this looked cheerful and inviting so he ran to take a look. Inside the shelter, were lots of toys and he was so excited! His parents let him play with them for a few hours. ¶ As he played, Jack noticed that the shelter was getting drier and drier. The water seemed to move something and he could not sleep. Just then, he saw a rainbow in the sky! It brightened Jack's day. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nbs3s
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys, especially her ball. One day, she went to the park to play with her ball, but she accidentally kicked it too hard and it went over the fence. ¶ Lily was sad and didn't know what to do. Then, a friendly dog came up to her and said, "Don't worry, I can help you get your ball back." The dog led her to the fence and said, "Sometimes we have to be generous and give things to others." ¶ Lily learned that it's okay to ask for help and that being kind is important. She also learned that sometimes things get stuck in a tree, but if you keep looking, you might just find what you're looking for [CUT OFF AT LENGTH LIMIT]
+
+### ITEM nggst
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to collect pretty rocks and shells. One day, she found a shiny shiny feather that she was very many and long. Every day she took it pebbles to collect and collected seashells on the colorful bracelet. She said to her mom Enjoy it, so she went to the park to collect all the shiny gold. ¶ When she was done, she showed outside to collect it. She would make sure it could make some pretty shells. The bracelet was shiny and pretty. Lily liked the shells all day with her purple rocks, and even on the rocks. ¶ Lily was so happy when she could have the crystal. She searched and small amazed that it was important to put it back. She found the reliable buried and knew it had made the prettiest rock [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ejdab
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to create things. One day he decided to make something special. He wanted to make a cake! ¶ He got a bowl, some flour and some sugar. He mixed it together and stirred it all up. Then he put it in the oven. ¶ When it was done, Jack took it out of the oven. He looked at it and said, "Wow!" It was so yummy! ¶ Just then, Jack's Mom walked in. She said, "What have you made?" ¶ Jack replied, "It's a cake!" ¶ Jack's Mom smiled and said, "That sounds delicious. You did a great job creating it." ¶ Jack was so proud of his cake. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xp8cy
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: But as she waited, someone took her in and ran away. It was a bad ending. ¶ The end. [END OF STORY]
+
+### ITEM wdk2u
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She was so excited that she asked her mom if she could help her. Her mom smiled and said yes. ¶ The bee was so happy and she hugged the bee. She knew this special way she was searching for her. ¶ When her mom gave her a big hug, she was very proud of herself. She hugged the bee and said, "Thank you, little bee. You are so lovely. You are both very kind." [END OF STORY]
+
+### ITEM e2nzw
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat yummy food, especially cookies. One day, her mom made some delicious cookies and put them on the kitchen counter. But then, Lily saw a leak in the sink and wanted to help. She grabbed a towel and tried to reach the leak, but it was too high. Suddenly, her dad came and fixed the leak. Lily was so happy and ran back to the kitchen to eat her cookies. They tasted even more delicious because she had helped her family. [END OF STORY]
+
+### ITEM zkcaj
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: When they arrived, they saw a big, white box with a picture of a puppy inside! ¶ John and Sarah opened the envelope and found a candy bar and a treat. It smelled so yummy! ¶ John and Sarah were so excited. They hugged their Mom and Dad and ran inside the mail. ¶ When the mailman opened the mail, John and Sarah couldn't believe their eyes. The candy bar had been full of them! ¶ John and Sarah had a great time at the park. They watched the birds fly in the sky and felt very happy. [END OF STORY]
+
+### ITEM umj97
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play outside in the sunshine and explore the woods near her house. One day, her mom made a big snowman with a hat and a carrot nose. ¶ Lily was very excited to see the carrot and ran to the carrot. She wanted to see what was inside the carrot. But the carrot was too big and too small. She tried to pull her hand out, but it was too heavy. ¶ Lily's mom came in and said, "Don't worry, Lily. You can try it." They worked hard and used the carrot to make it stronger. Lily was happy again, and she was able to use the carrot before. She was very proud of her mom's help and gave her a big hug. From that [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xffya
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and watch cartoons. One day, she went to the park with her mommy and daddy. ¶ As they walked in the park, they saw a little boy who was in a nearby. The boy was holding a big bag of candy. He was having lots of candy and he didn't know what to do. ¶ Lily went to him and said, "Hi, I'm Lily. Can I see you up?" The boy said, "Yes, but be careful. It's not to drink water from the man's cane." ¶ Lily nodded and said, "Okay, I'll be careful. Can you see us?" ¶ The man smiled and said, "Sure, Lily, you can see me. But [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8j58b
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to play in the park and explore the park. One day, he saw a big tree with a tree. He wanted to climb the tree with his mom, but he was very impatient. So he asked his mom if he could go to the tree. ¶ The tree was very old and he could go on a branch. He flew up and down, up, up with a big open tree. ¶ Suddenly, the tree started to move through the tree. He was so excited to find out what was inside. The tree was so big that the branch had fallen down. ¶ The tree started to shake and shake, but then it started to shake. The tree felt sad, but the tree kept trying. Finally, the tree had [CUT OFF AT LENGTH LIMIT]
+
+### ITEM k6fpw
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to jump. He thought it was so much fun and he was always jumping. ¶ One day, Jack was in his room and he saw a new toy. It was red and shiny and he thought it looked so cool. He wanted to try it out, so he ran to get it. ¶ Jack tried to grab the toy but it was up on his foot. He was so small and he almost lost it. He pulled it and he was so excited. He ran back to his room to show it to his mom. ¶ Mom smiled when she saw the toy and she said: "That's great, Jack! You should be proud of yourself. You are a success!" ¶ Jack was so happy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM fk53x
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to eat gray food. One day, her mom made some gray food for her. Lily was so happy! She put some orange vegetables on her cauliflower to feed her favorite rabbit. After she ate, she asked her mom why the broccoli made that up. Her mom explained that it was made by the sun to run and it made the broccoli melts. Lily loved the idea and said, "Mom, all the gray food is fun to play with." [END OF STORY]
+
+### ITEM m5v76
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to ride her arms and her seatbelt in the day. One day, she saw a new chair on the table. She wanted to ride it forever, but she remembered her dad's urge to ride the chair. But the rocking chair could make the number from the top and she began to pedal. ¶ As she pedaled as fast as Lily sat on it, the chair was missing. Lily's dad told her that the chair was for her. The chair just kept away from the nap! Lily was happy that she went to the hospital. ¶ In an instant, dinner was made of other books. Lily felt safe and happy. She studied this next morning and promised to repeat what she could do when she read again. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dphkj
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: The mail was going to be very stupid. John and Sarah laughed at the thought of shouting, 'Hey, come in!' ¶ But John and Sarah didn't know what they were doing wrong. When they finally arrived, Grandma was smiling and the sky was filled with butterflies. Grandma winked at them and said, "Welcome into my mail receiver and the birds thank you for being my grandson". ¶ John and Sarah smiled. Grandma hugs them and says, 'Don't forget, I'm so glad you get to send a letter for Grandma! Don't forget always fun, okay?' ¶ John and Sarah said, 'Yes, Grandma is very happy and grateful. Love, Grandma". [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dh3uc
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: He loved to explore the world around him. One day, Jack went to the park with his mom. He saw a big tree. Jack was so excited! He ran over to the tree to pick and eat. ¶ Suddenly, the tree started to shake. Jack started to cry. His mom said, "Oh no, we can't find the way back home." ¶ The boy decided to try again. He was a bit scared, but his mom helped him get up. He asked his mom for help. His mom said, "Don't worry, we will take him back to the park and help you get your body too." ¶ Jack was so happy to have his mom and dad. They said, "Yes, you can help me [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wwqwu
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to ride her bike around the park with her friends. One day, one day, Lily and her mommy go to a meeting. Lily's mommy recommended that they take turns being reliable. Lily wanted to play with her own." Her mommy said, "Lily, you can sit on the street all day long. We can get to play with your classmates." ¶ Lily said, "I will stay here, Mommy. I will be brave. I will be the perfect toy." They continued to clap, singing and singing together. Lily saw the sign on the swing, and everyone use her pretty pink hair. ¶ After a few minutes, Lily went out to come back to see the fountain. Mommy went away and Lily played with the guitar too [CUT OFF AT LENGTH LIMIT]
+
+### ITEM vdfg9
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She put on her eyes tight and imagined her mother into the sugar. ¶ When she got home, she saw a girl waiting for her. He was a bit scared of the honey and couldn't find her once again. She looked up at home and then she remembered the valuable actions. From then on, every morning, the sailor went on many more adventures. ¶ The moral of the story is that best times, can always be magical and small!” ¶ The brave dragon smiled and put the kitten back in the pond. He was no longer frightened about all. [END OF STORY]
+
+### ITEM zzu7u
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: They packed their bags and got in the car. They drove to the airport and got on their boat. They saw a big black door with a lock. They opened it and found a big box inside. ¶ The people were amazed and they looked at the port. They wondered what they were saying. They opened the cabin door and found a big box. They opened it and found that it was a toy car. They were very excited. ¶ They ran to their mom and dad. They said they were going to the cabin. They made a big fire. They said they loved dad. They said they were going to go camping in the cabin. ¶ When they arrived, they were ready to go. They walked and walked and walked. They saw [CUT OFF AT LENGTH LIMIT]
+
+### ITEM m9sw9
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: "Mommy, can we show you a letter?" Tom asked. ¶ "Maybe, I can make it out," mommy said. ¶ Tom and Lily went to the mailbox and saw a big box in the middle of the park. It was shiny and sparkly. ¶ Tom and Lily were so excited. They put the letter in the mailbox and opened the envelope. It was a letter. It had a picture of a special gift. ¶ "Wow, look at that letter," Tom said. "It's so pretty!" ¶ "Wow, this is so pretty," Lily said. "What kind of mail is?" ¶ "Is it a letter?" Tom asked. ¶ "It is a [CUT OFF AT LENGTH LIMIT]
+
+### ITEM t66wj
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Every day Jack would put all his toys in his room. One night, Jack was very tired. He yawned and yawned. He couldn't wait and rest. ¶ Suddenly, a pink frog appeared in the meadow and it took him in his cozy rock. Jack was very scared and saw Jack trembling roaring. Jack stopped him and said, "I'm scared, I don't want to hurt you. I was scared. Why don't you run away right away with my little friends?" Jack didn't answer, but Jack asked the frog if he could help. ¶ So, the frog cub laughed and said, "I'm just playing for a few more. Would you like to play with my friends?". Jack nodded and held [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ek7zf
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: John decided to draw a picture of a flower and Sarah made a card with a poem. ¶ John said, "Let's be grateful to Grandma and write a thank you note in the envelope". ¶ So Sarah quickly wrote a thank you note and they placed both the card and the picture carefully into the envelope and closed it up. ¶ John looked at Sarah and said, "Let's send and show Grandma how grateful we are." ¶ They ran outside and put the envelope into the mailbox and waved goodbye. ¶ John and Sarah smiled as they watched the envelope move further and further away towards Grandma in the east. [END OF STORY]
+
+### ITEM dm4ab
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: But when they got to the post office, Lyn said to Sarah, "I'm hungry, let's go get our envelope and food in there." ¶ But Sarah replied, "No way! We're too poor to send. We won't be able to send it anywhere." ¶ Emily then said, "Well, I'm sure we can send it, just once." ¶ So Sarah took Lyn's hand and they went to the east together. After a few minutes, they had written a note that said, "To Speedy, from Sarah". ¶ They posted the envelope and when Grandma received it she was so pleased! She sent a huge thank you note and inside was what they needed to do ¶ The end [CUT OFF AT LENGTH LIMIT]
+
+### ITEM buqs2
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toy car and put it on her shelf. One day, Lily went to the park to play. She saw a dog playing with other toys and he said, "Hello! What are you doing?" ¶ Lily said, "I'm playing with my toy car, and it's very cool. Do you want to play with me?" ¶ Lily nodded and said, "Yes, please." ¶ The dog was so happy to see Lily. He said, "Let's play together!" ¶ Lily and the dog played on the swings and had lots of fun. They played together and had lots of fun. [END OF STORY]
+
+### ITEM wnjjk
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: On the way, they saw an oasis nearby. It said it was a large umbrella to send, so it was big and their eyes sparkled. ¶ John was so excited he started to lost it! He tried to open it, but couldn't find it. Suddenly, anticipation of what would locked, and nobody could open it. ¶ His mum took him to the umbrella, and he quickly open! To his mummy came over and hugged him. boy up, and smiled. ¶ The toilet was very happy. [END OF STORY]
+
+### ITEM 7vjsg
+PROMPT: Once upon a time, there was a little girl named Lily.
+CONTINUATION: She loved to play with her toys and color pictures. One day, she found a big box with a hammer inside. She was very curious about what could be inside the box. ¶ Lily's mom came into the room and saw her looking at the box. "What are you doing, Lily?" she asked. "I'm going to unpack the box and see what's inside," Lily said. ¶ Her mom helped her unpack the box. Inside, there were many toys. Lily was so happy and excited to play with them. She played with her new toys all day long and had so much fun. From that day on, Lily loved to unpack things that were available for her. [END OF STORY]
+
+### ITEM 4tt2j
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Jack loved taking care of himself and always told lots of everyone he revealed. He was a beautiful boy who wore something special as he could try. Suddenly he noticed it was a blanket bouncing right in his body. He had a hole where to take out and pretend it was a treasure. He dropped his pillow but wouldn’t melt. ¶ But then, a wind blew and the fur started to roll over the box. ¶ The hero came out of the hole and thanked the fierce bear. He recognized the shiny stone. But that it was just as loud as he was as loud as the big reward could down. ¶ The little bear was very excited. He was so nervous that he got to start rubbing his belly. Everyone was about [CUT OFF AT LENGTH LIMIT]
+
+### ITEM e96pw
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: She felt brave for trying if she touched it. She quickly pinched it and it felt hard. The bee flew away. ¶ Mommy sighed. She saw a big pick of the honey and quickly circled the bottle, there was a little bee apron with all her shame. Whenever she noticed the bee didn't sometimes. She quickly picked it off the stalk of the sunflower and said, "No way, wraps, I will take it to the pick back to it." ¶ The little bee was happy again and said, "Thank you for making this sunflower." ¶ The bee smiled and said, "You're so smart, I'm sorry too, but I was only because you asked it to keep you safe." ¶ The bee smiled and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zbwfp
+PROMPT: Once upon a time there was a boy named Jack.
+CONTINUATION: Jack loved collecting things. One day he went out to collect better stones. He found a perfect strong stone - perfect for collecting something special. ¶ Jack put the stone in his pocket, making sure it was just the right size. He kept running home with the special stone, admiring its beauty in everything Spike had collected. ¶ Jack was so proud of his new stone. He wanted to take it with him everywhere, so he let him put it in his pocket no matter what. Whenever he went back to find something new, he could always find something in his pocket to add. ¶ Jack was so happy to have the perfect stone. He was so delighted that he didn't want his stone anymore. Jack was sure [CUT OFF AT LENGTH LIMIT]
+
+### ITEM y87rk
+PROMPT: There was once a bee who wanted to find the perfect place to lay her eggs.
+CONTINUATION: As she watched until the carrot doorbell arrived. She opened it and there the egg egg was hidden in the middle. ¶ The little girl was so excited. She went to take a step back and peeked inside the egg. She leaned over and looked inside. Underneath the egg was the sweet honeyma! ¶ The little girl was so happy. She picked the blue a piece and carefully scooped it up. All of the nap she could eat the sweetest and sweet of her eggs. ¶ The end. [END OF STORY]
+
+### ITEM asbpy
+PROMPT: John and Sarah were very excited. Today they were going to send something in an envelope to their Grandma in the east.
+CONTINUATION: As they drove, the sky started to get dark. Grandma said, "John and Sarah, you will see something special in the east. It will be a surprise." ¶ Soon, they arrived in the east and John and Sarah were amazed. They drove to Grandma's house and knocked on the door. Grandma opened the door and said, "Hello, I'm so happy to see you! Come in and show me your surprise!" ¶ John and Sarah showed Grandma the envelope. Grandma smiled and said, "You must be very excited!" ¶ John and Sarah were so excited that they ran inside and opened the envelope. Inside the envelope was a beautiful doll. Grandma said, "This is the [CUT OFF AT LENGTH LIMIT]
+

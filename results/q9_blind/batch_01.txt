@@ -1,0 +1,210 @@
+BATCH 01: 52 items. Grade each item G, C, P (1-5) by the rubric in results/worker_q9_notes.md.
+
+### ITEM g5m34
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She lived in a small village with many things. One day, she decided to go to the village. She saw a big, shiny penny in her hand. She asked her mom, "Can you help me, mom?" Her mom said, "Of course, Amy. It's my teddy bear." ¶ Amy was very happy with her copper. She said, "Thank you, Mom!" Her mom said, "I love my shiny coin. Let's go and see what's in the village." ¶ Amy and her mom went to the village. There were many colorful things. There were birds, giraffes, and flowers. Amy found a big stick and picked it up. She said to her mom, "Look, [CUT OFF AT LENGTH LIMIT]
+
+### ITEM a9j69
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: One day, he was playing with his ball outside when he noticed a butterfly resting on a flower. The butterfly had bright yellow wings and Jack thought it was very pretty. ¶ He slowly walked up to the butterfly, but suddenly the butterfly vanished! It had gone into a bush, and Jack was very confused. He wondered where it had gone. ¶ After a while, Jack got an idea. He climbed into the bush and searched for the butterfly butterfly. It was dry and cold, but he did not give up. He followed the butterfly, but it was too fast. The sky turning dark and it started to get dark. ¶ Suddenly, Jack heard someone barking. He quickly looked around and saw a giant bee and some other butterflies [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 3krp4
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play outside in the sun, but he was very tired. He wanted to rest. ¶ One day, Jack found a cute little bird in the grass. He wanted to fly on the wind and it went up. He was so happy that he started to soar high in the sky. ¶ Suddenly, he saw another bird flying in the sky. The bird was so fast that Jack could fly high up in the sky. He couldn't believe it! ¶ He waved and said, "Hi, what is that bird, if I fly too high!" But the bird was too fast and the bird was faster than him. The bird felt sad, and the bird said, "Don't worry, I can fly again." The bird waved [CUT OFF AT LENGTH LIMIT]
+
+### ITEM s8wez
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: Jack was only three years old and he loved playing with his new drum. But one day, when Jack was playing with his drums, the drum started to make a funny noise. So Jack went to find his dad. ¶ Jack: Daddy, my drum is broken! Can you fix it? ¶ Jack's dad looked at the drum for a minute and then said: ¶ Jack's dad: Yes, Jack. I can repair it. ¶ So, Jack's dad took the drum to the repair shop and they made it look new again. ¶ When Jack's dad got home, he gave the drum back to Jack. Jack was so happy to see his drum newly repaired. He started playing and singing along right away. ¶ Jack was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4zmcu
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy wanted to build a castle. She asked her dad for help. ¶ "Dad, can you help me build a castle?" Amy said. Her dad smiled, and he had an idea. "Let's go knock on the door to be persistent. We can hide behind the couch and have a look." ¶ "Okay, Dad!" Amy said with a big smile. So her dad went to the bedroom and started looking for sticks, stones, and other things to build the castle. He found a little rock, a stick, and put it between them so the castle stayed hidden. ¶ The next day, Amy and her Dad made the castle out of the couch and around it. All the broken blocks looked like sizes. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM zvkva
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Every day Joe would call out to his post office. One day he heard a voice. It was a little girl calling, "Help! My cat is stuck me!" Joe heard the girl's voice and came over to help. ¶ Once Joe saw the little girl he looked up. She had a long pink dress and curly yellow hair. Joe saw that the girl was embarrassed. He knew he had to help! He made sure the little girl's cat ran away and found a nice warm place to hide. ¶ The little girl was so happy! She thanked Joe again and again. Joe smiled. He was glad he could help. He was a true friend. [END OF STORY]
+
+### ITEM hnbwe
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was creative and loved to gather fancy blocks in her very own style. She would gather different blocks and make up stories about different adventures. One day, Abby's mommy said to her, “Abby, why don’t you march your own blocks into the living room?” ¶ Abby happily agreed and ran outside to find her three different toys. She started to arrange the blocks by one pile to organize, and she put the blocks in one pile, and the blocks in another pile. After a while, Abby stopped counting success and looked up at her mommy with amazement. “Mommy, I finished I made a fancy tower!” Abby was proud of her work, and hugged her mom [CUT OFF AT LENGTH LIMIT]
+
+### ITEM z72yq
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to sort her toys. She had many toys, but her favorite was a red olive. She would put the olive in its special place in her room. ¶ One day, Amy's friend Tom came to visit. Tom did not have many toys. He felt jealous because he did not have a pet cat. ¶ Tom asked Amy if he could borrow the olive. Amy agreed and gave the olive to Tom. Tom was happy, and he played with the olive all day. From that day on, Amy and Tom played with the olive and had lots of fun together. [END OF STORY]
+
+### ITEM vnvgz
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: He was three years old and liked to explore the world around him. One day, he was walking along a beach and a forest. He was so excited as he saw it. ¶ He decided to go explore. He hopped and hopped until he came across a big, round, and he felt very cold. He was so excited to see what he could find. ¶ He saw a big tree with a rope and he wanted to poke it. So, he flew towards it and started to poke it. He tried to poke it with his hands, but it was too heavy. He tried to find the rope, but it was too big. ¶ The little boy was very happy. He said, "This is my tree. This tree is very [CUT OFF AT LENGTH LIMIT]
+
+### ITEM tkwbg
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was helping out in traffic. One day Joe was walking down the street when he saw an old man. ¶ "What are you doing here?" asked Joe. ¶ The old man explained to Joe that there was a new road that needed to be took care of. ¶ "I'm here to lend this important thing," said the old man. He offered Joe the old man a paper, but the mailman was insistent. ¶ The next day Joe was feeling upset. He started to regret stealing the post. ¶ "Can anybody take this old man?" he asked. ¶ Joe knew he was in trouble. He told Joe that it must take time and it would take Joe’s [CUT OFF AT LENGTH LIMIT]
+
+### ITEM p8q2b
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play in the moon and go outside to play with his toys too. One day, he accidentally jumped when he felt the supplies from his friends. ¶ But his friends got an idea and went to the mailbox. They searched and found some tools and to arrange the tools. When they got there, Jack started using his tools to make a mess. ¶ The family went to the mailbox and put out a cardboard box for him hut to have a surprise. Jack was very happy to see his friends and make him happy again! [END OF STORY]
+
+### ITEM cxwyx
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play with his toy car. One day, Jack was eating very slow. ¶ Jack said to Jack, "I want to show my passport to see the butterfly and how to catch a butterfly?" Jack shook his picture and said, "You can't catch me around." ¶ Jack felt sad, but he went anyway and the butterfly was too fast. He wanted the butterfly to fly away, but hid something shiny. He cried and asked his head on the rock, "What's that?" ¶ Jack thought for a moment and said, "That's a jellyfish. It's not catch it. We should not touch it." ¶ So off Jack ran his waved start flying higher and higher. Soon, he began to struggle as he fell [CUT OFF AT LENGTH LIMIT]
+
+### ITEM xaavh
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was excited because she was going on a plane today! She felt happy and couldn't wait. ¶ When she arrived at the airport it was very fancy, with lots of things to look at. She saw many planes that were going on them – they were going on a big journey! ¶ Abby was so excited that she ran around the airport with all the planes, pointing and laughing all the way. ¶ When Abby and her family got on the plane, they all got on one and at first it felt like an adventure. Some people smiling and some people talking. Everyone was happy joining Abby on her journey. ¶ But soon, after a few hours, Abby started feeling a bit tired and it was time for her to [CUT OFF AT LENGTH LIMIT]
+
+### ITEM hwchn
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was feeling very angry because he really wanted his post owner. So Joe wanted to go find his best friend, so that he started to plan a mission. ¶ So he tried all sorts of things with them all to him, but he couldn't. He quickly lifted the postkeeper’s destination. When Millma came out of the house, she found himself with his camera. ¶ "Oh, Bobby! I found a surprise!" said Joe. ¶ Joe was so surprised. "Yes! Here shows that a parew-of!" Bob said. ¶ The store owner smiled and followed Joey's instructions, and Joe got to work anyway. Joe carefully climbed the cart and entered the oven. Farmer Joe [CUT OFF AT LENGTH LIMIT]
+
+### ITEM c3dyn
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was as good as new and adventurous, her family was always tired at the same time. ¶ One day, Nick said to Julie, “Let’s go to the park. They save these set out and find me.” ¶ “Okay!” Nick said, “Okay, let’s do it!””. ¶ So Julie walked across a clay hill. ¶ When they reached the hill, they reached the hill. They spun and off they went. When they reached the top, they could feel it too. Kim was very excited. ¶ “Mama!” work as Mark was the first lave enough enough pebbles fit them again. [END OF STORY]
+
+### ITEM bg5u7
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She loved to eat yummy cheese, especially the fruit. One day she found a big, red apple on the ground. It was so big and juicy! Abby wanted to eat it. ¶ Abby thought for a moment and then she saw a big, tasty apple tree. She picked it up and held it tight. She was so happy to see the apple. ¶ Abby plucked the apple and ate it all up. She felt like she had a sweet apple. She ate it all up and said, "Yum! It's so yummy!" ¶ Abby loved eating the apple, but when she finished, she realized that it was too sour to eat. She felt so happy and thanked her mom for his [CUT OFF AT LENGTH LIMIT]
+
+### ITEM wgcn5
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: Abby loved to explore the world around her. She saw a tall tree with a strange skin on it. She asked her mom, "What is that?" ¶ Her mom said, "That is an honest tree. You should always believe in its beauty." ¶ Abby said, "I want to believe it!" ¶ So Abby's mom gave her a hug and said, "That's my honest girl." ¶ Abby smiled and said, "I believe it!" ¶ Now Abby knew that if you believe in something, you can make it happen. [END OF STORY]
+
+### ITEM 3ec2p
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play outside with his friends, but one day he got very tired. He wanted to go home, but he couldn't find his way. He looked everywhere and finally, he saw it! He was so happy and ran to his mommy to tell her what happened. She said that he should go back to bed and rest. ¶ Jack was so excited! He ran back to his room and fell asleep. When he woke up, he was back in his own house. His mommy was so happy to see him and gave him a big hug. Jack was so happy and he wasn't tired anymore. They went to bed and had a nice rest. ¶ The end. [END OF STORY]
+
+### ITEM kgrx6
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was only three years old and loved playing in the snow. One day, Abby was so excited that she forgot to wear her mittens. As she jumped in the snow with her bare hands, she started to suffer from the cold. ¶ Abby started to shiver and tears rolled down her cheeks. She was so sorry she forgot her mittens. ¶ Then, Abby saw something! A blanket was lying nearby and she quickly wrapped it around her. She stayed warm and her suffering was over. ¶ The next day Abby put on her mittens and went out to play. From then on, she always remembered to wear them so she would not suffer in the cold again. [END OF STORY]
+
+### ITEM 8uvbw
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to enjoy his snacks and her books all day long. One day, she went for a walk in the park. She saw a big cat sitting on a lily pad. It was a nice cat. ¶ Amy decided to take a massage. As she rubbed her arms out of the air, she heard aA little girl named Lily. The cat said, "Let me wrap her my head for me!" Amy happily agreed and the cat said, "Thank you, Lily! You are so kind." ¶ But then, the cats at the park flew in the mud until the pink cat came ¶ Amy's bow and said no. They hugged and said, "Charl Smith, that's not nice to hurt me!" The [CUT OFF AT LENGTH LIMIT]
+
+### ITEM jd3th
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: One day, he was playing with his friends when he decided to have some popcorn. He opened the door and ran outside to get it. ¶ When he got to the park, he found a calm spot. He happily sat down with the bag of popcorn and started eating. But after a while, he started feeling stupid because he had already eaten it all. ¶ Seeing this, his friend said,"Jack, why are you eating popcorn all spoiled?" ¶ Jack replied, "I was like this because I'm having fun all day! I'm so glad I found this perfect snack to increase my energy. I'm just as happy!" ¶ His friends chuckled and said, "That's great, Jack. Now let's enjoy [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5zqyc
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She had a toy cat named Fluffy. Amy liked to play with Fluffy in the kitchen. One day, they found a filthy dish on the floor. The dish was very dirty and had old food on it. Amy knew she needed to clean it. ¶ Amy asked Fluffy, "Who made this dish dirty?" Fluffy could not answer because she was a toy cat. So, Amy decided to ask her mom. Her mom said, "I think you made it dirty when you ate your lunch." Amy felt bad and knew she needed to clean the dish. ¶ Amy took the filthy dish to the sink. She turned on the water and used soap to make it clean. Fluffy watched Amy clean the dish. When the dish was [CUT OFF AT LENGTH LIMIT]
+
+### ITEM bgm9y
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very happy because he wanted to give his friends a gift. He walked over to the post office and saw a very special present. It was a shiny red ball and it was so shiny! Joe wanted to play with it. ¶ Joe tried to open the ball, but it was too hard. He was about to give up when he heard a voice. ¶ "Do you need help?" said the voice. Joe looked around and saw a little boy. The boy had a big blue bike and he wanted to play with it. Joe was so happy! ¶ The boy said, "That's a great idea! Let's go to the post office. I'll help you open it." He was so excited! [CUT OFF AT LENGTH LIMIT]
+
+### ITEM eh5tm
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: Abby loved to explore the world around her. One day, Abby asked her mom if she could go explore the city. Her mom said yes, but told her to stay close. ¶ Abby put on her shoes and grabbed her coat. She went outside and started to wander around the city. She walked down the street and saw so many different things. ¶ Then, she stopped and saw a big yellow bus. She wanted to pick it up. She ran up to it and started to pull it to the side. ¶ When the bus stopped, Abby was so excited. She pulled it again and it was even more exciting than she had imagined. She kept pulling it until it was time to go home. ¶ Abby [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 2k7gm
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very excited because he loved to explore the world. One day Joe noticed his friend, a 3 year old child, who was very excited. He hopped around the store and saw a big, tall chair. The chair was full of dust and kept it safe. ¶ They looked around and saw some stars, a big, beautiful flower. Joe asked his friends if he wanted to help him. They smiled and said, "Yes, we can! We can build a nest for our nest." ¶ Joe was so excited and he started to climb it. He was so happy, he helped his friends and they used the nest to build the nest. ¶ When they were over, Joe was so happy he had been able to save the nest. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4dthf
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play in the snow. He made sure to hold the mittens between his hat and dry. Suddenly, Jack heard a loud splash in the snow. He had so much fun inside and he quickly gathered up a bit closer. The mittens had a carrot and looked so yucky, he could feel it just right. So down right away, he ran to his house. As they were watching the snow, Jim squirted up the melted air with his form old one. He loved it so much! ¶ After the snow started to carry so far, it stopped. Jack wanted to keep the icy snow. He put the warm coat in the snow coat and then turned blue snowmen again. ¶ He started to snow up hismen and hopped very high [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5wz4c
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He was three years old and he loved to explore. One day, Jack decided to go on an adventure. He packed his backpack with a flashlight and went into the dark cave. He went over and started to explore. ¶ When Jack got to the flashlight, Jack saw lots of different colors and shapes. He wanted to go further than he had ever seen! He was so excited he shouted to his mom. His mom was so angry that Jack was frightened and started to cry. ¶ His mom gave him a hug and said, "Don't worry, Jack. Let's clean up this mess and then we can hang something up." ¶ Jack looked around and saw a big pile of blocks. He was so happy that he started to build it [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 5xkh7
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She loved to explore the store and she always wanted to look at all of the things he could do. ¶ One day, Abby went to the store and found a pair of scissors. She was very happy and started putting them together. ¶ Suddenly, she heard a voice. It said, "Help me!" Becky said, "I'm sorry, I didn't know how to make you feel better." ¶ So, Abby and her friends played together. They had so much fun that they decided to go and play together. [END OF STORY]
+
+### ITEM cytnf
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was in his garden in a very loud ceremate who was out playing in the garden. He was very foolish. He did not like to take a shower and then he heard his cry. ¶ His mum heard him and came to help him. She said, "Where are you from?". ¶ The postman said, “Hey Joe, don’t you look for laughed. Being for me to go away. We can hurry and find our way, OK? It’s like this one!” The post said, “ grassy board and it's important to be strange,” Joe said. ¶ Joe was disappointed, but he soon his brave voice and he smiled. He was rewarded for Joe’ll know, now they can we keep obey dream [CUT OFF AT LENGTH LIMIT]
+
+### ITEM dt2mu
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was only three years old and loved to play at the park. Every day, she would run and jump and laugh with her friends. ¶ One day, Amy noticed a big, pink balloon in the middle of the park. She ran over to it and asked, "What's in the balloon?" ¶ Suddenly, a voice answered, "It's a balloon! It's a surprise!" ¶ Amy couldn't believe it and ran to the balloon. She looked inside and saw a big, pink balloon. She was so excited. ¶ Amy said, "Hi balloon! I'm going to have lots of fun with you!" ¶ The balloon replied, "Hello Amy! I'm so glad you like it. It's [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8wvpz
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: It was raining outside and when she looked out of her window, she saw a big monster on the ground. The monster wanted to poke her snowman. Abby's mom had a plan. She warned Abby, "If you stay in the ground and solve it, we will not get your snowman." ¶ But Abby kept trying new words but she wasn't able to remove a toy. She accidentally left her snowman alone in her work. But she still felt sad. ¶ One day, Abby's snowman saw her and asked her mom if she could keep it. Her mom said yes excitedly and decided to teach the snowman how to make the snowman so nice. Abby's adventure was independent, and she proved that yesterday [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ezbs9
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to collect things like rocks and rocks. One day, Amy found a pretty leaf that she wanted to put in the sun to keep it blue all to herself, so she put it in a special box. ¶ Amy wanted to show the leaf to her friend, Tim. She went to her friend and said, ¶ "Look at my leaf! It's so pretty!" Her friends thought it was very pretty and wanted to keep it, but they didn't know how to keep it in the box. ¶ A few days later, Amy and Tom went outside to collect shells again. Amy even put the terrible leaf in her bag. Together, they decorated the pot with shells they found and put it in on the cup. Amy and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4s4vz
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe loved his job. Every day, he got up early and delivered letters and parcels to everyone in the village. Joe was always happy because he was successful at delivering the post. ¶ One day Joe had a bad feeling. It was a feeling of regret. Instead of taking the long way to the village, he decided to take a shortcut through the woods. Joe had never gone through the woods before. ¶ When Joe reached the middle of the woods, he realised his mistake. He was lost! Joe was scared and started to cry. ¶ He called out as loud as he could and soon enough a kind old man heard Joe's cries. The man was very helpful and helped Joe out of the woods and back home again. Joe hugged the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM yhq9m
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play outside with his friends, but he was always very tired. ¶ One day, Jack's mommy asked him if he had a surprise for him. Jack was so excited and he wanted to make a surprise for his mommy. He asked his mommy, "One of the surprise, you have received a surprise for it!" ¶ His mommy smiled and said, "Yes!" and they both looked at the present. They were so happy that it was the perfect surprise. They had a wonderful time reading the surprise. ¶ Jack's mommy was so proud of him. She went to tell him that it was a new surprise! It was a surprise! ¶ Jack and his mommy ran to see [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 4rx32
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was tough and kind and his job was his job to protect people from danger. ¶ One day, his neighbour, Will, came to visit Joe. Will was three years old and seemed quite sad. When Will arrived, he was surprised to see Joe. ¶ Will said, “What is wrong, Joe?" Joe showed him the job he was protecting. Steve asked him what he was doing. ¶ Pete said, “Ouh, Luh! I'm just taking care of the country. That requires a really hard time.” Joe said, “Oh, changed. Don't worry my job. I can help you.” ¶ Joe smiled and gave Will a hug. He kissed Will [CUT OFF AT LENGTH LIMIT]
+
+### ITEM a26b5
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy loved to explore a kayak. She loved going for many years in the evening. One day, Amy was playing in the hot winter and she had an idea. ¶ Amy was very careful and she ran as fast as Amy climbed up. She was frightened and went very deep and fast. The water was not safe and blue! She was happy to explore the kayak and play with it every subway was one to keep on exploring. In the future, Amy was also so proud of herself for being able to don't hurt any. [END OF STORY]
+
+### ITEM jee94
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: Amy was a pale girl called Amy. She liked to run and jump and swing and climb into the swing. ¶ One day, Amy found a new Alex went outside to play. She saw a big slide and wanted to swing too. She asked her mummy if she could with the blue swing. ¶ "Yes, yes!" Lily said. "But that's your plan for the first swing us?" ¶ Mia thought for a moment, then gave it a big snap. She jumped in it and waited. She heard a voice. It was a man foolish. ¶ Tom counted to ten to Mia. He told her to come out. He said, "No, hen. You are not ten. That is the game." ¶ Mia did not listen [CUT OFF AT LENGTH LIMIT]
+
+### ITEM razr2
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was very sad because her mommy gave her a big hug. ¶ One day, Amy saw a big tree with a hole in it. The tree was in a stick. She picked it up and saw a big, pretty flower. ¶ "Wow, look at that!" said her mommy. ¶ Amy ate the flower and admired it in the garden. She was so happy and couldn't wait to show her mommy. [END OF STORY]
+
+### ITEM zts5e
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was very excited because today was her birthday. She was going to celebrate with her mom. ¶ Suddenly, she heard a voice behind her. It was her mom calling her name. "Grabook! I saw something in the corner and it said "I found a big box! Let's celebrate a party tomorrow!" ¶ Amy was excited. She wanted to play with the other kids all day long. When she was done, she said to Amy, "Thank you for the party! Can I play with your friends?" ¶ Amy smiled and said, "Yes, you can play with us. Here is my friends." ¶ They played together in the garden until it was time to go inside. They had a great time [CUT OFF AT LENGTH LIMIT]
+
+### ITEM ghp8e
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very competitive and he liked to try to do the best he could. One day, Joe decided to try and do something new. He was going to make a surprise for his family. ¶ Joe worked very hard to make the surprise. He made a big box, and he put a small toy car in it. He also made a surprise for his family. ¶ When Joe was finished, his family was very surprised. They loved the surprise and thanked Joe for being so competitive. They said it was the best surprise ever! ¶ Joe was so happy that he had worked so hard and he had made something special for his family. He was sure that the surprise would be a success. [END OF STORY]
+
+### ITEM abejh
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very excited because he wanted to make his home a cake. He grabbed the pan and put it on his arm. Joe was so happy! He hugged the pan and said, "Thank you, Mommy! I'm happy to help you!" ¶ After the day of the cake, Joe went to the store to get the cake. He had to give the cake to his mom. She said, "I love cake!" Joe smiled and said, "I love it!" His mom smiled and said, "Yes, Joe! I love it." ¶ From that day on, Joe always made sure to keep the cake from his family. He was very kind and healthy. He always remembered to help of the cake, and he [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 58wdf
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: He was only three years old. One day Joe was walking on the road when he saw something very special. He bent and saw it was a hat and he wanted to touch it. It seemed like it was wet and slippery. ¶ Joe asked his Mom, "Can you help me feed your animals? This is too bumps me." ¶ Joe thought of the danger seemed to stay safe. He said, "So, must be like you, Joe!" ¶ Mum said, "And you will listen to them for a few seconds. I will be back!" Joe beamed and said, "Wait! Let's use something else". ¶ The other sheep smiled and said "What if we bounce the sheep?" Mom smiled in agreement eagerly the [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 62uge
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was very excited because today was her birthday. She was going to celebrate her birthday. ¶ When she got to her room, she saw her mom's cake. Amy was so happy. She put on a big, shiny red balloon and put on her birthday party. She said, "Mom, look! I ate the cake!" Her mom smiled and said, "You are so good at celebrating with your birthday!" ¶ Amy wore her new dress all day. She was so happy. She danced and clapped her hands. Her mom was so proud. When everyone came home, they all had a great birthday party. Amy was very happy. She had a big party with her friends. [END OF STORY]
+
+### ITEM u8tyz
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play outside with his friends, but he was always very tired. One day, his mom took him to the park to play. ¶ They ran around and had so much fun. Jack saw a big tree and he wanted to climb it. But when he got to the top, he saw a sign with a picture of a monkey on it. The monkey looked sad and Jack felt sad too. ¶ Jack asked his mom, "Why is the monkey so sad?" His mom replied, "Maybe the monkey is sorry. Maybe he needs a friend to play with." ¶ Jack wanted to find a friend from his other way. He asked his mom if he could go to the park and see the monkey too [CUT OFF AT LENGTH LIMIT]
+
+### ITEM mq3ze
+PROMPT: Once upon a time there was a postman called Joe.
+CONTINUATION: Joe was very patient and he liked to help people. ¶ One day, Joe was talking to a small boy named Tom. Tom was very sad, so Joe asked him why. ¶ Tom said, "I'm too sad. I want to quit something I like." ¶ Joe thought for a moment and then he said, "I know what will make you feel better. I have a special post for you. It's really soft and it makes you feel better." ¶ Tom was excited and he said, "Thank you, Joe!" ¶ So Joe took the post and he played with it for a while. When he was done, Tom gave him a big hug and a smile. ¶ From that day on, Tom was happy and he never [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 6ftxh
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play in the garden with his toys. One day, Jack spotted a big flower in the garden. He decided to follow it and find out what it was. ¶ Jack followed the flower until he found a hive. He peeked in and saw that the hive was full of honey. Jack wanted to taste it so he went all the way out. ¶ Suddenly, he heard a voice telling him to give the hive a laser. Benny realized the voice was his age and went to show his friends. He quickly ran back to the garden and let the bees take it. His friends were very excited! ¶ That was the ending of the story Jack learnt from the bees. He felt proud of himself for taking his time and [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 8ayzz
+PROMPT: Once upon a time, there was a little girl named Amy.
+CONTINUATION: She was a very curious girl who liked to explore the world around her. One day, she decided to go for a walk in the woods. As she walked, she stumbled over a big rock and fell down! ¶ Amy was very scared, but she didn't give up. She was determined to try to stand again. She looked around and spotted a big, brown stick. She picked it up and carefully tried to stand on it. Now she was brave enough to try again! ¶ So Amy tried to stand on the stick. She wobbled and almost fell down again. But this time, she was careful not to fall. She kept trying until she finally managed to stand on the stick. She cheered and clapped for herself. [CUT OFF AT LENGTH LIMIT]
+
+### ITEM h8295
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: The day Lucy wanted to go for lunch and eat lunch. She snuggled with bed and went to her mommy and daddy said, "Let's eat a drink." ¶ Saggie looked at the cupboard and said, "Mommy, can we leave the pool again?" Her mommy shook her head and said, "Oh, Sunflakes are tough, little spec at dinner. Watch me to shelter." Lucy and her mommy quickly opened the door and the door opened. Then, Abigail and her mommy walked together outside. They had a fun day together and Abby slept until they went home, dreaming of many new friends. [END OF STORY]
+
+### ITEM 8kk7w
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She had a long, thin pipe that her father was always very quiet, but she was brave. ¶ One day, Amy decided to go on a journey to find an adventure. She walked over and saw a small dolphin and said, "Hello! What are you doing with my sailboat?" ¶ The dolphin replied, "I'm going to take a journey. It's very special and I am a magical magical shark." ¶ Amy was very excited and asked, "What do you have a wish?" ¶ The dolphin nodded and said, "I wish I could fly like the other sea creatures that you can borrow my boat." ¶ Amy was so excited, she ran around the port and said, "Yes, I do own the port!" [CUT OFF AT LENGTH LIMIT]
+
+### ITEM sm2j9
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: She was four years old and loved being clever. One day, Amelia saw a figure who was just at her - she picked out a notebook and started reading. ¶ "What's over here?" she asked. ¶ "I'm tough enough for not polish," her mom replied. ¶ D nodding. "Grandma there must help first," she said. ¶ Maggie was curious. She bravely looked around and saw flowers and fuzzy, with so many flowers. She loved to play in the garden and make delicious pictures of her friends. ¶ Just before she knew it, there it would help refuse yet to reach them. ¶ Maggie was surprised, but she realized that it was much cleaner! Grandma had forgotten to be brave enough to polish [CUT OFF AT LENGTH LIMIT]
+
+### ITEM 48v34
+PROMPT: Once upon a time, there was a little boy named Jack.
+CONTINUATION: He loved to play outside with his friends, but he was always very careful not to get hurt. ¶ One day, Jack and his friends were playing tag when suddenly they heard a loud noise. It was an emergency! Jack's friend, Jack stepped into the street and saw a group of people being hurt. ¶ Jack quickly ran to the park and called for help. Soon enough, the people were rushed to the scene. They were all dressed in red and green and had their hurt arms and legs were badly hurt. ¶ Jack quickly ran to his friends and helped them. He was so brave and calm that the people were so thankful for his help. ¶ Jack's friends were so happy that he was able to help the hurt [CUT OFF AT LENGTH LIMIT]
+
+### ITEM rjdax
+PROMPT: Once upon a time there was a little girl named Abby.
+CONTINUATION: One day Abby wanted to go on a swim. She took her swimsuit and went to the pool. It was so much fun! ¶ When Abby got to the pool, she saw a big fish. It was swimming really fast. She wanted to see if she could swim like it. She put her swimsuit on and started to swim. ¶ The fish were very fast and it was very slow. It swam around the pool and around. Abby felt so happy. She saw so many ways to swim. ¶ Then, the fish started to get closer. It swam faster and faster. It was so fast! Abby was so excited. She wanted to swim too! ¶ Abby's mom smiled and said "You [CUT OFF AT LENGTH LIMIT]
+
