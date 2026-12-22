@@ -477,3 +477,40 @@ def test_extensions_sparse_loss_equals_full_loss(idx):
     gb = torch.autograd.grad(-f.logp_sparse(x, y, f.inputs(g, st, g_all, allowed))[0].mean(), ps, allow_unused=True)
     assert all(torch.allclose(u, w, atol=2e-6, rtol=1e-4) for u, w in zip(ga, gb) if u is not None)
     assert ga[[n for n, _ in f.named_parameters()].index("mproj.weight")].abs().sum() > 0   # the memory is in the graph
+
+
+def test_fixed_staleness_family():
+    rng = np.random.default_rng(14)
+    s = np.r_[SEP, _stream(rng, 30, 1, 50)][:-3]
+    n = len(s)
+    for K in (1, 2, 3, 8, 16):
+        src, stale = nc.lag_sources(s, K, "F")
+        for t in range(n):
+            p = t + 1
+            b = p
+            while b > 0 and s[b - 1] != SEP:
+                b -= 1
+            if p - K >= b:
+                assert src[t] == p - K and stale[t] == K and s[src[t]] != SEP
+            else:
+                assert src[t] == -1 and stale[t] == 0
+    a, b = nc.lag_sources(s, 1, "F"), nc.lag_sources(s, 1, "S")
+    assert np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])          # staleness 1 = synchronous K=1
+    a, b = nc.lag_sources(s, 2, "F"), nc.lag_sources(s, 1, "P")
+    assert np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])          # staleness 2 = pipelined K=1
+
+
+@pytest.mark.parametrize("K", [2, 5])
+def test_fixed_staleness_pipeline_is_causal_and_exactly_that_stale(idx, K):
+    rng = np.random.default_rng(15)
+    trunk = NeoTrunk(_tiny_teacher())
+    f = _fast(idx, 32)
+    s = _stream(rng, 6, 1, 30)[:48]
+    base = _pipeline(f, trunk, s, K, "F")
+    for t0 in (5, 17, 30):
+        s3 = s.copy(); s3[t0 + 1:] = rng.integers(0, V, size=len(s) - t0 - 1)
+        assert np.abs(_pipeline(f, trunk, s3, K, "F")[:t0 + 1] - base[:t0 + 1]).max() < 1e-4
+    for c in (4, 12, 25):
+        hs = s.copy(); hs[c + 1:] = np.where(s[c + 1:] == SEP, SEP, 2 + (s[c + 1:] + 11) % (V - 2))
+        out = _pipeline(f, trunk, s, K, "F", heavy_stream=hs)
+        assert (np.abs(out - base).max(1)[:c + K] < 1e-4).all()               # input positions < c + K cannot see token c+1 through the heavy lane

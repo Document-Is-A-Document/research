@@ -13,6 +13,10 @@ start of each story (the SEP that ends a story belongs to it): q = p - story_sta
     family "S" (synchronous): heavy state at the last token of block j-1  -> staleness p - src in 1..K
     family "P" (pipelined):   heavy state at the last token of block j-2  -> staleness in K+1..2K
 No state exists for the first block of a story (S) or the first two (P): src = -1, staleness code 0.
+    family "F" (fixed, a measurement, not a decoding schedule): every token sees the heavy state of the token K
+                              places before it -> staleness exactly K (F with K=1 is S with K=1, F with K=2 is P
+                              with K=1). It isolates the effect of staleness from the mixture of stalenesses
+                              that one block-wise model has to serve.
 """
 import json, os, time
 import numpy as np
@@ -116,11 +120,15 @@ def lag_sources(stream, K, family, sep=SEP):
     src[t]   index of the stream position whose heavy state may be used, -1 if none;
     stale[t] (t + 1) - src[t], the number of tokens from the newest token inside the heavy state to the predicted
              token (1 = the heavy state has seen everything before the predicted token), 0 if none."""
-    assert family in ("S", "P") and K >= 1
+    assert family in ("S", "P", "F") and K >= 1
     stream = np.asarray(stream)
     n = len(stream)
     bp = pred_story_start(stream, sep)
     p = np.arange(1, n + 1, dtype=np.int64)
+    if family == "F":                                         # fixed staleness K for every token (measurement only):
+        ok = p - K >= bp                                      # the heavy state of the token K places before the predicted one
+        src = np.where(ok, p - K, -1)
+        return src, np.where(ok, K, 0)
     j = (p - bp) // K
     back = 1 if family == "S" else 2
     ok = j >= back

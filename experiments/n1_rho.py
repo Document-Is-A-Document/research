@@ -103,7 +103,7 @@ for n, R in sorted(lag.items(), key=lambda kv: (kv[1]["args"]["fam"], int(kv[1][
     variant = a.get("state", "final") + ("" if a["adapter"] == "linear" else " " + a["adapter"]) \
         + ("" if a.get("inject", "in") == "in" else " inject=" + a["inject"]) + (" memory" if int(a.get("mem", 0)) else "")
     e = {"family": a["fam"], "K": int(a["K"]), "seed": int(a["seed"]), "state": a.get("state", "final"), "adapter": a["adapter"], "variant": variant,
-         "staleness_range": [1, int(a["K"])] if a["fam"] == "S" else [int(a["K"]) + 1, 2 * int(a["K"])],
+         "staleness_range": [1, int(a["K"])] if a["fam"] == "S" else ([int(a["K"])] * 2 if a["fam"] == "F" else [int(a["K"]) + 1, 2 * int(a["K"])]),
          "bits_per_byte": {"all": bpb(story[n]), "strict": bpb(story[n], strict)},
          "rho": {"all": rho_of(f0, story[n], t_story), "strict": rho_of(f0, story[n], t_story, strict)},
          "rho_95ci_story_bootstrap": {"all": boot_ci(f0, story[n], t_story), "strict": boot_ci(f0, story[n], t_story, strict)},

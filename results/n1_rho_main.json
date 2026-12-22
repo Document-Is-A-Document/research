@@ -1,0 +1,402 @@
+{
+ "teacher": "roneneldan/TinyStories-28M",
+ "convention": "bits per byte, story tokens 2.. charged, all story bytes in the denominator",
+ "eval_stories": 1888,
+ "strict_subset_stories": 1641,
+ "teacher_bits_per_byte": {
+  "all": 0.459109301108558,
+  "strict": 0.4743092869705891
+ },
+ "fast_lane_alone": {
+  "fast_s0": {
+   "seed": 0,
+   "all": 0.7323500030996675,
+   "strict": 0.7530713828160198,
+   "validation_bits_per_token": 2.8351509960752717,
+   "top1": 0.5107886109576645,
+   "train_seconds": 6833.889044284821
+  },
+  "fast_s1": {
+   "seed": 1,
+   "all": 0.7329950825278087,
+   "strict": 0.7536659987617579,
+   "validation_bits_per_token": 2.835317786247161,
+   "top1": 0.5096865709344578,
+   "train_seconds": 6834.3432676792145
+  }
+ },
+ "baseline_used_for_rho": "fast_s0",
+ "runs": {
+  "P8_s0": {
+   "family": "P",
+   "K": 8,
+   "seed": 0,
+   "state": "final",
+   "adapter": "linear",
+   "variant": "final",
+   "staleness_range": [
+    9,
+    16
+   ],
+   "bits_per_byte": {
+    "all": 0.7292567157791732,
+    "strict": 0.7498522645424481
+   },
+   "rho": {
+    "all": 0.011320741375473942,
+    "strict": 0.011547905262402094
+   },
+   "rho_95ci_story_bootstrap": {
+    "all": [
+     0.008194385818119094,
+     0.014596490451944654
+    ],
+    "strict": [
+     0.00830396496521459,
+     0.014858929054673913
+    ]
+   },
+   "gain_over_fast_bits_per_byte": {
+    "all": 0.003093287320494298,
+    "strict": 0.003219118273571686
+   },
+   "frac_tokens_without_heavy_state": 0.07861403893504626,
+   "top1": 0.5103555675228527,
+   "true_token_in_shortlist": 0.9239348711735991,
+   "validation_bits_per_token": 2.8200960630597374,
+   "train_seconds": 7423.4555406570435,
+   "rho_all_by_baseline_seed": {
+    "fast_s0": 0.011320741375473942,
+    "fast_s1": 0.013649364086239202
+   },
+   "by_staleness_bits_per_token": {
+    "0": {
+     "tokens": 28320,
+     "bits_fast": 1.7071036382817926,
+     "bits_lagged": 1.667315702079729,
+     "bits_teacher": 1.570255267325623,
+     "rho": 0.2907446827759982
+    },
+    "9": {
+     "tokens": 42308,
+     "bits_fast": 3.143332459566882,
+     "bits_lagged": 3.1292622413824436,
+     "bits_teacher": 1.9398218322855247,
+     "rho": 0.011690979593775519
+    },
+    "10": {
+     "tokens": 42070,
+     "bits_fast": 3.1593568848388607,
+     "bits_lagged": 3.139229622779624,
+     "bits_teacher": 1.9395626229561735,
+     "rho": 0.016500538400771935
+    },
+    "11": {
+     "tokens": 41845,
+     "bits_fast": 3.1680453365187433,
+     "bits_lagged": 3.147521316971318,
+     "bits_teacher": 1.949017352792936,
+     "rho": 0.016836380970268076
+    },
+    "12": {
+     "tokens": 41614,
+     "bits_fast": 3.178844787635056,
+     "bits_lagged": 3.1625847821435458,
+     "bits_teacher": 1.9409347139352326,
+     "rho": 0.013135045781567113
+    },
+    "13": {
+     "tokens": 41388,
+     "bits_fast": 3.1499209142460494,
+     "bits_lagged": 3.139741502405432,
+     "bits_teacher": 1.9281102301223365,
+     "rho": 0.008331414983425406
+    },
+    "14": {
+     "tokens": 41147,
+     "bits_fast": 3.144295352305652,
+     "bits_lagged": 3.1324613463045066,
+     "bits_teacher": 1.9230348837205038,
+     "rho": 0.00968999349897501
+    },
+    "15": {
+     "tokens": 40896,
+     "bits_fast": 3.1959072015471417,
+     "bits_lagged": 3.198238529775659,
+     "bits_teacher": 1.962799094541666,
+     "rho": -0.0018906113870085545
+    },
+    "16": {
+     "tokens": 40653,
+     "bits_fast": 3.1755860700724505,
+     "bits_lagged": 3.1823948644040376,
+     "bits_teacher": 1.9451404524414837,
+     "rho": -0.0055336003753635055
+    }
+   },
+   "tokens_with_heavy_state": {
+    "tokens": 331921,
+    "share": 0.9213859610649537,
+    "bits_fast": 3.16430032153754,
+    "bits_lagged": 3.1537146472377575,
+    "bits_teacher": 1.9410288565340965,
+    "rho": 0.00865357739686401
+   },
+   "tokens_without_heavy_state": {
+    "tokens": 28320,
+    "bits_fast": 1.7071036382817926,
+    "bits_lagged": 1.667315702079729,
+    "bits_teacher": 1.570255267325623
+   },
+   "rho_validation_slice": 0.013020835759007286
+  },
+  "S1_s0": {
+   "family": "S",
+   "K": 1,
+   "seed": 0,
+   "state": "final",
+   "adapter": "linear",
+   "variant": "final",
+   "staleness_range": [
+    1,
+    1
+   ],
+   "bits_per_byte": {
+    "all": 0.5225390894710634,
+    "strict": 0.5408936000662031
+   },
+   "rho": {
+    "all": 0.767861127934852,
+    "strict": 0.7611428738413059
+   },
+   "rho_95ci_story_bootstrap": {
+    "all": [
+     0.7604343319421605,
+     0.7757109320063355
+    ],
+    "strict": [
+     0.7538202304688063,
+     0.7687317582212834
+    ]
+   },
+   "gain_over_fast_bits_per_byte": {
+    "all": 0.20981091362860405,
+    "strict": 0.2121777827498167
+   },
+   "frac_tokens_without_heavy_state": 0.0,
+   "top1": 0.6205234828906204,
+   "true_token_in_shortlist": 0.9239348711735991,
+   "validation_bits_per_token": 1.8458385426555692,
+   "train_seconds": 7431.929431438446,
+   "rho_all_by_baseline_seed": {
+    "fast_s0": 0.767861127934852,
+    "fast_s1": 0.7684078814394156
+   },
+   "by_staleness_bits_per_token": {
+    "1": {
+     "tokens": 360241,
+     "bits_fast": 3.049744204744053,
+     "bits_lagged": 2.1760231769773943,
+     "bits_teacher": 1.9118808471559745,
+     "rho": 0.7678611161349631
+    }
+   },
+   "tokens_with_heavy_state": {
+    "tokens": 360241,
+    "share": 1.0,
+    "bits_fast": 3.049744204744053,
+    "bits_lagged": 2.1760231769773943,
+    "bits_teacher": 1.9118808471559745,
+    "rho": 0.7678611161349631
+   },
+   "rho_validation_slice": 0.8556447881253711
+  },
+  "S8_s0": {
+   "family": "S",
+   "K": 8,
+   "seed": 0,
+   "state": "final",
+   "adapter": "linear",
+   "variant": "final",
+   "staleness_range": [
+    1,
+    8
+   ],
+   "bits_per_byte": {
+    "all": 0.7088556874895428,
+    "strict": 0.7290817883402959
+   },
+   "rho": {
+    "all": 0.08598395275272408,
+    "strict": 0.08605759116198412
+   },
+   "rho_95ci_story_bootstrap": {
+    "all": [
+     0.0822911168646179,
+     0.08984796157999818
+    ],
+    "strict": [
+     0.08224925603937867,
+     0.08996999445793186
+    ]
+   },
+   "gain_over_fast_bits_per_byte": {
+    "all": 0.023494315610124716,
+    "strict": 0.023989594475723908
+   },
+   "frac_tokens_without_heavy_state": 0.03668655150302159,
+   "top1": 0.5203960681876855,
+   "true_token_in_shortlist": 0.9239348711735991,
+   "validation_bits_per_token": 2.7316329605363583,
+   "train_seconds": 7419.161245346069,
+   "rho_all_by_baseline_seed": {
+    "fast_s0": 0.08598395275272408,
+    "fast_s1": 0.08813672222478217
+   },
+   "by_staleness_bits_per_token": {
+    "0": {
+     "tokens": 13216,
+     "bits_fast": 0.98248983651359,
+     "bits_lagged": 0.9627459179135986,
+     "bits_teacher": 1.0612798465865405,
+     "rho": -0.25058911125548483
+    },
+    "1": {
+     "tokens": 44196,
+     "bits_fast": 3.148327297471347,
+     "bits_lagged": 2.6726713358167102,
+     "bits_teacher": 1.991745723096561,
+     "rho": 0.41126019313576084
+    },
+    "2": {
+     "tokens": 43958,
+     "bits_fast": 3.1381671011718,
+     "bits_lagged": 2.962134080822159,
+     "bits_teacher": 1.9624469433379592,
+     "rho": 0.14972357084866697
+    },
+    "3": {
+     "tokens": 43733,
+     "bits_fast": 3.119010356892195,
+     "bits_lagged": 3.0084793568781802,
+     "bits_teacher": 1.945201997641758,
+     "rho": 0.09416443420508362
+    },
+    "4": {
+     "tokens": 43502,
+     "bits_fast": 3.130707727145175,
+     "bits_lagged": 3.0709152138588993,
+     "bits_teacher": 1.935444028455496,
+     "rho": 0.05002453713923024
+    },
+    "5": {
+     "tokens": 43276,
+     "bits_fast": 3.0943664989603756,
+     "bits_lagged": 3.064255457075626,
+     "bits_teacher": 1.909854811528892,
+     "rho": 0.025420637216373096
+    },
+    "6": {
+     "tokens": 43035,
+     "bits_fast": 3.0990807192683256,
+     "bits_lagged": 3.0928971095363185,
+     "bits_teacher": 1.9123961090168071,
+     "rho": 0.005210828284607598
+    },
+    "7": {
+     "tokens": 42784,
+     "bits_fast": 3.1569956270857378,
+     "bits_lagged": 3.1755402915124864,
+     "bits_teacher": 1.9564216174557185,
+     "rho": -0.015446498323300811
+    },
+    "8": {
+     "tokens": 42541,
+     "bits_fast": 3.141015066718964,
+     "bits_lagged": 3.187712569091594,
+     "bits_teacher": 1.9393048153399324,
+     "rho": -0.03885920280620231
+    }
+   },
+   "tokens_with_heavy_state": {
+    "tokens": 347025,
+    "share": 0.9633134484969784,
+    "bits_fast": 3.128472923800414,
+    "bits_lagged": 3.027660820209711,
+    "bits_teacher": 1.9442748903042368,
+    "rho": 0.08513111889999476
+   },
+   "tokens_without_heavy_state": {
+    "tokens": 13216,
+    "bits_fast": 0.98248983651359,
+    "bits_lagged": 0.9627459179135986,
+    "bits_teacher": 1.0612798465865405
+   },
+   "rho_validation_slice": 0.08953154009097626
+  }
+ },
+ "seed_noise_fast_lane_alone_bits_per_byte": {
+  "values": {
+   "fast_s0": 0.7323500030996675,
+   "fast_s1": 0.7329950825278087
+  },
+  "max_minus_min": 0.000645079428141182
+ },
+ "advantage_by_position_in_story": {
+  "1-1": {
+   "tokens": 1888,
+   "bits_fast": 0.6948235783425863,
+   "bits_teacher": 0.9235480339443942
+  },
+  "2-3": {
+   "tokens": 3776,
+   "bits_fast": 0.6083448771858767,
+   "bits_teacher": 0.7335439820043251
+  },
+  "4-7": {
+   "tokens": 7552,
+   "bits_fast": 1.2414788807201975,
+   "bits_teacher": 1.2595807320381847
+  },
+  "8-15": {
+   "tokens": 15104,
+   "bits_fast": 2.34114071482897,
+   "bits_teacher": 2.0156087604723205
+  },
+  "16-31": {
+   "tokens": 30208,
+   "bits_fast": 2.74999099735178,
+   "bits_teacher": 1.888158238358798
+  },
+  "32-63": {
+   "tokens": 60399,
+   "bits_fast": 2.982837136186013,
+   "bits_teacher": 2.110392186063795
+  },
+  "64-127": {
+   "tokens": 118430,
+   "bits_fast": 3.2002355660903006,
+   "bits_teacher": 1.8725258096304147
+  },
+  "128-255": {
+   "tokens": 106857,
+   "bits_fast": 3.3634413664906067,
+   "bits_teacher": 1.8876379295334615
+  },
+  "256-99999": {
+   "tokens": 16027,
+   "bits_fast": 3.035781281425053,
+   "bits_teacher": 2.2645922199137067
+  }
+ },
+ "validation_slice": {
+  "tokens_2_onward": 396870,
+  "teacher_bits_per_token": 1.6789323558762432,
+  "fast_bits_per_token": 2.8351509960752717,
+  "rho": {
+   "P8_s0": 0.013020835759007286,
+   "S1_s0": 0.8556447881253711,
+   "S8_s0": 0.08953154009097626
+  }
+ }
+}

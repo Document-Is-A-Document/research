@@ -14,6 +14,7 @@ GPT-2-compact tokens.
      fam=S     synchronous: while block j (K tokens, counted from the story start) is emitted the fast lane sees
                the heavy state at the last token of block j-1 (staleness 1..K)
      fam=P     pipelined: the heavy state at the last token of block j-2 (staleness K+1..2K)
+     fam=F     fixed staleness K for every token (a measurement of the pure staleness effect, not a decoding schedule)
 Data (M17): count index = train[:n_index]; gradient windows from whole stories after it (n_grad tokens, the same
 slice for every run, heavy states from experiments/n1_teacher_states.py); a validation slice after that for progress
 curves; the evaluation set is only scored at the end. Leak check: losses at step 0 on gradient, validation and
@@ -57,7 +58,7 @@ val = np.asarray(tr[gs:v1]).astype(np.int64)
 ev = nc.load_eval().astype(np.int64)
 IDX = nc.cached_index(int(A["n_index"]), V)
 index_bytes = int(sum(a.nbytes for a in IDX))
-LAG = FAM in ("S", "P")
+LAG = FAM in ("S", "P", "F")
 CTL = A["state"] == "zero"                                     # control: the heavy state is replaced by zeros (staleness embedding kept)
 if CTL:
     A["state"] = "final"                                       # (files are only used for their shape)
@@ -66,6 +67,7 @@ g_mean = g_std = None
 dg = 0
 if LAG:
     assert (2 if FAM == "P" else 1) * K <= int(A["max_stale"])
+    assert FAM != "F" or A["state"] in ("final", "zero")       # fixed staleness needs the state of every position
     parts = A["state"].split("+")                              # "final" (ln_f output) and/or "tap<i>" (residual stream after block i)
     for nm, stream, lo, hi in (("grad", train, g0, g1), ("val", val, gs, v1), ("eval", ev, 0, len(ev))):
         meta = json.load(open(os.path.join(nc.N1, f"h_{A['teacher']}_{nm}.json")))
