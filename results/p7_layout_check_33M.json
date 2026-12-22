@@ -1,0 +1,33 @@
+{
+ "model": "roneneldan/TinyStories-33M",
+ "stories": 1891,
+ "utf8_bytes_original": 1500706,
+ "convention": "as 06b: tokens 2.. of every story, no leading token; bits / UTF-8 bytes of the ORIGINAL story text",
+ "paragraph_breaks_in_these_stories": 6398,
+ "file_layout_single_newline": {
+  "tokens_scored": 357695,
+  "bits_per_token": 1.959132682888675,
+  "top1": 0.6420218342442584,
+  "bits_per_byte_original_bytes": 0.4669615267786393,
+  "newline_tokens": 6399,
+  "bits_on_newline_tokens": 5310.147422196068,
+  "mean_bits_per_newline_token": 0.8298401972489557,
+  "tokens_right_after_a_newline_run": 6398,
+  "mean_bits_of_the_token_after_a_newline_run": 6.855394258882582,
+  "bits_per_byte_on_newlines_and_the_token_after": 0.03276521843087642
+ },
+ "target_layout_double_newline": {
+  "tokens_scored": 364080,
+  "bits_per_token": 1.8349296004469544,
+  "top1": 0.6564381454625358,
+  "bits_per_byte_original_bytes": 0.44516458848750334,
+  "newline_tokens": 12772,
+  "bits_on_newline_tokens": 5467.350337010496,
+  "mean_bits_per_newline_token": 0.42807315510573885,
+  "tokens_right_after_a_newline_run": 6386,
+  "mean_bits_of_the_token_after_a_newline_run": 2.1024204906604,
+  "bits_per_byte_on_newlines_and_the_token_after": 0.012589679517752184
+ },
+ "bits_per_byte_file_minus_target_layout": 0.021796938291135937,
+ "seconds": 1402.465171098709
+}
