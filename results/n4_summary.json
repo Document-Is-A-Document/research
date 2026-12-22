@@ -1,0 +1,249 @@
+{
+ "runs": [
+  {
+   "name": "H50",
+   "kind": "hard",
+   "index": "hard_50000000",
+   "index_tokens": 50000000,
+   "seed": 0,
+   "kd_w": 0.0,
+   "train_tokens": 39993344,
+   "index_bytes": 322730952,
+   "index_bytes_trimmed": 282372344,
+   "index_entries": 20160130,
+   "bits_per_token_excl_first_token_all": 3.10264020931705,
+   "bits_per_byte_excl_first_token_all": 0.7450521721632434,
+   "bits_per_byte_incl_end_of_story_all": 0.7483870660984798,
+   "top1_acc_exact_greedy_content_all": 0.5066205689132878,
+   "true_token_in_shortlist_all": 0.9133996489174956,
+   "frac_positions_greedy_needs_tail_all": 0.11144809171000256,
+   "mean_p_escape_all": 0.0852929716042499,
+   "bits_per_token_excl_first_token_strict": 3.19267793794455,
+   "bits_per_byte_excl_first_token_strict": 0.7655889414545091,
+   "bits_per_byte_incl_end_of_story_strict": 0.7692336773737819,
+   "top1_acc_exact_greedy_content_strict": 0.4955307191536975,
+   "true_token_in_shortlist_strict": 0.9085547681614505,
+   "frac_positions_greedy_needs_tail_strict": 0.11866882962878637,
+   "mean_p_escape_strict": 0.08970381307582655,
+   "train_seconds": 7897.430198907852,
+   "threads": 1
+  },
+  {
+   "name": "H200",
+   "kind": "hard",
+   "index": "hard_200000000",
+   "index_tokens": 200000000,
+   "seed": 0,
+   "kd_w": 0.0,
+   "train_tokens": 39993344,
+   "index_bytes": 833060656,
+   "index_bytes_trimmed": 702950384,
+   "index_entries": 52052980,
+   "bits_per_token_excl_first_token_all": 3.042842447070213,
+   "bits_per_byte_excl_first_token_all": 0.7306926429730013,
+   "bits_per_byte_incl_end_of_story_all": 0.7339833266399484,
+   "top1_acc_exact_greedy_content_all": 0.5129498051799221,
+   "true_token_in_shortlist_all": 0.9239348711735991,
+   "frac_positions_greedy_needs_tail_all": 0.09460272459802702,
+   "mean_p_escape_all": 0.07506330532086372,
+   "bits_per_token_excl_first_token_strict": 3.1333990772494773,
+   "bits_per_byte_excl_first_token_strict": 0.7513741534012588,
+   "bits_per_byte_incl_end_of_story_strict": 0.7549706004029995,
+   "top1_acc_exact_greedy_content_strict": 0.5018023344522429,
+   "true_token_in_shortlist_strict": 0.919353767633359,
+   "frac_positions_greedy_needs_tail_strict": 0.10073584983224394,
+   "mean_p_escape_strict": 0.07909687033569152,
+   "train_seconds": 8976.758358478546,
+   "threads": 1
+  },
+  {
+   "name": "S50L",
+   "kind": "soft",
+   "index": "softm8M_50M_w0.05-0.05-0.05",
+   "index_tokens": 50000000,
+   "seed": 0,
+   "kd_w": 0.0,
+   "train_tokens": 39993344,
+   "index_bytes": 621162104,
+   "index_bytes_trimmed": 621162104,
+   "index_entries": 38812077,
+   "bits_per_token_excl_first_token_all": 3.073182802952807,
+   "bits_per_byte_excl_first_token_all": 0.7379784210618209,
+   "bits_per_byte_incl_end_of_story_all": 0.7413508102042934,
+   "top1_acc_exact_greedy_content_all": 0.5084486467529526,
+   "true_token_in_shortlist_all": 0.9220201254337023,
+   "frac_positions_greedy_needs_tail_all": 0.09791026243279846,
+   "mean_p_escape_all": 0.07634914469077182,
+   "bits_per_token_excl_first_token_strict": 3.1626690878171595,
+   "bits_per_byte_excl_first_token_strict": 0.7583929623266904,
+   "bits_per_byte_incl_end_of_story_strict": 0.7620685890707783,
+   "top1_acc_exact_greedy_content_strict": 0.49756192147289185,
+   "true_token_in_shortlist_strict": 0.917532325848346,
+   "frac_positions_greedy_needs_tail_strict": 0.10424275771345812,
+   "mean_p_escape_strict": 0.08036479318722704,
+   "train_seconds": 8811.830522060394,
+   "threads": 1
+  },
+  {
+   "name": "S50m",
+   "kind": "soft",
+   "index": "softm8M_50M_w0.1-0.1-0.5",
+   "index_tokens": 50000000,
+   "seed": 0,
+   "kd_w": 0.0,
+   "train_tokens": 39993344,
+   "index_bytes": 272277656,
+   "index_bytes_trimmed": 272277656,
+   "index_entries": 17006799,
+   "bits_per_token_excl_first_token_all": 3.086318945779113,
+   "bits_per_byte_excl_first_token_all": 0.7411328673031851,
+   "bits_per_byte_incl_end_of_story_all": 0.7444651692731641,
+   "top1_acc_exact_greedy_content_all": 0.5089843674491686,
+   "true_token_in_shortlist_all": 0.9194103572085919,
+   "frac_positions_greedy_needs_tail_all": 0.10333308609213306,
+   "mean_p_escape_all": 0.07991340448848547,
+   "bits_per_token_excl_first_token_strict": 3.176008795089322,
+   "bits_per_byte_excl_first_token_strict": 0.7615917605043679,
+   "bits_per_byte_incl_end_of_story_strict": 0.7652302254501148,
+   "top1_acc_exact_greedy_content_strict": 0.4981785932255111,
+   "true_token_in_shortlist_strict": 0.914806487621469,
+   "frac_positions_greedy_needs_tail_strict": 0.10980511205345425,
+   "mean_p_escape_strict": 0.08401041946910436,
+   "train_seconds": 8831.476515293121,
+   "threads": 1
+  }
+ ],
+ "convention": "bits of story tokens 2.. (first token of each story and separators not charged); bits/byte divides by all story bytes; 'all' = 1,888 evaluation stories of the clean set, 'strict' = those without the near-duplicate flag",
+ "hard_curve_all": {
+  "index_tokens": [
+   50000000,
+   200000000
+  ],
+  "index_bytes_trimmed": [
+   282372344,
+   702950384
+  ],
+  "bits_per_token": [
+   3.10264020931705,
+   3.042842447070213
+  ],
+  "slope_bits_per_decade_of_tokens": -0.09932193320958235,
+  "slope_bits_per_decade_of_bytes": -0.15096536932289772,
+  "rms_residual_of_line_in_log_tokens": 7.021666937153402e-16
+ },
+ "multipliers_all": [
+  {
+   "name": "S50L",
+   "kind": "soft",
+   "index_tokens": 50000000,
+   "bits_per_token": 3.073182802952807,
+   "gain_bits_over_hard_same_tokens": 0.02945740636424299,
+   "equivalent_hard_index_tokens": 98981746.63262272,
+   "corpus_multiplier": 1.9796349326524543,
+   "corpus_multiplier_extrapolated": false,
+   "equivalent_hard_index_bytes_trimmed": 442536473.9570141,
+   "bytes_multiplier_trimmed": 0.7124331492653552,
+   "bytes_multiplier_extrapolated": false
+  },
+  {
+   "name": "S50m",
+   "kind": "soft",
+   "index_tokens": 50000000,
+   "bits_per_token": 3.086318945779113,
+   "gain_bits_over_hard_same_tokens": 0.016321263537936836,
+   "equivalent_hard_index_tokens": 72995634.12802547,
+   "corpus_multiplier": 1.4599126825605095,
+   "corpus_multiplier_extrapolated": false,
+   "equivalent_hard_index_bytes_trimmed": 362188612.608954,
+   "bytes_multiplier_trimmed": 1.3302179030399541,
+   "bytes_multiplier_extrapolated": false
+  }
+ ],
+ "hard_curve_strict": {
+  "index_tokens": [
+   50000000,
+   200000000
+  ],
+  "index_bytes_trimmed": [
+   282372344,
+   702950384
+  ],
+  "bits_per_token": [
+   3.19267793794455,
+   3.1333990772494773
+  ],
+  "slope_bits_per_decade_of_tokens": -0.09846005638793799,
+  "slope_bits_per_decade_of_bytes": -0.1496553509967781,
+  "rms_residual_of_line_in_log_tokens": 7.021666937153402e-16
+ },
+ "multipliers_strict": [
+  {
+   "name": "S50L",
+   "kind": "soft",
+   "index_tokens": 50000000,
+   "bits_per_token": 3.1626690878171595,
+   "gain_bits_over_hard_same_tokens": 0.030008850127390296,
+   "equivalent_hard_index_tokens": 100867667.02423061,
+   "corpus_multiplier": 2.0173533404846125,
+   "corpus_multiplier_extrapolated": false,
+   "equivalent_hard_index_bytes_trimmed": 448065892.50122017,
+   "bytes_multiplier_trimmed": 0.7213348812103646,
+   "bytes_multiplier_extrapolated": false
+  },
+  {
+   "name": "S50m",
+   "kind": "soft",
+   "index_tokens": 50000000,
+   "bits_per_token": 3.176008795089322,
+   "gain_bits_over_hard_same_tokens": 0.016669142855227914,
+   "equivalent_hard_index_tokens": 73836063.52695176,
+   "corpus_multiplier": 1.4767212705390351,
+   "corpus_multiplier_extrapolated": false,
+   "equivalent_hard_index_bytes_trimmed": 364926750.1314708,
+   "bytes_multiplier_trimmed": 1.340274319577185,
+   "bytes_multiplier_extrapolated": false
+  }
+ ],
+ "paired_differences": [
+  {
+   "a": "S50L",
+   "b": "H50",
+   "subset": "all",
+   "diff_bits_per_token_a_minus_b": -0.029457406364242742,
+   "ci95": [
+    -0.03282477325364249,
+    -0.026005833675643325
+   ]
+  },
+  {
+   "a": "S50L",
+   "b": "H50",
+   "subset": "strict",
+   "diff_bits_per_token_a_minus_b": -0.030008850127390647,
+   "ci95": [
+    -0.03375453441379222,
+    -0.026154807157624776
+   ]
+  },
+  {
+   "a": "S50m",
+   "b": "H50",
+   "subset": "all",
+   "diff_bits_per_token_a_minus_b": -0.01632126353793679,
+   "ci95": [
+    -0.019701803265945433,
+    -0.013007104890942084
+   ]
+  },
+  {
+   "a": "S50m",
+   "b": "H50",
+   "subset": "strict",
+   "diff_bits_per_token_a_minus_b": -0.016669142855227977,
+   "ci95": [
+    -0.020324748618663027,
+    -0.012946115186023734
+   ]
+  }
+ ]
+}
