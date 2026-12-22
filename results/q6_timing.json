@@ -1,0 +1,625 @@
+{
+ "machine": "cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware, 1 thread",
+ "args": {
+  "doms": "d1,d2,d3",
+  "sizes": "1e5,1e6,1e7,5e7",
+  "reps": 5
+ },
+ "main_index_bytes": 812299528,
+ "main_index_count_bytes": 203189920,
+ "rows": [
+  {
+   "domain": "d1",
+   "added_tokens": 100000,
+   "write_wall_seconds": 0.6523308399991947,
+   "write_cpu_seconds": 0.6486337439999996,
+   "count_4grams_wall_seconds": 0.0019669299999804934,
+   "build_overlay_wall_seconds": 0.6503639099992142,
+   "write_tokens_per_second": 153296.4469380651,
+   "delta": {
+    "added_tokens": 100000,
+    "delta_4gram_types": 70559,
+    "new_4gram_types": 11607,
+    "new_3gram_types": 2848,
+    "new_2gram_types": 228,
+    "overlay_contexts_by_context_length_1_2_3": [
+     980,
+     7574,
+     49839
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     62119,
+     314728,
+     1422173
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     637491,
+     1314225,
+     2999974
+    ],
+    "overlay_bytes": 28848456,
+    "delta_state_bytes": 1128944
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1860.3941872762136,
+     "ns_per_position_main_plus_overlay": 2130.726060593096,
+     "overhead_ns_per_position": 270.3318733168823,
+     "ratio": 1.1453089217144206,
+     "share_of_context_lookups_answered_by_overlay": 0.30217079948577263
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2010.1720350569522,
+     "ns_per_position_main_plus_overlay": 2434.5449754507677,
+     "overhead_ns_per_position": 424.37294039381544,
+     "ratio": 1.2111127470648513,
+     "share_of_context_lookups_answered_by_overlay": 0.22687782433379888
+    }
+   }
+  },
+  {
+   "domain": "d1",
+   "added_tokens": 1000000,
+   "write_wall_seconds": 2.4007567040007416,
+   "write_cpu_seconds": 2.371254723,
+   "count_4grams_wall_seconds": 0.025266808999731438,
+   "build_overlay_wall_seconds": 2.37548989500101,
+   "write_tokens_per_second": 416535.33585204603,
+   "delta": {
+    "added_tokens": 1000000,
+    "delta_4gram_types": 496679,
+    "new_4gram_types": 114107,
+    "new_3gram_types": 28029,
+    "new_2gram_types": 2281,
+    "overlay_contexts_by_context_length_1_2_3": [
+     3163,
+     47065,
+     281151
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     198052,
+     1530891,
+     5112765
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1248482,
+     3841354,
+     7641285
+    ],
+    "overlay_bytes": 109531464,
+    "delta_state_bytes": 7946864
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1962.653313198393,
+     "ns_per_position_main_plus_overlay": 2064.5783024506272,
+     "overhead_ns_per_position": 101.92498925223398,
+     "ratio": 1.051932243237668,
+     "share_of_context_lookups_answered_by_overlay": 0.4408066302885251
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1979.1903052351172,
+     "ns_per_position_main_plus_overlay": 2537.9602696026323,
+     "overhead_ns_per_position": 558.7699643675152,
+     "ratio": 1.2823225047583973,
+     "share_of_context_lookups_answered_by_overlay": 0.3655180996254407
+    }
+   }
+  },
+  {
+   "domain": "d1",
+   "added_tokens": 10000000,
+   "write_wall_seconds": 7.15091152900095,
+   "write_cpu_seconds": 7.061481960000002,
+   "count_4grams_wall_seconds": 0.3028745350002282,
+   "build_overlay_wall_seconds": 6.848036994000722,
+   "write_tokens_per_second": 1398423.1184296436,
+   "delta": {
+    "added_tokens": 10000000,
+    "delta_4gram_types": 2949396,
+    "new_4gram_types": 1086604,
+    "new_3gram_types": 266960,
+    "new_2gram_types": 21044,
+    "overlay_contexts_by_context_length_1_2_3": [
+     5241,
+     210369,
+     1295532
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     314263,
+     4077624,
+     12265692
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1539175,
+     6912603,
+     14351829
+    ],
+    "overlay_bytes": 266585400,
+    "delta_state_bytes": 47190336
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2132.1404647390686,
+     "ns_per_position_main_plus_overlay": 2242.892168918415,
+     "overhead_ns_per_position": 110.751704179346,
+     "ratio": 1.051943906140771,
+     "share_of_context_lookups_answered_by_overlay": 0.5189163002741138
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2032.1539815352673,
+     "ns_per_position_main_plus_overlay": 2566.549735498582,
+     "overhead_ns_per_position": 534.3957539633143,
+     "ratio": 1.262970108967621,
+     "share_of_context_lookups_answered_by_overlay": 0.46984469844698445
+    }
+   }
+  },
+  {
+   "domain": "d1",
+   "added_tokens": 50000000,
+   "write_wall_seconds": 17.2395830559999,
+   "write_cpu_seconds": 16.996322131,
+   "count_4grams_wall_seconds": 1.6085902260001603,
+   "build_overlay_wall_seconds": 15.630992829999741,
+   "write_tokens_per_second": 2900302.161460829,
+   "delta": {
+    "added_tokens": 50000000,
+    "delta_4gram_types": 9253471,
+    "new_4gram_types": 4785922,
+    "new_3gram_types": 1150863,
+    "new_2gram_types": 88359,
+    "overlay_contexts_by_context_length_1_2_3": [
+     6273,
+     489970,
+     3381953
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     361024,
+     6301476,
+     20468724
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1621339,
+     8678556,
+     19419774
+    ],
+    "overlay_bytes": 434163720,
+    "delta_state_bytes": 148055536
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1918.5299519691134,
+     "ns_per_position_main_plus_overlay": 2058.2355256849632,
+     "overhead_ns_per_position": 139.70557371585014,
+     "ratio": 1.072819073568521,
+     "share_of_context_lookups_answered_by_overlay": 0.5346297907423518
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2033.6116227823272,
+     "ns_per_position_main_plus_overlay": 2491.392657258948,
+     "overhead_ns_per_position": 457.7810344766208,
+     "ratio": 1.2251074046529584,
+     "share_of_context_lookups_answered_by_overlay": 0.5109817764844315
+    }
+   }
+  },
+  {
+   "domain": "d2",
+   "added_tokens": 100000,
+   "write_wall_seconds": 0.45590796200121986,
+   "write_cpu_seconds": 0.45567585599999916,
+   "count_4grams_wall_seconds": 0.002613222000945825,
+   "build_overlay_wall_seconds": 0.45329474000027403,
+   "write_tokens_per_second": 219342.5172068665,
+   "delta": {
+    "added_tokens": 100000,
+    "delta_4gram_types": 77360,
+    "new_4gram_types": 72581,
+    "new_3gram_types": 46360,
+    "new_2gram_types": 13511,
+    "overlay_contexts_by_context_length_1_2_3": [
+     3591,
+     33394,
+     60730
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     186708,
+     424251,
+     232023
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     968290,
+     1100096,
+     351091
+    ],
+    "overlay_bytes": 13552048,
+    "delta_state_bytes": 1237760
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2049.841115077844,
+     "ns_per_position_main_plus_overlay": 2374.0993809940383,
+     "overhead_ns_per_position": 324.2582659161942,
+     "ratio": 1.1581870241215648,
+     "share_of_context_lookups_answered_by_overlay": 0.5574577968001903
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2205.986199861801,
+     "ns_per_position_main_plus_overlay": 2867.2807194727693,
+     "overhead_ns_per_position": 661.2945196109682,
+     "ratio": 1.2997727364080502,
+     "share_of_context_lookups_answered_by_overlay": 0.10015877936557144
+    }
+   }
+  },
+  {
+   "domain": "d2",
+   "added_tokens": 1000000,
+   "write_wall_seconds": 2.2109370719990693,
+   "write_cpu_seconds": 2.209699606000015,
+   "count_4grams_wall_seconds": 0.03026591100024234,
+   "build_overlay_wall_seconds": 2.180671160998827,
+   "write_tokens_per_second": 452296.90734518605,
+   "delta": {
+    "added_tokens": 1000000,
+    "delta_4gram_types": 650519,
+    "new_4gram_types": 619336,
+    "new_3gram_types": 362240,
+    "new_2gram_types": 92227,
+    "overlay_contexts_by_context_length_1_2_3": [
+     6150,
+     172145,
+     442674
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     324885,
+     1594251,
+     1415160
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1421967,
+     2831091,
+     1407318
+    ],
+    "overlay_bytes": 53413336,
+    "delta_state_bytes": 10408304
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2184.2544292104285,
+     "ns_per_position_main_plus_overlay": 2634.8447417794673,
+     "overhead_ns_per_position": 450.5903125690387,
+     "ratio": 1.2062902135132305,
+     "share_of_context_lookups_answered_by_overlay": 0.6904502378357117
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1902.6517865170676,
+     "ns_per_position_main_plus_overlay": 2644.788744552391,
+     "overhead_ns_per_position": 742.1369580353236,
+     "ratio": 1.3900540095115645,
+     "share_of_context_lookups_answered_by_overlay": 0.17545064339532285
+    }
+   }
+  },
+  {
+   "domain": "d2",
+   "added_tokens": 10000000,
+   "write_wall_seconds": 11.796746356001677,
+   "write_cpu_seconds": 11.754841458999977,
+   "count_4grams_wall_seconds": 0.3205891760007944,
+   "build_overlay_wall_seconds": 11.476157180000882,
+   "write_tokens_per_second": 847691.36321325,
+   "delta": {
+    "added_tokens": 10000000,
+    "delta_4gram_types": 4895832,
+    "new_4gram_types": 4731810,
+    "new_3gram_types": 2407212,
+    "new_2gram_types": 467379,
+    "overlay_contexts_by_context_length_1_2_3": [
+     7463,
+     698487,
+     2743623
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     410339,
+     4751105,
+     7249539
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1619153,
+     5152643,
+     4040129
+    ],
+    "overlay_bytes": 198640536,
+    "delta_state_bytes": 78333312
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1997.2038720414307,
+     "ns_per_position_main_plus_overlay": 2413.735814024469,
+     "overhead_ns_per_position": 416.53194198303834,
+     "ratio": 1.2085575477866877,
+     "share_of_context_lookups_answered_by_overlay": 0.7116226717822733
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2005.8996589917344,
+     "ns_per_position_main_plus_overlay": 2838.131401317486,
+     "overhead_ns_per_position": 832.2317423257515,
+     "ratio": 1.4148920104727833,
+     "share_of_context_lookups_answered_by_overlay": 0.2611981675372309
+    }
+   }
+  },
+  {
+   "domain": "d2",
+   "added_tokens": 50000000,
+   "write_wall_seconds": 33.205003676999695,
+   "write_cpu_seconds": 32.89418180500002,
+   "count_4grams_wall_seconds": 1.8035233869995864,
+   "build_overlay_wall_seconds": 31.40148029000011,
+   "write_tokens_per_second": 1505797.152934327,
+   "delta": {
+    "added_tokens": 50000000,
+    "delta_4gram_types": 18566144,
+    "new_4gram_types": 18116914,
+    "new_3gram_types": 8060936,
+    "new_2gram_types": 1219517,
+    "overlay_contexts_by_context_length_1_2_3": [
+     7785,
+     1625259,
+     8818748
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     441597,
+     9797249,
+     21745574
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1661292,
+     6612263,
+     6785942
+    ],
+    "overlay_bytes": 511815640,
+    "delta_state_bytes": 297058304
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2119.328016613484,
+     "ns_per_position_main_plus_overlay": 2493.536268691863,
+     "overhead_ns_per_position": 374.20825207837913,
+     "ratio": 1.176569294203138,
+     "share_of_context_lookups_answered_by_overlay": 0.6802868028680287
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2169.590442565572,
+     "ns_per_position_main_plus_overlay": 2794.9685763492103,
+     "overhead_ns_per_position": 625.3781337836382,
+     "ratio": 1.2882470910242947,
+     "share_of_context_lookups_answered_by_overlay": 0.3080430804308043
+    }
+   }
+  },
+  {
+   "domain": "d3",
+   "added_tokens": 100000,
+   "write_wall_seconds": 0.6066561500010721,
+   "write_cpu_seconds": 0.6060824560000242,
+   "count_4grams_wall_seconds": 0.003441826000198489,
+   "build_overlay_wall_seconds": 0.6032143240008736,
+   "write_tokens_per_second": 164838.0223291617,
+   "delta": {
+    "added_tokens": 100000,
+    "delta_4gram_types": 67234,
+    "new_4gram_types": 15761,
+    "new_3gram_types": 5494,
+    "new_2gram_types": 674,
+    "overlay_contexts_by_context_length_1_2_3": [
+     1114,
+     8189,
+     49373
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     69061,
+     313120,
+     1368086
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     629418,
+     1321312,
+     2948655
+    ],
+    "overlay_bytes": 28068408,
+    "delta_state_bytes": 1075744
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 1944.4920749172506,
+     "ns_per_position_main_plus_overlay": 2368.7953946204916,
+     "overhead_ns_per_position": 424.3033197032405,
+     "ratio": 1.2182077907009712,
+     "share_of_context_lookups_answered_by_overlay": 0.3099430994309943
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2009.052417189743,
+     "ns_per_position_main_plus_overlay": 2403.975389754371,
+     "overhead_ns_per_position": 394.9229725646281,
+     "ratio": 1.1965717614859672,
+     "share_of_context_lookups_answered_by_overlay": 0.2298545207674299
+    }
+   }
+  },
+  {
+   "domain": "d3",
+   "added_tokens": 1000000,
+   "write_wall_seconds": 2.6176081670000713,
+   "write_cpu_seconds": 2.5999610599999983,
+   "count_4grams_wall_seconds": 0.030187776999810012,
+   "build_overlay_wall_seconds": 2.5874203900002612,
+   "write_tokens_per_second": 382028.1479126256,
+   "delta": {
+    "added_tokens": 1000000,
+    "delta_4gram_types": 553679,
+    "new_4gram_types": 157621,
+    "new_3gram_types": 50470,
+    "new_2gram_types": 5837,
+    "overlay_contexts_by_context_length_1_2_3": [
+     4334,
+     61198,
+     334561
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     259072,
+     1863099,
+     5927465
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1384312,
+     4442151,
+     8647907
+    ],
+    "overlay_bytes": 128858312,
+    "delta_state_bytes": 8858864
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2001.881652148046,
+     "ns_per_position_main_plus_overlay": 2507.6906635729465,
+     "overhead_ns_per_position": 505.8090114249004,
+     "ratio": 1.2526667902081827,
+     "share_of_context_lookups_answered_by_overlay": 0.47207472074720747
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2085.4012673432894,
+     "ns_per_position_main_plus_overlay": 2630.629842964791,
+     "overhead_ns_per_position": 545.2285756215014,
+     "ratio": 1.261450198654621,
+     "share_of_context_lookups_answered_by_overlay": 0.39452283411723005
+    }
+   }
+  },
+  {
+   "domain": "d3",
+   "added_tokens": 10000000,
+   "write_wall_seconds": 9.108787551000205,
+   "write_cpu_seconds": 9.01286288099999,
+   "count_4grams_wall_seconds": 0.26783491099922685,
+   "build_overlay_wall_seconds": 8.840952640000978,
+   "write_tokens_per_second": 1097840.9523781168,
+   "delta": {
+    "added_tokens": 10000000,
+    "delta_4gram_types": 3771531,
+    "new_4gram_types": 1452706,
+    "new_3gram_types": 431520,
+    "new_2gram_types": 45052,
+    "overlay_contexts_by_context_length_1_2_3": [
+     6919,
+     310428,
+     1785083
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     377934,
+     5236351,
+     15230981
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1613382,
+     8038570,
+     17002987
+    ],
+    "overlay_bytes": 333588448,
+    "delta_state_bytes": 60344496
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2033.035253685446,
+     "ns_per_position_main_plus_overlay": 2358.5951092847113,
+     "overhead_ns_per_position": 325.5598555992653,
+     "ratio": 1.1601348796136697,
+     "share_of_context_lookups_answered_by_overlay": 0.5606778290005122
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2041.3998506671555,
+     "ns_per_position_main_plus_overlay": 2514.117587842109,
+     "overhead_ns_per_position": 472.7177371749532,
+     "ratio": 1.2315654804326859,
+     "share_of_context_lookups_answered_by_overlay": 0.4960838497273862
+    }
+   }
+  },
+  {
+   "domain": "d3",
+   "added_tokens": 50000000,
+   "write_wall_seconds": 23.199749397001142,
+   "write_cpu_seconds": 22.838478247000012,
+   "count_4grams_wall_seconds": 1.7915336260011827,
+   "build_overlay_wall_seconds": 21.40821577099996,
+   "write_tokens_per_second": 2155195.6939010355,
+   "delta": {
+    "added_tokens": 50000000,
+    "delta_4gram_types": 12679759,
+    "new_4gram_types": 6367070,
+    "new_3gram_types": 1793066,
+    "new_2gram_types": 175307,
+    "overlay_contexts_by_context_length_1_2_3": [
+     7538,
+     767203,
+     4980308
+    ],
+    "overlay_entries_by_context_length_1_2_3": [
+     395570,
+     7860267,
+     25392501
+    ],
+    "main_entries_read_by_context_length_1_2_3": [
+     1636456,
+     9790859,
+     22875337
+    ],
+    "overlay_bytes": 538437784,
+    "delta_state_bytes": 202876144
+   },
+   "lookup": {
+    "domain_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2329.8442617747855,
+     "ns_per_position_main_plus_overlay": 2425.5266052633124,
+     "overhead_ns_per_position": 95.68234348852674,
+     "ratio": 1.0410681284832488,
+     "share_of_context_lookups_answered_by_overlay": 0.5810202546469909
+    },
+    "original_eval": {
+     "positions": 299997,
+     "ns_per_position_main_index": 2347.3953339495406,
+     "ns_per_position_main_plus_overlay": 3017.5277952751585,
+     "overhead_ns_per_position": 670.1324613256176,
+     "ratio": 1.2854791656240137,
+     "share_of_context_lookups_answered_by_overlay": 0.5223263343744549
+    }
+   }
+  }
+ ],
+ "full_rebuild_seconds_of_the_main_index_alone_for_reference": 99.99814176559448
+}

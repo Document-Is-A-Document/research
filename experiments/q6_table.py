@@ -143,6 +143,19 @@ for dom, Sd in S["domains"].items():
         row.update(gain_b=gb, gain_d=gd, share_b_of_d=gb / gd if gd else None, cost_share=row["b_write_cpu_seconds"] / cpu)
         P(f"| {dom} | {sz(row['added_tokens'])} | {gb:.3f} | {gd:.3f} | {f(ge)} | {100 * gb / gd:.0f}% | {row['b_write_cpu_seconds']:.1f} | {cpu:.0f} "
           f"| {100 * row['b_write_cpu_seconds'] / cpu:.2f}% | {f(row.get('d_full_large', row.get('d_full_small')))} | {row['b']:.3f} |")
+# ---- cost of writing and of looking up through the overlay (clean single-thread timings)
+TM = load("q6_timing.json")
+if TM:
+    P("\n### Cost of the write and of the lookup (one thread, idle machine; cloud CPU, not target hardware)\n")
+    P(f"Rebuilding the main index alone from scratch (2e8 tokens): {TM['full_rebuild_seconds_of_the_main_index_alone_for_reference']:.0f} s, ~8.8 GB peak. "
+      f"Main index {TM['main_index_bytes'] / 1e6:.0f} MB + {TM['main_index_count_bytes'] / 1e6:.0f} MB of counts kept for merging.\n")
+    P("| domain | added tokens | write s | tokens/s | delta state MB | overlay MB | lookup ns/position: main index | main + overlay (domain text) | ratio | main + overlay (original text) | ratio | context lookups answered by the overlay (domain / original) |")
+    P("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in TM["rows"]:
+        a, b = r["lookup"]["domain_eval"], r["lookup"]["original_eval"]
+        P(f"| {r['domain']} | {sz(r['added_tokens'])} | {r['write_wall_seconds']:.2f} | {r['write_tokens_per_second'] / 1e3:.0f}k | {r['delta']['delta_state_bytes'] / 1e6:.0f} "
+          f"| {r['delta']['overlay_bytes'] / 1e6:.0f} | {a['ns_per_position_main_index']:.0f} | {a['ns_per_position_main_plus_overlay']:.0f} | {a['ratio']:.2f} "
+          f"| {b['ns_per_position_main_plus_overlay']:.0f} | {b['ratio']:.2f} | {100 * a['share_of_context_lookups_answered_by_overlay']:.0f}% / {100 * b['share_of_context_lookups_answered_by_overlay']:.0f}% |")
 open(os.path.join(RES, "q6_tables.md"), "w").write("\n".join(out) + "\n")
 json.dump(S, open(os.path.join(RES, "q6_summary.json"), "w"), indent=1)
 print("\n".join(out))
