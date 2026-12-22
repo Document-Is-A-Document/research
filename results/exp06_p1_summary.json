@@ -208,7 +208,11 @@
     4730,
     4866
    ],
-   "madds_per_byte": 871000.0
+   "madds_per_byte": 871000.0,
+   "bytes_per_s_other_container_w7": [
+    4730,
+    4866
+   ]
   },
   "TinyStories-3M": {
    "bits_per_byte": 0.617,
@@ -217,16 +221,25 @@
     2588,
     2590
    ],
-   "madds_per_byte": 1933000.0
+   "madds_per_byte": 1933000.0,
+   "bytes_per_s_other_container_w7": [
+    2588,
+    2590
+   ]
   }
  },
  "fit_d128_L2_all": {
   "target_bits_per_byte_published_3M": 0.617,
   "points": [
    {
-    "run": "p0 clean_esc64_prior (quoted, 3 decimals)",
+    "run": "p0 clean_esc64_prior (quoted from results/reference_table_clean.md, 3 decimals)",
     "tokens": 19996672,
     "bits_per_byte": 0.761
+   },
+   {
+    "run": "p0 clean_esc64_prior_40M (quoted, 3 decimals)",
+    "tokens": 39993344,
+    "bits_per_byte": 0.723
    },
    {
     "run": "p1c_d128L2_80M",
@@ -235,23 +248,35 @@
    }
   ],
   "gain_per_doubling_between_consecutive_points": [
-   0.03471622960320605
+   0.038000000000000034,
+   0.031432944308508085
   ],
   "least_squares_all_points": {
-   "bits_per_byte_per_doubling": -0.034716229603205966,
-   "rms_residual": 1.1102230246251565e-16
+   "bits_per_byte_per_doubling": -0.03471614875285713,
+   "rms_residual": 0.0015479842088806572
   },
-  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 354490680.2687772,
-  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 354490680.2687758,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 346829188.69519943,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 414131771.24853665,
+  "EXTRAPOLATION_if_gain_per_doubling_keeps_shrinking_geometrically": {
+   "gain_ratio_per_doubling": 0.8271943381288311,
+   "limit_bits_per_byte": 0.5408740662601562,
+   "note": "crude: fitted to the last two intervals only, one seed; says only whether the curve bends away from the target",
+   "tokens_to_reach_3M_quality": 969459900.9243523
+  },
   "EXTRAPOLATION_warning": "extrapolations, not measurements; gain per doubling usually shrinks, so the constant-gain token counts are lower bounds"
  },
  "fit_d128_L2_strict": {
   "target_bits_per_byte_published_3M": 0.633,
   "points": [
    {
-    "run": "p0 clean_esc64_prior (quoted, 3 decimals)",
+    "run": "p0 clean_esc64_prior (quoted from results/reference_table_clean.md, 3 decimals)",
     "tokens": 19996672,
     "bits_per_byte": 0.783
+   },
+   {
+    "run": "p0 clean_esc64_prior_40M (quoted, 3 decimals)",
+    "tokens": 39993344,
+    "bits_per_byte": 0.744
    },
    {
     "run": "p1c_d128L2_80M",
@@ -260,14 +285,21 @@
    }
   ],
   "gain_per_doubling_between_consecutive_points": [
-   0.03576381628545579
+   0.039000000000000035,
+   0.03252811064316182
   ],
   "least_squares_all_points": {
-   "bits_per_byte_per_doubling": -0.03576381628545569,
-   "rms_residual": 5.661048867003676e-16
+   "bits_per_byte_per_doubling": -0.035763736606747774,
+   "rms_residual": 0.00152555163175905
   },
-  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 366043496.5248614,
-  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 366043496.52486336,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_all_points": 358471790.26597863,
+  "EXTRAPOLATION_tokens_to_reach_3M_quality_constant_gain_last_interval": 425826246.8037195,
+  "EXTRAPOLATION_if_gain_per_doubling_keeps_shrinking_geometrically": {
+   "gain_ratio_per_doubling": 0.8340652988362997,
+   "limit_bits_per_byte": 0.5477434294335193,
+   "note": "crude: fitted to the last two intervals only, one seed; says only whether the curve bends away from the target",
+   "tokens_to_reach_3M_quality": 967472174.7662508
+  },
   "EXTRAPOLATION_warning": "extrapolations, not measurements; gain per doubling usually shrinks, so the constant-gain token counts are lower bounds"
  },
  "fit_caveat": "one seed each; the shorter-run points come from other workers' runs whose gradient windows were sampled from 60M tokens, mine from the whole stream after the index",

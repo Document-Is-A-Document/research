@@ -26,15 +26,19 @@ else:
            "TinyStories-3M": {"bits_per_byte": 0.617, "bits_per_byte_strict": 0.633, "bytes_per_s": (2588, 2590), "madds_per_byte": 1933e3}}
     RUNS = ["p1c_d128L2_80M", "p1c_d128L2_240M", "p1c_d128L1_80M", "p1c_d192L2_80M"]
     # end points of shorter runs of the same configuration on clean data, quoted from worker p0's table (not my runs)
-    EXTRA_POINTS = [(19996672, 0.761, 0.783, "p0 clean_esc64_prior (quoted, 3 decimals)")]
-    for nm, tk_ in (("clean_esc64_prior_40M", 39993344),):
-        pth = os.path.join(RES, f"exp06clean_ts_{nm}.json")
-        if os.path.exists(pth):
-            try:
-                c = json.load(open(pth))["clean"]
-                EXTRA_POINTS.append((tk_, c["all"]["bits_per_byte_excl_first_token"], c["strict_flag0"]["bits_per_byte_excl_first_token"], f"p0 {nm}"))
-            except Exception as ex:
-                print("could not read", pth, ex)
+    EXTRA_POINTS = [(19996672, 0.761, 0.783, "p0 clean_esc64_prior (quoted from results/reference_table_clean.md, 3 decimals)"),
+                    (39993344, 0.723, 0.744, "p0 clean_esc64_prior_40M (quoted, 3 decimals)")]
+    # same-container speed of the published models (experiments/06_run_p1_dense.sh), if measured
+    for k_, m_ in (("TinyStories-1M", "1M"), ("TinyStories-3M", "3M")):
+        v_ = []
+        for r_ in (1, 2):
+            pth = os.path.join(RES, f"exp06_dense_engine_{m_}_p1_run{r_}.json")
+            if os.path.exists(pth):
+                v_.append(json.load(open(pth)))
+        REF[k_]["bytes_per_s_other_container_w7"] = REF[k_]["bytes_per_s"]
+        if v_:
+            REF[k_]["bytes_per_s_same_container"] = (min(x["generated_bytes_per_s"] for x in v_), max(x["generated_bytes_per_s"] for x in v_))
+            REF[k_]["tok_per_s_same_container"] = (min(x["new_tokens_per_s"] for x in v_), max(x["new_tokens_per_s"] for x in v_))
 
 
 def load(f):
@@ -105,6 +109,9 @@ for n in RUNS:
             b = ex[f"{eng}_bytes_per_s"]
             if b:
                 r[f"bytes_per_s_ratio_{eng}"] = [b[0] / v["bytes_per_s"][1], b[1] / v["bytes_per_s"][0]]
+                if "bytes_per_s_same_container" in v:
+                    sc = v["bytes_per_s_same_container"]
+                    r[f"bytes_per_s_ratio_{eng}_SAME_CONTAINER"] = [b[0] / sc[1], b[1] / sc[0]]
         row["ratio_vs_published"][k] = r
     rows[n] = row
 
@@ -176,12 +183,12 @@ for n, r in rows.items():
                   f"{f2(s['fast_engine_bytes_per_s'])} | {s['engines_identical_tokens_all_runs']} | "
                   f"{'—' if not s['tail_evaluations_per_new_token_free_running'] else '%.3f–%.3f' % tuple(s['tail_evaluations_per_new_token_free_running'])} |")
 print()
-print("| run | vs | bits/byte ours − theirs, all | strict | bytes/s ratio, reference engine | bytes/s ratio, fast engine | madds/byte ratio |")
-print("|---|---|---|---|---|---|---|")
+print("| run | vs | bits/byte ours − theirs, all | strict | bytes/s ratio ref engine (vs w7's container) | fast engine (vs w7's container) | ref engine, same container | fast engine, same container | madds/byte ratio |")
+print("|---|---|---|---|---|---|---|---|---|")
 for n, r in rows.items():
     for k, v in r["ratio_vs_published"].items():
         g = lambda key: "—" if key not in v else f"{v[key][0]:.1f}–{v[key][1]:.1f}×"
-        print(f"| {n} | {k} | {v['bits_per_byte_ours_minus_theirs']:+.3f} | {'—' if v['bits_per_byte_ours_minus_theirs_strict'] is None else '%+.3f' % v['bits_per_byte_ours_minus_theirs_strict']} | {g('bytes_per_s_ratio_reference_engine')} | {g('bytes_per_s_ratio_fast_engine')} | {v['madds_per_byte_ratio']:.1f}× |")
+        print(f"| {n} | {k} | {v['bits_per_byte_ours_minus_theirs']:+.3f} | {'—' if v['bits_per_byte_ours_minus_theirs_strict'] is None else '%+.3f' % v['bits_per_byte_ours_minus_theirs_strict']} | {g('bytes_per_s_ratio_reference_engine')} | {g('bytes_per_s_ratio_fast_engine')} | {g('bytes_per_s_ratio_reference_engine_SAME_CONTAINER')} | {g('bytes_per_s_ratio_fast_engine_SAME_CONTAINER')} | {v['madds_per_byte_ratio']:.1f}× |")
 print()
 for n, r in rows.items():
     if r["eval_curve"]:
