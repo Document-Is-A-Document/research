@@ -1,0 +1,37 @@
+{
+ "name": "esc64_knprior",
+ "machine": "cloud CPU Xeon 2.1GHz, not target hardware, 1 thread, machine otherwise idle",
+ "threads": 1,
+ "m": 64,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "test_bits_per_token": 5.440084407448446,
+ "test_bits_per_byte": 1.358352307292023,
+ "test_top1_acc": 0.34496939182281494,
+ "core_params": 395776,
+ "memory_params": 0,
+ "index_bytes": 1490844696,
+ "configs": {
+  "exact_greedy_tail_on_demand": {
+   "seconds_best_of_3": 4.139789821994782,
+   "new_tokens_per_s": 5410.90271805307,
+   "tail_evaluations_per_new_token": 0.41745535714285714
+  },
+  "always_tail": {
+   "seconds_best_of_3": 6.3129596690050676,
+   "new_tokens_per_s": 3548.2564715212693,
+   "tail_evaluations_per_new_token": 1.0
+  },
+  "head_only_never_tail": {
+   "seconds_best_of_3": 1.5587058640012401,
+   "new_tokens_per_s": 14370.896085871258,
+   "tail_evaluations_per_new_token": 0.0
+  }
+ },
+ "outputs_identical": true,
+ "speedup_exact_greedy_vs_always_tail": 1.524946903213345,
+ "head_only_sequences_identical_to_exact": 0.82,
+ "head_only_test_top1_acc": 0.344857394695282,
+ "speedup_head_only_vs_always_tail": 4.0501289016771445
+}
