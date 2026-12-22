@@ -1,0 +1,68 @@
+{
+ "name": "F256_kn_cache16_m128_s1",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 128,
+  "prior": 2,
+  "tokens": 40000000.0,
+  "seed": 1,
+  "lr": 0.003,
+  "bs": 32,
+  "T": 256,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "c": 16,
+  "feats": 1,
+  "recent": 1,
+  "eval_only": 0,
+  "resume": 1,
+  "save_every": 250,
+  "machine": "cloud CPU child container, not target hardware"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "total_trainable_params": 1477263,
+ "embedding_params": 1081344,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "index_prior_feature": "Kneser-Ney smoothed log probability",
+ "gradient_train_tokens_available": 60000000,
+ "steps": 4882,
+ "threads": 1,
+ "model_class": "escape_cache_lm.CacheHead",
+ "ld_preload": "/usr/lib/x86_64-linux-gnu/libjemalloc.so.2",
+ "madds_per_token_core": 393216,
+ "madds_per_token_full_softmax": 1048576,
+ "madds_per_token_head": 16512,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 7.3527068551385195,
+   "seconds": 9.628386974334717,
+   "eval_first40k_bits": 7.00552847762956,
+   "train_tokens_per_s_excl_progress_evals": 4058.93466423932
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.647045125119676,
+   "seconds": 460.8364179134369,
+   "train_tokens_per_s_excl_progress_evals": 4601.2570228479435
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.9170123992452996,
+   "seconds": 879.6924772262573,
+   "train_tokens_per_s_excl_progress_evals": 4740.7177185906885
+  }
+ ],
+ "step0": {
+  "train_batch_bits_all_positions": 7.3527069091796875,
+  "train_batch_bits_second_half_of_window": 7.31713342666626,
+  "eval_first40k_bits": 7.01003220608438
+ }
+}

@@ -87,6 +87,21 @@
    "train_bits": 3.3158753830668917,
    "seconds": 2950.428845643997,
    "train_tokens_per_s_excl_progress_evals": 4209.337285339466
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.2720462603647644,
+   "seconds": 3416.1566321849823,
+   "train_tokens_per_s_excl_progress_evals": 4235.200081997279
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 3.2410460632978197,
+   "seconds": 3858.723822116852,
+   "eval_first40k_bits": 2.739722054533371,
+   "train_tokens_per_s_excl_progress_evals": 4280.543068092016
   }
  ],
  "step0": {
