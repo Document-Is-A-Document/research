@@ -33,6 +33,12 @@ from cm_bit import NST, NDC, K_N, K_V, K_B, K_CACHE, K_DN, K_CD, bit_ctx, ctx_cl
 # [first entry, end, cumulative count at first, at end], then the follower-list parts
 E_H, E_D, E_TOP, E_LV, E_F = 0, 1, 2, 3, 19
 E_W = 23
+_CBT = np.array([_cbucket(i) for i in range(4098)], dtype=np.int64)      # count bucket by table (4097 and more: 15)
+
+
+@njit(cache=True)
+def _cb(c):
+    return _CBT[c] if c < 4097 else 15
 
 
 @njit(cache=True)
@@ -96,12 +102,14 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
         else:
             sk = stoks[n - 2]
             x = lo; y = hi
-            while x < y:
+            while y - x > 8:
                 m_ = (x + y) >> 1
                 if sk[m_] < mid:
                     x = m_ + 1
                 else:
                     y = m_
+            while x < y and sk[x] < mid:
+                x += 1
             gm = np.int64(gcums[n - 2][x])
         nL = gm - ga; nR = gb - gm
         D = fx[n, 2]
@@ -110,7 +118,7 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
         al = math.log(PR / PL)
         a[n - 1] = al
         if o3 >= 0:
-            w = Wt[o3 + ((n - 2) * NDC + dc) * NST + 3 * _cbucket(nL + nR) + (1 if nL == 0 else (2 if nR == 0 else 0))]
+            w = Wt[o3 + ((n - 2) * NDC + dc) * NST + 3 * _cb(nL + nR) + (1 if nL == 0 else (2 if nR == 0 else 0))]
             for j in range(F + 1):
                 wv[j] += w[j]
         cl[b] = lo; cl[b + 1] = x; cl[b + 2] = ga; cl[b + 3] = gm
@@ -132,7 +140,7 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[0] / wn[1]
             a[N] = math.log((PR + r * nwR) / (PL + r * nwL)) - al
             if off[6] >= 0:
-                w = Wt[off[6] + dc * NST + 3 * _cbucket(nwL + nwR) + (1 if nwL == 0 else (2 if nwR == 0 else 0))]
+                w = Wt[off[6] + dc * NST + 3 * _cb(nwL + nwR) + (1 if nwL == 0 else (2 if nwR == 0 else 0))]
                 for j in range(F + 1):
                     wv[j] += w[j]
         lo = row[E_F]; hi = row[E_F + 1]
@@ -143,7 +151,7 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[1] / pn[0]
             a[N + 1] = math.log((PR + r * (hi - x)) / (PL + r * (x - lo))) - al
             if off[7] >= 0:
-                w = Wt[off[7] + dc * NST + 3 * _cbucket(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
+                w = Wt[off[7] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
                 for j in range(F + 1):
                     wv[j] += w[j]
         cl[E_F] = lo; cl[E_F + 1] = x; cr[E_F] = x; cr[E_F + 1] = hi
@@ -155,7 +163,7 @@ def _eval(row, cl, cr, cfg, off, lam, c1, stoks, gcums, cx, fx, wn, fcode, f2cod
             r = lam[2] / pn[1]
             a[N + 2] = math.log((PR + r * (hi - x)) / (PL + r * (x - lo))) - al
             if off[8] >= 0:
-                w = Wt[off[8] + dc * NST + 3 * _cbucket(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
+                w = Wt[off[8] + dc * NST + 3 * _cb(hi - lo) + (1 if x == lo else (2 if x == hi else 0))]
                 for j in range(F + 1):
                     wv[j] += w[j]
         cl[E_F + 2] = lo; cl[E_F + 3] = x; cr[E_F + 2] = x; cr[E_F + 3] = hi
