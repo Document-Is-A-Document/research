@@ -81,17 +81,26 @@ def replay_passes(policy):
     return out
 
 
+FAST = os.environ.get("P10_FAST", "0") == "1"        # chains use the folded numpy path of the head instead of PyTorch
+if FAST:
+    from draft_head_fast import FastHead
+
+
+def chain_runner():
+    return FastHead(head) if FAST else HeadRunner(head)
+
+
 def make(c):
     if c == "greedy":
         return NullDrafter(), None
     if c == "index":
         return IndexDrafter(K, store, True, MAX_N), pol.index_policy(rep, K)[:3]
     if c == "head":
-        return HeadDrafter(HeadRunner(head), K, "head"), pol.head_policy(rep, K)
+        return HeadDrafter(chain_runner(), K, "head"), pol.head_policy(rep, K)
     if c == "fused":
-        return HeadDrafter(HeadRunner(head), K, "fused", store, True, Bc=Bc, Bs=Bs, max_n=MAX_N), pol.fused_policy(rep, K, Bc, Bs)
+        return HeadDrafter(chain_runner(), K, "fused", store, True, Bc=Bc, Bs=Bs, max_n=MAX_N), pol.fused_policy(rep, K, Bc, Bs)
     if c == "switch":
-        return HeadDrafter(HeadRunner(head), K, "switch", store, True, n_thr=n_sw, max_n=MAX_N), pol.switch_policy(rep, K, n_sw)
+        return HeadDrafter(chain_runner(), K, "switch", store, True, n_thr=n_sw, max_n=MAX_N), pol.switch_policy(rep, K, n_sw)
     if c.startswith("tree") or c.startswith("ftree"):
         fused = c.startswith("ftree")
         idx = c.endswith("+idx")
@@ -134,7 +143,7 @@ for i, it in enumerate(tests):
     if i % 10 == 0:
         print(i, {c: (acc[c]["passes"], round(acc[c]["tokens"] / acc[c]["wall"], 1)) for c in configs}, f"{time.time() - t_start:.0f}s", flush=True)
 
-R = {"model": name, "head": tag, "machine": machine, "threads": threads, "k": K, "n_test": len(tests), "store_tokens": len(seq),
+R = {"model": name, "head": tag, "machine": machine, "threads": threads, "head_path": "numpy (folded)" if FAST else "pytorch", "k": K, "n_test": len(tests), "store_tokens": len(seq),
      "switch_n": n_sw, "bias_context": PJ["fused"]["bias_context"], "bias_store": PJ["fused"]["bias_store"], "configs": {}}
 for c in configs:
     A = acc[c]

@@ -46,12 +46,20 @@ class FastHead:
         self.window = head.window
         self.g2 = f(head.n2.g)
         self.F1, self.b1, self.F2, self.b2 = f(head.fc1.weight), f(head.fc1.bias), f(head.fc2.weight), f(head.fc2.bias)
-        W = emb if vocab_idx is None else emb[vocab_idx]
-        Wd = W * f(head.std[0])
-        self.WO = np.ascontiguousarray(Wd @ O)                                  # [V', dm]
-        self.b_w = Wd @ bo + W @ f(head.mean[0])
-        self.vocab_idx = None if vocab_idx is None else np.asarray(vocab_idx)
+        Wd = emb * f(head.std[0])
+        self.WO_full = np.ascontiguousarray(Wd @ O)                             # [V, dm]
+        self.b_w_full = Wd @ bo + emb @ f(head.mean[0])
+        self.set_shortlist(vocab_idx)
         self.reset()
+
+    def set_shortlist(self, vocab_idx=None):
+        """restrict the head's own choices to a token shortlist (ids; None = full vocabulary); index candidates given
+        through `prior` are always scored exactly."""
+        if vocab_idx is None:
+            self.vocab_idx, self.WO, self.b_w = None, self.WO_full, self.b_w_full
+        else:
+            self.vocab_idx = np.asarray(vocab_idx)
+            self.WO = np.ascontiguousarray(self.WO_full[self.vocab_idx]); self.b_w = self.b_w_full[self.vocab_idx]
 
     def reset(self):
         self.n = 0
@@ -68,7 +76,11 @@ class FastHead:
         return np.concatenate([x1 * c - x2 * s, x1 * s + x2 * c], -1).reshape(x.shape)
 
     def add_true(self, feats, next_tokens):
-        """feats [n, n_true, d] raw states, next_tokens [n]"""
+        """feats [n, n_true, d] raw states, next_tokens [n] (numpy arrays or torch tensors)"""
+        if hasattr(feats, "numpy"):
+            feats = feats.numpy()
+        if hasattr(next_tokens, "numpy"):
+            next_tokens = next_tokens.numpy()
         n = len(next_tokens)
         x = (feats.reshape(n, -1).astype(np.float32) - self.mean_t) / self.std_t
         U = x @ self.At_feat.T + self.TE_true[np.asarray(next_tokens)] + self.bt
@@ -115,17 +127,28 @@ class FastHead:
         h = h + self.F2 @ (y / (1.0 + np.exp(-y))) + self.b2
         return h
 
-    def _token(self, z):
-        j = int(np.argmax(self.WO @ z + self.b_w))
-        return j if self.vocab_idx is None else int(self.vocab_idx[j])
+    def _token(self, z, cands=None):
+        lg = self.WO @ z + self.b_w
+        j = int(np.argmax(lg))
+        best, tok = lg[j], (j if self.vocab_idx is None else int(self.vocab_idx[j]))
+        if cands:
+            agg = {}
+            for t, b in cands:
+                agg[t] = agg.get(t, 0.0) + b
+            for t, b in agg.items():                         # exact logit of the candidate + its bias
+                v = np.float32(self.WO_full[t] @ z + self.b_w_full[t]) + np.float32(b)
+                if v > best:
+                    best, tok = v, int(t)
+        return tok
 
-    def draft(self, k, tokens=None):
+    def draft(self, k, tokens=None, prior=None):
         """k drafted tokens.  tokens: if given, these are fed instead of the head's own choices and the output
-        projection is skipped (times the body alone); the given tokens are returned."""
+        projection is skipped (times the body alone); the given tokens are returned.  prior(step, drafted) ->
+        [(token, logit bias)] as in HeadRunner.draft."""
         Kx, Vx, out = [], [], []
         z = self._block(self.u_last, None, Kx, Vx)
         for j in range(1, k + 1):
-            t = int(tokens[j - 1]) if tokens is not None else self._token(z)
+            t = int(tokens[j - 1]) if tokens is not None else self._token(z, prior(j, out) if prior is not None else None)
             out.append(t)
             if j == k:
                 break

@@ -199,3 +199,16 @@ def test_shortlist_with_priors_matches_masked_full_vocabulary():
     def tp_masked(path):
         return masked_prior(len(path) + 1, path)
     assert short.draft_tree(shape, prior=tp) == full.draft_tree(shape, prior=tp_masked)
+
+
+def test_fast_path_with_priors_and_shortlist():
+    from draft_head_fast import FastHead
+    head, _ = make(CONFIGS[0])
+    feats, tok = data(head, B=1, S=9)
+    cands = {1: [(5, 2.0), (4, 1.5)], 2: [(7, 50.0)], 3: [(6, 0.5), (6, 0.7)]}
+    prior = lambda j, out: cands.get(j, [])
+    for idx in (None, torch.arange(0, V, 2)):
+        run = HeadRunner(head, vocab_idx=idx); run.add_true(feats[0, :6], tok[0, :6])
+        fh = FastHead(head); fh.set_shortlist(None if idx is None else idx.numpy()); fh.add_true(feats[0, :6], tok[0, :6])
+        assert fh.draft(5, prior=prior) == run.draft(5, prior=prior)
+        assert fh.n == run.n == 6

@@ -81,7 +81,7 @@ def test_head_gets_true_states(tiny):
     st = torch.cat([g[0] for g in got]); nt = sum((g[1] for g in got), [])
     with torch.no_grad():
         h = model.model(input_ids=torch.tensor([p + r])).last_hidden_state[0]
-    lo = len(p) - 1 - 3
+    lo = len(p) - 3
     assert nt == (p + r)[lo + 1:]
     assert torch.allclose(st, h[lo:len(p) + len(r) - 1], atol=1e-4)
 

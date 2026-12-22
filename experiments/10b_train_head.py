@@ -77,8 +77,8 @@ VAL = SRC[src_names.index("store")] if "store" in src_names else Src("store", in
 ndoc = len(VAL.npos)
 perm = np.random.default_rng(0).permutation(ndoc)                       # fixed split, shared with the replay
 val_ids, train_ids = np.sort(perm[-A["n_val"]:]), np.sort(perm[:-A["n_val"]])
-if A["max_docs"]:
-    train_ids = train_ids[:A["max_docs"]]
+if A["max_docs"]:                                                       # random subset (the store is ordered by prompt length)
+    train_ids = np.sort(np.random.default_rng(100 + A["seed"]).choice(train_ids, A["max_docs"], replace=False))
 json.dump({"val_docs": val_ids.tolist(), "n_store_docs": int(ndoc)}, open(os.path.join(D, "heldout_split.json"), "w"))
 # a document = (source index, document index); every source lists the store prompts in the same order
 train_docs = np.array([(si, j) for si in range(len(SRC)) for j in train_ids if SRC[si].npos[j] - SRC[si].first_valid[j] >= 2])

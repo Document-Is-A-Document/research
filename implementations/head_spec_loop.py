@@ -172,7 +172,7 @@ def spec_decode(model, prompt, drafter, eos, max_new, tail_ctx=16, extra_state=N
             cache.crop(keep - (c + len(tail) + len(best)))
         t2 = time.perf_counter()
         # true states: h[a .. a + len(new) - 1] produced new[0 ..]; at the first pass also the prompt tail
-        lo = max(0, a - tail_ctx) if passes == 0 else a
+        lo = max(0, a + 1 - tail_ctx) if passes == 0 else a      # the last tail_ctx prompt positions, as saved by 10a
         st = h[lo:a + len(new)]
         if extra_state is not None:
             st = torch.stack([st, extra_state()[0, lo:a + len(new)]], 1)
@@ -296,7 +296,7 @@ def spec_decode_tree(model, prompt, drafter, eos, max_new, tail_ctx=16):
                 for layer in cache.layers:
                     layer.keys = layer.keys.index_select(2, idx); layer.values = layer.values.index_select(2, idx)
         t2 = time.perf_counter()
-        lo = max(0, nt - 1 - tail_ctx) if passes == 0 else nt - 1
+        lo = max(0, nt - tail_ctx) if passes == 0 else nt - 1
         rows = list(range(lo, nt)) + [nt + i for i in path[:len(new) - 1]]
         st = h[rows][:, None]
         drafter.observe(st, tail[lo + 1:] + new, new)
