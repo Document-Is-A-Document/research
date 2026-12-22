@@ -4,22 +4,32 @@ Branch `main-io9rgj-q1`. **IN PROGRESS: this file is rewritten as runs finish; s
 
 Headline numbers are on the **clean** evaluation stories (the 1,289 of w7's 1,891 evaluation stories that are not in the train file; see "Data contamination"); the strict subset and the contaminated all-stories number are beside them in every table of `results/q1_tables.md`.
 
-## Answer so far (08:50 UTC; d=128, 1-layer core, 40M gradient tokens; clean stories; plain 1-layer model = 0.7451 bits/byte at 205k multiply-adds per token)
+## Answer so far (10:00 UTC; d=128, 40M gradient tokens; clean stories)
 
-| cheap exit | cheap exit alone, bits/byte | tokens that must run the core for equal bits/byte | for +0.005 | for +0.01 | speed-up in multiply-adds (head-only) at equal / +0.005 / +0.01 |
+Plain two-level references in this container (bits/byte clean; multiply-adds per token without the tail): no core 0.9611 (8.3k); 1 layer 0.7451 (205k); 2 layers 0.7248 (402k; reproduces w7's run: 0.7010 on all stories, as w7).
+
+**One-layer core: tokens that must run the core, by cheap exit**
+
+| cheap exit | cheap exit alone, bits/byte | for the plain 1-layer model's bits/byte | for +0.005 | for +0.01 | multiply-adds saved (head-only) at equal / +0.005 / +0.01 |
 |---|---|---|---|---|---|
 | the brief's: token embedding + count features (`g_is`) | 0.956 | 89–90% | 82–84% | 76–80% | 1.26–1.27× / 1.34–1.38× / 1.41–1.48× |
 | + trigger features (`g_isE`) | 0.787 | 71–78% | 52–65% | 39–52% | 1.43–1.56× / 1.71–2.07× / 2.08–2.71× |
 | + trigger features + small MLP (`g_isEM`) | 0.758 | 25–50% | 8–21% | 1–4% | 1.61–2.43× / 2.65–3.75× / 4.31–4.68× |
+| same, with the combined head at full positions (`g_isEMc`) | 0.758 | 17–29% | 6–14% | 1–3% | 2.25–2.92× / 3.09–3.91× / 4.41–4.68× |
 
-(ranges: learned gate with a per-token bias – threshold on the cheap head's top probability; all values interpolated linearly between measured points of the curves; strict-subset values differ by at most 0.02 in the fractions.)
+(first number of each range: learned gate with a per-token bias; second: threshold on the cheap head's top probability; values interpolated linearly between measured points; the strict subset gives the same fractions within 0.02.)
 
-1. **With the cheap exit of the brief the core is needed almost everywhere.** The gain of the core is spread over the tokens, not concentrated: the cheap head is above 0.9 confidence on only 5% of tokens although it is right on 41%, and where it is 50–60% sure the core still saves 0.3 bit per token. Of the 1.26× at equal bits/byte, 1.14× is the static keys/values (the two-exit model with the core always on costs 180.5k), not skipping; and its full exit is 0.003–0.004 bits/byte better than the plain standard model (four runs agree), which is what leaves room for an equal-bits/byte point at all.
-2. **A gate on cheap features cannot find the tokens that need the core.** Rank correlation between a gate's score and the realised gain of the full exit: 0.28 (top probability) to 0.35 (learned gate); with the stronger cheap exits 0.06–0.14. An oracle that looks at the target would need 30% of the tokens; the realised gain is mostly noise given the context.
-3. **What moves the curve is a better cheap exit**, and two additions that need no attention do most of it: three exponential averages over the context of per-token table rows ("trigger features": rows and adds only), and a small MLP (2·d·128 multiply-adds, the cost option (i) pays at a skipped position just for keys/values). With both, the cheap exit alone is 0.013 bits/byte behind the plain 1-layer model at one fifth of its multiply-adds, and **a model with no core at all trained the same way (`g_L0EM`) reaches 0.7579**.
-4. The cached summary of the last full state (the brief's optional input) helps the brief's cheap exit a lot (at 30% full tokens 0.785 instead of 0.848) but is dominated by the trigger features and adds little on top of them.
-5. **Measured decoding (one session, this host, clean prompts, every configuration checked token for token against the reference decoders):** head-only greedy, equal bits/byte: 42.4k tok/s against 23.8k for the plain 1-layer model (1.8×); at +0.005: 72.3k (3.0×); no core: 130k (5.4×, +0.013). **Exact greedy gains much less: 24.7k against 21.1k at equal bits/byte (1.2×), 31.9k at +0.005 (1.5×)**, because once the core is skipped the full-vocabulary tail product (needed on 5–6% of generated tokens, 150–350 µs each on this host) is most of the time. Pass-to-pass variation on this host is ±20–40%.
-6. Still running: the 2-layer core, d=256, the brief's options (i) and (ii), a longer budget, WikiText.
+**Two-layer core** (`g_iiisEM`, static keys/values, trigger + MLP cheap exit; reference = plain 2-layer model, 0.7248): equal bits/byte with 30–42% of the tokens in the core (2.2–2.8× fewer multiply-adds), +0.005 with 22–33% (2.6–3.5×), +0.01 with 15–24% (3.3–4.4×). Its full exit alone is 0.7073, i.e. better than the plain 2-layer model.
+
+1. **With the cheap exit of the brief the core is needed almost everywhere.** The gain of the core is spread over the tokens, not concentrated: the cheap head is above 0.9 confidence on only 5% of tokens although it is right on 41%, and in the 0.5–0.9 band (26% of tokens), where both exits pick the same greedy token 90% of the time, the core still saves 0.45 bit per token. Of the 1.26× at equal bits/byte, 1.14× is the static keys/values (the two-exit model with the core always on costs 180.5k), not skipping.
+2. **A gate on cheap features cannot find the tokens that need the core.** Rank correlation between a gate's score and the realised gain of the full exit: 0.28 (top probability) to 0.35 (learned gate); with the stronger cheap exits 0.06–0.14. The learned gate is nevertheless worth having: it reaches the same bits/byte with 0.1–0.25 fewer tokens in the core than the top-probability threshold.
+3. **What moves the curve is a better cheap exit**, and two additions that need no attention do most of it: three exponential averages over the context of per-token table rows ("trigger features": rows and adds only), and a small MLP (2·d·128 multiply-adds, what option (i) pays at a skipped position just for keys/values). With both, the cheap exit alone is 0.013 bits/byte behind the plain 1-layer model at one fifth of its multiply-adds, and **a model with no core at all trained the same way (`g_L0EM`) reaches 0.7579**.
+4. **The cheap head is not wasted where the core runs**: averaging its scores with the full exit's (the "combined head", chosen weight 0.6, no retraining, 65 multiply-adds) lowers the loss at full positions from 0.7410 to 0.7324.
+5. **The trigger features also help the core itself**: a plain 1-layer model with them in its input (`ref_L1F`) reaches 0.7155, better than the plain 2-layer model (0.7248) at half the multiply-adds. A two-exit model on that core is running (`g_isFEM`).
+6. The cached summary of the last full state (the brief's optional input) helps the brief's cheap exit a lot (at 30% full tokens 0.785 instead of 0.848) but is dominated by the trigger features and adds little on top of them.
+7. **Which tokens go to the core** (`g_isEM`, learned gate at the equal-bits/byte point, 25%): two thirds of the tokens that follow a sentence end, nearly all that follow "the", "The", "But" or a closing quote; almost none after "in", "up", "time", "play", "found". The core is needed where the next token is a content word chosen by the story so far.
+8. **Measured decoding (one session, this host, clean prompts, every configuration checked token for token against the reference decoders; `g_isEM`, 1-layer core):** head-only greedy, equal bits/byte: 42.4k tok/s against 23.8k for the plain 1-layer model (1.8×); at +0.005: 72.3k (3.0×); no core: 130k (5.4×, +0.013). **Exact greedy gains much less: 24.7k against 21.1k at equal bits/byte (1.2×), 31.9k at +0.005 (1.5×)**, because once the core is skipped the full-vocabulary tail product (needed on 5–6% of generated tokens, 150–350 µs each on this host) is most of the time. Pass-to-pass variation on this host is ±20–40%.
+9. Still running: the brief's options (i) and (ii), d=256, a longer budget, WikiText, the final timing session.
 
 ## Status log (UTC, 2026-12-22)
 
