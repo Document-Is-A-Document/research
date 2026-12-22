@@ -67,4 +67,8 @@ else
   curve wt_g_is wt_ref_L1
   curve wt_g_isEM wt_ref_L1
 fi
+# sweep: curves whose reference run was not finished when their turn came (idempotent)
+for pair in g_is:ref_L1 g_isE:ref_L1 g_isS:ref_L1 g_isS2E:ref_L1 g_isEM:ref_L1 g_i:ref_L1 g_iiisEM:ref_L2 g_iiis:ref_L2 g_ii:ref_L2 g256EM:ref256_L2 wt_g_is:wt_ref_L1 wt_g_isEM:wt_ref_L1; do
+  curve ${pair%%:*} ${pair##*:}
+done
 echo "$(date -u +%H:%M:%S) queue $1 done"; echo done > logs/q1_queue_$1.done
