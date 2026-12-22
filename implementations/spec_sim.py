@@ -153,6 +153,42 @@ def cycles_chain_or_mixed(rank, share, theta):
     return cyc
 
 
+@njit(cache=True)
+def trace_ranks_learned(gtab, gbits, nord, learn, toks, target, P, m, E, R):
+    """rank of target[k] among the guesses the decoder's guess table gives at position t = P-1+k (spec_decode:
+    _gt_probe, completed from the index order when the table has fewer than R, exactly as the decoder does), with
+    the table UPDATED position by position as the decoder does when it commits (learn = 1: the "last choice"
+    predictor). gtab is modified: call it for the sequences of a session in order. R <= 3.
+    The decoder asks for the guesses of a whole cycle before it commits that cycle's positions, so its table lags
+    this replay by up to (threads - 1) positions: the real hit rate is slightly lower when a context repeats
+    within that distance."""
+    ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
+    V = 1 + max(int(uni.max()), int(nt2.max()))
+    gsh = np.uint64(64 - gbits)
+    n = len(target)
+    stamp = np.full(V, -1, dtype=np.int64)
+    cand = np.zeros(m, dtype=np.int64); feat = np.zeros(m, dtype=np.float32); lev = np.zeros(m, dtype=np.int64)
+    g = np.zeros(sd.MAXS, dtype=np.int64)
+    rank = np.full(n, -1, dtype=np.int64)
+    known = 0
+    for k in range(n):
+        t = P - 1 + k
+        nf = sd._gt_probe(gtab, gsh, nord, toks, t, t + 1, R, V, g)
+        if nf >= R:
+            known += 1
+        else:
+            _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                        stamp, t, cand, feat, lev)
+            nf = sd._gt_merge_store(gtab, gsh, toks, t, nf, g, cand, R, V)
+        for r in range(min(nf, R)):
+            if g[r] == target[k]:
+                rank[k] = r
+                break
+        if learn != 0:
+            sd._gt_learn(gtab, gsh, nord, toks, t, target[k], V)
+    return rank, known
+
+
 def path_ranks(scheme):
     """for every slot s > 0 of the scheme: the ranks of the guesses on the path root -> s."""
     (depth, nchild, child, rank, anc, R, _), n, parent = sd.scheme_arrays(scheme)

@@ -13,6 +13,8 @@ Measured at every generated position t (the token after t is the engine's exact 
       index  the order of the short list (longest context first, by count): free
       prior  the model's count-prior term alone, a*log share + offset[order]
       self0  the model's own head applied to LayerNorm(embedding + position), i.e. with the layers skipped
+      last*  the "last choice" predictor: what the model itself chose the last time the same 3 (5, 8) tokens
+             preceded; the decoder's learned guess table replayed (greedy continuations only; see learned_table)
       L0     a separately trained zero-layer two-level model (if pred= is given); L0m16 / L0m8 / L0m4: the same
              ranking only the first 16 / 8 / 4 candidates of the short list (cheaper)
   * the same on REAL text (teacher-forced over the first 116 tokens of the same stories): what the model would
@@ -34,7 +36,7 @@ import spec_decode as sd  # noqa: E402
 import spec_sim as ss  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(pred="", nseq=200, machine="unlabelled", R=4)
+A = dict(pred="", nseq=200, machine="unlabelled", R=4, warm_prompts=2000)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
@@ -162,6 +164,32 @@ for s in starts:
     inlists.append(inlist); tails.append(tail); n_tail_engine += nt; seqs.append(out)
     for k, (pc, PR, pm) in PRED.items():
         ranks[k].append(ss.trace_ranks(out, out[PROMPT:], PROMPT, m, E, pc, PR, R, pm))
+# ---- the "last choice" predictor: the decoder's learned guess table, replayed position by position ----------------
+# warm material: the model's own greedy continuations of TRAINING prompts (stories of the gradient split)
+n_idx = int(meta["index_tokens"])
+_train = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
+seg = np.asarray(_train[n_idx:n_idx + 400 * int(A["warm_prompts"])]).astype(np.int64)
+ws = np.flatnonzero(seg[:-1] == SEP)
+ws = [int(x) for x, y in zip(ws, list(ws[1:]) + [len(seg)]) if y - x >= 40][:int(A["warm_prompts"])]
+warm_seqs = [tf.generate_escape_fast(np.ascontiguousarray(seg[x:x + PROMPT]), NEW, m, 0, *FW, heads, *HD, *E, *SC)[0] for x in ws]
+GB = 18
+LEARNED = {"last3_cold": (1, 1, 0), "last53_cold": (2, 1, 0), "last853_cold": (3, 1, 0),      # name: (orders, learn, warm prompts)
+           "last853_warm500": (3, 1, 500), "last853_warm": (3, 1, len(warm_seqs)), "last853_warm_frozen": (3, 0, len(warm_seqs)),
+           "last3_warm": (1, 1, len(warm_seqs))}
+R_["learned_table"] = {"bits": GB, "warm_training_prompts": len(warm_seqs), "known_fraction": {},
+                       "note": "the decoder's guess table code replayed over the 200 prompts in order (the table carries over "
+                               "from one prompt to the next, as in a session); cold = empty at the first prompt; warm = filled "
+                               "with the model's greedy continuations of training prompts first; frozen = no learning while decoding"}
+for name, (nord, learn, nwarm) in LEARNED.items():
+    gt = np.zeros((len(sd.GORD), 1 << GB), dtype=np.uint64)
+    for q in warm_seqs[:nwarm]:
+        sd._gt_learn_sequence(gt, GB, nord, q, PROMPT, W[0].shape[0])
+    ranks[name] = []
+    known = 0
+    for o in seqs:
+        rk, kn = ss.trace_ranks_learned(gt, GB, nord, learn, o, o[PROMPT:], PROMPT, m, E, 3)
+        ranks[name].append(rk); known += kn
+    R_["learned_table"]["known_fraction"][name] = known / (len(seqs) * NEW)
 R_["greedy_continuations"] = summarise(ranks, inlists, tails, PROMPT)
 R_["greedy_continuations"]["index_confidence"] = confidence(ranks["index"], [ss.trace_top_share(o, PROMPT, NEW, m, E) for o in seqs])
 print("greedy:", json.dumps({k: [round(x, 4) for x in v["q_rank_1_2_3_4"]] for k, v in R_["greedy_continuations"]["predictors"].items()}), flush=True)

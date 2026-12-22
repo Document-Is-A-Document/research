@@ -430,3 +430,57 @@ def test_guess_table_changes_guesses_only():
                 dec.generate(p, T - P)
             cyc.append(dec.stats()["cycles"])
     assert cyc[0] == cyc[1]
+
+
+def test_learned_guess_table_is_exact_and_guesses_better():
+    """learn=True: the main thread writes every token the model chooses into the guess table (last-choice
+    predictor, contexts of 3 / 5 / 8 tokens). Tokens must stay those of the single-thread engine for every scheme,
+    cold or pre-filled, with tiny tables (collisions) and with the table shared across many sequences; and on
+    repeated decoding of the same prompts the guesses must get better than the index order's."""
+    import spec_sim as ss
+    V, d, L, T, m, P = V_SMALL, 64, 2, 48, 12, 6
+    train, IDX = _index(V)
+    E = tf.prepare_index_escape(*IDX)
+    model = _head(V, d, L, T, m, IDX, seed=23, esc_bias=1.0)
+    W, heads, ew, eb, a, off = ti.load_escape(model.state_dict())
+    FW = tf.prepare(W); SC = tf.prepare_screen(FW[0])
+    prompts = [train[s * 450:s * 450 + P].astype(np.int64) for s in range(16)]
+    refs = [tf.generate_escape_fast(p, T - P, m, 0, *FW, heads, ew, eb, a, off, *E, *SC) for p in prompts]
+    warm = [tf.generate_escape_fast(train[30000 + s * 300:30000 + s * 300 + P].astype(np.int64), T - P, m, 0, *FW, heads, ew, eb, a, off, *E, *SC)[0]
+            for s in range(20)]
+    for scheme, bits, orders, pre in (("chain4", 12, 3, True), ("chain4", 3, 3, False), ("mixed4", 10, 2, True), ("wide4", 10, 1, False),
+                                     ("fork4", 9, 3, True), ("chain2", 12, 3, False), ("chain3", 1, 2, True)):
+        with sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=scheme, guess_bits=bits, guess_orders=orders, learn=True,
+                            yield_after=YIELD) as dec:
+            if pre:
+                dec.warm_guess_table(train[20000:23000])
+                dec.learn_from_sequences(warm, P)
+            ppc = []
+            for rep in range(3):
+                dec.reset_stats()
+                for p, r in zip(prompts, refs):
+                    out, tails = dec.generate(p, T - P)
+                    assert list(out) == list(r[0]) and tails == r[1], (scheme, bits, orders, rep)
+                ppc.append(dec.stats()["positions_per_cycle"])
+            if bits >= 9 and scheme.startswith("chain"):
+                assert ppc[2] > ppc[0]              # the second and third pass know what the model said in the first
+            dec.reset_guess_table()
+            out, _ = dec.generate(prompts[0], T - P)
+            assert list(out) == list(refs[0][0])
+    # the replay of the table (spec_sim.trace_ranks_learned) uses the decoder's own table code: with learning, a
+    # second pass over the same sequences finds (nearly) every choice as its first guess
+    gtab = np.zeros((len(sd.GORD), 1 << 14), dtype=np.uint64)
+    first = second = n = 0
+    for rep in range(2):
+        for r in refs:
+            rk, known = ss.trace_ranks_learned(gtab, 14, 3, 1, r[0], r[0][P:], P, m, E, 3)
+            if rep == 0:
+                first += int((rk == 0).sum())
+            else:
+                second += int((rk == 0).sum())
+            n += len(rk) if rep == 0 else 0
+    assert second > first and second >= 0.95 * n
+    idx_first = sum(int((ss.trace_ranks(r[0], r[0][P:], P, m, E, 0, (FW[0], FW[2], FW[13], FW[14], np.float32(a), off), 1) == 0).sum()) for r in refs)
+    gtab[:] = 0
+    cold = sum(int((ss.trace_ranks_learned(gtab, 14, 1, 0, r[0], r[0][P:], P, m, E, 1)[0] == 0).sum()) for r in refs)
+    assert cold == idx_first                        # without learning the table returns the index order

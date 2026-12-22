@@ -17,6 +17,11 @@ Configurations:
   spec:<scheme>:<predictor>[:<variant>+<variant>...]   implementations/spec_decode.py; scheme single / chain2-4 /
                    wide3-4 / mixed4 / fork4; predictor index / L0 / L0m8 / self0; variants:
                      gt          guess table (2^18 entries, filled from 1M tokens of TRAINING text before every pass)
+                     lt          learned guess table ("last choice"): contexts of 8 / 5 / 3 tokens; filled as gt, then
+                                 with the model's own greedy continuations of `warm_prompts` TRAINING prompts; reset to
+                                 that state before every pass; while decoding, every committed choice is written in.
+                                 lt1 = 3-token contexts only; ltcold = empty at the start of every pass;
+                                 ltfrozen = filled as lt but nothing learned while decoding
                      s16         int16 screen for the tail product
                      serialtail  tail product on the main thread only
                      noprompt    prompt not pipelined
@@ -42,7 +47,7 @@ import spec_decode as sd  # noqa: E402
 import spec_sim as ss  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(pred="", rounds=9, nseq=200, cpus="0,1,2,3", ref_rounds=2, machine="unlabelled", only="", tag="")
+A = dict(pred="", rounds=9, nseq=200, cpus="0,1,2,3", ref_rounds=2, machine="unlabelled", only="", tag="", warm_prompts=2000)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
@@ -85,6 +90,9 @@ if A["pred"]:
 CONF = ["fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index"]
 for sch in ("chain2", "chain3", "chain4", "wide3", "wide4", "mixed4", "fork4"):
     CONF.append(f"spec:{sch}:index:gt+s16")
+for sch in ("chain2", "chain3", "chain4", "mixed4", "wide4", "fork4"):
+    CONF.append(f"spec:{sch}:index:lt+s16")
+CONF += ["spec:chain4:index:lt1+s16", "spec:chain4:index:ltcold+s16", "spec:chain4:index:ltfrozen+s16"]
 CONF += ["spec:chain4:index:s16", "spec:chain2:index:s16", "spec:chain4:index:gt"]
 if "L0" in PREDS:
     for sch in ("chain2", "chain3", "chain4", "mixed4"):
@@ -92,13 +100,25 @@ if "L0" in PREDS:
     CONF += ["spec:chain4:L0:gt+s16", "spec:chain4:L0m8:s16"]
 CONF += ["spec:chain4:self0:gt+s16", "spec:chain4:index:gt+s16+serialtail", "spec:chain2:index:gt+s16+serialtail",
          "spec:chain4:index:gt+s16+noprompt", "spec:chain4:index:gt+headonly", "spec:chain2:index:gt+headonly",
-         "spec:single:index:headonly"]
+         "spec:chain4:index:lt+headonly", "spec:single:index:headonly"]
 if A["only"]:
     keep = set(A["only"].split(","))
     CONF = [c for c in CONF if c in keep or c in ("fast", "fast16", "fast:headonly", "spec:single:index:s16", "spec:single:index:headonly")]
 GT_BITS, GT_WARM = 18, 1_000_000
-warm_tokens = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")[:GT_WARM].astype(np.int64)
+_train = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
+warm_tokens = _train[:GT_WARM].astype(np.int64)
 SC16 = tf.prepare_screen(FW[0], 16)
+# the model's own greedy continuations of TRAINING prompts (stories of the gradient split, same shape as the timed
+# prompts), for the learned guess table; generated here with the fast engine
+warm_seqs = []
+if any(":lt" in c for c in CONF) and int(A["warm_prompts"]) > 0:
+    n_idx = int(meta["index_tokens"])
+    seg = np.asarray(_train[n_idx:n_idx + 400 * int(A["warm_prompts"])]).astype(np.int64)
+    ws = np.flatnonzero(seg[:-1] == SEP)
+    ws = [int(x) for x, y in zip(ws, list(ws[1:]) + [len(seg)]) if y - x >= 40][:int(A["warm_prompts"])]
+    t_w = time.time()
+    warm_seqs = [tf.generate_escape_fast(np.ascontiguousarray(seg[x:x + PROMPT]), NEW, m, 0, *FW, heads, *HD, *E, *SC16)[0] for x in ws]
+    print("warm material:", len(warm_seqs), "training prompts,", round(time.time() - t_w, 1), "s", flush=True)
 DEC = {}
 first = None
 for name in CONF:
@@ -106,13 +126,17 @@ for name in CONF:
         parts = name.split(":")
         sch, pr = parts[1], parts[2]
         var = set(parts[3].split("+")) if len(parts) > 3 else set()
+        lt = next((v for v in var if v.startswith("lt")), None)
         kw = dict(par_tail="serialtail" not in var, pipeline_prompt="noprompt" not in var, tail_mode=2 if "headonly" in var else 0,
-                  guess_bits=GT_BITS if "gt" in var else 0, screen_bits=16 if "s16" in var else 8)
+                  guess_bits=GT_BITS if ("gt" in var or lt) else 0, screen_bits=16 if "s16" in var else 8,
+                  guess_orders=(1 if lt == "lt1" else 3) if lt else 1, learn=bool(lt) and lt != "ltfrozen")
         DEC[name] = sd.SpecDecoder(W, heads, ew, eb, a, off, IDX, m=m, scheme=sch, predictor=PREDS[pr][0], pred_m=PREDS[pr][1],
                                    cpus=CPUS, like=first, **kw)
         first = first or DEC[name]
-        if "gt" in var:
+        if "gt" in var or (lt and lt != "ltcold"):
             DEC[name].warm_guess_table(warm_tokens)
+        if lt and lt != "ltcold":
+            DEC[name].learn_from_sequences(warm_seqs, PROMPT)
 
 
 def run_fast(mode, n_new, sc=SC):
@@ -143,6 +167,7 @@ for dec in DEC.values():
     with dec:
         dec.generate(prompts[0], NEW)
 R = {"name": NAME, "machine": A["machine"], "d": d, "L": L, "m": m, "prompt_tokens": PROMPT, "new_tokens": NEW, "sequences": NSEQ,
+     "warm_training_prompts_for_the_learned_guess_table": len(warm_seqs),
      "rounds": ROUNDS, "cpus": CPUS, "eval_bits_per_byte_content": meta.get("eval", {}).get("bits_per_byte_content"),
      "predictor_model": A["pred"] or None, "generated_utf8_bytes": NB, "generated_utf8_bytes_first_50": NB50,
      "tsc_hz": sd.tsc_hz(0.2), "have_cldemote": sd.HAVE_CLDEMOTE,
@@ -190,7 +215,7 @@ for rnd in range(ROUNDS):
         if not T[name]["t"] or dt < min(T[name]["t"]):
             T[name]["stats"] = st
         T[name]["t"].append(dt); T[name]["t50"].append(dt50); T[name]["t1"].append(dt1); T[name]["per"].append(per)
-    print("round", rnd, {n: round(NSEQ * NEW / T[n]["t"][-1]) for n in ("fast", "fast16", "spec:single:index:s16", "spec:chain2:index:gt+s16", "spec:chain4:index:gt+s16") if n in T and T[n]["t"]}, flush=True)
+    print("round", rnd, {n: round(NSEQ * NEW / T[n]["t"][-1]) for n in ("fast", "fast16", "spec:single:index:s16", "spec:chain2:index:gt+s16", "spec:chain4:index:gt+s16", "spec:chain4:index:lt+s16") if n in T and T[n]["t"]}, flush=True)
 
 
 def floor(v):
@@ -327,6 +352,14 @@ for name, row in R["configs"].items():
     tm["gthit"] = row.get("guess_table_hit_rate") or 0.0
     tm["probe"] = 0.1
     tls = no_tail if "headonly" in var else tails
+    lt = next((v for v in var if v.startswith("lt")), None)
+    if lt:                                                 # replay of the learned table over the prompts in order
+        dec = DEC[name]
+        gt = dec._gtab0.copy() if dec._gtab0 is not None else np.zeros_like(dec.gtab)
+        rk_list = [ss.trace_ranks_learned(gt, GT_BITS, int(dec.cfg[sd.G_GORD]), int(dec.cfg[sd.G_LEARN]), o, o[PROMPT:], PROMPT, m, E, 3)[0]
+                   for o in (REF[2] if "headonly" in var else REF[0])]
+    else:
+        rk_list = ranks[pn]
     nthr = row["threads"]
     pred = {}
     for label, kappa, ttail in (("single_thread_stage_times", 1.0, stage["tail"]),
@@ -334,7 +367,7 @@ for name, row in R["configs"].items():
         tm["kappa"] = kappa
         tm["tail"] = stage["tail"] if "serialtail" in var else ttail
         tot = cyc = 0
-        for rk, tl in zip(ranks[pn], tls):
+        for rk, tl in zip(rk_list, tls):
             res = ss.simulate(rk, tl, PROMPT, sch, tm, pipeline_prompt=("noprompt" not in var))
             tot += res["time_us"]; cyc += res["cycles"]
         pred[label] = {"us_per_new_token": tot / (NSEQ * NEW), "new_tokens_per_s": NSEQ * NEW / tot * 1e6}

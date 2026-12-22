@@ -85,7 +85,7 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND, G_NS, G_EXPAND = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND, G_NS, G_EXPAND, G_GORD, G_LEARN = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
 CFG_WORDS = 24
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
@@ -604,34 +604,114 @@ def guesses(pred, R, toks, p, m, cand, feat, lev, PR, h0, x0, gs, g):
 # The guesses for a position are a function of its last three tokens (index order) or nearly so (zero-layer head:
 # the position enters too). Looking them up costs an index lookup (several cache misses in a 0.8 GB structure,
 # 1-3 us), and a child cannot start before its parent has done that: the lookups of a chain are serial. The guess
-# table remembers, per hashed 3-token context, the guesses found last time (one 64-bit word: 16-bit tag + three
-# 16-bit tokens), so a thread can publish its children's guesses after ONE probe and do its own lookup afterwards.
-# It is only a source of guesses: a wrong or stale entry costs a wrong guess, never a wrong token.
+# table remembers guesses per hashed context (one 64-bit word: 16-bit tag + up to three 16-bit tokens, 0xFFFF =
+# none), so a thread can publish its children's guesses after a probe and do its own lookup afterwards.
+# Row 0 is keyed by the last 3 tokens, rows 1 and 2 (optional) by the last 5 and 8.
+# With `learn`, the main thread writes the token the MODEL chose into the table when it commits a position, in
+# front of what was there ("last choice" predictor: on greedy continuations the model's previous choice in the
+# same context is right far more often than the index order); longer contexts are asked first.
+# The table is only a source of guesses: a wrong, stale or colliding entry costs a wrong guess, never a wrong token.
+GORD = (3, 5, 8)                                      # context lengths of the rows
+_GNONE = np.uint64(0xFFFF)
+
+
 @njit(cache=True, nogil=True)
-def _gt_pack(key, g, R):
-    e = ((key >> np.uint64(16)) & np.uint64(0xFFFF)) << np.uint64(48)
-    for r in range(min(R, 3)):
-        e |= (np.uint64(g[r]) & np.uint64(0xFFFF)) << np.uint64(16 * r)
+def _gt_pack3(key, t0, t1, t2):
+    e = ((key >> np.uint64(16)) & _GNONE) << np.uint64(48)
+    e |= (np.uint64(t0) & _GNONE) if t0 >= 0 else _GNONE
+    e |= ((np.uint64(t1) & _GNONE) if t1 >= 0 else _GNONE) << np.uint64(16)
+    e |= ((np.uint64(t2) & _GNONE) if t2 >= 0 else _GNONE) << np.uint64(32)
     return e
 
 
 @njit(cache=True, nogil=True)
-def _gt_get(gtab, gsh, key, R, V, g):
-    """guesses of the context with hash `key` into g[0..R-1] if the table has them (returns True)."""
-    e = gtab[np.int64(key >> gsh)]
-    if e == np.uint64(0) or (e >> np.uint64(48)) != ((key >> np.uint64(16)) & np.uint64(0xFFFF)):
-        return False
-    for r in range(R):
-        t = np.int64((e >> np.uint64(16 * r)) & np.uint64(0xFFFF))
-        if t >= V:
-            return False
-        g[r] = t
-    return True
+def _gt_probe(gtab, gsh, nord, toks, p, avail, R, V, g):
+    """guesses for the token after position p of toks (avail = tokens available up to p) into g[0..]: the entries
+    of the longest context first, then shorter ones, without repeats, at most R. Returns how many were found."""
+    nf = 0
+    for oi in range(nord - 1, -1, -1):
+        n = GORD[oi]
+        if avail < n:
+            continue
+        key = _key(toks, p, n)
+        e = gtab[oi, np.int64(key >> gsh)]
+        if e == np.uint64(0) or (e >> np.uint64(48)) != ((key >> np.uint64(16)) & _GNONE):
+            continue
+        for r in range(3):
+            tk = np.int64((e >> np.uint64(16 * r)) & _GNONE)
+            if tk >= V:
+                continue
+            dup = False
+            for q in range(nf):
+                if g[q] == tk:
+                    dup = True
+            if not dup:
+                g[nf] = tk
+                nf += 1
+                if nf >= R:
+                    return nf
+    return nf
 
 
 @njit(cache=True, nogil=True)
-def _gt_warm(gtab, gbits, toks, m, pm, R, pred, PR, E):
-    """fill the guess table from a token stream (TRAINING text): the guesses of every position's context."""
+def _gt_merge_store(gtab, gsh, toks, p, nf, g, gi, R, V):
+    """after an index lookup: complete the nf guesses in g with the lookup's guesses gi[0..2] (no repeats), and
+    remember the first three of the result for the 3-token context of position p. Returns the new count."""
+    for r in range(3):
+        if nf >= 3:
+            break
+        tk = gi[r]
+        dup = False
+        for q in range(nf):
+            if g[q] == tk:
+                dup = True
+        if not dup and tk >= 0 and tk < V:
+            g[nf] = tk
+            nf += 1
+    if p >= 2:
+        key = _key(toks, p, 3)
+        gtab[0, np.int64(key >> gsh)] = _gt_pack3(key, g[0] if nf > 0 else -1, g[1] if nf > 1 else -1, g[2] if nf > 2 else -1)
+    return nf
+
+
+@njit(cache=True, nogil=True)
+def _gt_learn(gtab, gsh, nord, toks, p, choice, V):
+    """the model chose `choice` after position p of toks: put it in front of the guesses of every context length."""
+    for oi in range(nord):
+        n = GORD[oi]
+        if p + 1 < n:
+            continue
+        key = _key(toks, p, n)
+        i = np.int64(key >> gsh)
+        e = gtab[oi, i]
+        t1, t2 = -1, -1
+        if e != np.uint64(0) and (e >> np.uint64(48)) == ((key >> np.uint64(16)) & _GNONE):
+            cnt = 0
+            for r in range(3):
+                tk = np.int64((e >> np.uint64(16 * r)) & _GNONE)
+                if tk >= V or tk == choice:
+                    continue
+                if cnt == 0:
+                    t1 = tk
+                elif cnt == 1:
+                    t2 = tk
+                cnt += 1
+        gtab[oi, i] = _gt_pack3(key, choice, t1, t2)
+
+
+@njit(cache=True, nogil=True)
+def _gt_learn_sequence(gtab, gbits, nord, toks, P, V):
+    """learn the choices of a whole decoded sequence (prompt length P): for filling the table from the model's own
+    continuations of training prompts."""
+    gsh = np.uint64(64 - gbits)
+    for p in range(max(P - 1, 0), len(toks) - 1):
+        _gt_learn(gtab, gsh, nord, toks, p, toks[p + 1], V)
+
+
+@njit(cache=True, nogil=True)
+def _gt_warm(gtab, gbits, toks, m, pm, pred, PR, E):
+    """fill row 0 of the guess table from a token stream (TRAINING text): the predictor's three guesses for the
+    3-token context of every position."""
     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
     V = PR[0].shape[0]
     dp = PR[0].shape[1]
@@ -641,39 +721,19 @@ def _gt_warm(gtab, gbits, toks, m, pm, R, pred, PR, E):
     h0 = np.zeros(dp, dtype=np.float32); x0 = np.zeros(dp, dtype=np.float32)
     g = np.zeros(MAXS, dtype=np.int64); gs = np.zeros(MAXS, dtype=np.float32)
     T = PR[1].shape[0]
+    tw = np.zeros(T, dtype=np.int64)
     for t in range(2, len(toks)):
         _cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                     stamp, t, cand, feat, lev)
         if pred == 0:
-            for r in range(R):
+            for r in range(3):
                 g[r] = cand[r]
-        else:                                   # the predictor needs a position: use one in the middle of the context
-            dp_ = PR[0].shape[1]
-            tok = toks[t]
-            ppos = min(T - 1, 16 + (t % 64))
-            pemb, ppos_e, pnfw, pnfb, pa, poff = PR
-            if pred == 1:
-                for i in range(dp_):
-                    h0[i] = pemb[tok, i] + ppos_e[ppos, i]
-                _ln(h0, pnfw, pnfb, x0)
-            for r in range(R):
-                gs[r] = np.float32(-np.inf)
-                g[r] = cand[r]
-            for i in range(pm):
-                if pred == 1:
-                    v = _dot(pemb[cand[i]], x0) + pa * feat[i] + poff[lev[i]]
-                else:
-                    v = pa * feat[i] + poff[lev[i]]
-                if v > gs[R - 1]:
-                    r = R - 1
-                    while r > 0 and v > gs[r - 1]:
-                        gs[r] = gs[r - 1]
-                        g[r] = g[r - 1]
-                        r -= 1
-                    gs[r] = v
-                    g[r] = cand[i]
+        else:                                   # the predictor needs a position: use one inside the window
+            pw = min(T - 1, 16 + (t % 64))
+            tw[pw] = toks[t]
+            guesses(pred, 3, tw, pw, pm, cand, feat, lev, PR, h0, x0, gs, g)
         key = _key(toks, t, 3)
-        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, R)
+        gtab[0, np.int64(key >> gsh)] = _gt_pack3(key, g[0], g[1], g[2])
 
 
 # ------------------------------------------------------------------------------------------------- the threads
@@ -702,6 +762,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
     w64, tstats = TB
     gbits = cfg[G_GBITS]
     gsh = np.uint64(64 - gbits) if gbits > 0 else np.uint64(63)
+    nord = cfg[G_GORD]
     V = emb.shape[0]
     L, d = qkvT.shape[0], emb.shape[1]
     dh = d // heads
@@ -883,12 +944,13 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             elif par == 0:
                 tok = g[sch_rank[s]]
             else:
-                if pp < 2:
+                if gbits == 0 or pp < 2:
                     continue
-                for j in range(3):                      # the parent's context: positions pp-2 .. pp
-                    q = pp - 2 + j
+                av = min(8, pp + 1)                     # the parent's context: up to 8 tokens ending at pp
+                for j in range(8 - av, 8):
+                    q = pp - 7 + j
                     xt[j] = ctoks[q] if q <= t else xp[par, q - t - 1]
-                if not _gt_get(gtab, gsh, _key(xt, 2, 3), sch_R[par], V, g2):
+                if _gt_probe(gtab, gsh, nord, xt, 7, av, sch_R[par], V, g2) < sch_R[par]:
                     continue
                 tok = g2[sch_rank[s]]
             for j in range(dp):
@@ -952,24 +1014,25 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     todo += 1
             if todo > 0 and pc >= P:
                 R_ = sch_R[slot]
-                hit = False
-                use_tab = gbits > 0 and p >= 2 and R_ <= 3
-                key = np.uint64(0)
+                use_tab = gbits > 0 and R_ <= 3
+                nf = 0
                 if use_tab:
-                    key = _key(mytoks, p, 3)
-                    hit = _gt_get(gtab, gsh, key, R_, V, g)
-                if hit:
+                    nf = _gt_probe(gtab, gsh, nord, mytoks, p, p + 1, R_, V, g)
+                if nf >= R_:
                     prof[slot, PF_GHIT] += 1
                 else:
                     st[T_STAMP] += 1
                     _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                                 stamp, st[T_STAMP], cand, feat, lev)
                     looked = True
-                    # with a table always three guesses: another slot of the scheme may need more than this one
-                    guesses(cfg[G_PRED], 3 if use_tab else R_, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
                     if use_tab:
-                        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, 3)
+                        # three guesses from the lookup (another slot of the scheme may need more than this one),
+                        # behind whatever the table already had for this context
+                        guesses(cfg[G_PRED], 3, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g2)
+                        _gt_merge_store(gtab, gsh, mytoks, p, nf, g, g2, R_, V)
                         prof[slot, PF_GMISS] += 1
+                    else:
+                        guesses(cfg[G_PRED], R_, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
             if todo > 0 and slot == 0 and cfg[G_EXPAND] != 0:
                 expand(c, t, P, nend)
             elif todo > 0:
@@ -1085,6 +1148,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             if t >= P - 1:
                 nxt = resolve(0)
                 ctoks[t + 1] = nxt
+                if cfg[G_LEARN] != 0:
+                    _gt_learn(gtab, gsh, nord, ctoks, t, nxt, V)
             else:
                 nxt = ctoks[t + 1]
             # the rows committed in the previous cycle go to the commit log now (their sources stay intact
@@ -1139,6 +1204,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 if pn >= P - 1:
                     nx2 = resolve(found)
                     ctoks[pn + 1] = nx2
+                    if cfg[G_LEARN] != 0:
+                        _gt_learn(gtab, gsh, nord, ctoks, pn, nx2, V)
                 else:
                     nx2 = ctoks[pn + 1]
                 mstat[M_ACC] += 1
@@ -1295,9 +1362,12 @@ class SpecDecoder:
                                      ("model", (Wp, a_p, off_p)) = a separately trained two-level model WITHOUT
                                      transformer layers (Wp from tiny_infer.load_escape of its state_dict)
     pred_m                         : the predictor ranks only the first pred_m candidates of the short list
-    guess_bits                     : log2 of the entries of the guess table (0 = none): remembered guesses per hashed
-                                     3-token context, so a thread publishes its children's guesses after one probe
+    guess_bits                     : log2 of the entries per row of the guess table (0 = none): remembered guesses per
+                                     hashed context, so a thread publishes its children's guesses after a probe
                                      instead of an index lookup; fill it with warm_guess_table(training tokens)
+    guess_orders                   : 1: contexts of 3 tokens; 2: also 5; 3: also 8 (longest asked first)
+    learn                          : the main thread writes every token the model chooses into the table, in front
+                                     ("last choice" predictor); learn_from_sequences() fills it beforehand
     prefetch_cand                  : after the lookup, prefetch the embedding rows of the candidates (used after the step);
                                      measured: no gain (the scoring gets faster by what the step gets slower)
     expand                         : the main thread hands out the assignments of all slots at once: always inside the
@@ -1323,7 +1393,7 @@ class SpecDecoder:
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
                  strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None,
-                 guess_bits=0, screen_bits=8, prefetch_cand=False, expand=True):
+                 guess_bits=0, screen_bits=8, prefetch_cand=False, expand=True, guess_orders=1, learn=False):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
@@ -1373,10 +1443,13 @@ class SpecDecoder:
         self.SH = (_aligned((2, MAXS, self.L, 2 * self.d), f), _aligned((self.T, self.L, 2 * self.d), f), _aligned(self.T, np.int64),
                    _aligned((MAXS, 16), f), _aligned((MAXS, self.d), f), _aligned((MAXS, self.m), np.int64),
                    _aligned((MAXS, PF_WORDS), np.int64), _aligned(self.V, f),
-                   _aligned(1 << int(guess_bits) if guess_bits else 8, np.uint64),
+                   _aligned((len(GORD), 1 << int(guess_bits) if guess_bits else 8), np.uint64),
                    _aligned(self.V, f), _aligned(self.V, np.float64), _aligned((MAXS, 8), np.float64),
                    _aligned((MAXS, 16), np.int64), _aligned(8, np.float64))
         self.cfg[G_GBITS] = int(guess_bits)
+        assert 1 <= int(guess_orders) <= len(GORD) and self.V < 0xFFFF
+        self.cfg[G_GORD] = int(guess_orders)
+        self.cfg[G_LEARN] = int(bool(learn)) if guess_bits else 0
         self.cfg[G_PFCAND] = int(bool(prefetch_cand))
         self.cfg[G_NS] = self.n
         self.cfg[G_EXPAND] = int(bool(expand))
@@ -1455,16 +1528,25 @@ class SpecDecoder:
         return H
 
     def warm_guess_table(self, tokens):
-        """fill the guess table with the guesses of every position of a token stream (use training text) and
-        remember that state: reset_guess_table() returns to it."""
+        """fill the guess table (3-token contexts) with the predictor's guesses for every position of a token stream
+        (use training text) and remember that state: reset_guess_table() returns to it."""
         assert self.cfg[G_GBITS] > 0
         self.gtab[:] = 0
         _gt_warm(self.gtab, int(self.cfg[G_GBITS]), np.ascontiguousarray(tokens, dtype=np.int64), self.m, int(self.cfg[G_PREDM]),
-                 3, self.pred, self.PR, self.E)
+                 self.pred, self.PR, self.E)
+        self._gtab0 = self.gtab.copy()
+
+    def learn_from_sequences(self, seqs, prompt_tokens):
+        """put the choices of already decoded sequences (the model's own greedy continuations, e.g. of training
+        prompts, from any engine) into the table as "last choice" guesses, and remember that state."""
+        assert self.cfg[G_GBITS] > 0
+        for q in seqs:
+            _gt_learn_sequence(self.gtab, int(self.cfg[G_GBITS]), int(self.cfg[G_GORD]), np.ascontiguousarray(q, dtype=np.int64),
+                               int(prompt_tokens), self.V)
         self._gtab0 = self.gtab.copy()
 
     def reset_guess_table(self):
-        """back to the state after warm_guess_table (or empty): what the decoder learned while decoding is dropped."""
+        """back to the remembered state (or empty): what the decoder learned while decoding is dropped."""
         if self._gtab0 is None:
             self.gtab[:] = 0
         else:
