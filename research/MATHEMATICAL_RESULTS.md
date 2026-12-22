@@ -521,3 +521,33 @@ Source: `results/worker_q9_notes.md`, `results/q9_*.json` (checked against the f
 6. The published models score about 0.02 bits/byte better in their own paragraph layout (two newlines) than in the text files' layout (one): every reference number for them in the file layout is that much too high (also found by worker p7).
 
 **Consequence for the project's method:** teacher-forced bits/byte rewards local predictability, which is exactly what an n-gram index adds. From here on a comparison between models of different construction needs a sample-based check next to bits/byte (plausibility under TinyStories-28M / -33M at fixed temperature).
+
+## M25. A large model as critic of a small one: exact speculative sampling and lenient vetoes (EXP-08e/f/g, parent session) [MEASURED, hardware-independent]
+
+Published TinyStories models, de-duplicated data. Scripts `experiments/08e_sampling_acceptance.py`, `08f_critic_generation.py`, `08g_veto_likelihood.py`; results `results/exp08e_*.json`, `exp08f_*.json`, `exp08g_*.json`.
+
+**(a) Exact speculative sampling accepts as often as exact greedy verification.** Speculative sampling keeps the target's distribution exactly and accepts a drafted token with probability 1 - TV(P_draft, P_target). 3M drafting for 28M, teacher-forced on the clean evaluation stories: 0.691 at temperature 1.0, 0.703 at 0.7, 0.705 at 0.5, against a greedy agreement of 0.703; tokens per target pass with 16-token drafts 3.17 / 3.29 / 3.31 (greedy: 3.28). On the 28M model's own sampled text at T = 0.7 (150 unseen prompts, 150 tokens): 0.61 for the 1M draft model, 0.73 for the 3M. **The project's greedy speculation results carry over to ordinary sampling without loss** (not yet measured for the project's own tiny draft model).
+
+**(b) Veto sampler: the draft model samples every token; the critic accepts it if P_critic(x) >= tau x its own best probability, otherwise draws from its own distribution.** Text generated at T = 0.7 from 150 unseen prompts (strict subset), 150 new tokens, judged by a third model that took no part (TinyStories-33M: bits/byte it gives the continuation; lower = more plausible; worker q9 found this measure to track blind grades at r = -0.84 to -0.88):
+
+| Sampler | Judge bits/byte [95%] | Tokens taken from the draft model | Tokens per critic pass (16 / 8-token drafts) | distinct-2 |
+|---|---|---|---|---|
+| 28M alone, T = 0.7 / 0.6 / 0.5 | 0.295 [0.284, 0.305] / 0.261 / 0.230 | - | 1 | 0.915 / 0.911 / 0.907 |
+| 1M alone | 0.849 [0.831, 0.867] | all | - | 0.882 |
+| 3M alone | 0.557 [0.542, 0.572] | all | - | 0.894 |
+| 1M drafts, 28M vetoes, tau = 0.3 / 0.1 / 0.03 / 0.01 | 0.251 / 0.270 / 0.310 / 0.367 | 60% / 66% / 71% / 77% | 2.47 / 2.88 / 3.39 / 4.12 | 0.902 / 0.889 / 0.886 / 0.879 |
+| 3M drafts, 28M vetoes, tau = 0.3 / 0.1 / 0.03 / 0.01 | 0.238 / 0.249 / 0.280 / 0.322 | 73% / 79% / 84% / 88% | 3.60 / 4.50 / 5.74 / 6.82 (k = 8: 4.04 at tau = 0.1, 5.42 at 0.01) | 0.903 / 0.900 / 0.898 / 0.897 |
+| Medusa-style typical acceptance, 1M / 3M drafts | 0.268 / 0.245 | 65% / 78% | 2.82 / 4.33 | 0.891 / 0.905 |
+
+Down to tau = 0.03 the vetoed text is judged at least as plausible as the critic's own T = 0.7 samples while the small model writes 71-84% of the tokens; the draft models alone are far off (0.56 / 0.85). The vetoed text is also slightly less varied: at equal distinct-2 (about 0.90-0.905) the critic alone sits near T = 0.5 (0.230), so the 3M-drafted text at tau = 0.3-0.1 is about 0.01-0.02 bits/byte less plausible than the critic at matched variety, and 0.05 at tau = 0.03 (distinct-2 is a coarse measure; one random stream).
+
+**(c) The same sampler as a probability model** (its exact next-token distribution is q(x) = P_S(x)[x in A] + (1 - P_S(A)) P_L(x), A = {x : P_L(x) >= tau max P_L}); bits/byte on the clean evaluation stories at temperature 1, same tokens as M22(e):
+
+| | Draft model | Critic | tau = 1 | 0.3 | 0.1 | 0.03 | 0.01 |
+|---|---|---|---|---|---|---|---|
+| 3M -> 28M: bits/byte (acceptance) | 0.617 | 0.459 | 0.502 (0.51) | 0.509 (0.62) | 0.515 (0.70) | 0.522 (0.77) | 0.530 (0.83) |
+| 1M -> 28M | 0.773 | 0.459 | 0.489 (0.41) | 0.496 (0.50) | 0.503 (0.57) | 0.515 (0.64) | 0.528 (0.70) |
+
+As a distribution the veto sampler gives up 0.03-0.07 bits/byte against the critic and keeps 55-90% of the critic's advantage over the draft model. **Exact speculative sampling dominates it up to its own acceptance** (0.69 at zero cost for the 3M draft model, where a veto at tau = 0.1 costs 0.055); leniency only buys the range above that (0.77-0.83 acceptance for 0.06-0.07 bits/byte).
+
+**Reading.** (1) A critic that only vetoes keeps the text at the critic's level while a model 9-28 times smaller writes most of it; tokens per critic pass rise from 2.5-3.6 (exact) to 3.4-6.8 (lenient). This is the published family of speculative sampling, typical acceptance and judge decoding (r1's report, idea 7); nothing here is new as a mechanism. (2) It answers the GPU's tokens-per-call problem (M21), not its arithmetic: the critic still reads every token, so at 50,000 tok/s it can have at most 1.8e7 parameters, and its weights are streamed once per call, so a critic of B bytes needs B <= 3.58 MB x (tokens per call): at 5 tokens per call 18 MB (4.5 M fp32 parameters, 9 M fp16), at 7 tokens 25 MB. (3) For a general-purpose critic that fits this laptop's 2.9 GB of free VRAM (about 3e9 parameters at 4-6 bits) the arithmetic bound is about 300 tok/s and the one-token-per-pass traffic bound about 90 tok/s (community-measured: 44 tok/s for a 3B model on a GTX 1650): drafts that are accepted 3-6 at a time are what moves a real model from the traffic bound toward the arithmetic bound, a factor of up to about 3-7 on this GPU [PREDICTION from M0 constants and these acceptance rates, not a measurement].

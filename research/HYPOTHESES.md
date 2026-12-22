@@ -2,7 +2,7 @@
 
 Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py render`. Do not edit by hand.
 
-151 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 18 result, 1 verified_discovery), 215 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
+152 nodes (5 algorithm, 6 anomaly, 3 bottleneck, 4 combined_invention, 8 counterexample, 49 hypothesis, 36 implementation, 9 negative_result, 7 proposition, 5 question, 19 result, 1 verified_discovery), 218 typed edges. Paths: A exact execution, B representational transformation, C new architecture, D knowledge-computation decoupling. Classification and stage follow RESEARCH_DIRECTIVE.md section XV; a stage is the highest one for which the node cites evidence, and `selection` values are priors (judgments), not measurements.
 
 ## Status overview
 
@@ -159,6 +159,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 | IMPL-x1 | implementation | A | running | none | 0 | Worker x1: lossless speculation on code-edit and rewriting workloads |
 | NR-M23 | negative_result | C | stands | experimental observation | 6 | M23: per-token gating between published small and large models cannot reach 2x at near-matched quality |
 | CE-M24 | counterexample | C | stands | experimental observation | 6 | M24: bits/byte parity with TinyStories-1M does not carry over to generated text |
+| R-M25 | result | A | stands | experimental observation | 6 | M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy |
 
 ## Track A — Exact computational acceleration
 
@@ -177,8 +178,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Evidence:** M15: `results/exp03b_replay_SmolLM2-135M-Instruct.json` (2.06 tokens per pass, own answers + context); M15: `results/exp03c_loop_SmolLM2-135M-Instruct.json` (real loop exact on 100/100 prompts; cloud CPU 1.02x-1.22x); M19: `results/exp03b_replay_SmolLM2-360M-Instruct.json` (1.90 tokens per pass on SmolLM2-360M); M19: `results/worker_w5_notes.md`
 - **Confidence:** high (one model, one prompt set)
 - **Status:** partially_supported; **classification:** reproduced discovery; **stage reached:** 4 (Working prototype) — Stages 1-4 have evidence (law M7, predictions, replay EXP-03b, exact loop EXP-03c). Stage 5 is open: the wall-clock baseline is plain greedy in the same framework on a cloud CPU; no tuned baseline and no target-hardware timing exist. Later stages with evidence: 7 (store size over 2.4 decades, two model sizes), 8 in the weak sense (the same code re-run on SmolLM2-360M by a separate worker session, M19), 9 (PRIOR_ART.md section 1).
-- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4366, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
-- **Edges:** H1 generalises A1; A2 depends_on A1; A6 competes_with A1; D3 shares_structure_with A1; H6 contradicts A1; IMPL-p7 derived_from A1; IMPL-p9 derived_from A1; IMPL-p10 derived_from A1; P-M7 supports A1; R-M15 supports A1; R-M19 supports A1; NR-M15-CPU derived_from A1; ALG-SUFFIXSPEC derived_from A1; CI-TINY-DRAFTER derived_from A1; A1 can_combine_with ALG-2LEVEL; A1 depends_on V-LAPTOP
+- **Selection priors (judgment):** p = 0.5, impact = 4/10, cost = 2 container-hours, information gain = 0.6; allocation class implementation_evaluation; after propagation p = 0.4596, impact = 4.4. Basis: judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured
+- **Edges:** H1 generalises A1; A2 depends_on A1; A6 competes_with A1; D3 shares_structure_with A1; H6 contradicts A1; IMPL-p7 derived_from A1; IMPL-p9 derived_from A1; IMPL-p10 derived_from A1; P-M7 supports A1; R-M15 supports A1; R-M19 supports A1; NR-M15-CPU derived_from A1; ALG-SUFFIXSPEC derived_from A1; CI-TINY-DRAFTER derived_from A1; A1 can_combine_with ALG-2LEVEL; A1 depends_on V-LAPTOP; R-M25 supports A1
 
 ### A2 — Does a datastore built from the model's OWN outputs raise acceptance, and how does acceptance scale with store size?
 
@@ -939,7 +940,7 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Assumptions:** Assumes semantics change more slowly than tokens, so that state computed K tokens ago is still useful.
 - **Evidence:** M21 consequences 3 and 5(iii): `research/MATHEMATICAL_RESULTS.md`
 - **Status:** open; **classification:** proven mathematical result; **stage reached:** 1 (Mathematical formulation)
-- **Edges:** BN3 derived_from P-M21; NR-M23 derived_from BN3
+- **Edges:** BN3 derived_from P-M21; NR-M23 derived_from BN3; R-M25 derived_from BN3
 
 
 ## Nodes of type hypothesis
@@ -1721,6 +1722,15 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
 - **Edges:** R-M22E derived_from CE-M20-CONTAM; R-M22E contradicts R-M18I; CE-M24 invalidates_assumption_of R-M22E
 
+### R-M25 — M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy
+
+- **Type / path:** result / A (Exact execution)
+- **Summary:** Published TinyStories models, clean data. Exact speculative sampling acceptance 0.69-0.70 (3M drafts for 28M) = greedy agreement 0.70. Veto sampler at T=0.7 judged by TinyStories-33M: 3M drafts + 28M vetoes at tau=0.03 scores 0.280 bits/byte (critic alone 0.295, 3M alone 0.557) with 84% of tokens from the draft model and 5.7 tokens per critic pass; as a probability model it gives up 0.03-0.07 bits/byte against the critic. The critic still reads every token: this fixes tokens per call, not arithmetic.
+- **Assumptions:** (none stated)
+- **Evidence:** M25: `results/exp08f_critic_generation_T0.7.json` (EXP-08e/f/g (parent); also results/exp08g_veto_likelihood_3M_28M.json, exp08e_sampling_acceptance_3M_28M.json)
+- **Status:** stands; **classification:** experimental observation; **stage reached:** 6 (Held-out evaluation)
+- **Edges:** R-M25 supports A1; R-M25 supports CI-TINY-DRAFTER; R-M25 derived_from BN3
+
 
 ## Nodes of type counterexample
 
@@ -2011,8 +2021,8 @@ Generated from `RESEARCH_GRAPH.json` by `implementations/research_controller.py 
 - **Possible incompatibilities:** Agreement with the target, not likelihood of the text, is what matters; a drafter trained for likelihood may agree too rarely.
 - **Evidence:** task brief: `experiments/tasks/p7.md`
 - **Status:** proposed; **classification:** speculative insight; **stage reached:** 2 (Testable predictions)
-- **Selection priors (judgment):** p = 0.35, impact = 4/10, cost = 15.5 container-hours, information gain = 0.5; allocation class existing_generalisation; after propagation p = 0.35, impact = 4. Basis: judgment of worker c1
-- **Edges:** CI-TINY-DRAFTER derived_from A1; CI-TINY-DRAFTER derived_from ALG-2LEVEL; IMPL-p7 derived_from CI-TINY-DRAFTER
+- **Selection priors (judgment):** p = 0.35, impact = 4/10, cost = 15.5 container-hours, information gain = 0.5; allocation class existing_generalisation; after propagation p = 0.4025, impact = 4. Basis: judgment of worker c1
+- **Edges:** CI-TINY-DRAFTER derived_from A1; CI-TINY-DRAFTER derived_from ALG-2LEVEL; IMPL-p7 derived_from CI-TINY-DRAFTER; R-M25 supports CI-TINY-DRAFTER
 
 ### CI-BIGVOCAB-COUNTTAIL — Very large vocabulary made free by the short-list head and a count tail
 

@@ -357,586 +357,6 @@
  },
  "runs": [
   {
-   "at": "2026-12-22T08:15:36Z",
-   "operation": "validate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:36Z",
-   "operation": "propagate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:36Z",
-   "operation": "select",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "V-D256-MIX",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:36Z",
-   "operation": "render",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "edge",
-   "triggered_by": "user",
-   "arguments": {
-    "from": "R-M22C",
-    "to": "ALG-2LEVEL",
-    "type": "supports"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "from": "R-M22C",
-    "to": "ALG-2LEVEL",
-    "type": "supports"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "V-D256-MIX",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "edge",
-   "triggered_by": "user",
-   "arguments": {
-    "from": "R-M22D",
-    "to": "R-M15",
-    "type": "supports"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "from": "R-M22D",
-    "to": "R-M15",
-    "type": "supports"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "V-D256-MIX",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "edge",
-   "triggered_by": "user",
-   "arguments": {
-    "from": "R-M22D",
-    "to": "CE-M20-DOLLY",
-    "type": "derived_from"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "from": "R-M22D",
-    "to": "CE-M20-DOLLY",
-    "type": "derived_from"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "V-D256-MIX",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "edge",
-   "triggered_by": "user",
-   "arguments": {
-    "from": "R-M22E",
-    "to": "CE-M20-CONTAM",
-    "type": "derived_from"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "from": "R-M22E",
-    "to": "CE-M20-CONTAM",
-    "type": "derived_from"
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "validate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [],
-   "result": {
-    "errors": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "propagate",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "nodes_whose_current_values_changed": 0,
-    "reopen_candidates": []
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "select",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/OPERATION_GRAPH.json"
-   ],
-   "writes": [
-    "research/NEXT_EXPERIMENTS.md",
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "picks": [
-     "V-D256-MIX",
-     "V-PRIOR-N",
-     "V-PRIOR-2026",
-     "A2-REP",
-     "AN3",
-     "AN5",
-     "V-CACHE-DECODE"
-    ],
-    "top_with_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN1",
-     "V-PRIOR-N",
-     "N6",
-     "V-PRIOR-2026",
-     "A2-REP"
-    ],
-    "top_without_graph": [
-     "V-LAPTOP",
-     "A1",
-     "AN2",
-     "AN4",
-     "V-D256-MIX",
-     "AN5",
-     "AN1",
-     "N6",
-     "V-PRIOR-2026",
-     "AN3"
-    ]
-   }
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "render",
-   "triggered_by": "edge",
-   "arguments": {},
-   "reads": [
-    "research/RESEARCH_GRAPH.json",
-    "research/DISCOVERY_LINEAGE.json"
-   ],
-   "writes": [
-    "research/HYPOTHESES.md",
-    "research/UNEXPLAINED_ANOMALIES.md",
-    "research/VERIFIED_DISCOVERIES.md"
-   ],
-   "result": {}
-  },
-  {
-   "at": "2026-12-22T08:15:37Z",
-   "operation": "edge",
-   "triggered_by": "user",
-   "arguments": {
-    "from": "R-M22E",
-    "to": "R-M18I",
-    "type": "contradicts"
-   },
-   "reads": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "writes": [
-    "research/RESEARCH_GRAPH.json"
-   ],
-   "result": {
-    "from": "R-M22E",
-    "to": "R-M18I",
-    "type": "contradicts"
-   }
-  },
-  {
    "at": "2026-12-22T08:15:37Z",
    "operation": "validate",
    "triggered_by": "edge",
@@ -4955,6 +4375,573 @@
    "at": "2026-12-22T09:12:22Z",
    "operation": "render",
    "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "generate",
+   "triggered_by": "user",
+   "arguments": {
+    "type": "result",
+    "path": "A",
+    "title": "M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy",
+    "summary": "Published TinyStories models, clean data. Exact speculative sampling acceptance 0.69-0.70 (3M drafts for 28M) = greedy agreement 0.70. Veto sampler at T=0.7 judged by TinyStories-33M: 3M drafts + 28M vetoes at tau=0.03 scores 0.280 bits/byte (critic alone 0.295, 3M alone 0.557) with 84% of tokens from the draft model and 5.7 tokens per critic pass; as a probability model it gives up 0.03-0.07 bits/byte against the critic. The critic still reads every token: this fixes tokens per call, not arithmetic.",
+    "status": "stands",
+    "classification": "experimental observation",
+    "stage": 6,
+    "id": "R-M25"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "node": "R-M25"
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "validate",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "propagate",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "select",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "render",
+   "triggered_by": "generate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "evaluate",
+   "triggered_by": "user",
+   "arguments": {
+    "outcome": "supports",
+    "file": "results/exp08f_critic_generation_T0.7.json",
+    "note": "EXP-08e/f/g (parent); also results/exp08g_veto_likelihood_3M_28M.json, exp08e_sampling_acceptance_3M_28M.json",
+    "status": "stands",
+    "ref": "M25",
+    "decisive": false,
+    "id": "R-M25"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "the evidence file"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "node": "R-M25",
+    "status": "stands"
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "validate",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "propagate",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "select",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "render",
+   "triggered_by": "evaluate",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "edge",
+   "triggered_by": "user",
+   "arguments": {
+    "from": "R-M25",
+    "to": "A1",
+    "type": "supports"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "from": "R-M25",
+    "to": "A1",
+    "type": "supports"
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "validate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "propagate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 1,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "select",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "render",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "edge",
+   "triggered_by": "user",
+   "arguments": {
+    "from": "R-M25",
+    "to": "CI-TINY-DRAFTER",
+    "type": "supports"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "from": "R-M25",
+    "to": "CI-TINY-DRAFTER",
+    "type": "supports"
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "validate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "propagate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 1,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "select",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "render",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/DISCOVERY_LINEAGE.json"
+   ],
+   "writes": [
+    "research/HYPOTHESES.md",
+    "research/UNEXPLAINED_ANOMALIES.md",
+    "research/VERIFIED_DISCOVERIES.md"
+   ],
+   "result": {}
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "edge",
+   "triggered_by": "user",
+   "arguments": {
+    "from": "R-M25",
+    "to": "BN3",
+    "type": "derived_from"
+   },
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "from": "R-M25",
+    "to": "BN3",
+    "type": "derived_from"
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "validate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "writes": [],
+   "result": {
+    "errors": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "propagate",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "nodes_whose_current_values_changed": 0,
+    "reopen_candidates": []
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "select",
+   "triggered_by": "edge",
+   "arguments": {},
+   "reads": [
+    "research/RESEARCH_GRAPH.json",
+    "research/OPERATION_GRAPH.json"
+   ],
+   "writes": [
+    "research/NEXT_EXPERIMENTS.md",
+    "research/RESEARCH_GRAPH.json"
+   ],
+   "result": {
+    "picks": [
+     "AN4",
+     "AN1",
+     "V-CACHE-DECODE"
+    ],
+    "top_with_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN1",
+     "N6",
+     "A2-REP",
+     "AN3",
+     "AN5",
+     "C5"
+    ],
+    "top_without_graph": [
+     "V-LAPTOP",
+     "A1",
+     "AN2",
+     "AN4",
+     "AN5",
+     "AN1",
+     "N6",
+     "AN3",
+     "A2-REP",
+     "E3"
+    ]
+   }
+  },
+  {
+   "at": "2026-12-22T10:13:47Z",
+   "operation": "render",
+   "triggered_by": "edge",
    "arguments": {},
    "reads": [
     "research/RESEARCH_GRAPH.json",

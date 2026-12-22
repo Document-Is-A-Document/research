@@ -164,7 +164,7 @@
     "info_gain": 0.6,
     "success": "wall-clock ratio >= 1.5x over plain greedy on the laptop GPU with exact output (NEXT_ACTIONS.md section 1.1 predicts ~1.75x if alpha <= 0.02 and ~1.4x at alpha ~ 0.1)",
     "basis": "judgment of worker c1 from NEXT_ACTIONS.md section 1.1; the GPU value of alpha is unmeasured",
-    "p_current": 0.4366,
+    "p_current": 0.4596,
     "impact_current": 4.4,
     "graph_terms": [
      "p x0.80: generalises [general] H1 (refuted)",
@@ -173,7 +173,8 @@
      "p x1.05: supports [source] R-M15 (stands_with_correction)",
      "p x1.05: supports [source] R-M19 (stands_with_correction)",
      "impact x1.10: can_combine_with [peer] ALG-2LEVEL (stands_with_correction)",
-     "net of the direct terms after saturation: p x0.87, impact x1.10"
+     "p x1.15: supports [source] R-M25 (stands)",
+     "net of the direct terms after saturation: p x0.92, impact x1.10"
     ]
    },
    "allocation": "implementation_evaluation",
@@ -5303,9 +5304,11 @@
     "info_gain": 0.5,
     "success": "more tokens per target pass than suffix-match drafts, exactly",
     "basis": "judgment of worker c1",
-    "p_current": 0.35,
+    "p_current": 0.4025,
     "impact_current": 4.0,
-    "graph_terms": []
+    "graph_terms": [
+     "p x1.15: supports [source] R-M25 (stands)"
+    ]
    },
    "components": [
     "A1",
@@ -6121,6 +6124,43 @@
      "op": "evaluate",
      "outcome": "supports",
      "file": "results/q9_grades_summary.json",
+     "status": [
+      "stands",
+      "stands"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R-M25",
+   "type": "result",
+   "path": "A",
+   "title": "M25: a large model as veto-only critic of a small one keeps the large model's text quality; exact speculative sampling accepts as often as greedy",
+   "summary": "Published TinyStories models, clean data. Exact speculative sampling acceptance 0.69-0.70 (3M drafts for 28M) = greedy agreement 0.70. Veto sampler at T=0.7 judged by TinyStories-33M: 3M drafts + 28M vetoes at tau=0.03 scores 0.280 bits/byte (critic alone 0.295, 3M alone 0.557) with 84% of tokens from the draft model and 5.7 tokens per critic pass; as a probability model it gives up 0.03-0.07 bits/byte against the critic. The critic still reads every token: this fixes tokens per call, not arithmetic.",
+   "assumptions": "",
+   "predictions": [],
+   "evidence": [
+    {
+     "file": "results/exp08f_critic_generation_T0.7.json",
+     "ref": "M25",
+     "outcome": "supports",
+     "note": "EXP-08e/f/g (parent); also results/exp08g_veto_likelihood_3M_28M.json, exp08e_sampling_acceptance_3M_28M.json",
+     "at": "2026-12-22T10:13:47Z"
+    }
+   ],
+   "status": "stands",
+   "classification": "experimental observation",
+   "stage": 6,
+   "history": [
+    {
+     "at": "2026-12-22T10:13:47Z",
+     "op": "generate"
+    },
+    {
+     "at": "2026-12-22T10:13:47Z",
+     "op": "evaluate",
+     "outcome": "supports",
+     "file": "results/exp08f_critic_generation_T0.7.json",
      "status": [
       "stands",
       "stands"
@@ -7203,6 +7243,21 @@
   {
    "from": "CE-M24",
    "to": "BN1",
+   "type": "derived_from"
+  },
+  {
+   "from": "R-M25",
+   "to": "A1",
+   "type": "supports"
+  },
+  {
+   "from": "R-M25",
+   "to": "CI-TINY-DRAFTER",
+   "type": "supports"
+  },
+  {
+   "from": "R-M25",
+   "to": "BN3",
    "type": "derived_from"
   }
  ]
