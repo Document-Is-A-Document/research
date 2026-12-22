@@ -1,0 +1,53 @@
+{
+ "model": "roneneldan/TinyStories-1M",
+ "d": 64,
+ "layers": 8,
+ "vocab": 50257,
+ "threads": 1,
+ "eval_seconds": 307.042268037796,
+ "madds_per_token_total": 3609664,
+ "groups": {
+  "all": {
+   "stories": 1891,
+   "utf8_bytes": 1500706,
+   "tokens_2_onward": 357695,
+   "bits_per_byte": 0.7827024624213644,
+   "bits_per_token_2_onward": 3.2838208014384214,
+   "top1_tokens_2_onward": 0.48931352129607625,
+   "bytes_per_content_token": 4.173427219079719,
+   "madds_per_byte": 864916.0056026964
+  },
+  "clean": {
+   "stories": 1289,
+   "utf8_bytes": 1042199,
+   "tokens_2_onward": 250228,
+   "bits_per_byte": 0.7759460935864065,
+   "bits_per_token_2_onward": 3.2318135571944757,
+   "top1_tokens_2_onward": 0.496539156289464,
+   "bytes_per_content_token": 4.143652317735978,
+   "madds_per_byte": 871131.0030886615
+  },
+  "strict": {
+   "stories": 1133,
+   "utf8_bytes": 915266,
+   "tokens_2_onward": 219385,
+   "bits_per_byte": 0.788812503668338,
+   "bits_per_token_2_onward": 3.290896209779634,
+   "top1_tokens_2_onward": 0.48799143059005856,
+   "bytes_per_content_token": 4.150527394589104,
+   "madds_per_byte": 869688.0316235935
+  },
+  "dup": {
+   "stories": 602,
+   "utf8_bytes": 458507,
+   "tokens_2_onward": 107467,
+   "bits_per_byte": 0.7980598742895024,
+   "bits_per_token_2_onward": 3.404915358024853,
+   "top1_tokens_2_onward": 0.47248922925177034,
+   "bytes_per_content_token": 4.2427245556079916,
+   "madds_per_byte": 850789.1456749842
+  }
+ },
+ "definition": "bits of tokens 2.. of every story of the group (context = the story so far, no leading token) / UTF-8 bytes of the stories of the group; the first token and the end-of-story marker are not charged",
+ "w7_all_stories_bits_per_byte": 0.7827024624213645
+}

@@ -1,0 +1,604 @@
+{
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; one thread, BLAS threads = 1",
+ "threads": 1,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "reps": 3,
+ "models": {
+  "tiny_40M": {
+   "args": {
+    "K": 0,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 128,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "K": 0,
+   "eval_bits_per_byte_excl_first_token": 0.7010382620616706,
+   "madds": {
+    "local_core": 393216,
+    "head": 8320,
+    "tail_expected": 101224.95966322106,
+    "trunk_per_call": 0,
+    "trunk_io_per_call": 0,
+    "trunk_per_token": 0.0,
+    "total_per_token": 502760.95966322103
+   },
+   "bytes_per_content_token": 4.222868173427581,
+   "runs": {
+    "50": {
+     "ref_exact": {
+      "sequences": 50,
+      "seconds_best": 0.45341639300022507,
+      "seconds_all_rounds": [
+       0.529154321000533,
+       0.45341639300022507,
+       0.4606237050011259
+      ],
+      "new_tokens_per_s": 11027.391327683024,
+      "generated_utf8_bytes": 19291,
+      "generated_bytes_per_s": 42545.88122046665,
+      "us_per_token": 90.68327860004501,
+      "tail_evaluations_per_new_token": 0.0548,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "ref_always_tail": {
+      "sequences": 50,
+      "seconds_best": 1.5721611859989935,
+      "seconds_all_rounds": [
+       1.8014607289987907,
+       1.720882594001523,
+       1.5721611859989935
+      ],
+      "new_tokens_per_s": 3180.3354799290923,
+      "generated_utf8_bytes": 19291,
+      "generated_bytes_per_s": 12270.370348662424,
+      "us_per_token": 314.4322371997987,
+      "tail_evaluations_per_new_token": 1.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "ref_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.43740172700017865,
+      "seconds_all_rounds": [
+       0.5201402809998399,
+       0.43740172700017865,
+       0.4417286569987482
+      ],
+      "new_tokens_per_s": 11431.139136764217,
+      "generated_utf8_bytes": 19264,
+      "generated_bytes_per_s": 44041.89286612518,
+      "us_per_token": 87.48034540003573,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "fast_exact": {
+      "sequences": 50,
+      "seconds_best": 0.25227249999989,
+      "seconds_all_rounds": [
+       0.2828221419986221,
+       0.2864700339996489,
+       0.25227249999989
+      ],
+      "new_tokens_per_s": 19819.83767553808,
+      "generated_utf8_bytes": 19291,
+      "generated_bytes_per_s": 76468.89771976102,
+      "us_per_token": 50.454499999978,
+      "tail_evaluations_per_new_token": 0.0548,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "fast_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.19417318399973738,
+      "seconds_all_rounds": [
+       0.20072670499939704,
+       0.23176229199998488,
+       0.19417318399973738
+      ],
+      "new_tokens_per_s": 25750.2086385253,
+      "generated_utf8_bytes": 19264,
+      "generated_bytes_per_s": 99210.40384251028,
+      "us_per_token": 38.834636799947475,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "w7_ref_exact": {
+      "sequences": 50,
+      "seconds_best": 0.4900541670012899,
+      "seconds_all_rounds": [
+       0.5465869670006214,
+       0.5550704440011032,
+       0.4900541670012899
+      ],
+      "new_tokens_per_s": 10202.953748145232,
+      "generated_utf8_bytes": 19291,
+      "generated_bytes_per_s": 39365.03615109393,
+      "us_per_token": 98.01083340025798,
+      "tail_evaluations_per_new_token": 0.0548,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "w7_fast_exact": {
+      "sequences": 50,
+      "seconds_best": 0.32071146400085127,
+      "seconds_all_rounds": [
+       0.36270828300075664,
+       0.3505872330006241,
+       0.32071146400085127
+      ],
+      "new_tokens_per_s": 15590.337612586023,
+      "generated_utf8_bytes": 19291,
+      "generated_bytes_per_s": 60150.6405768794,
+      "us_per_token": 64.14229280017025,
+      "tail_evaluations_per_new_token": 0.0548,
+      "trunk_calls_per_sequence": 0.0
+     }
+    }
+   },
+   "outputs_identical_exact_vs_always_tail": true,
+   "outputs_identical_fast_vs_reference_engine": true,
+   "head_only_sequences_identical_to_exact": 0.6,
+   "outputs_identical_to_w7_generate_escape": true,
+   "outputs_identical_to_w7_generate_escape_fast": true,
+   "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  Spot, you can play with your car?\"\nSpot barked and wagged his tail. He liked to play with his ball and run around. Spot was very happy. He had a new friend. They played with Spot and had fun. They were very happy.One day, a little girl named Mia went to the park with her mom. They saw a big slide and wanted to go on it. Mia said, \"Mom, can we go on the slide?\"\nHer mom said, \""
+  },
+  "tinyT256_40M": {
+   "args": {
+    "K": 0,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.0,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "inj_scale": 1.0,
+    "gate": 0,
+    "detach_in": 0,
+    "stop_after": 0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "K": 0,
+   "eval_bits_per_byte_excl_first_token": 0.703622870076055,
+   "madds": {
+    "local_core": 393216,
+    "head": 8320,
+    "tail_expected": 95366.71444046049,
+    "trunk_per_call": 0,
+    "trunk_io_per_call": 0,
+    "trunk_per_token": 0.0,
+    "total_per_token": 496902.7144404605
+   },
+   "bytes_per_content_token": 4.222868173427581,
+   "runs": {
+    "50": {
+     "ref_exact": {
+      "sequences": 50,
+      "seconds_best": 0.5071143350014609,
+      "seconds_all_rounds": [
+       0.5222497229988221,
+       0.5434225730004982,
+       0.5071143350014609
+      ],
+      "new_tokens_per_s": 9859.709447940564,
+      "generated_utf8_bytes": 18785,
+      "generated_bytes_per_s": 37042.9283959127,
+      "us_per_token": 101.42286700029217,
+      "tail_evaluations_per_new_token": 0.0412,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "ref_always_tail": {
+      "sequences": 50,
+      "seconds_best": 1.6306943699983094,
+      "seconds_all_rounds": [
+       1.6801965559989185,
+       1.6306943699983094,
+       1.6695171440005652
+      ],
+      "new_tokens_per_s": 3066.178489354313,
+      "generated_utf8_bytes": 18785,
+      "generated_bytes_per_s": 11519.632584504156,
+      "us_per_token": 326.1388739996619,
+      "tail_evaluations_per_new_token": 1.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "ref_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.438189507000061,
+      "seconds_all_rounds": [
+       0.4694099960015592,
+       0.4559777629983728,
+       0.438189507000061
+      ],
+      "new_tokens_per_s": 11410.588159061746,
+      "generated_utf8_bytes": 18683,
+      "generated_bytes_per_s": 42636.80371515012,
+      "us_per_token": 87.6379014000122,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "fast_exact": {
+      "sequences": 50,
+      "seconds_best": 0.26601132699943264,
+      "seconds_all_rounds": [
+       0.37228834699999425,
+       0.2926460050002788,
+       0.26601132699943264
+      ],
+      "new_tokens_per_s": 18796.192088507058,
+      "generated_utf8_bytes": 18785,
+      "generated_bytes_per_s": 70617.29367652102,
+      "us_per_token": 53.20226539988653,
+      "tail_evaluations_per_new_token": 0.0412,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "fast_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.22505308100153343,
+      "seconds_all_rounds": [
+       0.22505308100153343,
+       0.22671475999959512,
+       0.22744049500033725
+      ],
+      "new_tokens_per_s": 22216.980890681218,
+      "generated_utf8_bytes": 18683,
+      "generated_bytes_per_s": 83015.97079611944,
+      "us_per_token": 45.010616200306686,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "w7_ref_exact": {
+      "sequences": 50,
+      "seconds_best": 0.46207862200026284,
+      "seconds_all_rounds": [
+       0.46207862200026284,
+       0.6139387849998457,
+       0.4954933999997593
+      ],
+      "new_tokens_per_s": 10820.66938815697,
+      "generated_utf8_bytes": 18785,
+      "generated_bytes_per_s": 40653.25489130574,
+      "us_per_token": 92.41572440005257,
+      "tail_evaluations_per_new_token": 0.0412,
+      "trunk_calls_per_sequence": 0.0
+     },
+     "w7_fast_exact": {
+      "sequences": 50,
+      "seconds_best": 0.3086100179989444,
+      "seconds_all_rounds": [
+       0.3086100179989444,
+       0.31913472800079035,
+       0.31988749700030894
+      ],
+      "new_tokens_per_s": 16201.677548967651,
+      "generated_utf8_bytes": 18785,
+      "generated_bytes_per_s": 60869.70255147146,
+      "us_per_token": 61.72200359978888,
+      "tail_evaluations_per_new_token": 0.0412,
+      "trunk_calls_per_sequence": 0.0
+     }
+    }
+   },
+   "outputs_identical_exact_vs_always_tail": true,
+   "outputs_identical_fast_vs_reference_engine": true,
+   "head_only_sequences_identical_to_exact": 0.68,
+   "outputs_identical_to_w7_generate_escape": true,
+   "outputs_identical_to_w7_generate_escape_fast": true,
+   "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  Spot, let's go!\"\nSpot barked and wagged his tail. He licked Spot's face and wagged his tail. Spot wagged his tail and licked Spot's face. Spot wagged his tail and licked Spot's face. Spot wagged his tail and licked Spot's face.\nSpot and Fluffy played together and had fun. They were happy and had a fun day.Once upon a time, there was a little girl named Lily. She loved to play outside in the sunshine. One day, she"
+  },
+  "k4_40M": {
+   "args": {
+    "K": 4,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.001,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "inj_scale": 0.0625,
+    "gate": 0,
+    "detach_in": 1,
+    "aux": 0.0,
+    "stop_after": 0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "K": 4,
+   "eval_bits_per_byte_excl_first_token": 0.6928515341664894,
+   "madds": {
+    "local_core": 393216,
+    "head": 8320,
+    "tail_expected": 93412.00937114259,
+    "trunk_per_call": 3145728,
+    "trunk_io_per_call": 262144,
+    "trunk_per_token": 851968.0,
+    "total_per_token": 1346916.0093711426
+   },
+   "bytes_per_content_token": 4.222868173427581,
+   "runs": {
+    "50": {
+     "ref_exact": {
+      "sequences": 50,
+      "seconds_best": 1.5940213439989748,
+      "seconds_all_rounds": [
+       1.5940213439989748,
+       1.6780431009992753,
+       1.5989868819997355
+      ],
+      "new_tokens_per_s": 3136.720859368377,
+      "generated_utf8_bytes": 19059,
+      "generated_bytes_per_s": 11956.552571740382,
+      "us_per_token": 318.80426879979495,
+      "tail_evaluations_per_new_token": 0.0474,
+      "trunk_calls_per_sequence": 28.0
+     },
+     "ref_always_tail": {
+      "sequences": 50,
+      "seconds_best": 2.597026340999946,
+      "seconds_all_rounds": [
+       2.739634345000013,
+       2.6960525249996863,
+       2.597026340999946
+      ],
+      "new_tokens_per_s": 1925.2788934265584,
+      "generated_utf8_bytes": 19059,
+      "generated_bytes_per_s": 7338.778085963355,
+      "us_per_token": 519.4052681999892,
+      "tail_evaluations_per_new_token": 1.0,
+      "trunk_calls_per_sequence": 28.0
+     },
+     "ref_head_only": {
+      "sequences": 50,
+      "seconds_best": 1.321019974000592,
+      "seconds_all_rounds": [
+       1.523958780000612,
+       1.4767168460002722,
+       1.321019974000592
+      ],
+      "new_tokens_per_s": 3784.9541251506917,
+      "generated_utf8_bytes": 18840,
+      "generated_bytes_per_s": 14261.707143567806,
+      "us_per_token": 264.2039948001184,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 28.0
+     },
+     "fast_exact": {
+      "sequences": 50,
+      "seconds_best": 1.084589670999776,
+      "seconds_all_rounds": [
+       1.247080511000604,
+       1.205739478000396,
+       1.084589670999776
+      ],
+      "new_tokens_per_s": 4610.038370908506,
+      "generated_utf8_bytes": 19059,
+      "generated_bytes_per_s": 17572.544262229043,
+      "us_per_token": 216.91793419995523,
+      "tail_evaluations_per_new_token": 0.0474,
+      "trunk_calls_per_sequence": 28.0
+     },
+     "fast_head_only": {
+      "sequences": 50,
+      "seconds_best": 1.0340006690003065,
+      "seconds_all_rounds": [
+       1.1902424060008343,
+       1.0405496149996907,
+       1.0340006690003065
+      ],
+      "new_tokens_per_s": 4835.586813337466,
+      "generated_utf8_bytes": 18840,
+      "generated_bytes_per_s": 18220.49111265557,
+      "us_per_token": 206.8001338000613,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 28.0
+     },
+     "fast_trunk_off": {
+      "sequences": 50,
+      "seconds_best": 0.25251645499884035,
+      "seconds_all_rounds": [
+       0.32149572299931606,
+       0.25251645499884035,
+       0.253584566000427
+      ],
+      "new_tokens_per_s": 19800.689820483032,
+      "generated_utf8_bytes": 19839,
+      "generated_bytes_per_s": 78565.17706971258,
+      "us_per_token": 50.50329099976807,
+      "tail_evaluations_per_new_token": 0.0688,
+      "trunk_calls_per_sequence": 0.0
+     }
+    }
+   },
+   "outputs_identical_exact_vs_always_tail": true,
+   "outputs_identical_fast_vs_reference_engine": true,
+   "head_only_sequences_identical_to_exact": 0.6,
+   "trunk_off_sequences_identical_to_exact": 0.0,
+   "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  Spot, Spot! You are so pretty!\"\nSpot was so happy and said, \"Thank you, Spot! You are so pretty!\"\nSpot wagged his tail and barked, \"Woof, woof!\" Spot barked and wagged his tail. Spot barked and wagged his tail. They played together and had lots of fun.Once upon a time, there was a little girl named Lily. She loved to play outside in the sunshine. One day, she saw a big, scary monster. The monster"
+  },
+  "k8_40M": {
+   "args": {
+    "K": 8,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.001,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "inj_scale": 0.0625,
+    "gate": 0,
+    "detach_in": 1,
+    "aux": 0.0,
+    "stop_after": 0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "K": 8,
+   "eval_bits_per_byte_excl_first_token": 0.69863164755847,
+   "madds": {
+    "local_core": 393216,
+    "head": 8320,
+    "tail_expected": 91997.3429395942,
+    "trunk_per_call": 3145728,
+    "trunk_io_per_call": 524288,
+    "trunk_per_token": 458752.0,
+    "total_per_token": 952285.3429395942
+   },
+   "bytes_per_content_token": 4.222868173427581,
+   "runs": {
+    "50": {
+     "ref_exact": {
+      "sequences": 50,
+      "seconds_best": 0.9098230389990931,
+      "seconds_all_rounds": [
+       0.978595946000496,
+       1.0437406139990344,
+       0.9098230389990931
+      ],
+      "new_tokens_per_s": 5495.574178359517,
+      "generated_utf8_bytes": 18694,
+      "generated_bytes_per_s": 20546.852738050562,
+      "us_per_token": 181.96460779981862,
+      "tail_evaluations_per_new_token": 0.0468,
+      "trunk_calls_per_sequence": 14.0
+     },
+     "ref_always_tail": {
+      "sequences": 50,
+      "seconds_best": 2.035072106998996,
+      "seconds_all_rounds": [
+       2.035072106998996,
+       2.2344099809997715,
+       2.1314128810008697
+      ],
+      "new_tokens_per_s": 2456.9154001001043,
+      "generated_utf8_bytes": 18694,
+      "generated_bytes_per_s": 9185.91529789427,
+      "us_per_token": 407.0144213997992,
+      "tail_evaluations_per_new_token": 1.0,
+      "trunk_calls_per_sequence": 14.0
+     },
+     "ref_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.9746440689996234,
+      "seconds_all_rounds": [
+       1.017986392000239,
+       0.9746440689996234,
+       1.0128834389997792
+      ],
+      "new_tokens_per_s": 5130.077901291709,
+      "generated_utf8_bytes": 18858,
+      "generated_bytes_per_s": 19348.60181251181,
+      "us_per_token": 194.92881379992468,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 14.0
+     },
+     "fast_exact": {
+      "sequences": 50,
+      "seconds_best": 0.7237326270005724,
+      "seconds_all_rounds": [
+       0.7636455209994892,
+       0.7237326270005724,
+       0.7330716119995486
+      ],
+      "new_tokens_per_s": 6908.628702732294,
+      "generated_utf8_bytes": 18694,
+      "generated_bytes_per_s": 25829.9809937755,
+      "us_per_token": 144.74652540011448,
+      "tail_evaluations_per_new_token": 0.0468,
+      "trunk_calls_per_sequence": 14.0
+     },
+     "fast_head_only": {
+      "sequences": 50,
+      "seconds_best": 0.629502952000621,
+      "seconds_all_rounds": [
+       0.7044867690001411,
+       0.629502952000621,
+       0.6687964469983854
+      ],
+      "new_tokens_per_s": 7942.774508220364,
+      "generated_utf8_bytes": 18858,
+      "generated_bytes_per_s": 29956.968335203925,
+      "us_per_token": 125.9005904001242,
+      "tail_evaluations_per_new_token": 0.0,
+      "trunk_calls_per_sequence": 14.0
+     },
+     "fast_trunk_off": {
+      "sequences": 50,
+      "seconds_best": 0.24835061399971892,
+      "seconds_all_rounds": [
+       0.24835061399971892,
+       0.26285519499833754,
+       0.26163887399889063
+      ],
+      "new_tokens_per_s": 20132.82721340749,
+      "generated_utf8_bytes": 18892,
+      "generated_bytes_per_s": 76069.87434313886,
+      "us_per_token": 49.67012279994378,
+      "tail_evaluations_per_new_token": 0.0682,
+      "trunk_calls_per_sequence": 0.0
+     }
+    }
+   },
+   "outputs_identical_exact_vs_always_tail": true,
+   "outputs_identical_fast_vs_reference_engine": true,
+   "head_only_sequences_identical_to_exact": 0.68,
+   "trunk_off_sequences_identical_to_exact": 0.0,
+   "sample_continuation": "Spot. Spot saw the shiny car and said, \"Wow, Kitty, ||  I see a big car!\" They ran to the car and ran to the car. They saw a big truck with a sign that said \"Beware of the dog\".\nThe man said, \"No, it's mine!\" But the dog was too fast. He was very sad.\nSpot's owner saw what happened and said, \"I lost my toy car. I can't find it.\" Spot wanted to help the man. They looked under the car and the car. They both"
+  }
+ },
+ "order_of_timing": "for each of 50 / 200 prompts: `reps` rounds, every (model, engine) pair timed once per round"
+}

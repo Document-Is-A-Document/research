@@ -1,0 +1,71 @@
+{
+ "set": "dev",
+ "tokens": 149999,
+ "models": {
+  "k4_40M": {
+   "args": {
+    "K": 4,
+    "D": 256,
+    "Lt": 4,
+    "d": 128,
+    "L": 2,
+    "m": 64,
+    "prior": 1,
+    "tokens": 40000000.0,
+    "seed": 0,
+    "lr": 0.003,
+    "lr_trunk": 0.001,
+    "bs": 0,
+    "T": 256,
+    "n_index": 200000000.0,
+    "n_grad": 60000000.0,
+    "threads": 1,
+    "dense_loss": 0,
+    "full_eval_at": "",
+    "resume": 0,
+    "eval_only": 0,
+    "dev": 400000.0,
+    "inj_scale": 0.0625,
+    "gate": 0,
+    "detach_in": 1,
+    "aux": 0.0,
+    "stop_after": 0,
+    "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+   },
+   "checkpoint_step": 4881,
+   "K": 4,
+   "bits_per_token": 2.988861660578717,
+   "injection_zeroed": 3.7863374177818923,
+   "trunk_states_shuffled": 3.4158553448921554,
+   "by_place_in_block": [
+    3.019638358193979,
+    2.976406380699496,
+    2.977553682673492,
+    2.9818478886071063
+   ],
+   "by_place_in_block_injection_zeroed": [
+    3.811143069507276,
+    3.771804005190931,
+    3.7738945212870525,
+    3.7885076875846404
+   ],
+   "by_place_in_block_trunk_states_shuffled": [
+    3.452017515231291,
+    3.411554438112009,
+    3.397337809923268,
+    3.4025115016112037
+   ],
+   "tokens_by_place": [
+    37500,
+    37499,
+    37500,
+    37500
+   ],
+   "rms_token_embedding": 0.12137370245087095,
+   "rms_injected_vector": 0.07766815361801001,
+   "rms_position_table": 0.05508137494325638,
+   "rms_proj_weight_effective": 0.002293096389621496,
+   "gate": null
+  }
+ }
+}

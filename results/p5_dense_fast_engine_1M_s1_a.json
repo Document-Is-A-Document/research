@@ -1,0 +1,56 @@
+{
+ "model": "roneneldan/TinyStories-1M",
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware; one thread, BLAS threads = 1",
+ "threads": 1,
+ "d": 64,
+ "layers": 8,
+ "heads": 16,
+ "prompt_tokens": 16,
+ "new_tokens": 100,
+ "sequences": 50,
+ "madds_per_token_core": 393216,
+ "madds_per_token_output_layer": 3216448,
+ "runs": {
+  "reference_engine_06f": {
+   "seconds_best_of_3": 4.400099910999415,
+   "seconds_all_rounds": [
+    4.585295926000981,
+    4.400099910999415,
+    5.021093933999509
+   ],
+   "new_tokens_per_s": 1136.3378334889505,
+   "generated_utf8_bytes": 18228,
+   "generated_bytes_per_s": 4142.633205767318,
+   "us_per_token": 880.0199821998831,
+   "rows_evaluated_exactly_per_token_after_screen": 0.0
+  },
+  "fast_kernels_int8_screened_output": {
+   "seconds_best_of_3": 2.1236777800004347,
+   "seconds_all_rounds": [
+    2.1236777800004347,
+    2.2530327799995575,
+    2.4002299980002135
+   ],
+   "new_tokens_per_s": 2354.406137827075,
+   "generated_utf8_bytes": 18228,
+   "generated_bytes_per_s": 8583.223016062384,
+   "us_per_token": 424.73555600008694,
+   "rows_evaluated_exactly_per_token_after_screen": 1.2154
+  },
+  "fast_kernels_float32_output": {
+   "seconds_best_of_3": 3.382776502001434,
+   "seconds_all_rounds": [
+    3.382776502001434,
+    3.630473469000208,
+    3.5040477349994035
+   ],
+   "new_tokens_per_s": 1478.075775045064,
+   "generated_utf8_bytes": 18228,
+   "generated_bytes_per_s": 5388.473045504285,
+   "us_per_token": 676.5553004002868,
+   "rows_evaluated_exactly_per_token_after_screen": 0.0
+  }
+ },
+ "fast_kernels_int8_screened_output_sequences_identical_to_06f_engine_of_50": 50,
+ "fast_kernels_float32_output_sequences_identical_to_06f_engine_of_50": 50
+}

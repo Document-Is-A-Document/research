@@ -1,0 +1,240 @@
+{
+ "name": "tiny_40M",
+ "args": {
+  "K": 0,
+  "D": 256,
+  "Lt": 4,
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "tokens": 40000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "lr_trunk": 0.0,
+  "bs": 0,
+  "T": 128,
+  "n_index": 200000000.0,
+  "n_grad": 60000000.0,
+  "threads": 1,
+  "dense_loss": 0,
+  "full_eval_at": "",
+  "resume": 0,
+  "eval_only": 0,
+  "dev": 400000.0,
+  "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware"
+ },
+ "vocab": 8192,
+ "local_core_params": 395776,
+ "trunk_params_incl_projections": 0,
+ "total_trainable_params": 1460870,
+ "shortlist_index_bytes": 812299528,
+ "index_tokens": 200000000,
+ "gradient_train_tokens_available": 60000000,
+ "dev_tokens": 400000,
+ "steps": 4882,
+ "batch_windows": 64,
+ "threads": 1,
+ "madds_analytic": {
+  "local_core": 393216,
+  "head": 8320,
+  "tail_expected": 0.0,
+  "trunk_per_call": 0,
+  "trunk_io_per_call": 0,
+  "trunk_per_token": 0.0,
+  "total_per_token": 401536.0
+ },
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.201415775470647,
+   "seconds": 0.8623688220977783,
+   "dev_first100k_bits": 5.235262574737478,
+   "eval_first40k_bits": 4.693994522277332
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 4.0670927526297715,
+   "seconds": 147.60330772399902
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.8084829154039395,
+   "seconds": 270.2452869415283
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.6393163792052956,
+   "seconds": 388.0721220970154
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.5386384262262554,
+   "seconds": 509.60810923576355,
+   "dev_first100k_bits": 3.627594093513532,
+   "eval_first40k_bits": 3.023508787940393
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.4792488444047507,
+   "seconds": 660.9492213726044
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.4202073769506143,
+   "seconds": 797.3121294975281
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.3755303637551566,
+   "seconds": 988.5981402397156
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 3.341921302883872,
+   "seconds": 1336.7420346736908,
+   "dev_first100k_bits": 3.4241658746544243,
+   "eval_first40k_bits": 2.8305411871867716
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 3.319042942890952,
+   "seconds": 1521.0303540229797
+  },
+  {
+   "step": 2500,
+   "tokens": 20488192,
+   "train_bits": 3.2773046769344236,
+   "seconds": 1669.6663069725037
+  },
+  {
+   "step": 2750,
+   "tokens": 22536192,
+   "train_bits": 3.263766573527383,
+   "seconds": 1818.0811140537262
+  },
+  {
+   "step": 3000,
+   "tokens": 24584192,
+   "train_bits": 3.233407848203661,
+   "seconds": 1949.3159792423248,
+   "dev_first100k_bits": 3.30249584068735,
+   "eval_first40k_bits": 2.7175772018687345
+  },
+  {
+   "step": 3250,
+   "tokens": 26632192,
+   "train_bits": 3.206368249582477,
+   "seconds": 2124.494493484497
+  },
+  {
+   "step": 3500,
+   "tokens": 28680192,
+   "train_bits": 3.19517222444798,
+   "seconds": 2262.481835603714
+  },
+  {
+   "step": 3750,
+   "tokens": 30728192,
+   "train_bits": 3.1662653686839,
+   "seconds": 2399.4085104465485
+  },
+  {
+   "step": 4000,
+   "tokens": 32776192,
+   "train_bits": 3.1735070474806815,
+   "seconds": 2552.5852823257446,
+   "dev_first100k_bits": 3.224017824572265,
+   "eval_first40k_bits": 2.6477564881602826
+  },
+  {
+   "step": 4250,
+   "tokens": 34824192,
+   "train_bits": 3.158202187179378,
+   "seconds": 2747.7882330417633
+  },
+  {
+   "step": 4500,
+   "tokens": 36872192,
+   "train_bits": 3.1469234341456653,
+   "seconds": 2891.537197113037
+  },
+  {
+   "step": 4750,
+   "tokens": 38920192,
+   "train_bits": 3.137034379823726,
+   "seconds": 3023.7762582302094
+  },
+  {
+   "step": 4881,
+   "tokens": 39993344,
+   "train_bits": 3.1367081959081657,
+   "seconds": 3100.2940757274628,
+   "dev_first100k_bits": 3.197899270382992,
+   "eval_first40k_bits": 2.6196005467561623
+  }
+ ],
+ "evals_along_the_way": [],
+ "train_seconds": 3131.654590845108,
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.1 GHz, 15 GB, no GPU), not target hardware",
+ "prior_scale_a": 0.8014668822288513,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.61971378326416,
+  -0.8627123236656189,
+  -0.3719632923603058,
+  0.39631691575050354
+ ],
+ "dev": {
+  "bits_per_token_all": 2.9681086568049233,
+  "top1_acc_exact_greedy_all": 0.5129712824282061,
+  "top1_acc_exact_greedy_content": 0.5123577962306588,
+  "top1_acc_head_only_greedy_content": 0.5086426756900585,
+  "true_token_in_shortlist": 0.9248148120370301,
+  "mean_p_escape": 0.0717997328322557,
+  "frac_positions_greedy_needs_tail": 0.09198772996932493
+ },
+ "eval": {
+  "tokens_scored": 357267,
+  "content_tokens": 355376,
+  "end_of_story_tokens": 1891,
+  "bits_per_token_all": 2.95935628247183,
+  "bits_per_token_content": 2.968799094286007,
+  "mean_bits_end_of_story_token": 1.184766810618369,
+  "bits_per_byte_content": 0.7030290722706406,
+  "bits_per_byte_incl_end_of_story": 0.7045219656414137,
+  "utf8_bytes": 1500706,
+  "first_tokens": 1891,
+  "mean_bits_first_token_of_story": 1.579915825204889,
+  "bits_per_token_excl_first_token": 2.9762290510361726,
+  "bits_per_byte_excl_first_token": 0.7010382620616706,
+  "top1_acc_exact_greedy_all": 0.5130840519835306,
+  "top1_acc_exact_greedy_content": 0.5116665165908784,
+  "top1_acc_head_only_greedy_content": 0.5085796452208365,
+  "true_token_in_shortlist": 0.9315777835624337,
+  "mean_p_escape": 0.07641052845791882,
+  "frac_positions_greedy_needs_tail": 0.09653564421007257,
+  "bytes_per_content_token": 4.222868173427581,
+  "madds": {
+   "local_core": 393216,
+   "head": 8320,
+   "tail_expected": 101224.95966322106,
+   "trunk_per_call": 0,
+   "trunk_io_per_call": 0,
+   "trunk_per_token": 0.0,
+   "total_per_token": 502760.95966322103
+  },
+  "madds_per_token_exact_greedy": 502760.95966322103,
+  "madds_per_byte_exact_greedy": 119056.7498239341
+ },
+ "eval_seconds": 189.95623016357422
+}
