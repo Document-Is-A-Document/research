@@ -12,7 +12,9 @@ Model: implementations/trunk_lm.py. Data split, index, evaluation stream and bit
      dense_loss=1   train with Head.logp as 06d does (full V x d product everywhere) instead of logp_train (same loss)
      full_eval_at   comma-separated gradient-token counts at which the whole evaluation set is scored (evaluation
                     points along a long run; nothing is chosen from them)
-     resume=1       continue from data/ckpt/p5_<NAME>.pt (model, optimiser, step, sampler state)
+     resume=1       continue from data/ckpt/p5_<NAME>.pt (model, optimiser, step, sampler state); kill -USR1 saves
+                    such a checkpoint and exits; a number in logs/p5_<NAME>.threads changes the thread count of a
+                    running job
 Out: results/p5_ts_<NAME>.json, data/ckpt/p5_<NAME>.pt
 Leak safety (M17): index = train[:n_index]; gradient windows from train[n_index:n_index+n_grad]; "dev" = the last
 400,000 tokens of the train stream (never in the index, never in gradient data), used for every choice between
@@ -30,7 +32,9 @@ A = dict(K=4, D=256, Lt=4, d=128, L=2, m=64, prior=1, tokens=4e7, seed=0, lr=3e-
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
-os.environ.setdefault("NUMBA_NUM_THREADS", str(int(A["threads"])))
+os.environ.setdefault("NUMBA_NUM_THREADS", str(max(4, int(A["threads"]))))
+import signal  # noqa: E402
+import numba  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
@@ -41,7 +45,7 @@ from trunk_lm import TrunkHead  # noqa: E402
 
 K, D, Lt, d, L, T, M_ = (int(A[k]) for k in ("K", "D", "Lt", "d", "L", "T", "m"))
 BS = int(A["bs"]) or 8192 // T
-torch.set_num_threads(int(A["threads"]))
+torch.set_num_threads(int(A["threads"])); numba.set_num_threads(int(A["threads"]))
 torch.manual_seed(int(A["seed"])); np.random.seed(int(A["seed"]))
 inf = tc.info()
 V, SEP, NBYTES = inf["vocab"], inf["sep_id"], inf["eval"]["utf8_bytes_story_text"]
@@ -150,8 +154,22 @@ def save(s):
     os.replace(ckpt + ".tmp", ckpt)
 
 
+# Operating a long run on a shared 4-core machine without losing work:
+#   logs/p5_<NAME>.threads   a file holding a number: the run switches to that many threads (checked every 20 steps)
+#   kill -USR1 <pid>         save a resumable checkpoint after the current step and exit (continue with resume=1)
+stop_flag = []
+signal.signal(signal.SIGUSR1, lambda *_: stop_flag.append(1))
+threads_file = os.path.join(ROOT, "logs", f"p5_{NAME}.threads")
 t0 = time.time()
 for s in range(s0, steps):
+    if s % 20 == 0 and os.path.exists(threads_file):
+        try:
+            nt = max(1, min(int(open(threads_file).read().strip()), numba.config.NUMBA_NUM_THREADS))
+            if nt != torch.get_num_threads():
+                torch.set_num_threads(nt); numba.set_num_threads(nt)
+                print("threads ->", nt, "at step", s, flush=True)
+        except ValueError:
+            pass
     f = sched(s)
     for gr in opt.param_groups:
         gr["lr"] = gr["peak"] * f
@@ -191,6 +209,11 @@ for s in range(s0, steps):
         torch.save({"model": model.state_dict()}, ckpt.replace(".pt", f"_at{(s + 1) * BS * T // 1000000}M.pt"))
     if s % 500 == 499:
         save(s)                                            # so a run cut short can be resumed or evaluated
+    if stop_flag:
+        save(s)
+        json.dump(R, open(out_path, "w"), indent=1)
+        print("SIGUSR1: saved at step", s, "- resume with resume=1", flush=True)
+        sys.exit(0)
     if int(A["stop_after"]) and s + 1 >= int(A["stop_after"]):
         R["stopped_after_steps"] = s + 1                   # pilot: the first steps of the full schedule, then stop
         save(s)
