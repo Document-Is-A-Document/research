@@ -56,6 +56,25 @@
    "tokens": 6152192,
    "train_bits": 3.558836446494534,
    "seconds": 13053.920188426971
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.458084864998457,
+   "seconds": 13463.56529378891,
+   "eval_first40k_bits": 2.940352927652976
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.3868048386385747,
+   "seconds": 13807.682513713837
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.309652298336634,
+   "seconds": 14145.713478326797
   }
  ],
  "script": "experiments/q5_train_resumable.py (06d with checkpoint/resume)",

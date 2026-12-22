@@ -231,12 +231,12 @@ A 4-thread session does two different things with the other three cores: it spec
 
 | | 1 thread, same code | 2-thread chain | 3-thread chain | 4-thread chain | 4-thread chain, tail on one thread | 4-thread chain, no guess table | 4-thread chain, learned table |
 |---|---|---|---|---|---|---|---|
-| **L=1**: everything but tails | 24.6 | 17.5 | 15.1 | 14.5 | 16.9 | 17.8 | 15.8 |
-| L=1: tails | 6.3 | 4.0 | 3.4 | 2.6 | 6.6 | 3.3 | 3.1 |
-| L=1: total (÷ against 1 thread) | 30.9 | 21.5 (1.44) | 18.4 (1.68) | 17.1 (1.81) | 23.6 (1.31) | 21.2 (1.46) | 18.9 (1.64) |
-| **L=2**: everything but tails | 78.5 | 51.7 | 46.4 | 44.8 | 39.1 | 42.8 | 38.5 |
-| L=2: tails | 8.0 | 5.2 | 4.1 | 3.4 | 7.2 | 3.8 | 3.2 |
-| L=2: total (÷ against 1 thread) | 86.4 | 56.9 (1.52) | 50.5 (1.71) | 48.2 (1.79) | 46.3 (1.87) | 46.6 (1.86) | 41.7 (2.08) |
+| **L=1 (d=128)**: everything but tails | 24.6 | 17.5 | 15.1 | 14.5 | 16.9 | 17.8 | 15.8 |
+| L=1 (d=128): tails | 6.3 | 4.0 | 3.4 | 2.6 | 6.6 | 3.3 | 3.1 |
+| L=1 (d=128): total (÷ against 1 thread) | 30.9 | 21.5 (1.44) | 18.4 (1.68) | 17.1 (1.81) | 23.6 (1.31) | 21.2 (1.46) | 18.9 (1.64) |
+| **L=2 (d=128)**: everything but tails | 78.5 | 51.7 | 46.4 | 44.8 | 39.1 | 42.8 | 38.5 |
+| L=2 (d=128): tails | 8.0 | 5.2 | 4.1 | 3.4 | 7.2 | 3.8 | 3.2 |
+| L=2 (d=128): total (÷ against 1 thread) | 86.4 | 56.9 (1.52) | 50.5 (1.71) | 48.2 (1.79) | 46.3 (1.87) | 46.6 (1.86) | 41.7 (2.08) |
 | **d=256, L=2** | PENDING | | | | | | |
 
 So, for the 4-thread chain in index order: **speculation divides the time of everything but the tail by 1.70 (L=1) and 1.75 (L=2); the block-parallel product divides the tail's time by 2.4 and 2.3**; together ÷1.81 and ÷1.79 against one thread of the same code. (These ratios are against the 1-thread decoder; against the fast engine, the baseline of section 2, the same sessions give 1.68 and 1.59 best, 1.76 and 1.61 in per-prompt minima: the 1-thread decoder ran at 0.90–0.95 of the fast engine in these sessions. In a separate interleaved test of the two on a quiet machine they were equal in the median and within ±5% in the best round, which is inside this host's noise; I could not attribute the difference to anything in the code, and aligning or packing the private buffers changed it by ±3% in either direction.)
@@ -253,8 +253,8 @@ For L=2 the step is 3.5 times longer than for L=1 (71.5 µs: two layers of weigh
 
 | | predicted, 1-thread stage times | predicted, with neighbour slowdown and measured tail | measured, best round | measured, per-prompt minima |
 |---|---|---|---|---|
-| L=1 | 1.40 / 1.59 / 1.70 | 1.49 / 1.71 / 1.86 | 1.44 / 1.67 / 1.79 | 1.50 / 1.78 / 1.86 |
-| L=2 | 1.49 / 1.76 / 1.91 | 1.47 / 1.86 / 1.90 | 1.52 / 1.69 / 1.77 | 1.50 / 1.66 / 1.77 |
+| L=1 (d=128) | 1.40 / 1.59 / 1.70 | 1.49 / 1.71 / 1.86 | 1.44 / 1.67 / 1.79 | 1.50 / 1.78 / 1.86 |
+| L=2 (d=128) | 1.49 / 1.76 / 1.91 | 1.47 / 1.86 / 1.90 | 1.52 / 1.69 / 1.77 | 1.50 / 1.66 / 1.77 |
 | d=256, L=2 | PENDING | | | |
 
 The model is within 4% for L=1 and overestimates the 3- and 4-thread chains of L=2 by 7–12%; it overestimates the trees with alternatives (mixed4, fork4, wide4) and the learned table on L=1 by 10–25% (Appendix A): where more threads are busy for more of the cycle, the threads slow each other more than the "k independent decoders" measurement says. The positions per cycle of the model and of the real decoder agree to 0.5% everywhere.
@@ -375,11 +375,11 @@ OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q
 |---|---|---|---|---|---|---|---|
 | q5_d128L1_40M (d=128, L=1) | 4e+07 | 4882 | **0.7483** (0.7662; 0.7223) | 49.5% | 92.2% | 9.0% | 4,747 s |
 | q5_d128L2_40M (d=128, L=2) | 4e+07 | 4882 | **0.7267** (0.7446; 0.7030) | 50.5% | 92.2% | 9.5% | 6,471 s |
-| q5_d256L2_20M (d=256, L=2) | 2e+07 | 2441 | training |  |  |  | 13,054 s |
+| q5_d256L2_20M (d=256, L=2) | 2e+07 | 2441 | training |  |  |  | 13,808 s |
 | q5_d128L0_20M | PENDING | | | | | | |
 | q5_L0_quick (d=128, L=0) | 4e+06 | 488 | not re-scored (all stories, contaminated: 0.9387) |  |  |  | 880 s |
 
-**Wall-clock of the measurements** (second host): one model through `q5_measure.sh`: L=1 about 30 minutes (hit rates 1.3 min; timing sessions 5.4 + 1.9 + 2.0 + 1.9 + 6.3 min; exactness run 10 min; probe and re-scoring 6 min), L=2 about 60 minutes (timing sessions 11.9 + 4.1 + 4.5 + 4.2 + 10.2 min); the two 14-minute exactness runs before and after the fix; the table-size session 3.5 min; `q5d_leak_check.py` 5 min. The whole test suite: **116 passed** (94 existing + 22 of the decoder; 62 s with warm numba caches, about 4 minutes after a change of the decoder), last run 09:42 UTC with the final decoder..
+**Wall-clock of the measurements** (second host): one model through `q5_measure.sh`: L=1 about 30 minutes (hit rates 1.3 min; timing sessions 5.4 + 1.9 + 2.0 + 1.9 + 6.3 min; exactness run 10 min; probe and re-scoring 6 min), L=2 about 60 minutes (timing sessions 11.9 + 4.1 + 4.5 + 4.2 + 10.2 min); the two 14-minute exactness runs before and after the fix; the table-size session 3.5 min; `q5d_leak_check.py` 5 min. The whole test suite: **116 passed** (94 existing + 22 of the decoder; 62 s with warm numba caches, about 4 minutes after a change of the decoder), last run 09:42 UTC with the final decoder.
 
 **Failures and fixes.**
 - **Container restart at 03:29 UTC**, on a different host. The first L=1 run (06d itself) died at step ~3,250 of 4,882; 06d keeps weights only (step 2,999). I wrote `q5_train_resumable.py` (06d's code plus full-state checkpoints every 250 steps) and resumed L=1 from those weights at step 3,000: learning-rate schedule and batch stream continue exactly, **the AdamW moments restarted from zero** (recorded in the results file under `resumed`). Training loss at step 3,250: 3.278 against 3.266 in the first attempt. Everything timed before the restart was development work with random weights; nothing from the first host is in a results file.
@@ -414,7 +414,7 @@ Nothing beyond numba, which the existing engines already need: atomics, PAUSE, R
 | positions per cycle, chain of 2 / 3 / 4 (replay) | 1.59 / 1.97 / 2.18 | 1.59 / 1.94 / 2.15 |
 | 1 thread, new tokens/s best (median) | 30,078 (26,169) | 29,207 (20,020) |
 | 2 / 3 / 4 threads, speed-up best | 1.28 / 1.58 / 1.54 | 1.34 / 1.56 / 1.68 |
-| learned table: first guess right; chain4 positions per cycle in the decoder; speed-up best | 85.0%; 3.14; 1.77 | 73.8%; 2.72; 1.51–1.90 over five sessions |
+| learned table: first guess right; chain4 positions per cycle in the decoder; speed-up best | 85.0%; 3.14; 1.77 | 73.8%; 2.72; 1.51–1.90 over six sessions |
 | stale-state probe, lag 1: first guess right (index order) | 67.9% (60.05%) | lag 1: 67.8% (index order 59.2%) |
 | step-0 leak check, "evaluation stream" | 5.030 bits/token, read as "0.14 bit easier than training" | clean stories 5.188 vs gradient split 5.173 |
 
