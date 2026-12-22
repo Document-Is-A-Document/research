@@ -106,6 +106,7 @@ S["w7_contaminated_table_bits_per_byte"] = w7
 T = {n[len("exp06clean_timing_"):-5]: ld(n) for n in sorted(os.listdir(R_)) if n.startswith("exp06clean_timing_") and n.endswith(".json")}
 S["timing_runs"] = {k: {"machine": v["machine"], "rounds": v["rounds"], "workload_tf": v["workload_tf"], "workload_fr": v["workload_fr"],
                         "loadavg_start": v["loadavg_start"], "loadavg_end": v["loadavg_end"],
+                        "cores_busy_during_rounds_system_wide": v.get("cores_busy_during_rounds_system_wide"), "checks": v["checks"],
                         "configs": {c: {x: y for x, y in cv.items() if x != "seconds"} for c, cv in v["configs"].items()}} for k, v in T.items()}
 json.dump(S, open(os.path.join(R_, "exp06_summary_clean.json"), "w"), indent=1)
 
@@ -253,7 +254,8 @@ if T:
     w("")
     for tn, tv in T.items():
         wt = tv["workload_tf"]
-        w(f"Run `{tn}`: {tv['rounds']} rounds, every configuration once per round in rotated order; load average {tv['loadavg_start'][0]:.2f} at start, {tv['loadavg_end'][0]:.2f} at end. "
+        w(f"Run `{tn}` ({tv['machine']}): {tv['rounds']} rounds, every configuration once per round in rotated order; "
+          f"{tv.get('cores_busy_during_rounds_system_wide', float('nan')):.2f} cores busy system-wide during the rounds (1.00 = this process alone). "
           f"TF = teacher-forced over the same {wt['utf8_bytes']:,} evaluation bytes (first {wt['stories']} clean stories; s64 = the scored configuration of ours, s128 = no re-reading, not scored). "
           f"FR = free-running greedy, {tv['workload_fr']['new_tokens']} new tokens after a {tv['workload_fr']['prompt_tokens']}-token prompt, {tv['workload_fr']['prompts']} prompts (bytes of each model's own continuation).")
         w("")

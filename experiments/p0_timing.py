@@ -227,6 +227,20 @@ for name, wl, fn, meta in CFG:
     fn()                                                        # everything compiled and warm before round 0
 secs = {name: [] for name, _, _, _ in CFG}
 outs = {}
+import psutil  # noqa: E402
+
+
+def others_running():
+    """other processes in state running (stopped processes do not count), as [pid, name, first arguments]."""
+    out = []
+    for pr in psutil.process_iter(["pid", "name", "status", "cmdline"]):
+        if pr.info["pid"] != os.getpid() and pr.info["status"] == psutil.STATUS_RUNNING:
+            out.append([pr.info["pid"], pr.info["name"], " ".join((pr.info["cmdline"] or [])[:3])[:80]])
+    return out
+
+
+R["other_processes_in_running_state_at_start"] = others_running()
+cpu0 = psutil.cpu_times()
 t_start = time.time()
 for r in range(ROUNDS):
     order = CFG[r % len(CFG):] + CFG[:r % len(CFG)]
@@ -239,6 +253,11 @@ for r in range(ROUNDS):
         outs[name] = o
     print("round", r, round(time.time() - t_start), "s", flush=True)
 R["timing_seconds_total"] = time.time() - t_start
+cpu1 = psutil.cpu_times()
+busy = (sum(cpu1) - cpu1.idle - getattr(cpu1, "iowait", 0.0)) - (sum(cpu0) - cpu0.idle - getattr(cpu0, "iowait", 0.0))
+R["cores_busy_during_rounds_system_wide"] = busy / R["timing_seconds_total"]      # 1.0 = this process alone on the machine
+R["cores_stolen_by_hypervisor_during_rounds"] = (getattr(cpu1, "steal", 0.0) - getattr(cpu0, "steal", 0.0)) / R["timing_seconds_total"]   # included in "busy"
+R["other_processes_in_running_state_at_end"] = others_running()
 R["loadavg_end"] = os.getloadavg()
 for name, wl, fn, meta in CFG:
     s = np.array(secs[name]); o = outs[name]
