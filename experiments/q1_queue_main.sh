@@ -24,6 +24,7 @@ curve () { [ -f results/q1_curve_$1.json ] && grep -q '"headline_subset"' result
            bash experiments/q1_commit.sh "Q1 curve $1 (clean / strict / all)" results/q1_curve_$1.json; }
 # combined head at full positions for a trained two-exit model (no retraining), then its curve
 comb () { done_run $1 || return; done_run $2 || return
+          while pgrep -f "q1i_combine.py $1 " > /dev/null; do sleep 5; done        # started by an earlier copy of this script
           if ! done_run ${1}c; then echo "$(date -u +%H:%M:%S) combine $1"; $P experiments/q1i_combine.py $1 threads=2 > logs/q1_combine_$1.log 2>&1
             bash experiments/q1_commit.sh "Q1 combined head ${1}c" results/q1_${1}c.json; fi
           curve ${1}c $2; }
