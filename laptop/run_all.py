@@ -407,6 +407,8 @@ class Runner:
             elif os.path.exists(p):
                 os.makedirs(self.protect_dir, exist_ok=True)
                 bak = os.path.join(self.protect_dir, os.path.basename(p))
+                if os.path.exists(bak) and kit.read_json(bak) is not None:
+                    continue                            # an older backup is the original: never replace it with a rewritten file
                 shutil.copyfile(p, bak + ".tmp")        # the backup appears under its name only when it is complete
                 kit.replace_retry(bak + ".tmp", bak)
 
