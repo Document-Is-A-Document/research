@@ -1,0 +1,11 @@
+{
+ "tag": "none",
+ "split": "test",
+ "model": "SmolLM2-135M-Instruct",
+ "docs": 300,
+ "answer_tokens": 29757,
+ "store_tokens": 931245,
+ "depth": 16,
+ "index_seconds": 3.451961040496826,
+ "seconds": 5.5265398025512695
+}
