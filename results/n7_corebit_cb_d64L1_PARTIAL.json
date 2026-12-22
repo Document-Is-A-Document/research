@@ -1,0 +1,68 @@
+{
+ "name": "cb_d64L1",
+ "args": {
+  "mixer": "bs_c",
+  "d": 64,
+  "L": 1,
+  "tokens": 20000000.0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "seed": 0,
+  "threads": 4,
+  "machine": "cloud CPU child container (4 vCPU), 4 threads, not target hardware"
+ },
+ "mixer_run": "bs_c",
+ "mixer_test_bits_per_token": 5.085096744261969,
+ "mixer_validation_bits_per_token": 5.123475764370389,
+ "vocab": 8192,
+ "core_params": 49856,
+ "trained_params": 1114817,
+ "mixer_params_frozen": 387063,
+ "index_bytes": 2962726072,
+ "steps": 2441,
+ "threads": 4,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.3145774309990585,
+   "seconds": 0.21268892288208008,
+   "valid_bits_first40k": 5.062500401647135
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 5.2353268843638805,
+   "seconds": 54.78313875198364
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 5.173429439045279,
+   "seconds": 107.6417486667633,
+   "valid_bits_first40k": 4.995835430656219
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 5.193350591516405,
+   "seconds": 191.2973713874817
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.154343764335521,
+   "seconds": 272.64157128334045,
+   "valid_bits_first40k": 4.943153267999227
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 5.146214162665247,
+   "seconds": 371.4225025177002
+  }
+ ],
+ "step0_valid_bits_first40k": 5.062506063865037,
+ "status": "PARTIAL: the run was stopped at the project wrap-up (10:31 UTC) at about step 1,250 of 2,441 (10.2M of 20M gradient tokens). No final evaluation, no test number. The curve's valid_bits_first40k values (first 40,000 validation tokens) are progress numbers only."
+}
