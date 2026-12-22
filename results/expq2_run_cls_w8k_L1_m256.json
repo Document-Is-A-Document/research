@@ -50,6 +50,64 @@
    "train_bits_per_byte_this_batch": 1.2720257323847752,
    "eval_first_part_bits": 4.743478530765626,
    "eval_first_part_bits_per_byte": 1.1508470430479134
+  },
+  {
+   "step": 250,
+   "tokens": 2056192,
+   "train_bits": 3.939435600496049,
+   "seconds": 123.22571301460266
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 3.697613873544177,
+   "seconds": 213.93606042861938
+  },
+  {
+   "step": 750,
+   "tokens": 6152192,
+   "train_bits": 3.557143381493691,
+   "seconds": 305.38565969467163
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 3.481697991540904,
+   "seconds": 402.3067469596863,
+   "eval_first_part_bits": 2.9916036363762397,
+   "eval_first_part_bits_per_byte": 0.7258129612192594
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 3.4398235508646766,
+   "seconds": 526.1234860420227
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 3.394141749434081,
+   "seconds": 621.5434310436249
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 3.35621288358779,
+   "seconds": 716.8202936649323
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 3.3308177431363992,
+   "seconds": 814.0663030147552,
+   "eval_first_part_bits": 2.833297490901574,
+   "eval_first_part_bits_per_byte": 0.687405248770643
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 3.3158705327687246,
+   "seconds": 932.5798554420471
   }
  ]
 }

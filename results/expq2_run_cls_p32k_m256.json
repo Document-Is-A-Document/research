@@ -76,6 +76,38 @@
    "seconds": 1472.6448945999146,
    "eval_first_part_bits": 7.006348132886387,
    "eval_first_part_bits_per_byte": 0.7692442693066379
+  },
+  {
+   "step": 1250,
+   "tokens": 10248192,
+   "train_bits": 6.916006018797563,
+   "seconds": 1659.6978433132172
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 6.786185360383191,
+   "seconds": 1800.9367098808289
+  },
+  {
+   "step": 1750,
+   "tokens": 14344192,
+   "train_bits": 6.695517781448347,
+   "seconds": 1948.8706018924713
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.612759647894685,
+   "seconds": 2095.273368835449,
+   "eval_first_part_bits": 6.436552472521462,
+   "eval_first_part_bits_per_byte": 0.7066849961877129
+  },
+  {
+   "step": 2250,
+   "tokens": 18440192,
+   "train_bits": 6.5041273610330075,
+   "seconds": 2287.3495388031006
   }
  ]
 }
