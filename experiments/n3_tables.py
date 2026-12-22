@@ -49,3 +49,33 @@ if what == "main":
         print(f"| {n} | {src} | {r.get('keyed_slots_c', 0)} | {int(a['seed'])} | {a['index_frac']} | {t['bits_per_token']:.4f} | {d(t['bits_per_token'], b['bits_per_token'])} | "
               f"{t['outside_overlap32']['bits_per_token']:.4f} | {d(t['outside_overlap32']['bits_per_token'], b['outside_overlap32']['bits_per_token'])} | {t['inside_overlap32']['bits_per_token']:.3f} | "
               f"{100 * t['true_token_in_shortlist']:.2f}% | {100 * t['top1_acc_exact_greedy']:.2f}% | {100 * t['frac_positions_greedy_needs_tail']:.1f}% | {r.get('keyed_lists_bytes', 0) / 1e9:.2f} GB |")
+
+if what == "sweep":
+    # python experiments/n3_tables.py sweep NEURAL_PREFIX CONTROL_PREFIX   e.g. nk ctl_class  (runs <prefix>_i<frac>, <prefix>_s0 for 0.8)
+    npre, cpre = sys.argv[2], sys.argv[3]
+    w4 = {0.1: "exp04g_w4_idx_0p1.json", 0.2: "exp04g_w4_idx_0p2.json", 0.4: "exp04g_w4_idx_0p4.json", 0.8: "exp04g_esc64_prior.json"}
+    print("| index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap | control: all / outside overlap | neural − control: all / outside | coverage: baseline / neural / control |")
+    print("|---|---|---|---|---|---|")
+    for fr in (0.1, 0.2, 0.4, 0.8):
+        ld = lambda pre: json.load(open(os.path.join(ROOT, "results", f"n3_{pre}_{'s0' if fr == 0.8 else 'i' + str(fr)}.json")))
+        try:
+            n, c = ld(npre), ld(cpre)
+        except FileNotFoundError:
+            continue
+        b = json.load(open(os.path.join(ROOT, "results", w4[fr])))
+        tn, tc = n["test"], c["test"]
+        o = lambda t: t["outside_overlap32"]["bits_per_token"]
+        print(f"| {n['index_tokens'] / 1e6:.1f} M ({fr}) | {b['test']['bits_per_token']:.4f} | {tn['bits_per_token']:.4f} / {o(tn):.4f} | {tc['bits_per_token']:.4f} / {o(tc):.4f} | "
+              f"{tn['bits_per_token'] - tc['bits_per_token']:+.4f} / {o(tn) - o(tc):+.4f} | {100 * b['test']['true_token_in_shortlist']:.2f}% / {100 * tn['true_token_in_shortlist']:.2f}% / {100 * tc['true_token_in_shortlist']:.2f}% |")
+if what == "timing":
+    # python experiments/n3_tables.py timing OUT [OUT2 ...]
+    for out in sys.argv[2:]:
+        T_ = json.load(open(os.path.join(ROOT, "results", f"n3_timing_{out}.json")))
+        ref = [k for k in next(iter(T_["configs"].values())) if k.startswith("ratio_to_")][0]
+        print(f"\nsession {out}: {T_['rounds']} interleaved rounds, {T_['sequences']} prompts x {T_['new_tokens']} new tokens, 1 thread, {T_['machine']}")
+        print("| configuration | cores per token | test bits/token | tok/s best | tok/s median | bytes/s median | speed vs two-level baseline exact (median of per-round ratios) | tail evaluations per token | CPU/wall |")
+        print("|---|---|---|---|---|---|---|---|---|")
+        for n, c in T_["configs"].items():
+            bits = c.get("test_bits_per_token")
+            print(f"| {n} | {c.get('cores_per_token', 1)} | {'-' if bits is None else f'{bits:.4f}'} | {c['tok_per_s_best']:.0f} | {c['tok_per_s_median']:.0f} | {c['tok_per_s_median'] * T_['bytes_per_token_test']:.0f} | "
+                  f"{c[ref]:.3f} | {c['tail_evaluations_per_new_token']:.3f} | {c['cpu_over_wall']:.2f} |")

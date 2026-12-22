@@ -138,5 +138,75 @@
     "contribution_to_diff_bits_per_token": 0.036097309045245524
    }
   ]
+ },
+ "ens_s0 vs base_s0 (test)": {
+  "diff_all": 0.06877249570280242,
+  "diff_outside_overlap32": 0.06448936909865033,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7649095411108899,
+    "bits_baseline": 3.528477854999247,
+    "bits_run": 3.554801184371448,
+    "contribution_to_diff_bits_per_token": 0.020134965790601173
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.7529318352458091,
+    "bits_baseline": 3.58287664362968,
+    "bits_run": 3.6004808464617843,
+    "contribution_to_diff_bits_per_token": 0.013254764746416126
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.0,
+    "bits_baseline": null,
+    "bits_run": null,
+    "contribution_to_diff_bits_per_token": 0.0
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.0,
+    "bits_baseline": null,
+    "bits_run": null,
+    "contribution_to_diff_bits_per_token": 0.0
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.0,
+    "bits_baseline": null,
+    "bits_run": null,
+    "contribution_to_diff_bits_per_token": 0.0
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.0,
+    "bits_baseline": null,
+    "bits_run": null,
+    "contribution_to_diff_bits_per_token": 0.0
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.2350904588891101,
+    "bits_baseline": 11.815261671329107,
+    "bits_run": 12.022150245803939,
+    "contribution_to_diff_bits_per_token": 0.048637529912201605
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.24706816475419094,
+    "bits_baseline": 11.82162236890521,
+    "bits_run": 12.02899268876495,
+    "contribution_to_diff_bits_per_token": 0.05123460435223517
+   }
+  ]
  }
 }

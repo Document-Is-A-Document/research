@@ -67,6 +67,7 @@ aux = None
 if A["aux"]:                                               # frozen second network whose candidate logits are an extra feature
     from neural_key import KeyModel
     aux = KeyModel(load_ckpt(A["aux"]), V, T).lm
+torch.manual_seed(int(A["seed"]))      # building a key model / aux network above consumes random numbers; start the model from the seed
 model = KeyedHead(V, d, L, T, M_, IDX, XL, keyfn, c=int(A["c"]) if A["src"] else 0, R=int(A["R"]), mem_in=int(A["mem_in"]), aux=aux,
                   prior=bool(int(A["prior"])), off4_init=float(A["off4"]), min_count=int(A["minc"]), min_share=float(A["minshare"]), feats=bool(int(A["feats"])),
                   learn_tau=bool(int(A["freeze_core"])) and bool(int(A["tau"])), untie=bool(int(A["untie"])))

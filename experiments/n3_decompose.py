@@ -41,6 +41,6 @@ for run in args[1:]:
     print("| group | share of positions | bits, baseline | bits, run | contribution to the difference |")
     print("|---|---|---|---|---|")
     for x in rows:
-        if x["tokens"] == "all":
+        if x["tokens"] == "all" and x["bits_baseline"] is not None:
             print(f"| {x['group']} | {100 * x['share_of_positions']:.2f}% | {x['bits_baseline']:.3f} | {x['bits_run']:.3f} | {x['contribution_to_diff_bits_per_token']:+.4f} |")
 json.dump(out, open(f, "w"), indent=1)
