@@ -965,9 +965,10 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
                                 stamp, st[T_STAMP], cand, feat, lev)
                     looked = True
-                    guesses(cfg[G_PRED], R_, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
+                    # with a table always three guesses: another slot of the scheme may need more than this one
+                    guesses(cfg[G_PRED], 3 if use_tab else R_, mytoks, p, cfg[G_PREDM], cand, feat, lev, PR, h0, x0, gs, g)
                     if use_tab:
-                        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, R_)
+                        gtab[np.int64(key >> gsh)] = _gt_pack(key, g, 3)
                         prof[slot, PF_GMISS] += 1
             if todo > 0 and slot == 0 and cfg[G_EXPAND] != 0:
                 expand(c, t, P, nend)
@@ -1364,7 +1365,8 @@ class SpecDecoder:
         self.cfg[G_PARTAIL] = self.n if (par_tail and self.n > 1) else 0
         self.cfg[G_PREFETCH] = int(bool(prefetch))
         self.cfg[G_EARLY] = int(bool(early_tail))
-        self.cfg[G_PREDM] = self.m if pred_m is None else max(int(self.SCH[5].max()), min(self.m, int(pred_m)))
+        assert self.m >= 3
+        self.cfg[G_PREDM] = self.m if pred_m is None else max(3, int(self.SCH[5].max()), min(self.m, int(pred_m)))
         self.cfg[G_DEMOTE] = int(bool(demote)) if HAVE_CLDEMOTE else 0
         self.ctl = _aligned(CTL_WORDS, np.int64)
         f = np.float32
@@ -1457,9 +1459,8 @@ class SpecDecoder:
         remember that state: reset_guess_table() returns to it."""
         assert self.cfg[G_GBITS] > 0
         self.gtab[:] = 0
-        R = max(1, int(self.SCH[5].max()))
         _gt_warm(self.gtab, int(self.cfg[G_GBITS]), np.ascontiguousarray(tokens, dtype=np.int64), self.m, int(self.cfg[G_PREDM]),
-                 min(R, 3), self.pred, self.PR, self.E)
+                 3, self.pred, self.PR, self.E)
         self._gtab0 = self.gtab.copy()
 
     def reset_guess_table(self):
