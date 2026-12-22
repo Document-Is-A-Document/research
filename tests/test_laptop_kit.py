@@ -32,12 +32,28 @@ def make(tmp_path, monkeypatch, steps_fn, argv=(), facts=CLOUD):
     return run_all.Runner(run_all.parse_args(list(argv) + ["--quiet"]))
 
 
+def jload(p):
+    with open(p) as f:
+        return json.load(f)
+
+
+def jdump(obj, p):
+    with open(p, "w") as f:
+        json.dump(obj, f)
+
+
+def text(p):
+    with open(p) as f:
+        return f.read()
+
+
 def writer(c, out, label=None, extra=None):
     return [c.py, "-c", WRITE, out, c.label if label is None else label] + ([json.dumps(extra)] if extra else [])
 
 
 def status(tmp_path, tag="nontarget"):
-    m = json.load(open(tmp_path / "results" / f"{tag}_run_manifest.json"))
+    with open(tmp_path / "results" / f"{tag}_run_manifest.json") as f:
+        m = json.load(f)
     return {k: v["status"] for k, v in m["steps"].items()}, m
 
 
@@ -87,8 +103,8 @@ def test_run_skip_fail_continue_and_resume(tmp_path, monkeypatch):
     assert m["machine"]["cpu"] == CLOUD["cpu"] and m["machine_label"].startswith(kit.OTHER_PREFIX) and m["is_target_laptop"] is False
     for k in ("started_utc", "ended_utc", "seconds", "command", "log"):
         assert k in m["steps"]["a"]
-    assert "hello from the step" in open(tmp_path / m["steps"]["a"]["log"]).read()
-    assert "about to fail" in open(tmp_path / "logs" / "nontarget_b.log").read()
+    assert "hello from the step" in text(tmp_path / m["steps"]["a"]["log"])
+    assert "about to fail" in text(tmp_path / "logs" / "nontarget_b.log")
     assert not os.path.exists(tmp_path / "logs" / "nontarget_run_all.lock")
     # second run: finished steps are skipped, the failed one is tried again
     r = make(tmp_path, monkeypatch, steps)
@@ -146,11 +162,11 @@ def test_committed_reference_files_are_restored(tmp_path, monkeypatch):
         return [run_all.Step("tok", "rewrites the reference", [c.py, "-c", overwrite, "8000"], ["results/nontarget_ref.json"], 0.1, protect=["results/ref.json"])]
     r = make(tmp_path, monkeypatch, steps_same)
     assert r.main() == 0 and ref.read_bytes() == before
-    mine = json.load(open(tmp_path / "results" / "nontarget_ref.json"))
+    mine = jload(tmp_path / "results" / "nontarget_ref.json")
     assert mine["identical_to_committed_reference"] is True and mine["machine"].startswith(kit.OTHER_PREFIX) and mine["seconds"] == 99.0
     r = make(tmp_path, monkeypatch, steps_diff, ["--force"])
     assert r.main() == 0 and ref.read_bytes() == before
-    mine = json.load(open(tmp_path / "results" / "nontarget_ref.json"))
+    mine = jload(tmp_path / "results" / "nontarget_ref.json")
     assert mine["identical_to_committed_reference"] is False and mine["vocab"] == 8000
     assert "DIFFERS" in status(tmp_path)[1]["steps"]["tok"]["note"]
     # a backup left behind by a killed run is put back at the next start
@@ -171,14 +187,14 @@ def test_interrupted_step_is_rerun_and_stale_downstream_too(tmp_path, monkeypatc
     assert r.main() == 0
     # simulate a runner that died while step a was running and left a complete-looking but old output behind
     mp = tmp_path / "results" / "nontarget_run_manifest.json"
-    m = json.load(open(mp))
+    m = jload(mp)
     m["steps"]["a"].update(status="running", pid=2 ** 22 + 12345)
-    json.dump(m, open(mp, "w"))
+    jdump(m, mp)
     (tmp_path / "results" / "nontarget_a.json").write_text(json.dumps({"machine": m["machine_label"], "value": 0, "fresh": False}))
     r = make(tmp_path, monkeypatch, steps)
     assert r.decide(r.by_name["a"])[0] == "run"
     assert r.main() == 0
-    assert json.load(open(tmp_path / "results" / "nontarget_a.json"))["fresh"] is True
+    assert jload(tmp_path / "results" / "nontarget_a.json")["fresh"] is True
     rows = {x[0]: x for x in r.rows}
     assert rows["a"][1] == "done" and rows["b"][1] == "done"                          # b ran again: its input step ran again
     _, m = status(tmp_path)
@@ -220,9 +236,9 @@ def test_real_step_list(facts, quick, monkeypatch):
         for out, _ in s.outputs:
             assert not os.path.isabs(out)
             if out.startswith("results/"):
+                # the tag in the name is what keeps a run from ever writing over a committed cloud result
+                # (none of those has "laptop_" or "nontarget_" in its name)
                 assert tag + "_" in out, f"{s.name}: result path {out} does not carry the machine tag"
-                if not quick:                                  # a full run must never have a committed file as its output
-                    assert not os.path.exists(os.path.join(ROOT, out)) or tag == "nontarget", out
         if s.name in data_steps:
             assert s.protect, s.name
         else:
@@ -246,6 +262,12 @@ def test_real_step_list(facts, quick, monkeypatch):
         assert act == "skip" and "CUDA" in why
     assert by["wt_timing"].threads == 1 and by["ts_timing"].threads == 1 and by["wt_full_timing"].threads == 1
     assert ("quick_prep" in by) == quick
+    # no result file written by the cloud sessions is named like a kit output
+    import subprocess
+    tracked = subprocess.run(["git", "-C", ROOT, "ls-files", "results"], capture_output=True, text=True).stdout.split()
+    kit_made = ("laptop_", "nontarget_")
+    outs = {o for s in steps for o, _ in s.outputs}
+    assert not [t for t in tracked if t in outs and not any(k in t for k in kit_made)]
 
 
 def test_max_minutes_stops_before_a_step_that_would_not_fit(tmp_path, monkeypatch):

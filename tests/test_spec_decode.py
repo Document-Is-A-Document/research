@@ -140,14 +140,16 @@ def test_scripts_03a_test_only_and_03c_options(tmp_path):
             f"ref={ref_path}", f"out={regen_path}", "device=cpu")
     assert r.returncode == 0, r.stdout + r.stderr
     assert ref_path.read_bytes() == before
-    G = json.load(gzip.open(regen_path, "rt"))
+    with gzip.open(regen_path, "rt") as f:                    # closed explicitly: Windows cannot delete an open file
+        G = json.load(f)
     assert G["machine"] == "LABEL-A" and G["test_generated_on"] == "LABEL-A" and G["store_generated_on"] == "SOME OTHER MACHINE (reference)"
     assert len(G["test"]) == 3 and G["store"] == ref["store"] and G["test_prompts_differing_from_reference_file"] == 3
     assert [t["prompt"] for t in G["test"]] == tests[:3]
     r = run(os.path.join(ROOT, "experiments", "03c_speculative_loop.py"), str(mdir), "3", "16", "LABEL-B", "ks=2,8",
             f"ref={regen_path}", f"out={out_path}", "device=cpu", "threads=1", "warmup=1", "greedy_again=1", "alpha_reps=2")
     assert r.returncode == 0, r.stdout + r.stderr
-    R = json.load(open(out_path))
+    with open(out_path) as f:
+        R = json.load(f)
     assert R["machine"] == "LABEL-B" and R["device"] == "cpu" and R["ks"] == [2, 8] and set(R["by_k"]) == {"2", "8"}
     assert R["reference_generated_on"] == {"test": "LABEL-A", "store": "SOME OTHER MACHINE (reference)"}
     assert R["configs"]["greedy"]["prompts_differing_from_reference"] == 0
