@@ -1,0 +1,147 @@
+{
+ "machine": "cloud CPU child container, 1 thread, nothing else running; not target hardware",
+ "threads": 1,
+ "rounds": 7,
+ "prompt_tokens": 16,
+ "new_tokens": 112,
+ "sequences": 200,
+ "configs": {
+  "neural_tail_m64_exact_tail_on_demand": {
+   "seconds_all_rounds": [
+    4.773185512000055,
+    4.225521958000172,
+    3.8009746269999596,
+    4.244656537000992,
+    4.2682066109991865,
+    3.7899482640004862,
+    4.0047274050011765
+   ],
+   "new_tokens_per_s_best": 5910.370917927951,
+   "new_tokens_per_s_median": 5301.120245651576
+  },
+  "neural_tail_m64_always_full_vocab": {
+   "seconds_all_rounds": [
+    6.735107499000151,
+    6.888895844000217,
+    7.046257287000117,
+    6.5634308959997725,
+    6.417908101999274,
+    6.3234091340000305,
+    6.1596776169990335
+   ],
+   "new_tokens_per_s_best": 3636.5539550612352,
+   "new_tokens_per_s_median": 3412.84921787661
+  },
+  "neural_tail_m64_head_only_approx": {
+   "seconds_all_rounds": [
+    1.7191101809985412,
+    2.150135258001683,
+    2.1490630129992496,
+    1.73498587100039,
+    1.8353820080010337,
+    1.9843793919990276,
+    2.1705470309989323
+   ],
+   "new_tokens_per_s_best": 13029.996708523366,
+   "new_tokens_per_s_median": 11288.163992387892
+  },
+  "unigram_tail_m64_exact": {
+   "seconds_all_rounds": [
+    2.37676584700057,
+    1.7097441700007039,
+    2.011712735000401,
+    2.2320488969999133,
+    2.2664536899992527,
+    1.6715611750005337,
+    1.854366089000905
+   ],
+   "new_tokens_per_s_best": 13400.646255135023,
+   "new_tokens_per_s_median": 11134.790574358785
+  },
+  "bigram_tail_m64_exact": {
+   "seconds_all_rounds": [
+    2.400609127998905,
+    2.3871718699992925,
+    1.8542098500001885,
+    2.098120843998913,
+    2.618321794001531,
+    2.0272198700004083,
+    1.9028420039994671
+   ],
+   "new_tokens_per_s_best": 12080.617520178594,
+   "new_tokens_per_s_median": 10676.220134826324
+  },
+  "count_tail_m64_head_only_approx": {
+   "seconds_all_rounds": [
+    1.8989085289995273,
+    2.349629386999368,
+    2.0635488930001884,
+    1.6395983649999835,
+    2.409565336000014,
+    2.1463363240000035,
+    1.861400630999924
+   ],
+   "new_tokens_per_s_best": 13661.882372028485,
+   "new_tokens_per_s_median": 10855.08566139797
+  },
+  "bigram_tail_m64_fixed_mass_exact": {
+   "seconds_all_rounds": [
+    1.9964000069994654,
+    2.6898237940004037,
+    2.640449775999514,
+    1.8357826070005103,
+    2.654034695999144,
+    2.167218442999001,
+    1.8674839499999507
+   ],
+   "new_tokens_per_s_best": 12201.880502942238,
+   "new_tokens_per_s_median": 10335.829354148
+  },
+  "bigram_tail_m256_exact": {
+   "seconds_all_rounds": [
+    3.062876445999791,
+    2.557917581998481,
+    2.289420054999937,
+    2.2253848309992463,
+    2.943623392999143,
+    2.3027211879998504,
+    2.9019055770004343
+   ],
+   "new_tokens_per_s_best": 10065.674793847638,
+   "new_tokens_per_s_median": 8757.123434172205
+  },
+  "count_tail_m256_head_only_approx": {
+   "seconds_all_rounds": [
+    3.2397258630007855,
+    2.5799493189988425,
+    2.0057119899993268,
+    2.19286555600047,
+    2.631053900000552,
+    2.5033632599988778,
+    2.191922934998729
+   ],
+   "new_tokens_per_s_best": 11168.103950960336,
+   "new_tokens_per_s_median": 8947.962270569571
+  }
+ },
+ "ratios_best": {
+  "bigram_tail_m64_exact / neural_tail_m64_exact": 2.043969437439943,
+  "unigram_tail_m64_exact / neural_tail_m64_exact": 2.2673105362113213,
+  "bigram_tail_m64_exact / neural_tail_m64_head_only": 0.9271389540932309,
+  "unigram_tail_m64_exact / neural_tail_m64_head_only": 1.028445866480473,
+  "bigram_tail_m64_exact / count_tail_m64_head_only": 0.8842571756372757,
+  "bigram_tail_m64_exact / neural_tail_m64_always_full_vocab": 3.3219959526147522,
+  "bigram_tail_m256_exact / count_tail_m256_head_only": 0.9012877063149201,
+  "bigram_tail_m256_exact / bigram_tail_m64_exact": 0.8332086316808441
+ },
+ "ratios_median": {
+  "bigram_tail_m64_exact / neural_tail_m64_exact": 2.013955473578223,
+  "unigram_tail_m64_exact / neural_tail_m64_exact": 2.1004599138252855,
+  "bigram_tail_m64_exact / neural_tail_m64_head_only": 0.9457888937497516,
+  "unigram_tail_m64_exact / neural_tail_m64_head_only": 0.9864128995527941,
+  "bigram_tail_m64_exact / count_tail_m64_head_only": 0.9835224214574636,
+  "bigram_tail_m64_exact / neural_tail_m64_always_full_vocab": 3.12824254845598,
+  "bigram_tail_m256_exact / count_tail_m256_head_only": 0.9786723691241919,
+  "bigram_tail_m256_exact / bigram_tail_m64_exact": 0.8202456790494664
+ }
+}
