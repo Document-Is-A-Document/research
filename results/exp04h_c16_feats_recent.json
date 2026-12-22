@@ -1,0 +1,141 @@
+{
+ "name": "c16_feats_recent",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 20000000.0,
+  "seed": 0,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "index_frac": 0.8,
+  "grad_from": 0.8,
+  "machine": "cloud CPU child container, not target hardware",
+  "c": 16,
+  "feats": 1,
+  "recent": 1,
+  "mode": "train"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "memory_params": 0,
+ "shortlist_index_bytes": 1490844696,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 2441,
+ "threads": 2,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 9.364895615066139,
+   "seconds": 2.5431010723114014,
+   "valid_bits": 9.25604368179911
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.005661794979986,
+   "seconds": 1054.7744715213776
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.672065171111936,
+   "seconds": 2072.4563636779785
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 5.534123387520174,
+   "seconds": 2984.643609523773
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 5.435965612564147,
+   "seconds": 3987.4411787986755
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 5.4092922100098315,
+   "seconds": 4810.696192741394,
+   "valid_bits": 5.242964121954442
+  }
+ ],
+ "cache_slots_c": 16,
+ "cache_features": 1,
+ "cache_recent_source": 1,
+ "step0_train_bits": 9.364895615066139,
+ "train_seconds": 4817.508683681488,
+ "machine": "cloud CPU child container, not target hardware",
+ "prior_scale_a": 0.8943928480148315,
+ "prior_offsets_by_context_order_0_to_3": [
+  -1.8187286853790283,
+  1.6171600818634033,
+  1.7213245630264282,
+  2.0111968517303467
+ ],
+ "offset_not_index_candidate": -3.036982774734497,
+ "cache_feature_weights": {
+  "log1p_n_bigram_succ": 0.9173831343650818,
+  "log1p_n_token_succ": 1.302223801612854,
+  "log1p_n_in_window": 0.206185445189476,
+  "in_window": -0.3892534077167511,
+  "0.2*log1p_distance": 0.9188957214355469
+ },
+ "cache_source_offsets_1_2_3": [
+  0.7633405327796936,
+  0.43704384565353394,
+  0.04589762166142464
+ ],
+ "new_scalar_params_trained": 9,
+ "valid": {
+  "bits_per_token": 5.329425608157662,
+  "perplexity": 40.20841629557122,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7669336199760437,
+  "mean_p_escape": 0.2289886325597763,
+  "top1_acc_exact_greedy": 0.3587064743041992,
+  "top1_acc_head_only_greedy": 0.35864245891571045,
+  "frac_positions_greedy_needs_tail": 0.38056156039237976,
+  "true_token_in_cache_slot": 0.1962619423866272,
+  "true_token_in_index_only_shortlist_04g": 0.7644266486167908,
+  "mean_cache_slots_used": 15.999317169189453,
+  "bits_where_true_in_cache_slot": 2.482225427808846,
+  "bits_where_true_in_04g_shortlist": 3.459309980695381,
+  "bits_where_true_not_in_04g_shortlist": 11.397879822234357,
+  "bits_per_byte": 1.3100465979907518,
+  "expected_output_madds_exact_greedy": 407367.71875,
+  "expected_output_madds_sampling": 248431.984375,
+  "full_softmax_madds": 1048576
+ },
+ "test": {
+  "bits_per_token": 5.303508009956933,
+  "perplexity": 39.49253332053213,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.7706207633018494,
+  "mean_p_escape": 0.22336339950561523,
+  "top1_acc_exact_greedy": 0.35823649168014526,
+  "top1_acc_head_only_greedy": 0.35819604992866516,
+  "frac_positions_greedy_needs_tail": 0.3716062307357788,
+  "true_token_in_cache_slot": 0.20463056862354279,
+  "true_token_in_index_only_shortlist_04g": 0.764909565448761,
+  "mean_cache_slots_used": 15.999467849731445,
+  "bits_where_true_in_cache_slot": 2.4863999543099813,
+  "bits_where_true_in_04g_shortlist": 3.4489689802029604,
+  "bits_where_true_not_in_04g_shortlist": 11.337587848520117,
+  "bits_per_byte": 1.3242501039511665,
+  "expected_output_madds_exact_greedy": 397977.375,
+  "expected_output_madds_sampling": 242533.5,
+  "full_softmax_madds": 1048576
+ }
+}
