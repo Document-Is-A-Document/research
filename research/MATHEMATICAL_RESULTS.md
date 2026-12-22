@@ -303,6 +303,7 @@ The gap to the full softmax shrank from 0.98 bit (20 M tokens) to 0.56 bit (60 M
 
 - Restricting gradient data to half the corpus costs the baseline nothing measurable (0.006 bit), so the comparison is clean.
 - The core's contribution over counts grows with the core: 0.43–0.52 bit over the count tier here, against 0.13–0.25 at d = 128.
+- Same-container control (w2): d = 128 with the identical split, learning rate and 30 M tokens scores 5.489 bits/token, so quadrupling the core buys 0.105 bit and +0.6 point of top-1 and costs 2.9× in exact and 4.5× in head-only decoding speed. Tail frequency does not depend on core size (40.6% vs 40.3%), only on m.
 - **The speed advantage shrinks as the core grows.** Core cost grows as d², the output product as d: at d = 256 the shortlist is worth 2.2× at most (1,292 → 2,870 tok/s on an existing model) and the two-level model 1.2–1.9× over computing its own tail every time. No output-layer change reaches 10,000 tok/s at this width on one CPU thread.
 
 **(d) Index-size scaling (w4).** d = 128, L = 2, m = 64, 20 M gradient tokens from the last 20% of the corpus; only the index changes, from 3.4 M to 107.8 M tokens (1.5 decades).
