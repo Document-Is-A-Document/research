@@ -148,7 +148,9 @@ for r in rows:
     t1 = (lambda g: g.get("top1_acc_scored", g.get("top1_acc_exact_greedy_tokens_2on")))
     top = "-" if t1(a) is None else f"{100 * t1(a):.1f}% / {100 * t1(s):.1f}%"
     ma = "-" if "madds_per_byte" not in r else (f"{r['madds_per_byte'] / 1e3:,.0f}k" + ("" if r["kind"] == "dense" else f" / {r['madds_per_byte_long_text_scored_configuration'] / 1e3:,.0f}k"))
-    w(f"| {r['model']} | {r['params_core'] / 1e6:.2f}M / {r['params_total'] / 1e6:.2f}M | {r['index_bytes'] / 1e9:.2f} GB | **{a[BPB]:.3f}** | **{s[BPB]:.3f}** | {top} | "
+    par = "0" if r["kind"] == "count" else f"{r['params_core'] / 1e6:.2f}M / {r['params_total'] / 1e6:.2f}M"
+    idx = f"{r['index_bytes'] / 1e9:.2f} GB" if r["index_bytes"] else "0"
+    w(f"| {r['model']} | {par} | {idx} | **{a[BPB]:.3f}** | **{s[BPB]:.3f}** | {top} | "
       f"{a['bytes_per_content_token']:.2f} | {ma} |")
 w("")
 tl = [r for r in rows if r["kind"] == "ours_two_level"]

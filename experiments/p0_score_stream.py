@@ -1,8 +1,10 @@
 """P0 steps 3-5: the count tier and our tiny models scored PER TOKEN on the clean evaluation stream and on the old
 (raw-file) evaluation stream, then reported per group of stories (implementations/p0_common.py).
 
-  python experiments/p0_score_stream.py kn ORDER [N=2e8]          Kneser-Ney of that order on clean train[:N]
-  python experiments/p0_score_stream.py model NAME [threads=1]    checkpoint data/ckpt/ts_NAME.pt of 06d
+  python experiments/p0_score_stream.py kn ORDER [N=2e8] [minus]  Kneser-Ney of that order on clean train[:N]
+  python experiments/p0_score_stream.py model NAME [threads=1] [index=minus]    checkpoint data/ckpt/ts_NAME.pt of 06d
+"minus": counts / index from train[:N] WITHOUT the copies of the old evaluation stories (experiments/p0_index_minus.py);
+the model weights are the same checkpoint. Output names get the suffix _minus / _idxminus.
 Out: data/p0/tok_<kn..|NAME>.npz (per-token arrays, both streams), results/exp06clean_kn<ORDER>_<N>.json or
      results/exp06clean_ts_<NAME>.json
 Scoring = 06c / 06d unchanged: every token after the leading separator once; context = the preceding tokens of the
@@ -26,7 +28,11 @@ t0 = time.time()
 if mode == "kn":
     from ngram import KneserNey
     order = int(sys.argv[2]); N = int(float(sys.argv[3])) if len(sys.argv) > 3 else 200_000_000
-    tr, _ = tc.load_train(N)
+    MINUS = len(sys.argv) > 4 and sys.argv[4] == "minus"
+    if MINUS:
+        tr = np.load(os.path.join(ROOT, "data", "tok", f"ts_bpe8k_train_minus_oldeval_{N}.npy"))
+    else:
+        tr, _ = tc.load_train(N)
     kn = KneserNey(tr, order, V)
     build_s = time.time() - t0
     lp, hit = {}, {}
@@ -35,7 +41,7 @@ if mode == "kn":
         pos = np.arange(order, len(evx))                    # every token after the leading separator
         res = [kn.logprob(evx, pos[i:i + 100000]) for i in range(0, len(pos), 100000)]
         lp[s] = np.concatenate([r[0] for r in res]); hit[s] = np.concatenate([r[1] for r in res])
-    R = {"order": order, "train_tokens": N, "table_bytes": int(kn.nbytes()), "n_grams": kn.n_grams(), "build_seconds": build_s,
+    R = {"order": order, "train_tokens": int(len(tr)), "copies_of_old_evaluation_stories_removed": MINUS, "table_bytes": int(kn.nbytes()), "n_grams": kn.n_grams(), "build_seconds": build_s,
          "discounts": {str(k): float(v) for k, v in kn.D.items()}}
     R.update(pc.all_groups(E, ARR, SEP, lp, {"full_ngram_seen": {s: (hit[s] == order) for s in hit},
                                              "top1_acc": {s: np.zeros(len(lp[s])) for s in lp}}))
@@ -47,17 +53,19 @@ if mode == "kn":
     R["whole_clean_set_as_06c"] = tc.split_bits(lp["clean"], ARR["clean"][1:], SEP, inf["eval"]["utf8_bytes_story_text"], ARR["clean"][:-1])
     R["peak_rss_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     R["seconds"] = time.time() - t0
-    np.savez(os.path.join(pc.P0, f"tok_kn{order}_{N}.npz"), lp_clean=lp["clean"].astype(np.float32), lp_old=lp["old"].astype(np.float32))
-    out = f"exp06clean_kn{order}_{N}.json"
+    sfx = "_minus" if MINUS else ""
+    np.savez(os.path.join(pc.P0, f"tok_kn{order}_{N}{sfx}.npz"), lp_clean=lp["clean"].astype(np.float32), lp_old=lp["old"].astype(np.float32))
+    out = f"exp06clean_kn{order}_{N}{sfx}.json"
 else:
     import torch
     from escape_lm import Head
     from tiny_lm import LM
     NAME = sys.argv[2]
-    A = dict(threads=1)
+    A = dict(threads=1, index="")
     for kv in sys.argv[3:]:
         k, v = kv.split("=", 1)
-        A[k] = int(v)
+        A[k] = int(v) if isinstance(A[k], int) else v
+    MINUS = A["index"] == "minus"
     torch.set_num_threads(A["threads"])
     meta = json.load(open(os.path.join(ROOT, "results", f"exp06_ts_{NAME}.json")))
     a = meta["args"]
@@ -65,7 +73,12 @@ else:
     if FULL:
         model = LM(V, d, L, T)
     else:
-        model = Head(V, d, L, T, M_, tc.cached_index(int(a["n_index"]), V), 0, bool(int(a["prior"])))
+        if MINUS:
+            z = np.load(os.path.join(ROOT, "data", "idx", f"ts_bpe8k_succ4_{int(a['n_index'])}_minus_oldeval.npz"))
+            IDX = [z[f"a{i}"] for i in range(len(z.files))]
+        else:
+            IDX = tc.cached_index(int(a["n_index"]), V)
+        model = Head(V, d, L, T, M_, IDX, 0, bool(int(a["prior"])))
     model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"ts_{NAME}.pt"), map_location="cpu"))
     model.eval()
 
@@ -109,16 +122,17 @@ else:
                      mean_p_escape={s: O[s][4] for s in O}, frac_positions_greedy_needs_tail={s: O[s][5] for s in O})
     R = {"name": NAME, "args": a, "core_params": meta["core_params"], "total_trainable_params": meta["total_trainable_params"],
          "shortlist_index_bytes": meta["shortlist_index_bytes"], "train_seconds": meta.get("train_seconds"),
-         "machine": meta.get("machine")}
+         "machine": meta.get("machine"), "index_without_copies_of_old_evaluation_stories": MINUS}
     R.update(pc.all_groups(E, ARR, SEP, lp, extra))
     # check against the numbers 06d wrote at the end of training (same checkpoint, same stream)
     ref, mine = meta["eval"], R["clean"]["all"]
     R["check_vs_06d"] = {k: [mine[k], ref[k]] for k in ("bits_per_byte_excl_first_token", "bits_per_byte_content", "bits_per_byte_incl_end_of_story")}
     for k, (x, y) in R["check_vs_06d"].items():
-        assert abs(x - y) < 2e-5, (k, x, y)
+        assert MINUS or abs(x - y) < 2e-5, (k, x, y)
     R["seconds"] = time.time() - t0
-    np.savez(os.path.join(pc.P0, f"tok_{NAME}.npz"),
+    sfx = "_idxminus" if MINUS else ""
+    np.savez(os.path.join(pc.P0, f"tok_{NAME}{sfx}.npz"),
              **{f"{k}_{s}": O[s][i].astype(np.float32) for s in O for i, k in enumerate(("lp", "exact_ok", "head_ok", "in_sl", "p_esc", "need_tail"))})
-    out = f"exp06clean_ts_{NAME}.json"
+    out = f"exp06clean_ts_{NAME}{sfx}.json"
 print(json.dumps(R, indent=1), flush=True)
 json.dump(R, open(os.path.join(ROOT, "results", out), "w"), indent=1)
