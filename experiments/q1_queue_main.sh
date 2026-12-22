@@ -32,6 +32,8 @@ if [ "$1" = "A" ]; then
   curve g_isS2E ref_L1
   run g_isEM  L=1 $G kv=static exit_layer=0 cema=3 cmlp=128   # static k/v + trigger features + a small MLP (d -> 128 -> d) in the cheap exit
   curve g_isEM ref_L1
+  run g_iiisEM L=2 $G kv=static exit_layer=0 cema=3 cmlp=128  # 2-layer static core + the strong cheap exit (trigger features + small MLP)
+  curve g_iiisEM ref_L2
   run g_i     L=1 $G kv=std exit_layer=0               # option (i): 1-layer core, skipped positions compute k/v from the embedding
   curve g_i ref_L1
   run g_iiis  L=2 $G kv=static exit_layer=0            # option (iii) at 2 layers: static keys/values in both layers
@@ -45,8 +47,8 @@ else
   curve g_isE ref_L1
   curve g_isS ref_L1
   run g_L0EM  L=0 $G cema=3 cmlp=128                   # no core at all: "full" exit = plain zero-layer model, cheap exit = trigger features + small MLP
-  run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
   run ref_L2  L=2 exits=1                              # plain two-level reference, 2 layers
+  run ref_L1F L=1 exits=1 fema=3                       # plain 1-layer model with the trigger features in the core's input
   run ref_d64L1 d=64 L=1 exits=1                       # a smaller plain model: the other way to spend less (width instead of gating)
   run g_ii    L=2 $G kv=std exit_layer=1               # option (ii): 2 layers, skipped positions run layer 1 only (early exit after layer 1)
   curve g_ii ref_L2

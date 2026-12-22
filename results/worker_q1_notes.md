@@ -1,47 +1,97 @@
 # Worker q1 — surprisal-gated computation: spend the core only where the counts are unsure
 
-Branch `main-io9rgj-q1`. **IN PROGRESS** (this file is updated after every finished run). All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**.
+Branch `main-io9rgj-q1`. **IN PROGRESS: this file is rewritten as runs finish; sections marked "pending" have no numbers yet.** All timings: **cloud CPU child container (4 vCPU, 15 GB, no GPU), not target hardware**, one thread. One seed per model. Nothing was tuned on the evaluation set.
+
+Headline numbers are on the **clean** evaluation stories (the 1,289 of w7's 1,891 evaluation stories that are not in the train file; see "Data contamination"); the strict subset and the contaminated all-stories number are beside them in every table of `results/q1_tables.md`.
+
+## Answer so far (07:45 UTC; d=128, 1-layer core, 40M gradient tokens)
+
+1. **With the cheap exit of the brief (token embedding + count features), the core is needed almost everywhere.** Cheap exit alone 0.956 bits/byte, full exit 0.742, plain 1-layer model 0.745. The gain of the core is spread over the tokens, not concentrated: the cheap head is above 0.9 confidence on only ~5% of tokens although it is right on 41%, and where it is 50–60% sure the core still saves 0.3 bit per token. To stay at the plain model's bits/byte 90% of the tokens must run the core; within +0.01 bits/byte, 80% (76% with a learned gate). Speed-up in multiply-adds per token over the plain 1-layer model: 1.26× at equal bits/byte, 1.41× at +0.01 (1.48× with the learned gate), and 1.19× of that comes from the static keys/values, not from skipping.
+2. **A gate on cheap features cannot find the tokens that need the core.** Rank correlation between any gate's score and the realised gain of the full exit: 0.29 (top probability) to 0.35 (learned gate with a per-token bias). An oracle that looks at the target would reach the plain model's bits/byte with 30% of the tokens; the realised gain is mostly noise given the context.
+3. **What moves the curve is a better cheap exit, and one exists that costs no matrix product:** three exponential averages over the context of per-token table rows ("trigger features") added to the cheap exit's input. Cheap exit alone 0.787 bits/byte (was 0.956), full exit unchanged (0.741). Then 71–78% of the tokens run the core at equal bits/byte (1.43–1.56×), 39–52% at +0.01 (2.1–2.7×), 20–31% at +0.02 (3.3–4.7×).
+4. The cached summary of the last full state (the brief's optional input) helps the brief's cheap exit a lot (at 30% full tokens 0.785 instead of 0.848) but is dominated by the trigger features and adds little on top of them (0.7648 against 0.7666 at 28% full tokens).
+5. Pending, and likely to change the answer to "what fraction needs the core" again: a small MLP (2·d·128 multiply-adds) on top of the trigger features brought the cheap exit level with the 1-layer core in a 6M-token check; the 40M-token runs (`g_isEM`, and `g_L0EM` with no core at all) are running, as are the 2-layer and d=256 cores, the brief's options (i) and (ii), decoding timings in one session, and WikiText.
 
 ## Status log (UTC, 2026-12-22)
 
-- 02:19 start. `bash experiments/setup_tinystories.sh` finished at 02:35 and printed **"TinyStories data identical to the reference"**; index over 200M tokens built in 111 s, 0.812 GB, peak RSS 8.86 GB.
-- 02:45 code + tests written (see "What was built"); 03:10 cheap-exit design mini-runs done.
-- 03:29 **the container was restarted and came back on a different host** (CPU reported as Xeon 2.80 GHz with 1 MiB L2 per core instead of Xeon 2.10 GHz with 2 MiB L2; kernel build changed). All processes were lost, files survived. The 1-layer reference run was at step ~4,750 of 4,882 and had to be redone. Training steps are 1.5–2× slower on the new host and vary by ±20% from minute to minute. After this, training saves its full state every 500 steps and resumes (verified: a killed-and-resumed run reproduces the uninterrupted run bit for bit), and the queue commits and pushes after every run.
-- 03:52 main queue restarted (`experiments/q1_queue_main.sh`).
-- 04:45 references done: plain two-level d=128, 40M gradient tokens: **no core 0.9178 bits/byte (top-1 41.5%), 1 layer 0.7192 (50.2%)**; the 2-layer reference is still queued (w7: 0.701).
-- 04:10 first curve (6M-token model, cheap exit as in the brief: token embedding + count features only): the gain of the core is spread over most tokens. The cheap head is above 0.9 confidence on 5% of tokens and above 0.5 on 32%, although it is right on 41%; skipping the core costs 0.3 bit/token even where the cheap head is 50-60% sure. A gate on cheap features ranks the tokens poorly (rank correlation with the realised gain 0.25-0.33).
-- 04:55 two additions to the cheap exit, both without a matrix product at skipped positions (beyond the brief; the brief's own configurations are run as specified): (a) the cached summary of the last full state, `U hf(last full position) + age embedding`; (b) "trigger" features, three exponential averages over the context of per-token table rows. At 6M tokens (b) brings the cheap exit from 3.99 to 3.49 bits/token on the held-out slice, against 3.47 for the plain 1-layer model at that budget.
-- 05:30 first 40M-token two-exit model (static keys/values + cached summary, `g_isS`): cheap exit 0.9215 bits/byte without any summary, 0.734 when 57% of the tokens run the core (top-probability gate at 0.5), full exit 0.7265. The cheap exit's loss pulls the full exit 0.007 bits/byte above the plain model, so a read-only summary (`summ=2`) was added.
-- 06:02 **data contamination notice** received from the parent (my turn had to be interrupted to deliver it; the timing session that was running then was lost and is redone). Applied without rebuild, as `experiments/tasks/COMMON.md` on `main-io9rgj` allows: every evaluation number is now computed on the **clean** evaluation stories (dup = 0: 1,289 stories, 1,042,199 bytes; headline) and on the **strict** ones (1,133 stories, 915,266 bytes); the all-stories number stays beside them labelled contaminated. Checked in this container at the token level (`experiments/q1f_dups.py` → `results/q1_dups.json`): 602 of the 1,891 evaluation stories are identical to a train story (exactly the parent's flags), 502 of them inside my index slice; 15.1% of train stories repeat an earlier one; **11.2% of the gradient-slice stories (11.5% of its tokens) also occur in the index slice** (the remaining training-side flaw, not removed); 13.0% of my held-out slice lies in stories that are in the index slice, so gates are now fitted and thresholds chosen on the other 86.8% only.
-- 06:15 a small MLP in the cheap exit on top of the trigger features (6M-token check): cheap exit 3.41 bits/token on the held-out slice, equal to the full exit of the same model (3.41) and better than the plain 1-layer model at that budget (3.47). 40M-token runs queued.
+- 02:19 start. `bash experiments/setup_tinystories.sh` finished at 02:35 and printed **"TinyStories data identical to the reference"** (that is the raw, contaminated data: see below); index over 200M tokens built in 111 s, 0.812 GB, peak RSS 8.86 GB.
+- 02:45 code + tests written; 03:10 cheap-exit design mini-runs done.
+- 03:29 **the container was restarted and came back on a different host** (CPU reported as Xeon 2.80 GHz with 1 MiB L2 per core instead of Xeon 2.10 GHz with 2 MiB L2; kernel build changed). All processes were lost, files survived. The 1-layer reference run was at step ~4,750 of 4,882 and had to be redone. Training steps are 1.5–2.5× slower on the new host and the compiled engine about 3× slower (a 1-layer d=128 step takes ~30–35 µs instead of ~10–14 µs). After this, training saves its full state every 500 steps and resumes (verified: a killed-and-resumed run reproduces the uninterrupted run bit for bit), the queue commits and pushes after every run, and two queues of 2 threads run side by side (measured: 1.2× the throughput of one 4-thread run).
+- 06:02 **data contamination notice** from the parent (my turn was interrupted to deliver it; a timing session running at that moment was lost). Applied without rebuild, as `experiments/tasks/COMMON.md` on `main-io9rgj` allows; details below.
+- 07:45 d=128 1-layer family done with the brief's cheap exit, with the cached summary, with trigger features and with both.
 
 ## Data contamination: what is and is not affected
 
-- **Evaluation (fixed):** every table below gives clean / strict / all; "all" is contaminated and only kept for the record. Numbers quoted in the status log above before 06:02 are all-stories numbers.
-- **Gate thresholds and learned gates (fixed):** chosen on held-out stories of the train stream that do not occur in the index slice.
+Checked in this container at the token level (`experiments/q1f_dups.py` → `results/q1_dups.json`): 602 of the 1,891 evaluation stories are identical to a train story (exactly the parent's flags, `results/tinystories_eval_v1_flags.json`), 502 of them inside my index slice; 15.1% of train stories repeat an earlier one; 11.2% of the gradient-slice stories (11.5% of its tokens) also occur in the index slice; 13.0% of my held-out slice lies in stories that are in the index slice.
+
+- **Evaluation (fixed):** every number is computed on the clean stories (dup = 0: 1,289 stories, 1,042,199 bytes; headline), on the strict ones (dup = 0 and near = 0: 1,133 stories, 915,266 bytes) and on all 1,891 (contaminated, for the record only). Same bits/byte convention as the reference table, restricted to the stories of the subset. Runs scored before the notice were re-scored from their saved per-position dumps (`experiments/q1g_rescore.py`), no retraining.
+- **Gate thresholds and learned gates (fixed):** chosen on held-out stories of the train stream that do not occur in the index slice (86.8% of the held-out slice).
 - **Timing prompts (fixed):** from evaluation stories with dup = 0.
-- **Training (not fixed):** index = raw train stream [0, 200M), gradient windows from [200M, 260M); 11.2% of the gradient-slice stories have a verbatim copy inside the index, so on those windows the count features contain the target's own continuation. This teaches every model here, plain or two-exit, to trust the counts a little more than clean text warrants, and it favours the count-heavy cheap exit during training. All comparisons in these notes are between models trained on the same stream in this container; absolute numbers are not comparable with the clean rebuild of worker p0 (their two-level d=128 L=2 at 20M tokens: 0.761 clean-set bits/byte).
+- **Training (not fixed, the remaining flaw):** index = raw train stream [0, 200M), gradient windows from [200M, 260M); 11.2% of the gradient-slice stories have a verbatim copy inside the index, so on those windows the count features contain the target's own continuation. Every model here, plain or two-exit, is therefore taught to trust the counts a little more than clean text warrants, which works against all of them on clean text and may favour the count-heavy cheap exit in training. All comparisons in these notes are between models trained on the same stream in this container; absolute numbers are not comparable with the clean rebuild of worker p0.
+- The size of the effect on my models: plain 1-layer 0.7192 on all stories against 0.7451 clean and 0.7628 strict; zero-layer 0.9178 / 0.9611 / 0.9820. The count-heavy model gains more from the memorised stories (0.043) than the 1-layer model (0.026), as the notice predicted.
 
 ## What was built
 
 | File | What |
 |---|---|
-| `implementations/gated_lm.py` | `GatedHead`: the two-level short-list model of `escape_lm.py` with a second, cheap exit. `exits=1` is exactly `escape_lm.Head` (same parameter names, same initialisation for a seed, same log-probabilities and gradients: tested). Fast exact loss: candidate scores from a compiled gather-dot kernel with a hand-written backward pass, tail softmax only where the target is outside the list (same function as `Head.logp`, 2.4–2.8× faster per step). |
-| `implementations/gated_tools.py` | scoring of a token stream with both exits and all gate features, gates (`Gate`), cost model, PyTorch reference decoders used by the tests |
-| `implementations/tiny_infer_gated.py` | compiled single-stream engine for the gated model (extends `tiny_infer_fast.py`, which is unchanged): exact greedy decoding, tail on demand, int8-screened tail |
-| `experiments/q1a_train.py` | training (plain and two-exit), leak check at step 0, final scoring of the evaluation set and of the held-out train slice |
-| `experiments/q1b_curves.py` | gates and the compute/quality curve |
-| `experiments/q1c_decode.py` | one timing session, plain and gated models interleaved |
-| `tests/test_gated.py` | 45 tests: plain mode equals `escape_lm.Head`; every exit and the gated mixture sum to 1 over the vocabulary; causality of distributions and gate decisions; the compiled engine reproduces the PyTorch model's teacher-forced predictions, gate decisions and free-running exact greedy tokens for every option |
+| `implementations/gated_lm.py` | `GatedHead`: the two-level short-list model of `escape_lm.py` with a second, cheap exit. `exits=1` is exactly `escape_lm.Head` (same parameter names, same initialisation for a seed, same log-probabilities and gradients: tested). Fast exact loss: candidate scores from a compiled gather-dot kernel with a hand-written backward pass, tail softmax only where the target is outside the list (the same function as `Head.logp`, 2.4–2.8× faster per step on the first host). Options: keys/values `std` / `static` / `mix`, exit after layer 0 or 1, cached summary (`summ`), trigger features in the cheap exit (`cema`) or in the core's input (`fema`), small MLP in the cheap exit (`cmlp`). |
+| `implementations/gated_tools.py` | scoring of a token stream with both exits and all gate features, evaluation subsets, gates (`Gate`), cost model, PyTorch reference decoders used by the tests |
+| `implementations/tiny_infer_gated.py` | compiled single-stream engine for the gated model (extends `tiny_infer_fast.py`, which is unchanged): exact greedy decoding, tail on demand, int8-screened tail, all options above |
+| `experiments/q1a_train.py` | training (plain and two-exit), resumable, leak check before the first step, final scoring of the evaluation set (clean / strict / all) and of the held-out train slice |
+| `experiments/q1b_curves.py` | gates and the compute/quality curve on clean / strict / all |
+| `experiments/q1c_decode.py`, `q1_timing.sh` | one timing session, plain and gated models interleaved, training queues paused |
+| `experiments/q1d_table.py` | all tables → `results/q1_tables.md`, `results/q1_summary.json` |
+| `experiments/q1f_dups.py`, `q1g_rescore.py`, `q1h_wt_overlap.py` | duplicate statistics, re-scoring on clean stories, WikiText test tokens outside 32-token spans that are verbatim in train |
+| `tests/test_gated.py` | 62 tests (100–180 s): plain mode equals `escape_lm.Head`; every exit and the gated mixture sum to 1 over the vocabulary; causality of distributions and gate decisions; the compiled engine reproduces the PyTorch model's teacher-forced predictions, gate decisions and free-running exact greedy tokens for every option; the compiled gate scan equals the PyTorch one |
 
-No existing file was changed; nothing under `research/` was touched.
+No existing file was changed; nothing under `research/` was touched. `results/tinystories_eval_v1_flags.json` is the parent's file, copied from `origin/main-io9rgj`.
 
 ## Design as built
 
-One network, two exits, one short-list head (same 64 candidates from the count index, same tied embedding matrix for candidate scores and for the tail). For a context c:
+One network, two exits, one short-list head (the same 64 candidates from the count index and the same tied embedding matrix E for candidate scores and for the tail). For a context c:
 
-- **full exit**: hidden state after all L layers, exactly the plain two-level model;
-- **cheap exit**: `hc = LN_c(E[token] + pos + D[token] + LEV[order of the longest matched context])` — two table rows and one LayerNorm, no matrix product. `D` (a per-token correction of the shared embedding, zero at start) and `LEV` (4 rows) are the only additions; the cheap exit has its own escape unit and its own five prior scalars;
-- **gate** g(c) ∈ {cheap, full}: a deterministic function of the cheap head's outputs and the count features only (never the target), so P(w | c) = P_g(c)(w | c) is a proper distribution; both exits are trained at every position.
+- **full exit**: hidden state after all L layers, exactly the plain two-level model.
+- **cheap exit**: `hc = LN_c(E[token] + pos + D[token] + LEV[order of the longest matched context])`: two table rows and a LayerNorm, no matrix product. `D` (a per-token correction of the shared embedding, zero at start) and `LEV` (4 rows) are the only additions; the cheap exit has its own escape unit and its own five prior scalars. A 6M-token check showed that without `D` and `LEV` the cheap exit's loss pulls the shared embedding and costs the full exit 0.06 bits/token; with them the full exit equals the plain model.
+- **gate** g(c) ∈ {cheap, full}: a deterministic function of the cheap head's outputs and the count features only, never of the target, so P(w | c) = P_g(c)(w | c) is a proper distribution (tested: sums to 1, causal). Both exits get the exact log-likelihood at every position in training; the gate is fitted afterwards.
+- **exact greedy decoding**: per position, shortlist lookup → cheap hidden state → cheap head → gate; then either the cheap exit's exact-greedy rule or the remaining layers and the full exit's (tail on demand in both, as in `generate_escape_fast`).
 
-(Results, tables and reading follow when the runs finish.)
+**The attention cache** (what a skipped position owes to later positions):
+
+| option | what a skipped position does | multiply-adds at a skipped / full position (d=128) |
+|---|---|---|
+| (i) 1 layer, standard keys/values | computes its key and value from the embedding, W_kv·LN(x0) | 8.3k + 32.8k / 205k + 8.3k |
+| (ii) 2 layers, exit after layer 1 | runs layer 1, computes layer 2's key/value from its output | 8.3k + 197k + 32.8k / 401k + 8.3k |
+| (iii) **static keys/values** | nothing: in every layer the key/value of a position is `W_kv·LN_kv(E[token]) + PKV[position]`, a table row per token; the same for full positions | 8.3k / 10d² per layer + 8.3k (172k at 1 layer) |
+| (iii, literal) `mix` | layer 2 reads standard keys/values from full positions and static ones from skipped positions; the full exit then depends on the gate pattern | implemented and tested, not run |
+
+Static keys/values make the full exit independent of which earlier positions were skipped (training is one parallel pass, the curve is a post-processing of one scoring pass), remove the W_k, W_v products at full positions too (10d² instead of 12d² per layer), and cost nothing in quality at one layer: the full exit of the static two-exit model is 0.7417 against 0.7451 for the plain standard model.
+
+**Cheap-exit extensions (beyond the brief; off in the brief's configurations):**
+
+- *Cached summary of the last full state* (`summ`): the cheap exit's input also gets `U·hf(t') + AGE[t − t' − 1]`, t' the most recent earlier position that ran the core. One d×d product per FULL position, vector adds at skipped ones. The cheap exit, hence the gate, then depends on earlier gate decisions; the gate is evaluated left to right (still a deterministic function of the context). In training the pattern comes from the model's own top-probability gate scanned without gradient with a random threshold per sequence, so every operating point is trained. `summ=1` lets the cheap exit's loss train the full state (this cost the full exit 0.011 bits/byte), `summ=2` reads it only (no cost).
+- *Trigger features* (`cema=3`): `ema_k(t) = λ_k·ema_k(t−1) + B_k[token_t]`, λ = 0.7, 0.9, 0.98, B_k three V×d tables (zero at start), all three added to the cheap exit's input. 3 row reads and 3·d multiply-adds per token, 12 MB of tables at d=128. A fixed-decay bag of the context in the style of FOFE / trigger models; it supplies the long-range information (names, objects of the story) that the count index, limited to 3 tokens, cannot.
+- *Small MLP* (`cmlp=H`): `c ← c + W2·gelu(W1·LN(c))` before the cheap exit's LayerNorm, 2·d·H multiply-adds (32.8k at d=128, H=128: what option (i) pays at a skipped position for keys/values).
+
+**Gates** (`q1b_curves.py`): threshold on the cheap head's top probability (`top`), on its entropy, a net on count features only, linear / MLP / MLP + per-token bias (`mlptok`) regressions of the full exit's gain on 17 scalar features of the cheap head and the index, an analysis-only net that also reads the cheap hidden state, and the oracle (the realised gain, not a valid gate). Learned gates are least-squares regressions of log P_full(y) − log P_cheap(y), fitted on even 100k-token chunks of the held-out slice; thresholds for each target fraction come from the odd chunks.
+
+## Leak safety
+
+Index = train[0, 200M); gradient windows from train[200M, 260M); held-out slice = 15 chunks of 100k tokens spread evenly over train[260M, end) (the corpus is not homogeneous along its length: 40k-token slices differ by up to 1 bit/token at initialisation, so a spread slice is used instead of a contiguous one); evaluation set = w7's 1,891 validation stories, of which only the clean ones count. Every run records, before the first update, the training-style loss on gradient windows, held-out windows and index windows: for the 1-layer two-exit model 5.15 / 5.16 / 4.61 bits/token for the full exit (gradient ≈ held-out, index lower, as it must be), and at the end of training 3.21 / 3.20 / 2.80. (The first update itself moves the loss by several tenths of a bit, because Adam's first steps shrink the escape probability from 0.54; this is why 06d's "step 0" rows look like a train/eval mismatch.) The duplicate stories are the exception to this separation, as stated above.
+
+## Results
+
+Tables with every number: `results/q1_tables.md`, generated by `experiments/q1d_table.py`. Summary tables of this section: pending.
+
+## Commands
+
+```
+bash experiments/setup_tinystories.sh                         # raw data; "identical to the reference"
+.venv/bin/python experiments/q1f_dups.py                      # duplicate statistics + held-out flags (26 s)
+nohup bash experiments/q1_queue_mini.sh &                     # 6M-token cheap-exit design runs
+nohup bash experiments/q1_queue_main.sh A >> logs/q1_queue_A.log 2>&1 &     # all 40M-token runs and curves, two queues,
+nohup bash experiments/q1_queue_main.sh B >> logs/q1_queue_B.log 2>&1 &     #   restartable (the exact arguments are in the script)
+nohup bash experiments/q1_timing.sh TAG "machine" plain=... gated=... &     # one timing session, queues paused
+.venv/bin/python experiments/q1g_rescore.py                   # clean / strict numbers for runs scored before the notice
+.venv/bin/python experiments/q1d_table.py > results/q1_tables.md
+OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python -m pytest tests -q
+```
