@@ -1,0 +1,40 @@
+{
+ "note": "the three copy-pointer arms of results/x1_arms.json, for experiments/03c_speculative_loop.py arms= (the two baseline arms are 03c's own configurations)",
+ "arms": {
+  "sync+self_k64": {
+   "mode": "sync",
+   "k": 64,
+   "first": "rep",
+   "fallback": "ins",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "store_min_n": 1,
+   "use_store": true
+  },
+  "sync_k32_kweak4": {
+   "mode": "sync",
+   "k": 32,
+   "kweak": 4,
+   "first": "rep",
+   "fallback": "none",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "use_store": false
+  },
+  "sync2+self_k64": {
+   "mode": "sync",
+   "k": 64,
+   "first": "rep",
+   "fallback": "rep",
+   "w1": 16,
+   "w2": 256,
+   "n_glob": 3,
+   "chain": 8,
+   "store_min_n": 2,
+   "fwd_bonus": 16,
+   "use_store": true
+  }
+ }
+}

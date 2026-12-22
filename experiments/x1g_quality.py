@@ -8,8 +8,8 @@ were measured on). No model-written code is executed.
                    the input file ("copied share", tokens)
   wikifix          word-level similarity to the corrupted input and to the clean paragraph; share of the injected
                    errors that are gone = 1 - d(output, clean) / d(input, clean), d = word edit operations (difflib)
-  all              outputs that end with EOS, outputs that hit 512 tokens, outputs with a repeated 20-token block
-                   (a sign of a degenerate loop)
+  all              outputs that end with EOS, outputs that hit 512 tokens, outputs in which some 16-token block occurs
+                   4 times or more (a sign of a degenerate loop)
 
   python experiments/x1g_quality.py [model_name] [sample=3]
 Out: results/x1_quality.json ; prints `sample` outputs per workload for reading.
@@ -24,7 +24,7 @@ OPT.update(dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a))
 from transformers import AutoTokenizer  # noqa: E402
 tok = AutoTokenizer.from_pretrained(os.path.join(ROOT, "models", name))
 P = json.load(open(os.path.join(ROOT, "data", "x1", "prompts.json")))["workloads"]
-FENCE = re.compile(r"```(?:python|py)?\n(.*?)```", re.S)
+FENCE = re.compile(r"```(?:python|py)?\n(.*?)(?:```|\Z)", re.S)      # an output cut at 512 tokens has no closing fence
 
 
 def parses(code):
@@ -48,13 +48,14 @@ def lcs_share(src, out):
     return sum(b.size for b in m.get_matching_blocks()) / max(1, len(out))
 
 
-def repeated_block(g, n=20):
-    seen = set()
+def repeated_block(g, n=16, times=4):
+    """a block of n tokens that occurs at least `times` times: a sign of a degenerate loop"""
+    seen = {}
     for i in range(len(g) - n + 1):
         t = tuple(g[i:i + n])
-        if t in seen:
+        seen[t] = seen.get(t, 0) + 1
+        if seen[t] >= times:
             return True
-        seen.add(t)
     return False
 
 
@@ -69,12 +70,12 @@ for w in ("canitedit", "hefix", "wikifix", "hesynth"):
         it = P[w]["test"][t["index"]]
         g = t["gen"]; ended = g[-1] == G["eos"]
         text = tok.decode(g[:-1] if ended else g)
-        r = {"tokens": len(g), "ended_with_eos": ended, "hit_max_new": (not ended) and len(g) >= G["max_new"], "repeated_20_token_block": repeated_block(g)}
+        r = {"tokens": len(g), "ended_with_eos": ended, "hit_max_new": (not ended) and len(g) >= G["max_new"], "a_16_token_block_occurs_4_times": repeated_block(g)}
         if w in ("canitedit", "hefix", "hesynth"):
             blocks = FENCE.findall(text)
             code = blocks[0] if blocks else text
             r.update(one_fenced_block=len(blocks) == 1, has_fenced_block=len(blocks) >= 1, parses=parses(code),
-                     text_outside_code_chars=len(text) - sum(len(b) for b in blocks) - 14 * len(blocks),
+                     text_outside_code_chars=max(0, len(text) - sum(len(b) for b in blocks) - 13 * len(blocks)),
                      line_similarity_to_reference=ratio(code.strip().splitlines(), it["ref"].strip().splitlines()),
                      exact_match_with_reference=code.strip() == it["ref"].strip())
             if w != "hesynth":
@@ -98,6 +99,8 @@ for w in ("canitedit", "hefix", "wikifix", "hesynth"):
             shown += 1
             print("=" * 20, w, it["row"], {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()})
             print(text[:1500])
+    if not rows:
+        continue
     S = {"prompts": len(rows)}
     for k in rows[0]:
         v = np.array([float(r[k]) for r in rows])

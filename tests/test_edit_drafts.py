@@ -286,3 +286,65 @@ def test_chain_drafts_store_tokens_then_the_context_copy():
     chained = ed.replay(p, y, ed.EditDrafter(p, k=32, store=store, mode="sync", chain=8))
     assert chained[2][0] == 32 and chained[0] < plain[0]
     assert chained[0] == -(-len(y) // 33)
+
+
+def test_scripts_03b_and_03c_x1_options(tmp_path):
+    """end to end on a tiny model: 03c with arms= (copy-pointer arms through edit_drafts.decode), skip=, alpha_ctx=
+    reproduces greedy for every arm; 03b with hist=, cluster=, sections=, ks=, policies=, tag= reports the arms with
+    the same pass counts as the real loop, and its default output keys are unchanged."""
+    import gzip, json, subprocess
+    from tokenizers import Tokenizer, models
+    from transformers import PreTrainedTokenizerFast
+    name = "TinyLlama-x1test"
+    mdir = tmp_path / name
+    torch.manual_seed(0)
+    cfg = LlamaConfig(vocab_size=V, hidden_size=32, intermediate_size=64, num_hidden_layers=2, num_attention_heads=4,
+                      num_key_value_heads=2, max_position_embeddings=256, bos_token_id=1, eos_token_id=EOS, pad_token_id=EOS)
+    model = LlamaForCausalLM(cfg).to(torch.float32).eval()
+    model.save_pretrained(str(mdir))
+    tk = Tokenizer(models.WordLevel({f"t{i}": i for i in range(V)}, unk_token="t0"))
+    PreTrainedTokenizerFast(tokenizer_object=tk, bos_token="t1", eos_token=f"t{EOS}", pad_token=f"t{EOS}").save_pretrained(str(mdir))
+    rng = np.random.default_rng(1)
+    mk = lambda: [1] + [int(x) for x in rng.integers(3, V, size=int(rng.integers(4, 12)))]
+    gen = lambda p: spec_decode.decode(model, p, 0, eos=EOS, max_new=40)[0]
+    item = lambda j, p: {"row": j, "category": "a" if j % 2 else "b", "cluster": f"c{j // 2}", "prompt": p, "gen": gen(p), "human": [5, EOS]}
+    G = {"model": name, "machine": "test", "device": "cpu", "eos": EOS, "vocab": V, "max_new": 40,
+         "test": [item(j, mk()) for j in range(5)], "store": [item(100 + j, mk()) for j in range(6)]}
+    arms = {"arms": {"base": {"mode": "longest", "k": 16, "use_store": True},
+                     "sync2": {"mode": "sync", "k": 16, "first": "rep", "fallback": "rep", "chain": 8, "store_min_n": 2, "fwd_bonus": 16, "use_store": True}}}
+    arms_path, out_path = tmp_path / "arms.json", tmp_path / "loop.json"
+    arms_path.write_text(json.dumps(arms))
+    gen_path = os.path.join(ROOT, "results", f"exp03_gen_{name}.json.gz")
+    rep_path = os.path.join(ROOT, "results", f"exp03b_replay_{name}_dedup_t.json")
+    env = dict(os.environ, OMP_NUM_THREADS="1")
+    run = lambda *a: subprocess.run([sys.executable, *a], cwd=ROOT, env=env, capture_output=True, text=True)
+    try:
+        with gzip.open(gen_path, "wt", encoding="utf-8") as f:
+            json.dump(G, f)
+        r = run(os.path.join(ROOT, "experiments", "03c_speculative_loop.py"), str(mdir), "3", "16", "LABEL", f"ref={gen_path}", f"out={out_path}",
+                "device=cpu", "threads=1", f"arms={arms_path}", "skip=1", "alpha_reps=2", "alpha_ctx=30")
+        assert r.returncode == 0, r.stdout + r.stderr
+        R = json.load(open(out_path))
+        assert R["n_test"] == 3 and R["alpha_cached_positions"] == 30
+        ref_tokens = sum(len(t["gen"]) for t in G["test"][1:4])
+        for c in ("self+context", "context", "arm:base", "arm:sync2"):
+            assert R["by_k"]["16"][c]["prompts_differing_from_reference"] == 0 and R["by_k"]["16"][c]["tokens"] == ref_tokens
+        assert R["by_k"]["16"]["arm:base"]["passes"] == R["by_k"]["16"]["self+context"]["passes"]      # same drafts as 03c's own loop
+        r = run(os.path.join(ROOT, "experiments", "03b_replay.py"), name, "dedup_prompts=1", "hist=1", "cluster=1", "sections=sources",
+                "ks=4,16", f"policies={arms_path}", "tag=_t")
+        assert r.returncode == 0, r.stdout + r.stderr
+        B = json.load(open(rep_path))
+        assert set(B["sources"]["self+context"]) == {"4", "16"} and B["min_order"] == {} and B["policy_grid"] == []
+        s = B["sources"]["self+context"]["16"]
+        assert abs(sum(v["share_of_passes"] for v in s["accepted_L_hist"].values()) - 1) < 1e-9
+        assert abs(sum(v["share_of_tokens"] for v in s["accepted_L_hist"].values()) - 1) < 1e-9
+        assert len(s["per_prompt_tokens_passes"]) == 5 and s["ci_resamples"] == "3 clusters of prompts"
+        assert B["edit_policies"]["base"]["by_k"]["16"]["passes"] == s["passes"]                       # longest mode = the 03b baseline
+        loop_passes = R["by_k"]["16"]["arm:sync2"]["passes"]
+        rep_passes = sum(p for _, p in B["edit_policies"]["sync2"]["by_k"]["16"]["per_prompt_tokens_passes"][1:4])
+        assert loop_passes == rep_passes                                                               # real loop = replay
+        assert B["oracle_copy_bound"]["by_k"]["16"]["passes"] <= min(B["edit_policies"]["sync2"]["by_k"]["16"]["passes"], B["sources"]["context"]["16"]["passes"])
+    finally:
+        for f in (gen_path, rep_path):
+            if os.path.exists(f):
+                os.remove(f)
