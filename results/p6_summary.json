@@ -1,0 +1,69 @@
+{
+ "rows": [
+  {
+   "model": "published TinyStories-1M (06b)",
+   "bits_per_byte": 0.7827024624213645,
+   "bits_per_token": 3.283820801438422,
+   "top1": 0.48931352129607625,
+   "tokens": 357695
+  },
+  {
+   "model": "published TinyStories-3M (06b)",
+   "bits_per_byte": 0.6269318483469668,
+   "bits_per_token": 2.6302866587606286,
+   "top1": 0.560768252281972,
+   "tokens": 357695
+  },
+  {
+   "model": "published TinyStories-8M (06b)",
+   "bits_per_byte": 0.5243405156163041,
+   "bits_per_token": 2.199865689563682,
+   "top1": 0.6111351850039839,
+   "tokens": 357695
+  },
+  {
+   "model": "published TinyStories-28M (06b)",
+   "bits_per_byte": 0.4610458570140264,
+   "bits_per_token": 1.9343135461666825,
+   "top1": 0.6450048225443464,
+   "tokens": 357695
+  },
+  {
+   "model": "published TinyStories-33M (06b)",
+   "bits_per_byte": 0.4669615267786393,
+   "bits_per_token": 1.959132682888675,
+   "top1": 0.6420218342442584,
+   "tokens": 357695
+  },
+  {
+   "model": "base_20M",
+   "w": 0.0,
+   "kd": "-",
+   "tokens_trained": 19996672,
+   "pool": 19999796,
+   "bits_per_byte": 0.7406657363791908,
+   "bits_per_token": 3.107456113668544,
+   "top1": 0.5025901955576678,
+   "bits_per_byte_everything_charged": 0.7442191925033301,
+   "bits_end_of_story": 1.259221093159444,
+   "bits_first_token": 1.560817471744126,
+   "agree_teacher": 0.5752498637107033,
+   "kl_teacher_student_bits": 1.7172570566896375,
+   "in_list": 0.9325738408420582,
+   "needs_tail": 0.09510978568484302,
+   "p_escape": 0.07359104135776948,
+   "train_seconds": 4375.320016145706,
+   "train_cpu_seconds": 3112.652190207,
+   "threads": 1,
+   "madds_per_token_exact_greedy": 759014.8795967655,
+   "train_ce_bits_end": 3.221413683528345,
+   "step0": {
+    "train_bits_128_windows_all_positions": 5.166929244995117,
+    "train_bits_128_windows_second_half": 5.135889053344727,
+    "eval_first40k_bits": 4.7952209776588655,
+    "eval_last40k_bits": 4.739017051185758
+   },
+   "madds_per_byte_exact_greedy": 181868.48356352447
+  }
+ ]
+}

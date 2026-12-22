@@ -60,13 +60,13 @@ lr_at = lambda s: A["lr"] * (s + 1) / warm if s < warm else A["lr"] * (0.05 + 0.
 
 TD = None                                                     # teacher rows aligned with the gradient slice
 if W_ > 0:
-    ttag = pt.tag_of(A["teacher"], "train", n_grad, "raw", A["k"])
+    ttag = pt.tag_of(A["teacher"], "train", n_grad, "story", A["k"])
     tmeta = json.load(open(os.path.join(pt.OUT, ttag + ".json")))
     assert tmeta["positions"] == gb - ga and tmeta["stream_offset"] == ga, "teacher file does not match the gradient slice"
     TD = pt.open_teacher(ttag)
     assert not np.isnan(np.asarray(TD["lpt"][:N_USE])).any(), "teacher scoring of the gradient slice is incomplete"
 TE = None                                                     # teacher rows aligned with ev[1:]
-etag = pt.tag_of(A["teacher"], "eval", 0, "raw", A["k"])
+etag = pt.tag_of(A["teacher"], "eval", 0, "story", A["k"])
 if os.path.exists(pt.paths(etag)["ids"]):
     TE = pt.open_teacher(etag)
     assert len(TE["lpt"]) == len(ev) - 1 and not np.isnan(np.asarray(TE["lpt"])).any()
@@ -86,7 +86,7 @@ def teacher_rows(D, firsts):
 
 
 @torch.no_grad()
-def evaluate(arr, limit=0, EB=16):
+def evaluate(arr, limit=0, EB=8):
     model.eval()
     arr_t = torch.from_numpy(arr[:limit] if limit else arr)
     n = len(arr_t) - 1                                        # targets arr[1:], n of them
@@ -163,7 +163,7 @@ if int(A["eval_only"]):
     if os.path.exists(out_path):
         old = json.load(open(out_path))
         R["curve"] = old.get("curve", [])
-        for k in ("train_seconds", "train_cpu_seconds", "step0"):
+        for k in ("train_seconds", "train_cpu_seconds", "step0", "restarts"):
             if k in old:
                 R[k] = old[k]
     R["note"] = "final metrics recomputed from the saved checkpoint with eval_only=1"

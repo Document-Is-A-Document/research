@@ -7,6 +7,8 @@
 exec 9> logs/p6_run_main.lock; flock -n 9 || { echo "already running"; exit 1; }
 M="cloud CPU child container, not target hardware"
 export NUMBA_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+# glibc otherwise maps and unmaps every 240 MB buffer (position chunk x vocabulary): 28% of the CPU time was page faults
+export MALLOC_MMAP_MAX_=0 MALLOC_TRIM_THRESHOLD_=100000000000
 PY=.venv/bin/python
 train() { n=$1; shift; $PY experiments/p6_train.py $n "$@" n_grad=2e7 threads=1 "machine=$M" >> logs/p6_$n.log 2>&1; echo "$(date -u +%H:%M:%S) finished $n (exit $?)"; }
 echo "$(date -u +%H:%M:%S) stage A"
