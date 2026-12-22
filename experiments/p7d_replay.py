@@ -32,6 +32,7 @@ KS = (4, 8, 16, 32)
 KGRID = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
 N0S = (2, 3, 4, 5, 6, 8, 10, 12, 16)
 TAUS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5)
+C0S = (0.3, 0.5, 0.7, 0.9)
 ALPHAS = ("0.02", "0.05", "0.1", "0.2")
 G = json.load(gzip.open(os.path.join(ROOT, "results", f"p7_ref_{TARGET}_{SET}.json.gz"), "rt"))
 items = G["items"]
@@ -116,7 +117,7 @@ R = {"target": f"roneneldan/TinyStories-{TARGET}", "set": SET, "prompts": len(it
              "verifying drafted positions were free; speed_ratio_alpha = tokens / (passes + alpha * drafted positions).",
      "position_kinds": {"ordinary": int((kind == 0).sum()), "second_NL_of_pair": int((kind == 1).sum()), "EOT": int((kind == 2).sum()),
                         "NL_before_EOT": int((kind == 3).sum())},
-     "drafter_info": info, "single": {}, "combos": {}, "n0_grid": {}, "parallel": {}, "agreement": {}, "confcut": {}}
+     "drafter_info": info, "single": {}, "combos": {}, "n0_grid": {}, "n0c0_grid": {}, "parallel": {}, "agreement": {}, "confcut": {}}
 R["single"]["none (plain greedy)"] = {"4": S(np.zeros(NPOS, dtype=np.int16), np.zeros(NPOS, dtype=np.int16), 4)}
 for name in names:
     R["single"][name] = {str(k): S(tabs[name]["M"], tabs[name]["D"], k) for k in KS}
@@ -171,6 +172,12 @@ for tn in tinies:
         for n0 in N0S:
             M, D, _ = pr.choose(tabs, order, n0, tn)
             R["n0_grid"][key][str(n0)] = {str(k): S(M, D, k) for k in KS}
+        key2 = f"{cname}>=n0@c0|{tn}"                                  # ... and only where the tiny model is unsure
+        R["n0c0_grid"][key2] = {}
+        for n0 in N0S:
+            for c0 in C0S:
+                M, D, _ = pr.choose(tabs, order, n0, tn, c0)
+                R["n0c0_grid"][key2][f"{n0}@{c0}"] = {str(k): S(M, D, k) for k in KS}
         Ms, Ds, _ = pr.choose(tabs, order)
         R["parallel"][f"{cname} || {tn}"] = {str(k): pr.summarise(*pr.scan_multi([(Ms, Ds), (tabs[tn]["M"], tabs[tn]["D"])], off, k)) for k in KS}
         if "M2" in tabs[tn]:                                            # ... plus the tiny model's second draft
@@ -230,6 +237,14 @@ if SET != "dev" and os.path.exists(dev_path):
         for k in KS:
             n0 = max(Dv["n0_grid"][key], key=lambda n: Dv["n0_grid"][key][n][str(k)]["tokens_per_pass"])
             R["selected_on_dev"]["n0"][key][str(k)] = {"n0": int(n0), **grid[n0][str(k)]}
+    R["selected_on_dev"]["n0c0"] = {}
+    for key, grid in R["n0c0_grid"].items():
+        if key not in Dv.get("n0c0_grid", {}):
+            continue
+        R["selected_on_dev"]["n0c0"][key] = {}
+        for k in KS:
+            b = max(Dv["n0c0_grid"][key], key=lambda n: Dv["n0c0_grid"][key][n][str(k)]["tokens_per_pass"])
+            R["selected_on_dev"]["n0c0"][key][str(k)] = {"n0@c0": b, **grid[b][str(k)]}
     for key, g in R["alpha_grid"].items():
         if key not in Dv.get("alpha_grid", {}):
             continue

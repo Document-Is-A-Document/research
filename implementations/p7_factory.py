@@ -8,6 +8,7 @@
   tinyA              the tiny model trained for agreement with this target: data/ckpt/p7_tinyA_<target>.pt
   a+b+c              longest suffix match among the listed suffix drafters (ties: first listed)
   a+b>=N|f           the longest suffix match if its order is >= N, else drafter f
+  a+b>=N@C|f         ... and only if f's confidence in its first token is below C (else f)
 """
 import json, os
 import numpy as np
@@ -38,10 +39,12 @@ def make(name, target):
     cmap, inv = _cache.setdefault("maps", pc.compact_maps())
     if "|" in name or "+" in name or ">=" in name:
         left, fb = (name.split("|") + [None])[:2]
-        n0 = 1
+        n0, c0 = 1, 1.0
         if ">=" in left:
             left, n0 = left.split(">=")
-        return pr.RuleDrafter([make(s, target) for s in left.split("+")], make(fb, target) if fb else None, int(n0), name)
+            if "@" in n0:
+                n0, c0 = n0.split("@")
+        return pr.RuleDrafter([make(s, target) for s in left.split("+")], make(fb, target) if fb else None, int(n0), name, float(c0))
     if name == "context":
         return pr.CtxDrafter()
     if name.startswith("human_"):

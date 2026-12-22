@@ -151,10 +151,12 @@ class TinyNetDrafter:
 
 class RuleDrafter:
     """the suffix drafter with the longest match (ties: first listed, as in 03b) if its match order is >= n0, else the
-    fallback drafter (e.g. the tiny model). fallback None and n0 = 1: plain 'longest match wins'."""
+    fallback drafter (e.g. the tiny model). fallback None and n0 = 1: plain 'longest match wins'.
+    c0 < 1: the suffix draft is used only if, in addition, the fallback's confidence in its own first token is below c0
+    (the tiny model drafts whenever it is sure)."""
 
-    def __init__(self, suffix, fallback=None, n0=1, name="rule"):
-        self.suffix, self.fallback, self.n0, self.name = suffix, fallback, n0, name
+    def __init__(self, suffix, fallback=None, n0=1, name="rule", c0=1.0):
+        self.suffix, self.fallback, self.n0, self.name, self.c0 = suffix, fallback, n0, name, float(c0)
         self.all = list(suffix) + ([fallback] if fallback is not None else [])
 
     def start(self, pg):
@@ -167,9 +169,13 @@ class RuleDrafter:
             d, n, _ = s.draft(k)
             if n > bn and len(d):
                 best, bn = d, n
-        if bn >= self.n0 or self.fallback is None:
+        if self.fallback is None:
+            return best, bn, None
+        if bn >= self.n0 and self.c0 >= 1.0:
             return best, bn, None
         d, _, cf = self.fallback.draft(k)
+        if bn >= self.n0 and (cf is None or len(cf) == 0 or float(cf[0]) < np.log(self.c0)):
+            return best, bn, None
         return d, 0, cf
 
     def push(self, ng):
@@ -287,9 +293,10 @@ def summarise(Ts, Ps, Ds, Ls, alphas=(0.02, 0.05, 0.1, 0.2)):
             "speed_ratio_alpha": {str(a): T / (P + a * Dr) for a in alphas}}
 
 
-def choose(tabs, order, n0=1, fallback=None):
+def choose(tabs, order, n0=1, fallback=None, c0=1.0):
     """position-wise choice as RuleDrafter makes it: the suffix drafter with the longest match (first listed on ties) if
-    its order >= n0, else the fallback table. Returns (M, D, chosen match order; 0 where the fallback is used)."""
+    its order >= n0 (and, with c0 < 1, the fallback's first-token confidence is below c0), else the fallback table.
+    Returns (M, D, chosen match order; 0 where the fallback is used)."""
     bn = np.zeros(len(tabs[order[0]]["M"]), dtype=np.int16)
     M = np.zeros_like(bn); D = np.zeros_like(bn)
     for s in order:
@@ -298,6 +305,9 @@ def choose(tabs, order, n0=1, fallback=None):
         M = np.where(better, t["M"], M); D = np.where(better, t["D"], D); bn = np.where(better, t["n"], bn)
     if fallback is not None:
         use_fb = bn < n0
+        if c0 < 1.0:
+            c = tabs[fallback]["conf"][:, 0]
+            use_fb = use_fb | ~(np.isnan(c) | (c < np.log(c0)))
         M = np.where(use_fb, tabs[fallback]["M"], M); D = np.where(use_fb, tabs[fallback]["D"], D)
         bn = np.where(use_fb, 0, bn)
     return M, D, bn
