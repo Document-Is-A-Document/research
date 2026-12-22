@@ -11,7 +11,8 @@ yet has not been run.
 |---|---|
 | 1. V-D256-MIX (two-level against a plain mixture at d = 256) | **done (seed 0, 2e7 tokens): the statement breaks at d = 256.** Extra runs: see the end of item 1 |
 | 2. AN3 (pass time against draft length) | **done: the step is real, it is a matrix-product kernel threshold at 4 positions (between k = 2 and k = 3), present with 1 thread, with the cache held fixed and on single matrices** |
-| 3. AN5 (training loss above evaluation loss, TinyStories) | reference model trained (0.761 / 0.783 bits/byte: p0's numbers reproduced); decomposition running |
+| 3. AN5 (training loss above evaluation loss, TinyStories) | **done: nothing is wrong; 0.127 of the 0.130-bit gap is the scoring convention (window positions with fewer than 65 tokens of context)** |
+| Extra (brief, "if you finish early") | both d = 256 models with 6e7 gradient tokens: training since 09:34 / 10:00 (2 threads each) |
 
 ## Setup
 
@@ -331,3 +332,106 @@ Reading:
 5. Scope: one model (135M; w5 saw the same step on the 360M: 68 → 99 ms), one machine, fp32, PyTorch + MKL as
    installed by `setup_cloud.sh`; 16 prompts for the loop speeds (1,525 tokens), so the loop ratios carry a few
    percent of prompt-sampling noise; the benchmark table does not depend on prompts.
+
+## Item 3. AN5: the training loss is above the evaluation loss because of the scoring convention; nothing is wrong
+
+**One sentence.** Nothing is wrong: on clean data the running training loss ends 0.130 bit/token above the
+evaluation loss, and 0.127 of that is the convention (training charges all 128 positions of a random window, the
+evaluation only positions with at least 65 tokens of context); scored the same way, evaluation stories, held-out
+train text and the gradient slice agree within the variation of the text itself (3.16-3.23 bits/token), and the
+only real train-side effect has the opposite sign (text the optimiser has seen is 0.03-0.07 bit easier).
+
+**Runs** (clean data; index = train tokens [0, 2e8), gradient slice = [2e8, 2.6e8), 386,421,480 tokens in the stream):
+
+```
+python experiments/06d_tinystories_escape.py v1_esc64_prior d=128 L=2 m=64 prior=1 tokens=2e7 n_index=2e8 n_grad=6e7 seed=0 threads=4 steplog=1   # 2,145 s
+python experiments/v1_an5_gap.py v1_esc64_prior threads=2          # 1,543 s (beside a training job) -> results/v1_an5_gap_v1_esc64_prior.json
+python experiments/v1_an5_report.py                                 # tables
+```
+
+The reference model is reproduced: 0.7612 bits/byte on all 1,888 evaluation stories and 0.7826 on the 1,641
+strict ones (p0: 0.761 / 0.783); 3.1958 bits/token (all tokens after the leading separator), identical to what 06d
+printed. (A first start of this training on 2 threads was stopped after 500 steps and restarted on 4 threads when
+the machine became free; the two starts agree to 8 digits at step 0 and step 500.) `steplog=1` recorded the loss
+of every step at every window position and the window starts of every batch; the window starts replayed from the
+seed are identical to the log, and the running loss recomputed from the log equals the printed one to 4e-8.
+
+**The table** (FINAL model unless stated; bits/token; ± = standard error from blocks of 2,000 tokens or 16 windows):
+
+| | Quantity | Tokens | bits/token | Step to the next row | What changes |
+|---|---|---|---|---|---|
+| A | running training loss printed at the last step (decay 0.98, about the last 50 steps, weights of that time) | — | 3.326 | +0.046 | averaging over the last 1,000 steps instead of the last ~50 |
+| B | plain mean of the training-time losses of the last 1,000 steps | 8,192,000 | 3.372 ± 0.003 | −0.082 | final weights instead of the weights of that time (and the final model has trained on these windows) |
+| C | **(d) the windows of the last 1,000 training batches, training protocol, every position** | 8,192,000 | 3.291 ± 0.003 | **−0.127** | **only positions with ≥ 65 tokens of context** |
+| D | the same windows, positions 64-127 | 4,096,000 | 3.163 ± 0.003 | +0.065 | fresh random windows of the gradient slice instead of windows the optimiser saw |
+| E | fresh random windows of the gradient slice, positions 64-127 | 512,000 | 3.228 ± 0.009 | −0.047 | contiguous text instead of random windows |
+| F | **(c) gradient slice, its first and its last million tokens, evaluation protocol** | 2,000,000 | 3.181 (3.163 ± 0.020, 3.199 ± 0.020) | +0.021 | train text after the gradient slice |
+| G | **(b) held-out train text right after the gradient slice, evaluation protocol** | 1,000,000 | 3.202 ± 0.021 | −0.006 | evaluation stories instead of train-file text |
+| H | **(a) evaluation stories, evaluation protocol** (06d's number) | 359,054 | 3.196 ± 0.037 | | |
+
+A − H = +0.130. The convention step is 0.127; the six other steps sum to +0.003 and none of them is a leak:
+
+- **Short context (C → D, 0.127).** Loss by position in the window, final model, training protocol:
+
+  | Windows | position 0 | 1 | 2 | 3-7 | 8-15 | 16-31 | 32-63 | 64-127 |
+  |---|---|---|---|---|---|---|---|---|
+  | last 1,000 training batches | 5.812 | 4.846 | 4.075 | 3.839 | 3.546 | 3.352 | 3.214 | 3.163 |
+  | fresh, gradient slice | 5.879 | 4.863 | 4.122 | 3.854 | 3.586 | 3.397 | 3.271 | 3.228 |
+  | fresh, held-out train text | 5.791 | 4.932 | 4.044 | 3.841 | 3.573 | 3.374 | 3.232 | 3.193 |
+  | fresh, evaluation stories | 5.811 | 4.792 | 4.053 | 3.844 | 3.572 | 3.364 | 3.240 | 3.186 |
+
+  Positions 0-63 average 3.42-3.47 and positions 64-127 3.16-3.23 on every kind of text. **Cross-check: the
+  evaluation stories scored under the TRAINING protocol (8,000 random windows, 1,024,000 tokens) give 3.311
+  (positions 0-63: 3.437, positions 64-127: 3.186), against 3.196 under the evaluation protocol**: the evaluation
+  set shows the same 0.12 bit "gap" against itself.
+- **Story-start tokens are not the cause.** First tokens of stories and end-of-story separators are 0.5% of the
+  charged tokens each under both protocols and cost 1.6-2.1 and 1.3-1.8 bits; together they contribute 0.015 bit to
+  the evaluation loss and 0.017 to the training-protocol loss. Inside a story the loss RISES with distance from
+  the start (evaluation stories: first token 1.58, tokens 2-8 1.02, 9-32 2.75, 33-64 3.16, 65-128 3.38, later
+  3.47 bits): openings are formulaic. What the training protocol adds is windows that begin in the middle of
+  a story: with fewer than 9 tokens of the current story visible, positions 0-63 cost 3.44-4.94 bits where the
+  true beginning of a story costs 1.2-1.9.
+- **Index coverage is the same on every slice that is not in the index.** True token among the 64 candidates:
+  evaluation stories 92.2% (strict 91.7%), held-out train text 92.1% / 92.5%, gradient slice 92.2% / 92.1%; a
+  3-token context found in the index 96.0-96.6% (93.1% at window positions 0-63, because positions 0 and 1 have
+  a shorter context); tokens inside 32-token spans that occur verbatim in the index slice: 2.1%, 1.8% / 1.9%,
+  1.7% / 1.6% (they cost 1.0-1.3 bits against 3.1-3.2 outside). Control: a million tokens of the index slice itself
+  score 2.718 ± 0.012 (list coverage 96.2%), 0.45-0.5 bit below everything else, which is what gradient training
+  on index text would have learned from (the M17 leak; avoided by the split).
+- **No dropout or other train-mode penalty.** The model has no dropout module; train() and eval() mode give
+  identical log-probabilities (maximum difference 0.0); weight decay 0.01 and gradient clipping are the only
+  regularisers.
+- **Weights in motion (B → C, −0.082) and memorisation (D → E, +0.065) nearly cancel.** The final model scores
+  the last 1,000 batches 0.082 bit better than the weights of the time did (by quarter of those batches: 0.143,
+  0.096, 0.056, 0.032), but 0.065 of that is that it has since trained on exactly these windows: fresh windows
+  of the same slice cost 0.065 more (0.057 over all positions: 3.347 against 3.291). The same effect inside
+  the contiguous pieces: tokens that some training window charged (28.3% of the gradient slice, 1.18 times on
+  average) score 3.139 / 3.161 against 3.173 / 3.214 for tokens never charged. So there IS a small
+  generalisation gap, 0.03-0.07 bit after a third of a pass over the gradient data, and it works against the
+  anomaly, not for it.
+- **The text varies along the stream by a few hundredths of a bit**, with no step at any boundary: gradient slice
+  3.163 / 3.199, right after it 3.202, the last million tokens of the stream 3.109, evaluation stories 3.196
+  (strict subset 3.286 ± 0.038; the near-duplicate stories are the easier ones). A → B (+0.046) is of this kind
+  too: the mean of the last 50 step losses (3.322) happens to be lower than that of the last 1,000 (3.372), with
+  a standard deviation of 0.09 bit per step.
+- **Step 0** (the "gap is already there at initialisation" observation): the first training batch scores 5.199
+  (positions 0-63: 5.324, positions 64-127: 5.073) and the progress number printed beside it 4.660. That progress
+  number is the first 40,000 evaluation tokens, which are easier than the set (2.828 at the end against 3.196 for
+  the whole set), scored under the evaluation protocol; the 0.54 "gap" at step 0 is that subset (about 0.37 at the
+  end of training), the convention (0.125 at step 0) and one batch of 8,192 tokens.
+
+Reading:
+
+1. **AN5 is closed: convention.** The leading explanation holds and is essentially the whole effect on clean data.
+   The competing explanation (contamination lowering the evaluation loss) does not apply to the clean set:
+   held-out train text scores the same as the evaluation stories (3.202 ± 0.021 against 3.196 ± 0.037).
+   [w7's 0.18 bit on the raw files was not re-measured here; the convention alone accounts for 0.13.]
+2. **"Training loss stays above validation loss" is not evidence against overfitting** (M18(b) used it that way):
+   with this convention the running training loss is about 0.13 bit above the evaluation loss when nothing is
+   memorised, so a model would have to memorise more than that before the sign flipped. The like-for-like check
+   is seen text against fresh text under ONE protocol; here it shows a generalisation gap of 0.03-0.07 bit at
+   0.33 pass. For the WikiText runs that pass over the gradient data 2.2 times (60 M tokens on 27 M) the check
+   has not been made [UNTESTED here for d = 128; see the extra section for the d = 256 run of this worker if it is there].
+3. For comparisons between runs: the printed `train_bits` and `eval_first40k_bits` are not comparable with each
+   other or with the final evaluation number (protocol, subset); only the final evaluation and a same-protocol
+   train-slice number are.
