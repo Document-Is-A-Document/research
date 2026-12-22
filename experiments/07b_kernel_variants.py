@@ -10,6 +10,8 @@ Out: results/exp07b_kernel_variants.json
 3. Shortlist lookup (3 context lookups + filling 64 candidates) on contexts from the test split: np.searchsorted
    against the bucket directory at several sizes, and with the index copied into huge pages.
 4. Weights packed into one 2 MiB-aligned block against separate arrays (transformer steps only, alternated).
+5. The full-vocabulary product in isolation (random embedding, std 0.02, random hidden states): float32 product +
+   argmax, int8 and int16 screens + exact rows, and the argmax / exp-sum passes alone.
 Each number is the best of 5 alternated repetitions (median also stored). One thread.
 """
 import json, os, sys, time
@@ -98,7 +100,7 @@ def alternated(fns, reps=5):
     return [(min(t), float(np.median(t))) for t in ts]
 
 
-R = {"machine": machine, "threads": 1, "matvec_kernels_mac_per_ns": {}, "column_kernel_vs_matrix_size_mac_per_ns": {},
+R = {"machine": machine, "threads": 1, "note": "best of 5 alternated repetitions; shared cloud host, see worker_w8_notes.md", "matvec_kernels_mac_per_ns": {}, "column_kernel_vs_matrix_size_mac_per_ns": {},
      "lookup_us_per_position": {}, "packed_weights_steps_us_per_position": {}}
 rng = np.random.default_rng(0)
 names = ["column8 (engine)", "column16", "row4 reordered", "row1 reordered", "np.dot (BLAS)"]
@@ -198,5 +200,43 @@ for d, L in ((128, 2), (64, 1)):
     res = alternated([(lambda FW=FW: steps_new(seqs, *FW, heads)) for FW in FWs.values()], reps=9)
     R["packed_weights_steps_us_per_position"][f"d{d}_L{L}"] = {k: {"best": b / n * 1e6, "median": m / n * 1e6} for k, (b, m) in zip(FWs, res)}
     print("packed", d, L, {k: round(b / n * 1e6, 2) for k, (b, m) in zip(FWs, res)}, flush=True)
+
+
+# ------------------------------------------------------------------- full-vocabulary product: float32 vs screens
+@njit
+def run_screen(kind, reps, emb, embT, Qt, sw, cw, hs, zs, hi, stats, w64):
+    acc = 0.0
+    for r in range(reps):
+        h = hs[r % hs.shape[0]]
+        if kind == 0:
+            tf._full_logits(embT, h, zs); acc += tf._argmax(zs)
+        elif kind == 1:
+            acc += tf._full_argmax_screened(emb, Qt, sw, cw, h, zs, hi, stats)
+        elif kind == 2:
+            acc += tf._argmax(zs)
+        else:
+            tf._exp_shift64(zs, 10.0, w64); acc += tf._sum64(w64)
+    return acc
+
+
+R["full_product_us"] = {}
+for d in (128, 64, 256):
+    emb = (rng.standard_normal((V, d)) * 0.02).astype(np.float32); embT = np.ascontiguousarray(emb.T)
+    hs = rng.standard_normal((64, d)).astype(np.float32)
+    zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); w64 = np.zeros(V)
+    SC = {b: tf.prepare_screen(emb, b) for b in (8, 16)}
+    st = {b: np.zeros(3, dtype=np.int64) for b in (8, 16)}
+    fns = [lambda: run_screen(0, 300, emb, embT, *SC[8], hs, zs, hi, st[8], w64),
+           lambda: run_screen(1, 300, emb, embT, *SC[8], hs, zs, hi, st[8], w64),
+           lambda: run_screen(1, 300, emb, embT, *SC[16], hs, zs, hi, st[16], w64),
+           lambda: run_screen(2, 300, emb, embT, *SC[8], hs, zs, hi, st[8], w64),
+           lambda: run_screen(3, 300, emb, embT, *SC[8], hs, zs, hi, st[8], w64)]
+    res = alternated(fns)
+    labels = ["float32 product + argmax", "int8 screen + exact rows (argmax)", "int16 screen + exact rows (argmax)",
+              "argmax of 8,192 logits alone", "exp + sum over 8,192 (tail log-sum-exp)"]
+    R["full_product_us"][f"d{d}"] = {l: {"best": b / 300 * 1e6, "median": m / 300 * 1e6} for l, (b, m) in zip(labels, res)}
+    R["full_product_us"][f"d{d}"]["exact_rows_per_argmax_int8"] = float(st[8][2] / (300 * 6))
+    R["full_product_us"][f"d{d}"]["exact_rows_per_argmax_int16"] = float(st[16][2] / (300 * 6))
+    print("full product d", d, {l: round(b / 300 * 1e6, 1) for l, (b, m) in zip(labels, res)}, flush=True)
 json.dump(R, open(os.path.join(ROOT, "results", "exp07b_kernel_variants.json"), "w"), indent=1)
 print("saved")

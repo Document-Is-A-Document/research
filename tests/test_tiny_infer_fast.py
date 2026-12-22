@@ -292,9 +292,10 @@ def test_screen_bound_and_argmax_are_exact():
             emb[100:200] = emb[0:100]                                   # exact ties
             emb[200:300] = np.nextafter(emb[0:100], np.float32(1))      # near ties
             emb[300] = 0.0                                              # zero row
-        Qt, sw, cw = tf.prepare_screen(emb)
+        bits = 16 if kind == "heavy" or d == 64 else 8
+        Qt, sw, cw = tf.prepare_screen(emb, bits)
         embT = np.ascontiguousarray(emb.T)
-        assert Qt.dtype == np.int8 and Qt.shape == (d, V)
+        assert Qt.dtype == (np.int8 if bits == 8 else np.int16) and Qt.shape == (d, V)
         zs = np.zeros(V, dtype=np.float32); hi = np.zeros(V, dtype=np.float32); stats = np.zeros(3, dtype=np.int64)
         n_eval = 0
         for trial in range(12):
@@ -374,6 +375,23 @@ def test_tail_screened_equals_unscreened():
         n_true += int(ref)
     assert 30 < n_true < N - 30
     assert 0 < stats[1] < 2 * N * 0.8                                    # some, not all, needed the full product
+    # int16 screen: same decisions, and the bound decides the cases the int8 bound could not
+    Q16 = tf.prepare_screen(emb, 16)
+    st16 = np.zeros(3, dtype=np.int64)
+    rng = np.random.default_rng(13)
+    for trial in range(60):
+        h = (rng.standard_normal(d) * 4.0).astype(np.float32)
+        cand = rng.integers(0, V, m).astype(np.int64)
+        tf._full_logits(embT, h, z)
+        z[cand] = np.float32(-1e30)
+        tb = tf._argmax(z)
+        logS = float(np.log(np.exp(z.astype(np.float64) - float(z[tb])).sum()))
+        bv = np.float32(rng.uniform(-5, 5))
+        e = np.float32(bv + logS + rng.uniform(-0.05, 0.05))
+        ref = tf._tail_wins(z, e, bv, z[tb], w64, st2, False)
+        got, tbs = tf._tail_screened(emb, embT, *Q16, Q16[2].max(), h, zs, ep, cand, m, e, bv, w64, st16, False)
+        assert tbs == tb and bool(got) == bool(ref)
+    assert st16[1] < 20
 
 
 def test_vector_max_and_argmax():

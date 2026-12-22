@@ -436,7 +436,7 @@ def _full_logits(embT, h, z):
 # screened path returns the same tokens as the unscreened one, ties included.
 @njit(cache=True, fastmath=_CT)
 def _mv_acc_i8(Qt, x, y):
-    """y += Q x with Qt = Q.T int8 [n_in, n_out] (as _mv_acc)."""
+    """y += Q x with Qt = Q.T int8 or int16 [n_in, n_out] (as _mv_acc)."""
     n_in, n_out = Qt.shape
     j = 0
     while j + 8 <= n_in:
@@ -937,8 +937,10 @@ def prepare(W, packed=True, huge=True):
 NO_SCREEN = (np.zeros((1, 1), dtype=np.int8), np.zeros(1, dtype=np.float32), np.zeros(1, dtype=np.float32))
 
 
-def prepare_screen(emb):
-    """int8 copy of the output embedding with a proven per-row error constant: (Qt int8 [d, V], sw [V], cw [V]).
+def prepare_screen(emb, bits=8):
+    """int8 (or, with bits=16, int16) copy of the output embedding with a proven per-row error constant:
+    (Qt int8 [d, V], sw [V], cw [V]). bits=16 doubles the bytes read per product and makes the bound ~256 times
+    tighter: for models whose tail decisions fall inside the int8 bound too often (see _tail_screened).
 
     For every row w and every h (float32 vectors, d entries):
         | fl(_dot8(E_w, h)) - fl(s_w * fl(Q_w . h)) |  <=  cw_w * ||h||_2
@@ -953,17 +955,19 @@ def prepare_screen(emb):
     E = emb.astype(np.float64)
     V, d = E.shape
     assert d <= 1024
+    assert bits in (8, 16)
+    qmax = 127.0 if bits == 8 else 32767.0
     amax = np.abs(E).max(1)
-    s = np.where(amax > 0, amax / 127.0, 1.0).astype(np.float32)          # the float32 scale actually used
+    s = np.where(amax > 0, amax / qmax, 1.0).astype(np.float32)           # the float32 scale actually used
     s64 = s.astype(np.float64)
-    Q = np.clip(np.rint(E / s64[:, None]), -127, 127)
+    Q = np.clip(np.rint(E / s64[:, None]), -qmax, qmax)
     r = np.sqrt(((E - s64[:, None] * Q) ** 2).sum(1))
     u = 2.0 ** -24
     nE = np.sqrt((E ** 2).sum(1)); nQ = np.sqrt((Q ** 2).sum(1))
     c = r + 1.01 * d * u * nE + 1.01 * d * u * s64 * nQ + 1.01 * u * s64 * nQ
     c += 4.0 * u * (s64 * nQ + c)        # float32 rounding of zs_w - ep_w and zs_w + ep_w in the comparisons
     cw = np.nextafter((c * 1.0001 + 1e-30).astype(np.float32), np.float32(np.inf))
-    return pack((np.ascontiguousarray(Q.T.astype(np.int8)), s, cw))
+    return pack((np.ascontiguousarray(Q.T.astype(np.int8 if bits == 8 else np.int16)), s, cw))
 
 
 def build_dir(ck, bits=None):
