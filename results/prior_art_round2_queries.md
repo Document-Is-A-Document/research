@@ -76,7 +76,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 2. Context-cache candidates and features in the short-list head
 
-45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 5 citation-graph walks, 43 abstract pages, 5 other page or PDF fetches; 8 failed requests.
+45 searches (Semantic Scholar 2, arXiv 28, web 13, patents 2), 5 citation-graph walks, 46 abstract pages, 5 other page or PDF fetches; 8 failed requests.
 
 - arXiv search: `neural cache language model candidate` (4)
 - arXiv search: `"vocabulary selection" cache language model` (0)
@@ -131,7 +131,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 3. Global network every K tokens + small local decoder
 
-66 searches (Semantic Scholar 3, arXiv 47, web 14, patents 2), 5 citation-graph walks, 65 abstract pages, 2 other page or PDF fetches; 4 failed requests.
+66 searches (Semantic Scholar 3, arXiv 47, web 14, patents 2), 7 citation-graph walks, 65 abstract pages, 2 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `global block decoder local token decoder language model fast inference` (15)
 - Semantic Scholar search: `hierarchical language model global model every K tokens local decoder retrieval n-gram` (5)
@@ -204,10 +204,12 @@ Generated from the search helper's log. One line per query that returned a respo
 - web search: `Block Transformer OR MegaByte OR global-to-local language model implementation CPU llama.cpp OR ggml OR numba OR single core tokens per second benchmark` (10)
 - web search: `semi-parametric hierarchical language model: chunk-level global transformer with token-level decoder that copies from n-gram index or cache pointer local decoder global 2024 2025 2026` (10)
 - citations of: `ARXIV:2505.20438` (6)
+- citations of: `ARXIV:2610.20682` (0)
+- references of: `ARXIV:2610.20682` (12)
 
 ## Idea 4. Two-exit / gated computation (cheap predictor for easy tokens)
 
-61 searches (Semantic Scholar 2, arXiv 47, web 10, patents 2), 2 citation-graph walks, 53 abstract pages, 1 other page or PDF fetches; 6 failed requests.
+72 searches (Semantic Scholar 2, arXiv 56, web 12, patents 2), 3 citation-graph walks, 57 abstract pages, 1 other page or PDF fetches; 6 failed requests.
 
 - Semantic Scholar search: `skip neural language model computation when n-gram model is confident` (15)
 - arXiv search: `"early exit" n-gram language model` (0)
@@ -272,6 +274,18 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `"shallow fusion" confidence gating "language model" skip` (0)
 - arXiv search: `"lattice rescoring" pruning` (2)
 - arXiv search: `"lattice rescoring" entropy` (0)
+- arXiv search: `"n-gram" lookup skip layers backbone tokens` (0)
+- arXiv search: `"n-gram" "exit" transformer language model depth` (0)
+- arXiv search: `"n-gram" memory "adaptive depth"` (0)
+- arXiv search: `"count-based" gate "language model" compute skip` (0)
+- arXiv search: `"n-gram" "compute" easy tokens "language model" saving` (0)
+- arXiv search: `"n-gram" "exit" transformer` (0)
+- arXiv search: `"n-gram" "skip layers"` (0)
+- arXiv search: `"n-gram" "token-level" routing` (1)
+- arXiv search: `"n-gram" gate "skip" compute` (0)
+- web search: `Nacrith confidence-based LLM skip OR n-gram skip LLM compression follow-up generation speedup` (10)
+- web search: `language model exit at embedding layer zero-layer OR bigram prediction early exit before first transformer block token skip all layers trained exit 0` (10)
+- citations of: `ARXIV:2602.19626` (5)
 
 ## Idea 5. Very large vocabularies through candidate-restricted output layers
 
@@ -324,7 +338,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 6. Speculative, multi-core pipelined decoding of one stream (exact)
 
-55 searches (Semantic Scholar 2, arXiv 45, web 7, patents 1), 6 citation-graph walks, 38 abstract pages, 2 other page or PDF fetches; 7 failed requests.
+55 searches (Semantic Scholar 2, arXiv 45, web 7, patents 1), 6 citation-graph walks, 38 abstract pages, 2 other page or PDF fetches; 8 failed requests.
 
 - Semantic Scholar search: `predictive pipelined decoding compute latency trade-off exact` (5)
 - citations of: `ARXIV:2307.05908` (50)
@@ -390,7 +404,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 7. Near-free tiny neural draft model for lossless speculative decoding
 
-38 searches (Semantic Scholar 3, arXiv 30, web 4, patents 1), 2 citation-graph walks, 65 abstract pages, 3 other page or PDF fetches; 2 failed requests.
+38 searches (Semantic Scholar 3, arXiv 30, web 4, patents 1), 5 citation-graph walks, 69 abstract pages, 3 other page or PDF fetches; 2 failed requests.
 
 - arXiv search: `speculative decoding n-gram draft` (29)
 - Semantic Scholar search: `n-gram and neural hybrid draft model speculative decoding` (5)
@@ -432,10 +446,13 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `speculative decoding shortlist drafter` (2)
 - arXiv search: `speculative decoding "memory-based" OR "instance-based" OR "nearest neighbor" draft CPU` (23)
 - arXiv search: `speculative decoding energy CPU "draft" "n-gram" laptop` (0)
+- citations of: `ARXIV:2411.03786` (20)
+- citations of: `ARXIV:2411.03786` (20)
+- citations of: `ARXIV:2611.16714` (2)
 
 ## Idea 8. Distilling a dense teacher into a tiny core plus n-gram index
 
-52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 1 citation-graph walks, 50 abstract pages, 13 other page or PDF fetches; 4 failed requests.
+52 searches (Semantic Scholar 3, arXiv 40, web 7, patents 2), 1 citation-graph walks, 52 abstract pages, 13 other page or PDF fetches; 4 failed requests.
 
 - Semantic Scholar search: `knowledge distillation into n-gram language model from neural language model` (15)
 - Semantic Scholar search: `converting neural network language models into back-off n-gram language models` (12)
@@ -493,7 +510,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Idea 9. Exact output-layer acceleration with certificates
 
-47 searches (Semantic Scholar 0, arXiv 39, web 6, patents 2), 3 citation-graph walks, 38 abstract pages, 6 other page or PDF fetches; 5 failed requests.
+52 searches (Semantic Scholar 0, arXiv 44, web 6, patents 2), 3 citation-graph walks, 39 abstract pages, 7 other page or PDF fetches; 5 failed requests.
 
 - arXiv search: `"maximum inner product search" exact pruning` (1)
 - arXiv search: `softmax "top-k" exact certificate vocabulary` (1)
@@ -545,6 +562,11 @@ Generated from the search helper's log. One line per query that returned a respo
 - arXiv search: `"adaptive sampling" "softmax approximation"` (0)
 - arXiv search: `AdaptiveSoftmax bandit top-k softmax PAC` (0)
 - citations of: `ARXIV:1810.12406` (28)
+- arXiv search: `certified "low-precision" head greedy language model` (0)
+- arXiv search: `"LM head" screening candidates exact` (0)
+- arXiv search: `quantized logits "exact" "top-1" verification fallback` (0)
+- arXiv search: `"certified exclusion"` (3)
+- arXiv search: `"VA-file" inner product exact quantized` (0)
 
 ## Idea x. Cross-field check: lossless text compression (section 10), and the worker's own second-opinion searches
 
@@ -560,7 +582,7 @@ Generated from the search helper's log. One line per query that returned a respo
 
 ## Paper bodies downloaded (all ideas)
 
-131 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
+135 PDF downloads through the helper. Text was extracted with pypdf and read from the scratch directory; no paper is stored in the repository.
 
 - `https://arxiv.org/pdf/2307.05908`
 - `https://arxiv.org/pdf/2406.02657`
@@ -693,3 +715,7 @@ Generated from the search helper's log. One line per query that returned a respo
 - `https://arxiv.org/pdf/2305.12289`
 - `https://arxiv.org/pdf/2508.07285`
 - `https://aclanthology.org/D11-1103.pdf`
+- `https://arxiv.org/pdf/2612.28930`
+- `https://arxiv.org/pdf/2611.19455`
+- `https://arxiv.org/pdf/1804.07705`
+- `https://arxiv.org/pdf/1812.02646`
