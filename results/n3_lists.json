@@ -782,5 +782,116 @@
   "peak_rss_gb": 4.19,
   "bytes": 340823152,
   "build_seconds": 19.052329063415527
+ },
+ "nkd@0.4": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "lag": 0,
+  "index_frac": 0.4,
+  "index_tokens": 53882313,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 53882312,
+    "keys": 685259,
+    "rows": 6590576,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c0",
+    "positions": 53882312,
+    "keys": 4096,
+    "rows": 256702,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c1",
+    "positions": 53882312,
+    "keys": 4096,
+    "rows": 258917,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 2.55,
+  "bytes": 142123932,
+  "build_seconds": 9.065529108047485
+ },
+ "nkd@0.2": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "lag": 0,
+  "index_frac": 0.2,
+  "index_tokens": 26941156,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 26941155,
+    "keys": 537774,
+    "rows": 4633810,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c0",
+    "positions": 26941155,
+    "keys": 4096,
+    "rows": 255054,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c1",
+    "positions": 26941155,
+    "keys": 4096,
+    "rows": 257166,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 1.72,
+  "bytes": 102920632,
+  "build_seconds": 4.269987344741821
+ },
+ "nkd@0.1": {
+  "kind": "nk",
+  "key": "kd",
+  "pq": "t64",
+  "levels": "J;c0;c1",
+  "lag": 0,
+  "index_frac": 0.1,
+  "index_tokens": 13470578,
+  "top": 64,
+  "min_count_stored": "1",
+  "levels_stats": [
+   {
+    "level": "J",
+    "positions": 13470577,
+    "keys": 413850,
+    "rows": 3177139,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c0",
+    "positions": 13470577,
+    "keys": 4096,
+    "rows": 252647,
+    "min_count_stored": 1
+   },
+   {
+    "level": "c1",
+    "positions": 13470577,
+    "keys": 4095,
+    "rows": 254471,
+    "min_count_stored": 1
+   }
+  ],
+  "peak_rss_gb": 1.35,
+  "bytes": 73685172,
+  "build_seconds": 2.3155696392059326
  }
 }

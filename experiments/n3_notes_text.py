@@ -58,6 +58,7 @@ Shortlist coverage = the true next token is among the 64 candidates. The table g
 """)
     add(RESULTS(H))
     add(MORE(H))
+    add(CLOSING(H))
     return "\n".join(P)
 
 
@@ -214,4 +215,71 @@ Half of the baseline's loss is the {pct(1 - tb('base_s0', 'true_token_in_shortli
         "`experiments/n3_timing.py`; greedy, KV cache, 112 new tokens after a 16-token prompt, 100 test prompts, 9 interleaved rounds per session; "
         "reference-style numba engine (`tiny_infer.step` for every core, binary-search lookups; not w8's faster engine). "
         "The compiled path of the keyed head emits the PyTorch model's exact-greedy tokens (tests). CPU time / wall time is 1.00 for every configuration (one thread).\n" + t1 + "\n")
+    return "\n".join(out)
+
+
+def CLOSING(H):
+    J, run, tb, f4, pct, d = H.J, H.run, H.tb, H.f4, H.pct, H.d
+    o = lambda n: tb(n, sub="outside_overlap32")
+    B = J("n3_baselines_0.8.json") or {}
+    T1 = J("n3_timing_s1.json")
+    T2 = J("n3_timing_s2.json")
+
+    def sp(T, name, key="tok_per_s_median"):
+        return None if not T or name not in T["configs"] else T["configs"][name][key]
+
+    def spd(name):
+        a, b = sp(T1, name), sp(T2, name)
+        return "pending" if a is None else (f"{a:,.0f}" + (f" / {b:,.0f}" if b is not None else ""))
+
+    def ratio(name, ref="base_two_level_exact"):
+        if not T1 or name not in T1["configs"]:
+            return "pending"
+        k = [x for x in T1["configs"][name] if x.startswith("ratio_to_")][0]
+        r1 = T1["configs"][name][k]
+        r2 = T2["configs"][name][k] if T2 and name in T2["configs"] else None
+        return f"{r1:.2f}×" + (f" / {r2:.2f}×" if r2 is not None else "")
+
+    dense = B.get("dense_test", {}).get("bits_per_token")
+    mix5 = B.get("mix_dense_kn5_test", {}).get("bits_per_token")
+    nk1, cc1 = tb("nk_s1"), tb("ctl_class_s1")
+    out = []
+    add = out.append
+    add(f"""## Fair-baseline comparison (equal vocabulary 8,192; same index split; same session for the timings)
+
+Speeds are medians over 9 interleaved rounds of the first timing session / of the repeat session, one thread, cloud CPU child container (NOT target hardware); "×" is the speed relative to the two-level baseline's exact greedy decoding in the same rounds.
+
+| System | cores per token | gradient tokens | extra RAM beyond the 1.49 GB literal index | test bits/token: all / outside overlap | exact greedy tok/s | × baseline |
+|---|---|---|---|---|---|---|
+| Full softmax, same core (equal-vocabulary dense baseline) | 1 | 2e7 | none (no index at all) | {f4(dense)} / {f4(B.get('dense_test', {}).get('outside_overlap32', {}).get('bits_per_token'))} | {spd('dense_full_softmax')} | {ratio('dense_full_softmax')} |
+| Full softmax + order-5 count tier, mixture (needs the full softmax) | 1 | 2e7 | count tables | {f4(mix5)} / {f4(B.get('mix_dense_kn5_test', {}).get('outside_overlap32', {}).get('bits_per_token'))} | not timed | - |
+| Two-level head (04g), reference engine | 1 | 2e7 | none | {f4(tb('base_s0'))} / {f4(o('base_s0'))} | {spd('base_two_level_exact')} | 1.00× |
+| Two-level head, 4e7 tokens (equal total gradient tokens to key model + head) | 1 | 4e7 | none | {f4(tb('base40_s0'))} / {f4(o('base40_s0'))} | as above | 1.00× |
+| **Neural keys as specified (key core + retrained core)** | 2 | 2e7 + 2e7 | 0.19 GB | {f4(tb('nk_s0'))} / {f4(o('nk_s0'))} | {spd('nk_s0_exact')} | {ratio('nk_s0_exact')} |
+| Neural keys, one core (frozen two-level core, own codes, head scalars refitted) | 1 | 2e7 + 3e6 | 0.34 GB | {f4(tb('fr_nk2'))} / {f4(o('fr_nk2'))} | {spd('fr_nk2_exact')} | {ratio('fr_nk2_exact')} |
+| Class-context control (retrained) | 1 | 2e7 | 2.31 GB | {f4(tb('ctl_class_s0'))} / {f4(o('ctl_class_s0'))} | {spd('ctl_class_s0_exact')} | {ratio('ctl_class_s0_exact')} |
+| Class-context features on the frozen two-level model (145 scalars refitted) | 1 | 2e7 + 3e6 | 2.31 GB | {f4(tb('fr_ctl_c0'))} / {f4(o('fr_ctl_c0'))} | {spd('fr_ctl_c0_exact')} | {ratio('fr_ctl_c0_exact')} |
+| Skip-gram control (retrained) | 1 | 2e7 | 0.60 GB | {f4(tb('ctl_skip_s0'))} / {f4(o('ctl_skip_s0'))} | {spd('ctl_skip_s0_exact')} | {ratio('ctl_skip_s0_exact')} |
+
+- Against the equal-vocabulary dense baseline every two-level variant is about one bit better and faster; that is M17's result and has nothing to do with neural keys.
+- **Against its fair baseline, the two-level model without the neural-key index, the neural-key arm is worse in loss ({f4(d(tb('nk_s0'), tb('base_s0')), True)} at half the gradient tokens of its total budget, {f4(d(tb('nk_s0'), tb('base40_s0')), True)} at equal gradient tokens) and slower ({ratio('nk_s0_exact')} of the baseline's exact decoding speed in the same session).** The one-core form costs {ratio('fr_nk2_exact')} in speed for {f4(d(tb('fr_nk2'), tb('fr_base')), True)} bit.
+- The keyed lookups are not free at these speeds: three more binary searches and up to 3 × 64 list rows per token. With a bucket directory instead of binary search (w8's engine does this for the literal index) the lookup share would shrink; not done here.
+
+## The falsifier
+
+From IDEAS_ROUND3, N3: *"Falsifier: less than 0.08 bit over the non-neural control. That would be the M16 absorption again."* Expected by the section: coverage 80-83%, −0.15 to −0.35 bit against M17's 5.477.
+
+**Triggered, in every form measured.** Test bits/token, neural keys minus the better non-neural control (class contexts), same slots, levels and features:
+
+| Protocol | neural | control | neural − control, all tokens | outside overlap spans |
+|---|---|---|---|---|
+| Head and core trained from scratch with the source, seed 0 (two cores) | {f4(tb('nk_s0'))} | {f4(tb('ctl_class_s0'))} | {f4(d(tb('nk_s0'), tb('ctl_class_s0')), True)} | {f4(d(o('nk_s0'), o('ctl_class_s0')), True)} |
+| same, seed 1 | {f4(nk1)} | {f4(cc1)} | {f4(d(nk1, cc1), True)} | {f4(d(o('nk_s1'), o('ctl_class_s1')), True)} |
+| Frozen two-level core, keys from its own state, head scalars refitted (one core) | {f4(tb('fr_nk2'))} | {f4(tb('fr_ctl'))} | {f4(d(tb('fr_nk2'), tb('fr_ctl')), True)} | {f4(d(o('fr_nk2'), o('fr_ctl')), True)} |
+| same, features only (no slot taken from the literal list) | {f4(tb('fr_nk2_c0'))} | {f4(tb('fr_ctl_c0'))} | {f4(d(tb('fr_nk2_c0'), tb('fr_ctl_c0')), True)} | {f4(d(o('fr_nk2_c0'), o('fr_ctl_c0')), True)} |
+| Frozen two-level core, output embeddings retrained for 2e7 tokens (one core) | {f4(tb('fr1_nk2'))} | {f4(tb('fr1_ctl'))} | {f4(d(tb('fr1_nk2'), tb('fr1_ctl')), True)} | {f4(d(o('fr1_nk2'), o('fr1_ctl')), True)} |
+| Frozen dense core with learned logit scale (one core) | {f4(tb('fzt_dense_nk'))} | {f4(tb('fzt_dense_ctl'))} | {f4(d(tb('fzt_dense_nk'), tb('fzt_dense_ctl')), True)} | {f4(d(o('fzt_dense_nk'), o('fzt_dense_ctl')), True)} |
+
+The neural arm had to be 0.08 bit BETTER than the control; it is worse in every row, on all tokens and on the tokens outside the verbatim-overlap spans, and it does not beat the plain baseline either (best case: {f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)} as features on a frozen core). Coverage reached {pct(tb('nk_s0', 'true_token_in_shortlist'))}, not 80-83%. The section named the risk itself ("the code comes from a state that already sees the context, so the counts may restate what the core knows"); the decomposition in section 2 is that risk, measured: the tokens the code proposes are the ones the core's own tail already rated likely.
+""")
     return "\n".join(out)

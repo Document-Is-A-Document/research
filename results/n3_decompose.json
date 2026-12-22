@@ -208,5 +208,425 @@
     "contribution_to_diff_bits_per_token": 0.05123460435223517
    }
   ]
+ },
+ "ctl_skip_s0 vs base_s0 (test)": {
+  "diff_all": -0.05738026898135651,
+  "diff_outside_overlap32": -0.05502463841570915,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7565044545092574,
+    "bits_baseline": 3.4705136779921024,
+    "bits_run": 3.406047691234981,
+    "contribution_to_diff_bits_per_token": -0.04876880614609736
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.7444702098961482,
+    "bits_baseline": 3.5242504915530537,
+    "bits_run": 3.4638726694011517,
+    "contribution_to_diff_bits_per_token": -0.04494948993049927
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.00909877065498706,
+    "bits_baseline": 9.913324317167183,
+    "bits_run": 8.478490688681907,
+    "contribution_to_diff_bits_per_token": -0.013055222113650428
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.009544660239330777,
+    "bits_baseline": 9.904119377446692,
+    "bits_run": 8.476590005618839,
+    "contribution_to_diff_bits_per_token": -0.013625282835762167
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.008405086601632491,
+    "bits_baseline": 8.745575570488707,
+    "bits_run": 10.733172574960742,
+    "contribution_to_diff_bits_per_token": 0.016705924951732783
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.008461625349660804,
+    "bits_baseline": 8.740919210905325,
+    "bits_run": 10.70960612205387,
+    "contribution_to_diff_bits_per_token": 0.01665829107291996
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.22599168823412302,
+    "bits_baseline": 11.891836575127094,
+    "bits_run": 11.837577209355027,
+    "contribution_to_diff_bits_per_token": -0.012262165673342613
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.23752350451486018,
+    "bits_baseline": 11.898675436132194,
+    "bits_run": 11.843488658936641,
+    "contribution_to_diff_bits_per_token": -0.013108156722367809
+   }
+  ]
+ },
+ "fr_nkd vs base_s0 (test)": {
+  "diff_all": -0.04385279062232783,
+  "diff_outside_overlap32": -0.04585497694155993,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7517544296237308,
+    "bits_baseline": 3.432249040623224,
+    "bits_run": 3.3810256640673066,
+    "contribution_to_diff_bits_per_token": -0.0385074002261952
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.739516820262719,
+    "bits_baseline": 3.484217841991122,
+    "bits_run": 3.4313417699875615,
+    "contribution_to_diff_bits_per_token": -0.03910274463605549
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.026412875771451325,
+    "bits_baseline": 9.712139517383768,
+    "bits_run": 8.29644934125596,
+    "contribution_to_diff_bits_per_token": -0.03739244875292788
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.02763067845823671,
+    "bits_baseline": 9.720223538674707,
+    "bits_run": 8.303996309481201,
+    "contribution_to_diff_bits_per_token": -0.03913131919364531
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.013155111487159069,
+    "bits_baseline": 9.027514296858957,
+    "bits_run": 11.414917753268137,
+    "contribution_to_diff_bits_per_token": 0.03140655863389167
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.013415014983090038,
+    "bits_baseline": 9.021546922466076,
+    "bits_run": 11.407300662825982,
+    "contribution_to_diff_bits_per_token": 0.032004922172891206
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.20867758311765877,
+    "bits_baseline": 12.081459426518869,
+    "bits_run": 12.084528753436178,
+    "contribution_to_diff_bits_per_token": 0.0006404997229020017
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.21943748629595422,
+    "bits_baseline": 12.086221988462938,
+    "bits_run": 12.087927096927153,
+    "contribution_to_diff_bits_per_token": 0.0003741647152493821
+   }
+  ]
+ },
+ "fr_nk2 vs base_s0 (test)": {
+  "diff_all": 0.004659151233545877,
+  "diff_outside_overlap32": 0.007539011077382085,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7494774039418675,
+    "bits_baseline": 3.4153484900652953,
+    "bits_run": 3.4004289442351774,
+    "contribution_to_diff_bits_per_token": -0.011181862476748336
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.7370517531212002,
+    "bits_baseline": 3.465888116147823,
+    "bits_run": 3.454617688480588,
+    "contribution_to_diff_bits_per_token": -0.008306888470561264
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.026058257017718495,
+    "bits_baseline": 9.307430290894207,
+    "bits_run": 8.663839326096221,
+    "contribution_to_diff_bits_per_token": -0.016770858774987327
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.02724198188740424,
+    "bits_baseline": 9.311265449031858,
+    "bits_run": 8.669029143598339,
+    "contribution_to_diff_bits_per_token": -0.01749578980005333
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.015432137169022496,
+    "bits_baseline": 9.022720279858481,
+    "bits_run": 11.514647770331244,
+    "contribution_to_diff_bits_per_token": 0.03845576684823369
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.015880082124608813,
+    "bits_baseline": 9.012735166964868,
+    "bits_run": 11.511484065820202,
+    "contribution_to_diff_bits_per_token": 0.03968033772259852
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.2090322018713916,
+    "bits_baseline": 12.127891563199451,
+    "bits_run": 12.099934653638938,
+    "contribution_to_diff_bits_per_token": -0.005843894362953143
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.2198261828667867,
+    "bits_baseline": 12.132718603440438,
+    "bits_run": 12.103883783620804,
+    "contribution_to_diff_bits_per_token": -0.006338648374601853
+   }
+  ]
+ },
+ "fr_ctl vs base_s0 (test)": {
+  "diff_all": -0.07815244676931332,
+  "diff_outside_overlap32": -0.06363015709800823,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7531200228946845,
+    "bits_baseline": 3.446186016455192,
+    "bits_run": 3.3489559617642235,
+    "contribution_to_diff_bits_per_token": -0.07322590101491297
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.7410217736523524,
+    "bits_baseline": 3.4993187891494193,
+    "bits_run": 3.422127031687371,
+    "contribution_to_diff_bits_per_token": -0.057200773025869636
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.012946695202070476,
+    "bits_baseline": 10.267791837363042,
+    "bits_run": 8.671909679588193,
+    "contribution_to_diff_bits_per_token": -0.020661399875133483
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.01363760190826761,
+    "bits_baseline": 10.257483699040712,
+    "bits_run": 8.673072590221008,
+    "contribution_to_diff_bits_per_token": -0.021607567961119994
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.011789518216205455,
+    "bits_baseline": 8.785319584388597,
+    "bits_run": 10.99092059088864,
+    "contribution_to_diff_bits_per_token": 0.02600297324381333
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.011910061593456608,
+    "bits_baseline": 8.781690188268723,
+    "bits_run": 10.981898799710866,
+    "contribution_to_diff_bits_per_token": 0.026204620080729588
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.2221437636870396,
+    "bits_baseline": 11.90544930451868,
+    "bits_run": 11.859226448865858,
+    "contribution_to_diff_bits_per_token": -0.010268119123080548
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.23343056284592334,
+    "bits_baseline": 11.913003292846257,
+    "bits_run": 11.865766821077882,
+    "contribution_to_diff_bits_per_token": -0.011026436191747601
+   }
+  ]
+ },
+ "fr_nkd vs fr_base (test)": {
+  "diff_all": -0.03730299660741654,
+  "diff_outside_overlap32": -0.041906603662044795,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7517544296237308,
+    "bits_baseline": 3.4262771524955795,
+    "bits_run": 3.3810256640673066,
+    "contribution_to_diff_bits_per_token": -0.03401800687302119
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.739516820262719,
+    "bits_baseline": 3.481740690797029,
+    "bits_run": 3.4313417699875615,
+    "contribution_to_diff_bits_per_token": -0.03727084966169002
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.026412875771451325,
+    "bits_baseline": 9.70412297555393,
+    "bits_run": 8.29644934125596,
+    "contribution_to_diff_bits_per_token": -0.03718070882945973
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.02763067845823671,
+    "bits_baseline": 9.711897276799666,
+    "bits_run": 8.303996309481201,
+    "contribution_to_diff_bits_per_token": -0.03890125892901695
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.013155111487159069,
+    "bits_baseline": 8.935078115122868,
+    "bits_run": 11.414917753268137,
+    "contribution_to_diff_bits_per_token": 0.0326225669100772
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.013415014983090038,
+    "bits_baseline": 8.933685751737784,
+    "bits_run": 11.407300662825982,
+    "contribution_to_diff_bits_per_token": 0.03318358109464308
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.20867758311765877,
+    "bits_baseline": 12.078427704315494,
+    "bits_run": 12.084528753436178,
+    "contribution_to_diff_bits_per_token": 0.0012731521849865255
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.21943748629595422,
+    "bits_baseline": 12.082996654766694,
+    "bits_run": 12.087927096927153,
+    "contribution_to_diff_bits_per_token": 0.001081923834018956
+   }
+  ]
+ },
+ "fr_nk2 vs fr_base (test)": {
+  "diff_all": 0.01120894524845717,
+  "diff_outside_overlap32": 0.011487384356897223,
+  "rows": [
+   {
+    "group": "kept (in both lists)",
+    "tokens": "all",
+    "share_of_positions": 0.7494774039418675,
+    "bits_baseline": 3.4095847119845297,
+    "bits_run": 3.4004289442351774,
+    "contribution_to_diff_bits_per_token": -0.006862041043879246
+   },
+   {
+    "group": "kept (in both lists)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.7370517531212002,
+    "bits_baseline": 3.463651602908708,
+    "bits_run": 3.454617688480588,
+    "contribution_to_diff_bits_per_token": -0.006658462466792524
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "all",
+    "share_of_positions": 0.026058257017718495,
+    "bits_baseline": 9.29810913796124,
+    "bits_run": 8.663839326096221,
+    "contribution_to_diff_bits_per_token": -0.016527965776158605
+   },
+   {
+    "group": "gained (only in the run's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.02724198188740424,
+    "bits_baseline": 9.301663668645272,
+    "bits_run": 8.669029143598339,
+    "contribution_to_diff_bits_per_token": -0.017234218272675114
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "all",
+    "share_of_positions": 0.015432137169022496,
+    "bits_baseline": 8.93293490656153,
+    "bits_run": 11.514647770331244,
+    "contribution_to_diff_bits_per_token": 0.03984134704472414
+   },
+   {
+    "group": "lost (only in the baseline's list)",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.015880082124608813,
+    "bits_baseline": 8.926959294922131,
+    "bits_run": 11.511484065820202,
+    "contribution_to_diff_bits_per_token": 0.04104246561494713
+   },
+   {
+    "group": "in neither list",
+    "tokens": "all",
+    "share_of_positions": 0.2090322018713916,
+    "bits_baseline": 12.12501401906348,
+    "bits_run": 12.099934653638938,
+    "contribution_to_diff_bits_per_token": -0.005242394976229201
+   },
+   {
+    "group": "in neither list",
+    "tokens": "outside_overlap32",
+    "share_of_positions": 0.2198261828667867,
+    "bits_baseline": 12.129642319045193,
+    "bits_run": 12.103883783620804,
+    "contribution_to_diff_bits_per_token": -0.0056624005185821275
+   }
+  ]
  }
 }
