@@ -1,0 +1,9 @@
+{
+ "run": "fast_s0",
+ "note": "recomputed from the saved checkpoint (eval_only=1) after the check was added to n1_train.py",
+ "seen_vs_unseen_first40k_bits": {
+  "gradient_slice_seen_in_training": 2.672331829708243,
+  "validation_slice_unseen": 2.756822512053946
+ },
+ "eval_bits_per_byte_recomputed": 0.7323499958079182
+}
