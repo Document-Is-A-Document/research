@@ -1,6 +1,6 @@
 """p7f: the real lossless speculative loop on a published TinyStories target with a free drafter (step 4 of task p7).
 
-  python experiments/p7f_loop.py TARGET DRAFTER [ks=4,8,16 check=1 time=1 n_clean=60 n_mem=40 rounds=3 tag= tau=0 machine=...]
+  python experiments/p7f_loop.py TARGET DRAFTER [ks=4,8,16 check=1 time=1 n_clean=60 n_mem=40 n_strict=0 rounds=3 tag= tau=0 machine=...]
      DRAFTER: a name understood by implementations/p7_factory.py, e.g.  tiny   tinyA   "self+context>=12|tinyA"
               "par:self+context;tinyA^"  = several drafts verified in one pass as rows of a batch (pass counts are checked
               against p7_replay.scan_multi; drafted positions there count duplicate rows too)
@@ -11,7 +11,8 @@ check=1  on ALL prompts, for plain greedy in this loop (k = 0) and for every k:
   (2) the number of target passes equals the offline replay of the same drafter (p7_replay.build_table + scan).
   This part is not a timing and may run beside other jobs.
 time=1   PyTorch, ONE thread, batch 1, KV cache ("cloud CPU child container, not target hardware", machine otherwise
-  idle): the first n_clean clean and the first n_mem memorised prompts; plain greedy (the same loop with k = 0) and each k,
+  idle): the first n_clean clean, the first n_mem memorised and the first n_strict strict prompts (strict as in p7d; a
+  strict prompt may also be among the clean ones and is then timed twice); plain greedy (the same loop with k = 0) and each k,
   interleaved, `rounds` rounds; per configuration the best round (by total time) is reported, for the clean prompts (the
   headline), the memorised prompts and both. alpha: median time of a pass over 1 + k positions behind an 80-token cache,
   relative to a one-position pass.
@@ -29,7 +30,7 @@ import p7_factory as pf  # noqa: E402
 import p7_loop as pl  # noqa: E402
 
 TARGET, DRAFTER = sys.argv[1], sys.argv[2]
-A = dict(ks="4,8,16", check=1, time=1, n_clean=60, n_mem=40, rounds=3, tag="", tau=0.0, machine="unlabelled")
+A = dict(ks="4,8,16", check=1, time=1, n_clean=60, n_mem=40, n_strict=0, rounds=3, tag="", tau=0.0, machine="unlabelled")
 for kv in sys.argv[3:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -41,6 +42,10 @@ FL = json.load(open(os.path.join(ROOT, "results", "p7_prompt_flags.json")))
 dup = np.concatenate([np.asarray(FL["sets"][p]["dup"]) for p in parts])
 assert [s for p in parts for s in FL["sets"][p]["story"]] == [it["story"] for it in items]
 SUB = {"clean": np.flatnonzero(dup == 0), "memorised": np.flatnonzero(dup == 1), "all": np.arange(len(items))}
+_sg = os.path.join(ROOT, "data", "p7", f"selfgen_{TARGET}.npz")
+_seen = "seen65k" if os.path.exists(_sg) and len(np.load(_sg)["lens"]) > 16384 else "seen16k"
+near, seen = (np.concatenate([np.asarray(FL["sets"][p][f]) for p in parts]) for f in ("near", _seen))
+STRICT = np.flatnonzero((dup == 0) & (near == 0) & (seen == 0))            # as in p7d: clean, no near-duplicate, prompt unseen
 model = pc.load_target(TARGET)
 drafter = pf.make(DRAFTER, TARGET)
 MULTI = DRAFTER.startswith("par:")                  # several drafts per pass (rows of a batch)
@@ -120,8 +125,10 @@ if int(A["check"]):
 
 # ---- timing: interleaved rounds on clean and memorised prompts ------------------------------------------------------------
 if int(A["time"]):
-    tix = np.concatenate([SUB["clean"][:int(A["n_clean"])], SUB["memorised"][:int(A["n_mem"])]]).astype(int)
-    tclean = dup[tix] == 0
+    tix = np.concatenate([SUB["clean"][:int(A["n_clean"])], SUB["memorised"][:int(A["n_mem"])], STRICT[:int(A["n_strict"])]]).astype(int)
+    grp = np.array(["clean"] * min(int(A["n_clean"]), len(SUB["clean"])) + ["memorised"] * min(int(A["n_mem"]), len(SUB["memorised"]))
+                   + ["strict"] * min(int(A["n_strict"]), len(STRICT)))
+    tclean = grp == "clean"
     cfgs = [0] + KS
     runs = {k: [] for k in cfgs}
     spec(items[tix[0]]["prompt"], KS[0]); pl.decode(model, items[tix[0]]["prompt"], None, 0)        # warm up
@@ -144,7 +151,7 @@ if int(A["time"]):
         return {"tokens": int(T), "passes": int(P), "drafted_positions": int(Dr), "wall_seconds": float(w), "target_seconds": float(tm),
                 "draft_seconds": float(td), "tok_per_s": float(T / w)}
 
-    for s, m in (("clean", tclean), ("memorised", ~tclean), ("all", np.ones(len(tix), dtype=bool))):
+    for s, m in (("clean", tclean), ("memorised", grp == "memorised"), ("strict", grp == "strict"), ("all", np.ones(len(tix), dtype=bool))):
         if not m.any():
             continue
         R["timing"][s] = {"prompts": int(m.sum())}

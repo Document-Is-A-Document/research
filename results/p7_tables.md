@@ -379,11 +379,73 @@ Drafter `ngram index order`: target's token is rank 1 / in top 2 / 4 / 8 / 16: 5
 - k = 8: 500 of 500 prompts identical to the reference; clean: passes 8,628 (replay 8,628), tokens/pass 4.367, pass counts equal the replay on identical prompts: True; memorised: passes 8,148 (replay 8,148), tokens/pass 3.076, pass counts equal the replay on identical prompts: True; all: passes 16,776 (replay 16,776), tokens/pass 3.740, pass counts equal the replay on identical prompts: True
 - k = 16: 500 of 500 prompts identical to the reference; clean: passes 7,417 (replay 7,417), tokens/pass 5.080, pass counts equal the replay on identical prompts: True; memorised: passes 7,742 (replay 7,742), tokens/pass 3.238, pass counts equal the replay on identical prompts: True; all: passes 15,159 (replay 15,159), tokens/pass 4.139, pass counts equal the replay on identical prompts: True
 
+**28M_time** — drafter `self+context>=16|tinyA_65k`; prompts {'clean': 300, 'memorised': 200, 'all': 500}
+
+clean prompts (60):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 43.0 | 42.9, 39.0, 43.0 | 1 | 1 | 1.00 | 0.0 | 0.00 | 23.27 |
+| k=4 | 84.1 | 80.5, 78.7, 84.1 | 1.96x | 1.98x | 4.03 | 3.9 | 0.53 | 47.39 |
+| k=8 | 85.2 | 80.4, 85.2, 82.2 | 1.98x | 2.01x | 5.82 | 7.6 | 0.81 | 67.45 |
+| k=16 | 126.2 | 106.1, 114.2, 126.2 | 2.94x | 2.99x | 7.73 | 14.5 | 1.20 | 60.06 |
+
+memorised prompts (40):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 44.7 | 42.6, 40.6, 44.7 | 1 | 1 | 1.00 | 0.0 | 0.00 | 22.38 |
+| k=4 | 55.4 | 52.8, 53.4, 55.4 | 1.24x | 1.26x | 2.70 | 3.9 | 0.92 | 47.87 |
+| k=8 | 44.9 | 40.2, 44.9, 44.6 | 1.00x | 1.02x | 3.14 | 7.7 | 1.32 | 68.57 |
+| k=16 | 58.9 | 46.2, 49.0, 58.9 | 1.32x | 1.35x | 3.33 | 14.8 | 1.46 | 55.05 |
+
+all prompts (100):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 43.6 | 42.8, 39.6, 43.6 | 1 | 1 | 1.00 | 0.0 | 0.00 | 22.92 |
+| k=4 | 69.9 | 66.7, 66.3, 69.9 | 1.60x | 1.63x | 3.38 | 3.9 | 0.72 | 47.63 |
+| k=8 | 62.9 | 57.7, 62.9, 61.7 | 1.44x | 1.47x | 4.35 | 7.6 | 1.09 | 68.06 |
+| k=16 | 87.0 | 70.2, 74.9, 87.0 | 1.99x | 2.04x | 5.08 | 14.7 | 1.36 | 57.04 |
+
+alpha (marginal cost of a verified position relative to a one-position pass): k=1: 0.126, k=2: 0.082, k=4: 0.186, k=8: 0.167, k=16: 0.098, k=32: 0.074; pass seconds: 0: 21.01 ms, 1: 23.66 ms, 2: 24.43 ms, 4: 36.66 ms, 8: 49.12 ms, 16: 53.85 ms, 32: 70.46 ms
+
 **8M_check** — drafter `self+context>=16|tinyA`; prompts {'clean': 300, 'memorised': 200, 'all': 500}
 - baseline loop (k = 0) vs reference: 500 of 500 prompts identical
 - k = 4: 500 of 500 prompts identical to the reference; clean: passes 10,355 (replay 10,355), tokens/pass 3.636, pass counts equal the replay on identical prompts: True; memorised: passes 8,896 (replay 8,896), tokens/pass 2.837, pass counts equal the replay on identical prompts: True; all: passes 19,251 (replay 19,251), tokens/pass 3.267, pass counts equal the replay on identical prompts: True
 - k = 8: 500 of 500 prompts identical to the reference; clean: passes 7,670 (replay 7,670), tokens/pass 4.909, pass counts equal the replay on identical prompts: True; memorised: passes 7,565 (replay 7,565), tokens/pass 3.336, pass counts equal the replay on identical prompts: True; all: passes 15,235 (replay 15,235), tokens/pass 4.128, pass counts equal the replay on identical prompts: True
 - k = 16: 500 of 500 prompts identical to the reference; clean: passes 6,345 (replay 6,345), tokens/pass 5.934, pass counts equal the replay on identical prompts: True; memorised: passes 7,131 (replay 7,131), tokens/pass 3.539, pass counts equal the replay on identical prompts: True; all: passes 13,476 (replay 13,476), tokens/pass 4.667, pass counts equal the replay on identical prompts: True
+
+**8M_time** — drafter `self+context>=16|tinyA`; prompts {'clean': 300, 'memorised': 200, 'all': 500}
+
+clean prompts (60):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 142.8 | 142.8, 134.1, 95.4 | 1 | 1 | 1.00 | 0.0 | 0.00 | 7.00 |
+| k=4 | 294.3 | 294.3, 224.5, 194.9 | 2.06x | 2.12x | 3.96 | 3.9 | 0.35 | 13.10 |
+| k=8 | 254.9 | 254.9, 246.7, 200.8 | 1.79x | 1.84x | 5.69 | 7.7 | 0.65 | 21.65 |
+| k=16 | 310.2 | 310.2, 300.1, 267.5 | 2.17x | 2.27x | 7.45 | 14.8 | 1.02 | 23.00 |
+
+memorised prompts (40):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 142.0 | 142.0, 139.0, 87.8 | 1 | 1 | 1.00 | 0.0 | 0.00 | 7.04 |
+| k=4 | 193.4 | 193.4, 164.5, 131.9 | 1.36x | 1.42x | 2.82 | 3.9 | 0.57 | 14.02 |
+| k=8 | 163.6 | 163.6, 141.3, 110.2 | 1.15x | 1.21x | 3.30 | 7.7 | 0.89 | 19.29 |
+| k=16 | 140.2 | 140.2, 133.9, 125.2 | 0.99x | 1.04x | 3.49 | 14.8 | 1.38 | 23.55 |
+
+all prompts (100):
+
+| config | tok/s (best round) | all rounds | speed-up vs plain greedy | if drafting were free | tokens/pass | drafted/pass | draft ms/pass | target ms/pass |
+|---|---|---|---|---|---|---|---|---|
+| greedy | 142.5 | 142.5, 136.0, 92.2 | 1 | 1 | 1.00 | 0.0 | 0.00 | 7.02 |
+| k=4 | 243.8 | 243.8, 196.1, 163.9 | 1.71x | 1.77x | 3.41 | 3.9 | 0.46 | 13.54 |
+| k=8 | 208.7 | 208.7, 190.3, 151.4 | 1.46x | 1.52x | 4.42 | 7.7 | 0.78 | 20.40 |
+| k=16 | 209.4 | 209.4, 201.0, 184.3 | 1.47x | 1.55x | 5.14 | 14.8 | 1.23 | 23.32 |
+
+alpha (marginal cost of a verified position relative to a one-position pass): k=1: 0.374, k=2: 0.257, k=4: 0.305, k=8: 0.293, k=16: 0.110, k=32: 0.095; pass seconds: 0: 9.23 ms, 1: 12.68 ms, 2: 13.96 ms, 4: 20.49 ms, 8: 30.89 ms, 16: 25.53 ms, 32: 37.19 ms
 
 
 ### Verbatim reproduction of train text (runs of >= 32 tokens found in the raw train file), test + extra prompts
