@@ -8,7 +8,7 @@ Per token the memory costs 4 row reads of d floats per side and no matrix multip
 FLOPs/token are unchanged; the question is how much held-out loss the rows buy compared with spending
 the same budget on a wider/deeper core.
 
-  python experiments/04e_core_memory.py NAME d=128 L=4 mem_in=18 mem_out=0 tokens=60e6 [seed=0 lr=3e-3 bs=64 T=128]
+  python experiments/04e_core_memory.py NAME d=128 L=4 mem_in=18 mem_out=0 tokens=60e6 [seed=0 lr=3e-3 bs=64 T=128 train_from=0.0]
      mem_in / mem_out = log2(rows per table), 0 = none
 Out: results/exp04e_<NAME>.json  (held-out bits/token, bits/byte, analytic FLOPs and bytes touched per token,
      optional interpolation with a Kneser-Ney 5-gram tier; training tokens/s is of the machine it ran on)
@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "implementations"))
 NAME = sys.argv[1]
 A = dict(d=128, L=4, mem_in=0, mem_out=0, tokens=60e6, seed=0, lr=3e-3, bs=64, T=128, tok="bpe8k", kn=1, sl=1, eval_only=0, eval_tokens=0,
-         machine="unlabelled")
+         machine="unlabelled", train_from=0.0)
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -152,6 +152,10 @@ if int(A["eval_only"]):                 # re-evaluate a saved checkpoint (e.g. a
     steps_run = 0
 else:
     steps_run = steps
+# train_from: gradient windows are sampled only from train[int(train_from * len):]; 0.0 = whole split (unchanged behaviour).
+# The Kneser-Ney / shortlist evaluation below always uses the full training split.
+LO = int(float(A["train_from"]) * len(train_t))
+R["train_from_token"] = LO
 t0 = time.time(); g = torch.Generator().manual_seed(int(A["seed"])); run = 0.0
 for s in range(steps_run):
     for gr in opt.param_groups:
@@ -159,7 +163,7 @@ for s in range(steps_run):
     if opt_s:
         for gr in opt_s.param_groups:
             gr["lr"] = lr_at(s)
-    ix = torch.randint(0, len(train_t) - T - 1, (BS,), generator=g)
+    ix = torch.randint(0, len(train_t) - LO - T - 1, (BS,), generator=g) + LO
     x = torch.stack([train_t[i:i + T] for i in ix]); y = torch.stack([train_t[i + 1:i + T + 1] for i in ix])
     loss = F.cross_entropy(model(x).view(-1, V), y.view(-1))
     opt.zero_grad(set_to_none=True)
