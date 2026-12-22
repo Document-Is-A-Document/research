@@ -255,6 +255,10 @@ vlp = evaluate(val, "val", full=True)[0]
 np.save(os.path.join(nc.N1, f"lpval_{NAME}.npy"), vlp.astype(np.float32))
 vrest = (val[1:] != nc.SEP) & (val[:-1] != nc.SEP)
 R["validation_slice_eval"] = {"tokens_2_onward": int(vrest.sum()), "bits_per_token_tokens_2_onward": float(-vlp[vrest].mean() / math.log(2))}
+# memorisation check: stories the model was trained on against held-out stories, scored the same way (all tokens)
+R["seen_vs_unseen_first40k_bits"] = {"gradient_slice_seen_in_training": evaluate(train, "grad", 40000),
+                                     "validation_slice_unseen": evaluate(val, "val", 40000)}
+print("seen vs unseen", R["seen_vs_unseen_first40k_bits"], flush=True)
 if LAG:
     # does the trained model use the heavy state? (first 40k validation targets, all tokens)
     with torch.no_grad():
