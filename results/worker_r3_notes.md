@@ -63,3 +63,4 @@ Branch `main-io9rgj-r3`. Task brief `experiments/tasks/r3.md`. Run 2026-12-22, 0
 
 - The first commit of this branch was amended once, seconds after its first push (its trailer), and re-pushed with `--force-with-lease`; no other history was rewritten.
 - Scratch data (papers, texts, cache, log) was kept in the session's scratch directory, not in the repository.
+- During the first host probe (07:50 UTC) one public README was fetched from raw.githubusercontent.com, before it was clear that GitHub access in this session is limited to the project's repository. Nothing from it was used, and that host was not used again; no reader was allowed to use it.
