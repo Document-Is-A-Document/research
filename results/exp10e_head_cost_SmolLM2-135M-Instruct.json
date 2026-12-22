@@ -25,67 +25,163 @@
     "output_projection_folded": 28311552
    },
    "pytorch_1thread_us": {
-    "per_drafted_token_total": 11921.140875006131,
-    "output_projection_argmax_full_vocab": 10066.86338749887,
-    "body_by_difference": 1854.2774875072598,
-    "per_true_position_added": 601.0049499764136
+    "per_drafted_token_total": 12350.741718751124,
+    "output_projection_argmax_full_vocab": 8923.114468734639,
+    "body_by_difference": 3427.627250016484,
+    "per_true_position_added": 634.4989000353962
    },
    "fast_path_equals_pytorch_tokens": true,
    "fast_1thread_us": {
-    "per_drafted_token_total": 9794.675287503196,
-    "body_only_tokens_given": 1013.9465812471827,
-    "output_projection_by_difference": 8780.728706256014,
-    "per_true_position_added": 342.623625010674
+    "per_drafted_token_total": 11971.95332499632,
+    "body_only_tokens_given": 1665.0739312581209,
+    "output_projection_by_difference": 10306.8793937382,
+    "per_true_position_added": 384.6313499707321
    },
    "shortlist2048_1thread_us": {
     "shortlist_size": 2058,
-    "fast_per_drafted_token_total": 1087.7396249952653,
-    "pytorch_per_drafted_token_total": 1708.360593750058
+    "fast_per_drafted_token_total": 1120.2125750060077,
+    "pytorch_per_drafted_token_total": 2267.3684812389183
    },
    "shortlist4096_1thread_us": {
     "shortlist_size": 4104,
-    "fast_per_drafted_token_total": 1385.3272812525574,
-    "pytorch_per_drafted_token_total": 2283.060537502024
+    "fast_per_drafted_token_total": 1441.4565999913975,
+    "pytorch_per_drafted_token_total": 2287.8404562334254
    },
    "shortlist8192_1thread_us": {
     "shortlist_size": 8199,
-    "fast_per_drafted_token_total": 1915.391306249603,
-    "pytorch_per_drafted_token_total": 2632.0820750015628
+    "fast_per_drafted_token_total": 1907.7083937645511,
+    "pytorch_per_drafted_token_total": 2740.2789562529506
+   }
+  },
+  "b256": {
+   "config": {
+    "d_model": 256,
+    "n_heads": 4,
+    "mlp_hidden": 768,
+    "kind": "tf",
+    "share_in": true,
+    "window": 0,
+    "true_rows": [
+     0
+    ],
+    "d_feat": 576
+   },
+   "params": 1100096,
+   "mult_adds_per_drafted_token": {
+    "body": 1097728,
+    "output_projection": 28311552,
+    "output_projection_folded": 12582912
+   },
+   "pytorch_1thread_us": {
+    "per_drafted_token_total": 10862.798518769523,
+    "output_projection_argmax_full_vocab": 8219.035631236693,
+    "body_by_difference": 2643.762887532831,
+    "per_true_position_added": 428.1741000340844
+   },
+   "fast_path_equals_pytorch_tokens": true,
+   "fast_1thread_us": {
+    "per_drafted_token_total": 3730.2397500070583,
+    "body_only_tokens_given": 390.06580625482457,
+    "output_projection_by_difference": 3340.173943752234,
+    "per_true_position_added": 131.3989249865699
+   },
+   "shortlist2048_1thread_us": {
+    "shortlist_size": 2058,
+    "fast_per_drafted_token_total": 571.1568124979749,
+    "pytorch_per_drafted_token_total": 1260.393843745078
+   },
+   "shortlist4096_1thread_us": {
+    "shortlist_size": 4104,
+    "fast_per_drafted_token_total": 631.3493062634734,
+    "pytorch_per_drafted_token_total": 1483.3872000053816
+   },
+   "shortlist8192_1thread_us": {
+    "shortlist_size": 8199,
+    "fast_per_drafted_token_total": 936.0810500083971,
+    "pytorch_per_drafted_token_total": 1942.1701062583452
+   }
+  },
+  "mlp576": {
+   "config": {
+    "d_model": 576,
+    "n_heads": 9,
+    "mlp_hidden": 1536,
+    "kind": "mlp",
+    "share_in": true,
+    "window": 0,
+    "true_rows": [
+     0
+    ],
+    "d_feat": 576
+   },
+   "params": 2768640,
+   "mult_adds_per_drafted_token": {
+    "body": 2764800,
+    "output_projection": 28311552,
+    "output_projection_folded": 28311552
+   },
+   "pytorch_1thread_us": {
+    "per_drafted_token_total": 10118.364775007649,
+    "output_projection_argmax_full_vocab": 6762.813018758607,
+    "body_by_difference": 3355.5517562490427,
+    "per_true_position_added": 263.0095999847981
+   },
+   "fast_path_equals_pytorch_tokens": true,
+   "fast_1thread_us": {
+    "per_drafted_token_total": 8287.705118755184,
+    "body_only_tokens_given": 526.4082124995184,
+    "output_projection_by_difference": 7761.296906255665,
+    "per_true_position_added": 45.48382494249381
+   },
+   "shortlist2048_1thread_us": {
+    "shortlist_size": 2058,
+    "fast_per_drafted_token_total": 702.7281625141768,
+    "pytorch_per_drafted_token_total": 1218.2549374983864
+   },
+   "shortlist4096_1thread_us": {
+    "shortlist_size": 4104,
+    "fast_per_drafted_token_total": 878.2149562421182,
+    "pytorch_per_drafted_token_total": 1261.3970187430823
+   },
+   "shortlist8192_1thread_us": {
+    "shortlist_size": 8199,
+    "fast_per_drafted_token_total": 1160.6788312519711,
+    "pytorch_per_drafted_token_total": 1695.6687375113688
    }
   }
  },
  "target_pass_seconds": {
   "1_threads": {
-   "0": 0.07206822549960634,
-   "1": 0.0840025825000339,
-   "2": 0.08520259999932023,
-   "4": 0.14719412900012685,
-   "8": 0.17922511900087557,
-   "16": 0.15789243149993126
+   "0": 0.0763732004998019,
+   "1": 0.09759468749871303,
+   "2": 0.11109576399940124,
+   "4": 0.1434623080003803,
+   "8": 0.20497030549995543,
+   "16": 0.16913038750135456
   },
   "4_threads": {
-   "0": 0.03270616850022634,
-   "1": 0.038713126499715145,
-   "2": 0.046282705499834265,
-   "4": 0.055038481499650516,
-   "8": 0.06254660250033339,
-   "16": 0.07482577400151058
+   "0": 0.03743303250121244,
+   "1": 0.044495467000160716,
+   "2": 0.05176738099908107,
+   "4": 0.06698114999926474,
+   "8": 0.07884403150092112,
+   "16": 0.08539042849952239
   }
  },
  "alpha_by_k": {
   "1_threads": {
-   "1": 0.1655980415459617,
-   "2": 0.09112458651965583,
-   "4": 0.26060688666786613,
-   "8": 0.18586015674455336,
-   "16": 0.07442965104017452
+   "1": 0.27786562380564606,
+   "2": 0.22732164733419424,
+   "4": 0.21960945417218836,
+   "8": 0.21047485269470784,
+   "16": 0.07590783350256586
   },
   "4_threads": {
-   "1": 0.18366437509937095,
-   "2": 0.20755315621140347,
-   "4": 0.17070413643277738,
-   "8": 0.11404742350017452,
-   "16": 0.08048864983411455
+   "1": 0.1886685108592132,
+   "2": 0.19146656762852898,
+   "4": 0.19733985950173322,
+   "8": 0.13828361019898466,
+   "16": 0.08007198588031278
   }
  }
 }

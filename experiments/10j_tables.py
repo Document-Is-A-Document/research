@@ -69,3 +69,62 @@ if os.path.exists(pf):
     print("|---|---|---|---|---|---|---|---|---|---|")
     for r in H["table"]:
         print(f"| {r['alpha']} | {r['c0']} | {r['head_cost']} | {r['best_policy']} | {r['best_tokens_per_pass_test']:.2f} | **{r['best_S_test']:.2f}** | {r['head_alone_policy']} | {r['head_alone_S_test']:.2f} | {r['index_only_policy']} | {r['index_only_S_test']:.2f} |")
+
+
+# ---- tables that span several heads / result files (printed when the tag is the main head) ---------------------
+def opt(f):
+    p = os.path.join(ROOT, "results", f)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+if len(sys.argv) > 3 and sys.argv[3] == "all":
+    heads = sys.argv[4].split(",")
+    C = opt(f"exp10e_head_cost_{name}.json") or {"heads": {}}
+    print("\n### Head variants: quality (test prompts without an identical store prompt) and cost\n")
+    print("| head | trained on | parameters | body mult-adds / drafted token | head alone k=2 | k=4 | k=8 | fused k=16 | fused tree N=64 | µs / drafted token, numpy, 1 thread: exact argmax | 4,096-token shortlist | body only | µs per emitted token (state hand-over) |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for h in heads:
+        Pj = opt(f"exp10d_policies_{name}_{h}.json"); Tj = opt(f"exp10b_train_{name}_{h}.json")
+        if Pj is None or Tj is None:
+            continue
+        c = C["heads"].get(h, {})
+        fu = Pj["fused"]["test"]["16"]["tokens_per_pass"] if "fused" in Pj else None
+        ft = Pj["trees"]["64"]["fused+index_chain_at_first_pass_only"]["tokens_per_pass"] if "trees" in Pj else None
+        us = lambda k1, k2: (f"{c[k1][k2]:.0f}" if k1 in c and k2 in c[k1] else "–")
+        print(f"| `{h}` | {Tj['train_positions']:,} positions, {Tj['args']['epochs']} epochs | {Tj['params']:,} | {Tj['mult_adds']['body']:,} | "
+              + " | ".join(f3(Pj["head"][k]["tokens_per_pass"]) for k in ("2", "4", "8"))
+              + f" | {f3(fu) if fu else '–'} | {f3(ft) if ft else '–'} | {us('fast_1thread_us', 'per_drafted_token_total')} | "
+              + f"{us('shortlist4096_1thread_us', 'fast_per_drafted_token_total')} | {us('fast_1thread_us', 'body_only_tokens_given')} | {us('fast_1thread_us', 'per_true_position_added')} |")
+    if "target_pass_seconds" in C:
+        tp = C["target_pass_seconds"]
+        print("\nTarget, one pass over 1 + k positions with a 150-token cache (ms): "
+              + "; ".join(f"{thr.replace('_', ' ')}: " + ", ".join(f"k={k} {1e3 * v:.1f}" for k, v in tp[thr].items()) for thr in tp))
+    G10 = opt(f"exp10g_output_stage_{name}_{tag}.json")
+    if G10:
+        ex = G10["stages"][0]["mean_leading_correct"]
+        print(f"\n### Cheaper output stages for `{tag}` ({G10['held_out_docs']} held-out prompts, {G10['starts']} starts, depth {G10['depth']}; mean leading-correct drafted tokens per start)\n")
+        print("| output stage | mult-adds | mean leading correct | % of exact | head's argmax recovered |")
+        print("|---|---|---|---|---|")
+        for s_ in G10["stages"]:
+            if s_["stage"].startswith("lowrank") and "data-aware" not in s_["stage"]:
+                continue
+            print(f"| {s_['stage']} | {s_['output_mult_adds'] / 1e6:.2f} M | {s_['mean_leading_correct']:.3f} | {100 * s_['mean_leading_correct'] / ex:.1f}% | {100 * s_['argmax_recall']:.1f}% |")
+    for f in sorted(os.listdir(os.path.join(ROOT, "results"))):
+        if f.startswith(f"exp10f_loop_{name}_"):
+            L = json.load(open(os.path.join(ROOT, "results", f)))
+            print(f"\n### Real loop `{f}`: head `{L['head']}`, k = {L['k']}, prompts {L.get('first_prompt', 0)}..{L.get('first_prompt', 0) + L['n_test'] - 1}, {L['threads']} threads, head path {L.get('head_path')}; {L['machine']}\n")
+            print("| config | tokens | passes | tokens/pass | passes in replay | prompts whose pass count differs from replay | prompts differing from greedy reference | tok/s | ratio to greedy (same run) | target ms/pass | drafter ms/pass | drafter µs per head evaluation | alpha in loop |")
+            print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+            for c_, e in L["configs"].items():
+                g = lambda k_, fmt="{}": (fmt.format(e[k_]) if k_ in e else "–")
+                print(f"| {c_} | {e['tokens']} | {e['passes']} | {e['tokens_per_pass']:.3f} | {g('replay_passes')} | {g('prompts_with_pass_count_different_from_replay')} | "
+                      f"{e['prompts_differing_from_reference']} | {e['tok_per_s']:.1f} | {g('wall_clock_ratio_vs_greedy_same_session', '{:.3f}')} | {e['target_ms_per_pass']:.1f} | "
+                      f"{e['drafter_ms_per_pass']:.2f} | {g('drafter_us_per_head_step', '{:.0f}')} | {g('alpha_in_loop', '{:.3f}')} |")
+    Hp = opt(f"exp10h_predict_{name}_{tag}.json")
+    if Hp and "break_even" in Hp:
+        print("\n### PREDICTION: speed ratio vs cost of one head evaluation (fraction of a target pass); policy chosen on held-out, ratio on test\n")
+        print("| alpha | break-even head cost | " + " | ".join(f"head cost {p_['head_evaluation_cost_fraction_of_pass']}" for p_ in Hp["break_even"]["rows"][0]["points"]) + " | index only |")
+        print("|---|---|" + "---|" * (len(Hp["break_even"]["rows"][0]["points"]) + 1))
+        for row in Hp["break_even"]["rows"]:
+            print(f"| {row['alpha']} | {row['break_even_head_evaluation_cost_fraction_of_pass']:.3f} | "
+                  + " | ".join(f"{p_['S_test']:.2f} ({p_['policy']})" for p_ in row["points"]) + f" | {row['points'][0]['index_only_S_test']:.2f} |")
