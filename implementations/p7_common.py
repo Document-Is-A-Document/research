@@ -10,7 +10,8 @@ Layout
   compact stream (06h):                      story SEP story SEP ...          (the NL around the separator are dropped)
   So a drafter that proposes SEP is proposing "NL EOT" in the target's layout: end_adapter() makes that substitution.
 Prompt sets: stories of TinyStories-valid.txt AFTER worker w7's evaluation set (its first 1,891 stories), each with at
-least PROMPT GPT-2 tokens: "test" = the first 300 of them, "dev" = the next 300 (used only to choose policy parameters).
+least PROMPT GPT-2 tokens: "test" = the first 300 of them, "dev" = the next 300 (used only to choose policy parameters),
+"extra" = 200 further prompts from clean stories (see _extra_clean_prompts; added after the contamination notice).
 """
 import json, os
 import numpy as np
@@ -45,7 +46,12 @@ def prompt_sets(tok=None):
     human: the GPT-2 ids of the rest of the story}. Cached in data/p7/prompt_sets.json."""
     p = os.path.join(ROOT, "data", "p7", "prompt_sets.json")
     if os.path.exists(p):
-        return json.load(open(p))
+        sets = json.load(open(p))
+        fl = os.path.join(ROOT, "results", "p7_prompt_flags.json")
+        if "extra" not in sets and os.path.exists(fl):
+            sets["extra"] = _extra_clean_prompts(json.load(open(fl)), tok or gpt2_tokenizer())
+            json.dump(sets, open(p, "w"))
+        return sets
     tok = tok or gpt2_tokenizer()
     st = valid_stories()
     w7 = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
@@ -61,6 +67,34 @@ def prompt_sets(tok=None):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     json.dump(sets, open(p, "w"))
     return sets
+
+
+EXTRA_START, EXTRA_PER_RUN, EXTRA_N = 2491, 50, 200
+
+
+def _extra_clean_prompts(flags, tok):
+    """Set "extra": 200 more prompts from CLEAN validation stories (not verbatim in the raw train file), added after the
+    contamination notice because only 100 of the 300 test prompts are clean. Rule: walk the validation file from story
+    2,491 (the first story after the dev set); in every maximal run of consecutive clean stories take the first 50 with
+    at least 16 tokens; stop at 200. (The file consists of blocks of clean and of duplicated stories; taking 50 per
+    block spreads the prompts over four blocks.)"""
+    st = valid_stories()
+    dup = dict(zip(flags["all_valid"]["index"], flags["all_valid"]["dup"]))
+    items, taken, prev_clean = [], 0, False
+    for i in range(EXTRA_START, max(dup) + 1):
+        clean = dup[i] == 0
+        if clean and not prev_clean:
+            taken = 0
+        prev_clean = clean
+        if not clean or taken >= EXTRA_PER_RUN:
+            continue
+        ids = tok(st[i], add_special_tokens=False)["input_ids"]
+        if len(ids) >= PROMPT:
+            items.append({"story": i, "prompt": ids[:PROMPT], "human": ids[PROMPT:]})
+            taken += 1
+        if len(items) == EXTRA_N:
+            break
+    return items
 
 
 # ---- compact / tiny token spaces ---------------------------------------------------------------------------------
