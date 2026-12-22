@@ -17,6 +17,8 @@ the fast engine's tokens equal the reference engine's; exact greedy equals alway
 and greedy tokens equal PyTorch's.
 """
 import json, os, sys, time
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ[_v] = "1"        # before numpy is imported: the BLAS behind np.dot inside numba otherwise threads the vocabulary products
 import numpy as np
 import torch
 from tokenizers import Tokenizer
