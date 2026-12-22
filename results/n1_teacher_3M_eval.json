@@ -1,0 +1,55 @@
+{
+ "model": "roneneldan/TinyStories-3M",
+ "what": "eval",
+ "machine": "cloud CPU child container, not target hardware",
+ "threads": 1,
+ "d": 128,
+ "layers": 8,
+ "trunk_madds_per_token": 1572864,
+ "output_layer_madds_per_token": 6432896,
+ "own_forward_vs_hf_max_abs_diff": 0.00011241436004638672,
+ "hidden_state_mean_abs_value": 2.5083372592926025,
+ "eval_stories": 1888,
+ "eval_story_tokens_gpt2": 362129,
+ "eval_unk_tokens_in_compact_stream": 7,
+ "tokens_scored": 360241,
+ "top1_from_float32_state": 0.5691439897179943,
+ "top1_from_float16_state": 0.5691356619596326,
+ "convention": "story tokens 2.. charged, context = the story so far, no leading token; bits / UTF-8 bytes of all story text",
+ "seconds": 411.1609492301941,
+ "trunk_seconds": 41.57588315010071,
+ "trunk_tokens_per_s": 8710.073546546488,
+ "from_float32_state": {
+  "all_eval_stories": {
+   "stories": 1888,
+   "utf8_bytes": 1500161,
+   "tokens_scored_excl_first": 360241,
+   "bits_per_byte_excl_first_token": 0.6171639996141259,
+   "bits_per_token_excl_first_token": 2.5700721539889315
+  },
+  "strict_subset_no_near_duplicates": {
+   "stories": 1641,
+   "utf8_bytes": 1305076,
+   "tokens_scored_excl_first": 312951,
+   "bits_per_byte_excl_first_token": 0.6329671172282928,
+   "bits_per_token_excl_first_token": 2.639615126597555
+  }
+ },
+ "from_stored_float16_state": {
+  "all_eval_stories": {
+   "stories": 1888,
+   "utf8_bytes": 1500161,
+   "tokens_scored_excl_first": 360241,
+   "bits_per_byte_excl_first_token": 0.6171641449877883,
+   "bits_per_token_excl_first_token": 2.5700727593722688
+  },
+  "strict_subset_no_near_duplicates": {
+   "stories": 1641,
+   "utf8_bytes": 1305076,
+   "tokens_scored_excl_first": 312951,
+   "bits_per_byte_excl_first_token": 0.6329672103423513,
+   "bits_per_token_excl_first_token": 2.6396155149041043
+  }
+ },
+ "float16_minus_float32_bits_per_byte": 1.453736623302504e-07
+}

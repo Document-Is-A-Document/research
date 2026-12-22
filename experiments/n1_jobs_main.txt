@@ -30,3 +30,8 @@ S8tap6_s0 fam=S K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap6
 P8mlp_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 adapter=mlp
 P8cat_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=final+tap6
 P8tap4_s0 fam=P K=8 teacher=28M tokens=4e7 n_grad=2e7 seed=0 state=tap4
+# is the 0.4M-parameter fast lane the limit? the same with a d=256 fast lane (1.58M-parameter core); run last
+fast256_s0 fam=none d=256 tokens=4e7 n_grad=2e7 seed=0
+S8d256_s0 fam=S K=8 d=256 teacher=28M tokens=4e7 n_grad=2e7 seed=0
+P8d256_s0 fam=P K=8 d=256 teacher=28M tokens=4e7 n_grad=2e7 seed=0
+S1d256_s0 fam=S K=1 d=256 teacher=28M tokens=4e7 n_grad=2e7 seed=0
