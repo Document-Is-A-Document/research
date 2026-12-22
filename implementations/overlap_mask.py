@@ -190,6 +190,25 @@ def spans(mask):
     return np.stack([np.flatnonzero(d == 1), np.flatnonzero(d == -1)], 1)
 
 
+def save_masks(path, masks):
+    """Store a dict name -> bool mask compactly (np.packbits) in one .npz file."""
+    out = {}
+    for k, m in masks.items():
+        m = np.asarray(m, dtype=bool)
+        out[k] = np.packbits(m)
+        out[k + "__len"] = np.int64(len(m))
+    np.savez_compressed(path, **out)
+
+
+def load_masks(path):
+    """Inverse of save_masks: dict name -> bool mask.
+    The repository ships results/a1_overlap_masks_wt103_bpe8k.npz with keys test_n16, test_n32, test_n64,
+    validation_n16, validation_n32, validation_n64 (WikiText-103, 8k BPE of experiments/04d_bpe8k.py, against the
+    whole train split)."""
+    z = np.load(path)
+    return {k: np.unpackbits(z[k])[:int(z[k + "__len"])].astype(bool) for k in z.files if not k.endswith("__len")}
+
+
 if __name__ == "__main__":
     import json, os, sys, time
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -132,3 +132,14 @@ def test_mask_is_monotone_in_n():
         if prev is not None:
             assert not (m & ~prev).any()          # a position covered at n is covered at any smaller n
         prev = m
+
+
+def test_save_and_load_masks_round_trip(tmp_path):
+    rng = np.random.default_rng(0)
+    masks = {"a_n32": rng.random(1001) < 0.3, "b": np.zeros(7, dtype=bool), "c": np.ones(64, dtype=bool)}
+    p = str(tmp_path / "m.npz")
+    om.save_masks(p, masks)
+    back = om.load_masks(p)
+    assert set(back) == set(masks)
+    for k in masks:
+        assert back[k].dtype == bool and np.array_equal(back[k], masks[k])
