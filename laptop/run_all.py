@@ -129,7 +129,8 @@ def build_steps(c):
 
     # 1. environment
     S.append(Step("env_check", "imports, CUDA, free VRAM, numba, files, unit tests",
-                  [py, lap("env_check.py"), "out=" + res(f"{tag}_env_check.json"), f"machine={c.label}", f"models_root={c.real_root}"],
+                  [py, lap("env_check.py"), "out=" + res(f"{tag}_env_check.json"), f"machine={c.label}", f"models_root={c.real_root}",
+                   f"tests_root={c.real_root}"],
                   [(res(f"{tag}_env_check.json"), "ok")], 3 if not q else 2))
 
     # 2. EXP-03c on the GPU, 3. on the CPU

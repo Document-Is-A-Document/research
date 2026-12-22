@@ -1,6 +1,6 @@
 """Laptop kit, step 1: environment check (worker r2).
 
-  python laptop/env_check.py out=results/laptop_env_check.json machine=LABEL [tests=1]
+  python laptop/env_check.py out=results/laptop_env_check.json machine=LABEL [tests=1] [models_root=DIR] [tests_root=DIR]
 
 Checks: package imports and versions, CUDA and free VRAM with a small GPU computation, numba (a compiled BLAS
 product and a parallel loop, in a subprocess; if the default threading layer fails, the 'workqueue' layer is tried
@@ -17,6 +17,8 @@ ROOT = kit.ROOT
 opt = kit.parse_kv(sys.argv[1:])
 out_path = os.path.join(ROOT, opt.get("out", os.path.join("results", "env_check.json")))
 models_root = opt.get("models_root", ROOT)          # the quick sandbox points this at the real repository
+tests_root = opt.get("tests_root", ROOT)            # ... and this: the unit tests run in the real repository (some
+#                                                     tests read files that the sandbox does not have); they write nothing there
 R = {"machine": opt.get("machine", "unlabelled"), "date_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "problems": [], "warnings": []}
 facts = kit.machine_facts()
 R["facts"] = facts
@@ -123,7 +125,7 @@ if int(opt.get("tests", 1)) and facts.get("pytest"):
     if R["numba"].get("threading_layer_env"):
         env["NUMBA_THREADING_LAYER"] = R["numba"]["threading_layer_env"]
     t0 = time.time()
-    r = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"], cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
+    r = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"], cwd=tests_root, env=env, capture_output=True, text=True, errors="replace")
     tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
     R["unit_tests"] = {"exit_code": r.returncode, "summary": tail[0], "seconds": time.time() - t0}
     print(r.stdout[-6000:], r.stderr[-2000:], flush=True)
