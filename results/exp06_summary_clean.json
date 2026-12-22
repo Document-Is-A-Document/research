@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-22 03:22",
+ "generated_utc": "2026-12-22 03:47",
  "data": "TinyStories de-duplicated by experiments/06a0_tinystories_dedup.py",
  "evaluation_sets": {
   "n_index": 200000000,
@@ -613,10 +613,124 @@
    },
    "madds_per_byte": 1932537.8163010501,
    "madds_per_byte_long_text_scored_configuration": 1932537.8163010501
+  },
+  {
+   "key": "dense_8M",
+   "model": "Published TinyStories-8M (GPT-Neo d=256, 8 layers, 50,257-token vocabulary)",
+   "kind": "dense",
+   "params_core": 6312448,
+   "params_total": 19702528,
+   "index_bytes": 0,
+   "clean": {
+    "all": {
+     "stories": 1888,
+     "utf8_bytes": 1500161,
+     "content_tokens": 362129,
+     "bytes_per_content_token": 4.14261492451585,
+     "tokens_scored": 360241,
+     "bits_per_byte_excl_first_token": 0.5159005989626145,
+     "bits_per_token_scored": 2.148378331284764,
+     "top1_acc_scored": 0.6198072956715088
+    },
+    "strict_flag0": {
+     "stories": 1641,
+     "utf8_bytes": 1305076,
+     "content_tokens": 314592,
+     "bytes_per_content_token": 4.148471671244024,
+     "tokens_scored": 312951,
+     "bits_per_byte_excl_first_token": 0.5311655658014492,
+     "bits_per_token_scored": 2.2150797791152357,
+     "top1_acc_scored": 0.6087470562484223
+    },
+    "neardup_flag1": {
+     "stories": 247,
+     "utf8_bytes": 195085,
+     "content_tokens": 47537,
+     "bytes_per_content_token": 4.103855943791152,
+     "tokens_scored": 47290,
+     "bits_per_byte_excl_first_token": 0.4137813080783383,
+     "bits_per_token_scored": 1.7069682065227876,
+     "top1_acc_scored": 0.6930006343835906
+    }
+   },
+   "old": {
+    "all": {
+     "stories": 1891,
+     "utf8_bytes": 1500706,
+     "content_tokens": 359586,
+     "bytes_per_content_token": 4.173427219079719,
+     "tokens_scored": 357695,
+     "bits_per_byte_excl_first_token": 0.5243405157119597,
+     "bits_per_token_scored": 2.199865689965004,
+     "top1_acc_scored": 0.6111351850039839
+    },
+    "in_train": {
+     "stories": 602,
+     "utf8_bytes": 458507,
+     "content_tokens": 108069,
+     "bytes_per_content_token": 4.2427245556079916,
+     "tokens_scored": 107467,
+     "bits_per_byte_excl_first_token": 0.54534015778888,
+     "bits_per_token_scored": 2.326688934531586,
+     "top1_acc_scored": 0.5883108303013949
+    },
+    "not_in_train": {
+     "stories": 1289,
+     "utf8_bytes": 1042199,
+     "content_tokens": 251517,
+     "bytes_per_content_token": 4.143652317735978,
+     "tokens_scored": 250228,
+     "bits_per_byte_excl_first_token": 0.5151018934433119,
+     "bits_per_token_scored": 2.1453981099026738,
+     "top1_acc_scored": 0.6209377048132103
+    },
+    "in_train_copy_in_index": {
+     "stories": 552,
+     "utf8_bytes": 422662,
+     "content_tokens": 99274,
+     "bytes_per_content_token": 4.2575296653705905,
+     "tokens_scored": 98722,
+     "bits_per_byte_excl_first_token": 0.5582031570946085,
+     "bits_per_token_scored": 2.389854974412202,
+     "top1_acc_scored": 0.5785640485403456
+    },
+    "in_train_copy_in_gradient": {
+     "stories": 0
+    },
+    "in_train_copy_in_straddle": {
+     "stories": 0
+    },
+    "in_train_copy_in_unused": {
+     "stories": 50,
+     "utf8_bytes": 35845,
+     "content_tokens": 8795,
+     "bytes_per_content_token": 4.075611142694713,
+     "tokens_scored": 8745,
+     "bits_per_byte_excl_first_token": 0.393667650812792,
+     "bits_per_token_scored": 1.6136097133658693,
+     "top1_acc_scored": 0.6983419096626644
+    }
+   },
+   "madds_per_token_core": 6291456,
+   "madds_per_token_output": 12865792,
+   "madds_per_token": 19157248,
+   "core_steps_per_token_long_text": 1.0,
+   "raw_layout_everything_charged_first300": {
+    "stories": 300,
+    "utf8_bytes": 257636,
+    "bits_per_byte_excl_first_token": 0.45745538802529484,
+    "raw_layout": "<|endoftext|>\\n story \\n<|endoftext|> (the layout of the training text file)",
+    "raw_layout_bits_per_token_2on": 1.8527509829633284,
+    "plain_bits_per_token_2on": 1.8600577057113863,
+    "raw_layout_mean_bits_first_token": 3.454463495855795,
+    "raw_layout_mean_bits_newline_plus_endoftext_after_story": 0.7525602858767773,
+    "raw_layout_bits_per_byte_everything_charged": 0.46055720053502686
+   },
+   "madds_per_byte": 4624433.684779166,
+   "madds_per_byte_long_text_scored_configuration": 4624433.684779166
   }
  ],
  "pending": [
-  "TinyStories-8M",
   "TinyStories-28M",
   "TinyStories-33M",
   "Ours, two-level short-list model, d=128, 2 layers, 64 candidates, count prior, 20M gradient tokens, seed 0 (clean_esc64_prior)",
@@ -693,6 +807,23 @@
    "in_train_minus_not_in_train": 0.023815054197484753,
    "contamination_effect_vs_published_1M": -0.001701273269878345,
    "contamination_effect_on_whole_old_set_vs_published_1M": -0.0005197858229075702
+  },
+  {
+   "key": "dense_8M",
+   "model": "Published TinyStories-8M (GPT-Neo d=256, 8 layers, 50,257-token vocabulary)",
+   "all": 0.5243405157119597,
+   "all_advantage_over_published_1M": 0.2583619465534883,
+   "in_train": 0.54534015778888,
+   "in_train_advantage_over_published_1M": 0.2527197165006224,
+   "not_in_train": 0.5151018934433119,
+   "not_in_train_advantage_over_published_1M": 0.2608441999185841,
+   "in_train_copy_in_index": 0.5582031570946085,
+   "in_train_copy_in_index_advantage_over_published_1M": 0.2526310489051906,
+   "in_train_copy_in_unused": 0.393667650812792,
+   "in_train_copy_in_unused_advantage_over_published_1M": 0.25376522977222093,
+   "in_train_minus_not_in_train": 0.03023826434556809,
+   "contamination_effect_vs_published_1M": -0.008124483417961681,
+   "contamination_effect_on_whole_old_set_vs_published_1M": -0.0024822533650957768
   }
  ],
  "w7_contaminated_table_bits_per_byte": {

@@ -19,6 +19,14 @@ case $1 in
      train 3 clean_full_d128L2 full=1 tokens=2e7 seed=0
      train 3 clean_esc64_prior_40M m=64 prior=1 tokens=4e7 seed=0
      train 3 clean_full_d128L2_40M full=1 tokens=4e7 seed=0 ;;
+  # --- re-plan of 03:31 UTC: three threads gave only 1.7 cores of work (4,621 tok/s), so the remaining runs are spread
+  #     over more processes; the reference run (started 03:21 with 3 threads) is left to finish as it is.
+  A2) while pgrep -f "06d_tinystories_escape.py clean_esc64_prior d=128" > /dev/null; do sleep 10; done
+      OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 $PY experiments/p0_score_stream.py model clean_esc64_prior threads=2 > logs/p0_score_clean_esc64_prior.log 2>&1
+      $PY experiments/p0_table.py > logs/p0_table.log 2>&1
+      train 2 clean_full_d128L2_40M full=1 tokens=4e7 seed=0 ;;
+  B) train 1 clean_full_d128L2 full=1 tokens=2e7 seed=0 ;;
+  C) train 2 clean_esc64_prior_40M m=64 prior=1 tokens=4e7 seed=0 ;;
   Y) dense 8M; dense 28M; dense 33M
      train 1 clean_esc64_prior_seed1 m=64 prior=1 tokens=2e7 seed=1 ;;
 esac
