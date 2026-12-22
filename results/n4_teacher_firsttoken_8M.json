@@ -40,6 +40,13 @@
    "separator_rows": 56356,
    "bits_first_token_before": 5.143969404121087,
    "bits_first_token_after": 3.167244952463151
+  },
+  {
+   "start": 340000158,
+   "n": 20000000,
+   "separator_rows": 94189,
+   "bits_first_token_before": 4.627311113667296,
+   "bits_first_token_after": 2.828324617752516
   }
  ],
  "top10": [
