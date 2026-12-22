@@ -148,3 +148,34 @@ def test_first_token_distribution(model):
         z = hf(input_ids=torch.tensor([[EOT, NL]])).logits[0, -1][inv]
     z[1] = float("-inf")
     assert torch.allclose(te.first_token_dist(), torch.softmax(z, -1), atol=1e-6, rtol=1e-3)
+
+
+def test_first_token_distribution_marginalised_over_whitespace(model):
+    hf, te, cmap = model
+    ws = [int(NL), int(cmap[3])]                              # treat two tokens as "whitespace-only"
+    inv = torch.from_numpy(np.where(cmap < 0, 0, cmap)).long()
+
+    def dist(ctx):
+        with torch.no_grad():
+            z = hf(input_ids=torch.tensor([ctx])).logits[0, -1][inv].double()
+        z[1] = float("-inf")
+        return torch.softmax(z, -1)
+    wc = [int(te.inv[g]) for g in ws]
+    ref = torch.zeros(len(cmap), dtype=torch.float64)
+
+    def rec(ctx, w, depth):
+        p = dist(ctx)
+        if depth < 3:
+            for g, c in zip(ws, wc):
+                rec(ctx + [g], w * float(p[c]), depth + 1)
+        q = p.clone(); q[wc] = 0
+        ref.add_(w * q)
+    rec([EOT, NL], 1.0, 0)
+    ref = ref / ref.sum()
+    te._first = None
+    got = te.first_token_dist(ws, max_depth=4, min_path=0.0)
+    assert abs(float(got.sum()) - 1.0) < 1e-5 and float(got[wc].abs().max()) == 0.0
+    assert torch.allclose(got.double(), ref, atol=1e-6, rtol=2e-3)
+    te._first = None
+    assert not torch.allclose(te.first_token_dist(), got)     # the unmarginalised one is a different distribution
+    te._first = None

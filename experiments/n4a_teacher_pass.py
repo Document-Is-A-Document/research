@@ -8,6 +8,9 @@
   python experiments/n4a_teacher_pass.py evalset MODEL [threads=1]
       The teacher's bits/byte on the whole evaluation stream in student tokens, with the students' scoring code
       (all stories and the strict subset). Out: results/n4_teacher_evalset_<MODEL>.json, data/n4/eval_teacher<MODEL>.npz
+  python experiments/n4a_teacher_pass.py fixfirst MODEL
+      Patch the separator rows of the finished segments with the first-token distribution marginalised over leading
+      whitespace (segments written before that fix stored P(. | EOT NL)). Out: results/n4_teacher_firsttoken_<MODEL>.json
   python experiments/n4a_teacher_pass.py run MODEL START N [K=32 threads=4 budget=6000 block=512]
       Teacher distributions for the tokens that follow stream positions START .. START+N-1 of the compact train
       stream (START must be 0 or follow a separator). Resumable. Out: data/n4/teach_<MODEL>_<START>_<N>_*.{u16,f16,f32}
@@ -34,6 +37,12 @@ torch.set_num_threads(int(A["threads"]))
 te, hf = load_teacher(MODEL, ROOT)
 K = int(A["K"])
 LN2 = math.log(2)
+from tokenizers import Tokenizer  # noqa: E402
+from huggingface_hub import hf_hub_download  # noqa: E402
+_tk = Tokenizer.from_file(hf_hub_download("openai-community/gpt2", "tokenizer.json", local_dir=os.path.join(ROOT, "models", "gpt2-tokenizer")))
+# GPT-2 ids of whitespace-only tokens of the compact vocabulary: the student stream holds stripped stories, so the
+# distribution after SEP is marginalised over them (n4_teacher.NeoTeacher.first_token_dist)
+WS = [int(g) for g in nc.cmap()[2:] if _tk.decode([int(g)]).strip() == ""]
 
 
 def batches_by_length(lens, budget):
@@ -87,9 +96,10 @@ if MODE == "check":
         R[name] = {"bits_per_token_tokens_2on": b2 / n2, "bits_per_byte_excl_first_token": b2 / nbytes,
                    "mean_bits_of_SEP_after_story": bsep / len(st), "seconds": el, "student_positions_per_s": sum(lens) / el, **ST}
         print(name, R[name], flush=True)
-    d0 = te.first_token_dist()
     first = np.array([int(te.inv[x[0]]) for x in ids])
-    R["mean_bits_first_token_given_EOT_NL"] = float(-np.log(d0[first].double().numpy()).mean() / LN2)
+    R["mean_bits_first_token_given_EOT_NL"] = float(-np.log(te.first_token_dist()[first].double().numpy()).mean() / LN2)
+    R["mean_bits_first_token_marginalised_over_leading_whitespace"] = float(-np.log(te.first_token_dist(WS)[first].double().numpy()).mean() / LN2)
+    R["whitespace_only_tokens"] = [_tk.decode([g]) for g in WS]
     # dropped mass (GPT-2 tokens outside the compact vocabulary) and exactness of the probe threshold, on 40 stories
     sub = [ids[i] for i in range(min(40, len(ids)))]
     x = torch.full((len(sub), max(len(s) for s in sub) + 3), EOT, dtype=torch.long)
@@ -126,7 +136,7 @@ if MODE == "evalset":
     seps = np.flatnonzero(ev == 0)
     assert len(seps) == len(st) + 1 and all(seps[k + 1] - seps[k] - 1 == len(ids[k]) for k in range(len(st)))
     lp = np.zeros(len(ev) - 1); top1 = np.zeros(len(ev) - 1, dtype=bool)
-    d0 = te.first_token_dist()
+    d0 = te.first_token_dist(WS)
     lens = [len(x) for x in ids]
     t0 = time.time(); n_unk = 0
     for b in batches_by_length(lens, int(A["budget"])):
@@ -146,7 +156,8 @@ if MODE == "evalset":
             top1[a + 1:a + 1 + len(pt)] = o["ids"][:, 0] == ev[a + 2:a + 2 + len(pt)]
     sid, nbytes, flags = nc.eval_story_info()
     R = {"model": MODEL, "machine": "cloud CPU child container (4 vCPU), not target hardware", "seconds": time.time() - t0,
-         "layout": "production layout of n4a (EOT NL prefix per story, SEP = NL EOT NL); UNK targets scored with the full softmax",
+         "layout": "production layout of n4a (EOT NL prefix per story, SEP = NL EOT NL; first token: marginalised over leading "
+                   "whitespace); UNK targets scored with the full softmax",
          "unk_targets": n_unk, "eval": nc.bits_report(lp, ev, sid, nbytes, flags)}
     tg, s_ = ev[1:], sid[1:]
     for name, ks in (("all", np.ones(len(nbytes), dtype=bool)), ("strict", flags == 0)):
@@ -155,6 +166,39 @@ if MODE == "evalset":
     np.savez(os.path.join(nc.D4, f"eval_teacher{MODEL}.npz"), lp=lp.astype(np.float32))
     print(json.dumps(R, indent=1))
     json.dump(R, open(os.path.join(ROOT, "results", f"n4_teacher_evalset_{MODEL}.json"), "w"), indent=1)
+    sys.exit(0)
+
+if MODE == "fixfirst":
+    # Rewrite the rows at separator positions of every COMPLETE segment with the first-token distribution
+    # marginalised over leading whitespace (the first passes stored P(. | EOT NL)). Idempotent.
+    import glob
+    tr = nc.train_stream()
+    d0 = te.first_token_dist(WS)
+    d0p, d0i = torch.topk(d0, K)
+    d0i_np, d0p_np, d0_np = d0i.numpy().astype(np.uint16), d0p.numpy().astype(np.float16), d0.numpy()
+    R = {"model": MODEL, "whitespace_only_tokens": [_tk.decode([g]) for g in WS], "segments": [],
+         "top10": [[_tk.decode([int(nc.cmap()[i])]), float(p)] for p, i in zip(d0p[:10], d0i[:10])]}
+    for f in sorted(glob.glob(os.path.join(nc.D4, f"teach_{MODEL}_*_meta.json"))):
+        start, n = (int(v) for v in os.path.basename(f)[:-len("_meta.json")].split("_")[2:4])
+        meta = json.load(open(f))
+        if meta.get("done", 0) < n or meta.get("first_token") == "marginalised":
+            continue
+        OI, OP, OT = nc.open_teacher(MODEL, start, n, K, "r+")
+        seg = np.asarray(tr[start:start + n + 1])
+        e = np.flatnonzero(seg[:n] == 0)
+        old_bits = float(-np.log2(np.maximum(np.asarray(OT)[e].astype(np.float64), 1e-30)).mean())
+        OI[e] = d0i_np; OP[e] = d0p_np; OT[e] = d0_np[seg[e + 1]]
+        OI.flush(); OP.flush(); OT.flush()
+        new_bits = float(-np.log2(np.maximum(d0_np[seg[e + 1]].astype(np.float64), 1e-30)).mean())
+        meta["first_token"] = "marginalised"
+        json.dump(meta, open(f, "w"))
+        R["segments"].append({"start": start, "n": n, "separator_rows": int(len(e)), "bits_first_token_before": old_bits, "bits_first_token_after": new_bits})
+        print(R["segments"][-1], flush=True)
+    out = os.path.join(ROOT, "results", f"n4_teacher_firsttoken_{MODEL}.json")
+    if os.path.exists(out):
+        R["segments"] = json.load(open(out)).get("segments", []) + R["segments"]
+    json.dump(R, open(out, "w"), indent=1)
+    print(R["top10"])
     sys.exit(0)
 
 # ---- run ----------------------------------------------------------------------------------------------------
@@ -167,7 +211,8 @@ OI, OP, OT = nc.open_teacher(MODEL, START, N, K, "r+" if os.path.exists(nc.teach
 meta_path = nc.teacher_paths(MODEL, START, N)[3]
 meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {"done": 0, "seconds": 0.0, "bits_sum": 0.0, "bits_sum_sep": 0.0,
                                                                      "n_sep": 0, "probes": 0, "free_exact": 0, "K": K}
-d0 = te.first_token_dist()
+d0 = te.first_token_dist(WS)
+meta["first_token"] = "marginalised"
 d0p, d0i = torch.topk(d0, K)
 d0i_np, d0p_np, d0_np = d0i.numpy().astype(np.uint16), d0p.numpy().astype(np.float16), d0.numpy()
 # stories that begin inside [START, START+N): boundaries from the separators (read a margin past the end for the last story)

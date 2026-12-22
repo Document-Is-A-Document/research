@@ -145,12 +145,39 @@ class NeoTeacher:
         return 1.0 - torch.exp(zc - zf)
 
     @torch.no_grad()
-    def first_token_dist(self):
-        """P_teacher(. | EOT NL) over compact ids: the student's distribution after SEP (same for every story)."""
-        if self._first is None:
-            h, _ = self.forward(torch.tensor([[EOT, NL]]))
-            self._first = self.compact_probs(h[0, 1:2])[0]
-        return self._first
+    def first_token_dist(self, ws_gpt_ids=None, max_depth=5, min_path=1e-6):
+        """The student's distribution after SEP (the same for every story), over compact ids.
+        ws_gpt_ids=None: P_teacher(. | EOT NL).
+        ws_gpt_ids = GPT-2 ids of whitespace-only tokens: the student stream holds STRIPPED stories, so its first
+        token is the first non-whitespace token of the raw text. The teacher puts a quarter of its mass after
+        "EOT NL" on further whitespace ("\n" 0.21, " " 0.06) and gives e.g. names almost no direct probability, so
+        the distribution is marginalised over leading whitespace tokens:
+            D(w) = sum over whitespace paths u_1..u_j of P(u_1..u_j | EOT NL) * P(w | EOT NL u_1..u_j),  w not whitespace
+        (paths expanded while their probability exceeds min_path, to max_depth; the unexpanded rest is renormalised away)."""
+        key = None if ws_gpt_ids is None else tuple(sorted(int(x) for x in ws_gpt_ids))
+        if self._first is None or self._first[0] != key:
+            if key is None:
+                h, _ = self.forward(torch.tensor([[EOT, NL]]))
+                d = self.compact_probs(h[0, 1:2])[0]
+            else:
+                wc = torch.tensor([int(self.inv[g]) for g in key if self.inv[g] > 1])     # compact ids of the whitespace tokens
+                gp = {int(self.inv[g]): g for g in key if self.inv[g] > 1}
+                d = torch.zeros(self.Vc, dtype=torch.float64)
+                frontier = [([EOT, NL], 1.0)]
+                for _ in range(max_depth):
+                    nxt = []
+                    for ctx, w in frontier:
+                        h, _ = self.forward(torch.tensor([ctx]))
+                        p = self.compact_probs(h[0, -1:])[0].double()
+                        for c in wc.tolist():
+                            if float(p[c]) * w > min_path:
+                                nxt.append((ctx + [gp[c]], w * float(p[c])))
+                        p[wc] = 0.0
+                        d += w * p
+                    frontier = nxt
+                d = (d / d.sum()).float()
+            self._first = (key, d)
+        return self._first[1]
 
     # ---- stories -> student-token distributions ---------------------------------------------------------------
     def _out_chunk(self, h, nxt, K2):
