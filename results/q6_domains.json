@@ -512,11 +512,16 @@
   },
   "added": {
    "source": "original train stories from story index 1200673 on (after train token 260M, unseen by the base model), renamed",
-   "stories": 210000,
-   "utf8_bytes": 193459652,
-   "tokens_incl_separators": 50875583,
-   "bytes_per_content_token": 3.818364273041129,
+   "stories": 215000,
+   "utf8_bytes": 193390760,
+   "tokens_incl_separators": 50661979,
+   "bytes_per_content_token": 3.8335449185173207,
    "candidate_stories_removed_because_identical_to_an_eval_story": 0,
+   "unread_train_stories_scanned": {
+    "kept": 262342,
+    "copy_of_a_story_in_the_part_the_base_model_read": 54754,
+    "copy_of_an_earlier_added_story": 9151
+   },
    "eval_stories_found_in_added_text_after_removal": 0
   }
  },
@@ -571,5 +576,5 @@
   }
  },
  "reference_bytes_per_content_token_original_eval": 4.222868173427581,
- "seconds": 508.45991015434265
+ "seconds": 690.70964884758
 }

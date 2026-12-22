@@ -6,6 +6,7 @@ base models give on the copied and on the clean stories separately.
   python experiments/q6_eval_overlap.py            -> data/q6/ts_eval_story_flag.npy, ts_eval_story_bytes.npy,
                                                       d3_eval_story_bytes.npy, results/q6_eval_overlap.json
   python experiments/q6_eval_overlap.py score      adds the per-subset bits/byte of the two base models
+  python experiments/q6_eval_overlap.py score NAME ...   the same for other two-level checkpoints data/ckpt/ts_NAME.pt
 flag per evaluation story: 0 not in the train file, 1 copy inside the index part, 2 inside the gradient part,
 3 only in the part of the train file the base model never read.
 """
@@ -85,7 +86,7 @@ else:
     import torch
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import q6_common as qc
-    torch.set_num_threads(4)
+    torch.set_num_threads(int(os.environ.get("Q6_THREADS", 4)))
     R = json.load(open(out))
     flag, nb = np.load(os.path.join(Q6, "ts_eval_story_flag.npy")), np.load(os.path.join(Q6, "ts_eval_story_bytes.npy"))
     D = qc.load_domain("ts")
@@ -94,8 +95,12 @@ else:
     tg, prev = arr[1:], arr[:-1]
     charged = (tg != qc.SEP) & (prev != qc.SEP)               # story tokens 2.. (the convention of w7's table)
     IDX, _ = qc.main_index()
-    R["scores"] = {}
-    for name, model in (("two_level_q6_base", qc.base_two_level(IDX)), ("full_softmax_q6_full", qc.base_full())):
+    R.setdefault("scores", {})
+    todo = (("two_level_q6_base", lambda: qc.base_two_level(IDX)), ("full_softmax_q6_full", qc.base_full))
+    if len(sys.argv) > 2:                                     # extra two-level checkpoints: score NAME [NAME ...]
+        todo = tuple((f"two_level_{n}", (lambda n=n: qc.base_two_level(IDX, n))) for n in sys.argv[2:])
+    for name, make in todo:
+        model = make()
         E = qc.evaluate(model, arr)
         bits = -E["lp"] / qc.LN2
         r = {"all": float(bits[charged].sum() / nb.sum())}

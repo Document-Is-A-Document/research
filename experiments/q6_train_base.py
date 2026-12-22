@@ -8,6 +8,9 @@ optimiser, schedule, evaluation: successor index from train[:2e8], gradient wind
   python experiments/q6_train_base.py NAME model=cache
      context cache in the head (escape_cache_lm.CacheHead, EXP-04h: up to 16 of the 64 slots come from the current
      128-token window, 5 cache features), neural tail: the model can copy a token sequence it has never seen in training
+  python experiments/q6_train_base.py NAME model=two grad=clean
+     the two-level model of 06d itself, but gradient windows only from gradient-part stories that are not copies of an
+     earlier train story (experiments/q6_clean_split.py): the standard split has 11% of them verbatim in the index
 Out: results/q6_train_<NAME>.json, data/ckpt/ts_<NAME>.pt
 """
 import json, math, os, sys, time
@@ -19,23 +22,28 @@ import q6_common as qc  # noqa: E402
 from q6_common import mw, tc, ROOT, V  # noqa: E402
 
 NAME = sys.argv[1]
-A = dict(model="tail", tokens=4e7, d=128, L=2, m=64, seed=0, lr=3e-3, bs=64, T=128, threads=4, n_grad=6e7)
+A = dict(model="tail", tokens=4e7, d=128, L=2, m=64, seed=0, lr=3e-3, bs=64, T=128, threads=4, n_grad=6e7, grad="standard")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
 d, L, T, BS, M_ = int(A["d"]), int(A["L"]), int(A["T"]), int(A["bs"]), int(A["m"])
 assert (d, L, T, M_) == (qc.D_, qc.L_, qc.T_, qc.M_)
-torch.set_num_threads(int(A["threads"]))
+torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"])))
 torch.manual_seed(int(A["seed"])); np.random.seed(int(A["seed"]))
 IDX, _ = qc.main_index()
 t0 = time.time()
 TAB = mw.tail_table_from_pairs(qc.main_pairs(), M_ + 1) if A["model"] == "tail" else None
 tab_s = time.time() - t0
-_, train = tc.load_train(qc.N_INDEX, int(A["n_grad"]))
+if A["grad"] == "clean":                                      # gradient-part stories that are not copies of an earlier story
+    train = np.load(os.path.join(qc.Q6, "ts_grad_clean.npy"))
+else:
+    _, train = tc.load_train(qc.N_INDEX, int(A["n_grad"]))
 train_t = torch.from_numpy(train.astype(np.int64))
 ev = tc.load_eval().astype(np.int64)
 if A["model"] == "tail":
     model = mw.TailHeadMW(V, d, L, T, M_, IDX, TAB, 0, True)
+elif A["model"] == "two":                                     # the model of 06d itself (for grad=clean)
+    model = mw.HeadMW(V, d, L, T, M_, IDX, 0, True)
 else:
     from escape_cache_lm import CacheHead
     model = CacheHead(V, d, L, T, M_, IDX, c=16, feats=True, recent=True)

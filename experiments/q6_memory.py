@@ -25,7 +25,7 @@ A = dict(sizes="1e5,1e6,1e7,5e7", base="", out="", threads=4, model="two")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
-torch.set_num_threads(int(A["threads"]))
+torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"])))
 sizes = [int(float(s)) for s in A["sizes"].split(",")]
 TAIL = A["model"] == "tail"                                   # count tail (written too) instead of the neural tail
 CACHE = A["model"] == "cache"                                 # context cache in the head (escape_cache_lm), neural tail

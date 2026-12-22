@@ -19,7 +19,7 @@ A = dict(mode="write", N=1e6, G=1e6, order="d1,d3,d2", lr_d1=1e-3, lr_d2=1e-3, l
 for kv in sys.argv[1:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
-torch.set_num_threads(int(A["threads"])); torch.manual_seed(int(A["seed"]))
+torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"]))); torch.manual_seed(int(A["seed"]))
 N, G, mode = int(A["N"]), int(A["G"]), A["mode"]
 order = A["order"].split(",")
 DS = {k: qc.load_domain(k) for k in ("ts", "d1", "d2", "d3")}

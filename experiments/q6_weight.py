@@ -19,7 +19,7 @@ A = dict(sizes="1e5,1e6,1e7", weights="4,16,64,256,1024", model="two", threads=4
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(v)
-torch.set_num_threads(int(A["threads"]))
+torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"])))
 TAIL = A["model"] == "tail"
 IDX, CNT = qc.main_index()
 if TAIL:

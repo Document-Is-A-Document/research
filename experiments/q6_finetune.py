@@ -26,7 +26,7 @@ A = dict(dom="d1", N=1e6, G=1e6, model="two", mem="base", lr=1e-3, which="all", 
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
-torch.set_num_threads(int(A["threads"]))
+torch.set_num_threads(int(os.environ.get("Q6_THREADS", A["threads"])))
 torch.manual_seed(int(A["seed"]))
 N, G, TWO = int(A["N"]), int(A["G"]), A["model"] == "two"
 Dd, Dt = qc.load_domain(A["dom"]), qc.load_domain("ts")
