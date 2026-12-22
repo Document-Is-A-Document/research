@@ -1,0 +1,22 @@
+{
+ "tokenizer": "GPT-2 BPE, ids compacted to tokens occurring in TinyStories-train.txt",
+ "gpt2_vocab": 50257,
+ "compact_vocab": 29364,
+ "sep_compact_id": 0,
+ "unk_compact_id": 1,
+ "train": {
+  "stories": 1799248,
+  "utf8_bytes_story_text": 1595259541,
+  "tokens_incl_separators": 391122153,
+  "bytes_per_content_token": 4.0975229571966745
+ },
+ "eval": {
+  "stories": 1888,
+  "utf8_bytes_story_text": 1500161,
+  "tokens_incl_separators": 364018,
+  "unk_tokens": 7
+ },
+ "tokens_covering_99.9pct_of_train": 10615,
+ "tokens_covering_99.99pct_of_train": 18822,
+ "seconds": 235.16715478897095
+}
