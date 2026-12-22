@@ -99,6 +99,8 @@ def describe(bits, tg, prev, since, wpos, S, sel=None, block=2000):
         bits, tg, prev, since, wpos = bits[sel], tg[sel], prev[sel], since[sel], wpos[sel]
         S = {k: v[sel] for k, v in S.items()}
     n = len(bits)
+    if n == 0:
+        return {"tokens": 0}
     is_sep = tg == SEP
     first = (prev == SEP) & ~is_sep
     visible = np.where(since > 0, np.minimum(since, wpos + 1), wpos + 1)     # tokens of the CURRENT story inside the window (incl. its separator)
@@ -111,7 +113,8 @@ def describe(bits, tg, prev, since, wpos, S, sel=None, block=2000):
            "top1": float(S["top1"].mean()), "greedy_needs_tail": float(S["need_tail"].mean()),
            "three_token_context_found_in_index": float((S["longest_context"] == 3).mean()),
            "true_token_listed_under_three_token_context": float((S["level_of_true"] == 3).mean()),
-           "bits_in_list_positions": float(bits[S["in_list"]].mean()), "bits_out_of_list_positions": float(bits[~S["in_list"]].mean())}
+           "bits_in_list_positions": float(bits[S["in_list"]].mean()) if S["in_list"].any() else None,
+           "bits_out_of_list_positions": float(bits[~S["in_list"]].mean()) if (~S["in_list"]).any() else None}
     edges = [(0, 0), (1, 1), (2, 2), (3, 7), (8, 15), (16, 31), (32, 63), (64, 127)]
     out["by_window_position"] = {f"{lo}-{hi}": {"share": float(((wpos >= lo) & (wpos <= hi)).mean()),
                                                 "bits": float(bits[(wpos >= lo) & (wpos <= hi)].mean())}
@@ -284,7 +287,7 @@ if int(A["overlap"]):
         b_ = bits_a if nm == "a_evaluation_stories" else KEEP[nm]
         mm = m[1:] if nm == "a_evaluation_stories" else m                  # the evaluation stream's first token is not a target
         OV[nm]["bits_inside_spans"] = float(b_[mm].mean()) if mm.any() else None
-        OV[nm]["bits_outside_spans"] = float(b_[~mm].mean())
+        OV[nm]["bits_outside_spans"] = float(b_[~mm].mean()) if (~mm).any() else None
         print("overlap", nm, OV[nm], flush=True)
     R["verbatim_overlap_with_index_slice"] = OV
     del idx_tok
