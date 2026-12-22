@@ -57,6 +57,7 @@ import numpy as np
 from numba import njit, types
 from numba.extending import intrinsic
 from llvmlite import ir
+import llvmlite.binding as llb
 import tiny_infer_fast as tf
 from tiny_infer import _hash_row
 from tiny_infer_fast import (_ln, _mv_acc, _scores, _exp_shift, _max, _sum32, _wsum4, _gelu_inplace, _dot, _cands_fast,
@@ -66,7 +67,7 @@ MAXS = 8                                  # slots (threads) at most
 NCH = 16                                  # chunks of a full-vocabulary product (tail), claimed by idle threads
 
 # ---- control block (int64, 8 words per cache line) -------------------------------------------------------------
-C_CYC, C_BASE, C_SEQ, C_NEND, C_P, C_ACC, C_PBASE = 0, 1, 2, 3, 4, 5, 6   # line 0: cycle header (main thread)
+C_CYC, C_BASE, C_SEQ, C_NEND, C_P, C_ACC, C_PBASE, C_PATH = 0, 1, 2, 3, 4, 5, 6, 7   # line 0: cycle header (main thread)
 C_QUIT = 8                                           # line 1
 C_COMMIT = 16                                        # line 2: cycle whose base is fully in the commit log
 J_ID, J_KIND, J_SLOT = 24, 25, 26                    # line 3: tail job (main thread)
@@ -81,7 +82,7 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL = 0, 1, 2, 3, 4, 5, 6, 7, 8
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 CFG_WORDS = 16
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
@@ -96,7 +97,7 @@ M_ACC_SLOT = 16                                      # + slot: accepted results 
 M_HIST = 32                                          # + k: cycles that committed k + 1 positions
 M_WORDS = 64
 # ---- private state of a thread (int64 [16]) ----------------------------------------------------------------------
-T_ROWS, T_STAMP, T_SEQ, T_LASTC, T_LASTBASE, T_TOKS, T_NACC, T_PBASE = 0, 1, 2, 3, 4, 5, 6, 7
+T_ROWS, T_STAMP, T_SEQ, T_LASTC, T_LASTBASE, T_TOKS, T_PB, T_PATH = 0, 1, 2, 3, 4, 5, 6, 7
 
 
 # --------------------------------------------------------------------------------------------------- primitives
@@ -149,6 +150,48 @@ def _rdtsc(typingctx):
         fn = builder.module.declare_intrinsic("llvm.x86.rdtsc", (), ir.FunctionType(ir.IntType(64), []))
         return builder.call(fn, [])
     return types.int64(), codegen
+
+
+@intrinsic
+def _prefetch(typingctx, a, i):
+    """software prefetch (into all cache levels) of the cache line of a[i]; a hint, never a fault."""
+    def codegen(context, builder, sig, args):
+        ary = context.make_array(sig.args[0])(context, builder, args[0])
+        i8p, i32 = ir.IntType(8).as_pointer(), ir.IntType(32)
+        p8 = builder.bitcast(builder.gep(ary.data, [args[1]]), i8p)
+        fn = builder.module.declare_intrinsic("llvm.prefetch", [i8p], ir.FunctionType(ir.VoidType(), [i8p, i32, i32, i32]))
+        builder.call(fn, [p8, i32(0), i32(3), i32(1)])
+        return context.get_dummy_value()
+    return types.void(a, types.intp), codegen
+
+
+HAVE_CLDEMOTE = bool(llb.get_host_cpu_features().get("cldemote", False))
+
+
+@intrinsic
+def _cldemote(typingctx, a, i):
+    """CLDEMOTE of the cache line of a[i]: a hint to move a line this core has just written towards the shared
+    cache, where other cores read it faster than out of this core's private cache. Compiled only when the host
+    CPU has the instruction (the target laptop does not: there _demote is empty)."""
+    def codegen(context, builder, sig, args):
+        ary = context.make_array(sig.args[0])(context, builder, args[0])
+        i8p = ir.IntType(8).as_pointer()
+        p8 = builder.bitcast(builder.gep(ary.data, [args[1]]), i8p)
+        fn = builder.module.declare_intrinsic("llvm.x86.cldemote", (), ir.FunctionType(ir.VoidType(), [i8p]))
+        builder.call(fn, [p8])
+        return context.get_dummy_value()
+    return types.void(a, types.intp), codegen
+
+
+if HAVE_CLDEMOTE:
+    @njit(cache=True, nogil=True)
+    def _demote(a, lo, n):
+        for i in range(lo, lo + n, 16):
+            _cldemote(a, i)
+else:
+    @njit(cache=True, nogil=True)
+    def _demote(a, lo, n):
+        pass
 
 
 _sched_yield = types.ExternalFunction("sched_yield", types.int32())
@@ -447,14 +490,48 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         if cw[i] > cwmax:
             cwmax = cw[i]
 
-    def copy_row(pp):
-        """private cache rows of position pp <- commit log."""
-        for l in range(L):
-            for hd in range(heads):
-                lo = hd * dh
-                for k in range(dh):
-                    Kt[l, hd, k, pp] = clog[pp, l, lo + k]
-                    Vc[l, hd, pp, k] = clog[pp, l, d + lo + k]
+    rows_f = rows.reshape(rows.size)
+    clog_f = clog.reshape(clog.size)
+    LR = L * 2 * d                                  # floats of one position's key and value rows, all layers
+
+    def src_slot(pp, pb, path):
+        """the slot whose published rows of the previous cycle (base pb) are the rows of position pp >= pb."""
+        if pp == pb:
+            return 0
+        return (path >> (4 * (pp - pb - 1))) & 15
+
+    def prefetch_rows(r0, t, pb, pq, path):
+        """ask for the cache lines sync_rows(r0, t, ...) will read; they come from other cores, about 0.1 us
+        each, and arrive while this thread does its lookup and first matrix product."""
+        for pp in range(r0, t):
+            if pp < pb:
+                for i in range(0, LR, 16):
+                    _prefetch(clog_f, pp * LR + i)
+            else:
+                base = (pq * MAXS + src_slot(pp, pb, path)) * LR
+                for i in range(0, LR, 16):
+                    _prefetch(rows_f, base + i)
+
+    def sync_rows(r0, t, pb, pq, path):
+        """private cache rows of the committed positions r0 .. t-1: positions before the previous base pb from
+        the commit log, the positions committed in the previous cycle straight from the rows their slots
+        published then (parity pq; untouched until the next cycle begins)."""
+        for pp in range(r0, t):
+            if pp < pb:
+                for l in range(L):
+                    for hd in range(heads):
+                        lo = hd * dh
+                        for k in range(dh):
+                            Kt[l, hd, k, pp] = clog[pp, l, lo + k]
+                            Vc[l, hd, pp, k] = clog[pp, l, d + lo + k]
+            else:
+                sa = src_slot(pp, pb, path)
+                for l in range(L):
+                    for hd in range(heads):
+                        lo = hd * dh
+                        for k in range(dh):
+                            Kt[l, hd, k, pp] = rows[pq, sa, l, lo + k]
+                            Vc[l, hd, pp, k] = rows[pq, sa, l, d + lo + k]
 
     def step(slot, depth, c, t_base, t):
         """tiny_infer_fast.step_fast for position t on the PRIVATE cache Kt, Vc of this thread (final hidden state
@@ -482,7 +559,24 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 return 1
             for i in range(2 * d):                      # publish this position's key and value row of layer l
                 rows[par, slot, l, i] = y[d + i]
+            if cfg[G_DEMOTE] != 0:
+                _demote(rows_f, ((par * MAXS + slot) * L + l) * 2 * d, 2 * d)
             _astore(ctl, sb + S_PROG, c * 256 + l + 1)
+            if l == 0 and st[T_ROWS] < t_base:          # committed rows this thread does not hold yet (prefetched)
+                ws = _rdtsc()
+                if st[T_ROWS] < st[T_PB]:               # far behind: the commit log must cover everything before pb
+                    k = 0
+                    while _aload(ctl, C_COMMIT) < c - 1:
+                        if _aload(ctl, C_CYC) != c:
+                            return 1
+                        k += 1
+                        _relax(k, cfg)
+                sync_rows(st[T_ROWS], t_base, st[T_PB], (c - 1) & 1, st[T_PATH])
+                prof[slot, PF_NSYNC] += t_base - st[T_ROWS]
+                if slot != 0 and _aload(ctl, C_CYC) != c:
+                    return 1                            # the sources may have been reused meanwhile: trust nothing
+                st[T_ROWS] = t_base
+                prof[slot, PF_SYNC] += _rdtsc() - ws
             for j in range(depth):                      # rows of the ancestors (they are a little ahead of us)
                 aj = sch_anc[slot, j]
                 pa_ = SLOT0 + SLOTSZ * aj + S_PROG
@@ -547,19 +641,15 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         dpt = sch_depth[slot]
         p = t + dpt
         t1 = _rdtsc()
-        # (a) the assignment: assumed tokens of positions t+1 .. t+dpt, from the parent. While waiting, bring the
-        #     private cache up to date if the commit log is ready (one position at a time: the wait stays short).
+        if cfg[G_PREFETCH] != 0 and st[T_ROWS] < t:
+            prefetch_rows(st[T_ROWS], t, st[T_PB], (c - 1) & 1, st[T_PATH])
+        # (a) the assignment: assumed tokens of positions t+1 .. t+dpt, from the parent
         if slot != 0:
             k = 0
             while _aload(ctl, sb + A_SEQ) != c:
                 if _aload(ctl, C_CYC) != c:
                     prof[slot, PF_WASG] += _rdtsc() - t1
                     return 1
-                if st[T_ROWS] < t and _aload(ctl, C_COMMIT) == c:
-                    copy_row(st[T_ROWS])
-                    st[T_ROWS] += 1
-                    prof[slot, PF_NSYNC] += 1
-                    continue
                 k += 1
                 _relax(k, cfg)
             t2 = _rdtsc()
@@ -602,41 +692,10 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 ctl[cb + A_TOK + dpt] = gt
                 ctl[cb + A_TSC] = _rdtsc()
                 _astore(ctl, cb + A_SEQ, c)
-        t2 = _rdtsc()
-        prof[slot, PF_LOOK] += t2 - t1
-        # (c) the private cache: rows of the positions committed since this thread last looked
-        if slot == 0:
-            # the main thread first puts the rows accepted in the previous cycle into the commit log (they are in
-            # the published rows of the other parity, untouched during this cycle) and into its own cache
-            tp = st[T_PBASE]
-            if tp >= 0:
-                pq = (c - 1) & 1
-                for l in range(L):
-                    for i in range(2 * d):
-                        clog[tp, l, i] = rows[pq, 0, l, i]
-                for j in range(st[T_NACC]):
-                    sa = accp[j]
-                    pp = tp + 1 + j
-                    for l in range(L):
-                        for i in range(2 * d):
-                            clog[pp, l, i] = rows[pq, sa, l, i]
-                    copy_row(pp)
-            _astore(ctl, C_COMMIT, c)
-        elif st[T_ROWS] < t:
-            k = 0
-            while _aload(ctl, C_COMMIT) != c:
-                if _aload(ctl, C_CYC) != c:
-                    prof[slot, PF_SYNC] += _rdtsc() - t2
-                    prof[slot, PF_NABORT] += 1
-                    return 1
-                k += 1
-                _relax(k, cfg)
-            for pp in range(st[T_ROWS], t):
-                copy_row(pp)
-                prof[slot, PF_NSYNC] += 1
-            st[T_ROWS] = t
         t3 = _rdtsc()
-        prof[slot, PF_SYNC] += t3 - t2
+        prof[slot, PF_LOOK] += t3 - t1
+        # (c) the committed rows this thread does not hold are copied inside the step, just before the first
+        #     attention (they were asked for above and arrive while the lookup and the first product run)
         # (d) the transformer step
         if step(slot, dpt, c, t, p) != 0:
             prof[slot, PF_STEP] += _rdtsc() - t3
@@ -695,8 +754,9 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         seq = ctl[C_SEQ] + 1
         for i in range(P):
             ctoks[i] = prompt[i]
-        st[T_PBASE] = -1
-        st[T_NACC] = 0
+        st[T_PB] = -1
+        st[T_PATH] = 0
+        st[T_ROWS] = 0
         wlimit = cfg[G_WLIMIT]
         mask = 0
         t = 0
@@ -707,7 +767,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             ctl[C_NEND] = nend
             ctl[C_P] = P
             ctl[C_ACC] = (c << 8) | mask
-            ctl[C_PBASE] = st[T_PBASE]
+            ctl[C_PBASE] = st[T_PB]
+            ctl[C_PATH] = st[T_PATH]
             _astore(ctl, C_CYC, c)
             ts = _rdtsc()
             work(0, c, t, P, nend)
@@ -718,10 +779,24 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 ctoks[t + 1] = nxt
             else:
                 nxt = ctoks[t + 1]
+            # the rows committed in the previous cycle go to the commit log now (their sources stay intact
+            # until the next cycle is opened); only threads that missed a whole cycle read them from there
+            tc0 = _rdtsc()
+            pb = st[T_PB]
+            if pb >= 0:
+                pq = (c - 1) & 1
+                for pp in range(pb, t):
+                    sa = src_slot(pp, pb, st[T_PATH])
+                    for l in range(L):
+                        for i in range(2 * d):
+                            clog[pp, l, i] = rows[pq, sa, l, i]
+            _astore(ctl, C_COMMIT, c)
+            mstat[M_TSC_COMMIT] += _rdtsc() - tc0
             # walk down the tree: accept the child that was given the token just chosen, then its child, ...
             k = 0
             cur = 0
             mask = 0
+            path = 0
             while True:
                 pn = t + 1 + k                      # the position whose token is nxt
                 if pn > nend:
@@ -758,22 +833,24 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     ctoks[pn + 1] = nx2
                 else:
                     nx2 = ctoks[pn + 1]
-                mstat[M_TSC_COMMIT] += _rdtsc() - w1
                 mstat[M_ACC] += 1
                 mstat[M_ACC_SLOT + found] += 1
-                accp[k] = found
+                path |= found << (4 * k)
                 mask |= 1 << found
                 k += 1
                 cur = found
                 nxt = nx2
             mstat[M_HIST + min(k, MAXS - 1)] += 1
-            st[T_PBASE] = t
-            st[T_NACC] = k
+            st[T_PB] = t
+            st[T_PATH] = path
+            st[T_ROWS] = t + 1                      # this thread's own row of position t is in its cache
             t += 1 + k
         # park the workers: a cycle without work
         ctl[C_BASE] = 0
         ctl[C_NEND] = -1
         ctl[C_ACC] = 0
+        ctl[C_PBASE] = -1
+        ctl[C_PATH] = 0
         _astore(ctl, C_CYC, c + 1)
         for i in range(N):
             out[i] = ctoks[i]
@@ -813,6 +890,7 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
             P = ctl[C_P]
             acc = ctl[C_ACC]
             pb = ctl[C_PBASE]
+            path = ctl[C_PATH]
             if _aload(ctl, C_CYC) != c:             # the header may belong to two cycles: read it again
                 continue
             n = 0
@@ -826,6 +904,8 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                 st[T_TOKS] = 0
             elif (acc >> 8) == c and ((acc >> slot) & 1) != 0 and st[T_LASTC] == c - 1 and st[T_LASTBASE] == pb:
                 st[T_ROWS] = pb + dpt + 1           # accepted last cycle: its rows up to its own position are the committed ones
+            st[T_PB] = pb
+            st[T_PATH] = path
             if t + dpt > nend:
                 prof[slot, PF_NNOWORK] += 1
             else:
@@ -835,10 +915,12 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         # ----------------------------------------------------------------------- test hook: hidden states
         for t in range(len(prompt)):
             mytoks[t] = prompt[t]
+        st[T_ROWS] = 1 << 40                        # nothing to fetch: this thread computes every row itself
         for t in range(len(prompt)):
             step(0, 0, t + 1, t, t)
             for i in range(d):
                 H[t, i] = hf[i]
+        st[T_ROWS] = 0
     return out
 
 
@@ -909,6 +991,8 @@ class SpecDecoder:
     yield_after                    : spins before a waiting thread calls sched_yield (0 = never; use > 0 when
                                      other jobs share the cores)
     wait_limit_us                  : the main thread gives a late child up after this long (0 = wait)
+    prefetch                       : ask early for the rows another core committed (software prefetch)
+    demote                         : CLDEMOTE published rows (only where the CPU has the instruction)
     strict                         : always wait for the thread that holds the right guess, even if it has not
                                      started (the number of cycles is then a function of the tokens alone; by
                                      default a thread that has not picked its guess up is not waited for)
@@ -916,7 +1000,7 @@ class SpecDecoder:
 
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
-                 strict=False, dir_bits=None):
+                 strict=False, dir_bits=None, prefetch=True, demote=False):
         self.FW = tf.prepare(W)
         self.heads = int(heads)
         self.HD = (np.ascontiguousarray(esc_w, dtype=np.float32), np.float32(esc_b), np.float32(a),
@@ -951,6 +1035,8 @@ class SpecDecoder:
         self.cfg[G_WLIMIT] = int(wait_limit_us * 1e-6 * self.hz)
         self.cfg[G_STRICT] = int(bool(strict))
         self.cfg[G_PARTAIL] = int(bool(par_tail)) if self.n > 1 else 0
+        self.cfg[G_PREFETCH] = int(bool(prefetch))
+        self.cfg[G_DEMOTE] = int(bool(demote)) if HAVE_CLDEMOTE else 0
         self.ctl = _aligned(CTL_WORDS, np.int64)
         f = np.float32
         self.SH = (_aligned((2, MAXS, self.L, 2 * self.d), f), _aligned((self.T, self.L, 2 * self.d), f), _aligned(self.T, np.int64),
@@ -1049,7 +1135,7 @@ class SpecDecoder:
              "main_us_total": float(ms[M_TSC_TOTAL] * us), "main_us_own_work": float(ms[M_TSC_OWN] * us),
              "main_us_tails": float(ms[M_TSC_TAIL] * us), "main_us_tail_products": float(ms[M_TSC_JOB] * us),
              "main_us_waiting_for_children": float(ms[M_TSC_WCHILD] * us),
-             "main_us_resolving_accepted": float(ms[M_TSC_COMMIT] * us), "slots": []}
+             "main_us_commit_log": float(ms[M_TSC_COMMIT] * us), "slots": []}
         for s in range(self.n):
             r = pf[s]
             R["slots"].append({
