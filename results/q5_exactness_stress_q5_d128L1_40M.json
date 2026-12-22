@@ -1,0 +1,49 @@
+{
+ "name": "q5_d128L1_40M",
+ "d": 128,
+ "L": 1,
+ "prompt_set": "clean",
+ "distinct_prompts": 1011,
+ "new_tokens": [
+  100,
+  1
+ ],
+ "seconds_per_configuration": 420.0,
+ "fault_injection_every": 0,
+ "machine": "cloud CPU child container (4 vCPU Xeon 2.8 GHz model 85, shared host), training job paused; counts only",
+ "reference": "tiny_infer_fast.generate_escape_fast (int8 screen), exact greedy",
+ "decoder_file": "/home/user/research/implementations/spec_decode.py",
+ "decoder_note": "decoder with the exactness fix (self-reported assumed tokens checked at acceptance)",
+ "configs": {
+  "spec:chain4:index:lt+s16": {
+   "threads": 4,
+   "passes_over_the_prompts": 140,
+   "sequences_compared": 283080,
+   "new_tokens_compared": 14295540,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 420.3979330062866,
+   "positions_per_cycle": 2.7862150296334396,
+   "cycles": 6654813,
+   "accepted_speculative_steps": 11886927,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 61584
+  },
+  "spec:chain4:self0:gt+s16": {
+   "threads": 4,
+   "passes_over_the_prompts": 109,
+   "sequences_compared": 220398,
+   "new_tokens_compared": 11130099,
+   "sequences_different": 0,
+   "differences": [],
+   "seconds": 421.57734394073486,
+   "positions_per_cycle": 1.6675247979019505,
+   "cycles": 8657184,
+   "accepted_speculative_steps": 5778885,
+   "results_rejected_assumed_tokens_not_the_committed_ones": 0,
+   "giveups_child_not_started": 32109
+  }
+ },
+ "all_identical": true,
+ "sequences_compared_total": 503478
+}
