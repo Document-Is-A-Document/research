@@ -141,9 +141,9 @@ Gates: the rank correlation between a gate's score and the realised gain of the 
 | model | cheap exit | cheap exit alone | full exit | cheap path / full path, multiply-adds |
 |---|---|---|---|---|
 | `g_is` | the brief's | 0.9561 | 0.7417 | 8.3k / 180.5k |
-| `g_isS` | + cached summary of the last full state (training the full state) | 0.9627 without any summary; 0.762 at 57% full tokens | 0.7531 | 8.3k / 196.9k |
+| `g_isS` | + cached summary of the last full state (training the full state) | 0.9627 with no full position before it; 0.7933 under the pattern of the top-probability gate at 0.5 (57% full) | 0.7531 | 8.3k / 196.9k |
 | `g_isE` | + trigger features | 0.7872 | 0.7413 | 8.7k / 180.9k |
-| `g_isS2E` | + trigger features + read-only summary | 0.7932 without any summary | 0.7408 | 8.7k / 197.2k |
+| `g_isS2E` | + trigger features + read-only summary | 0.7932 with no full position before it; 0.7799 under the same pattern | 0.7408 | 8.7k / 197.2k |
 | `g_isEM` | + trigger features + MLP(128) | 0.7576 | 0.7410 | 41.5k / 213.6k |
 | `g_L0EM` | the same cheap exit, no core in the model at all | 0.7579 | – | 41.5k |
 | `g_isEMc` | `g_isEM` + combined head at full positions (weight 0.6 from held-out data) | 0.7576 | 0.7324 | 41.5k / 213.6k |
