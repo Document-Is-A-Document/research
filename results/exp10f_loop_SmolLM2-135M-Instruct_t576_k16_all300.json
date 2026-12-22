@@ -1,0 +1,84 @@
+{
+ "model": "SmolLM2-135M-Instruct",
+ "head": "t576",
+ "policy_settings_from": "t576",
+ "first_prompt": 0,
+ "machine": "cloud CPU child container 4 threads, not target hardware",
+ "threads": 4,
+ "head_path": "pytorch",
+ "k": 16,
+ "n_test": 300,
+ "store_tokens": 930190,
+ "switch_n": 4,
+ "bias_context": [
+  0.0,
+  4.0,
+  8.0,
+  6.0,
+  12.0,
+  8.0,
+  1000.0,
+  1000.0
+ ],
+ "bias_store": [
+  0.0,
+  1.0,
+  1.0,
+  2.0,
+  2.0,
+  3.0,
+  6.0,
+  1000.0
+ ],
+ "configs": {
+  "fused": {
+   "tokens": 29757,
+   "passes": 11758,
+   "drafted_positions": 179094,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 2.530787548902875,
+   "target_seconds": 887.5581681668373,
+   "drafter_seconds": 664.9658432292381,
+   "wall_seconds": 1552.8129259850102,
+   "tok_per_s": 19.163287155871636,
+   "target_ms_per_pass": 75.48547101265838,
+   "drafter_ms_per_pass": 56.55433264409237,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 293,
+    "tokens": 28966,
+    "passes": 11408,
+    "tokens_per_pass": 2.539095371669004,
+    "replay_passes": 11408
+   },
+   "replay_passes": 11758,
+   "prompts_with_pass_count_different_from_replay": 0,
+   "head_steps": 174324,
+   "drafter_us_per_head_step": 3814.539840924015
+  },
+  "ftree64": {
+   "tokens": 29757,
+   "passes": 8416,
+   "drafted_positions": 510733,
+   "prompts_differing_from_reference": 0,
+   "tokens_per_pass": 3.535765209125475,
+   "target_seconds": 1087.7182258341454,
+   "drafter_seconds": 1273.1782703487406,
+   "wall_seconds": 2361.1868747209883,
+   "tok_per_s": 12.602560313450947,
+   "target_ms_per_pass": 129.24408576926632,
+   "drafter_ms_per_pass": 151.280688016723,
+   "prompts_without_identical_store_prompt": {
+    "prompts": 293,
+    "tokens": 28966,
+    "passes": 8173,
+    "tokens_per_pass": 3.544108650434357,
+    "replay_passes": 8173
+   },
+   "replay_passes": 8416,
+   "prompts_with_pass_count_different_from_replay": 0,
+   "head_steps": 329873,
+   "drafter_us_per_head_step": 3859.601332478683
+  }
+ },
+ "note": "recovered verbatim from the run's printed output (logs/10f_t576_k16_all300.log): the script wrote its file only when a greedy configuration was part of the run (fixed afterwards)"
+}

@@ -8,7 +8,7 @@ Prior art, treated as known and not claimed: EAGLE / EAGLE-2 / EAGLE-3 (arXiv 24
 
 ## Status
 
-PENDING at the time of this version: the real loop (timed runs and the k = 16 runs with trees) and SmolLM2-360M (step 6). Everything else below is final.
+PENDING at the time of this version: SmolLM2-360M (step 6, running). Everything else below is final.
 
 ## Correction applied mid-run: duplicate prompts (from the parent session's audit, verified here)
 
@@ -138,7 +138,17 @@ Full tables: "Real loop" tables in the generated section; files `results/exp10f_
 - The formula of M7 with these measured α and drafter costs reproduces the measured ratios (e.g. fused k=4: 2.197 / (1 + 0.189 × 3.94 + 10.9/35.8) = 1.07), so the prediction table above is the same formula with other inputs.
 - With the shortlist the head accepts slightly less than with the exact argmax; the loop tables give the tokens/pass actually obtained (2.197 for the fused chain at k=4 on these 100 prompts).
 
-**Exactness and pass counts at k=16, chains and 64-node trees, exact argmax (PyTorch head)**: PENDING.
+**Exactness and pass counts on ALL 300 test prompts** (`results/exp10f_loop_SmolLM2-135M-Instruct_t576_k16_all300.json`; head `t576` on the PyTorch path with the exact 49,152-way argmax, de-duplicated store, 4 threads, nothing else running):
+
+| config | tokens | passes in the loop | passes in the replay | prompts whose pass count differs | prompts whose output differs from plain greedy | tokens/pass, 300 prompts | tokens/pass, 293 prompts (loop = replay) | tok/s |
+|---|---|---|---|---|---|---|---|---|
+| fused chain, k=16 | 29,757 | 11,758 | 11,758 | 0 of 300 | 0 of 300 | 2.531 | 2.539 (11,408 = 11,408 passes) | 19.2 |
+| fused tree, 64 nodes (tree attention mask, one pass per tree) | 29,757 | 8,416 | 8,416 | 0 of 300 | 0 of 300 | 3.536 | 3.544 (8,173 = 8,173 passes) | 12.6 |
+
+- **The loop is lossless and the replay is exact**: for the best chain and the best tree configuration every one of the 300 outputs equals plain greedy token for token, and the number of passes equals the offline replay's for every single prompt. The float16 states of the replay versus the live float32 states of the loop made no difference to any pass count.
+- At k=16 on this CPU both are slower than plain greedy, as expected: 19.2 and 12.6 tok/s against the 27.5–27.9 tok/s plain greedy reached in the timed runs above (not the same run, so only roughly 0.7× and 0.45×). Per pass: the target takes 75 ms with 15.2 drafted positions and 129 ms with 60.7 tree nodes; the drafter takes 57 ms (14.8 head evaluations) and 151 ms (39.2 head evaluations), i.e. about 3.8 ms per head evaluation with the exact argmax on 4 threads.
+- This file was recovered from the run's printed output: the script wrote its JSON only when a greedy configuration was part of the run (fixed afterwards); the log `logs/10f_t576_k16_all300.log` is not in git, the recovered JSON is its verbatim content.
+- Smoke runs on 3–4 prompts (not kept as result files) also matched the replay for the index chain, the head chain, the switch, the 8-node trees and the 64-node head tree + index chain.
 
 ## Suspicious, or worth a second look
 
@@ -419,6 +429,13 @@ Target, one pass over 1 + k positions with a 150-token cache (ms): 1 threads: k=
 | index | 9607 | 5230 | 1.837 | – | – | 0 | 30.5 | 1.090 | 59.8 | 0.47 | – | 0.175 |
 | head | 9607 | 5435 | 1.768 | – | – | 0 | 25.0 | 0.896 | 61.2 | 9.29 | 2400 | 0.184 |
 | fused | 9607 | 4372 | 2.197 | – | – | 0 | 30.0 | 1.072 | 62.4 | 10.90 | 2829 | 0.189 |
+
+### Real loop `exp10f_loop_SmolLM2-135M-Instruct_t576_k16_all300.json`: head `t576`, k = 16, prompts 0..299, 4 threads, head path pytorch; cloud CPU child container 4 threads, not target hardware
+
+| config | tokens | passes | tokens/pass | passes in replay | prompts whose pass count differs from replay | prompts differing from greedy reference | tok/s | ratio to greedy (same run) | target ms/pass | drafter ms/pass | drafter µs per head evaluation | alpha in loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fused | 29757 | 11758 | 2.531 | 11758 | 0 | 0 | 19.2 | – | 75.5 | 56.55 | 3815 | – |
+| ftree64 | 29757 | 8416 | 3.536 | 8416 | 0 | 0 | 12.6 | – | 129.2 | 151.28 | 3860 | – |
 
 ### PREDICTION: speed ratio vs cost of one head evaluation (fraction of a target pass); policy chosen on held-out, ratio on test
 

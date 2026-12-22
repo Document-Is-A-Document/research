@@ -183,6 +183,6 @@ if g:
         if c != "greedy" and e["drafted_positions"]:
             # alpha in the loop: extra target time per pass, per drafted position, relative to a greedy pass
             e["alpha_in_loop"] = (e["target_ms_per_pass"] / g["target_ms_per_pass"] - 1) / (e["drafted_positions"] / e["passes"])
-    suffix = os.environ.get("P10_SUFFIX", "")
-    json.dump(R, open(os.path.join(ROOT, "results", f"exp10f_loop_{name}_{tag}_k{K}{suffix}.json"), "w"), indent=1)
+suffix = os.environ.get("P10_SUFFIX", "")
+json.dump(R, open(os.path.join(ROOT, "results", f"exp10f_loop_{name}_{tag}_k{K}{suffix}.json"), "w"), indent=1)
 print(json.dumps(R, indent=1))
