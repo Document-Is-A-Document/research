@@ -1,0 +1,18 @@
+{
+ "model": "8M",
+ "start": 12500121,
+ "positions_requested": 12500358,
+ "positions_done": 12500358,
+ "K": 32,
+ "probe_min": 0.01,
+ "threads": 1,
+ "seconds": 9279.277273893356,
+ "positions_per_s": 1347.1262503566895,
+ "machine": "cloud CPU child container (4 vCPU), not target hardware",
+ "teacher_bits_per_token_story_positions": 2.1461068627218975,
+ "teacher_bits_per_token_after_separator": 5.0142578830557065,
+ "note": "story positions: next token is a story token or the closing separator (mapped NL EOT); 'after separator': the first token of the next story given EOT NL",
+ "probes": 642478,
+ "free_exact_r": 306718,
+ "truncated_positions_without_teacher": 0
+}

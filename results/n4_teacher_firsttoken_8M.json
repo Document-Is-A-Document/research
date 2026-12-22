@@ -1,0 +1,94 @@
+{
+ "model": "8M",
+ "whitespace_only_tokens": [
+  "\n",
+  " ",
+  "\u00a0",
+  "\t",
+  "\n\n",
+  " \u00a0",
+  "\n\u00a0",
+  "\u00a0\u00a0",
+  "\u00a0\u00a0\u00a0\u00a0",
+  " \u00a0 \u00a0"
+ ],
+ "segments": [
+  {
+   "start": 0,
+   "n": 12500121,
+   "separator_rows": 57620,
+   "bits_first_token_before": 4.948782508547278,
+   "bits_first_token_after": 3.0335570456466474
+  },
+  {
+   "start": 12500121,
+   "n": 12500358,
+   "separator_rows": 57731,
+   "bits_first_token_before": 5.014257883056877,
+   "bits_first_token_after": 3.0711998634962363
+  },
+  {
+   "start": 25000479,
+   "n": 12499522,
+   "separator_rows": 55142,
+   "bits_first_token_before": 5.465207992311477,
+   "bits_first_token_after": 3.370749781916816
+  },
+  {
+   "start": 37500001,
+   "n": 12499999,
+   "separator_rows": 56356,
+   "bits_first_token_before": 5.143969404121087,
+   "bits_first_token_after": 3.167244952463151
+  },
+  {
+   "start": 340000158,
+   "n": 20000000,
+   "separator_rows": 94189,
+   "bits_first_token_before": 4.627311113667296,
+   "bits_first_token_after": 2.828324617752516
+  }
+ ],
+ "top10": [
+  [
+   "Once",
+   0.8653738498687744
+  ],
+  [
+   "One",
+   0.061581745743751526
+  ],
+  [
+   "John",
+   0.008307520300149918
+  ],
+  [
+   "The",
+   0.005758629180490971
+  ],
+  [
+   "M",
+   0.004938369616866112
+  ],
+  [
+   "P",
+   0.003391741309314966
+  ],
+  [
+   "Jack",
+   0.0022765377070754766
+  ],
+  [
+   "",
+   0.0022062112111598253
+  ],
+  [
+   "Jimmy",
+   0.0021839241962879896
+  ],
+  [
+   "Tom",
+   0.002121738623827696
+  ]
+ ]
+}

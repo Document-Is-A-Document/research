@@ -1,0 +1,55 @@
+{
+ "name": "raw_50000000",
+ "kind": "raw",
+ "index_tokens": 50000000,
+ "entries": [
+  390554,
+  4298493,
+  12948670
+ ],
+ "contexts": [
+  21109,
+  986987,
+  5406520
+ ],
+ "bytes": 282372344,
+ "bytes_per_index_token": 5.64744688,
+ "bytes_trimmed_to_64_per_context": 282372344,
+ "entries_trimmed_to_64": [
+  390554,
+  4298493,
+  12948670
+ ],
+ "build_seconds": 85.02521634101868,
+ "peak_rss_gb": 1.9411,
+ "heldout_stream_tokens": 200000,
+ "heldout": {
+  "true_token_in_list_m64": 0.914235,
+  "mean_log2_share_of_true_token_when_in_list_m64": -2.9482193591812456,
+  "true_token_found_at_context_length_3_2_1_0": [
+   0.78181,
+   0.10219,
+   0.029645,
+   0.00059
+  ],
+  "mean_rank_of_true_token_when_in_list_m64": 5.181266304615334,
+  "true_token_is_first_candidate": 0.399455,
+  "true_token_in_list_m16": 0.819145
+ },
+ "entries_before_pruning": [
+  986987,
+  5406520,
+  13766623
+ ],
+ "args": {
+  "teacher": "8M",
+  "k": 16,
+  "p_src": 0.0,
+  "lam": 0.0,
+  "min_w": "0,0,0",
+  "top": 64,
+  "parts": "1,1,2",
+  "tag": "",
+  "n_grad": 20000000.0
+ }
+}

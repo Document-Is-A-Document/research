@@ -1,0 +1,72 @@
+{
+ "name": "softm8M_50M_w0.1-0.1-0.3",
+ "kind": "soft",
+ "index_tokens": 50000000,
+ "entries": [
+  500345,
+  6977237,
+  13172148
+ ],
+ "contexts": [
+  21109,
+  986987,
+  4959409
+ ],
+ "bytes": 330564552,
+ "bytes_per_index_token": 6.61129104,
+ "bytes_trimmed_to_64_per_context": 330564552,
+ "entries_trimmed_to_64": [
+  500345,
+  6977237,
+  13172148
+ ],
+ "build_seconds_all_variants_of_this_call": 650.3300046920776,
+ "peak_rss_gb": 9.57604,
+ "heldout": {
+  "heldout_tokens_fit": 200000,
+  "heldout_tokens_scored": 200000,
+  "true_token_in_list_m16": 0.835015,
+  "true_token_in_list_m64": 0.925665,
+  "true_token_is_first_candidate": 0.41844,
+  "true_token_found_at_context_length_3_2_1_0": [
+   0.80607,
+   0.09989,
+   0.01935,
+   0.000355
+  ],
+  "mean_rank_of_true_token_when_in_list": 4.933631497355955,
+  "count_head_bits_per_token_fit_half": 4.270282745361328,
+  "count_head_bits_per_token": 4.1320600509643555,
+  "count_head_top1": 0.418445,
+  "count_head_mean_p_escape": 0.07779978215694427,
+  "count_head_scalars_a_b0_b1_b2_b3_e": [
+   1.0479005575180054,
+   -1.1257413625717163,
+   0.08732503652572632,
+   0.643108606338501,
+   1.5648149251937866,
+   -1.1658331155776978
+  ]
+ },
+ "entries_before_pruning": [
+  3622510,
+  30605665,
+  97456988
+ ],
+ "args": {
+  "teacher": "8M",
+  "k": 16,
+  "p_src": 0.003,
+  "lam": 0.2,
+  "min_w": [
+   0.1,
+   0.1,
+   0.3
+  ],
+  "top": 64,
+  "parts": "2,4",
+  "tag": "softm8M_50M",
+  "n_grad": 20000000.0,
+  "chunk": 1000000.0
+ }
+}
