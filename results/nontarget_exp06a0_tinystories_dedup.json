@@ -1,0 +1,24 @@
+{
+ "normalisation": "strip, collapse whitespace runs to one space, lower-case; exact match after that",
+ "train": {
+  "stories_in": 2119489,
+  "stories_kept": 1799248,
+  "duplicate_stories_removed": 320241,
+  "duplicate_fraction": 0.15109349470556346,
+  "utf8_bytes_in": 1891120842,
+  "utf8_bytes_kept": 1595259541
+ },
+ "valid": {
+  "stories_in": 21990,
+  "removed_because_in_train": 6601,
+  "removed_repeats_within_valid": 0,
+  "stories_kept": 15389,
+  "utf8_bytes_kept": 12854074,
+  "kept_stories_sharing_their_first_120_normalised_chars_with_a_train_story": 1700,
+  "note": "the last field is a near-duplicate diagnostic only; such stories are kept"
+ },
+ "seconds": 191.08097624778748,
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132)",
+ "identical_to_committed_reference": true,
+ "committed_reference": "results/exp06a0_tinystories_dedup.json"
+}

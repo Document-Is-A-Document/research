@@ -1,0 +1,18 @@
+{
+ "machine": "NOT TARGET HARDWARE (Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical CPUs, no CUDA GPU; Linux; torch 2.16.0+cu132)",
+ "mode": "index",
+ "date_utc": "2026-12-22 07:29:53",
+ "index_tokens": 200000000,
+ "ram_available_gb_before": 15.956590592,
+ "ram_needed_gb_estimate": 10.0,
+ "cache_existed": false,
+ "index_bytes": 850906632,
+ "bytes_per_index_token": 4.25453316,
+ "successor_entries_by_context_length_1_2_3": [
+  1759532,
+  12844709,
+  38573411
+ ],
+ "seconds": 117.37776803970337,
+ "peak_rss_gb": 8.633848
+}

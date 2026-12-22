@@ -15,6 +15,8 @@ Branch `main-io9rgj-r2`. Nothing in this file is a target-hardware measurement: 
 - The WikiText like-for-like steps (`wt_full_train`, `wt_like_for_like`) were run at smoke-run size and with the Windows fallbacks simulated, not at full size here.
 - Nothing was run on Windows or on a GPU (see "What could not be tested").
 
+**Also committed at the stop:** the remaining `results/*nontarget*` files of the validation runs (data checks, the WikiText timings of the 5e6-token model, the generated summary, the smoke-run manifest), so that the working tree is clean. All carry the label NOT TARGET HARDWARE; the two `nontarget_exp03c_*_cpu.json` files and the generated summary carry a note that their timings were made on a shared CPU and are not measurements (their token, pass and exactness counts are valid).
+
 **Running at the stop:** only that smoke run; it was stopped, and nothing it wrote is a result (sandbox `data/quick_root/`, git-ignored).
 
 **State of the branches:** `main-io9rgj` merged this branch at commit `bd256bd` (05:12 UTC) and renamed the engine module. This branch merged `main-io9rgj` back at 06:38 UTC (no conflicts; 248 tests pass on the merged tree in the cloud environment and in the laptop-like one) and has changed a great deal since, so **one more merge of `main-io9rgj-r2` is needed before the laptop pulls**. What `main-io9rgj` does not have yet:
