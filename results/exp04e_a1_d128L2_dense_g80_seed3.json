@@ -1,0 +1,89 @@
+{
+ "name": "a1_d128L2_dense_g80_seed3",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "mem_in": 0,
+  "mem_out": 0,
+  "tokens": 20000000.0,
+  "seed": 3,
+  "lr": 0.003,
+  "bs": 64,
+  "T": 128,
+  "tok": "bpe8k",
+  "kn": 0,
+  "sl": 0,
+  "eval_only": 0,
+  "eval_tokens": 0,
+  "machine": "cloud CPU child container (4 vCPU, worker a1), 2 threads, not target hardware",
+  "train_from": 0.8,
+  "dump": 1
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "embedding_params": 1064960,
+ "memory_params": 0,
+ "steps": 2441,
+ "torch": "2.16.0+cu132",
+ "threads": 2,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "memory_rows_read_per_token": 0,
+ "memory_bytes_read_per_token": 0,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 12.99979296861022,
+   "seconds": 1.1638567447662354,
+   "valid_bits": 12.99945080790384
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 7.916337958015567,
+   "seconds": 501.51054310798645
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 7.076290541906998,
+   "seconds": 1010.4379189014435
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 6.72919543279654,
+   "seconds": 1501.8185505867004
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 6.536900581156617,
+   "seconds": 1991.0997912883759
+  },
+  {
+   "step": 2440,
+   "tokens": 19996672,
+   "train_bits": 6.465186732497811,
+   "seconds": 2422.482924938202,
+   "valid_bits": 6.356333959484943
+  }
+ ],
+ "train_from_token": 107764627,
+ "train_seconds": 2432.472054719925,
+ "train_tokens_per_s_this_machine": 8220.72013579717,
+ "machine": "cloud CPU child container (4 vCPU, worker a1), 2 threads, not target hardware",
+ "valid": {
+  "bits_per_token": 6.456404567016801,
+  "perplexity": 87.81555264861183,
+  "tokens_scored": 281216,
+  "bits_per_byte": 1.5870736285962042
+ },
+ "test": {
+  "bits_per_token": 6.426507297663117,
+  "perplexity": 86.01445936079031,
+  "tokens_scored": 321472,
+  "bits_per_byte": 1.604655435797564
+ }
+}

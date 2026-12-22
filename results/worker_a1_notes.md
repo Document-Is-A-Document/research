@@ -4,8 +4,39 @@ Branch `main-io9rgj-a1`. Container: cloud CPU child container, 4 vCPU (Intel Xeo
 **Every timing below is "cloud CPU child container, not target hardware".** Bits/token, token counts and
 tokens per pass are hardware-independent. All times UTC, 2026-12-22.
 
-Status of the five items: see the table at the end ("Corrected number next to the number it replaces").
-Sections are added as items finish; a section that is not there yet has not been run.
+Per-item sections follow the summary; the table "Corrected number next to the number it replaces" is near the end.
+
+## Summary (read this first)
+
+All five items of `experiments/tasks/a1.md` are done and pushed (item 5 included). Finished 08:00 UTC.
+
+1. **Overlap mask** (`implementations/overlap_mask.py`, pushed 02:47 UTC; ready-made masks in
+   `results/a1_overlap_masks_wt103_bpe8k.npz`). 6.38% of WikiText-103 test tokens (8k BPE) lie inside 32-token
+   windows that occur verbatim in train (n = 16: 8.83%, n = 64: 4.77%; validation 6.76 / 3.85 / 2.16%). The spans
+   are (a) one complete test article that is also a train article (*The Hustler (film)*, 4,583 tokens) and (b)
+   passages shared between sibling Wikipedia articles.
+2. **Clean-token headline** (identical positions for every model). Two-level 5.477 bits/token on all test tokens,
+   **5.618 on clean tokens**; full softmax of the same core 6.516 / 6.538; count tiers 5.723 / 5.880 (order 4) and
+   5.606 / 5.813 (order 5); mixtures of the full softmax with a count tier (weight from validation) 5.462 / 5.587
+   and 5.361 / 5.531. On clean tokens, averaged over training seeds, the two-level model is **0.85 bit better than
+   the full softmax and 0.06 / 0.12 bit BEHIND the order-4 / order-5 mixtures**. No conclusion of M17 / M18(b)
+   changes sign; the margins shrink. New: the full-softmax baseline varies by 0.11 bit across four seeds
+   (s.d. 0.048), and seed 0, used for every earlier headline, is its worst seed.
+3. **One-session timing** (one process, 15 interleaved rounds, one pinned thread, thread count and idleness
+   verified in-process, two sessions; cloud CPU child container, not target hardware). Exact two-level decoding
+   is **1.3-1.6× the full softmax of the same core** (median/median 1.28-1.58), never 2×. Head-only: 2.6-3.3×,
+   approximate. Post-hoc shortlist: 2.7-3.4×, not a distribution. Exact two-level decoding with the faster
+   engine: medians 6,800-9,200 tok/s; 10,000 tok/s is touched only by the best rounds of the better session.
+4. **Dolly duplicates.** 7 (135M) and 6 (360M) test prompts have a token-identical prompt and answer in the
+   store. Removing them: **2.06 → 2.00 and 1.90 → 1.87 tokens per pass**; conclusions unchanged; "unverified
+   emission at order ≥ 16" halves in coverage (4.5% → 2.0%) and loses precision (97.1% → 93.0%).
+5. **Fixed-mass ablation done properly.** With the list mass taken from the order-4 count model that supplies
+   the list, **the learned escape is worth 0.015 bit over Bengio's fixed mass at equal tail, not 0.30 (or 0.51)**.
+   Bengio's original short-list model on this index scores 5.605 bits/token (two-level 5.477, order-4 counts alone
+   5.723). This is the one place where a conclusion of M15-M19 changes (M18(f)).
+
+Every training run reproduced the earlier results files to 8 or more digits (training is deterministic across
+containers), so the corrections above apply to the very models of M16-M18, not to look-alikes.
 
 ## Setup
 
@@ -190,6 +221,41 @@ model's network has not. Both are legitimate uses of the train split; the like-f
 Whole-corpus order-5 tier, old protocol (the `kn=1` output of 04e, weight from the first half of test, second
 half reported): the same-gradient-data model gives 5.501 for the mixture (count tier alone 5.749, model alone
 6.578 on that half); M16's figure for the whole-corpus model is 5.487.
+
+**Training seeds (audit finding 10).** `python experiments/a1_seed_check.py` → `results/a1_seed_check.json`. One
+more two-level run (seed 1) and three more full-softmax runs (seeds 1, 2, 3), same commands otherwise (run names
+`a1_esc64_prior_seed1`, `a1_d128L2_dense_g80_seed1|2|3`, with `kn=0 sl=0`), all on the same gradient data, scored on
+the same test positions, mixture weights from validation (0.63-0.67):
+
+| Run | Seed | All tokens | Clean tokens | + count tier 4, all / clean | + count tier 5, all / clean |
+|---|---|---|---|---|---|
+| Two-level | 0 | 5.4766 | 5.6184 | | |
+| Two-level | 1 | 5.4823 | 5.6237 | | |
+| Full softmax | 0 | 6.5158 | 6.5382 | 5.4623 / 5.5870 | 5.3606 / 5.5312 |
+| Full softmax | 1 | 6.4056 | 6.4291 | 5.4173 / 5.5388 | 5.3178 / 5.4853 |
+| Full softmax | 2 | 6.4568 | 6.4813 | 5.4366 / 5.5595 | 5.3358 / 5.5049 |
+| Full softmax | 3 | 6.4265 | 6.4494 | 5.4319 / 5.5546 | 5.3317 / 5.4999 |
+| Full softmax, mean ± s.d. of 4 seeds | | 6.451 ± 0.048 | 6.474 ± 0.048 | 5.437 ± 0.019 / 5.560 ± 0.020 | 5.336 ± 0.018 / 5.505 ± 0.019 |
+
+Two-level margin over all 8 (two-level seed, full-softmax seed) pairs, mean [min, max], positive = two-level better:
+
+| Against | All tokens | Clean tokens |
+|---|---|---|
+| full softmax | +0.972 [0.923, 1.039] | **+0.853 [0.805, 0.920]** |
+| full softmax + count tier 4 | −0.042 [−0.065, −0.014] | **−0.061 [−0.085, −0.031]** |
+| full softmax + count tier 5 | −0.143 [−0.165, −0.116] | **−0.116 [−0.138, −0.087]** |
+
+- **The plain full-softmax model is far more seed-dependent than the two-level model:** its four seeds span
+  0.110 bit (s.d. 0.048), the two-level model's two seeds 0.006 (w4: s.d. 0.004 over three seeds). M18(a)'s
+  "differences ≥ 0.03 bit are real at this scale" therefore holds for comparisons BETWEEN two-level models only;
+  a comparison against one full-softmax run carries about ±0.05 bit (one s.d.) of seed noise, and against a
+  mixture about ±0.02.
+- **Seed 0, the seed of every earlier headline, is the WORST of the four full-softmax runs.** The seed-0 tables
+  above are therefore the most favourable case for the two-level model. Averaged over seeds, on clean tokens:
+  **0.85 bit better than the full softmax, 0.06 bit behind the order-4 mixture, 0.12 bit behind the order-5
+  mixture.** The sign of every comparison is the same for all 8 pairs.
+- The whole-corpus baseline (6.460, seed 0) lies inside the seed range of the same-gradient-data runs, so the
+  "0.056 bit for whole-corpus gradient data" above is not resolved from seed noise.
 
 ## Item 3. One-session timing, like for like (audit finding 3)
 
@@ -458,10 +524,10 @@ Reading:
 |---|---|---|---|---|
 | 1 | M20 item 5: WikiText test tokens inside verbatim train spans, n = 32 | 6.4% (8.7% / 4.0% by half; validation 3.9%) | 6.38% (8.72% / 4.04%; validation 3.85%); n = 16: 8.83%; n = 64: 4.77% | No (confirmed). New: one whole test article (*The Hustler (film)*, 1.4% of test) is also a train article; the rest is text shared between sibling articles |
 | 2a | M17: two-level model, test bits/token | 5.48 | 5.477 on all tokens (same model, reproduced to 8 digits); **5.618 on clean tokens** | No, but the headline must carry both numbers |
-| 2b | M16/M17: full softmax, same core | 6.46 (whole-corpus gradient) | 6.460 all / 6.480 clean (whole corpus, bit-identical rerun); 6.516 all / 6.538 clean on the two-level model's gradient data | No |
-| 2c | M17: two-level better than the full softmax by | 0.98 bit | all tokens 0.98 (whole-corpus baseline) / 1.04 (same gradient data); **clean tokens 0.86 / 0.92** | No: smaller on clean tokens, still about 0.9 bit |
+| 2b | M16/M17: full softmax, same core | 6.46 (whole-corpus gradient, seed 0) | 6.460 all / 6.480 clean (whole corpus, bit-identical rerun); on the two-level model's gradient data 6.516 all / 6.538 clean (seed 0), **6.451 ± 0.048 all / 6.474 clean over 4 seeds** | New: this baseline's seed spread is 0.11 bit, 20× the two-level model's |
+| 2c | M17: two-level better than the full softmax by | 0.98 bit (seed 0) | seed 0: all tokens 0.98 (whole-corpus baseline) / 1.04 (same gradient data), clean tokens 0.86 / 0.92. **Mean over 2 × 4 seeds, same gradient data: 0.97 all, 0.85 clean** (range 0.81-0.92) | No: smaller on clean tokens and over seeds, still 0.8-0.9 bit |
 | 2d | M17: count tiers on the 80% index, order 4 / 5 | 5.72 / 5.61 | 5.723 / 5.606 all; **5.880 / 5.813 clean** (identical positions) | No. The two-level margin over order 5 GROWS on clean tokens: 0.13 → 0.195 |
-| 2e | M17/M18(b): two-level against a mixture of the full softmax with a count tier of the same index | "0.03-0.13 bit behind" (60 M tokens, weight from test's first half) | at 20 M tokens, weight from validation, identical positions: 0.014 (tier 4) and 0.116 (tier 5) behind on all tokens; **0.031 and 0.087 behind on clean tokens** (0.043 / 0.099 against the whole-corpus baseline) | No (confirmed at 20 M tokens and on clean tokens): mixture quality or slightly worse |
+| 2e | M17/M18(b): two-level against a mixture of the full softmax with a count tier of the same index | "0.03-0.13 bit behind" (60 M tokens, weight from test's first half) | at 20 M tokens, weight from validation, identical positions, seed 0: 0.014 (tier 4) and 0.116 (tier 5) behind on all tokens, 0.031 and 0.087 behind on clean tokens. **Mean over seeds: 0.04 / 0.14 behind on all tokens, 0.06 / 0.12 behind on clean tokens** (every seed pair behind) | No (confirmed at 20 M tokens, on clean tokens and over seeds): slightly worse than the mixture |
 | 2f | M20 item 5: first half of test easier by 0.28-0.44 bit for index models, 0.12 for the network | — | all tokens 0.35 / 0.39 (two-level / tier 5) and 0.12; clean tokens 0.26 / 0.27 and 0.08 | Part of the anomaly (a quarter to a third) is the overlap, most is not |
 | 3a | M17: exact two-level decoding vs full softmax | 1.38× (different processes and models, contended) | **1.3-1.6×**: median/median 1.28-1.51 (free) and 1.43-1.58 (same text), one process, one verified thread, two sessions; best/best 1.34-1.65 (1.48-1.68 at the median with the int8 screen off on both sides) | No level: below 2× everywhere. The size of M17's ratio was about right |
 | 3b | M17: head-only vs full softmax | 3.07× | 2.6-3.3× at the median (best/best 2.9-3.5×); APPROXIMATE (73% of free continuations, 99.8% of forced decisions equal exact) | Head-only exceeds 2× but is not the model whose loss is quoted |
@@ -476,6 +542,7 @@ Reading:
 | 4d | M15: unverified emission, order ≥ 16 unanimous | 4.5% of tokens at 97.1% | **2.0% at 93.0%** (more than half of the "confident" positions were replays of duplicated prompts) | Strengthens "not exact at any useful coverage" |
 | 5a | M18(f): learned escape worth, over Bengio's fixed list mass at equal tail | 0.30 bit (earlier 0.51) | **0.015 bit [0.011, 0.019]** when the list mass comes from the order-4 model that supplies the list (0.296 reproduced with the bigram mass) | **Yes.** The learned escape is not what separates the model from Bengio's form |
 | 5b | M18(f): count tail instead of neural tail costs | 0.216 bit (bigram tail) | 0.216 (bigram, reproduced); **0.113 with the order-4 model as tail** | Adds a better count tail; no decoding path for it yet |
+| 2g | M18(a): "differences ≥ 0.03 bit are real" | two-level seeds, s.d. 0.004 | holds between two-level models; the full softmax has s.d. 0.048 over 4 seeds, its mixtures 0.02 | Qualifies every comparison against a single full-softmax run |
 | 5c | — | — | Bengio's original model from this index (order-4 mass and tail, network ranks inside the list): 5.605; order-4 count model alone 5.723; two-level 5.477 | New data point for M18(f) / PRIOR_ART 10b |
 
 ## What was added or changed in the repository
@@ -515,8 +582,9 @@ regenerated with the commands above.
   round scatter by roughly ±25% around their median (e.g. 1.42 [1.12, 1.79]); the medians of the per-round ratios
   agree between the two sessions to within 0.02-0.14 for the exact rows. That is the resolution of every speed
   ratio above. All timings: cloud CPU child container, not target hardware.
-- **One training seed per model** in items 2 and 5 (seed 0), except where a seed-1 pair is reported below. The
-  intervals in the tables are test-sampling intervals (block bootstrap), not seed intervals.
+- **Seeds.** Item 2: two seeds of the two-level model and four of the full softmax (table in item 2); the bracketed
+  intervals of the seed-0 tables are test-sampling intervals (block bootstrap), not seed intervals. Item 5 and the
+  timing checkpoints: seed 0 only.
 - The overlap mask is defined on exact token windows of the 8k BPE; near-copies with one changed token inside a
   32-token window are not covered (n = 16 is the sensitivity check: 8.8% of test, conclusions unchanged).
 - The whole-article duplicate (*The Hustler (film)*) and the shared passages are in the published WikiText-103
