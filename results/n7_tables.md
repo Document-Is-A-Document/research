@@ -102,4 +102,56 @@ bits/byte: bits of story tokens 2.. divided by the UTF-8 bytes of all text of th
 
 | Model | bits/byte, all clean evaluation stories | bits/byte, strict (no near-duplicates) | bits/token (tokens 2..) all / strict | top-1 (tokens 2..) all / strict | true token among 64 candidates all / strict |
 |---|---|---|---|---|---|
+| Context mixing: orders 1-5 only (`ts_base`) | **0.875** | **0.899** | 3.693 / 3.796 | 43.5% / 42.4% | 92.5% / 92.0% |
+| Context mixing: + window cache (`ts_c8`) | **0.820** | **0.843** | 3.463 / 3.559 | 46.2% / 45.1% | 93.5% / 93.1% |
+| Context mixing: + cache, lean (`ts_c8_lean`) | **0.824** | **0.847** | 3.478 / 3.574 | 46.0% / 45.0% | 93.5% / 93.1% |
+| Context mixing: + cache + skip contexts (`ts_c8s`) | **0.817** | **0.840** | 3.450 / 3.545 | 46.3% / 45.2% | 93.5% / 93.1% |
+| Context mixing: + cache + skip, + hashed 2-token weight sets (`ts_c8s_h2`) | **0.815** | **0.838** | 3.443 / 3.538 | 46.4% / 45.4% | 93.5% / 93.1% |
+| Context mixing: + cache + skip, lean (`ts_c8s_lean`) | **0.820** | **0.843** | 3.462 / 3.557 | 46.1% / 45.1% | 93.5% / 93.1% |
+| Two-level, no transformer layer (d=128, L=0) (trained here, 06d) | 0.965 | 0.989 | 4.073 / 4.176 | 40.5% / 39.6% | 92.1% / 91.6% |
+| Two-level, d=64, 1 layer (trained here, 06d) | 0.806 | 0.828 | 3.405 / 3.497 | 47.0% / 45.9% | 92.1% / 91.6% |
+| Two-level, d=128, 1 layer (trained here, 06d) | 0.771 | 0.792 | 3.255 / 3.344 | 48.5% / 47.4% | 92.1% / 91.6% |
+
+### TinyStories decoding speed, session A (`results/n7_timing_ts_sessionA.json`; cloud CPU child container, 1 thread, nothing else running; not target hardware; 200 prompts x 112 new tokens, 9 interleaved rounds)
+
+| Configuration | bits/token | exact for its model? | new tokens/s best | median | microseconds/token (best) | tail work per new token | sequences identical to exact greedy |
+|---|---|---|---|---|---|---|---|
+| `n7_esc64_prior_L0` exact greedy (two-level) | 4.056 | yes | 66,232 | 54,900 | 15.10 | 0.161 | - |
+| `n7_esc64_prior_L0` head only (two-level) | 4.056 | no (never a tail token) | 505,009 | 452,675 | 1.98 | 0.000 | 100.0% |
+| `n7_esc64_prior_d64L1` exact greedy (two-level) | 3.386 | yes | 95,216 | 90,933 | 10.50 | 0.044 | - |
+| `n7_esc64_prior_d64L1` head only (two-level) | 3.386 | no (never a tail token) | 120,902 | 106,647 | 8.27 | 0.000 | 90.5% |
+| `n7_esc64_prior_L1` exact greedy (two-level) | 3.236 | yes | 38,293 | 36,169 | 26.11 | 0.055 | - |
+| `n7_esc64_prior_L1` head only (two-level) | 3.236 | no (never a tail token) | 51,978 | 48,817 | 19.24 | 0.000 | 77.5% |
+| `ts_base` exact greedy (context mixing, cm_infer_fast) | 3.678 | yes | 434,306 | 404,795 | 2.30 | 0.040 | - |
+| `ts_base` head only (context mixing, cm_infer_fast) | 3.678 | no (never a tail token) | 471,608 | 458,420 | 2.12 | 0.000 | 100.0% |
+| `ts_base` exact greedy reference decoder (context mixing, cm_infer) | 3.678 | yes | 110,486 | 103,977 | 9.05 | 0.040 | - |
+| `ts_base` replay real text exact (context mixing, cm_infer_fast) | 3.678 | yes | 317,655 | 236,292 | 3.15 | 0.118 | - |
+| `ts_c8` exact greedy (context mixing, cm_infer_fast) | 3.450 | yes | 363,992 | 352,797 | 2.75 | 0.039 | - |
+| `ts_c8` head only (context mixing, cm_infer_fast) | 3.450 | no (never a tail token) | 374,964 | 335,879 | 2.67 | 0.000 | 100.0% |
+| `ts_c8` exact greedy reference decoder (context mixing, cm_infer) | 3.450 | yes | 100,992 | 78,079 | 9.90 | 0.039 | - |
+| `ts_c8` replay real text exact (context mixing, cm_infer_fast) | 3.450 | yes | 282,018 | 250,298 | 3.55 | 0.092 | - |
+| `ts_c8_lean` exact greedy (context mixing, cm_infer_fast) | 3.464 | yes | 568,605 | 468,361 | 1.76 | 0.047 | - |
+| `ts_c8_lean` head only (context mixing, cm_infer_fast) | 3.464 | no (never a tail token) | 619,112 | 481,354 | 1.62 | 0.000 | 100.0% |
+| `ts_c8_lean` exact greedy reference decoder (context mixing, cm_infer) | 3.464 | yes | 101,148 | 86,666 | 9.89 | 0.047 | - |
+| `ts_c8_lean` replay real text exact (context mixing, cm_infer_fast) | 3.464 | yes | 381,105 | 337,019 | 2.62 | 0.096 | - |
+| `ts_c8s` exact greedy (context mixing, cm_infer_fast) | 3.436 | yes | 251,773 | 198,839 | 3.97 | 0.037 | - |
+| `ts_c8s` head only (context mixing, cm_infer_fast) | 3.436 | no (never a tail token) | 257,765 | 203,027 | 3.88 | 0.000 | 100.0% |
+| `ts_c8s` exact greedy reference decoder (context mixing, cm_infer) | 3.436 | yes | 78,078 | 73,945 | 12.81 | 0.037 | - |
+| `ts_c8s` replay real text exact (context mixing, cm_infer_fast) | 3.436 | yes | 184,962 | 149,081 | 5.41 | 0.091 | - |
+| `ts_c8s_lean` exact greedy (context mixing, cm_infer_fast) | 3.448 | yes | 333,363 | 232,527 | 3.00 | 0.046 | - |
+| `ts_c8s_lean` head only (context mixing, cm_infer_fast) | 3.448 | no (never a tail token) | 353,802 | 311,136 | 2.83 | 0.000 | 100.0% |
+| `ts_c8s_lean` exact greedy reference decoder (context mixing, cm_infer) | 3.448 | yes | 85,661 | 72,742 | 11.67 | 0.046 | - |
+| `ts_c8s_lean` replay real text exact (context mixing, cm_infer_fast) | 3.448 | yes | 227,417 | 178,061 | 4.40 | 0.097 | - |
+
+Same-session speed ratios, context mixing (exact greedy) over each two-level configuration: median of the per-round ratios [minimum - maximum over the rounds].
+
+| Context mixing (bits/token) | `2L_L0` exact greedy (4.056) | `2L_L0` head only (4.056) | `2L_d64L1` exact greedy (3.386) | `2L_d64L1` head only (3.386) | `2L_L1` exact greedy (3.236) | `2L_L1` head only (3.236) |
+|---|---|---|---|---|---|---|
+| `ts_base` (3.678) | 7.0x [3.6 - 9.5] | 0.9x [0.4 - 1.3] | 4.3x [2.5 - 5.6] | 3.8x [1.7 - 4.0] | 10.7x [5.6 - 14.5] | 8.1x [5.3 - 9.3] |
+| `ts_c8` (3.450) | 5.7x [3.1 - 6.7] | 0.7x [0.4 - 1.1] | 3.8x [2.1 - 4.4] | 3.0x [1.5 - 3.5] | 9.4x [4.9 - 11.1] | 7.0x [4.3 - 7.4] |
+| `ts_c8_lean` (3.464) | 8.6x [5.4 - 10.1] | 1.1x [0.7 - 1.5] | 5.3x [3.5 - 6.7] | 4.3x [2.7 - 5.2] | 12.2x [8.9 - 17.4] | 9.8x [6.9 - 11.1] |
+| `ts_c8s` (3.436) | 3.4x [3.1 - 4.6] | 0.4x [0.4 - 0.6] | 2.2x [1.8 - 3.1] | 1.9x [1.4 - 2.3] | 5.4x [5.0 - 7.0] | 4.1x [3.2 - 5.0] |
+| `ts_c8s_lean` (3.448) | 4.6x [3.3 - 6.4] | 0.5x [0.4 - 1.0] | 2.8x [2.1 - 3.7] | 2.1x [1.9 - 2.9] | 7.0x [5.0 - 10.1] | 4.6x [4.2 - 6.8] |
+
+Checks in that session (ALL PASSED): two-level fast engine = reference engine on the first 20 prompts; context-mixing reference decoder = PyTorch reference model on every generated token of the first 20 prompts (exact greedy and head-only); fast decoder = reference decoder on all 200 prompts, both modes.
 
