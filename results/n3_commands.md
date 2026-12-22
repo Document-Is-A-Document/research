@@ -42,7 +42,9 @@ experiments/n3_pilot_controls.sh 0.8 "" "t-2,t0" "t-1" "t-2,t-1"                
 | 06:15:52 | 07:13:51 | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py ctl_skip_s0 src=cs1 c=16 seed=0 "machine=cloud CPU child container, not target hardware"` |
 | 07:13:51 | 08:11:12 | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py ctl_class_s1 src=cs2 c=16 seed=1 "machine=cloud CPU child container, not target hardware"` |
 | 08:11:12 | 09:10:15 | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py nk_s1 src=nkd c=16 seed=1 "machine=cloud CPU child container, not target hardware"` |
-| 09:10:15 | (running) | `for S in "fr_ens src= c=0 aux=n3_d128L2_dense_grad20.pt" "fr_nkd_c0 src=nkd c=0" "fr_nkd_ctl src=nkd+cs2 c=16" "fr_nk2_ctl src=nk2+cs2 c=16"; do OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py $S init=n3_esc64_prior.pt freeze_core=1 tau=1 tokens=3e6 lr=3e-2 "machine=cloud CPU child container, not target hardware" \| grep -E "^valid\|^test\|^grad\|core" ; done` |
+| 09:10:15 | 09:39:04 | `for S in "fr_ens src= c=0 aux=n3_d128L2_dense_grad20.pt" "fr_nkd_c0 src=nkd c=0" "fr_nkd_ctl src=nkd+cs2 c=16" "fr_nk2_ctl src=nk2+cs2 c=16"; do OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py $S init=n3_esc64_prior.pt freeze_core=1 tau=1 tokens=3e6 lr=3e-2 "machine=cloud CPU child container, not target hardware" \| grep -E "^valid\|^test\|^grad\|core" ; done` |
+| 09:39:04 | 09:40:55 | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/n3_build_literal_index.py 0.4 0.2; for F in 0.4 0.2 0.1; do OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 .venv/bin/python experiments/n3_lists.py cs2 kind=pat "pat=c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0" cls=C256 index_frac=$F top=64; done` |
+| 09:40:55 | (running) | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py ctl_class_i0.4 src=cs2 c=16 seed=0 index_frac=0.4 "machine=cloud CPU child container, not target hardware"` |
 
 ## Queue B
 
@@ -68,5 +70,6 @@ experiments/n3_pilot_controls.sh 0.8 "" "t-2,t0" "t-1" "t-2,t-1"                
 | 08:07:55 | 08:46:31 | `for S in "fr_base src= c=0" "fr_nk2 src=nk2 c=16" "fr_ctl src=cs2 c=16" "fr_nk2_c0 src=nk2 c=0" "fr_ctl_c0 src=cs2 c=0" "fr_nkd src=nkd c=16"; do OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py $S init=n3_esc64_prior.pt freeze_core=1 tau=1 tokens=3e6 lr=3e-2 "machine=cloud CPU child container, not target hardware" \| grep -E "^valid\|^test\|^grad\|core" ; done` |
 | 08:46:31 | 08:48:00 | `OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 .venv/bin/python experiments/n3_build_literal_index.py 0.4 0.2` |
 | 08:48:00 | 08:48:22 | `for F in 0.4 0.2 0.1; do OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 .venv/bin/python experiments/n3_lists.py nkd kind=nk key=kd pq=t64 "levels=J;c0;c1" index_frac=$F top=64; done` |
-| 08:48:22 | (running) | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py nk_i0.4 src=nkd c=16 seed=0 index_frac=0.4 "machine=cloud CPU child container, not target hardware"` |
+| 08:48:22 | 09:47:37 | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py nk_i0.4 src=nkd c=16 seed=0 index_frac=0.4 "machine=cloud CPU child container, not target hardware"` |
+| 09:47:37 | (running) | `OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv/bin/python experiments/n3_train.py nk_i0.2 src=nkd c=16 seed=0 index_frac=0.2 "machine=cloud CPU child container, not target hardware"` |
 

@@ -1,7 +1,28 @@
 # Worker n3 notes — EXP-N3: neural-key successor index (counts filed under a learned code of the context)
 
 Branch `main-io9rgj-n3`. All timings: **cloud CPU child container, not target hardware** (4 vCPU, 15 GB, no GPU).
-Every number below was produced by the runs listed and is written into this file by `experiments/n3_write_notes.py` from the result files; nothing is estimated. **Status: IN PROGRESS.**
+Every number below was produced by the runs listed and is written into this file by `experiments/n3_write_notes.py` from the result files; nothing is estimated. **Status: STOPPED at 10:32 UTC on 2026-12-22 at the coordinating session's request (project wrap-up); see State at stop.**
+
+## State at stop (2026-12-22, 10:32 UTC)
+
+Stopped on a message from the coordinating session (project wrap-up asked for by the repository owner). All jobs were killed, nothing is running, everything is committed and pushed to `main-io9rgj-n3`.
+
+**Finished and checked** (result JSON + per-token log-probabilities exist; every number in this file is generated from those files; 127 tests pass, 94 old + 33 new):
+- Setup with data identical to the reference; verbatim-overlap mask (reproduces the audit's percentages); baselines retrained here on identical positions (two-level 5.4766, full softmax 6.5158, count tiers, mixtures).
+- Pilot (validation only) of key models, code books, level templates, lagged keys and of every control pattern.
+- **Main comparison at the 80% index, 2e7 tokens: neural keys seeds 0 and 1 (5.4931, 5.4890), class-context control seeds 0 and 1 (5.4027, 5.4128), skip-gram control seed 0 (5.4192), two-cores-without-index control (5.5454). The falsifier is triggered on both seeds.**
+- Frozen-core (one-core and two-core) variants with refitted head scalars: frozen dense core (with and without the logit scale), frozen two-level core with its own codes, with the dense model's codes, with the class control, and the combinations. Decompositions, paired bootstrap intervals, tail-prior probe, key consistency check.
+
+**Partial:**
+- Index-size sweep: only the 80% index is complete for both arms. At the 40% index the neural arm finished (5.6595; w4's baseline 5.6412) and the control was stopped at step ~2,000 of 2,441; at the 20% index the neural arm was stopped at step ~1,500. Their files (`results/n3_ctl_class_i0.4.json`, `results/n3_nk_i0.2.json`) hold the training curve only and carry a `"partial"` field. The 10% index was not started.
+
+**Not done (queued, never started):**
+- **Decoding speed (tok/s): NOT MEASURED.** The compiled decoding path exists and is tested against PyTorch, the timing script (`experiments/n3_timing.py`) and its driver were smoke-tested, but the measurement was scheduled for the first moment both job queues were idle (about 10:50 UTC) and never ran. No tok/s number of this task may be quoted; the only cost statement below is arithmetic (multiply-adds per token).
+- Feature-only / candidate-only decomposition by retraining, equal-gradient-token baseline (4e7 tokens), frozen core with retrained output embeddings, the stronger mixed non-neural control, warm-start runs, third seeds, and baselines of seed 1 / 2 with per-token files. Rows for these say "not run".
+
+**Was running when stopped:** `ctl_class_i0.4` (queue A), `nk_i0.2` (queue B), and the timing driver waiting for an idle machine.
+
+**What can be relied on:** the falsifier verdict at the full index (two seeds, plus every frozen-core variant) and the by-product about class-context features. What is NOT established: the behaviour at smaller index sizes (one neural point only), any decode speed, and the equal-token baseline.
 
 ## Answer in six lines (seed 0 unless a second seed is shown; test bits/token, all tokens / outside the verbatim-overlap spans)
 
@@ -121,12 +142,12 @@ The 04g baseline retrained here gives 5.4766 on test (M17: 5.477; `experiments/n
 | ctl_class_s0 | control: class contexts (256 classes) | 16 | 0 | 5.4027 | -0.0740 | 5.5573 | -0.0611 | 3.128 | 76.61% | 35.19% | 38.37% | 2.31 GB |
 | ctl_class_s1 | control: class contexts, second seed | 16 | 1 | 5.4128 | -0.0638 | 5.5679 | -0.0505 | 3.132 | 76.61% | 35.18% | 39.59% | 2.31 GB |
 | ctl_skip_s0 | control: skip-grams | 16 | 0 | 5.4192 | -0.0574 | 5.5634 | -0.0550 | 3.299 | 76.56% | 35.01% | 39.03% | 0.60 GB |
-| ctl_mixed_s0 | stronger non-neural source: order-5 literal context + class contexts | | | pending | | | | | | | | |
+| ctl_mixed_s0 | stronger non-neural source: order-5 literal context + class contexts | | | not run | | | | | | | | |
 | ens_s0 | two cores, no extra index: candidate logits of the frozen dense model as a feature | 0 | 0 | 5.5454 | +0.0688 | 5.6829 | +0.0645 | 3.523 | 76.49% | 34.07% | 38.61% | 0.00 GB |
-| nk_featonly_s0 | neural, features only (no slot taken from the literal list) | | | pending | | | | | | | | |
-| nk_candonly_s0 | neural, candidates only (keyed features off) | | | pending | | | | | | | | |
-| ctl_class_featonly_s0 | control: class contexts, features only | | | pending | | | | | | | | |
-| base40_s0 | none, 4e7 training tokens (equal total gradient tokens to key model + head) | | | pending | | | | | | | | |
+| nk_featonly_s0 | neural, features only (no slot taken from the literal list) | | | not run | | | | | | | | |
+| nk_candonly_s0 | neural, candidates only (keyed features off) | | | not run | | | | | | | | |
+| ctl_class_featonly_s0 | control: class contexts, features only | | | not run | | | | | | | | |
+| base40_s0 | none, 4e7 training tokens (equal total gradient tokens to key model + head) | | | not run | | | | | | | | |
 
 Seed 1 of the baseline is w4's / w6's 5.4823 (all tokens; no per-token file exists for it). Paired differences on identical test tokens (block bootstrap over 2,048-token blocks, 95% interval; this is evaluation noise only; seed-to-seed spread of the baseline is 0.004-0.006):
 - neural keys − baseline: +0.0165 [+0.0119, +0.0208] all tokens; +0.0165 [+0.0119, +0.0212] outside overlap
@@ -164,12 +185,12 @@ Two cores without an index (frozen dense model's candidate logits as a feature) 
 
 | index tokens | baseline (w4 / M17, all tokens) | neural keys: all / outside overlap (Δ baseline, all) | control: all / outside overlap (Δ baseline, all) | neural − control: all / outside | coverage: baseline / neural / control |
 |---|---|---|---|---|---|
-| 13.5 M (0.1) | 5.9214 | pending (pending) | pending (pending) | pending | 70.62% / pending / pending |
-| 26.9 M (0.2) | 5.7774 | pending (pending) | pending (pending) | pending | 72.69% / pending / pending |
-| 53.9 M (0.4) | 5.6412 | 5.6595 / 5.7434 (+0.0183) | pending (pending) | pending | 74.46% / 75.99% / pending |
+| 13.5 M (0.1) | 5.9214 | not run (not run) | not run (not run) | not run | 70.62% / not run / not run |
+| 26.9 M (0.2) | 5.7774 | not run (not run) | not run (not run) | not run | 72.69% / not run / not run |
+| 53.9 M (0.4) | 5.6412 | 5.6595 / 5.7434 (+0.0183) | not run (not run) | not run | 74.46% / 75.99% / not run |
 | 107.8 M (0.8) | 5.4766 | 5.4931 / 5.6349 (+0.0165) | 5.4027 / 5.5573 (-0.0740) | +0.0904 / +0.0776 | 76.49% / 77.82% / 76.61% |
 
-Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files exist for them).
+Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files exist for them). In the 40% control cell and the 20% neural cell, 'not run' means stopped before the final evaluation (partial files with the training curve only, see State at stop); the other empty cells were never started. With one neural point below the full index and no control there, nothing can be concluded about index size beyond this: the neural arm is also 0.018 bit behind the baseline at 40%.
 
 ### 4. One core per token: the frozen-core reading ("freeze the model, retrain the head")
 
@@ -186,9 +207,9 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 | fr_ens | frozen two-level core + candidate logits of the dense model as a feature (two cores, no extra index) | 0 | 0 | 5.4508 | -0.0259 | 5.5890 | -0.0294 | 3.418 | 76.49% | 34.41% | 38.79% | 0.00 GB |
 | fr_nkd_ctl | frozen two-level core + dense-model keys + class-context control (two cores) | 16 | 0 | 5.3696 | -0.1070 | 5.5256 | -0.0928 | 3.076 | 77.82% | 35.56% | 37.95% | 2.50 GB |
 | fr_nk2_ctl | frozen two-level core + its own codes + class-context control (one core) | 16 | 0 | 5.4053 | -0.0713 | 5.5631 | -0.0553 | 3.085 | 77.55% | 35.43% | 38.59% | 2.65 GB |
-| fr1_base | frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens | | | pending | | | | | | | | |
-| fr1_nk2 | same + neural keys from the core's own state | | | pending | | | | | | | | |
-| fr1_ctl | same + class-context control | | | pending | | | | | | | | |
+| fr1_base | frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens | | | not run | | | | | | | | |
+| fr1_nk2 | same + neural keys from the core's own state | | | not run | | | | | | | | |
+| fr1_ctl | same + class-context control | | | not run | | | | | | | | |
 | fzt_dense_base | frozen DENSE core + two-level head (scalars, ESC, logit scale; 3e6 tokens) | 0 | 0 | 5.5492 | +0.0725 | 5.6878 | +0.0694 | 3.510 | 76.49% | 33.16% | 39.21% | 0.00 GB |
 | fzt_dense_nk | same + neural keys from that core's own state | 16 | 0 | 5.5260 | +0.0493 | 5.6652 | +0.0468 | 3.478 | 77.82% | 33.44% | 38.69% | 0.19 GB |
 | fzt_dense_ctl | same + class-context control | 16 | 0 | 5.4915 | +0.0149 | 5.6508 | +0.0324 | 3.149 | 76.61% | 34.19% | 39.43% | 2.31 GB |
@@ -198,7 +219,7 @@ Baseline column: w4's runs (M18 d) and M17, all tokens only (no per-token files 
 
 Reading of section 4 (paired intervals in `results/n3_paired.json`):
 - **Frozen two-level core, keys from its own state, only 145 head scalars refitted (the literal "zero extra multiply-adds" form):** no keyed source 5.4701; neural keys 5.4813 (+0.0112); neural features without taking slots 5.4549 (-0.0151); class-context control 5.3985 (-0.0716), features only 5.3916 (-0.0785). Neural minus control: +0.0828 with slots, +0.0633 features only. The neural keys are worth at most 0.015 bit and only as features; as candidates they cost.
-- The same with retrained output embeddings (2e7 tokens, core frozen): no source pending, neural pending, control pending.
+- The same with retrained output embeddings (2e7 tokens, core frozen): no source not run, neural not run, control not run.
 - **Keys from a second, independently trained network do carry something, at the price of a second core per token.** On the frozen two-level core the dense model's codes give -0.0373 with 16 slots and -0.0414 as features only; the same second network used directly (its logits for the 64 candidates as one more feature, no index) gives -0.0193; on top of the class-context features the dense-keyed lists add -0.0220 (5.3916 → 5.3696). This is an ensemble effect read through an index: the gain is in the ranking of tokens that were in the list anyway, not in the candidates (decomposition in `results/n3_decompose.json`). It is still 0.03-0.04 bit short of the non-neural control alone, which needs no second core. When the head's core is trained from scratch together with the same source (section 2) even this disappears (+0.0165): the tail softmax degrades as the head leans on the borrowed belief.
 - **Frozen dense core** (the key model itself as the core): with the network's logit scale fixed at 1 the neural keys look large (6.053 → 5.749, the control 5.877), but that is a calibration artefact: the code features are a quantised copy of the network's own belief and the head uses them to turn that belief down (their weights on the coarse levels are negative). Once the head may rescale the network's logits (one more scalar, fitted to 0.35-0.39), the baseline is 5.5492, the neural keys add -0.0232 and the control -0.0577.
 - A by-product worth noting: the class-context features can be bolted onto an existing two-level model by fitting 145 scalars for 3e6 tokens (about 4 minutes on this CPU): 5.4766 → 5.3916, as much as retraining the whole model with them (5.4027).
@@ -207,30 +228,29 @@ Reading of section 4 (paired intervals in `results/n3_paired.json`):
 
 Half of the baseline's loss is the 23.51% of tokens outside the list, at 11.82 bits each. A dense table row of smoothed next-token counts (index split), chosen by a key and added to the tail logits with one fitted scale, lowers the tail softmax's cost (10.234 bits per tail token on the held-out half of the validation tail positions) by: current token as key 0.253; sub-code c0 0.237; sub-code c1 0.246; previous token 0.000; current token + c0 together 0.253 (the search keeps the token table and gives the code table weight 0). The neural code is no better an address than the current token and adds nothing to it. (A tail prior of about 0.25 bit per tail token, 0.06 bit per token, is available to the plain model from the bigram table; not pursued here: it is not a neural-key effect. The grid of scales is coarse: 0, 0.2, ... 1.)
 
-### 6. Decoding speed, one process, interleaved rounds, one thread (cloud CPU child container: NOT target hardware)
+### 6. Decoding speed: NOT MEASURED (stopped before the timing session)
 
-`experiments/n3_timing.py`; greedy, KV cache, 112 new tokens after a 16-token prompt, 100 test prompts, 9 interleaved rounds per session; reference-style numba engine (`tiny_infer.step` for every core, binary-search lookups; not w8's faster engine). The compiled path of the keyed head emits the PyTorch model's exact-greedy tokens (tests). CPU time / wall time is 1.00 for every configuration (one thread).
-(table not available yet: FileNotFoundError: [Errno 2] No such file or directory: '/home/user/research/results/n3_timing_s1.json')
+`experiments/n3_timing.py` (one process, interleaved rounds, one thread, best and median, CPU/wall check) and `experiments/n3_timing_driver.sh` exist and were smoke-tested; the compiled path of the keyed head (`implementations/tiny_infer_keyed.py`) emits the PyTorch model's exact-greedy tokens for every key kind (tests). No measurement was taken. What can be said without a clock is arithmetic, per token before any tail product: baseline 393,216 (core) + 8,320 (head) multiply-adds; the neural-key arm as specified adds a second core (393,216) and the tree assignment (16,384), i.e. about 2.0 times the baseline's arithmetic, plus 3 more list lookups; the one-core form adds the assignment (16,384, +4%) and 3 lookups; the non-neural controls add 3 lookups and 576 multiply-adds for the feature weights. With flat 4,096-way k-means the assignment alone would be 524,288 multiply-adds.
 
 ## Fair-baseline comparison (equal vocabulary 8,192; same index split; same session for the timings)
 
-Speeds are medians over 9 interleaved rounds of the first timing session / of the repeat session, one thread, cloud CPU child container (NOT target hardware); "×" is the speed relative to the two-level baseline's exact greedy decoding in the same rounds.
+The speed columns are empty: the same-session timing was not run before the stop.
 
 | System | cores per token | gradient tokens | extra RAM beyond the 1.49 GB literal index | test bits/token: all / outside overlap | exact greedy tok/s | × baseline |
 |---|---|---|---|---|---|---|
-| Full softmax, same core (equal-vocabulary dense baseline) | 1 | 2e7 | none (no index at all) | 6.5158 / 6.5382 | pending | pending |
+| Full softmax, same core (equal-vocabulary dense baseline) | 1 | 2e7 | none (no index at all) | 6.5158 / 6.5382 | not run | not run |
 | Full softmax + order-5 count tier, mixture (needs the full softmax) | 1 | 2e7 | count tables | 5.3606 / 5.5312 | not timed | - |
-| Two-level head (04g), reference engine | 1 | 2e7 | none | 5.4766 / 5.6184 | pending | 1.00× |
-| Two-level head, 4e7 tokens (equal total gradient tokens to key model + head) | 1 | 4e7 | none | pending / pending | as above | 1.00× |
-| **Neural keys as specified (key core + retrained core)** | 2 | 2e7 + 2e7 | 0.19 GB | 5.4931 / 5.6349 | pending | pending |
-| Neural keys, one core (frozen two-level core, own codes, head scalars refitted) | 1 | 2e7 + 3e6 | 0.34 GB | 5.4813 / 5.6259 | pending | pending |
-| Class-context control (retrained) | 1 | 2e7 | 2.31 GB | 5.4027 / 5.5573 | pending | pending |
-| Class-context features on the frozen two-level model (145 scalars refitted) | 1 | 2e7 + 3e6 | 2.31 GB | 5.3916 / 5.5488 | pending | pending |
-| Skip-gram control (retrained) | 1 | 2e7 | 0.60 GB | 5.4192 / 5.5634 | pending | pending |
+| Two-level head (04g), reference engine | 1 | 2e7 | none | 5.4766 / 5.6184 | not run | 1.00× |
+| Two-level head, 4e7 tokens (equal total gradient tokens to key model + head) | 1 | 4e7 | none | not run / not run | as above | 1.00× |
+| **Neural keys as specified (key core + retrained core)** | 2 | 2e7 + 2e7 | 0.19 GB | 5.4931 / 5.6349 | not run | not run |
+| Neural keys, one core (frozen two-level core, own codes, head scalars refitted) | 1 | 2e7 + 3e6 | 0.34 GB | 5.4813 / 5.6259 | not run | not run |
+| Class-context control (retrained) | 1 | 2e7 | 2.31 GB | 5.4027 / 5.5573 | not run | not run |
+| Class-context features on the frozen two-level model (145 scalars refitted) | 1 | 2e7 + 3e6 | 2.31 GB | 5.3916 / 5.5488 | not run | not run |
+| Skip-gram control (retrained) | 1 | 2e7 | 0.60 GB | 5.4192 / 5.5634 | not run | not run |
 
-- Against the equal-vocabulary dense baseline every two-level variant is about one bit better and faster; that is M17's result and has nothing to do with neural keys.
-- **Against its fair baseline, the two-level model without the neural-key index, the neural-key arm is worse in loss (+0.0165 at half the gradient tokens of its total budget, pending at equal gradient tokens) and slower (pending of the baseline's exact decoding speed in the same session).** The one-core form costs pending in speed for +0.0112 bit.
-- The keyed lookups are not free at these speeds: three more binary searches and up to 3 × 64 list rows per token. With a bucket directory instead of binary search (w8's engine does this for the literal index) the lookup share would shrink; not done here.
+- Against the equal-vocabulary dense baseline every two-level variant is about one bit better; that is M17's result and has nothing to do with neural keys.
+- **Against its fair baseline, the two-level model without the neural-key index, the neural-key arm is worse in loss (+0.0165 with 2e7 head tokens on top of a 2e7-token key model) and needs about twice the arithmetic per token (two cores).** The equal-gradient-token baseline (4e7 tokens) was not run; w1 measured 5.258 for the two-level model at 6e7 tokens on this split (M18 b), so more training of the plain model is worth far more than the key model's 2e7 tokens bought here. The one-core form (+0.0112 with slots, -0.0151 features only) costs the assignment and three lookups.
+- **No timing exists** (see "State at stop"): the speed columns are empty and no speed ratio is claimed.
 
 ## The falsifier
 
@@ -246,7 +266,7 @@ From IDEAS_ROUND3, N3: *"Falsifier: less than 0.08 bit over the non-neural contr
 | same, features only (no slot taken from the literal list) | 5.4549 | 5.3916 | +0.0633 | +0.0502 |
 | Frozen two-level core, keys from the DENSE model's state, head scalars refitted (two cores) | 5.4328 | 5.3985 | +0.0343 | +0.0178 |
 | same, features only (two cores) | 5.4287 | 5.3916 | +0.0371 | +0.0203 |
-| Frozen two-level core, output embeddings retrained for 2e7 tokens (one core) | pending | pending | pending | pending |
+| Frozen two-level core, output embeddings retrained for 2e7 tokens (one core) | not run | not run | not run | not run |
 | Frozen dense core with learned logit scale (one core) | 5.5260 | 5.4915 | +0.0345 | +0.0144 |
 
 The neural arm had to be 0.08 bit BETTER than the control; it is worse in every row, on all tokens and on the tokens outside the verbatim-overlap spans. Against its own no-source baseline it ranges from +0.0165 (worse; trained from scratch, two cores) over -0.0151 (one core, own codes, features only) to -0.0414 (frozen core, a second network's codes, two cores), against −0.15 to −0.35 expected. Coverage reached 77.82%, not 80-83%. The section named the risk itself ("the code comes from a state that already sees the context, so the counts may restate what the core knows"); the decomposition in section 2 is that risk, measured: the tokens the code proposes are the ones the core's own tail already rated likely.
@@ -256,7 +276,7 @@ The neural arm had to be 0.08 bit BETTER than the control; it is worse in every 
 1. **N3 is closed as stated: it gives no gain, large or small.** Counts filed under a learned code of a tiny core's state restate what that core knows. Keyed by the model's own state (the only form with zero extra multiply-adds) they are worth -0.0151 bit as features and cost +0.0112 when they take 16 of the 64 slots; trained from scratch with a second core's codes they cost +0.0165 and a second core per token. This is the M16 absorption again, as the section's own falsifier anticipated, now measured on the output side.
 2. **Coverage is not the lever it looked like.** The code-keyed slots raised coverage by 1.3 points and the loss did not move: the tokens a network's state proposes are the ones its tail softmax already rated likely (9.7 bits in the baseline's tail against 12.1 for the rest), and moving them into the head makes the remaining tail dearer. "0.07 bit per point of coverage" holds only for candidates carrying information the core lacks.
 3. **Learned addressing only pays when the addressing network knows more than the network that consumes the lookups.** A second, independently trained core of the same size as key model gives 0.04 bit on a frozen core (an ensemble effect read through an index, and more than that second core's own logits give: -0.0193), for double the core arithmetic. For the 20-microsecond budget (M21) that is the wrong direction; the place where it could pay is a much stronger key network off the per-token critical path, which is N1 / N4, not N3.
-4. **What helped is count statistics under non-neural keys, and only a little.** Class-context or skip-gram count features lower the loss by 0.06-0.08 bit at zero multiply-adds, can be added to an existing two-level model by fitting 145 scalars (5.4766 → 5.3916), and cost 0.6-2.3 GB of RAM and three more lookups per token (speed in section 6). That is the size of the other head refinements (smoothed prior 0.04, window cache 0.17; whether they add up was not tested) and it does not change the picture of M18: the best two-level variant here (5.3696 with two cores, 5.3916 with one) is still not better than simply mixing the full-softmax model with an order-5 count tier (5.3606), whose only drawback is speed.
+4. **What helped is count statistics under non-neural keys, and only a little.** Class-context or skip-gram count features lower the loss by 0.06-0.08 bit at zero multiply-adds, can be added to an existing two-level model by fitting 145 scalars (5.4766 → 5.3916), and cost 0.6-2.3 GB of RAM and three more lookups per token (decode speed not measured). That is the size of the other head refinements (smoothed prior 0.04, window cache 0.17; whether they add up was not tested) and it does not change the picture of M18: the best two-level variant here (5.3696 with two cores, 5.3916 with one) is still not better than simply mixing the full-softmax model with an order-5 count tier (5.3606), whose only drawback is speed.
 5. For Path D (quality per byte of a memory touched at 1e-5 per token): at this scale the informative keys are literal. The 0.19 GB of code-keyed lists bought nothing; 2.3 GB of class-context lists bought 0.07 bit; a decade of literal index buys 0.44 bit (M18 d). No sign of a large gain from changing the key.
 
 ## Caveats, every one
@@ -270,7 +290,8 @@ The neural arm had to be 0.08 bit BETTER than the control; it is worse in every 
 - Code books: tree-structured k-means, not flat; fitted on 1e6 states with 12 Lloyd iterations. Flat 4,096-way k-means was not run (its assignment alone would cost more multiply-adds than the core); code-book sizes from 2 × 1,024 to 2 × 16,384 gave the same pilot coverage within 0.13 point.
 - The key of a training position with fewer than 64 tokens of context comes from a short-context state, while the index was filed from states with 64-127 tokens of context (the evaluation layout). Evaluation positions always have 64-127.
 - The baseline at the smaller index sizes is w4's (another container, all tokens only): the neural-minus-control difference at those sizes is measured here on identical tokens, the differences to the baseline are across containers.
-- Timings: one cloud CPU child container, one thread, reference-style engine with binary-search lookups; NOT the laptop, and not w8's faster engine. Only same-session ratios mean anything. Lagged keys and the two-core logit control have no compiled decoding path and were not timed.
+- No timing was taken (stopped first). The compiled decoding path is a reference-style engine with binary-search lookups (not w8's faster engine); lagged keys and the two-core logit control have no compiled path.
+- The section asks for four index sizes; that is NOT covered: both arms exist only at the 80% index, at 40% only the neural arm.
 - The verbatim-overlap mask is my implementation (worker a1's file was not on the main branch); it reproduces the audit's percentages.
 - The tail-prior probe uses a coarse grid of scales and a frozen model; it is a probe, not a trained model.
 - Prior art was not checked beyond what IDEAS_ROUND3 lists (search snippets, unverified). Nothing here is claimed as new: class-based and skip n-gram features are textbook, and quantised-state retrieval is the kNN-LM / RetoMaton family.

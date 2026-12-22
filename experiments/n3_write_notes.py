@@ -86,5 +86,7 @@ def paired(key):
 if __name__ == "__main__":
     import n3_notes_text as T
     text = T.build(sys.modules[__name__])
+    if T.STATUS.startswith("STOPPED"):                     # nothing is pending any more: what is missing was not run
+        text = text.replace("pending", "not run")
     open(os.path.join(RES, "worker_n3_notes.md"), "w").write(text)
     print("written", len(text), "characters;", text.count("pending"), "pending marks")

@@ -50,6 +50,30 @@
    "train_bits": 7.328832911476348,
    "seconds": 1.6509580612182617,
    "valid_bits": 7.107927638739578
+  },
+  {
+   "step": 500,
+   "tokens": 4104192,
+   "train_bits": 6.075091457975794,
+   "seconds": 724.1495604515076
+  },
+  {
+   "step": 1000,
+   "tokens": 8200192,
+   "train_bits": 5.876337476818351,
+   "seconds": 1415.6717932224274
+  },
+  {
+   "step": 1500,
+   "tokens": 12296192,
+   "train_bits": 5.757055218448647,
+   "seconds": 2061.8439145088196
+  },
+  {
+   "step": 2000,
+   "tokens": 16392192,
+   "train_bits": 5.659095842683048,
+   "seconds": 2693.101155757904
   }
  ],
  "sources": [
@@ -93,5 +117,12 @@
  "keyed_rows_R": 64,
  "keyed_levels": 3,
  "new_scalar_params_trained": 10,
- "step0_train_bits": 7.328832911476348
+ "step0_train_bits": 7.328832911476348,
+ "partial": "run stopped at 10:32 UTC on 2026-12-22 at the coordinating session's request, before it finished: training curve only, no final evaluation",
+ "last_step_logged": {
+  "step": 2000,
+  "tokens": 16392192,
+  "train_bits": 5.659095842683048,
+  "seconds": 2693.101155757904
+ }
 }
