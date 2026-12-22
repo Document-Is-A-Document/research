@@ -181,8 +181,11 @@ FW = tf.pack((wte, np.ascontiguousarray(wte.T), wpe, n1w, n1b, tr(qkv_), tr(ow),
 SC = tf.prepare_screen(FW[0])
 stories = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
 PROMPT, NEW, NSEQ = 16, 100, 50
+_dup = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"]
 prompts = []
-for s in stories:
+for k, s in enumerate(stories):
+    if _dup[k]:                         # prompts only from stories that are not verbatim in the train file (the first 50
+        continue                        # qualifying stories are the same as 06f's: none of those is a duplicate)
     t = tok(s, add_special_tokens=False)["input_ids"]
     if len(t) >= PROMPT:
         prompts.append(np.asarray(t[:PROMPT], dtype=np.int64))

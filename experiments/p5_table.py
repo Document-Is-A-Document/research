@@ -1,12 +1,18 @@
 """Task p5: collect the result files into one table (no new measurement).
 
   python experiments/p5_table.py [TIMING_TAG ...]
-In : results/p5_ts_*.json (quality), results/p5_cpu_inference_<TAG>_{a,b}.json and results/p5_dense_engine_*_<TAG>_*.json
-     (decoding speed sessions of experiments/p5_run_timing.sh), results/exp06_dense_*_eval.json (published models, w7)
+In : results/p5_clean_*.json            ours, re-scored on the clean / strict evaluation stories (p5_rescore_clean.py)
+     results/p5_dense_clean_<M>.json    published models on the same stories (p5_dense_clean_eval.py)
+     results/p5_ts_*.json               training records (budget, dev loss, wall-clock)
+     results/p5_cpu_inference_<TAG>_*.json, results/p5_dense_engine_*_<TAG>_*.json, results/p5_dense_fast_engine_*_<TAG>_*.json
+                                        decoding-speed sessions (experiments/p5_run_timing.sh)
 Out: results/p5_summary.json and a markdown table on stdout
-Quality: bits per byte on the fixed TinyStories evaluation set, story tokens 2.. charged, divided by all story bytes
-(the convention of the reference table). Speeds: one thread, greedy, 100 new tokens after a 16-token prompt, 50
-prompts, best of 3 per session; the range over the sessions is shown. Cloud CPU child container, not target hardware.
+Quality: bits per byte, story tokens 2.. charged, divided by the bytes of the same stories. CLEAN = the 1,289
+evaluation stories that are not verbatim in the train file (headline); STRICT = the 1,133 of them that do not even share
+their first 120 characters with a train story; ALL = the 1,891 stories of the original set (contaminated: 602 of them are
+in the train file and therefore in the n-gram index). Speeds: one thread, greedy, 100 new tokens after a 16-token prompt,
+50 prompts from clean stories, best of 3 per round; the range over all rounds of the given sessions is shown.
+Cloud CPU child container, not target hardware.
 """
 import glob, json, os, sys
 
@@ -16,8 +22,8 @@ tags = sys.argv[1:]
 ld = lambda p: json.load(open(p)) if os.path.exists(p) else None
 rng = lambda v: None if not v else (round(min(v)), round(max(v)))
 
-speed = {}       # name -> config -> list of (tok/s, bytes/s, tail rate) over sessions
-dense = {}       # 1M / 3M -> list of (tok/s, bytes/s), the 06f engine (w7's script and its functions copied into p5_dense_fast_engine)
+speed = {}       # name -> config -> list of (tok/s, bytes/s, tail rate) over rounds
+dense = {}       # 1M / 3M -> list of (tok/s, bytes/s): the 06f engine (w7's script, and its functions copied into p5_dense_fast_engine)
 dense_fast = {}  # the same models in the tiny_infer_fast kernels with the int8-screened output layer
 for tag in tags:
     for f in sorted(glob.glob(os.path.join(R_, f"p5_cpu_inference_{tag}_*.json"))):
@@ -25,7 +31,7 @@ for tag in tags:
             for c, r in M["runs"]["50"].items():
                 speed.setdefault(name, {}).setdefault(c, []).append((r["new_tokens_per_s"], r["generated_bytes_per_s"],
                                                                      r["tail_evaluations_per_new_token"]))
-    for m in ("1M", "3M"):
+    for m in ("1M", "3M", "8M"):
         for f in sorted(glob.glob(os.path.join(R_, f"p5_dense_engine_{m}_{tag}_*.json"))):
             d = ld(f)
             if d and "new_tokens_per_s" in d:
@@ -38,56 +44,72 @@ for tag in tags:
 
 rows = []
 for m in ("1M", "3M", "8M"):
-    e = ld(os.path.join(R_, f"exp06_dense_{m}_eval.json"))
-    g = ld(os.path.join(R_, f"exp06_dense_engine_{m}.json"))
+    e = ld(os.path.join(R_, f"p5_dense_clean_{m}.json"))
     if not e:
         continue
-    r = {"model": f"TinyStories-{m} (published; GPT-Neo d={e['d']}, {e['layers']} layers, 50,257 tokens)", "kind": "dense",
-         "bits_per_byte": e["bits_per_byte_excl_first_token"], "top1": e["top1_acc_scored"],
-         "madds_per_token": e["madds_per_token_total"], "madds_per_byte": e["madds_per_token_total"] / e["bytes_per_content_token"],
-         "w7_engine_bytes_s": g["generated_bytes_per_s"] if g else None}
+    g = e["groups"]
+    r = {"model": f"TinyStories-{m} (published; GPT-Neo d={e['d']}, {e['layers']} layers, 50,257 tokens)", "name": m, "kind": "dense",
+         "clean": g["clean"]["bits_per_byte"], "strict": g["strict"]["bits_per_byte"], "all_contaminated": g["all"]["bits_per_byte"],
+         "dup_stories": g["dup"]["bits_per_byte"], "top1_clean": g["clean"]["top1_tokens_2_onward"],
+         "madds_per_token": e["madds_per_token_total"], "madds_per_byte": g["clean"]["madds_per_byte"]}
     if m in dense:
-        r["same_session_tok_s"] = rng([v[0] for v in dense[m]]); r["same_session_bytes_s"] = rng([v[1] for v in dense[m]])
+        r["ref_tok_s"] = rng([v[0] for v in dense[m]]); r["ref_bytes_s"] = rng([v[1] for v in dense[m]])
     if m in dense_fast:
         r["fast_tok_s"] = rng([v[0] for v in dense_fast[m]]); r["fast_bytes_s"] = rng([v[1] for v in dense_fast[m]])
     rows.append(r)
-for f in sorted(glob.glob(os.path.join(R_, "p5_ts_*.json"))):
-    q = ld(f)
-    if "eval" not in q:
-        continue
-    A, e, name = q["args"], q["eval"], q["name"]
+for f in sorted(glob.glob(os.path.join(R_, "p5_clean_*.json"))):
+    c = ld(f)
+    name = c["name"]
+    suffix = c["checkpoint"][len(f"p5_{name}"):-3]
+    q = ld(os.path.join(R_, f"p5_ts_{name}.json"))
+    A, g = c["args"], c["groups"]
     K = int(A["K"])
-    r = {"name": name, "kind": "ours", "K": K, "D": int(A["D"]) if K else None, "Lt": int(A["Lt"]) if K else None, "d": int(A["d"]),
-         "L": int(A["L"]), "T": int(A["T"]), "train_tokens": A["tokens"], "n_grad": A["n_grad"],
+    tokens = A["tokens"] if not suffix else float(suffix.replace("_at", "").replace("M", "")) * 1e6
+    r = {"name": name + suffix, "kind": "ours" if not suffix else "ours_along_the_way", "K": K, "D": int(A["D"]) if K else None,
+         "Lt": int(A["Lt"]) if K else None, "d": int(A["d"]), "L": int(A["L"]), "T": int(A["T"]), "train_tokens": tokens,
+         "schedule_tokens": A["tokens"], "n_grad": A["n_grad"],
          "model": (f"trunk D={int(A['D'])}x{int(A['Lt'])} every K={K} + local d={int(A['d'])} L={int(A['L'])}" if K
-                   else f"tiny two-level alone, d={int(A['d'])} L={int(A['L'])}, T={int(A['T'])}") + f", {A['tokens'] / 1e6:.0f}M tokens",
-         "bits_per_byte": e["bits_per_byte_excl_first_token"], "bits_per_byte_everything_charged": e["bits_per_byte_incl_end_of_story"],
-         "bits_per_token": e["bits_per_token_excl_first_token"], "top1": e["top1_acc_exact_greedy_content"],
-         "dev_bits_per_token": q["dev"]["bits_per_token_all"], "tail_rate_teacher_forced": e["frac_positions_greedy_needs_tail"],
-         "madds_per_token": e["madds_per_token_exact_greedy"], "madds_per_byte": e["madds_per_byte_exact_greedy"],
-         "madds_parts": e["madds"], "params_local_core": q["local_core_params"], "params_trunk": q["trunk_params_incl_projections"],
-         "params_total": q["total_trainable_params"], "train_seconds": q.get("train_seconds"), "threads": q.get("threads"),
-         "evals_along_the_way": [(v["tokens"], v["eval"]["bits_per_byte_excl_first_token"], v["dev_bits_per_token"])
-                                 for v in q.get("evals_along_the_way", [])]}
-    for c, key in (("ref_exact", "ref"), ("fast_exact", "fast"), ("fast_head_only", "fast_head_only"), ("fast_trunk_off", "fast_trunk_off")):
-        v = speed.get(name, {}).get(c)
+                   else f"two-level alone, d={int(A['d'])} L={int(A['L'])}, T={int(A['T'])}")
+                  + (f", {tokens / 1e6:.0f}M tokens" if not suffix else f", after {tokens / 1e6:.0f}M of {A['tokens'] / 1e6:.0f}M tokens"),
+         "clean": g["clean"]["bits_per_byte"], "strict": g["strict"]["bits_per_byte"], "all_contaminated": g["all"]["bits_per_byte"],
+         "dup_stories": g["dup"]["bits_per_byte"], "top1_clean": g["clean"]["top1_exact_greedy_tokens_2_onward"],
+         "top1_strict": g["strict"]["top1_exact_greedy_tokens_2_onward"],
+         "tail_rate_clean": g["clean"]["frac_positions_greedy_needs_tail"], "in_shortlist_clean": g["clean"]["true_token_in_shortlist"],
+         "madds_per_token": g["clean"]["madds_per_token_exact_greedy"], "madds_per_byte": g["clean"]["madds_per_byte_exact_greedy"],
+         "dev": c.get("dev", {}).get("bits_per_token_all"), "dev_clean": c.get("dev", {}).get("bits_per_token_stories_nowhere_earlier_in_train"),
+         "params_local_core": q["local_core_params"], "params_trunk": q["trunk_params_incl_projections"],
+         "params_total": q["total_trainable_params"], "train_seconds": q.get("train_seconds") if not suffix else None}
+    for cfg, key in (("ref_exact", "ref"), ("fast_exact", "fast"), ("fast_head_only", "fast_head_only"), ("fast_trunk_off", "fast_trunk_off")):
+        v = speed.get(name, {}).get(cfg) if not suffix else None
         if v:
             r[f"{key}_tok_s"] = rng([x[0] for x in v]); r[f"{key}_bytes_s"] = rng([x[1] for x in v])
-            if c == "ref_exact":
+            if cfg == "ref_exact":
                 r["tail_rate_free_running"] = sum(x[2] for x in v) / len(v)
     rows.append(r)
+order = {"dense": 0, "ours": 1, "ours_along_the_way": 2}
+rows.sort(key=lambda r: (order[r["kind"]], r.get("schedule_tokens", 0), r.get("K") or 0, r.get("L", 0), r.get("train_tokens", 0)))
 json.dump({"timing_tags": tags, "rows": rows}, open(os.path.join(R_, "p5_summary.json"), "w"), indent=1)
 
-f3 = lambda v: "-" if v is None else f"{v:.3f}"
+f3 = lambda v: "-" if v is None else f"{v:.4f}"
 pc = lambda v: "-" if v is None else f"{100 * v:.1f}%"
 kk = lambda v: "-" if v is None else f"{v / 1e3:,.0f}k"
 rg = lambda v: "-" if not v else (f"{v[0]:,}" if v[0] == v[1] else f"{v[0]:,}-{v[1]:,}")
-print("| Model | bits/byte | top-1 | dev bits/token | madds/token | madds/byte | bytes/s reference engine | bytes/s fast engine |")
-print("|---|---|---|---|---|---|---|---|")
+print("| Model | bits/byte CLEAN | strict | all (contaminated) | top-1 clean | madds/token | madds/byte | bytes/s reference engine | bytes/s fast engine |")
+print("|---|---|---|---|---|---|---|---|---|")
 for r in rows:
-    if r["kind"] == "dense":
-        sp = rg(r.get("same_session_bytes_s")) + (f" (w7: {r['w7_engine_bytes_s']:,.0f})" if r.get("w7_engine_bytes_s") else "")
-        print(f"| {r['model']} | {f3(r['bits_per_byte'])} | {pc(r['top1'])} | - | {kk(r['madds_per_token'])} | {kk(r['madds_per_byte'])} | {sp} | {rg(r.get('fast_bytes_s'))} |")
-    else:
-        print(f"| {r['model']} (`{r['name']}`) | {f3(r['bits_per_byte'])} | {pc(r['top1'])} | {f3(r['dev_bits_per_token'])} | {kk(r['madds_per_token'])} | "
-              f"{kk(r['madds_per_byte'])} | {rg(r.get('ref_bytes_s'))} | {rg(r.get('fast_bytes_s'))} |")
+    if r["kind"] == "ours_along_the_way":
+        continue
+    nm = r["model"] + ("" if r["kind"] == "dense" else f" (`{r['name']}`)")
+    print(f"| {nm} | **{f3(r['clean'])}** | {f3(r['strict'])} | {f3(r['all_contaminated'])} | {pc(r['top1_clean'])} | {kk(r['madds_per_token'])} | "
+          f"{kk(r['madds_per_byte'])} | {rg(r.get('ref_bytes_s'))} | {rg(r.get('fast_bytes_s'))} |")
+aw = [r for r in rows if r["kind"] == "ours_along_the_way"]
+if aw:
+    print("\nAlong the long runs (same learning-rate schedule for all three, so equal token counts are comparable):\n")
+    print("| Tokens seen | " + " | ".join(sorted({r["name"].split("_at")[0] for r in aw})) + " |")
+    print("|---|" + "---|" * len({r["name"].split("_at")[0] for r in aw}))
+    for t in sorted({r["train_tokens"] for r in aw}):
+        cells = []
+        for n in sorted({r["name"].split("_at")[0] for r in aw}):
+            v = [r for r in aw if r["name"].split("_at")[0] == n and r["train_tokens"] == t]
+            cells.append(f"{v[0]['clean']:.4f} / {v[0]['strict']:.4f}" if v else "-")
+        print(f"| {t / 1e6:.0f}M | " + " | ".join(cells) + " |")

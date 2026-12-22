@@ -1,0 +1,20 @@
+{
+ "dev_tokens": 400000,
+ "dev_complete_stories": 1626,
+ "dev_stories_also_in_index_slice": 0,
+ "dev_targets_in_clean_stories": 399952,
+ "index_slice_stories": 921207,
+ "gradient_slices": {
+  "train[200M:260M] (40M-token runs)": {
+   "stories": 279463,
+   "also_in_index_slice": 31197,
+   "fraction": 0.11163195127798671
+  },
+  "train[200M:457.9M] (240M-token runs)": {
+   "stories": 1196571,
+   "also_in_index_slice": 149881,
+   "fraction": 0.1252587602407212
+  }
+ },
+ "definition": "a story (token sequence between two separators) of the dev or gradient slice counts as 'in the index slice' if the identical token sequence is a story of train[:200M]"
+}

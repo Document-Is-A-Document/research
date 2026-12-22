@@ -4,8 +4,10 @@ protocol, several models INTERLEAVED in one session so that their timings can be
   python experiments/p5_trunk_cpu_inference.py OUT "machine label" NAME [NAME ...] [reps=3] [check=5] [n200=1]
 In : results/p5_ts_<NAME>.json, data/ckpt/p5_<NAME>.pt        Out: results/p5_cpu_inference_<OUT>.json
 Protocol (06e): one thread, greedy, KV cache, 100 new tokens after a 16-token prompt (the separator plus the first 15
-tokens of an evaluation story), the first 50 evaluation stories with >= 40 tokens, best of `reps`; the same with 200
-stories. Bytes/s = UTF-8 bytes of the decoded new tokens / seconds.
+tokens of an evaluation story), the first 50 evaluation stories with >= 40 tokens that are not verbatim in the train
+file (the same 50 stories as 06e: none of its first 50 is a duplicate), best of `reps`; the same with 200 such stories
+(06e's 200 contain 50 duplicated stories; session s1 was run before this restriction, so only its 50-prompt numbers are
+used). Bytes/s = UTF-8 bytes of the decoded new tokens / seconds.
 Per model:
   ref_exact         exact greedy, reference engine (tiny_infer.step for trunk and local decoder), tail on demand
   ref_always_tail   same tokens, tail product at every token (the cost without the escape shortcut)
@@ -43,10 +45,15 @@ tk = Tokenizer.from_file(os.path.join(ROOT, "data", "tok", "ts_bpe8k_tokenizer.j
 ev = tc.load_eval().astype(np.int64)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 PROMPT, NEW = 16, 100
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:200]
+# prompts only from evaluation stories that are NOT verbatim in the train file (dup = 0 in the flags of 06a1; DATA
+# CONTAMINATION NOTICE in experiments/tasks/COMMON.md). The first 50 such stories are the first 50 stories of 06e's
+# list (none of those is a duplicate); the 200-prompt list differs from 06e's (which contains 50 duplicated stories).
+_dup = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"]
+starts = [int(s) for k, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)])) if e - s >= 40 and not _dup[k]][:200]
 IDX = tc.cached_index(200_000_000, V)
 E = tf.prepare_index_escape(*IDX)
 R = {"machine": machine, "threads": 1, "prompt_tokens": PROMPT, "new_tokens": NEW, "reps": opts["reps"], "models": {},
+     "prompts": "first 50 / 200 evaluation stories with >= 40 tokens and dup = 0 (not verbatim in the train file)",
      "order_of_timing": "for each of 50 / 200 prompts: `reps` rounds, every (model, engine) pair timed once per round"}
 jobs = []          # (model name, config name, fn(prompt) -> (tokens, tail evaluations, trunk calls))
 for name in names:
