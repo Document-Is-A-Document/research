@@ -174,6 +174,86 @@ def draft_run_fast(toks, n_ctx, n_cached, k, m, tail_mode, stop_tok,
     return w, tails
 
 
+@njit(cache=True)
+def rank_run_fast(toks, n_start, n_end, true_tok, nl_tok, top, m,
+                  emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out, heads,
+                  esc_w, esc_b, a_, off, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                  Kt, Vc, h, x, y, a, u, sc, hf, z, w64, stats, stamp, sidc, cand, feat, lev, vals, out):
+    """Teacher-forced along toks[:n_end] (positions < n_start are context only). For every predicted position
+    p = n_start .. n_end-1 (predicted from toks[:p]) writes to out[p - n_start]:
+      [0] rank (1..top, 0 = not among the first `top`) of true_tok[p - n_start] in the MODEL's order: rank 1 is the exact
+          greedy token of the two-level model (what draft_run_fast emits), then the head candidates by head score;
+      [1], [2] the same rank for the tokens nl_tok and 0 (SEP);
+      [3] rank of the true token in the N-GRAM INDEX order (the candidate list as the count index returns it: longest
+          context first, most frequent successor first), [4], [5] the same for nl_tok and SEP.
+    A true token equal to 1 (UNK) has rank 0 everywhere."""
+    order = np.zeros(m, dtype=np.int64)
+    for t in range(0, n_end - 1):
+        tf.step_fast(toks, t, emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out,
+                     Kt, Vc, heads, h, x, y, a, u, sc, hf)
+        p = t + 1
+        if p < n_start:
+            continue
+        sidc[0] += 1
+        tf._cands_fast(toks, t, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
+                       stamp, sidc[0], cand, feat, lev)
+        best, bv = cand[0], np.float32(-1e30)
+        for i in range(m):
+            v = tf._dot(emb[cand[i]], hf) + a_ * feat[i] + off[lev[i]]
+            vals[i] = v
+            if v > bv:
+                bv, best = v, cand[i]
+        e = tf._dot(esc_w, hf) + esc_b
+        if e > bv:
+            tf._full_logits(embT, hf, z)
+            for i in range(m):
+                z[cand[i]] = np.float32(-1e30)
+            tb = tf._argmax(z)
+            if tf._tail_wins(z, e, bv, z[tb], w64, stats, False):
+                best = tb
+        # model order: best first, then head candidates by descending score (first occurrence wins ties, as in the argmax)
+        for i in range(m):
+            order[i] = i
+        for i in range(1, m):                               # insertion sort, stable, descending by vals
+            j = i; oi = order[i]
+            while j > 0 and vals[order[j - 1]] < vals[oi]:
+                order[j] = order[j - 1]; j -= 1
+            order[j] = oi
+        row = out[p - n_start]
+        for c in range(6):
+            row[c] = 0
+        tt = true_tok[p - n_start]
+        want0, want1, want2 = tt, nl_tok, 0
+        r = 1
+        if best == want0 and tt != 1:
+            row[0] = 1
+        if best == want1:
+            row[1] = 1
+        if best == want2:
+            row[2] = 1
+        for i in range(m):
+            w = cand[order[i]]
+            if w == best:
+                continue
+            r += 1
+            if r > top:
+                break
+            if w == want0 and tt != 1:
+                row[0] = r
+            if w == want1:
+                row[1] = r
+            if w == want2:
+                row[2] = r
+        for i in range(min(top, m)):
+            w = cand[i]
+            if w == want0 and tt != 1:
+                row[3] = i + 1
+            if w == want1:
+                row[4] = i + 1
+            if w == want2:
+                row[5] = i + 1
+
+
 class TinyDrafter:
     """Incremental greedy drafter. Token ids in and out are COMPACT ids; internally ids >= VT are UNK (1).
     engine 'ref': kernels of tiny_infer.py (draft_run); 'fast': kernels of tiny_infer_fast.py (draft_run_fast)."""
@@ -212,6 +292,25 @@ class TinyDrafter:
         return draft_run(self.toks, n_ctx, n_cached, int(k), self.m, self.tail_mode, 0, *self.W, self.heads,
                          self.ew, self.eb, self.a, self.off, *self.IDX, self.Kc, self.Vc, self.stamp, self.sidc,
                          self.cand, self.feat, self.lev, self.conf, self.second)
+
+    def rank_table(self, ctx_c, n_prompt, true_c, nl_c, top=16):
+        """ranks of the true next tokens, teacher-forced (fast engine only). ctx_c: compact ids of prompt + continuation
+        as the drafter sees them (SEP is prepended here); the first n_prompt are the prompt; true_c[i] is the token to be
+        predicted at continuation position i. Returns int16 [len(true_c), 6] (see rank_run_fast). Resets the drafter."""
+        assert self.engine == "fast"
+        c = np.asarray(ctx_c, dtype=np.int64)
+        t = np.asarray(true_c, dtype=np.int64)
+        self.toks[:] = 0
+        self.toks[1:1 + len(c)] = np.where(c < self.VT, c, 1)
+        tt = np.where(t < self.VT, t, 1)
+        out = np.zeros((len(t), 6), dtype=np.int16)
+        n_start = 1 + n_prompt
+        assert n_start + len(t) <= self.T + 1 and len(c) >= n_prompt + len(t) - 1
+        rank_run_fast(self.toks, n_start, n_start + len(t), tt, int(nl_c), int(top), self.m, *self.FW, self.heads,
+                      self.ew, self.eb, self.a, self.off, *self.E, *self.state, self.stamp, self.sidc,
+                      self.cand, self.feat, self.lev, self.vals, out)
+        self.n = self.n_cached = 0
+        return out
 
     def reset(self, prompt_c):
         """start a story: context = SEP + prompt (compact ids)."""

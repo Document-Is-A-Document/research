@@ -104,3 +104,28 @@ def test_sorted_order_is_lexicographic_on_reversed_contexts():
     key = lambda p: tuple(int(sa.tok[p - j]) for j in range(7))
     ks = [key(int(p)) for p in sa.sa]
     assert ks == sorted(ks)
+
+
+def test_longest_verbatim_runs_against_brute_force():
+    from sa_store import longest_runs
+    docs = corpus(8, n_docs=80, V=3, lo=10, hi=60)
+    sa = SAStore(np.concatenate([np.asarray(d + [CUT]) for d in docs]), cut=CUT, max_n=4, threads=1)     # runs longer than max_n
+    rng = np.random.default_rng(9)
+    longest = 0
+    for trial in range(40):
+        d = docs[rng.integers(len(docs))]
+        a = rng.integers(0, len(d) - 5)
+        seq = rng.integers(2, 5, 6).tolist() + d[a:a + rng.integers(5, 30)] + rng.integers(2, 5, 6).tolist()
+        M = longest_runs(sa.tok, sa.sa, sa.off, np.asarray(seq, dtype=np.int64), sa.max_n, sa.max_n)
+        for e in range(len(seq)):
+            best = 0
+            for L in range(1, e + 2):
+                sub = seq[e - L + 1:e + 1]
+                # occurs as a context with a continuation inside one document
+                if any(dd[i:i + L] == sub for dd in docs for i in range(len(dd) - L)):
+                    best = L
+                else:
+                    break
+            assert M[e] == best, (trial, e)
+        longest = max(longest, int(M.max()))
+    assert longest > 8

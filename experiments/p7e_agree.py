@@ -22,7 +22,7 @@ import p7_common as pc  # noqa: E402
 import p7_tiny as pt  # noqa: E402
 
 TARGET = sys.argv[1]
-A = dict(base="tiny40M", epochs=4.0, lr=1e-3, bs=48, threads=4, holdout=512, n_docs=0, n_train=0, seed=0, suffix="", machine="unlabelled")
+A = dict(base="tiny40M", epochs=4.0, lr=1e-3, bs=48, threads=4, holdout=512, n_docs=0, n_train=0, seed=0, suffix="", data="", machine="unlabelled")
 for kv in sys.argv[2:]:
     k, v = kv.split("=", 1)
     A[k] = type(A[k])(float(v)) if isinstance(A[k], (int, float)) else v
@@ -37,7 +37,7 @@ NLC = int(inv[pc.NL])
 to_file_layout = lambda doc, ended: pc.to_file_layout(doc, ended, NLC, VT)
 
 
-z = np.load(os.path.join(ROOT, "data", "p7", f"selfgen_{TARGET}.npz"))
+z = np.load(os.path.join(ROOT, "data", "p7", f"selfgen_{TARGET}{A['data']}.npz"))          # data=_x: an extended set (p7c tag=_x)
 docs, lens, ended = z["docs"], z["lens"], z["ended"]
 if int(A["n_docs"]):
     docs, lens, ended = docs[:int(A["n_docs"])], lens[:int(A["n_docs"])], ended[:int(A["n_docs"])]

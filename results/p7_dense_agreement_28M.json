@@ -1,0 +1,25 @@
+{
+ "target": "roneneldan/TinyStories-28M",
+ "set": "test",
+ "positions": 37705,
+ "drafters": {
+  "1M": {
+   "top1_agreement_all_positions": 0.6478981567431376,
+   "top1_agreement_ordinary_tokens": 0.6405581143321593,
+   "independence_limit_1_over_1_minus_p": 2.8400873757155773,
+   "madds_per_token": 3610000.0
+  },
+  "3M": {
+   "top1_agreement_all_positions": 0.7520487998939133,
+   "top1_agreement_ordinary_tokens": 0.7468978596586291,
+   "independence_limit_1_over_1_minus_p": 4.033051663279495,
+   "madds_per_token": 8010000.0
+  },
+  "8M": {
+   "top1_agreement_all_positions": 0.8256464659859435,
+   "top1_agreement_ordinary_tokens": 0.821999458141425,
+   "independence_limit_1_over_1_minus_p": 5.7354730757529655,
+   "madds_per_token": 19160000.0
+  }
+ }
+}

@@ -131,6 +131,50 @@ def _draft(tok, sa, off, q, L, k, max_n, min_n, cap, sep, cut, out):
     return w, n, cnt, best_c / m
 
 
+@njit(cache=True)
+def _occurs(tok, sa, off, seq, e, L, max_n, pad):
+    """does seq[e-L+1 .. e] occur in the corpus (as a context that has a continuation)? Runs longer than max_n are checked
+    by comparing the tokens before every max_n-token match directly."""
+    a = seq[e]
+    if a < 0 or a + 1 >= off.shape[0]:
+        return False
+    b0, b1 = off[a], off[a + 1]
+    depth = min(L, max_n)
+    lo = _lower(tok, sa, seq, e + 1, depth, b0, b1, False)
+    hi = _lower(tok, sa, seq, e + 1, depth, lo, b1, True)
+    if hi <= lo:
+        return False
+    if L <= max_n:
+        return True
+    for i in range(lo, hi):
+        p = sa[i]
+        if p - (L - 1) < pad:
+            continue
+        ok = True
+        for j in range(max_n, L):
+            if tok[p - j] != seq[e - j]:
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+@njit(cache=True)
+def longest_runs(tok, sa, off, seq, max_n, pad):
+    """M[e] = length of the longest run of seq ending at e that occurs in the corpus (seq must not contain sep / cut, so a
+    run never crosses a document boundary). Uses M[e] <= M[e-1] + 1."""
+    n = seq.shape[0]
+    M = np.zeros(n, dtype=np.int64)
+    prev = 0
+    for e in range(n):
+        L = min(prev + 1, e + 1)
+        while L > 0 and not _occurs(tok, sa, off, seq, e, L, max_n, pad):
+            L -= 1
+        M[e] = L; prev = L
+    return M
+
+
 class SAStore:
     def __init__(self, tokens, sep=0, cut=65535, max_n=16, threads=3, vocab=None):
         """tokens: 1-D integer array (< 65535), documents terminated by `sep` (really ended) or `cut` (cut off)."""

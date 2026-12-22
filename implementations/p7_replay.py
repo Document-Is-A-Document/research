@@ -20,6 +20,7 @@ Drafters built from the target's OWN outputs (self store) and the prompt-lookup 
 directly and need no translation.
 """
 import numpy as np
+from numba import njit
 import p7_common as pc
 from suffix_store import ContextStore
 
@@ -292,46 +293,51 @@ def build_table(items, drafter, K=K_MAX, want_conf=False, want_alt=False):
     return T
 
 
-def scan(M, D, off, k, max_new=pc.MAX_NEW):
-    """replay with drafts truncated to k. M, D: per-position accepted / drafted lengths of the drafter chosen at each
-    position. Returns per-prompt (tokens, passes, drafted positions) and the accepted lengths of all passes."""
-    Mk, Dk = np.minimum(M, k), np.minimum(D, k)
-    Ts, Ps, Ds, Ls = [], [], [], []
-    for i in range(len(off) - 1):
-        a, T = int(off[i]), int(off[i + 1] - off[i])
-        t = passes = drafted = 0
-        while t < T:
-            dr = max(0, min(int(Dk[a + t]), max_new - t - 1))
-            L = min(int(Mk[a + t]), dr)
-            Ls.append(L)
-            t += min(L + 1, T - t); passes += 1; drafted += dr
-        Ts.append(T); Ps.append(passes); Ds.append(drafted)
-    return np.asarray(Ts), np.asarray(Ps), np.asarray(Ds), np.asarray(Ls)
-
-
-def scan_multi(rows, off, k, max_new=pc.MAX_NEW):
-    """several drafts verified in the same pass (a batch of rows behind the same cache): the pass accepts the longest
-    accepted prefix; every draft counts as drafted positions. rows: list of (M, D) tables."""
-    A = [(np.minimum(M, k), np.minimum(D, k)) for M, D in rows]
-    Ts, Ps, Ds, Ls = [], [], [], []
-    for i in range(len(off) - 1):
-        a, T = int(off[i]), int(off[i + 1] - off[i])
-        t = passes = drafted = 0
+@njit(cache=True)
+def _scan_core(Mk, Dk, off, prompts, max_new):
+    """Mk, Dk: [rows, positions] accepted / drafted lengths of each row (already cut to k). Per pass the longest accepted
+    prefix among the rows is taken and every row counts as drafted positions."""
+    n = len(prompts)
+    Ts = np.zeros(n, dtype=np.int64); Ps = np.zeros(n, dtype=np.int64); Ds = np.zeros(n, dtype=np.int64)
+    total = 0
+    for i in range(n):
+        total += off[prompts[i] + 1] - off[prompts[i]]
+    Ls = np.zeros(total, dtype=np.int64)
+    nl = 0
+    for i in range(n):
+        a = off[prompts[i]]; T = off[prompts[i] + 1] - a
+        t = 0
         while t < T:
             cap = max(0, max_new - t - 1)
             L = 0
-            for Mk, Dk in A:
-                d = min(int(Dk[a + t]), cap)
-                L = max(L, min(int(Mk[a + t]), d)); drafted += d
-            Ls.append(L)
-            t += min(L + 1, T - t); passes += 1
-        Ts.append(T); Ps.append(passes); Ds.append(drafted)
-    return np.asarray(Ts), np.asarray(Ps), np.asarray(Ds), np.asarray(Ls)
+            for r in range(Mk.shape[0]):
+                d = min(Dk[r, a + t], cap)
+                L = max(L, min(Mk[r, a + t], d)); Ds[i] += d
+            Ls[nl] = L; nl += 1
+            t += min(L + 1, T - t); Ps[i] += 1
+        Ts[i] = T
+    return Ts, Ps, Ds, Ls[:nl]
 
 
-def summarise(Ts, Ps, Ds, Ls, alphas=(0.02, 0.05, 0.1, 0.2)):
+def scan_multi(rows, off, k, max_new=pc.MAX_NEW, prompts=None):
+    """several drafts verified in the same pass (a batch of rows behind the same cache): the pass accepts the longest
+    accepted prefix; every draft counts as drafted positions. rows: list of (M, D) tables. prompts: indices of the
+    prompts to replay (default all). Returns per-prompt (tokens, passes, drafted positions) and the accepted lengths."""
+    Mk = np.stack([np.minimum(M, k).astype(np.int64) for M, _ in rows])
+    Dk = np.stack([np.minimum(D, k).astype(np.int64) for _, D in rows])
+    pr_ = np.arange(len(off) - 1, dtype=np.int64) if prompts is None else np.asarray(prompts, dtype=np.int64)
+    return _scan_core(Mk, Dk, np.asarray(off, dtype=np.int64), pr_, max_new)
+
+
+def scan(M, D, off, k, max_new=pc.MAX_NEW, prompts=None):
+    """replay with drafts truncated to k. M, D: per-position accepted / drafted lengths of the drafter chosen at each
+    position. Returns per-prompt (tokens, passes, drafted positions) and the accepted lengths of all passes."""
+    return scan_multi([(M, D)], off, k, max_new, prompts)
+
+
+def summarise(Ts, Ps, Ds, Ls, alphas=(0.02, 0.05, 0.1, 0.2), ci=True):
     T, P, Dr = int(Ts.sum()), int(Ps.sum()), int(Ds.sum())
-    return {"tokens": T, "passes": P, "tokens_per_pass": T / P, "tokens_per_pass_ci95": pc.bootstrap_ratio(Ts, Ps),
+    return {"tokens": T, "passes": P, "tokens_per_pass": T / P, "tokens_per_pass_ci95": pc.bootstrap_ratio(Ts, Ps) if ci else None,
             "mean_accepted_L": float(Ls.mean()), "frac_passes_L0": float((Ls == 0).mean()),
             "drafted_positions_per_pass": Dr / P,
             "speed_ratio_alpha": {str(a): T / (P + a * Dr) for a in alphas}}
