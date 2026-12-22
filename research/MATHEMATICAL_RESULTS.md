@@ -410,3 +410,50 @@ Gap of existing dense models to the GPU arithmetic budget alone (2N FLOP per tok
 3. **[PROVEN]** The GPU is usable at 50,000 tok/s only by architectures that emit many tokens per call (>= 4, realistically 20-100): parallel or block-wise generation, or a heavy network off the per-token critical path (the lagged/trunk designs under test: p5, n1). Its ceiling is a ~1.8e7-parameter dense-equivalent per token.
 4. **[MEASURED, cloud CPU]** Single-thread CPU engines of this project already run at 16-40 us per token for 0.05-0.4 M-parameter cores (M18 h): the 20 us budget is met only by cores of about 0.2 M parameters or less. Everything such a system knows beyond that must come from lookups or from computation amortised over many tokens.
 5. The target therefore decomposes into three independent deficits, each a research branch: (i) quality per multiply-add of the per-token core (Path C: sparse-stream cores n2, gated computation q1, context mixing n7, large vocabulary q2); (ii) quality per byte read of a memory touched at 1e-5 or less per token (Path D: index scaling p3, neural keys n3, topic paging n6, soft index n4, writing to memory q6); (iii) heavy computation amortised over many tokens or moved off the critical path (Path C/B: trunk p5, lagged heavy lane n1, distillation p6). Path A (p7, p9, p10) bounds what can be had without changing the model.
+
+## M22. Clean re-measurements after the audit (workers a1, p0; merged 2026-12-22 06:10 UTC) [MEASURED, cloud CPU containers, not target hardware]
+
+Everything here replaces the corresponding numbers in M15-M19. Sources: `results/worker_a1_notes.md`, `results/a1_*.json`, `results/exp06_summary_clean.json` (p0, interim), `results/worker_p0_notes.md`. All checked against the JSON files before recording.
+
+**(a) WikiText-103, all models on the SAME 321,472 test tokens; "clean" = outside the 32-token spans that occur verbatim in train (6.38% of test; one whole test article, *The Hustler (film)*, is also a train article, the rest is text shared between sibling Wikipedia articles).** d = 128, 2 layers, 0.40 M core parameters, 2e7 gradient tokens, index = first 80% of train, gradient data = last 20% for both networks, seed 0. Bits/token:
+
+| Test tokens | Two-level | Full softmax, same core | Count tier 4 | Count tier 5 | Full softmax + tier 4 | Full softmax + tier 5 |
+|---|---|---|---|---|---|---|
+| all | 5.477 | 6.516 | 5.723 | 5.606 | 5.462 | 5.361 |
+| clean | 5.618 | 6.538 | 5.880 | 5.813 | 5.587 | 5.531 |
+| inside the spans | 3.391 | 6.187 | 3.421 | 2.566 | 3.629 | 2.850 |
+
+Margins of the two-level model on clean tokens (95% paired block bootstrap; one training seed each): +0.920 [0.88, 0.96] over the same core with a full softmax; +0.261 / +0.195 over the count tiers of order 4 / 5; **-0.031 [-0.041, -0.021] and -0.087 [-0.097, -0.078] against the plain mixtures** with tier 4 / 5. No M17/M18 conclusion changes sign on clean tokens: mixture quality or slightly worse, without the vocabulary product. The copied passages were worth 0.14 bit to the two-level model and 0.02 to the plain network. The two-level retraining reproduced the M17 run to eight digits (training is deterministic across containers).
+
+**(b) The learned escape is worth 0.015 bit, not 0.30 (and not 0.51).** With the list mass taken from the order-4 count model that supplies the list (which is Bengio et al.'s construction), fixed mass scores 5.707 (bigram tail) / 5.605 (order-4 tail) against 5.692 / 5.589 with the learned escape: 0.015 [0.011, 0.019] bit (0.020 on clean tokens). The earlier 0.30 came from a mis-specified arm (list mass from a bigram: 0.555 where the true token is in the list 76.5% of the time). Bengio's original short-list model built from this index scores 5.605: 0.119 better than the order-4 count model alone, 0.128 behind the two-level model with a neural tail (5.477). What the project's variant adds over the 2000 design is therefore the neural tail (0.11 bit over an order-4 count tail, at the price of the vocabulary product on 38% of tokens) and 0.015 bit from the learned escape. **D13 is withdrawn in its earlier form.**
+
+**(c) Like-for-like timing: 1.3-1.45x exact, 2.6-2.9x head-only (approximate).** One process, one verified thread (affinity, 1 OS thread, CPU/wall 0.996), 15 interleaved rounds, same core shape and vocabulary on both sides, same engine on both sides. Tokens/s best / median:
+
+| Decoder | Reference engine | Faster engine (int8 screen) |
+|---|---|---|
+| Full softmax | 3,348 / 3,007 | 6,075 / 4,875 |
+| Two-level, exact greedy | 4,492 / 3,856 | 8,650 / 6,810 |
+| Two-level, head-only (APPROXIMATE) | 9,607 / 8,218 | 20,856 / 13,947 |
+| Count-only greedy (no network; 32.7% top-1) | ~1.8e6 | |
+
+Ratios two-level exact / full softmax: 1.28 (free-running, medians), 1.43 (teacher-forced on identical text), 1.40 / 1.45 with the faster engine. Faster engine / reference: 1.6-1.8x on both models. Head-only reproduces 99.8% of exact greedy decisions teacher-forced and 73% of 112-token free continuations. **"10,500 tok/s exact" is replaced by 6,800-7,100 (median) / 8,650 (best) for the two-level WikiText model in an idle one-thread process.** No Level-1 (2x) exact speed-up over an equal-vocabulary baseline exists on this evidence.
+
+**(d) Dolly prompt duplicates removed.** Tokens per weight pass at draft length 16, own answers + context: **2.00** [1.93, 2.09] for SmolLM2-135M (was 2.06) and **1.87** [1.78, 1.98] for -360M (was 1.90). Unverified emission at "order >= 16 and unanimous" drops from 4.5% of tokens at 97.1% precision to 2.0% at 93.0%: most of it was duplicated prompts replaying stored answers.
+
+**(e) TinyStories on de-duplicated data (p0, interim; rebuilt evaluation set of 1,888 stories, 1.50 MB; "strict" = the 1,641 stories that do not share their first 120 normalised characters with a train story).** Bits per UTF-8 byte, first token not charged:
+
+| Model | Multiply-adds per token | All | Strict |
+|---|---|---|---|
+| Count tier, Kneser-Ney order 4 / 5 (200M tokens) | lookups | 0.919 / 0.886 | 0.942 / 0.912 |
+| Published TinyStories-1M | 3.61 M (0.39 M core + 3.22 M output layer) | 0.773 | 0.789 |
+| Published 3M | 8.01 M | 0.617 | 0.633 |
+| Published 8M | 19.2 M | 0.516 | 0.531 |
+| Published 28M | 50.9 M | 0.459 | 0.474 |
+| Published 33M | 66.9 M | 0.468 | 0.484 |
+| **Ours: two-level, d = 128, 2 layers, 64 candidates, 20M gradient tokens, seed 0** | 0.50 M (0.39 M core) | **0.761** | **0.783** |
+
+Ours minus the published 1M model: -0.012 / -0.007 bits/byte (about level); ours minus 3M: +0.144 / +0.150. Contamination effect measured on the OLD evaluation set by splitting it: on its 602 in-train stories our model scored 0.669 and on the 1,289 others 0.759 (published 1M: 0.798 / 0.776); the copies were worth 0.113 bits/byte to our model relative to the 1M model on the copied stories and 0.035 on the whole old set; for the count tier of order 5 the same figures are 0.268 and 0.082; for the published models at most 0.025. **Reading: at equal core cost (0.39 M multiply-adds) our 2-layer core with the index is level with the published 8-layer d = 64 core with its full 50k output layer; the whole multiply-add advantage (7.2x per token) is the output layer.** Pending in p0: second seed, 40M tokens, same-core full softmax, same-session timings; p4 supplies equal-vocabulary dense opponents.
+
+**(f) Prior-art verdicts for the round-2 ideas (worker r1, `results/prior_art_round2.md`, about 47,000 words; searches logged):** every one of the nine ideas is published at least in parts; the certified int8 screen is already published (Song & Shah, arXiv:2612.18824 App. G.2; CertEx); speculative pipelined decoding is published as Predictive Pipelined Decoding (arXiv:2307.05908); a memory-restricted output layer that is "more accurate and faster than the same model with its full output layer on one CPU core" is reported post hoc by van den Bosch (arXiv:2612.28930, 17 Dec 2026). No close match was found in 58 searches only for KL distillation through a short-list head. [SECONDARY: produced by a worker's searches; the 2026 identifiers have not been re-opened by the parent.]
+
+**Level status: none claimed.** The strongest surviving statements are (1) exact lossless speculation at 2.0 / 1.87 tokens per weight pass (token counts; wall-clock gain awaits the laptop GPU), and (2) the short-list head as a way to remove the vocabulary product at mixture-level quality, 1.3-1.45x exact on one CPU thread.
