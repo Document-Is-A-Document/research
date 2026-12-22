@@ -1,7 +1,8 @@
 """EXP-06k (worker p2): single-stream CPU decoding speed of the 06j models (plain or cache head) with the compiled
 engine: tiny_infer.generate_escape for escape_lm.Head, tiny_infer_cache.generate_escape_cache for CacheHead.
 Same protocol as 06e (w7): one thread, KV cache, 100 new tokens after a 16-token prompt (the separator plus the first
-15 tokens of an evaluation story), the first 50 (and 200) evaluation stories of >= 40 tokens, best of 3.
+15 tokens of an evaluation story), the first 50 (and 200) evaluation stories of >= 40 tokens that are not verbatim
+in the train file (dup = 0 in results/tinystories_eval_v1_flags.json; w7's 06e did not filter), best of 3.
 With T >= 256 additionally 230 new tokens after the same prompt (longer KV cache, longer cache scans).
 
   python experiments/06k_tinystories_cache_cpu_inference.py NAME [machine_label]
@@ -42,9 +43,12 @@ else:
     IDX = tc.cached_index(n_index, V)
 story_starts = np.flatnonzero(ev[:-1] == SEP)
 PROMPT = 16
-starts = [int(s) for s, e in zip(story_starts, list(story_starts[1:]) + [len(ev)]) if e - s >= 40][:200]
+_dup = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"]     # 1 = story verbatim in train
+starts = [int(s) for k, (s, e) in enumerate(zip(story_starts, list(story_starts[1:]) + [len(ev)]))
+          if e - s >= 40 and k < len(_dup) and _dup[k] == 0][:200]                      # prompts only from clean stories
 R = {"name": NAME, "machine": machine, "threads": 1, "m": m, "cache_slots": c, "context_T": T, "prompt_tokens": PROMPT,
-     "eval_bits_per_byte_excl_first_token": meta["eval"]["bits_per_byte_excl_first_token"],
+     "prompts": "first 16 tokens (separator + 15) of evaluation stories that are NOT verbatim in the train file (dup = 0)",
+     "eval_clean_bits_per_byte_excl_first_token": meta["eval_clean"]["bits_per_byte_excl_first_token"],
      "core_params": meta["core_params"], "index_bytes": meta["shortlist_index_bytes"], "runs": {}}
 if CACHE:
     W, heads, ew, eb, a, off, wc, soff0 = tic.load_escape_cache(state)

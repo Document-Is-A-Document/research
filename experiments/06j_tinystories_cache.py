@@ -130,22 +130,49 @@ def evaluate(arr, limit=0):
             for o, r in zip(outs, res):
                 o[s + lo:s + T] = r[i, lo:].numpy()
     model.train()
-    tg = arr[1:].numpy()
-    R_ = tc.split_bits(outs[0], tg, SEP, NBYTES, arr[:-1].numpy()) if not limit else {"bits_per_token_all": float(-outs[0].mean() / math.log(2))}
+    if limit:
+        return {"bits_per_token_all": float(-outs[0].mean() / math.log(2))}
+    tg, pv = arr[1:].numpy(), arr[:-1].numpy()
+    story = np.cumsum(pv == SEP) - 1                        # evaluation story of every target (its end separator included)
+    np.save(os.path.join(ROOT, "data", "ckpt", f"ts06j_{NAME}_eval_lp.npy"), outs[0].astype(np.float32))   # per-token log P (not in git)
+    return {key: subset_metrics(outs, tg, pv, keep[story], nb) for key, (keep, nb) in SUBSETS.items()}
+
+
+def subset_metrics(outs, tg, pv, mk, nbytes):
+    """the metrics of 06d restricted to the tokens of the evaluation stories selected by mk; bits/byte divides by the
+    UTF-8 bytes of exactly those stories."""
+    o = [a[mk] for a in outs]
+    tg, pv = tg[mk], pv[mk]
+    R_ = tc.split_bits(o[0], tg, SEP, nbytes, pv)
     cont = tg != SEP
-    R_.update(top1_acc_exact_greedy_all=float(outs[1].mean()), top1_acc_exact_greedy_content=float(outs[1][cont].mean()),
-              top1_acc_head_only_greedy_content=float(outs[2][cont].mean()),
-              true_token_in_shortlist=float(outs[3].mean()), mean_p_escape=float(outs[4].mean()),
-              frac_positions_greedy_needs_tail=float(outs[5].mean()))
+    R_.update(top1_acc_exact_greedy_all=float(o[1].mean()), top1_acc_exact_greedy_content=float(o[1][cont].mean()),
+              top1_acc_head_only_greedy_content=float(o[2][cont].mean()),
+              true_token_in_shortlist=float(o[3].mean()), mean_p_escape=float(o[4].mean()),
+              frac_positions_greedy_needs_tail=float(o[5].mean()))
     if CACHE:
-        ic, ib = outs[6], outs[8]
-        bits = -outs[0] / math.log(2)
-        R_.update(true_token_in_cache_slot=float(ic.mean()), mean_cache_slots_used=float(outs[7].mean()),
+        ic, ib = o[6], o[8]
+        bits = -o[0] / math.log(2)
+        R_.update(true_token_in_cache_slot=float(ic.mean()), mean_cache_slots_used=float(o[7].mean()),
                   true_token_in_index_only_shortlist=float(ib.mean()),
                   bits_where_true_in_cache_slot=float((bits * ic).sum() / max(1.0, ic.sum())),
                   bits_where_true_in_index_only_shortlist=float((bits * ib).sum() / max(1.0, ib.sum())),
                   bits_where_true_not_in_index_only_shortlist=float((bits * (1 - ib)).sum() / max(1.0, (1 - ib).sum())))
+    R_["bytes_per_content_token"] = nbytes / R_["content_tokens"]
+    R_["expected_output_madds_exact_greedy"] = (M_ + 1) * d + R_["frac_positions_greedy_needs_tail"] * V * d
+    R_["expected_output_madds_sampling"] = (M_ + 1) * d + R_["mean_p_escape"] * V * d
+    R_["full_softmax_madds"] = V * d
     return R_
+
+
+# Evaluation subsets (DATA CONTAMINATION NOTICE, experiments/tasks/COMMON.md on main-io9rgj): 602 of the 1,891 evaluation
+# stories are verbatim in the raw train file, hence in the index. clean = not verbatim in train (headline);
+# strict = clean and not sharing the first 120 normalised characters with a train story; all = contaminated, for the record.
+_fl = json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))
+_texts = json.load(open(os.path.join(ROOT, "data", "tinystories", "eval_stories.json")))
+_nb = np.array([len(t.encode("utf-8")) for t in _texts]); _dup = np.array(_fl["dup"]) == 1; _near = np.array(_fl["near"]) == 1
+assert len(_nb) == len(_dup) == int((ev == SEP).sum()) - 1 and int(_nb.sum()) == NBYTES
+SUBSETS = {"all": (np.ones(len(_nb), dtype=bool), NBYTES), "clean": (~_dup, int(_nb[~_dup].sum())), "strict": (~_dup & ~_near, int(_nb[~_dup & ~_near].sum()))}
+assert SUBSETS["clean"][1] == _fl["bytes_clean"] and SUBSETS["strict"][1] == _fl["bytes_strict"]
 
 
 def scalars():
@@ -163,7 +190,7 @@ R = {"name": NAME, "args": A, "vocab": V, "core_params": int(n_core), "total_tra
      "embedding_params": int(V * d + T * d), "shortlist_index_bytes": int(index_bytes), "index_tokens": n_index,
      "index_prior_feature": {0: "none", 1: "raw log share", 2: "Kneser-Ney smoothed log probability"}[PRIOR],
      "gradient_train_tokens_available": int(len(train)), "steps": steps, "threads": torch.get_num_threads(),
-     "model_class": "escape_cache_lm.CacheHead" if CACHE else "escape_lm.Head",
+     "model_class": "escape_cache_lm.CacheHead" if CACHE else "escape_lm.Head", "ld_preload": os.environ.get("LD_PRELOAD", ""),
      "madds_per_token_core": int(L * 12 * d * d), "madds_per_token_full_softmax": int(V * d),
      "madds_per_token_head": int((M_ + 1) * d), "curve": []}
 out_path = os.path.join(ROOT, "results", f"exp06j_{NAME}.json")
@@ -234,11 +261,13 @@ if steps:
 R["machine"] = A["machine"]
 R.update(scalars())
 t1 = time.time()
-E = evaluate(ev)
-E["bytes_per_content_token"] = NBYTES / E["content_tokens"]
-E["expected_output_madds_exact_greedy"] = (M_ + 1) * d + E["frac_positions_greedy_needs_tail"] * V * d
-E["expected_output_madds_sampling"] = (M_ + 1) * d + E["mean_p_escape"] * V * d
-E["full_softmax_madds"] = V * d
+ES = evaluate(ev)
+E = ES["all"]
+R["eval_clean"], R["eval_strict"] = ES["clean"], ES["strict"]
+R["eval_note"] = ("eval = all 1,891 evaluation stories: CONTAMINATED (602 are verbatim in the train file and in the index). "
+                  "eval_clean = the 1,289 stories not verbatim in train (headline). eval_strict = the 1,133 of those that do not "
+                  "share their first 120 normalised characters with a train story.")
 R["eval"] = E; R["eval_seconds"] = time.time() - t1
+print("eval_clean", ES["clean"], flush=True); print("eval_strict", ES["strict"], flush=True)
 print("eval", E, flush=True)
 json.dump(R, open(out_path, "w"), indent=1)

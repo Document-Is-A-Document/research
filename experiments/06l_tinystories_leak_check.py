@@ -1,5 +1,6 @@
 """EXP-06l (worker p2): leak check of a trained 06j model. Bits/token of the same checkpoint on four token streams:
-  eval        the fixed evaluation set (validation file)
+  eval_all_contaminated   the fixed evaluation set (validation file; 602 of its 1,891 stories are verbatim in train)
+  eval_clean  the same stream without those 602 stories (the remaining stories concatenated, separators kept)
   fresh       train stream [n_index+n_grad+10M, +360k): never in the index, never used for gradients
   gradient    train stream [n_index+1M, +360k): gradient-training region (windows were sampled from it)
   index       train stream [1M, +360k): inside the successor index (the model's count features include these
@@ -39,7 +40,12 @@ model = CacheHead(V, d, L, T, m, IDX, c=c, feats=bool(feats), recent=bool(recent
 model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"ts06j_{NAME}.pt"), map_location="cpu")); model.eval()
 tr = np.load(os.path.join(ROOT, "data", "tok", "ts_bpe8k_train.npy"), mmap_mode="r")
 N = 360_000
-streams = {"eval": tc.load_eval().astype(np.int64),
+ev = tc.load_eval().astype(np.int64)
+SEP = tc.info()["sep_id"]
+_dup = np.array(json.load(open(os.path.join(ROOT, "results", "tinystories_eval_v1_flags.json")))["dup"])
+_story = np.cumsum(ev == SEP) - 1                         # the separator that opens story k carries k
+_keep = np.r_[_dup, 1][_story] == 0                       # drop the tokens (and opening separator) of stories verbatim in train
+streams = {"eval_all_contaminated": ev, "eval_clean": ev[_keep],
            "fresh": np.asarray(tr[n_index + n_grad + 10_000_000:][:N]).astype(np.int64),
            "gradient": np.asarray(tr[n_index + 1_000_000:][:N]).astype(np.int64),
            "index": np.asarray(tr[1_000_000:][:N]).astype(np.int64)}
