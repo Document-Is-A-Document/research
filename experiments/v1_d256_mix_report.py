@@ -134,19 +134,20 @@ json.dump(R, open(res(A["out"] + ".json"), "w"), indent=1)
 
 # ---- markdown --------------------------------------------------------------------------------------------------------
 f3 = lambda x: f"{x:.3f}"
+lab_of = lambda r: f"d = {r['d']}, {r['gradient_tokens'] / 1e6:.0f}M tokens, seed {r['seed']}"
 ci = lambda v: f"{v['bits']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]"
 names = {"two_level": "Two-level", "full_softmax": "Full softmax", "kn4": "Count tier 4", "kn5": "Count tier 5", "mix_kn4": "Full softmax + tier 4", "mix_kn5": "Full softmax + tier 5"}
 print("| Core | Test tokens | Count | " + " | ".join(names[k] for k in MODELS) + " |")
 print("|---|---|---|" + "---|" * len(MODELS))
 for key, r in R["runs"].items():
     for s in SUB:
-        print(f"| d = {r['d']} ({r['two_level_run']}) | {s} | {R['subsets'][s]:,} | " + " | ".join(f3(r["bits_per_token"][s][k]) for k in MODELS) + " |")
+        print(f"| {lab_of(r)} ({r['two_level_run']}) | {s} | {R['subsets'][s]:,} | " + " | ".join(f3(r["bits_per_token"][s][k]) for k in MODELS) + " |")
 print()
 print("| Margin of the two-level model against | Core | All tokens | Clean tokens | Inside the spans |")
 print("|---|---|---|---|---|")
 for o in OTHERS:
     for key, r in R["runs"].items():
-        print(f"| {names[o]} | d = {r['d']} ({key}) | " + " | ".join(ci(r["margin"][s][o]) for s in SUB) + " |")
+        print(f"| {names[o]} | {lab_of(r)} ({key}) | " + " | ".join(ci(r["margin"][s][o]) for s in SUB) + " |")
     print(f"| {names[o]} | change, wide minus narrow | " + " | ".join(ci(R["margin_change_wide_minus_narrow"][s][o]) for s in SUB) + " |")
 print()
 print("| What the wider core buys (bits/token, + = wide better) | All | Clean |")
@@ -154,7 +155,7 @@ print("|---|---|---|")
 for k in ("two_level", "full_softmax", "mix_kn4", "mix_kn5"):
     print(f"| {names[k]} | {ci(R['gain_from_width_bits']['all'][k])} | {ci(R['gain_from_width_bits']['clean'][k])} |")
 print()
-print("| Multiply-adds per token | " + " | ".join(f"d = {r['d']} ({key})" for key, r in R["runs"].items()) + " |")
+print("| Multiply-adds per token | " + " | ".join(f"{lab_of(r)} ({key})" for key, r in R["runs"].items()) + " |")
 print("|---|" + "---|" * len(R["runs"]))
 for lab, k in (("core", "core"), ("head, (m+1)·d", "head_m_plus_1_times_d"), ("vocabulary product, V·d", "vocabulary_product_V_times_d"),
                ("two-level, exact greedy (tail when needed)", "two_level_exact_greedy"), ("two-level, sampling (tail with probability P(ESC))", "two_level_sampling_expected"),
@@ -169,7 +170,7 @@ print("|---|---|---|" + "---|" * (len(MODELS) + 2))
 for key, r in R["runs"].items():
     b = r["by_list_membership"]
     for lab, kk, sh in (("true token in the list", "in_list", b["share_true_token_in_list"]), ("true token not in the list", "out_of_list", 1 - b["share_true_token_in_list"])):
-        print(f"| d = {r['d']} ({key}) | {lab} | {100 * sh:.1f}% | " + " | ".join(f3(b[f"bits_per_token_{kk}_positions"][k]) for k in MODELS)
+        print(f"| {lab_of(r)} ({key}) | {lab} | {100 * sh:.1f}% | " + " | ".join(f3(b[f"bits_per_token_{kk}_positions"][k]) for k in MODELS)
               + f" | {b[f'margin_contribution_bits_{kk}']['mix_kn4']:+.3f} | {b[f'margin_contribution_bits_{kk}']['mix_kn5']:+.3f} |")
 if EXTRA:
     print("\ntwo-run mean at the wide width:", {s: {o: ci(v) for o, v in d_.items()} for s, d_ in R["two_run_mean_wide"]["margin"].items() if s != "inside_spans"})
