@@ -224,6 +224,17 @@ def _bench_mix(idx, val, p, n, D, reps):
     return s
 
 
+@njit
+def _bench_cand(EC, fi, fv, cand, reps):
+    kf, m = fi.shape[1], cand.shape[1]
+    zc = np.empty(m, dtype=np.float32)
+    s = np.float32(0.0)
+    for r in range(reps):
+        ssl._cand_scores_v(EC, fi[r % fi.shape[0]], fv[r % fi.shape[0]], kf, cand[r % cand.shape[0]], m, zc)
+        s += zc[0]
+    return s
+
+
 def bench(fn, *a, reps=2000):
     fn(*a, 2)
     best = 1e9
@@ -259,7 +270,12 @@ for name, model in models.items():
         if model.head == "direct":
             P[f"rows {tag}: kf={c.kf} rows of V={V} (tail, only when the escape can win)"] = bench(_bench_rows, ET, *r_(d, c.kf), np.zeros(V, np.float32), reps=500)
         else:
-            P[f"rows {tag}: kf={c.kf} rows of de={Wout.shape[1]} (output projection)"] = bench(_bench_rows, Wout, *r_(d, c.kf), np.zeros(Wout.shape[1], np.float32))
+            P[f"rows {tag}: kf={c.kf} rows of de={Wout.shape[1]} (output projection, only when the escape can win)"] = bench(
+                _bench_rows, Wout, *r_(d, c.kf), np.zeros(Wout.shape[1], np.float32))
+        if model.head == "hybrid":
+            fi_ = np.sort(np.stack([rng.permutation(d)[:c.kf] for _ in range(256)]), 1).astype(np.int32)
+            P[f"candidates {tag}: m={m} rows of the candidate matrix read at kf={c.kf} units ({m * c.kf} scalar reads)"] = bench(
+                _bench_cand, ET, fi_, rng.random((256, c.kf)).astype(np.float32), rng.integers(0, V, (256, m)).astype(np.int64))
     R["primitives_ns"][name] = P
     for kk, vv in P.items():
         print(f"   {vv:10.0f} ns  {kk}", flush=True)
