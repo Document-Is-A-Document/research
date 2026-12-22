@@ -1,0 +1,52 @@
+{
+ "model": "roneneldan/TinyStories-3M",
+ "machine": "cloud CPU child container, 1 thread beside two 2-thread trainings; not target hardware",
+ "threads": 1,
+ "eval_seconds": 310.88451290130615,
+ "subsets": {
+  "all_contaminated": {
+   "stories": 1891,
+   "utf8_bytes": 1500706,
+   "content_tokens": 359586,
+   "bytes_per_content_token": 4.173427219079719,
+   "tokens_scored": 357695,
+   "bits_per_byte_excl_first_token": 0.6269318483469675,
+   "bits_per_token_scored": 2.6302866587606317,
+   "top1_acc_scored": 0.560768252281972
+  },
+  "clean": {
+   "stories": 1289,
+   "utf8_bytes": 1042199,
+   "content_tokens": 251517,
+   "bytes_per_content_token": 4.143652317735978,
+   "tokens_scored": 250228,
+   "bits_per_byte_excl_first_token": 0.6196556936352432,
+   "bits_per_token_scored": 2.580864428644903,
+   "top1_acc_scored": 0.5691409434595649
+  },
+  "strict": {
+   "stories": 1133,
+   "utf8_bytes": 915266,
+   "content_tokens": 220518,
+   "bytes_per_content_token": 4.150527394589104,
+   "tokens_scored": 219385,
+   "bits_per_byte_excl_first_token": 0.6320547999195548,
+   "bits_per_token_scored": 2.6369089431965325,
+   "top1_acc_scored": 0.5600428470497071
+  },
+  "dup_only": {
+   "stories": 602,
+   "utf8_bytes": 458507,
+   "content_tokens": 108069,
+   "bytes_per_content_token": 4.2427245556079916,
+   "tokens_scored": 107467,
+   "bits_per_byte_excl_first_token": 0.6434707477844993,
+   "bits_per_token_scored": 2.745362224258865,
+   "top1_acc_scored": 0.5412731350088864
+  }
+ },
+ "check_all_stories_vs_w7": {
+  "w7_bits_per_byte": 0.6269318483469668,
+  "abs_diff": 6.661338147750939e-16
+ }
+}
