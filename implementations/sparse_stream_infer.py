@@ -63,6 +63,7 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
     dh = da // H
     dff = W1.shape[2]
     scale = np.float32(1.0 / math.sqrt(dh))
+    cs = np.float32(2.6 * math.sqrt(k / d))              # SparseStreamCore.read_scale (strict variant only)
     tok = toks[t]
     for i in range(d):
         r[i] = emb[tok, i] + pos[t, i]
@@ -72,6 +73,9 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
         xi = Xi[l, t]
         xv = Xv[l, t]
         _read_one(r, ln1w[l], ln1b[l], k, scb, wk, ci, cv, xi, xv)
+        if strict:
+            for j in range(k):
+                xv[j] *= cs
         for i in range(2 * da):
             qk[i] = _F0
         _rows(Wqk[l], sqk[l], xi, xv, k, qk, vq)
@@ -96,6 +100,9 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
         if strict:
             _truncate(r, k, oi, ov, wk, ci, cv)
         _read_one(r, ln2w[l], ln2b[l], k, scb, wk, ci, cv, i2, v2)
+        if strict:
+            for j in range(k):
+                v2[j] *= cs
         for i in range(dff):
             u[i] = b1[l, i]
         _rows(W1[l], s1[l], i2, v2, k, u, vq)
@@ -111,6 +118,9 @@ def step_sparse(toks, t, k, ka, kh, H, strict, emb, pos, ln1w, ln1b, Wqk, sqk, r
         if strict:
             _truncate(r, k, oi, ov, wk, ci, cv)
     _read_one(r, lnfw, lnfb, k, scb, wk, ci, cv, fi, fv)
+    if strict:
+        for j in range(k):
+            fv[j] *= cs
 
 
 @njit(cache=True)

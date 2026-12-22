@@ -55,21 +55,26 @@ def test_default_configurations_cost_what_a_dense_d128_block_costs():
         assert c.madds_per_token() == 2 * 12 * 128 * 128 == 393216, (d, k, c.madds_per_token())
 
 
+@pytest.mark.parametrize("st", [(1.0, 1.0, 1.0), (3.0, 2.0, 2.0), (4.0, 1.0, 1.0)])
 @pytest.mark.parametrize("strict", [False, True])
 @pytest.mark.parametrize("cfg", [(50, 64, 2, 12, 4, 2, 16), (60, 128, 2, 16, 8, 4, 32), (40, 256, 1, 10, 8, 4, 32)])
-def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg):
+def test_kernels_match_dense_reference_forward_and_gradients(strict, cfg, st):
+    """st = (st_read, st_out, st_final): with straight-through bands the reference passes the gradient of the band
+    units through an identity (forward value unchanged), and the kernels must give the same gradients."""
     V, d, L, T, k, H, da = cfg
     torch.manual_seed(1)
     core = _randomise(S.SparseStreamCore(V, d, L, T, k, H=H, da=da, strict=strict, pos_std=0.02), 1)
     x = torch.randint(0, V, (3, T))
     Wr = torch.randn(d, 7)
+    core.st_read, core.st_out, core.st_final = st
     i_f, v_f = core.hidden(x)
-    y = S.SparseLinearFn.apply(i_f, v_f, Wr, S._NOBIAS)
+    kf = core.ks()[0]
+    y = S.SparseLinearFn.apply(i_f, v_f, Wr, S._NOBIAS, kf)
     lk = (y ** 2).sum() + y.sum()
     xs = core.hidden_reference(x).reshape(-1, d)
     yr = xs @ Wr
     lr = (yr ** 2).sum() + yr.sum()
-    dense = torch.zeros(3 * T, d).scatter(1, i_f.long(), v_f)
+    dense = torch.zeros(3 * T, d).scatter(1, i_f[:, :kf].long(), v_f[:, :kf])
     assert ((dense != 0) == (xs != 0)).all()                             # the same units are selected
     assert torch.allclose(dense, xs, rtol=1e-4, atol=1e-5)
     assert abs(lk.item() - lr.item()) <= 1e-4 * abs(lr.item())
@@ -88,6 +93,23 @@ def test_k_scale_changes_every_sparsity_level():
     assert i_f.shape == (16, 16)
     idx = i_f.numpy()
     assert (np.diff(idx, axis=1) > 0).all()                              # distinct units, ascending
+
+
+def test_straight_through_band_does_not_change_the_forward_pass():
+    torch.manual_seed(2)
+    core = _randomise(S.SparseStreamCore(40, 128, 2, 12, 8, H=2, da=16, pos_std=0.02), 2)
+    x = torch.randint(0, 40, (2, 12))
+    with torch.no_grad():
+        i0, v0 = core.hidden(x)                                          # training mode, no bands
+        core.st_read, core.st_out, core.st_final = 4.0, 2.0, 3.0
+        i1, v1 = core.hidden(x)                                          # training mode, with bands
+        core.eval()
+        i2, v2 = core.hidden(x)                                          # eval mode: bands are off
+    assert i1.shape == (24, 24) and i2.shape == (24, 8)
+    assert torch.equal(i1[:, :8], i0) and torch.equal(v1[:, :8], v0)     # bit-identical read
+    assert torch.equal(i2, i0) and torch.equal(v2, v0)
+    # the band holds the next-ranked units: every band value is <= every selected value of its row
+    assert (v1[:, 8:].max(1).values <= v1[:, :8].min(1).values).all()
 
 
 @pytest.mark.parametrize("strict", [False, True])
