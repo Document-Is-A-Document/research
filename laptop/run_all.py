@@ -480,21 +480,23 @@ class Runner:
                 pass
 
     def cpu_seconds(self, pid):
+        """(CPU seconds, resident memory in GB) of the step's process tree, or (None, None)."""
         ps = self.psutil
         if ps is None:
-            return None
+            return None, None
         try:
             parent = ps.Process(pid)
-            tot = 0.0
+            tot, rss = 0.0, 0
             for p in [parent] + parent.children(recursive=True):
                 try:
                     t = p.cpu_times()
                     tot += t.user + t.system
+                    rss += p.memory_info().rss
                 except Exception:
                     pass
-            return tot
+            return tot, rss / 1e9
         except Exception:
-            return None
+            return None, None
 
     def clean_stale(self):
         """a previous runner that was killed may have left a step process alive: stop it before running anything."""
@@ -563,7 +565,7 @@ class Runner:
 
             th = threading.Thread(target=pump, daemon=True)
             th.start()
-            power, util, mem, cpu, last, last_cpu = [], [], [], None, 0.0, 0.0
+            power, util, mem, cpu, last, last_cpu, peak_rss = [], [], [], None, 0.0, 0.0, 0.0
             outcome = "ok"
             tick = time.time()
             try:
@@ -580,8 +582,9 @@ class Runner:
                     tick = time.time()
                     if time.time() - last_cpu >= 5.0:           # CPU seconds of the step's process tree (cheap, every 5 s)
                         last_cpu = time.time()
-                        cs = self.cpu_seconds(proc.pid)
+                        cs, rss = self.cpu_seconds(proc.pid)
                         cpu = cs if cs is not None else cpu
+                        peak_rss = max(peak_rss, rss or 0.0)
                     if time.time() - last >= 2.0:
                         last = time.time()
                         if device == "cuda" and self.c.facts.get("nvidia_smi"):
@@ -614,6 +617,7 @@ class Runner:
         if cpu is not None:
             rec["cpu_seconds_sampled"] = round(cpu, 1)
             rec["cpu_seconds_over_wall_seconds"] = round(cpu / max(rec["seconds"], 1e-9), 2)
+            rec["peak_memory_gb_sampled"] = round(peak_rss, 2)      # resident memory of the step's processes, sampled every 5 s
         if power or util:
             avg = lambda v: round(sum(v) / len(v), 1) if v else None
             rec["gpu_nvidia_smi"] = {"samples": max(len(power), len(util)), "power_w_mean": avg(power), "power_w_max": max(power) if power else None,
