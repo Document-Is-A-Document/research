@@ -154,6 +154,25 @@ inside the list) + 2.361 (tail softmax). On the 23.5% out-of-list positions the 
 (mean P(ESC) there 0.39) and 10.04 bits in the tail softmax, 11.68 together; the plain full softmax of the same
 core pays 10.66 on those positions and the mixtures 10.9.
 
+**Diagnostic: mixing the count tier into the two-level model** (`experiments/v1_two_level_plus_count.py` →
+`results/v1_two_level_plus_count.json`; weights fitted on validation only; all test tokens / clean tokens; such
+a mixture needs the vocabulary product at every token, so it is a diagnostic, not a decoder):
+
+| Model | d = 128 | d = 256 |
+|---|---|---|
+| two-level | 5.477 / 5.618 | 5.421 / 5.561 |
+| two-level + count tier 4 (weight on counts 0.35 / 0.31) | 5.387 / 5.532 | 5.342 / 5.485 |
+| full softmax + count tier 4 (the plain mixture) | 5.462 / 5.587 | 5.243 / 5.353 |
+| two-level + count tier 5 (weight 0.43 / 0.39) | 5.312 / 5.489 | 5.272 / 5.445 |
+| full softmax + count tier 5 (the plain mixture) | 5.361 / 5.531 | 5.151 / 5.304 |
+| all three (count tier 5, two-level, full softmax; weights 0.40, 0.45, 0.15 / 0.35, 0.30, 0.35) | 5.267 / 5.433 | 5.098 / 5.246 |
+
+The two-level model does lack count information (smoothing over orders, counts outside the list): a count tier
+mixed into it is worth 0.08-0.16 bit at both widths. At d = 128 that makes "two-level + counts" BETTER than the
+plain mixture (by 0.05-0.08); at d = 256 it is still 0.10 (tier 4) and 0.12 (tier 5) behind. So of the 0.18-0.27
+deficit at d = 256, 0.08-0.15 is missing count information and **0.10-0.12 is the network: the d = 256 core trained
+through the two-level output contributes less than the same core trained with a full softmax.**
+
 Reading:
 
 1. **The hypothesis holds: the gap to the mixture widens with width.** A better network profits from a full
