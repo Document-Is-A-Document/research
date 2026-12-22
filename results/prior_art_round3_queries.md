@@ -1,26 +1,27 @@
-# Queries of the round-3 prior-art pass (worker r3) — interim
+# Queries of the round-3 prior-art pass (worker r3)
 
 Generated from the helper's log by `experiments/prior_art_tools/queries_md.py`. Times are UTC. `n` is the number of results shown (arXiv listing search requires every term to match, so many queries return 0). Downloads of PDFs are logged under the tag `pdf` whichever idea asked for them.
 
 | Tag | Searches sent | with results | arXiv searches (with results) | Semantic Scholar keyword (answered / refused) | citation walks | web | patents | abstract pages and records | downloads |
 |---|---|---|---|---|---|---|---|---|---|
 | B3 | 0 | 0 | 0 (0) | 0 / 0 | 0 | 0 | 0 | 3 | 0 |
-| N1 | 23 | 18 | 22 (18) | 0 / 0 | 0 | 0 | 0 | 19 | 0 |
-| N2 | 22 | 18 | 20 (17) | 0 / 0 | 2 | 0 | 0 | 21 | 0 |
-| N3 | 19 | 11 | 18 (11) | 0 / 0 | 0 | 0 | 0 | 25 | 0 |
-| pdf | 0 | 0 | 0 (0) | 0 / 0 | 0 | 0 | 0 | 0 | 110 |
-| N6 | 44 | 30 | 30 (18) | 0 / 2 | 2 | 10 | 0 | 29 | 0 |
-| N7 | 17 | 16 | 13 (12) | 0 / 0 | 0 | 4 | 0 | 14 | 0 |
-| N4 | 20 | 12 | 14 (9) | 0 / 2 | 3 | 1 | 0 | 5 | 0 |
-| q6 | 4 | 4 | 4 (4) | 0 / 0 | 0 | 0 | 0 | 25 | 0 |
-| p10 | 13 | 10 | 13 (10) | 0 / 0 | 0 | 0 | 0 | 24 | 0 |
-| L1 | 41 | 37 | 18 (15) | 0 / 0 | 0 | 22 | 0 | 37 | 0 |
-| L3 | 18 | 17 | 8 (7) | 0 / 0 | 0 | 10 | 0 | 28 | 0 |
-| B1 | 15 | 10 | 0 (0) | 0 / 2 | 0 | 13 | 0 | 86 | 8 |
-| L2 | 10 | 6 | 9 (6) | 0 / 1 | 0 | 0 | 0 | 21 | 0 |
+| N1 | 60 | 40 | 49 (30) | 0 / 0 | 6 | 3 | 1 | 34 | 0 |
+| N2 | 35 | 27 | 26 (19) | 0 / 0 | 6 | 2 | 1 | 39 | 0 |
+| N3 | 38 | 27 | 27 (17) | 0 / 0 | 4 | 5 | 1 | 38 | 0 |
+| pdf | 0 | 0 | 0 (0) | 0 / 0 | 0 | 0 | 0 | 0 | 161 |
+| N6 | 58 | 40 | 34 (20) | 0 / 2 | 8 | 12 | 2 | 40 | 0 |
+| N7 | 36 | 33 | 21 (18) | 0 / 0 | 5 | 8 | 2 | 35 | 0 |
+| N4 | 37 | 26 | 25 (18) | 0 / 2 | 6 | 3 | 1 | 11 | 0 |
+| q6 | 33 | 24 | 24 (15) | 1 / 0 | 5 | 2 | 1 | 47 | 0 |
+| p10 | 38 | 30 | 30 (23) | 0 / 0 | 4 | 2 | 1 | 41 | 0 |
+| L1 | 42 | 38 | 18 (15) | 0 / 0 | 1 | 22 | 0 | 37 | 0 |
+| L3 | 28 | 27 | 14 (13) | 0 / 0 | 3 | 10 | 1 | 35 | 0 |
+| B1 | 15 | 10 | 0 (0) | 0 / 2 | 0 | 13 | 0 | 92 | 8 |
+| L2 | 29 | 17 | 25 (15) | 0 / 1 | 0 | 2 | 0 | 40 | 0 |
 | p9p7 | 27 | 24 | 19 (16) | 0 / 0 | 2 | 5 | 1 | 41 | 0 |
 | B2 | 4 | 3 | 0 (0) | 0 / 0 | 0 | 4 | 0 | 0 | 0 |
-| **all** | 277 | 216 | 188 (143) | 0 / 7 | 9 | 69 | 1 | 378 | 118 |
+| check | 0 | 0 | 0 (0) | 0 / 0 | 0 | 0 | 0 | 6 | 0 |
+| **all** | 480 | 366 | 312 (219) | 1 / 7 | 50 | 93 | 12 | 539 | 169 |
 
 ## B3
 
@@ -53,8 +54,45 @@ Searches:
 - 08:19:19 | arXiv listing search | `asynchronous dual-system VLA latent` | n = 3
 - 08:19:50 | arXiv listing search | `hierarchical robot transformers asynchronous` | n = 3
 - 08:20:18 | arXiv listing search | `stale context language model blocks trained` | n = 2
+- 08:20:49 | arXiv listing search | `off the critical path large model` | n = 25
+- 08:22:07 | Semantic Scholar: papers citing | `ARXIV:2402.08644` | n = 12
+- 08:23:19 | Semantic Scholar: similar papers | `ARXIV:2402.08644` | n = 30
+- 08:24:33 | Semantic Scholar: references of | `ARXIV:2607.15621` | n = 25
+- 08:25:28 | arXiv listing search | `wait-k language model` | n = 25
+- 08:25:42 | web search | `small language model conditioned on large model hidden states K tokens stale delayed lagged asynchronous decoding no verification` | n = 4
+- 08:25:42 | web search | `Tandem transformers follow-up asynchronous one block behind pipelined small autoregressive model` | n = 1
+- 08:25:44 | arXiv listing search | `big model small model stale guidance tokens` | n = 0
+- 08:26:03 | arXiv listing search | `asynchronous reasoning speaking dual model latency` | n = 0
+- 08:26:18 | arXiv listing search | `blockwise large model representations drafter` | n = 0
+- 08:26:24 | arXiv listing search | `periodic refresh large model small model decoding` | n = 2
+- 08:26:30 | arXiv listing search | `Tandem Transformers block length` | n = 1
+- 08:26:39 | arXiv listing search | `prefill autoregressive cross-model transfer` | n = 3
+- 08:26:49 | arXiv listing search | `delayed teacher states student language model` | n = 0
+- 08:26:58 | arXiv listing search | `clockwork language model slow module every k tokens` | n = 0
+- 08:27:04 | arXiv listing search | `lookahead-free asynchronous decoding heterogeneous CPU GPU small model` | n = 0
+- 08:27:05 | Google Patents | `small language model conditioned on delayed hidden states of large language model block asynchronous` | n = 10
+- 08:27:29 | arXiv listing search | `latent communication large small language model periodic` | n = 1
+- 08:27:41 | arXiv listing search | `small model cross-attention large model activations client server` | n = 0
+- 08:27:51 | arXiv listing search | `slow fast transformer language model two timescales` | n = 1
+- 08:28:00 | arXiv listing search | `speech language model thinker hidden states delay talker lag` | n = 0
+- 08:29:43 | arXiv listing search | `intermittent large model guidance small language model (recent first)` | n = 1
+- 08:29:53 | arXiv listing search | `two-speed language model (recent first)` | n = 25
+- 08:30:05 | arXiv listing search | `asynchronous decoding without verification small large model (recent first)` | n = 0
+- 08:30:14 | arXiv listing search | `stale KV cache large model small decoder text generation (recent first)` | n = 0
+- 08:30:20 | arXiv listing search | `lagged global context local decoder language model (recent first)` | n = 0
+- 08:30:32 | arXiv listing search | `delayed hidden state injection small transformer (recent first)` | n = 0
+- 08:30:59 | web search | `language model global model runs asynchronously one block behind stale local decoder pipelined hierarchical` | n = 1
+- 08:32:26 | arXiv listing search | `AsyncVLA asynchronous navigation edge` | n = 1
+- 08:36:06 | arXiv listing search | `stale activations draft model` | n = 2
+- 08:36:09 | arXiv listing search | `asynchronous VLA stale language tokens` | n = 0
+- 08:36:12 | arXiv listing search | `thinking while speaking dual model asynchronous` | n = 0
+- 08:36:15 | arXiv listing search | `edge small model cloud large model hidden states periodic text generation` | n = 0
+- 08:36:18 | arXiv listing search | `staleness-aware language model generation` | n = 25
+- 08:39:01 | Semantic Scholar: papers citing | `ARXIV:2605.13190` | n = 1
+- 08:40:37 | Semantic Scholar: papers citing | `ARXIV:2410.03804` | n = 22
+- 08:41:21 | Semantic Scholar: references of | `ARXIV:2402.08644` | n = 34
 
-Records retrieved (19): `2402.08644`, `2406.02657`, `2305.07185`, `2302.07863`, `2410.17375`, `2506.11309`, `2603.19133`, `2402.02057`, `2605.13190`, `2509.08753`, `2604.14442`, `2508.08446`, `2410.00037`, `1402.3511`, `2607.15621`, `2512.20188`, `2611.25667`, `2609.17943`, `2612.00984`
+Records retrieved (34): `2402.08644`, `2406.02657`, `2305.07185`, `2302.07863`, `2410.17375`, `2506.11309`, `2603.19133`, `2402.02057`, `2605.13190`, `2509.08753`, `2604.14442`, `2508.08446`, `2410.00037`, `1402.3511`, `2607.15621`, `2512.20188`, `2611.25667`, `2609.17943`, `2612.00984`, `2408.11850`, `1810.08398`, `2410.05273`, `2503.20215`, `2412.15649`, `2506.07339`, `2410.08328`, `2406.12295`, `2503.00784`, `2402.16844`, `2410.03804`, `2611.06976`, `2611.26975`, `2604.25326`, `2602.13476`
 
 ## N2
 
@@ -82,8 +120,21 @@ Searches:
 - 08:19:47 | Semantic Scholar: papers citing | `ARXIV:2506.21468` | n = 0
 - 08:19:53 | arXiv listing search | `expand-and-sparsify` | n = 30
 - 08:20:24 | arXiv listing search | `top-k residual stream sparse transformer trained` | n = 2
+- 08:20:52 | arXiv listing search | `sparse hidden states transformer language model efficient inference top-k` | n = 0
+- 08:20:57 | Semantic Scholar: similar papers | `ARXIV:2506.21468` | n = 30
+- 08:21:14 | arXiv listing search | `dead neurons top-k language model training` | n = 0
+- 08:28:03 | arXiv listing search | `Model Casting Low-Parameter Gating` | n = 2
+- 08:28:13 | arXiv listing search | `critical activation sparsity language models size` | n = 7
+- 08:28:22 | arXiv listing search | `sparse activations tiny language model CPU faster dense` | n = 0
+- 08:28:28 | arXiv listing search | `spiking language model CPU sparse inference tokens` | n = 0
+- 08:28:41 | Google Patents | `k-winners-take-all sparse activations neural network inference only active units weight rows language model` | n = 10
+- 08:29:02 | web search | `transformer LM from scratch top-k sparse residual stream wide hidden CPU sum of rows equal FLOPs dense baseline` | n = 2
+- 08:29:24 | web search | `activation sparsity residual stream top-k every linear layer input LM from scratch 2026 wide sparse faster than dense matched CPU` | n = 3
+- 08:30:07 | Semantic Scholar: papers citing | `ARXIV:2506.06644` | n = 8
+- 08:31:43 | Semantic Scholar: references of | `ARXIV:2407.10969` | n = 30
+- 08:33:37 | Semantic Scholar: references of | `ARXIV:2506.21468` | n = 43
 
-Records retrieved (21): `2506.21468`, `2506.06644`, `1907.05242`, `2407.04153`, `2412.09764`, `2112.13896`, `2407.10969`, `2511.09323`, `2605.04952`, `2605.21333`, `2507.01299`, `2601.21461`, `2609.09772`, `2403.07221`, `2610.26470`, `2609.33889`, `2608.30439`, `2603.23198`, `2408.14690`, `2511.04477`, `2611.11223`
+Records retrieved (39): `2506.21468`, `2506.06644`, `1907.05242`, `2407.04153`, `2412.09764`, `2112.13896`, `2407.10969`, `2511.09323`, `2605.04952`, `2605.21333`, `2507.01299`, `2601.21461`, `2609.09772`, `2403.07221`, `2610.26470`, `2609.33889`, `2608.30439`, `2603.23198`, `2408.14690`, `2511.04477`, `2611.11223`, `1903.11257`, `1312.5663`, `2107.05720`, `2111.05498`, `1903.03129`, `2103.10891`, `2310.17157`, `2310.04564`, `2402.13516`, `2509.26507`, `2511.13653`, `2310.17230`, `2311.10770`, `2306.01129`, `2210.06313`, `2609.31975`, `2603.12272`, `2111.12763`
 
 ## N3
 
@@ -108,12 +159,31 @@ Searches:
 - 08:19:13 | arXiv listing search | `weighted automata extraction recurrent k-means` | n = 0
 - 08:19:41 | arXiv listing search | `neuro-symbolic n-gram` | n = 0
 - 08:20:12 | arXiv listing search | `n-gram hidden state clusters transformer` | n = 1
+- 08:20:46 | arXiv listing search | `retrieval automaton language model` | n = 9
+- 08:21:12 | arXiv listing search | `nearest neighbor language model n-gram` | n = 5
+- 08:22:51 | web search | `language model cluster hidden states k-means next token counts per cluster table kNN-LM without retrieval quantized datastore` | n = 5
+- 08:22:51 | web search | `n-gram language model with learned discrete context codes vector quantized hidden state as n-gram key next-word counts equivalence classes neural history clustering` | n = 3
+- 08:23:39 | Semantic Scholar: papers citing | `ARXIV:2201.12431` | n = 89
+- 08:26:27 | arXiv listing search | `random forest language model history` | n = 8
+- 08:26:33 | arXiv listing search | `class-based n-gram neural hybrid counts` | n = 0
+- 08:26:42 | arXiv listing search | `memory filled by counting hidden state` | n = 0
+- 08:26:52 | arXiv listing search | `binary codes hidden states lookup next token` | n = 0
+- 08:26:59 | Google Patents | `language model next token counts indexed by quantized hidden state cluster candidate tokens` | n = 10
+- 08:29:44 | web search | `hidden state quantized OR hashed key successor OR next-token counts table tiny language model n-gram index candidates 2026 class-based skip-gram control negative result` | n = 6
+- 08:29:44 | web search | `kNN-LM replace nearest neighbor search with cluster lookup: assign hidden state to centroid, use stored next-word distribution of the cluster` | n = 5
+- 08:30:24 | arXiv listing search | `nearest neighbor language model product quantization` | n = 3
+- 08:30:36 | arXiv listing search | `decision tree language model history equivalence` | n = 1
+- 08:33:53 | web search | `Liu Wang Chen Gales Woodland Efficient lattice rescoring using recurrent neural network language models n-gram history clustering hidden vector distance` | n = 4
+- 08:35:49 | Semantic Scholar: papers citing | `ARXIV:2301.02828` | n = 44
+- 08:37:05 | arXiv listing search | `surface-based retrieval perplexity retrieval-augmented` | n = 4
+- 08:38:41 | Semantic Scholar: references of | `ARXIV:2301.02828` | n = 44
+- 08:41:38 | Semantic Scholar: similar papers | `ARXIV:2301.02828` | n = 30
 
-Records retrieved (25): `1911.00172`, `2109.04212`, `2201.12431`, `2301.02828`, `2605.24869`, `2609.03426`, `2610.20456`, `2612.08392`, `2612.28930`, `2204.06175`, `2112.08152`, `2205.12230`, `1412.1454`, `2502.01637`, `2104.04552`, `2503.22426`, `2503.22426`, `2408.11815`, `2310.17230`, `2205.13792`, `1907.05242`, `https://aclanthology.org/J92-4003/`, `https://aclanthology.org/W04-3242/`, `https://www.isca-archive.org/interspeech_2012/lecorve12_interspeech.html`, `https://www.isca-archive.org/interspeech_2012/lecorve12b_interspeech.html`
+Records retrieved (38): `1911.00172`, `2109.04212`, `2201.12431`, `2301.02828`, `2605.24869`, `2609.03426`, `2610.20456`, `2612.08392`, `2612.28930`, `2204.06175`, `2112.08152`, `2205.12230`, `1412.1454`, `2502.01637`, `2104.04552`, `2503.22426`, `2503.22426`, `2408.11815`, `2310.17230`, `2205.13792`, `1907.05242`, `https://aclanthology.org/J92-4003/`, `https://aclanthology.org/W04-3242/`, `https://www.isca-archive.org/interspeech_2012/lecorve12_interspeech.html`, `https://www.isca-archive.org/interspeech_2012/lecorve12b_interspeech.html`, `2602.02499`, `2508.19271`, `2210.15859`, `2207.06366`, `2208.01818`, `2612.24932`, `2610.31125`, `2601.07372`, `2611.34725`, `2612.13575`, `2305.16243`, `2612.23547`, `2611.20415`
 
 ## pdf
 
-Downloads (110; ok = HTTP 200):
+Downloads (161; ok = HTTP 200):
 
 - 07:48:37 | https://arxiv.org/pdf/1905.08701 | ok
 - 07:48:38 | https://aclanthology.org/P14-1072.pdf | ok
@@ -225,6 +295,57 @@ Downloads (110; ok = HTTP 200):
 - 08:18:29 | https://arxiv.org/pdf/1612.04426 | ok
 - 08:19:22 | https://arxiv.org/pdf/2610.26470 | ok
 - 08:19:34 | https://arxiv.org/pdf/cs/0108005 | ok
+- 08:21:35 | https://arxiv.org/pdf/2610.11399 | ok
+- 08:21:57 | https://arxiv.org/pdf/2005.13827 | ok
+- 08:23:39 | https://arxiv.org/pdf/1511.01574 | ok
+- 08:23:58 | https://arxiv.org/pdf/2610.31125 | ok
+- 08:24:01 | https://arxiv.org/pdf/2207.06366 | ok
+- 08:24:19 | https://arxiv.org/pdf/2607.07388 | ok
+- 08:25:00 | https://arxiv.org/pdf/2410.05273 | ok
+- 08:25:12 | https://arxiv.org/pdf/2605.20948 | ok
+- 08:25:25 | https://arxiv.org/pdf/2612.23924 | ok
+- 08:25:37 | https://arxiv.org/pdf/2303.01421 | ok
+- 08:25:40 | https://arxiv.org/pdf/2502.14856 | ok
+- 08:25:51 | https://aclanthology.org/W04-3242.pdf | ok
+- 08:25:52 | https://arxiv.org/pdf/1711.02604 | ok
+- 08:25:53 | https://aclanthology.org/J92-4003.pdf | ok
+- 08:25:56 | https://arxiv.org/pdf/2404.18911 | ok
+- 08:25:59 | https://arxiv.org/pdf/2410.03804 | ok
+- 08:26:11 | https://arxiv.org/pdf/2205.12674 | ok
+- 08:26:14 | https://arxiv.org/pdf/2412.18934 | ok
+- 08:26:15 | https://aclanthology.org/2026.eacl-long.255.pdf | ok
+- 08:26:20 | https://aclanthology.org/P08-3011.pdf | ok
+- 08:26:21 | https://aclanthology.org/N03-2003.pdf | ok
+- 08:26:24 | https://aclanthology.org/P14-1129.pdf | ok
+- 08:26:25 | https://aclanthology.org/D13-1082.pdf | ok
+- 08:26:36 | https://arxiv.org/pdf/2609.09772 | ok
+- 08:26:45 | https://arxiv.org/pdf/2509.26507 | ok
+- 08:26:55 | https://arxiv.org/pdf/2511.13653 | ok
+- 08:27:07 | https://arxiv.org/pdf/2601.07372 | ok
+- 08:27:13 | https://arxiv.org/pdf/2612.13575 | ok
+- 08:27:16 | https://arxiv.org/pdf/1905.07799 | ok
+- 08:27:19 | https://arxiv.org/pdf/2303.14506 | ok
+- 08:27:26 | https://arxiv.org/pdf/1802.05365 | ok
+- 08:27:38 | https://arxiv.org/pdf/1508.06615 | ok
+- 08:27:47 | https://arxiv.org/pdf/2412.09871 | ok
+- 08:27:57 | https://arxiv.org/pdf/2104.04552 | ok
+- 08:28:09 | https://arxiv.org/pdf/2610.05978 | ok
+- 08:28:18 | https://arxiv.org/pdf/1612.08083 | ok
+- 08:28:24 | https://arxiv.org/pdf/2406.02657 | ok
+- 08:31:10 | https://arxiv.org/pdf/2612.00984 | ok
+- 08:31:18 | https://www.isca-archive.org/icslp_1998/klakow98_icslp.pdf | ok
+- 08:31:19 | https://aclanthology.org/Q16-1024.pdf | ok
+- 08:31:41 | https://aclanthology.org/D09-1079.pdf | ok
+- 08:31:43 | https://aclanthology.org/N04-4006.pdf | ok
+- 08:31:45 | https://aclanthology.org/2023.repl4nlp-1.5.pdf | ok
+- 08:32:46 | https://arxiv.org/pdf/2211.07828 | ok
+- 08:32:47 | https://aclanthology.org/www.mt-archive.info/PBML-2009-VandenBosch.pdf | ok
+- 08:34:05 | https://arxiv.org/pdf/1810.12406 | ok
+- 08:34:08 | https://arxiv.org/pdf/2111.12763 | ok
+- 08:36:47 | https://arxiv.org/pdf/2612.30417 | ok
+- 08:37:13 | https://arxiv.org/pdf/2305.16243 | ok
+- 08:38:57 | https://www.isca-archive.org/interspeech_2017/huang17e_interspeech.pdf | ok
+- 08:39:27 | https://aclanthology.org/N19-1417.pdf | ok
 
 ## N6
 
@@ -274,8 +395,22 @@ Searches:
 - 08:19:04 | arXiv listing search | `topic conditional n-gram` | n = 2
 - 08:19:31 | arXiv listing search | `paging index SSD language model` | n = 0
 - 08:20:06 | arXiv listing search | `retrieval sub-corpus selection language model` | n = 5
+- 08:20:40 | arXiv listing search | `cache language model topic adaptation` | n = 5
+- 08:20:43 | web search | `arXiv 2026 n-gram successor index topic cluster shards resident in RAM fraction paged from SSD causal selection Kneser-Ney` | n = 2
+- 08:20:43 | web search | `kNN-LM datastore partitioned by topic or domain clusters select cluster per context memory reduction 2024 2025` | n = 5
+- 08:21:58 | Google Patents | `topic-specific n-gram language model partitions loaded into memory selected by preceding text, remaining partitions on disk` | n = 10
+- 08:22:07 | Google Patents | `plurality of topic language models, selecting subset based on recognized text, loading selected topic language models into memory, unloading` | n = 10
+- 08:30:11 | Semantic Scholar: similar papers | `DOI:10.21437/Eurospeech.1997-527` | n = 0
+- 08:31:47 | Semantic Scholar: references of | `ACL:P99-1022` | n = 20
+- 08:31:55 | Semantic Scholar: similar papers | `ACL:P99-1022` | n = 0
+- 08:34:00 | Semantic Scholar: similar papers | `ARXIV:2302.12188` | n = 30
+- 08:37:18 | arXiv listing search | `n-gram index memory budget (recent first)` | n = 0
+- 08:37:21 | arXiv listing search | `topic shards index (recent first)` | n = 0
+- 08:37:26 | arXiv listing search | `document clusters n-gram language model (recent first)` | n = 4
+- 08:39:06 | Semantic Scholar: papers citing | `ARXIV:2401.17377` | n = 100
+- 08:39:47 | Semantic Scholar: papers citing | `ARXIV:2302.12188` | n = 22
 
-Records retrieved (29): `cs/0206037`, `1911.00172`, `2109.04212`, `2401.17377`, `2506.12229`, `2312.11514`, `https://aclanthology.org/W11-2123/`, `2305.16021`, `2204.06175`, `2211.07828`, `DOI:10.1109/ICASSP.1999.758182`, `2105.14528`, `2302.12188`, `2111.08566`, `2205.13792`, `2205.12674`, `2212.01349`, `2102.02557`, `2405.19325`, `2112.04426`, `2407.12854`, `2205.12230`, `2504.07096`, `2602.10908`, `2211.03053`, `cs/0104019`, `DOI:10.1145/2738035`, `DOI:10.1109/ICASSP.1997.596049`, `2609.27373`
+Records retrieved (40): `cs/0206037`, `1911.00172`, `2109.04212`, `2401.17377`, `2506.12229`, `2312.11514`, `https://aclanthology.org/W11-2123/`, `2305.16021`, `2204.06175`, `2211.07828`, `DOI:10.1109/ICASSP.1999.758182`, `2105.14528`, `2302.12188`, `2111.08566`, `2205.13792`, `2205.12674`, `2212.01349`, `2102.02557`, `2405.19325`, `2112.04426`, `2407.12854`, `2205.12230`, `2504.07096`, `2602.10908`, `2211.03053`, `cs/0104019`, `DOI:10.1145/2738035`, `DOI:10.1109/ICASSP.1997.596049`, `2609.27373`, `DOI:10.1109/ICASSP.1993.319375`, `DOI:10.1016/j.specom.2003.08.002`, `DOI:10.1109/ICASSP.1998.675356`, `DOI:10.1109/SLT.2012.6424228`, `DOI:10.1109/89.736328`, `ACL:N03-2003`, `DOI:10.1007/s10791-016-9290-6`, `2609.15126`, `2611.34725`, `2612.13325`, `2601.07372`
 
 ## N7
 
@@ -298,8 +433,27 @@ Searches:
 - 08:16:03 | web search | `Mahoney Adaptive weighing of context models CS-2005-16 PAQ6 mixer weights selected by context` | n = 3
 - 08:16:23 | web search | `geometric/logistic mixing non-binary alphabet token-level softmax mixing n-gram context mixing Mattern` | n = 4
 - 08:16:24 | web search | `cmix lpaq speed kB/s enwik8 context mixing compressor throughput` | n = 3
+- 08:31:47 | Google Patents | `non-binary context mixing compressor mixer predictions alphabet size greater than two` | n = 10
+- 08:31:50 | Google Patents | `"non-binary context mixing"` | n = 2
+- 08:32:14 | web search | `count-based n-gram LM text generation tokens per second CPU no neural network Kneser-Ney cache mixer 2025 2026` | n = 4
+- 08:32:14 | web search | `gated linear network / context mixing token-level next-word prediction LM perplexity WikiText PTB enwik8 backprop-free` | n = 1
+- 08:32:58 | web search | `Sequence memoizer perplexity AP news vs Kneser-Ney; Teahan Cleary entropy of English PPM` | n = 2
+- 08:32:58 | web search | `Mikolov RNNME hash-based maximum entropy; Chen Shrinking exponential language models Model M` | n = 3
+- 08:33:25 | arXiv listing search | `n-gram mixing lossless compression tokens` | n = 1
+- 08:33:27 | arXiv listing search | `Kneser-Ney cache perplexity` | n = 1
+- 08:33:31 | arXiv listing search | `n-gram language model CPU tokens per second` | n = 0
+- 08:33:35 | arXiv listing search | `PAQ language model` | n = 4
+- 08:33:43 | arXiv listing search | `log-linear interpolation n-gram` | n = 2
+- 08:33:47 | arXiv listing search | `context mixing tokens compressor` | n = 5
+- 08:33:53 | arXiv listing search | `n-gram language model no neural network generation` | n = 25
+- 08:35:03 | Semantic Scholar: papers citing | `ARXIV:1412.1454` | n = 14
+- 08:38:49 | Semantic Scholar: papers citing | `ARXIV:1108.3298` | n = 22
+- 08:38:57 | Semantic Scholar: papers citing | `ARXIV:1606.00499` | n = 34
+- 08:39:12 | arXiv listing search | `Show Some Love n-grams` | n = 0
+- 08:39:40 | Semantic Scholar: similar papers | `ARXIV:1108.3298` | n = 30
+- 08:41:33 | Semantic Scholar: references of | `ARXIV:1712.01897` | n = 50
 
-Records retrieved (14): `1108.3298`, `1910.01526`, `1712.01897`, `2605.13190`, `2605.24869`, `2609.03426`, `2610.20456`, `2602.19626`, `2605.02904`, `1412.1454`, `2309.10668`, `2401.17377`, `1612.04426`, `1711.02604`
+Records retrieved (35): `1108.3298`, `1910.01526`, `1712.01897`, `2605.13190`, `2605.24869`, `2609.03426`, `2610.20456`, `2602.19626`, `2605.02904`, `1412.1454`, `2309.10668`, `2401.17377`, `1612.04426`, `1711.02604`, `1511.01574`, `2612.33499`, `2306.04050`, `1609.07843`, `2605.07994`, `1811.00942`, `2612.08392`, `https://aclanthology.org/Q16-1024/`, `https://aclanthology.org/N09-1053/`, `https://aclanthology.org/H91-1057/`, `https://www.isca-archive.org/icslp_1998/klakow98_icslp.html`, `2412.10717`, `1806.09447`, `2210.14431`, `2403.17240`, `2605.16893`, `DOI:10.1109/34.56193`, `DOI:10.1145/1553374.1553518`, `DOI:10.1109/DCC.1996.488310`, `DOI:10.1109/ASRU.2011.6163930`, `DOI:10.1109/18.382012`
 
 ## N4
 
@@ -325,8 +479,25 @@ Searches:
 - 08:14:52 | arXiv listing search | `lookup table distillation next-token` | n = 0
 - 08:15:13 | Semantic Scholar: references of | `ARXIV:1905.08701` | n = 65
 - 08:20:05 | web search | `n-gram language model expected counts from neural language model probabilities training text averaged over occurrences soft counts distillation` | n = 4
+- 08:22:56 | arXiv listing search | `n-gram model distillation transformer` | n = 7
+- 08:23:18 | arXiv listing search | `kNN-LM datastore teacher` | n = 0
+- 08:23:43 | arXiv listing search | `n-gram table teacher model` | n = 1
+- 08:24:04 | arXiv listing search | `compile language model n-gram` | n = 6
+- 08:24:23 | arXiv listing search | `weighted finite automata distillation neural` | n = 1
+- 08:24:40 | web search | `n-gram index successor lists filled with teacher language model distributions soft datastore instead of one-hot corpus counts small neural LM shortlist distillation into n-gram cache 2025 2026` | n = 3
+- 08:25:43 | web search | `Deoras Mikolov Kombrink Karafiat Khudanpur Variational approximation of long-span language models for LVCSR abstract` | n = 3
+- 08:25:44 | Google Patents | `n-gram language model generated from neural network language model probabilities expected counts` | n = 10
+- 08:28:31 | arXiv listing search | `conditional memory n-gram pretrained model (recent first)` | n = 6
+- 08:28:34 | arXiv listing search | `Engram n-gram memory language model (recent first)` | n = 15
+- 08:28:37 | arXiv listing search | `retrieval datastore soft labels language model distillation (recent first)` | n = 0
+- 08:28:40 | arXiv listing search | `n-gram language model LLM generated text interpolation (recent first)` | n = 1
+- 08:32:14 | arXiv listing search | `RNNLM generated text n-gram` | n = 2
+- 08:32:17 | arXiv listing search | `neural language model data augmentation n-gram first-pass` | n = 2
+- 08:34:59 | Semantic Scholar: papers citing | `ACL:P14-1072` | n = 35
+- 08:36:55 | Semantic Scholar: similar papers | `DOI:10.21437/Interspeech.2014-165` | n = 0
+- 08:38:07 | Semantic Scholar: papers citing | `DOI:10.1109/ICASSP.2011.5947612` | n = 68
 
-Records retrieved (5): `2306.06892`, `1606.00499`, `1910.03432`, `2612.08392`, `DOI:10.21437/Interspeech.2014-165`
+Records retrieved (11): `2306.06892`, `1606.00499`, `1910.03432`, `2612.08392`, `DOI:10.21437/Interspeech.2014-165`, `2610.11399`, `2005.13827`, `2605.20948`, `1812.04647`, `https://www.isca-archive.org/interspeech_2018/levit18_interspeech.html`, `https://www.isca-archive.org/interspeech_2017/huang17e_interspeech.html`
 
 ## q6
 
@@ -336,8 +507,37 @@ Searches:
 - 08:06:39 | arXiv listing search | `training-free adaptation n-gram` | n = 12
 - 08:07:41 | arXiv listing search | `continual learning nonparametric language model memory` | n = 4
 - 08:08:12 | arXiv listing search | `kNN-LM continual` | n = 3
+- 08:21:17 | Semantic Scholar: papers citing | `ARXIV:1911.00172` | n = 1000
+- 08:26:33 | Semantic Scholar: similar papers | `ARXIV:2610.20456` | n = 30
+- 08:29:09 | arXiv listing search | `semiparametric continual language streaming` | n = 0
+- 08:29:19 | arXiv listing search | `nearest neighbor language model fine-tuning domain` | n = 17
+- 08:29:28 | arXiv listing search | `n-gram count table adaptation frozen` | n = 0
+- 08:29:40 | arXiv listing search | `writing memory without gradient language model` | n = 11
+- 08:30:11 | arXiv listing search | `n-gram domain adaptation without training neural` | n = 3
+- 08:30:17 | arXiv listing search | `retrieval fine-tuning knowledge injection comparison` | n = 4
+- 08:30:27 | arXiv listing search | `temporal adaptation datastore update language model` | n = 0
+- 08:30:43 | arXiv listing search | `n-gram language model continual learning forgetting` | n = 1
+- 08:31:59 | arXiv listing search | `nonparametric language model unseen entities names` | n = 0
+- 08:32:02 | arXiv listing search | `n-gram memory continual learning frozen backbone` | n = 1
+- 08:32:05 | arXiv listing search | `kNN-LM datastore size few-shot adaptation` | n = 0
+- 08:32:06 | Google Patents | `language model adaptation adding text to n-gram index without retraining neural network` | n = 10
+- 08:32:39 | web search | `kNN-LM datastore versus fine-tuning perplexity as a function of amount of in-domain data continual learning without forgetting` | n = 4
+- 08:32:39 | web search | `memory-based language model incremental learning add new training instances without retraining WOPR van den Bosch Berck` | n = 4
+- 08:34:43 | arXiv listing search | `n-gram index new text without retraining` | n = 0
+- 08:34:45 | arXiv listing search | `count-based memory fine-tuning comparison language model` | n = 0
+- 08:34:51 | arXiv listing search | `semi-parametric language model continual learning` | n = 2
+- 08:34:57 | arXiv listing search | `infini-gram adaptation` | n = 1
+- 08:40:17 | Semantic Scholar: papers citing | `ARXIV:2210.14431` | n = 3
+- 08:40:41 | Semantic Scholar: papers citing | `ARXIV:2610.20456` | n = 3
+- 08:41:25 | Semantic Scholar: references of | `ARXIV:2610.31125` | n = 40
+- 08:41:26 | arXiv listing search | `n-gram memory frozen backbone write` | n = 2
+- 08:41:29 | arXiv listing search | `nonparametric fine-tuning comparison language model adaptation` | n = 0
+- 08:41:29 | Semantic Scholar keyword search | `Unsupervised language model adaptation Bacchiani Roark year=2000-2008` | n = 8
+- 08:41:32 | arXiv listing search | `incremental n-gram language model stream` | n = 1
+- 08:41:35 | arXiv listing search | `memory-based language model incremental` | n = 25
+- 08:41:38 | arXiv listing search | `catastrophic forgetting retrieval datastore language model` | n = 0
 
-Records retrieved (25): `1911.00172`, `2210.14431`, `2109.04212`, `2010.00710`, `2302.10879`, `2112.04426`, `1709.07432`, `1904.08378`, `1612.04426`, `1711.02604`, `1906.01076`, `2206.06520`, `2211.11031`, `2403.11901`, `2305.18466`, `2605.24869`, `2508.09874`, `2601.07372`, `2612.28930`, `2510.22317`, `2610.20456`, `2612.08392`, `2605.16893`, `2303.01421`, `2205.12674`
+Records retrieved (47): `1911.00172`, `2210.14431`, `2109.04212`, `2010.00710`, `2302.10879`, `2112.04426`, `1709.07432`, `1904.08378`, `1612.04426`, `1711.02604`, `1906.01076`, `2206.06520`, `2211.11031`, `2403.11901`, `2305.18466`, `2605.24869`, `2508.09874`, `2601.07372`, `2612.28930`, `2510.22317`, `2610.20456`, `2612.08392`, `2605.16893`, `2303.01421`, `2205.12674`, `2205.11388`, `2312.05934`, `2403.04317`, `2307.06962`, `2610.31125`, `2612.24932`, `2607.07388`, `2305.13034`, `2610.14921`, `2609.17346`, `1903.00058`, `https://aclanthology.org/D09-1079/`, `https://aclanthology.org/N10-1062/`, `https://aclanthology.org/N04-4006/`, `https://aclanthology.org/2023.repl4nlp-1.5/`, `2211.07828`, `2408.11815`, `https://aclanthology.org/D09-1079/`, `https://aclanthology.org/N10-1062/`, `2610.14921`, `2608.29327`, `2605.03229`
 
 ## p10
 
@@ -356,8 +556,33 @@ Searches:
 - 08:14:55 | arXiv listing search | `EAGLE suffix speculative decoding (recent first)` | n = 5
 - 08:15:30 | arXiv listing search | `draft head retrieval speculative (recent first)` | n = 3
 - 08:16:07 | arXiv listing search | `draft model retrieval fusion speculative decoding (recent first)` | n = 2
+- 08:27:35 | arXiv listing search | `Chimera speculative sampling` | n = 1
+- 08:27:44 | arXiv listing search | `Jakiro speculative decoding` | n = 1
+- 08:27:54 | arXiv listing search | `CORAL speculative decoding` | n = 1
+- 08:28:06 | arXiv listing search | `FSPAD speculative` | n = 1
+- 08:28:15 | arXiv listing search | `S2D sorted speculative decoding` | n = 1
+- 08:28:54 | arXiv listing search | `drafter training data speculative decoding hidden states (recent first)` | n = 4
+- 08:28:57 | arXiv listing search | `draft head training cost speculative (recent first)` | n = 17
+- 08:29:00 | arXiv listing search | `speculative decoding break-even drafter cost (recent first)` | n = 1
+- 08:29:03 | arXiv listing search | `EAGLE edge device speculative (recent first)` | n = 3
+- 08:30:27 | web search | `EAGLE draft head speculative decoding small model under 1B parameters CPU SmolLM2 OR Qwen2.5-0.5B feature-level drafter overhead` | n = 4
+- 08:30:28 | web search | `EAGLE speculative decoding combined with suffix or n-gram retrieval drafts logit bias on retrieved candidates draft head hybrid 2026` | n = 5
+- 08:30:49 | Google Patents | `speculative decoding draft head hidden state target model retrieval suffix candidates combined draft tree` | n = 6
+- 08:31:25 | arXiv listing search | `EdgeLLM speculative decoding` | n = 0
+- 08:31:32 | arXiv listing search | `Sparse-dLLM` | n = 8
+- 08:31:41 | arXiv listing search | `DeFT speculative decoding draft` | n = 0
+- 08:31:48 | arXiv listing search | `hybrid drafter n-gram draft head tree speculative` | n = 0
+- 08:32:55 | Semantic Scholar: similar papers | `ARXIV:2401.15077` | n = 30
+- 08:34:20 | arXiv listing search | `drafter logits n-gram prior speculative decoding (recent first)` | n = 0
+- 08:34:22 | arXiv listing search | `speculative decoding CPU-only small target (recent first)` | n = 2
+- 08:34:24 | arXiv listing search | `lightweight draft head on-device speculative decoding (recent first)` | n = 2
+- 08:34:27 | arXiv listing search | `copy proposals drafter retrieved candidates speculative (recent first)` | n = 1
+- 08:35:04 | Semantic Scholar: citing papers (refused) | `ARXIV:2401.15077` | n = 0
+- 08:37:16 | Semantic Scholar: papers citing | `ARXIV:2401.15077` | n = 100
+- 08:38:03 | Semantic Scholar: papers citing | `ARXIV:2411.10666` | n = 64
+- 08:38:53 | Semantic Scholar: references of | `ARXIV:2503.03434` | n = 21
 
-Records retrieved (24): `2401.15077`, `2406.16858`, `2503.01840`, `2402.05109`, `2404.18911`, `2401.10774`, `2309.08168`, `2404.16710`, `2405.00263`, `2408.00264`, `2412.12639`, `2408.15766`, `2503.10135`, `2502.11018`, `2405.19715`, `2412.18934`, `2408.08696`, `2412.01447`, `2611.23835`, `2410.03804`, `2605.09992`, `2611.12464`, `2505.22179`, `2612.03576`
+Records retrieved (41): `2401.15077`, `2406.16858`, `2503.01840`, `2402.05109`, `2404.18911`, `2401.10774`, `2309.08168`, `2404.16710`, `2405.00263`, `2408.00264`, `2412.12639`, `2408.15766`, `2503.10135`, `2502.11018`, `2405.19715`, `2412.18934`, `2408.08696`, `2412.01447`, `2611.23835`, `2410.03804`, `2605.09992`, `2611.12464`, `2505.22179`, `2612.03576`, `2611.27217`, `2612.23924`, `2610.05774`, `2611.05724`, `2609.09338`, `2605.26444`, `2605.20104`, `2510.05421`, `2609.16648`, `2611.35534`, `2408.08146`, `2606.01019`, `2611.18859`, `2611.25813`, `2609.17241`, `2511.01282`, `2507.01449`
 
 ## L1
 
@@ -404,6 +629,7 @@ Searches:
 - 08:18:51 | arXiv listing search | `memory layer hashing transformer (recent first)` | n = 14
 - 08:19:16 | arXiv listing search | `lookup layers TinyStories (recent first)` | n = 1
 - 08:19:44 | arXiv listing search | `locality-sensitive hashing feed-forward transformer (recent first)` | n = 1
+- 08:20:37 | Semantic Scholar: papers citing | `ARXIV:2411.12992` | n = 11
 
 Records retrieved (37): `2106.10860`, `2302.03213`, `2403.07221`, `2208.13571`, `2207.05808`, `2509.13662`, `2407.00088`, `2406.05981`, `2206.09557`, `1907.05242`, `2412.09764`, `2511.06174`, `2612.08817`, `2604.20913`, `2411.12992`, `2601.21461`, `2608.03229`, `2611.39396`, `2611.13413`, `2106.08235`, `2602.00398`, `2608.09468`, `2512.06443`, `2604.18137`, `2311.10207`, `2309.16354`, `1706.10283`, `2308.14711`, `2311.10770`, `2501.10658`, `1908.09756`, `2305.18334`, `2404.05872`, `2307.14988`, `2609.28399`, `2507.23035`, `2509.25853`
 
@@ -429,8 +655,18 @@ Searches:
 - 08:19:07 | arXiv listing search | `next-latent prediction` | n = 25
 - 08:19:38 | arXiv listing search | `lossy speculative decoding` | n = 17
 - 08:20:09 | arXiv listing search | `large model sketch small model` | n = 25
+- 08:20:43 | arXiv listing search | `SpecDiff-2` | n = 2
+- 08:30:47 | arXiv listing search | `joint prediction multiple future tokens` | n = 16
+- 08:30:55 | arXiv listing search | `CTC draft speculative decoding` | n = 4
+- 08:31:06 | arXiv listing search | `candidate tokens small language model device server` | n = 3
+- 08:31:20 | arXiv listing search | `multi-token prediction heads frozen` | n = 25
+- 08:33:36 | Google Patents | `first language model generates candidate token sets for a plurality of future positions second smaller language model selects tokens autoregressively` | n = 10
+- 08:34:31 | Semantic Scholar: papers citing | `ARXIV:2404.09221` | n = 6
+- 08:36:31 | Semantic Scholar: similar papers | `ARXIV:2404.09221` | n = 30
+- 08:36:35 | Semantic Scholar: papers citing | `ARXIV:2402.08644` | n = 12
+- 08:38:02 | arXiv listing search | `diffusion forcing next-token prediction full-sequence` | n = 1
 
-Records retrieved (28): `1811.03115`, `2401.10774`, `2404.19737`, `2402.05109`, `2401.15077`, `2402.08644`, `2406.02657`, `2305.07185`, `1808.08583`, `1711.02281`, `2006.10369`, `1910.11555`, `2205.07459`, `2402.02057`, `2311.13581`, `2509.04185`, `2403.00835`, `2408.05636`, `2510.03929`, `2001.04063`, `2410.17765`, `2502.01976`, `1610.00072`, `1810.12406`, `2404.09221`, `2006.01112`, `2512.21323`, `2002.08926`
+Records retrieved (35): `1811.03115`, `2401.10774`, `2404.19737`, `2402.05109`, `2401.15077`, `2402.08644`, `2406.02657`, `2305.07185`, `1808.08583`, `1711.02281`, `2006.10369`, `1910.11555`, `2205.07459`, `2402.02057`, `2311.13581`, `2509.04185`, `2403.00835`, `2408.05636`, `2510.03929`, `2001.04063`, `2410.17765`, `2502.01976`, `1610.00072`, `1810.12406`, `2404.09221`, `2006.01112`, `2512.21323`, `2002.08926`, `2608.14787`, `2609.02897`, `2511.00606`, `2611.06425`, `2402.16844`, `2612.30417`, `2611.31966`
 
 ## B1
 
@@ -452,7 +688,7 @@ Searches:
 - 08:03:00 | Semantic Scholar keyword search (refused, HTTP 429) | `WISARD a radical step forward in image recognition` | n = 0
 - 08:18:12 | Semantic Scholar keyword search (refused, HTTP 429) | `Cache based recurrent neural network language model inference for first pass speech recognition` | n = 0
 
-Records retrieved (86): `2601.07372`, `2601.11580`, `2601.21204`, `2601.21420`, `2602.06694`, `2602.08984`, `2602.13836`, `2602.20217`, `2603.14591`, `2603.23701`, `2604.02047`, `https://aclanthology.org/N19-2018/`, `https://aclanthology.org/P17-2091/`, `2604.14612`, `DOI:10.1109/ASRU.2011.6163930`, `2604.20913`, `2604.26469`, `2605.06548`, `1604.00788`, `2605.08044`, `1905.08701`, `2605.09630`, `1911.00172`, `2605.26444`, `2109.04212`, `2606.12154`, `2110.13711`, `2606.22976`, `2201.12431`, `2608.05806`, `2301.02828`, `2608.23841`, `2306.06892`, `DOI:10.1109/ICASSP.2014.6854827`, `2608.25505`, `2410.08481`, `2609.20539`, `2410.14268`, `DOI:10.1108/eb007637`, `https://aclanthology.org/N19-2001/`, `2610.05978`, `2502.01976`, `2610.07350`, `2502.02040`, `2610.20456`, `2503.13423`, `2610.22529`, `2503.23798`, `2611.05255`, `2506.01084`, `2611.07845`, `2506.06644`, `2611.23093`, `2506.11309`, `2611.31990`, `2602.19626`, `2611.34725`, `2603.19133`, `2612.02874`, `2605.24869`, `2612.08392`, `2609.03426`, `2612.08817`, `2609.37062`, `2612.13575`, `2602.20126`, `2612.23074`, `2602.15008`, `2612.31111`, `2608.23554`, `1606.00499`, `1806.04189`, `1804.07705`, `2611.19455`, `2210.14431`, `1810.12406`, `2511.21702`, `1609.04309`, `1806.10306`, `1706.03824`, `2510.13847`, `2301.00066`, `2506.22694`, `2503.03434`, `2511.06174`, `2305.07185`
+Records retrieved (92): `2601.07372`, `2601.11580`, `2601.21204`, `2601.21420`, `2602.06694`, `2602.08984`, `2602.13836`, `2602.20217`, `2603.14591`, `2603.23701`, `2604.02047`, `https://aclanthology.org/N19-2018/`, `https://aclanthology.org/P17-2091/`, `2604.14612`, `DOI:10.1109/ASRU.2011.6163930`, `2604.20913`, `2604.26469`, `2605.06548`, `1604.00788`, `2605.08044`, `1905.08701`, `2605.09630`, `1911.00172`, `2605.26444`, `2109.04212`, `2606.12154`, `2110.13711`, `2606.22976`, `2201.12431`, `2608.05806`, `2301.02828`, `2608.23841`, `2306.06892`, `DOI:10.1109/ICASSP.2014.6854827`, `2608.25505`, `2410.08481`, `2609.20539`, `2410.14268`, `DOI:10.1108/eb007637`, `https://aclanthology.org/N19-2001/`, `2610.05978`, `2502.01976`, `2610.07350`, `2502.02040`, `2610.20456`, `2503.13423`, `2610.22529`, `2503.23798`, `2611.05255`, `2506.01084`, `2611.07845`, `2506.06644`, `2611.23093`, `2506.11309`, `2611.31990`, `2602.19626`, `2611.34725`, `2603.19133`, `2612.02874`, `2605.24869`, `2612.08392`, `2609.03426`, `2612.08817`, `2609.37062`, `2612.13575`, `2602.20126`, `2612.23074`, `2602.15008`, `2612.31111`, `2608.23554`, `1606.00499`, `1806.04189`, `1804.07705`, `2611.19455`, `2210.14431`, `1810.12406`, `2511.21702`, `1609.04309`, `1806.10306`, `1706.03824`, `2510.13847`, `2301.00066`, `2506.22694`, `2503.03434`, `2511.06174`, `2305.07185`, `2211.17192`, `2610.21325`, `2307.05908`, `2506.21103`, `2411.06371`, `2402.01035`
 
 Downloads (8; ok = HTTP 200):
 
@@ -479,8 +715,27 @@ Searches:
 - 08:18:57 | arXiv listing search | `n-gram embeddings offloaded` | n = 0
 - 08:19:26 | arXiv listing search | `lookup table re-parameterization language model` | n = 1
 - 08:19:59 | arXiv listing search | `local attention precomputed lookup` | n = 0
+- 08:20:33 | arXiv listing search | `memoization transformer inference` | n = 5
+- 08:21:04 | arXiv listing search | `n-gram lookup language model CPU` | n = 1
+- 08:21:32 | arXiv listing search | `offloaded embedding n-gram` | n = 0
+- 08:22:09 | arXiv listing search | `n-gram embedding table transformer` | n = 5
+- 08:22:32 | arXiv listing search | `static embeddings distilled` | n = 25
+- 08:22:53 | arXiv listing search | `lookup table super-resolution receptive field` | n = 4
+- 08:23:24 | arXiv listing search | `Model2Vec` | n = 0
+- 08:23:53 | arXiv listing search | `multiple look-up tables image restoration` | n = 4
+- 08:24:14 | arXiv listing search | `over-tokenized transformer` | n = 12
+- 08:24:34 | web search | `precompute outputs of lower transformer layers for all n-grams lookup table local layers cached inference language model` | n = 4
+- 08:24:34 | web search | `Model2Vec static embeddings distilled from sentence transformer arXiv paper tokens forward pass PCA` | n = 3
+- 08:27:48 | Semantic Scholar: citing papers (refused) | `ARXIV:2502.01637` | n = 0
+- 08:29:12 | arXiv listing search | `f-gram embeddings` | n = 5
+- 08:29:25 | arXiv listing search | `n-gram encoder cached embeddings language model` | n = 0
+- 08:29:37 | arXiv listing search | `bounded receptive field language model lookup` | n = 0
+- 08:29:49 | arXiv listing search | `per-layer embedding lookup tokens n-gram` | n = 0
+- 08:34:48 | arXiv listing search | `contextualized n-gram embedding` | n = 20
+- 08:34:54 | arXiv listing search | `n-gram memory offload inference lookup` | n = 0
+- 08:35:00 | arXiv listing search | `tabulated neural network n-gram` | n = 0
 
-Records retrieved (21): `2502.01637`, `2104.04552`, `2207.06366`, `2601.07372`, `2612.13575`, `2611.34725`, `2503.15798`, `2602.03359`, `2402.13388`, `2609.15126`, `2609.03426`, `2607.16305`, `1508.06615`, `1802.05365`, `2307.06962`, `2110.13711`, `2305.07185`, `2406.02657`, `2412.09871`, `1905.07799`, `1612.08083`
+Records retrieved (40): `2502.01637`, `2104.04552`, `2207.06366`, `2601.07372`, `2612.13575`, `2611.34725`, `2503.15798`, `2602.03359`, `2402.13388`, `2609.15126`, `2609.03426`, `2607.16305`, `1508.06615`, `1802.05365`, `2307.06962`, `2110.13711`, `2305.07185`, `2406.02657`, `2412.09871`, `1905.07799`, `1612.08083`, `2605.16893`, `2605.24869`, `2303.14506`, `2207.12987`, `2301.09262`, `2612.02874`, `2610.05978`, `https://aclanthology.org/P14-1129/`, `https://aclanthology.org/D13-1082/`, `2109.06304`, `2012.12624`, `2006.03236`, `1611.01576`, `2106.12672`, `2103.06874`, `1607.04606`, `2406.19223`, `2312.00858`, `2609.35578`
 
 ## p9p7
 
@@ -524,4 +779,8 @@ Searches:
 - 07:55:16 | web search | `"certified" int8 LM head exact argmax Cauchy-Schwarz fallback github pull request 2026` | n = 2
 - 07:55:16 | web search | `sammausberg.com research papers "the_work_a_verifier_needs" OR "Certified Int8 output heads"` | n = 1
 - 07:55:16 | web search | `"Certified int8 LM head" "exact stock-head decisions" OR "Certified Exact-Argmax LM Head" OR "0-ULP certified INT8 LM head"` | n = 1
+
+## check
+
+Records retrieved (6): `1810.09309`, `2403.01273`, `2407.02819`, `2502.09419`, `2502.14856`, `2606.00487`
 
