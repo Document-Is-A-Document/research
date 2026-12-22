@@ -7,7 +7,7 @@ what a GPU critic certifies in one pass, so the acceptance rate sets the tokens 
 Quality is judged by a THIRD model that took no part in generation (TinyStories-33M): bits per byte it gives the
 continuation (lower = more plausible; worker q9 found this measure to correlate at -0.84 to -0.88 with blind grades).
 
-  python experiments/08f_critic_generation.py [T=0.7] [prompts=150] [new=150] [threads=4]
+  python experiments/08f_critic_generation.py [T=0.7] [prompts=150] [new=150] [threads=4] [only="critic alone"]
 Prompts: the first 20 GPT-2 tokens of clean evaluation stories of the strict subset (no near-duplicate in train).
 Out: results/exp08f_critic_generation_T<T>.json, data/gap/08f_samples_T<T>.json (the generated texts).
 Hardware-independent (token counts and likelihoods only).
@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A = dict(T=0.7, prompts=150, new=150, threads=4, critic="28M", judge="33M")
+A = dict(T=0.7, prompts=150, new=150, threads=4, critic="28M", judge="33M", only="")
 for kv in sys.argv[1:]:
     k, v = kv.split("=", 1); A[k] = type(A[k])(v)
 torch.set_num_threads(int(A["threads"]))
@@ -126,6 +126,9 @@ for d in ("1M", "3M"):
     for tau in (0.3, 0.1, 0.03, 0.01):
         plan.append((f"{d} drafts, 28M vetoes, tau={tau}", "veto", d, tau, "ratio"))
     plan.append((f"{d} drafts, 28M vetoes, typical acceptance", "veto", d, 0.0, "typical"))
+if A["only"]:                                          # e.g. only=critic  -> labels containing the word
+    plan = [q for q in plan if A["only"] in q[0]]
+SUF = ("_" + A["only"].replace(" ", "_")) if A["only"] else ""
 t0 = time.time()
 for label, mode, draft, tau, rule in plan:
     out, acc, ov, length = generate(mode, draft, tau, seed=1, rule=rule)
@@ -144,5 +147,5 @@ for label, mode, draft, tau, rule in plan:
     R["modes"][label] = row
     S[label] = [tok.decode(torch.cat([P[r], out[r, :int(length[r])]]).tolist()) for r in range(min(12, B))]
     print(label, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items() if not k.endswith("ci95")}, round(time.time() - t0), "s", flush=True)
-    json.dump(R, open(os.path.join(ROOT, "results", f"exp08f_critic_generation_T{T}.json"), "w"), indent=1)
-json.dump(S, open(os.path.join(ROOT, "data", "gap", f"08f_samples_T{T}.json"), "w"), indent=1)
+    json.dump(R, open(os.path.join(ROOT, "results", f"exp08f_critic_generation_T{T}{SUF}.json"), "w"), indent=1)
+json.dump(S, open(os.path.join(ROOT, "data", "gap", f"08f_samples_T{T}{SUF}.json"), "w"), indent=1)

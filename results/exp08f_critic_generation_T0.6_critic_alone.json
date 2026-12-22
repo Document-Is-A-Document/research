@@ -1,0 +1,20 @@
+{
+ "T": 0.6,
+ "prompts": 150,
+ "prompt_tokens": 20,
+ "new_tokens": 150,
+ "critic": "28M",
+ "judge": "33M",
+ "modes": {
+  "critic alone (28M)": {
+   "mean_length_tokens": 142.94000244140625,
+   "ended_before_limit": 0.30000001192092896,
+   "distinct_2": 0.9111084380826366,
+   "bits_per_byte_by_33M": 0.26074661612100003,
+   "bits_per_byte_by_33M_ci95": [
+    0.2493473797473557,
+    0.2716747228619779
+   ]
+  }
+ }
+}
