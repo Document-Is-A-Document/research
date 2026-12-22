@@ -119,7 +119,7 @@ def trace_ranks(toks, target, P, m, E, pred, PR, R, pm=0):
 
 def path_ranks(scheme):
     """for every slot s > 0 of the scheme: the ranks of the guesses on the path root -> s."""
-    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays(scheme)
+    (depth, nchild, child, rank, anc, R, _), n, parent = sd.scheme_arrays(scheme)
     out = []
     for s in range(1, n):
         path, q = [], s
@@ -155,7 +155,7 @@ def simulate(rank, tail, P, scheme, times=None, pipeline_prompt=True):
     it (or when it is free), looks up, publishes, runs its step (fetching the committed rows it lacks, then at
     every layer the rows of its ancestors, which it may have to wait for), scores.
     Returns dict(cycles, positions, accepted_by_slot, hist, time_us)."""
-    (depth, nchild, child, srank, anc, R), n, parent = sd.scheme_arrays(scheme)
+    (depth, nchild, child, srank, anc, R, _), n, parent = sd.scheme_arrays(scheme)
     N = P + len(rank)
     nend = N - 2
     tm = times

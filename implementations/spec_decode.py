@@ -85,13 +85,13 @@ S_READY = 40                                         # line 5: the worker thread
 CTL_WORDS = SLOT0 + SLOTSZ * MAXS
 
 # ---- configuration (int64, read-only during a session) -----------------------------------------------------------
-G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
-CFG_WORDS = 16
+G_M, G_TAIL, G_PRED, G_YIELD, G_PAUSE, G_WLIMIT, G_PIPE, G_STRICT, G_PARTAIL, G_DEMOTE, G_PREFETCH, G_EARLY, G_PREDM, G_GBITS, G_PFCAND, G_NS, G_EXPAND = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+CFG_WORDS = 24
 
 # ---- per-slot profile counters (int64 [MAXS, 32]; each slot writes only its own row) ---------------------------
 PF_SYNC, PF_WASG, PF_LOOK, PF_STEP, PF_WANC, PF_HEAD, PF_IDLE, PF_JOB = 0, 1, 2, 3, 4, 5, 6, 15     # TSC ticks
 PF_NSTART, PF_NDONE, PF_NABORT, PF_HOFF, PF_NHOFF, PF_NCYC, PF_NNOWORK, PF_NLATE = 7, 8, 9, 10, 11, 12, 13, 14
-PF_NCHUNK, PF_NSYNC, PF_QPART, PF_GHIT, PF_GMISS = 16, 17, 18, 19, 20
+PF_NCHUNK, PF_NSYNC, PF_QPART, PF_GHIT, PF_GMISS, PF_NEXP = 16, 17, 18, 19, 20, 21
 PF_WORDS = 32
 # ---- main-thread statistics (int64 [64]) -------------------------------------------------------------------------
 M_CYCLES, M_ACC, M_TAILS, M_GIVEUP_NS, M_GIVEUP_TO, M_JOBS, M_CHUNKS_MAIN, M_EARLY = 0, 2, 3, 4, 5, 11, 12, 14
@@ -692,9 +692,9 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
              thread (must be bit-identical to tiny_infer_fast.hidden_states_fast).
     B: the private buffers of the calling thread; a thread writes only those, its own control words and published
     rows, and the chunks of a tail product it claimed."""
-    sch_depth, sch_nchild, sch_child, sch_rank, sch_anc, sch_R = SCH
+    sch_depth, sch_nchild, sch_child, sch_rank, sch_anc, sch_R, sch_parent = SCH
     rows, clog, ctoks, resf, hfpub, candpub, prof, zsh, gtab, ep, w64s, jf, jsv, jpar = SH
-    Kt, Vc, h, x, y, a, u, sc, hf, stamp, cand, feat, lev, h0, x0, g, gs, mytoks, st, accp = B
+    Kt, Vc, h, x, y, a, u, sc, hf, stamp, cand, feat, lev, h0, x0, g, gs, mytoks, st, accp, xp, xok, xt, g2 = B
     emb, embT, pos, n1w, n1b, qkvT, owT, n2w, n2b, f1T, f1b, f2T, f2b, nfw, nfb, mem_in, mem_out = FW
     esc_w, esc_b, a_, off = HD
     ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls = E
@@ -861,6 +861,49 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     hf[i] += mem_out[j, r, i]
         return 0
 
+    def expand(c, t, P, nend):
+        """Main thread, after it has its own guesses in g: hand out the assignments of every slot whose path the
+        guess table knows, at once (children before parents, so that a thread that starts finds its children
+        served and does not publish again). Without this a slot at depth j starts j hand-overs and table
+        probes after the main thread; with it, all start together. Slots the table cannot serve are assigned
+        by their parents as usual."""
+        nsl = cfg[G_NS]
+        xok[0] = 1
+        for s in range(1, nsl):
+            xok[s] = 0
+            par = sch_parent[s]
+            dp = sch_depth[par]
+            pp = t + dp                                 # the parent's position; slot s sits at pp + 1
+            if xok[par] == 0 or pp + 1 > nend:
+                continue
+            if pp + 1 < P:                              # prompt: the token is known, only the rank-0 child runs
+                if sch_rank[s] != 0 or cfg[G_PIPE] == 0:
+                    continue
+                tok = ctoks[pp + 1]
+            elif par == 0:
+                tok = g[sch_rank[s]]
+            else:
+                if pp < 2:
+                    continue
+                for j in range(3):                      # the parent's context: positions pp-2 .. pp
+                    q = pp - 2 + j
+                    xt[j] = ctoks[q] if q <= t else xp[par, q - t - 1]
+                if not _gt_get(gtab, gsh, _key(xt, 2, 3), sch_R[par], V, g2):
+                    continue
+                tok = g2[sch_rank[s]]
+            for j in range(dp):
+                xp[s, j] = xp[par, j]
+            xp[s, dp] = tok
+            xok[s] = 1
+        for s in range(nsl - 1, 0, -1):
+            if xok[s] != 0:
+                cb = SLOT0 + SLOTSZ * s
+                for j in range(sch_depth[s]):
+                    ctl[cb + A_TOK + j] = xp[s, j]
+                ctl[cb + A_TSC] = _rdtsc()
+                _astore(ctl, cb + A_SEQ, c)
+                prof[0, PF_NEXP] += 1
+
     def work(slot, c, t, P, nend):
         """The share of slot `slot` in cycle c (base position t): module docstring, steps (a)-(e).
         Returns 0 when its result is published (S_DONE = c), 1 when the cycle ended first."""
@@ -902,7 +945,12 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
         nch = sch_nchild[slot]
         pc = p + 1
         if nch > 0 and pc <= nend and (pc >= P or cfg[G_PIPE] != 0):
-            if pc >= P:
+            todo = 0                                    # children the main thread has not served already (expand)
+            for ci in range(nch):
+                ch = sch_child[slot, ci]
+                if (pc >= P or sch_rank[ch] == 0) and _aload(ctl, SLOT0 + SLOTSZ * ch + A_SEQ) != c:
+                    todo += 1
+            if todo > 0 and pc >= P:
                 R_ = sch_R[slot]
                 hit = False
                 use_tab = gbits > 0 and p >= 2 and R_ <= 3
@@ -921,20 +969,25 @@ def spec_thread(role, prompt, n_new, ctl, cfg, SCH, SH, B, FW, heads, HD, E, PR,
                     if use_tab:
                         gtab[np.int64(key >> gsh)] = _gt_pack(key, g, R_)
                         prof[slot, PF_GMISS] += 1
-            for ci in range(nch):
-                ch = sch_child[slot, ci]
-                if pc < P:                              # inside the prompt the next token is known
-                    if sch_rank[ch] != 0:
+            if todo > 0 and slot == 0 and cfg[G_EXPAND] != 0:
+                expand(c, t, P, nend)
+            elif todo > 0:
+                for ci in range(nch):
+                    ch = sch_child[slot, ci]
+                    cb = SLOT0 + SLOTSZ * ch
+                    if _aload(ctl, cb + A_SEQ) == c:
                         continue
-                    gt = ctoks[pc]
-                else:
-                    gt = g[sch_rank[ch]]
-                cb = SLOT0 + SLOTSZ * ch
-                for j in range(dpt):
-                    ctl[cb + A_TOK + j] = mytoks[t + 1 + j]
-                ctl[cb + A_TOK + dpt] = gt
-                ctl[cb + A_TSC] = _rdtsc()
-                _astore(ctl, cb + A_SEQ, c)
+                    if pc < P:                          # inside the prompt the next token is known
+                        if sch_rank[ch] != 0:
+                            continue
+                        gt = ctoks[pc]
+                    else:
+                        gt = g[sch_rank[ch]]
+                    for j in range(dpt):
+                        ctl[cb + A_TOK + j] = mytoks[t + 1 + j]
+                    ctl[cb + A_TOK + dpt] = gt
+                    ctl[cb + A_TSC] = _rdtsc()
+                    _astore(ctl, cb + A_SEQ, c)
         if need_dec and not looked:
             st[T_STAMP] += 1
             _cands_fast(mytoks, p, m, ck2, nt2, ls2, dr2, sh2, ck3, nt3, ls3, dr3, sh3, ck4, nt4, ls4, dr4, sh4, uni, uls,
@@ -1195,7 +1248,8 @@ def _buffers(L, d, T, V, m, heads, dpred, mytoks=None):
             np.zeros(3 * d, dtype=f), np.zeros(d, dtype=f), np.zeros(4 * d, dtype=f), np.zeros(T, dtype=f), np.zeros(d, dtype=f),
             np.full(V, -1, dtype=np.int64), np.zeros(m, dtype=np.int64), np.zeros(m, dtype=f), np.zeros(m, dtype=np.int64),
             np.zeros(dpred, dtype=f), np.zeros(dpred, dtype=f), np.zeros(MAXS, dtype=np.int64), np.zeros(MAXS, dtype=f),
-            mytoks if mytoks is not None else np.zeros(T, dtype=np.int64), np.zeros(16, dtype=np.int64), np.zeros(MAXS, dtype=np.int64))
+            mytoks if mytoks is not None else np.zeros(T, dtype=np.int64), np.zeros(16, dtype=np.int64), np.zeros(MAXS, dtype=np.int64),
+            np.zeros((MAXS, MAXS), dtype=np.int64), np.zeros(MAXS, dtype=np.int64), np.zeros(8, dtype=np.int64), np.zeros(MAXS, dtype=np.int64))
 
 
 SCHEMES = {
@@ -1226,7 +1280,7 @@ def scheme_arrays(spec):
         R[par] = max(R[par], r + 1)
         anc[s, :depth[par]] = anc[par, :depth[par]]
         anc[s, depth[par]] = par
-    return (depth, nchild, child, rank, anc, R), n, parent
+    return (depth, nchild, child, rank, anc, R, parent), n, parent
 
 
 class SpecDecoder:
@@ -1245,6 +1299,8 @@ class SpecDecoder:
                                      instead of an index lookup; fill it with warm_guess_table(training tokens)
     prefetch_cand                  : after the lookup, prefetch the embedding rows of the candidates (used after the step);
                                      measured: no gain (the scoring gets faster by what the step gets slower)
+    expand                         : the main thread hands out the assignments of all slots at once: always inside the
+                                     prompt, and where the guess table knows the contexts along the tree
     screen_bits                    : 8 or 16: integer width of the screen of the full-vocabulary product
     tail_mode                      : 0 exact greedy, 1 tail at every token (same tokens), 2 head only
     par_tail                       : a tail's work on the vocabulary is split into one block per thread (see _tail)
@@ -1266,7 +1322,7 @@ class SpecDecoder:
     def __init__(self, W, heads, esc_w, esc_b, a, off, IDX, m=64, scheme="chain2", predictor="index", tail_mode=0,
                  screen=True, pipeline_prompt=True, par_tail=True, cpus=None, yield_after=0, pause=True, wait_limit_us=0.0,
                  strict=False, dir_bits=None, prefetch=True, demote=False, like=None, early_tail=True, pred_m=None,
-                 guess_bits=0, screen_bits=8, prefetch_cand=False):
+                 guess_bits=0, screen_bits=8, prefetch_cand=False, expand=True):
         self.heads = int(heads)
         if like is not None:                        # same model and index as another decoder: share the read-only arrays
             self.FW, self.HD, self.E = like.FW, like.HD, like.E
@@ -1320,6 +1376,8 @@ class SpecDecoder:
                    _aligned((MAXS, 16), np.int64), _aligned(8, np.float64))
         self.cfg[G_GBITS] = int(guess_bits)
         self.cfg[G_PFCAND] = int(bool(prefetch_cand))
+        self.cfg[G_NS] = self.n
+        self.cfg[G_EXPAND] = int(bool(expand))
         self.gtab = self.SH[8]
         self._gtab0 = None
         self.prof = self.SH[6]
@@ -1445,6 +1503,7 @@ class SpecDecoder:
                 "us_step_until_first_rows_published": float(r[PF_QPART] * us),
                 "us_tail_blocks": float(r[PF_JOB] * us), "us_idle": float(r[PF_IDLE] * us),
                 "guess_table_hits": int(r[PF_GHIT]), "guess_table_misses": int(r[PF_GMISS]),
+                "assignments_handed_out_at_once_by_main": int(r[PF_NEXP]),
                 "handoffs_waited_for": int(r[PF_NHOFF]), "assignment_already_there": int(r[PF_NLATE]),
                 "handoff_ns_mean": float(r[PF_HOFF] * us * 1e3 / r[PF_NHOFF]) if r[PF_NHOFF] else None})
         steps = sum(x["assignments_started"] for x in R["slots"])

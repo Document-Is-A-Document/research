@@ -75,11 +75,11 @@ def test_step_is_bit_identical_to_step_fast(d, L, mem_in, mem_out):
 
 
 def test_scheme_arrays():
-    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays("mixed4")
+    (depth, nchild, child, rank, anc, R, par2), n, parent = sd.scheme_arrays("mixed4")
     assert n == 4 and list(depth[:4]) == [0, 1, 2, 1] and list(parent[:4]) == [-1, 0, 1, 0]
     assert list(nchild[:4]) == [2, 1, 0, 0] and list(child[0, :2]) == [1, 3] and child[1, 0] == 2
     assert list(R[:4]) == [2, 1, 0, 0] and list(anc[2, :2]) == [0, 1] and anc[3, 0] == 0
-    (depth, nchild, child, rank, anc, R), n, parent = sd.scheme_arrays([(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)])
+    (depth, nchild, child, rank, anc, R, par2), n, parent = sd.scheme_arrays([(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)])
     assert n == 8 and list(depth) == list(range(8)) and list(anc[7, :7]) == list(range(7))
     with pytest.raises(AssertionError):
         sd.scheme_arrays([(0, 0), (0, 0)])                       # the same guess twice
