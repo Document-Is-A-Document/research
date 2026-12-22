@@ -1,0 +1,27 @@
+{
+ "name": "p64k",
+ "vocab": 65536,
+ "index_tokens": 86959319,
+ "index_utf8_bytes": 824826960,
+ "bytes_per_content_token_eval": 9.767296252424405,
+ "kn": {},
+ "index": {},
+ "tail_table": {
+  "bigram_types": 21593480,
+  "bigram_types_seen_once": 12308429,
+  "bigram_types_seen_twice": 3746333,
+  "discount_bigram": 0.6216034517283009,
+  "tokens_with_one_left_neighbour": 598,
+  "tokens_with_two_left_neighbours": 287,
+  "discount_unigram": 0.5102389078498294,
+  "tokens_seen_as_successor": 65317,
+  "smallest_unigram_probability": 2.355034275842043e-08,
+  "contexts_seen": 65317,
+  "top_list_length": 129,
+  "seconds": 4.166820049285889,
+  "bytes": 294511208,
+  "peak_rss_gb_so_far": 2.0211,
+  "kn_check_max_abs_logprob_diff": 1.7763568394002505e-15,
+  "kn_check_positions": 20000
+ }
+}
