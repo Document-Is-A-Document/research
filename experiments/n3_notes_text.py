@@ -175,7 +175,11 @@ Two cores without an index (frozen dense model's candidate logits as a feature) 
         ("fr_nk2_c0", "same, features only"),
         ("fr_ctl", "same + class-context control"),
         ("fr_ctl_c0", "same, features only"),
-        ("fr_nkd", "frozen two-level core + neural keys of the dense model (two cores)"),
+        ("fr_nkd", "frozen two-level core + neural keys of the DENSE model (two cores per token)"),
+        ("fr_nkd_c0", "same, features only (two cores)"),
+        ("fr_ens", "frozen two-level core + candidate logits of the dense model as a feature (two cores, no extra index)"),
+        ("fr_nkd_ctl", "frozen two-level core + dense-model keys + class-context control (two cores)"),
+        ("fr_nk2_ctl", "frozen two-level core + its own codes + class-context control (one core)"),
         ("fr1_base", "frozen two-level core; OUTPUT EMBEDDINGS + scalars retrained for 2e7 tokens"),
         ("fr1_nk2", "same + neural keys from the core's own state"),
         ("fr1_ctl", "same + class-context control"),
@@ -198,6 +202,7 @@ def MORE(H):
     add(f"""Reading of section 4 (paired intervals in `results/n3_paired.json`):
 - **Frozen two-level core, keys from its own state, only 145 head scalars refitted (the literal "zero extra multiply-adds" form):** no keyed source {f4(tb('fr_base'))}; neural keys {f4(tb('fr_nk2'))} ({f4(d(tb('fr_nk2'), tb('fr_base')), True)}); neural features without taking slots {f4(tb('fr_nk2_c0'))} ({f4(d(tb('fr_nk2_c0'), tb('fr_base')), True)}); class-context control {f4(tb('fr_ctl'))} ({f4(d(tb('fr_ctl'), tb('fr_base')), True)}), features only {f4(tb('fr_ctl_c0'))} ({f4(d(tb('fr_ctl_c0'), tb('fr_base')), True)}). Neural minus control: {f4(d(tb('fr_nk2'), tb('fr_ctl')), True)} with slots, {f4(d(tb('fr_nk2_c0'), tb('fr_ctl_c0')), True)} features only. The neural keys are worth at most 0.015 bit and only as features; as candidates they cost.
 - The same with retrained output embeddings (2e7 tokens, core frozen): no source {f4(tb('fr1_base'))}, neural {f4(tb('fr1_nk2'))}, control {f4(tb('fr1_ctl'))}.
+- **Keys from a second, independently trained network do carry something, at the price of a second core per token.** On the frozen two-level core the dense model's codes give {f4(d(tb('fr_nkd'), tb('fr_base')), True)} with 16 slots and {f4(d(tb('fr_nkd_c0'), tb('fr_base')), True)} as features only; the same second network used directly (its logits for the 64 candidates as one more feature, no index) gives {f4(d(tb('fr_ens'), tb('fr_base')), True)}; on top of the class-context features the dense-keyed lists add {f4(d(tb('fr_nkd_ctl'), tb('fr_ctl_c0')), True)} ({f4(tb('fr_ctl_c0'))} → {f4(tb('fr_nkd_ctl'))}). This is an ensemble effect read through an index: the gain is in the ranking of tokens that were in the list anyway, not in the candidates (decomposition in `results/n3_decompose.json`). It is still 0.03-0.04 bit short of the non-neural control alone, which needs no second core. When the head's core is trained from scratch together with the same source (section 2) even this disappears ({f4(d(tb('nk_s0'), tb('base_s0')), True)}): the tail softmax degrades as the head leans on the borrowed belief.
 - **Frozen dense core** (the key model itself as the core): with the network's logit scale fixed at 1 the neural keys look large (6.053 → 5.749, the control 5.877), but that is a calibration artefact: the code features are a quantised copy of the network's own belief and the head uses them to turn that belief down (their weights on the coarse levels are negative). Once the head may rescale the network's logits (one more scalar, fitted to 0.35-0.39), the baseline is {f4(tb('fzt_dense_base'))}, the neural keys add {f4(d(tb('fzt_dense_nk'), tb('fzt_dense_base')), True)} and the control {f4(d(tb('fzt_dense_ctl'), tb('fzt_dense_base')), True)}.
 - A by-product worth noting: the class-context features can be bolted onto an existing two-level model by fitting 145 scalars for 3e6 tokens (about 4 minutes on this CPU): {f4(tb('base_s0'))} → {f4(tb('fr_ctl_c0'))}, as much as retraining the whole model with them ({f4(tb('ctl_class_s0'))}).
 """)

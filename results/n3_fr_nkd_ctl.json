@@ -1,0 +1,297 @@
+{
+ "name": "fr_nkd_ctl",
+ "args": {
+  "d": 128,
+  "L": 2,
+  "m": 64,
+  "prior": 1,
+  "mem_in": 0,
+  "tokens": 3000000.0,
+  "seed": 0,
+  "lr": 0.03,
+  "bs": 64,
+  "T": 128,
+  "index_frac": 0.8,
+  "machine": "cloud CPU child container, not target hardware",
+  "src": "nkd+cs2",
+  "c": 16,
+  "R": 64,
+  "minc": 1,
+  "minshare": 0.0,
+  "feats": 1,
+  "aux": "",
+  "tau": 1,
+  "untie": 0,
+  "init": "n3_esc64_prior.pt",
+  "freeze_core": 1,
+  "mode": "train",
+  "eval_ckpt": "",
+  "cs": "0,4,8,16,24,32,64",
+  "limit": 0,
+  "off4": -3.0,
+  "splits": "valid,test,gtail"
+ },
+ "vocab": 8192,
+ "core_params": 395776,
+ "trainable_params": 154,
+ "shortlist_index_bytes": 1490844696,
+ "keyed_lists_bytes": 2501773276,
+ "index_tokens": 107764627,
+ "gradient_train_tokens_available": 26941157,
+ "steps": 366,
+ "threads": 2,
+ "flops_per_token_core": 786432,
+ "flops_per_token_full_softmax": 2097152,
+ "flops_per_token_head": 16640,
+ "curve": [
+  {
+   "step": 0,
+   "tokens": 8192,
+   "train_bits": 5.897925561477521,
+   "seconds": 1.021691083908081,
+   "valid_bits": 5.684891286641955
+  },
+  {
+   "step": 365,
+   "tokens": 2998272,
+   "train_bits": 5.42932804315799,
+   "seconds": 240.95575857162476,
+   "valid_bits": 5.31940581096979
+  }
+ ],
+ "sources": [
+  {
+   "kind": "nk",
+   "key": "kd",
+   "pq": "t64",
+   "levels": "J;c0;c1",
+   "index_frac": 0.8,
+   "index_tokens": 107764627,
+   "top": 64,
+   "min_count_stored": "1",
+   "levels_stats": [
+    {
+     "level": "J",
+     "positions": 107764626,
+     "keys": 857014,
+     "rows": 9156465,
+     "min_count_stored": 1
+    },
+    {
+     "level": "c0",
+     "positions": 107764626,
+     "keys": 4096,
+     "rows": 257867,
+     "min_count_stored": 1
+    },
+    {
+     "level": "c1",
+     "positions": 107764626,
+     "keys": 4096,
+     "rows": 259970,
+     "min_count_stored": 1
+    }
+   ],
+   "peak_rss_gb": 4.04,
+   "bytes": 193486072,
+   "build_seconds": 16.5562744140625
+  },
+  {
+   "kind": "pat",
+   "pat": "c-1,t0;c-2,c-1,t0;c-3,c-2,c-1,t0",
+   "cls": "C256",
+   "index_frac": 0.8,
+   "index_tokens": 107764627,
+   "top": 64,
+   "levels_stats": [
+    {
+     "level": "c-1,t0",
+     "positions": 107764625,
+     "keys": 1033175,
+     "rows": 10689284
+    },
+    {
+     "level": "c-2,c-1,t0",
+     "positions": 107764624,
+     "keys": 11469105,
+     "rows": 37560627
+    },
+    {
+     "level": "c-3,c-2,c-1,t0",
+     "positions": 107764623,
+     "keys": 36747612,
+     "rows": 67164448
+    }
+   ],
+   "bytes": 2308287212,
+   "build_seconds": 91.02442359924316
+  }
+ ],
+ "keyed_slots_c": 16,
+ "keyed_rows_R": 64,
+ "keyed_levels": 6,
+ "new_scalar_params_trained": 19,
+ "step0_train_bits": 5.897925561477521,
+ "train_seconds": 247.39730644226074,
+ "machine": "cloud CPU child container, not target hardware",
+ "prior_scale_a": 0.7072083950042725,
+ "prior_offsets_by_context_order_0_to_3": [
+  -3.1318249702453613,
+  0.5693114399909973,
+  0.5871386528015137,
+  0.6482440829277039
+ ],
+ "offset_not_literal_candidate": -3.7865967750549316,
+ "aux_logit_scale_g": 0.0,
+ "own_logit_scale_tau": 0.759440541267395,
+ "keyed_feature_weights_per_level_found_logshare_log1pcount": [
+  [
+   1.3817400932312012,
+   0.2297995686531067,
+   0.0677112489938736
+  ],
+  [
+   0.08568841964006424,
+   -0.048401474952697754,
+   -0.09219931066036224
+  ],
+  [
+   0.14252889156341553,
+   -0.03913845866918564,
+   -0.09272706508636475
+  ],
+  [
+   1.0087089538574219,
+   0.13959108293056488,
+   -0.03144323080778122
+  ],
+  [
+   0.38508716225624084,
+   0.027827126905322075,
+   -0.06970380991697311
+  ],
+  [
+   1.2100200653076172,
+   0.22224992513656616,
+   0.05623195320367813
+  ]
+ ],
+ "valid": {
+  "bits_per_token": 5.372330316496741,
+  "perplexity": 41.42214378688381,
+  "tokens_scored": 281216,
+  "true_token_in_shortlist": 0.7781314007737824,
+  "mean_p_escape": 0.2248633577018979,
+  "top1_acc_exact_greedy": 0.3576574590350478,
+  "top1_acc_head_only_greedy": 0.35764679107874375,
+  "frac_positions_greedy_needs_tail": 0.38480740782885753,
+  "true_token_in_keyed_slot": 0.03718849567592171,
+  "true_token_in_index_only_shortlist_04g": 0.7644266329085116,
+  "mean_keyed_slots_used": 15.997937528447883,
+  "bits_where_true_in_keyed_slot": 8.091848631895337,
+  "bits_where_true_in_shortlist": 3.470480999544852,
+  "bits_where_true_not_in_shortlist": 12.04244351963432,
+  "bits_where_true_in_04g_shortlist": 3.4407128528635185,
+  "bits_where_true_not_in_04g_shortlist": 11.640355654093462,
+  "outside_overlap32": {
+   "tokens": 270386,
+   "bits_per_token": 5.476095067303975,
+   "true_token_in_shortlist": 0.7712122669073103,
+   "top1_acc_exact_greedy": 0.3473848498073125,
+   "true_token_in_04g_shortlist": 0.7569363798421516
+  },
+  "inside_overlap32": {
+   "tokens": 10830,
+   "bits_per_token": 2.781699115041076,
+   "true_token_in_shortlist": 0.9508771929824561,
+   "top1_acc_exact_greedy": 0.6141274238227147,
+   "true_token_in_04g_shortlist": 0.9514312096029548
+  },
+  "first_half": {
+   "tokens": 140608,
+   "bits_per_token": 5.292631459408445,
+   "true_token_in_shortlist": 0.7826652822030041,
+   "top1_acc_exact_greedy": 0.3648725534820209,
+   "true_token_in_04g_shortlist": 0.7684982362312244
+  },
+  "second_half": {
+   "tokens": 140608,
+   "bits_per_token": 5.452029173585036,
+   "true_token_in_shortlist": 0.7735975193445608,
+   "top1_acc_exact_greedy": 0.35044236458807465,
+   "true_token_in_04g_shortlist": 0.7603550295857988
+  },
+  "bits_per_byte": 1.320593169296928,
+  "expected_output_madds_exact_greedy": 411819.8124715521,
+  "expected_output_madds_sampling": 244106.32016562528,
+  "full_softmax_madds": 1048576
+ },
+ "test": {
+  "bits_per_token": 5.369628806809951,
+  "perplexity": 41.34465158383102,
+  "tokens_scored": 321472,
+  "true_token_in_shortlist": 0.7781673053951822,
+  "mean_p_escape": 0.22144350678546187,
+  "top1_acc_exact_greedy": 0.35560173203264983,
+  "top1_acc_head_only_greedy": 0.3555581823611388,
+  "frac_positions_greedy_needs_tail": 0.37950116961974917,
+  "true_token_in_keyed_slot": 0.036155559426637465,
+  "true_token_in_index_only_shortlist_04g": 0.7649095411108899,
+  "mean_keyed_slots_used": 15.998214463468047,
+  "bits_where_true_in_keyed_slot": 8.023446298164044,
+  "bits_where_true_in_shortlist": 3.472355027993116,
+  "bits_where_true_not_in_shortlist": 12.025078882322703,
+  "bits_where_true_in_04g_shortlist": 3.4458445693728263,
+  "bits_where_true_not_in_04g_shortlist": 11.62901051548447,
+  "outside_overlap32": {
+   "tokens": 301006,
+   "bits_per_token": 5.525603148116014,
+   "true_token_in_shortlist": 0.7671474987209558,
+   "top1_acc_exact_greedy": 0.340185909915417,
+   "true_token_in_04g_shortlist": 0.7529318352458091
+  },
+  "inside_overlap32": {
+   "tokens": 20466,
+   "bits_per_token": 3.0756186153132004,
+   "true_token_in_shortlist": 0.940242353171113,
+   "top1_acc_exact_greedy": 0.5823316720414345,
+   "true_token_in_04g_shortlist": 0.9410729991204925
+  },
+  "first_half": {
+   "tokens": 160736,
+   "bits_per_token": 5.185098949210835,
+   "true_token_in_shortlist": 0.7921311964961179,
+   "top1_acc_exact_greedy": 0.37092499502289467,
+   "true_token_in_04g_shortlist": 0.7789480887915589
+  },
+  "second_half": {
+   "tokens": 160736,
+   "bits_per_token": 5.554158664409068,
+   "true_token_in_shortlist": 0.7642034142942464,
+   "top1_acc_exact_greedy": 0.34027846904240494,
+   "true_token_in_04g_shortlist": 0.750870993430221
+  },
+  "bits_per_byte": 1.3407600200183347,
+  "expected_output_madds_exact_greedy": 406255.8184351981,
+  "expected_output_madds_sampling": 240520.34657107247,
+  "full_softmax_madds": 1048576
+ },
+ "gradient_text_last_400k": {
+  "bits_per_token": 5.195109082340882,
+  "perplexity": 36.63394293115678,
+  "tokens_scored": 399936,
+  "true_token_in_shortlist": 0.7872834653544567,
+  "mean_p_escape": 0.22480404927524333,
+  "top1_acc_exact_greedy": 0.37298217714834375,
+  "top1_acc_head_only_greedy": 0.3729746759481517,
+  "frac_positions_greedy_needs_tail": 0.3843464954392703,
+  "true_token_in_keyed_slot": 0.034292986877900465,
+  "true_token_in_index_only_shortlist_04g": 0.7757741238598176,
+  "mean_keyed_slots_used": 15.997602116338614,
+  "bits_where_true_in_keyed_slot": 8.078254994432761,
+  "bits_where_true_in_shortlist": 3.3792965917922526,
+  "bits_where_true_not_in_shortlist": 11.915598170672236,
+  "bits_where_true_in_04g_shortlist": 3.3599061461370323,
+  "bits_where_true_not_in_04g_shortlist": 11.544523228674423
+ }
+}
