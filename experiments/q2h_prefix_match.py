@@ -39,6 +39,10 @@ V, SEP = MT["vocab"], MT["sep_id"]
 IDX = bv.load_index(qc.index_dir(tok, order))
 if a["tail"] == "count":
     model = bv.TailHeadN(V, d, L, T, m, IDX, bv.load_tail(qc.tail_dir(tok, int(a.get("tailK", 129))))).eval()
+elif a["tail"] == "class":
+    import class_tail as ct
+    NC = int(a.get("C", 0)) or 1 << int(math.ceil(math.log2(math.sqrt(V))))
+    model = ct.ClassTailHead(V, d, L, T, m, IDX, ct.make_classes(np.bincount(qc.stream(tok, "index", mmap=True), minlength=V), NC)).eval()
 else:
     model = Head(V, d, L, T, m, bv.as_ref_layout(IDX), 0, True).eval()
 model.load_state_dict(torch.load(os.path.join(ROOT, "data", "ckpt", f"q2_{RUN}.pt"), map_location="cpu"))
@@ -91,6 +95,8 @@ with torch.no_grad():
         x = torch.stack([arr[s:s + T] for s in st]); y = torch.stack([arr[s + 1:s + T + 1] for s in st])
         if a["tail"] == "count":
             r = model.logp(x, y); et, ht = r["exact_tok"], r["head_tok"]
+        elif a["tail"] == "class":
+            r = model.greedy(x); et, ht = r["exact_tok"], r["head_tok"]
         else:
             _, _, _, ht, et, _ = model.logp(x, y)
         for i, s in enumerate(st):

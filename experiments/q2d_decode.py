@@ -13,6 +13,8 @@ Configurations
                      exact_fast  bigvocab.generate_tail_fast_n mode 0 (core step of tiny_infer_fast, w8) [fast=1]
   neural-tail model: exact       tiny_infer.generate_escape tail_mode 0 (V x d product when P(ESC) > best candidate)
                      head_only   tail_mode 2
+  class-tail model : exact       class_tail.generate_class_tail mode 0 (C x d when needed + S x d per opened class)
+                     head_only   mode 2
 bytes/s = UTF-8 bytes of the generated tokens / seconds (token byte lengths; identical to decoding the text).
 Count-tail models: the engine's tokens are checked against the PyTorch model's exact greedy token along every
 generated sequence. Indexes are memory-mapped (shared page cache) unless ram=1; one untimed pass warms them.
@@ -27,6 +29,8 @@ import bigvocab as bv  # noqa: E402
 import q2_common as qc  # noqa: E402
 import tiny_infer as ti  # noqa: E402
 import tiny_infer_fast as tf  # noqa: E402
+import class_tail as ct  # noqa: E402
+import math  # noqa: E402
 
 OUT, RUNS = sys.argv[1], sys.argv[2].split(",")
 A = dict(rounds=3, nseq=50, new=100, prompt=16, fast=1, ram=0, machine="unlabelled")
@@ -60,27 +64,42 @@ for run in RUNS:
     tok, T, mm, order, count = m_["tok"], int(a_["T"]), int(a_["m"]), int(a_["order"]), a_["tail"] == "count"
     new = min(int(A["new"]), T - PROMPT)
     state = torch.load(os.path.join(ROOT, "data", "ckpt", f"q2_{run}.pt"), map_location="cpu")
-    W, heads, ew, eb, a, off = ti.load_escape(state)
+    cls = a_["tail"] == "class"
+    if cls:
+        W, heads, ew, eb, a, off, cw, cb = ct.load_class_tail(state)
+    else:
+        W, heads, ew, eb, a, off = ti.load_escape(state)
     IDX = bv.load_index(qc.index_dir(tok, order), mmap=not int(A["ram"]))
-    TAB = bv.load_tail(qc.tail_dir(tok, int(a_.get("tailK", 129))), mmap=not int(A["ram"]))
+    TAB = bv.load_tail(qc.tail_dir(tok, int(a_.get("tailK", 129))), mmap=not int(A["ram"])) if count else None
     toklen = qc.toklen(tok).astype(np.int64)
     prompts = [np.ascontiguousarray(m_["ev"][m_["seps"][k]:m_["seps"][k] + PROMPT]) for k in stories]
-    m_.update(new=new, toklen=toklen, prompts=prompts, state=state, IDX=IDX, TAB=TAB, count=count, T=T, m=mm, order=order,
+    m_.update(new=new, toklen=toklen, prompts=prompts, state=state, IDX=IDX, TAB=TAB, count=count, cls=cls, T=T, m=mm, order=order,
               prompt_bytes=int(sum(toklen[p].sum() for p in prompts)))
-    if count:
+    if cls:                                                            # class-factored neural tail: (toks, [class products, classes opened, tail tokens])
+        NC = int(a_.get("C", 0)) or 1 << int(math.ceil(math.log2(math.sqrt(m_["meta"]["vocab"]))))
+        classes = ct.make_classes(np.bincount(qc.stream(tok, "index", mmap=True), minlength=m_["meta"]["vocab"]), NC)
+        m_["classes"] = classes
+
+        def mk(mode, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, IDX=IDX, cw=cw, cb=cb, co=classes[0], mem=classes[2], mm=mm, new=new):
+            def f(p):
+                toks, st = ct.generate_class_tail(p, new, mm, mode, *W, heads, ew, eb, a, off, *IDX, cw, cb, co, mem)
+                return toks, int(st[0]), int(st[2]), int(st[1])
+            return f
+        cfgs.append((run, "exact", mk(0))); cfgs.append((run, "head_only", mk(2)))
+    elif count:
         cfgs.append((run, "exact", lambda p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, IDX=IDX, TAB=TAB, mm=mm, new=new:
-                     bv.generate_tail_n(p, new, mm, 0, *W, heads, ew, eb, a, off, *IDX, *TAB)))
+                     bv.generate_tail_n(p, new, mm, 0, *W, heads, ew, eb, a, off, *IDX, *TAB) + (0,)))
         cfgs.append((run, "head_only", lambda p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, IDX=IDX, TAB=TAB, mm=mm, new=new:
-                     bv.generate_tail_n(p, new, mm, 2, *W, heads, ew, eb, a, off, *IDX, *TAB)))
+                     bv.generate_tail_n(p, new, mm, 2, *W, heads, ew, eb, a, off, *IDX, *TAB) + (0,)))
         if int(A["fast"]):
             FW = tf.prepare(W)
             cfgs.append((run, "exact_fast", lambda p, FW=FW, heads=heads, ew=ew, eb=eb, a=a, off=off, IDX=IDX, TAB=TAB, mm=mm, new=new:
-                         bv.generate_tail_fast_n(p, new, mm, 0, *FW, heads, ew, eb, a, off, *IDX, *TAB)))
+                         bv.generate_tail_fast_n(p, new, mm, 0, *FW, heads, ew, eb, a, off, *IDX, *TAB) + (0,)))
     else:
         I11 = bv.as_ref_layout(IDX)
         for cname, mode in (("exact", 0), ("head_only", 2)):
             cfgs.append((run, cname, lambda p, W=W, heads=heads, ew=ew, eb=eb, a=a, off=off, I11=I11, mm=mm, new=new, mode=mode:
-                         ti.generate_escape(p, new, mm, mode, *W, heads, ew, eb, a, off, *I11) + (0,)))
+                         ti.generate_escape(p, new, mm, mode, *W, heads, ew, eb, a, off, *I11) + (0, 0)))
 print("compiling / warming", len(cfgs), "configurations", flush=True)
 for run, cname, fn in cfgs:                                            # compile, and touch every index page that will be used
     for p in M[run]["prompts"]:
@@ -114,14 +133,19 @@ for run in RUNS:
                                 "generated_utf8_bytes": nb, "generated_bytes_per_s": nb / best, "generated_bytes_per_token": nb / ntok,
                                 "new_tokens_per_s_median_round": ntok / float(np.median(ts)), "generated_bytes_per_s_median_round": nb / float(np.median(ts)),
                                 "tail_consultations_per_new_token": sum(int(r[1]) for r in res) / ntok,
-                                "tail_tokens_emitted_per_new_token": sum(int(r[2]) for r in res) / ntok if m_["count"] else None}
+                                "tail_tokens_emitted_per_new_token": sum(int(r[2]) for r in res) / ntok if (m_["count"] or m_["cls"]) else None,
+                                "classes_opened_per_new_token": sum(int(r[3]) for r in res) / ntok if m_["cls"] else None}
     ex = outs[(run, "exact")]
     rr["head_only_sequences_identical_to_exact"] = float(np.mean([(x[0] == y[0]).all() for x, y in zip(outs[(run, "head_only")], ex)]))
     if (run, "exact_fast") in outs:
         rr["fast_core_sequences_identical_to_reference_core"] = float(np.mean([(x[0] == y[0]).all() for x, y in zip(outs[(run, "exact_fast")], ex)]))
     # multiply-adds per generated token (KV cache, attention over the cache ignored as elsewhere in the repository)
     madds = L * 12 * d * d + (m_["m"] + 1) * d
-    if not m_["count"]:
+    if m_["cls"]:                                                      # C x d when the class probabilities are needed, S x d per opened class
+        nc, sc = m_["classes"][2].shape
+        madds += (rr["configs"]["exact"]["tail_consultations_per_new_token"] * nc + rr["configs"]["exact"]["classes_opened_per_new_token"] * sc) * d
+        rr["classes"], rr["class_size"] = int(nc), int(sc)
+    elif not m_["count"]:
         madds += rr["configs"]["exact"]["tail_consultations_per_new_token"] * meta["vocab"] * d
     rr["madds_per_new_token_exact"] = madds
     rr["madds_per_generated_byte_exact"] = madds / rr["configs"]["exact"]["generated_bytes_per_token"]
@@ -133,6 +157,15 @@ for run in RUNS:
         with torch.no_grad():
             r = model.logp(seqs, torch.zeros_like(seqs))
         agree = (r["exact_tok"][:, PROMPT - 1:-1] == seqs[:, PROMPT:])
+        rr["engine_tokens_equal_pytorch_exact_greedy"] = float(agree.float().mean())
+        rr["engine_tokens_checked"] = int(agree.numel())
+        del model
+    if m_["cls"]:                                                      # against the brute-force argmax of the full mixture
+        model = ct.ClassTailHead(meta["vocab"], d, L, m_["T"], m_["m"], m_["IDX"], m_["classes"]).eval()
+        model.load_state_dict(m_["state"])
+        seqs = torch.from_numpy(np.stack([r[0] for r in ex]))
+        g_ = model.greedy(seqs)
+        agree = (g_["exact_tok"][:, PROMPT - 1:-1] == seqs[:, PROMPT:])
         rr["engine_tokens_equal_pytorch_exact_greedy"] = float(agree.float().mean())
         rr["engine_tokens_checked"] = int(agree.numel())
         del model
