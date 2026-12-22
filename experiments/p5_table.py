@@ -17,7 +17,8 @@ ld = lambda p: json.load(open(p)) if os.path.exists(p) else None
 rng = lambda v: None if not v else (round(min(v)), round(max(v)))
 
 speed = {}       # name -> config -> list of (tok/s, bytes/s, tail rate) over sessions
-dense = {}       # 1M / 3M -> list of (tok/s, bytes/s)
+dense = {}       # 1M / 3M -> list of (tok/s, bytes/s), the 06f engine (w7's script and its functions copied into p5_dense_fast_engine)
+dense_fast = {}  # the same models in the tiny_infer_fast kernels with the int8-screened output layer
 for tag in tags:
     for f in sorted(glob.glob(os.path.join(R_, f"p5_cpu_inference_{tag}_*.json"))):
         for name, M in ld(f)["models"].items():
@@ -29,6 +30,11 @@ for tag in tags:
             d = ld(f)
             if d and "new_tokens_per_s" in d:
                 dense.setdefault(m, []).append((d["new_tokens_per_s"], d["generated_bytes_per_s"]))
+        for f in sorted(glob.glob(os.path.join(R_, f"p5_dense_fast_engine_{m}_{tag}_*.json"))):
+            d = ld(f)["runs"]
+            dense.setdefault(m, []).append((d["reference_engine_06f"]["new_tokens_per_s"], d["reference_engine_06f"]["generated_bytes_per_s"]))
+            dense_fast.setdefault(m, []).append((d["fast_kernels_int8_screened_output"]["new_tokens_per_s"],
+                                                 d["fast_kernels_int8_screened_output"]["generated_bytes_per_s"]))
 
 rows = []
 for m in ("1M", "3M", "8M"):
@@ -42,6 +48,8 @@ for m in ("1M", "3M", "8M"):
          "w7_engine_bytes_s": g["generated_bytes_per_s"] if g else None}
     if m in dense:
         r["same_session_tok_s"] = rng([v[0] for v in dense[m]]); r["same_session_bytes_s"] = rng([v[1] for v in dense[m]])
+    if m in dense_fast:
+        r["fast_tok_s"] = rng([v[0] for v in dense_fast[m]]); r["fast_bytes_s"] = rng([v[1] for v in dense_fast[m]])
     rows.append(r)
 for f in sorted(glob.glob(os.path.join(R_, "p5_ts_*.json"))):
     q = ld(f)
@@ -79,7 +87,7 @@ print("|---|---|---|---|---|---|---|---|")
 for r in rows:
     if r["kind"] == "dense":
         sp = rg(r.get("same_session_bytes_s")) + (f" (w7: {r['w7_engine_bytes_s']:,.0f})" if r.get("w7_engine_bytes_s") else "")
-        print(f"| {r['model']} | {f3(r['bits_per_byte'])} | {pc(r['top1'])} | - | {kk(r['madds_per_token'])} | {kk(r['madds_per_byte'])} | {sp} | - |")
+        print(f"| {r['model']} | {f3(r['bits_per_byte'])} | {pc(r['top1'])} | - | {kk(r['madds_per_token'])} | {kk(r['madds_per_byte'])} | {sp} | {rg(r.get('fast_bytes_s'))} |")
     else:
         print(f"| {r['model']} (`{r['name']}`) | {f3(r['bits_per_byte'])} | {pc(r['top1'])} | {f3(r['dev_bits_per_token'])} | {kk(r['madds_per_token'])} | "
               f"{kk(r['madds_per_byte'])} | {rg(r.get('ref_bytes_s'))} | {rg(r.get('fast_bytes_s'))} |")

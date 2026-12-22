@@ -41,6 +41,23 @@ Pilots, first 1,000 steps of the 40M-token schedule, identical batches (seed 0, 
 
 Variant A is used for every trunk run below (`inj_scale=0.0625 detach_in=1 lr_trunk=1e-3`; the local decoder keeps lr 3e-3 as in 06d). With Adam, the fixed scale is the same as a 16 times smaller learning rate for P alone. The auxiliary loss (D) changed nothing measurable in 1,000 steps and was not used. Not tested: scale 1/16 with gradient into E; scales below 1/16. These choices were made on training loss and the dev slice (the last 400k tokens of the train stream, in neither the index nor the gradient data), never on the evaluation set.
 
-## Results
+## Results so far (INTERIM, 40M gradient tokens; the long runs and the remaining ablations are still running)
 
-(filled in below as runs finish)
+Quality: bits per byte on the fixed evaluation set, story tokens 2.. charged, divided by all story bytes (the convention of the reference table). Speed: timing session `s1` (05:36-05:48 UTC, all training jobs stopped with SIGSTOP, everything strictly on one thread including the BLAS behind numba), greedy, 100 new tokens after a 16-token prompt, 50 prompts, best of 3, two rounds; the range over the two rounds is shown. "Reference engine" = `tiny_infer.step` for ours and the 06f engine for the published models; "fast engine" = `tiny_infer_fast` kernels for ours and the same kernels with the int8-screened output layer for the published models (`experiments/p5_dense_fast_engine.py`, tokens identical to the 06f engine on 50 of 50 prompts).
+
+| Model | bits/byte | top-1 | dev bits/token | madds/token | madds/byte | bytes/s reference engine | bytes/s fast engine |
+|---|---|---|---|---|---|---|---|
+| TinyStories-1M (published) | 0.783 | 48.9% | - | 3,610k | 865k | 4,023-4,260 (w7: 4,730) | 8,583-8,663 |
+| TinyStories-3M (published) | 0.627 | 56.1% | - | 8,006k | 1,918k | 1,847-2,159 (w7: 2,590) | 3,786-3,943 |
+| tiny two-level alone, T=128 (`tiny_40M`, exp. 1) | 0.7010 | 51.2% | 2.968 | 503k | 119k | 36,447-42,546 | 61,146-76,469 |
+| tiny two-level alone, T=256 (`tinyT256_40M`, control) | 0.7036 | 51.2% | 2.980 | 497k | 118k | 27,580-37,043 | 70,617-75,853 |
+| trunk D=256x4 every K=4 + local d=128 L=2 (`k4_40M`, exp. 2) | 0.6929 | 51.7% | 2.940 | 1,347k | 319k | 11,957-13,620 | 14,890-17,573 |
+| trunk D=256x4 every K=8 + local d=128 L=2 (`k8_40M`) | 0.6986 | 51.3% | 2.967 | 952k | 226k | 18,432-20,547 | 22,467-25,830 |
+
+- **Experiment 1 reproduces the reference**: 0.70104 bits/byte against w7's 0.70104 (equal to 7 digits; also the last training loss, 3.13671 bits/token), although trained with the cheaper loss: the cheaper loss is the same loss.
+- **At 40M tokens the trunk helps little.** K=4: 0.6929, i.e. 0.0082 below the tiny model (11% of the 0.074 between the tiny model and the 3M model) and 0.0108 below the same-setup control without a trunk. K=8: 0.6986 (0.0024 / 0.0050). Longer windows alone do not help the tiny model (0.7036 with T=256 against 0.7010 with T=128 at equal tokens).
+- **The trunk costs a factor 3-4 in decoding speed.** In this session the tiny model decodes at 36-43k bytes/s (reference engine) / 61-76k (fast engine); K=4 at 12-14k / 15-18k; K=8 at 18-21k / 22-26k. The trunk's 12.6 MB of weights are streamed from the L3 cache once per call (about 0.7 ms per call in the fast engine), which is why the measured cost is higher than the multiply-add ratio suggests (K=4: 2.7x the multiply-adds, 3.9-4.4x the time in the fast engine).
+- This container is slower than w7's for the same code (tiny model 36-43k against 48k bytes/s; 3M model 1.8-2.2k against 2.59k), so only same-session ratios are meaningful: K=8 runs at 8.5-11x the 3M model's bytes/s when both are in the reference-style engines and at 5.7-6.8x when both are in the fast kernels; K=4 at 5.5-7.4x and 3.8-4.6x.
+- Compiled decoding is exact on the trained models: for all four models the 100 greedy tokens of both engines equal the PyTorch model's on 5 of 5 prompts, tail-on-demand equals always-tail, the fast engine equals the reference engine, and the K=0 path equals `generate_escape` / `generate_escape_fast` on all 200 prompts.
+
+**Where the (small) gain comes from** (`results/p5_diag_k8_40M.json`, `p5_diag_tinyT256_40M.json`; first 150k dev tokens): the trained K=8 model depends on its trunk (3.014 bits/token as trained, 3.337 with the injected vector zeroed, 3.254 when each window is given the trunk states of another window), yet it is only 0.018 better than the control without a trunk (3.032). The local decoder hands part of its work to the trunk rather than gaining much new information from it. By place in the block the gain over the control is 0.019 / 0.022 / 0.018 / 0.026 / 0.024 / 0.017 / 0.005 / 0.013 bits/token for places 0..7: staleness costs something at the last two places, but even where the trunk state is completely fresh (place 0) the gain is only 0.02 bits/token. So at this budget the limit is not staleness.
