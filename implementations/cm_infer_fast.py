@@ -1,71 +1,132 @@
 """Faster single-stream decoder for the context-mixing head: same model and same tokens as cm_infer.cm_generate
-(checked token for token in tests/test_cm.py and at every timing run), about half the work per token.
+(checked token for token in tests/test_cm.py and at every timing run).
 
-Differences from cm_infer.py (none changes a value other than by float64 summation order):
-  * one pass: the candidate scan accumulates each candidate's bias-table sum directly, instead of writing the input
-    matrix X and the code matrix and reading them back;
-  * the weight sets of the position that do not depend on the scan (token, hashed contexts, per-order context state)
-    are fetched before the scan, so their cache misses overlap with the list reads; the first rows of all lists are
-    touched right after the lookups for the same reason;
-  * per-token constants (log p1, p1, token bias) sit in one row of one table; count buckets come from a table;
-  * nothing is computed for inputs that are switched off (cache, skip).
+Differences from cm_infer.py (none changes a value other than by float64 summation order; the weights must be
+float32-representable, see round_weights32, so that the float32 copies used here hold the same numbers):
+  * context lookup: one table row per context (key and packed first-entry / length / backoff / state in 16 bytes)
+    behind a fine bucket directory: two dependent cache misses per order instead of four to five; all orders are
+    looked up, and the first rows of all their lists touched, before anything is used, so the misses overlap;
+  * the weight sets of the position that do not depend on the scan are fetched before the scan (one row per selector
+    holding the candidate and the ESCAPE weights together, float32);
+  * one pass over the lists accumulates each candidate's bias-table sum; no input / code matrices are written;
+  * duplicate detection and slot lookup share one int32 word per token; per-token constants share one row;
+  * exact arithmetic for the tail (tail mass from exact counts, p1 sums) is done only when ESCAPE beats the best
+    candidate, i.e. when a tail token could be the argmax.
 
-  FX = prepare_fast(feat, W)       # W: weight dict (cm_train) -> extra tables
-  toks, n_checks, n_tail = cm_generate_fast(prompt, n_new, mode, *feat.args(), feat.top, feat.topq, *cmt.to_decoder(W, fl), *FX)
+  FX = prepare_fast(feat, W)       # W: weight dict of cm_train (after round_weights32) -> packed tables
+  toks, n_checks, n_tail = cm_generate_fast(prompt, n_new, mode, *feat.args(), feat.top, feat.topq, fl, *FX)
 """
 import numpy as np
 from numba import njit
 from tiny_infer import _key
-from cm_head import (cache_push, cache_reset, tail_best, _row_counts, _find, _dbucket, _skip_rank_bucket, NSKIP, LOGTAB, _ILPQ,
+from cm_head import (cache_push, cache_reset, tail_best, _dbucket, _skip_rank_bucket, NSKIP, _ILPQ, dims,
                      C_M, C_N, C_CC1, C_CC2, C_CACHE, C_SKIP, C_H2, C_H3, C_CPOL, C_CTHR, C_CMIN, C_TAIL)
 from cm_index import LPQ, QMAX, NTU, count_bucket
 
+ULEN_MAX = 511
+WNAMES = ("w0", "u0", "Wtok", "Utok", "Wh2", "Uh2", "Wh3", "Uh3", "Wtu", "Utu", "Wntr", "Untr", "Wc", "Btok", "A", "Bd", "Bc", "Bs", "R", "G",
+          "Wcw")
+
+
+def round_weights32(W):
+    """round every weight to the nearest float32 (in place; the dict keeps float64 arrays holding float32 values).
+    The model is DEFINED with these weights: evaluation, the reference decoder and the fast decoder all use them."""
+    for k in W:
+        W[k][...] = W[k].astype(np.float32).astype(np.float64)
+    return W
+
+
+@njit(cache=True)
+def _fill_ctx(keys, meta, ctx):
+    for i in range(keys.shape[0]):
+        U = np.int64(meta[i + 1, 0]) - np.int64(meta[i, 0])
+        if U > ULEN_MAX:
+            U = ULEN_MAX
+        pk = np.uint64(meta[i, 2])
+        ctx[i, 0] = keys[i]
+        ctx[i, 1] = (np.uint64(meta[i, 0]) | (np.uint64(U) << np.uint64(32)) | ((pk >> np.uint64(16)) << np.uint64(41))
+                     | ((pk & np.uint64(0xFFFF)) << np.uint64(48)))
+
 
 def prepare_fast(feat, W):
-    """(tokrow float64 [V, 4] = (log p1 as the float32 input value, p1, token bias, 0); cbt uint8 [4098] count buckets)."""
-    V = feat.V
-    lq1 = feat.tab[1]
-    tokrow = np.zeros((V, 4), dtype=np.float64)
-    tokrow[:, 0] = (-lq1.astype(np.float32) * _ILPQ).astype(np.float64)
-    tokrow[:, 1] = feat.tab[2]
-    tokrow[:, 2] = W["Btok"]
-    cbt = count_bucket(np.arange(4098)).astype(np.int64)
-    return tokrow, cbt
+    """packed tables for cm_generate_fast (the reference index arrays stay in use for the exact tail arithmetic)."""
+    V, N = feat.V, feat.N
+    F, NC, NS, FE = dims(N)
+    keys, metas, ents, drs, shifts = feat.L
+    ctxs, dirs, shs = [], [], []
+    for n in range(2, N + 1):
+        k, mt = keys[n - 2], metas[n - 2]
+        ctx = np.zeros((len(k) + 1, 2), dtype=np.uint64)
+        _fill_ctx(k, mt, ctx)
+        ctx[-1, 0] = np.uint64(0xFFFFFFFFFFFFFFFF)
+        bits = int(max(1, min(27, int(np.ceil(np.log2(max(len(k), 2)))))))
+        edges = np.arange(2 ** bits, dtype=np.uint64) << np.uint64(64 - bits)
+        dr = np.empty(2 ** bits + 1, dtype=np.uint32)
+        dr[:-1] = np.searchsorted(k, edges)
+        dr[-1] = len(k)
+        ctxs.append(ctx); dirs.append(dr); shs.append(64 - bits)
+    f32 = lambda a: np.ascontiguousarray(a.astype(np.float32))
+    for name in WNAMES:
+        assert (W[name].astype(np.float32).astype(np.float64) == W[name]).all(), "weights must be float32-representable (round_weights32)"
+    cat = lambda a, b: f32(np.concatenate([a, b], axis=-1))
+    tokrow = np.zeros((V, 2), dtype=np.float32)
+    tokrow[:, 0] = -feat.tab[1].astype(np.float32) * _ILPQ
+    tokrow[:, 1] = W["Btok"]
+    cbt = count_bucket(np.arange(4098)).astype(np.int32)
+    return (tuple(ctxs), tuple(dirs), np.array(shs, dtype=np.uint64), tokrow, cbt,
+            cat(W["w0"], W["u0"]), cat(W["Wtok"], W["Utok"]), cat(W["Wh2"], W["Uh2"]), cat(W["Wh3"], W["Uh3"]), cat(W["Wtu"], W["Utu"]),
+            cat(W["Wntr"], W["Untr"]), f32(W["Wc"]), f32(W["A"]), f32(W["Bd"]), f32(W["Bc"]), f32(W["Bs"]), f32(W["R"]), f32(W["G"]),
+            f32(W["Wcw"]))
+
+
+def fast_bytes(FX):
+    """bytes of the packed context tables and directories (the part of the index the fast decoder adds)."""
+    return int(sum(a.nbytes for a in FX[0]) + sum(a.nbytes for a in FX[1]))
 
 
 @njit(cache=True)
-def _acc2(dst, src, g):
+def _accw(dst, src, g):
     for j in range(dst.shape[0]):
-        dst[j] += g * src[j]
+        dst[j] += g * np.float64(src[j])
 
 
 @njit(cache=True)
-def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
-                     sk_first, sk_keys, sk_ent, sk_dir, top, topq,
-                     fl, w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, Wc, Btok, A, Bd, Bc, Bs, R, G, Wcw,
-                     tokrow, cbt):
+def _accg(wu, row, gw, gu, F):
+    for j in range(F):
+        wu[j] += gw * np.float64(row[j])
+    for j in range(F, wu.shape[0]):
+        wu[j] += gu * np.float64(row[j])
+
+
+@njit(cache=True)
+def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
+                     sk_first, sk_keys, sk_ent, sk_dir, top, topq, fl,
+                     ctxs, dirs, shs, tokrow, cbt, WU0, WUtok, WUh2, WUh3, WUtu, WUntr, Wc, A, Bd, Bc, Bs, R, G, Wcw):
     """same output as cm_infer.cm_generate (mode 0 exact greedy, 2 head only)."""
     m = cfg[C_M]; N = cfg[C_N]
     V = lq1.shape[0]
     F = N + 3 + NSKIP; FE = N + 3
+    FW = F + FE + 1
     nf = 3 + (N - 1) + 1
     P = len(prompt)
     n_tok = P + n_new
     toks = np.zeros(n_tok, dtype=np.int64)
     toks[:P] = prompt
-    stamp = np.zeros(V, dtype=np.int64); slot_of = np.zeros(V, dtype=np.int32); wst = np.zeros(V, dtype=np.int64)
+    stamp = np.zeros(V, dtype=np.int64)                       # only for the tail check (reference structure)
+    ss = np.zeros(V, dtype=np.int32)                          # sid * 256 + slot of the position at which w became a candidate
+    wst = np.zeros(V, dtype=np.int64)
     wcnt = np.zeros(V, dtype=np.int32); lastp = np.zeros(V, dtype=np.int32); prevocc = np.zeros(n_tok + 1, dtype=np.int32)
     wlist = np.zeros(n_tok + 1, dtype=np.int32); fst = np.zeros(V, dtype=np.int64); fc1 = np.zeros(V, dtype=np.int32)
     fc2 = np.zeros(V, dtype=np.int32); wk = np.zeros((6, 8), dtype=np.int64); ctr = np.zeros(4, dtype=np.int64)
     wpl = np.zeros(V, dtype=np.int32)
     cand = np.zeros(m, dtype=np.int64); disc = np.zeros(m, dtype=np.int64); lq = np.zeros((m + 1, N), dtype=np.int64)
     cnt = np.zeros((m, N), dtype=np.int64); src = np.zeros(m, dtype=np.int64)
-    zb = np.zeros(m, dtype=np.float64); z = np.zeros(m, dtype=np.float64)
+    zb = np.zeros(m, dtype=np.float64)
     sx = np.zeros((m, NSKIP), dtype=np.float64); scode = np.zeros((m, NSKIP), dtype=np.int64)
-    wpos = np.zeros(F, dtype=np.float64); upos = np.zeros(FE + 1, dtype=np.float64)
+    wu = np.zeros(FW, dtype=np.float64)                       # position weights: candidates [0, F), ESCAPE [F, FW)
     abase = np.zeros(N + 2, dtype=np.float64); arow = np.zeros(N + 1, dtype=np.int64)
     sck = np.zeros(N + 1, dtype=np.int64); nk = np.zeros(N + 1, dtype=np.int64)
-    escf = np.zeros(FE, dtype=np.float64)
+    cidx = np.zeros(N + 1, dtype=np.int64)
     use_cache = cfg[C_CACHE] != 0
     use_skip = cfg[C_SKIP] != 0
     tail_on = cfg[C_TAIL] != 0
@@ -76,14 +137,17 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
     D2 = Dk[2]
     nchk = 0; ntail = 0
     touch = 0
+    assert n_tok < (1 << 22)
     cache_reset(ctr)
+    sid = 0
     for t in range(n_tok - 1):
         if use_cache:
             cache_push(toks, t, 0, cpol, lq1, wst, wcnt, lastp, prevocc, wlist, wpl, ctr)
         if t < P - 1:
             continue
-        ctr[0] += 1
-        sid = ctr[0]; wid = ctr[1]
+        sid += 1
+        sbase = np.int32(sid * 256)
+        wid = ctr[1]
         xt = toks[t]
         # ---- cache candidates (as cm_head.cm_position)
         c0 = 0
@@ -97,8 +161,8 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                 fc1[f] += 1
                 if has_prev and p - 1 >= 0 and toks[p - 1] == toks[t - 1]:
                     fc2[f] += 1
-                if c0 < cc1 and stamp[f] != sid:
-                    stamp[f] = sid; slot_of[f] = c0; cand[c0] = f; disc[c0] = 0; src[c0] = 1
+                if c0 < cc1 and (ss[f] >> 8) != sid:
+                    ss[f] = sbase + c0; cand[c0] = f; disc[c0] = 0; src[c0] = 1
                     c0 += 1
                 p = prevocc[p]
             lim = c0 + cc2
@@ -110,8 +174,8 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                         if c0 >= lim:
                             break
                         w = wlist[i]
-                        if stamp[w] != sid:
-                            stamp[w] = sid; slot_of[w] = c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
+                        if (ss[w] >> 8) != sid:
+                            ss[w] = sbase + c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
                             c0 += 1
                 elif cpol == 2:
                     thr = cfg[C_CTHR]; cmin = cfg[C_CMIN]
@@ -121,22 +185,23 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                         w = wlist[i]
                         if wcnt[w] < cmin:
                             break
-                        if lq1[w] >= thr and stamp[w] != sid:
-                            stamp[w] = sid; slot_of[w] = c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
+                        if lq1[w] >= thr and (ss[w] >> 8) != sid:
+                            ss[w] = sbase + c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
                             c0 += 1
                 else:
                     p = t
                     while p >= 0 and c0 < lim:
                         w = toks[p]
-                        if stamp[w] != sid:
-                            stamp[w] = sid; slot_of[w] = c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
+                        if (ss[w] >> 8) != sid:
+                            ss[w] = sbase + c0; cand[c0] = w; disc[c0] = 0; src[c0] = 2
                             c0 += 1
                         p -= 1
-        # ---- lookups
+        # ---- lookups: directory -> context row (key, packed value)
         h2 = np.uint64(0); h3 = np.uint64(0)
         for n in range(N, 1, -1):
             L = n - 1
-            wk[0, n] = 0; wk[1, n] = 0; wk[2, n] = 0; wk[3, n] = 0; wk[4, n] = 0; wk[5, n] = 0
+            wk[0, n] = 0; wk[1, n] = 0; wk[2, n] = 0; wk[3, n] = 0
+            cidx[n] = -1
             if t - L + 1 >= 0:
                 q = _key(toks, t, L)
                 if L == 2:
@@ -146,13 +211,18 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                 elif L == 1:
                     if h2 == 0:
                         h2 = q
-                i = _find(keys[n - 2], drs[n - 2], shifts[n - 2], q)
-                if i >= 0:
-                    mt = metas[n - 2]
-                    wk[0, n] = mt[i, 0]; wk[1, n] = mt[i + 1, 0]; wk[4, n] = mt[i, 1]
-                    pk = np.int64(mt[i, 2])
-                    wk[2, n] = pk & 0xFFFF; wk[3, n] = pk >> 16
-                    touch += ents[n - 2][mt[i, 0], 0]            # start the read of the list's first row now
+                cx = ctxs[n - 2]
+                i = np.int64(dirs[n - 2][np.int64(q >> shs[n - 2])])
+                while cx[i, 0] < q:
+                    i += 1
+                if cx[i, 0] == q:
+                    v = cx[i, 1]
+                    lo = np.int64(v & np.uint64(0xFFFFFFFF))
+                    wk[0, n] = lo; wk[1, n] = lo + np.int64((v >> np.uint64(32)) & np.uint64(0x1FF))
+                    wk[3, n] = np.int64((v >> np.uint64(41)) & np.uint64(0x7F))
+                    wk[2, n] = np.int64(v >> np.uint64(48))
+                    cidx[n] = i
+                    touch += ents[n - 2][lo, 0]                # start reading the list now
         if N < 3 and t - 1 >= 0:
             h2 = _key(toks, t, 2)
         if h3 == 0:
@@ -160,29 +230,27 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
         s1 = np.int64(h2 & h2mask); s2 = np.int64(h3 & h3mask)
         # ---- weight sets that do not depend on the scan
         gi = 0
-        for j in range(F):
-            wpos[j] = w0[j]
-        for j in range(FE + 1):
-            upos[j] = u0[j]
+        for j in range(FW):
+            wu[j] = np.float64(WU0[j])
         tp = 0
         for k in range(N - 1):
             if wk[3, k + 2] > 0:
                 tp = wk[3, k + 2]
-        if fl[0] != 0 and not gate:
-            _acc2(wpos, Wtok[xt], 1.0); _acc2(upos, Utok[xt], 1.0)
-        if fl[1] != 0 and not gate:
-            _acc2(wpos, Wh2[s1], 1.0); _acc2(upos, Uh2[s1], 1.0)
-        if fl[2] != 0 and not gate:
-            _acc2(wpos, Wh3[s2], 1.0); _acc2(upos, Uh3[s2], 1.0)
-        if fl[3] != 0 and not gate:
-            for k in range(N - 1):
-                _acc2(wpos, Wtu[k, wk[3, k + 2]], 1.0); _acc2(upos, Utu[k, wk[3, k + 2]], 1.0)
-        # per-order bias rows and the bias of "absent at every level above n"
+        if not gate:
+            if fl[0] != 0:
+                _accw(wu, WUtok[xt], 1.0)
+            if fl[1] != 0:
+                _accw(wu, WUh2[s1], 1.0)
+            if fl[2] != 0:
+                _accw(wu, WUh3[s2], 1.0)
+            if fl[3] != 0:
+                for k in range(N - 1):
+                    _accw(wu, WUtu[k, wk[3, k + 2]], 1.0)
         abase[N + 1] = 0.0
         abase[N] = 0.0
         for k in range(N, 1, -1):
             arow[k] = wk[3, k] * 16
-            abase[k - 1] = abase[k] + A[k - 2, arow[k]]          # sum over levels >= k of A[level][tu * 16 + 0]
+            abase[k - 1] = abase[k] + np.float64(A[k - 2, arow[k]])
         # ---- scan
         for k in range(2, N + 1):
             sck[k] = 0; nk[k] = 0
@@ -192,28 +260,40 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
             ent = ents[n - 2]
             j = wk[0, n]; hi = wk[1, n]
             full = False
+            top_n = n == N
             while j < hi:
                 w = np.int64(ent[j, 0])
-                if stamp[w] != sid:
+                sw = ss[w]
+                if (sw >> 8) != sid:
                     if c >= m:
                         full = True
                         break
-                    stamp[w] = sid; slot_of[w] = c; cand[c] = w; src[c] = 0
+                    ss[w] = sbase + c; cand[c] = w; src[c] = 0
                     s = c
                     c += 1
-                elif disc[slot_of[w]] == 0:
-                    s = np.int64(slot_of[w])
                 else:
-                    j += 1
-                    continue
+                    s = np.int64(sw & 255)
+                    if disc[s] != 0:
+                        j += 1
+                        continue
                 disc[s] = n
-                _row_counts(ent, j, n, N, cnt[s])
-                b = abase[n] + Bd[n * 16 + cbt[cnt[s, n - 1] if cnt[s, n - 1] < 4097 else 4097]]
+                b = abase[n]
                 for k in range(2, n + 1):
                     lq[s, k - 1] = ent[j, 1 + n - k]
-                    ck_ = cnt[s, k - 1]
-                    b += A[k - 2, arow[k] + cbt[ck_ if ck_ < 4097 else 4097]]
+                    if k == N:
+                        ck_ = np.int64(ent[j, n]) | (np.int64(ent[j, n + 1]) << 16)
+                    elif top_n:
+                        ck_ = np.int64(ent[j, n + 2 + (n - 1 - k)])
+                    else:
+                        ck_ = np.int64(ent[j, n + (n - k)])
+                    cnt[s, k - 1] = ck_
+                    cb = cbt[ck_ if ck_ < 4097 else 4097]
+                    b += np.float64(A[k - 2, arow[k] + cb])
+                    if k == n:
+                        b += np.float64(Bd[n * 16 + cb])
                     sck[k] += ck_; nk[k] += 1
+                for k in range(n + 1, N + 1):
+                    cnt[s, k - 1] = 0
                 zb[s] = b
                 j += 1
             wk[5, n] = j
@@ -234,39 +314,39 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                 if cn2 > 0:
                     disc[s] = 2
                     pp = (cn2 - D2 + D2 * u2 * p1[w]) / t2
-                    v = np.int64(-np.log(pp) * LPQ + 0.5)
-                    lq[s, 1] = v if v < QMAX else QMAX
+                    v_ = np.int64(-np.log(pp) * LPQ + 0.5)
+                    lq[s, 1] = v_ if v_ < QMAX else QMAX
                     cb2 = cbt[cn2 if cn2 < 4097 else 4097]
-                    zb[s] = abase[2] + Bd[2 * 16 + cb2] + A[0, arow[2] + cb2]
+                    zb[s] = abase[2] + np.float64(Bd[2 * 16 + cb2]) + np.float64(A[0, arow[2] + cb2])
                     sck[2] += cn2; nk[2] += 1
                 else:
                     disc[s] = 1
-                    zb[s] = abase[1] + Bd[16]
+                    zb[s] = abase[1] + np.float64(Bd[16])
         # ---- unigram fill
         i = 0
         while c < m:
             w = np.int64(uni[i])
             i += 1
-            if stamp[w] != sid:
-                stamp[w] = sid; slot_of[w] = c; cand[c] = w; src[c] = 0; disc[c] = 1
+            if (ss[w] >> 8) != sid:
+                ss[w] = sbase + c; cand[c] = w; src[c] = 0; disc[c] = 1
                 for k in range(2, N + 1):
                     cnt[c, k - 1] = 0
-                zb[c] = abase[1] + Bd[16]
+                zb[c] = abase[1] + np.float64(Bd[16])
                 c += 1
         # ---- the rest of the position's weights (second layer and / or the n_tr family)
         if gate:
             gi = ntr * NTU + tp
             if fl[0] != 0:
-                _acc2(wpos, Wtok[xt], G[gi, 0]); _acc2(upos, Utok[xt], G[gi, nf])
+                _accg(wu, WUtok[xt], np.float64(G[gi, 0]), np.float64(G[gi, nf]), F)
             if fl[1] != 0:
-                _acc2(wpos, Wh2[s1], G[gi, 1]); _acc2(upos, Uh2[s1], G[gi, nf + 1])
+                _accg(wu, WUh2[s1], np.float64(G[gi, 1]), np.float64(G[gi, nf + 1]), F)
             if fl[2] != 0:
-                _acc2(wpos, Wh3[s2], G[gi, 2]); _acc2(upos, Uh3[s2], G[gi, nf + 2])
+                _accg(wu, WUh3[s2], np.float64(G[gi, 2]), np.float64(G[gi, nf + 2]), F)
             if fl[3] != 0:
                 for k in range(N - 1):
-                    _acc2(wpos, Wtu[k, wk[3, k + 2]], G[gi, 3 + k]); _acc2(upos, Utu[k, wk[3, k + 2]], G[gi, nf + 3 + k])
+                    _accg(wu, WUtu[k, wk[3, k + 2]], np.float64(G[gi, 3 + k]), np.float64(G[gi, nf + 3 + k]), F)
         if fl[4] != 0:
-            _acc2(wpos, Wntr[ntr], G[gi, 2 + N]); _acc2(upos, Untr[ntr], G[gi, nf + 2 + N])
+            _accg(wu, WUntr[ntr], np.float64(G[gi, 2 + N]), np.float64(G[gi, nf + 2 + N]), F)
         # ---- skip inputs
         if use_skip:
             for s in range(m):
@@ -295,26 +375,25 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                             lo = sk_first[typ][l]; hi = sk_first[typ][l + 1]
                 ent = sk_ent[typ]
                 for j in range(lo, hi):
-                    w = ent[j, 0]
-                    if stamp[w] == sid:
-                        s = slot_of[w]
+                    w = np.int64(ent[j, 0])
+                    sw = ss[w]
+                    if (sw >> 8) == sid:
+                        s = sw & 255
                         sx[s, typ] = np.float64(-np.float32(ent[j, 1]) * _ILPQ)
                         scode[s, typ] = _skip_rank_bucket(j - lo)
         # ---- scores
         best = 0
         bv = -1e300
-        sp1 = 0.0
+        qn = np.float32(0.0)
         for s in range(m):
             w = cand[s]; d = disc[s]
             tr = tokrow[w]
-            sp1 += tr[1]
-            cd = d * 16 + (cbt[cnt[s, d - 1] if cnt[s, d - 1] < 4097 else 4097] if d >= 2 else 0)
-            v = zb[s] + tr[2] + R[s]
-            # level inputs: stored below and at the discovery level, backed off above it
+            v = zb[s] + np.float64(tr[1]) + np.float64(R[s])
             lqv = np.int64(lq1[w])
             if candw:
+                cd = d * 16 + (cbt[cnt[s, d - 1] if cnt[s, d - 1] < 4097 else 4097] if d >= 2 else 0)
                 wc = Wc[cd]
-                v += (wpos[0] + wc[0]) * tr[0]
+                v += (wu[0] + np.float64(wc[0])) * np.float64(tr[0])
                 for k in range(2, N + 1):
                     if k <= d:
                         lqv = lq[s, k - 1]
@@ -322,9 +401,9 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                         lqv = lqv + wk[2, k]
                         if lqv > QMAX:
                             lqv = QMAX
-                    v += (wpos[k - 1] + wc[k - 1]) * np.float64(-np.float32(lqv) * _ILPQ)
+                    v += (wu[k - 1] + np.float64(wc[k - 1])) * np.float64(-np.float32(lqv) * _ILPQ)
             else:
-                v += wpos[0] * tr[0]
+                v += wu[0] * np.float64(tr[0])
                 for k in range(2, N + 1):
                     if k <= d:
                         lqv = lq[s, k - 1]
@@ -332,7 +411,8 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                         lqv = lqv + wk[2, k]
                         if lqv > QMAX:
                             lqv = QMAX
-                    v += wpos[k - 1] * np.float64(-np.float32(lqv) * _ILPQ)
+                    v += wu[k - 1] * np.float64(-np.float32(lqv) * _ILPQ)
+            qn += exptab[lqv >> 4]
             if use_cache:
                 dc = 0
                 if wst[w] == wid:
@@ -343,41 +423,50 @@ def cm_generate_fast(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, u
                         x1 = np.float64(logtab[fc1[w]]); x2 = np.float64(logtab[fc2[w]])
                     cw = Wcw[w]
                     if candw:
-                        v += (wpos[N] + wc[N] + cw[0]) * x0 + (wpos[N + 1] + wc[N + 1] + cw[1]) * x1 + (wpos[N + 2] + wc[N + 2] + cw[2]) * x2
+                        v += ((wu[N] + np.float64(wc[N]) + np.float64(cw[0])) * x0 + (wu[N + 1] + np.float64(wc[N + 1]) + np.float64(cw[1])) * x1
+                              + (wu[N + 2] + np.float64(wc[N + 2]) + np.float64(cw[2])) * x2)
                     else:
-                        v += (wpos[N] + cw[0]) * x0 + (wpos[N + 1] + cw[1]) * x1 + (wpos[N + 2] + cw[2]) * x2
-                v += Bc[dc + 9 * src[s]]
+                        v += (wu[N] + np.float64(cw[0])) * x0 + (wu[N + 1] + np.float64(cw[1])) * x1 + (wu[N + 2] + np.float64(cw[2])) * x2
+                v += np.float64(Bc[dc + 9 * src[s]])
             if use_skip:
                 for k in range(NSKIP):
-                    v += Bs[k, scode[s, k]]
+                    v += np.float64(Bs[k, scode[s, k]])
                     if sx[s, k] != 0.0:
                         if candw:
-                            v += (wpos[N + 3 + k] + wc[N + 3 + k]) * sx[s, k]
+                            v += (wu[N + 3 + k] + np.float64(wc[N + 3 + k])) * sx[s, k]
                         else:
-                            v += wpos[N + 3 + k] * sx[s, k]
-            z[s] = v
+                            v += wu[N + 3 + k] * sx[s, k]
             if v > bv:
                 bv = v; best = s
         tok = cand[best]
         if mode == 0:
-            # ---- tail mass and the ESCAPE unit
-            ttype = 1 if (tail_on and not (ntr >= 3 and unres > 0)) else 0
-            Z1 = 1.0 - sp1
-            Z = Z1
-            if ttype == 1:
-                for k in range(2, N + 1):
-                    if wk[1, k] > wk[0, k]:
-                        T = np.float64(wk[4, k]); U = np.float64(wk[1, k] - wk[0, k])
-                        Z = ((T - sck[k]) - Dk[k] * (U - nk[k])) / T + (Dk[k] * U / T) * Z
-            elif t2 > 0:
-                Z = ((t2 - sck[2]) - D2 * (u2 - nk[2])) / t2 + (D2 * u2 / t2) * Z1
-            e = upos[FE] + upos[0] * np.float64(np.float32(np.log(Z))) + upos[1] * np.float64(np.float32(np.log(Z1)))
+            r32 = np.float32(1.0) - qn
+            e = wu[F + FE] + wu[F] * np.float64(np.log(r32 if r32 > np.float32(1e-6) else np.float32(1e-6)))
             for k in range(2, N + 1):
-                e += upos[k] * np.float64(-np.float32(wk[2, k]) * _ILPQ)
+                e += wu[F + k] * np.float64(-np.float32(wk[2, k]) * _ILPQ)
             if use_cache:
-                e += upos[N + 1] * np.float64(logtab[t + 1]) + upos[N + 2] * np.float64(logtab[c0])
+                e += wu[F + N + 1] * np.float64(logtab[t + 1]) + wu[F + N + 2] * np.float64(logtab[c0])
             if e > bv:
+                # ---- a tail token could be the argmax: exact tail mass and best tail token (reference structures)
                 nchk += 1
+                sp1 = 0.0
+                for s in range(m):
+                    stamp[cand[s]] = sid
+                    sp1 += p1[cand[s]]
+                for k in range(2, N + 1):
+                    if cidx[k] >= 0:
+                        mt = metas[k - 2]
+                        wk[0, k] = mt[cidx[k], 0]; wk[1, k] = mt[cidx[k] + 1, 0]; wk[4, k] = mt[cidx[k], 1]
+                ttype = 1 if (tail_on and not (ntr >= 3 and unres > 0)) else 0
+                Z1 = 1.0 - sp1
+                Z = Z1
+                if ttype == 1:
+                    for k in range(2, N + 1):
+                        if wk[1, k] > wk[0, k]:
+                            T = np.float64(wk[4, k]); U = np.float64(wk[1, k] - wk[0, k])
+                            Z = ((T - sck[k]) - Dk[k] * (U - nk[k])) / T + (Dk[k] * U / T) * Z
+                elif t2 > 0:
+                    Z = ((t2 - sck[2]) - D2 * (u2 - nk[2])) / t2 + (D2 * u2 / t2) * Z1
                 bw, bp = tail_best(ttype, xt, ntr, N, ents, wk, uni, p1, Dk, top, topq, stamp, sid, lq[m])
                 if bw >= 0 and e + np.log(bp) - np.log(Z) > bv:
                     tok = bw

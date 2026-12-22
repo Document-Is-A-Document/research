@@ -22,6 +22,7 @@ import cm_index as ci  # noqa: E402
 import cm_head as ch  # noqa: E402
 import cm_train as cmt  # noqa: E402
 import cm_infer as cinf  # noqa: E402
+import cm_infer_fast as cfast  # noqa: E402
 import tiny_infer as ti  # noqa: E402
 import tiny_infer_fast as tf  # noqa: E402
 
@@ -107,23 +108,33 @@ for n in cms:
     feat = ch.Features(idx, cfg, skip)
     WT = cmt.to_decoder(W, fl)
     args = feat.args() + (feat.top, feat.topq) + WT
-    cinf.cm_generate(prompts[0], 4, 0, *args)
+    FX = cfast.prepare_fast(feat, W)
+    fargs = feat.args() + (feat.top, feat.topq, fl) + FX
+    cinf.cm_generate(prompts[0], 4, 0, *args); cfast.cm_generate_fast(prompts[0], 4, 0, *fargs)
     model = ch.from_arrays(W, fl, V, int(a["m"]), int(a["N"]), int(a["h2bits"]), int(a["h3bits"]), bool(int(a["cache"])), bool(int(a["skip"])))
-    ok = tot = okh = 0
-    for p in prompts[:CHECK]:
+    bad = badh = tot = 0
+    for p in prompts[:CHECK]:                                  # reference decoder against the PyTorch reference model
         toks = cinf.cm_generate(p, NEW, 0, *args)[0]
         head = cinf.cm_generate(p, NEW, 2, *args)[0]
-        ref = ch.reference_greedy(model, feat, idx, toks, PROMPT); refh = ch.reference_greedy(model, feat, idx, head, PROMPT)
-        for i in range(NEW):
-            tot += 1
-            ok += int(ref[i][2] < 1e-9 or toks[PROMPT + i] == ref[i][1]); okh += int(head[PROMPT + i] == refh[i][0])
-    R["checks"][n] = {"generated_tokens_checked": tot, "exact_greedy_equals_pytorch_reference": ok, "head_only_equals_pytorch_reference": okh}
+        bad += ch.reference_check(model, feat, idx, toks, PROMPT); badh += ch.reference_check(model, feat, idx, head, PROMPT, head_only=True)
+        tot += NEW
+    same = True
+    for p in prompts:                                          # fast decoder against the reference decoder, every prompt
+        for mode in (0, 2):
+            x = cinf.cm_generate(p, NEW, mode, *args); y = cfast.cm_generate_fast(p, NEW, mode, *fargs)
+            same = same and bool((x[0] == y[0]).all()) and x[1] == y[1] and x[2] == y[2]
+    R["checks"][n] = {"generated_tokens_checked_against_pytorch": tot, "exact_greedy_tokens_not_equal_to_pytorch_reference": bad,
+                      "head_only_tokens_not_equal_to_pytorch_reference": badh,
+                      "fast_decoder_identical_to_reference_decoder_on_all_prompts": same}
     t = meta.get("test", meta.get("eval", {}))
     info = {"kind": "context mixing", "m": int(a["m"]), "N": int(a["N"]), "cache": int(a["cache"]), "skip": int(a["skip"]),
-            "bits_per_token": t.get("bits_per_token"), "index_bytes": meta["index_bytes"], "mixer_params": meta["mixer_params"]}
+            "bits_per_token": t.get("bits_per_token"), "index_bytes": meta["index_bytes"], "skip_lists_bytes": meta.get("skip_lists_bytes", 0),
+            "fast_decoder_extra_context_table_bytes": cfast.fast_bytes(FX), "mixer_params": meta["mixer_params"]}
     for mode, label in ((0, "exact_greedy"), (2, "head_only")):
-        f = lambda p, args=args, mode=mode: cinf.cm_generate(p, NEW, mode, *args)
-        configs.append((f"{n}|{label}", f, dict(info, mode=label)))
+        f = lambda p, fargs=fargs, mode=mode: cfast.cm_generate_fast(p, NEW, mode, *fargs)
+        configs.append((f"{n}|{label}", f, dict(info, mode=label, engine="cm_infer_fast")))
+    f = lambda p, args=args: cinf.cm_generate(p, NEW, 0, *args)
+    configs.append((f"{n}|exact_greedy_reference_decoder", f, dict(info, mode="exact_greedy", engine="cm_infer")))
 print("checks", R["checks"], flush=True)
 
 # ---- interleaved timing
@@ -143,6 +154,7 @@ for label, f, info in configs:
                us_per_token_best=1e6 * min(ts) / (NSEQ * NEW), seconds_all_rounds=ts,
                tail_evaluations_or_comparisons_per_new_token=extra[label][0])
     name, mode = label.split("|")
+    row["tok_per_s_all_rounds"] = [NSEQ * NEW / x for x in ts]
     if mode == "head_only":
         ex = extra[f"{name}|exact_greedy"][1]
         row["sequences_identical_to_exact_greedy"] = float(np.mean([(x == y).all() for x, y in zip(extra[label][1], ex)]))

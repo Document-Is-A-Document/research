@@ -183,8 +183,9 @@ def test_decoder_equals_pytorch(setup, kw, layers, esc):
     m = kw.pop("m", 16)
     f = _feat(idx, N, m=m, **kw)
     model = _rand_model(N, m, 2, cache=bool(kw.get("cache")), layers=layers, esc_bias=esc, skip=bool(kw.get("skip")))
-    Wd = ch.export_weights(model)
+    Wd = cfast.round_weights32(ch.export_weights(model))        # the deployed model has float32-representable weights
     WT = cinf.pack_weights(Wd, model)
+    model = ch.from_arrays(Wd, WT[0], V, m, N, 6, 7, bool(kw.get("cache")), bool(kw.get("skip")))
     FX = cfast.prepare_fast(f, Wd)
     ev = _stream(6, 3000)
     P, NEW = 8, 56
@@ -193,8 +194,8 @@ def test_decoder_equals_pytorch(setup, kw, layers, esc):
         prompt = ev[s:s + P]
         toks, nchk, ntail = cinf.cm_generate(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], *WT)
         head, _, _ = cinf.cm_generate(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], *WT)
-        ft, fchk, ftail = cfast.cm_generate_fast(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], *WT, *FX)
-        fh, _, _ = cfast.cm_generate_fast(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], *WT, *FX)
+        ft, fchk, ftail = cfast.cm_generate_fast(prompt, NEW, 0, *f.args(), idx["top"], idx["topq"], WT[0], *FX)
+        fh, _, _ = cfast.cm_generate_fast(prompt, NEW, 2, *f.args(), idx["top"], idx["topq"], WT[0], *FX)
         assert (ft == toks).all() and (fh == head).all() and (fchk, ftail) == (nchk, ntail), s      # the fast decoder
         assert ch.reference_check(model, f, idx, toks, P) == 0, s
         assert ch.reference_check(model, f, idx, head, P, head_only=True) == 0, s

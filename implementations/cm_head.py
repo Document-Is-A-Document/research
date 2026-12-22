@@ -14,7 +14,8 @@ small (hashed) contexts: the softmax analogue of the logistic mixing of PAQ / ga
   f_N..f_{N+2}  cache: log(1 + occurrences of w in the window), log(1 + times w followed x_t), log(1 + times w
                 followed (x_t-1, x_t)) in the window
   f_{N+3}..     skip-context statistics (log share of w after (x_t-1, *), (x_t-2, *, x_t), (x_t-2, x_t-1, *)), 0 if absent
-  g             log(tail mass of the level-2 count model), log(1 - sum_S p_N), log backoff weight of every order,
+  g             log(1 - sum_S p_N(s)) from the quantised inputs (the count model's mass outside the candidates),
+                (one unused slot), log backoff weight of every order,
                 log(1 + tokens in the window), log(1 + number of cache candidates)
   cache inputs additionally get a weight set selected by the candidate token itself (Wcw[w]: how bursty w is)
   codes         token; per order k: 16 * tu_k + count bucket of w at level k; 16 * discovery order + its count bucket;
@@ -39,6 +40,7 @@ from tiny_infer import _key
 from cm_index import LPQ, QMAX, NCB, NTU
 
 NSKIP = 3
+EXPTAB = np.exp(-(np.arange(4096) * 16 + 7.5) / LPQ).astype(np.float32)       # exp(-q / LPQ) for q >> 4
 LOGTAB = np.log1p(np.arange(1024)).astype(np.float32)
 _ILPQ = np.float32(1.0 / LPQ)
 
@@ -253,7 +255,7 @@ def tail_best(ttype, xt, ntr, N, ents, wk, uni, p1, Dk, top, topq, stamp, sid, c
 
 
 @njit(cache=True)
-def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                 sk_first, sk_keys, sk_ent, sk_dir,
                 stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
                 cand, disc, lq, cnt, src, X, codes, sel, escf, out):
@@ -401,12 +403,14 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
             c += 1
     # ---- level log probabilities above the discovery order (backoff), inputs, codes, sums for the tail mass
     sp1 = 0.0
+    qn = np.float32(0.0)
     for s in range(m):
         w = cand[s]; d = disc[s]
         lq[s, 0] = lq1[w]
         for k in range(d + 1, N + 1):
             v = lq[s, k - 2] + wk[2, k]
             lq[s, k - 1] = v if v < QMAX else QMAX
+        qn += exptab[lq[s, N - 1] >> 4]
         for k in range(N):
             X[s, k] = -np.float32(lq[s, k]) * _ILPQ
         dc = 0
@@ -455,8 +459,9 @@ def cm_position(toks, t, w0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p
                 sc += ck_; npos += 1
         Z = ((t2 - sc) - D2 * (u2 - npos)) / t2 + (D2 * u2 / t2) * Z1
     out[0] = Z; out[1] = ntr; out[4] = ttype
-    escf[0] = np.log(Z)
-    escf[1] = np.log(Z1)
+    r = np.float32(1.0) - qn                            # the count model's mass outside the candidates, from the
+    escf[0] = np.log(r if r > np.float32(1e-6) else np.float32(1e-6))   # quantised inputs (cheap: no exact arithmetic)
+    escf[1] = 0.0
     for k in range(2, N + 1):
         escf[k] = -np.float32(wk[2, k]) * _ILPQ
         sel[3 + k - 2] = wk[3, k]
@@ -565,7 +570,7 @@ def dense_tail(toks, t, w0, ttype, N, keys, metas, ents, drs, shifts, p1, T2, U2
 
 
 @njit(parallel=True, cache=True)
-def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
              sk_first, sk_keys, sk_ent, sk_dir, top, topq, Xb, codesb, selb, escfb, candb, tgtb, auxb):
     """Windows arr[s : s + T + 1] for s in starts; position p of a window (token index s + p) predicts arr[s + p + 1]
     from arr[s .. s + p]; positions p >= score_from are written to the output arrays [B, T - score_from, ...].
@@ -591,7 +596,7 @@ def cm_batch(arr, starts, T, score_from, cfg, keys, metas, ents, drs, shifts, un
             if p < score_from:
                 continue
             i = p - score_from
-            cm_position(arr, t, s0, arr[t + 1], cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+            cm_position(arr, t, s0, arr[t + 1], cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                         sk_first, sk_keys, sk_ent, sk_dir,
                         stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
                         candb[b, i], disc, lq, cnt, src, Xb[b, i], codesb[b, i], selb[b, i], escfb[b, i], out)
@@ -612,7 +617,7 @@ class Features:
         self.L = pack_levels(idx)
         self.tab = (np.ascontiguousarray(idx["uni"]), np.ascontiguousarray(idx["lq1"]), np.ascontiguousarray(idx["p1"]),
                     np.ascontiguousarray(idx["T2"]), np.ascontiguousarray(idx["U2"]), np.array(idx["D"], dtype=np.float64),
-                    np.ascontiguousarray(idx["C2"]), LOGTAB)
+                    np.ascontiguousarray(idx["C2"]), EXPTAB, LOGTAB)
         self.top, self.topq = np.ascontiguousarray(idx["top"]), np.ascontiguousarray(idx["topq"])
         assert self.top.shape[1] >= min(self.m + 1, self.V), "the tail's top list must be longer than the candidate set"
         self.skip = skip if skip is not None else NO_SKIP

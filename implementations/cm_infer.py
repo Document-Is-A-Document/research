@@ -95,7 +95,7 @@ def score_candidates(m, N, fl, use_cache, X, codes, wpos, Wc, Btok, A, Bd, Bc, B
 
 
 @njit(cache=True)
-def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                 sk_first, sk_keys, sk_ent, sk_dir, top, topq,
                 fl, w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, Wc, Btok, A, Bd, Bc, Bs, R, G, Wcw):
     """greedy continuation of `prompt` by n_new tokens. Returns (tokens, tail comparisons, tail tokens emitted)."""
@@ -124,7 +124,7 @@ def cm_generate(prompt, n_new, mode, cfg, keys, metas, ents, drs, shifts, uni, l
             cache_push(toks, t, 0, cfg[C_CPOL], lq1, wst, wcnt, lastp, prevocc, wlist, wpl, ctr)
         if t < P - 1:
             continue
-        cm_position(toks, t, 0, -1, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+        cm_position(toks, t, 0, -1, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                     sk_first, sk_keys, sk_ent, sk_dir,
                     stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
                     cand, disc, lq, cnt, src, X, codes, sel, escf, out)

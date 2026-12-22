@@ -21,6 +21,7 @@ import cm_data  # noqa: E402
 import cm_index as ci  # noqa: E402
 import cm_head as ch  # noqa: E402
 import cm_train as cmt  # noqa: E402
+from cm_infer_fast import round_weights32  # noqa: E402
 
 NAME = sys.argv[1]
 A = dict(data="wt103", N=5, m=64, tokens=2e7, index_frac=0.8, grad_from=-1.0, n_index=2e8, n_grad=6e7, T=128, cache=0, cc1=0, cc2=0,
@@ -175,6 +176,7 @@ for ci_ in range(n_chunks):
         json.dump(R, open(out_path, "w"), indent=1)
 if n_chunks:
     R["train_seconds"] = time.time() - t0
+    round_weights32(W)                 # the model is defined with float32 weights (evaluated and decoded as such)
     np.savez(ckpt, fl=fl, cfg=cfg, **W)
 R["weights_w0"] = W["w0"].tolist(); R["weights_u0"] = W["u0"].tolist()
 for name, arr in D["evals"].items():

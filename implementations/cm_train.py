@@ -108,7 +108,7 @@ def _dotv(a, b):
 
 
 @njit(cache=True)
-def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
               sk_first, sk_keys, sk_ent, sk_dir, top, topq, fl,
               w0, u0, Wtok, Utok, Wh2, Uh2, Wh3, Uh3, Wtu, Utu, Wntr, Untr, Wc, Btok, A, Bd, Bc, Bs, R, G, Wcw,
               a_w0, a_u0, a_Wtok, a_Utok, a_Wh2, a_Uh2, a_Wh3, a_Uh3, a_Wtu, a_Utu, a_Wntr, a_Untr, a_Wc, a_Btok, a_A, a_Bd,
@@ -144,7 +144,7 @@ def _run_pass(mode, arr, starts, T, score_from, lr, cfg, keys, metas, ents, drs,
             if p < score_from:
                 continue
             y = arr[t + 1]
-            cm_position(arr, t, s0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, logtab,
+            cm_position(arr, t, s0, y, cfg, keys, metas, ents, drs, shifts, uni, lq1, p1, T2, U2, Dk, C2, exptab, logtab,
                         sk_first, sk_keys, sk_ent, sk_dir,
                         stamp, slot_of, wst, wcnt, lastp, prevocc, wlist, fst, fc1, fc2, wk, ctr,
                         cand, disc, lq, cnt, src, X, codes, sel, escf, out)
